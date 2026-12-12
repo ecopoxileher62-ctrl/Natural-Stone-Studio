@@ -19,3 +19,8 @@
 本轮候选测试尝试因缺pytest未执行；原报告67通过不代表本轮通过。包内旧C/D命名素材不是当前批准C/D，视觉一律用仓库根references/originals。
 
 结束会话必须按governance/CONTINUITY-PROTOCOL.md留下可执行快照、署名JSON和已推送分支/PR；没有保存到远端的工作不得声称交接完成。
+
+
+## 2026-12-12 当前A图已由用户明确替换
+
+A-r2-20261212：references/originals/A/REF-A-original.webp，SHA256 be5fdd0e020b0efdae0ac217a2d3fe7cf11ced568c83d04f2cf8da9cd729cc52，60580字节，1875×839；来源为用户本轮image(10).webp。旧A e3b1ce08d19577bde1c3191cf3148ec1bba0d825c20dbdd7fefa667c17736f32仅供历史，不能继续作为当前对照图。新A的学习/profile/缓存/路由及视觉指标必须重新核验，历史候选报告不代表新A效果。B–E、产品总纲和不可变源码恢复包不变。完整来源与影响见references/A/REFERENCE-CHANGE-20261212.md，Issue #19。

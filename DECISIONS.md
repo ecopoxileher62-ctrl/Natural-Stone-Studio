@@ -53,3 +53,8 @@ Record each decision with alternatives, evidence, owner approval and affected V2
 ## 2026-12-12 REPO-04 恢复与入口裁定
 
 精确0.8.6包已从根目录恢复并独立核验，旧“不可得”结论仅代表旧盘点范围。允许按用户仓库接续要求保存小体量原包供只读G0审计；不推广为活动源码基线、不认可原算法或视觉。固定提示词仅指向START-HERE，具体任务由仓库动态维护。
+
+
+## 2026-12-12 当前A图已由用户明确替换
+
+A-r2-20261212：references/originals/A/REF-A-original.webp，SHA256 be5fdd0e020b0efdae0ac217a2d3fe7cf11ced568c83d04f2cf8da9cd729cc52，60580字节，1875×839；来源为用户本轮image(10).webp。旧A e3b1ce08d19577bde1c3191cf3148ec1bba0d825c20dbdd7fefa667c17736f32仅供历史，不能继续作为当前对照图。新A的学习/profile/缓存/路由及视觉指标必须重新核验，历史候选报告不代表新A效果。B–E、产品总纲和不可变源码恢复包不变。完整来源与影响见references/A/REFERENCE-CHANGE-20261212.md，Issue #19。

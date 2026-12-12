@@ -13,3 +13,10 @@
 逐张 SHA-256、字节数、尺寸见 [机器清单](originals/MANIFEST.json)，来源链见 [身份登记](ABCDE-ORIGINAL-IMAGE-REGISTER.md)。执行 `python3 tools/verify_governance.py` 校验。
 
 视觉评测必须按 [视觉验收规程](../governance/VISUAL-ACCEPTANCE.md) 比较砖块形态、凸凹咬合、邻接、大中小面积分布和空间节奏；颜色和材质不能掩盖线稿缺陷。总纲规定的 35/50/15 面积级配同时有效，原图中未标尺的像素不能擅自推定毫米尺寸。
+
+
+## 当前A图（用户最新指定）
+
+A-r2-20261212，用户上传image(10).webp，1875×839。旧A仅供历史追溯。当前学习/对照以此图与机器清单新SHA为准，旧profile/缓存不自动适用；详见[A替换记录](A/REFERENCE-CHANGE-20261212.md)。
+
+![用户最新指定A图](originals/A/REF-A-original.webp)
