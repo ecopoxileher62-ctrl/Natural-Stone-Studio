@@ -1,52 +1,59 @@
 # ABCDE Original Reference Image Register
 
-Purpose: preserve the exact user-provided source images used for style learning and visual acceptance. This register is not a substitute for the original image bytes.
+Purpose: immutable source register for the five user-approved style references. Every generated task selects exactly one style ID. This register records original bytes and provenance; it does not claim style-learning or 120 m² visual acceptance is complete.
 
 ## Binding rules
+- Only exact user-uploaded originals or images explicitly approved by the user may be used.
+- No AI-generated, web-searched, stock, redrawn, cropped, or recompressed substitute may replace an original.
+- Preserve original filenames and bytes. Analysis derivatives must be stored separately and linked to the original SHA-256.
+- One generation task binds one style ID only. A/B/C/D/E profiles remain independent.
+- Compare actual software output against the corresponding unmodified original; display-only proportional scaling is allowed, cropping or repainting is not.
 
-- Every generation job selects exactly one style ID: A, B, C, D, or E. Do not blend profiles.
-- Always compare generated paving against the exact original image for that style.
-- Never use AI-generated, web-searched, stock, redrawn, cropped, or recompressed images as substitutes.
-- Preserve original filenames and bytes. Derivative previews must live outside this directory.
-- Record SHA-256, byte size, pixel dimensions, Library provenance, and confirmation state for every original.
-- The master specification V2.0 is the highest-priority product and acceptance authority.
+## A/B — approved reference identities
 
-## A/B — formal visual standards
+Source archive: `NSS-development-checkpoint-0.6.15.zip` in the Library, 3,904,567 bytes, SHA-256 `f96c71c70f630d8960fb680146b91545d9748f26d9865724229dc5cc7fa099de`. ZIP integrity check passed. Exact embedded image bytes match approved A/B hashes recorded in M9-07 project evidence.
 
-The following byte identities were confirmed inside the 0.6.15/0.6.16 checkpoint archives and match the approved hashes recorded in project handoff materials:
+| Style | Canonical filename | Dimensions | Bytes | SHA-256 | Status |
+|---|---|---:|---:|---|---|
+| A | `REF-A-original.webp` | 1600 × 711 | 270,678 | `e3b1ce08d19577bde1c3191cf3148ec1bba0d825c20dbdd7fefa667c17736f32` | Exact bytes verified in 0.6.15 archive; standalone upload-location provenance pending |
+| B | `REF-B-original.webp` | 1600 × 1600 | 277,092 | `5a900728e55d981626422f03b34c6a27037db29f9d5cad369227a4ca6ef45113` | Exact bytes verified in 0.6.15 archive; standalone upload-location provenance pending |
 
-| Style | Original filename in checkpoint | Dimensions / bytes | SHA-256 | Status |
-|---|---|---:|---|---|
-| A | `REF-A-original.webp` | 270,678 bytes | `e3b1ce08d19577bde1c3191cf3148ec1bba0d825c20dbdd7fefa667c17736f32` | HASH VERIFIED IN CHECKPOINT; standalone original-user-upload provenance still pending |
-| B | `REF-B-original.webp` | 277,092 bytes | `5a900728e55d981626422f03b34c6a27037db29f9d5cad369227a4ca6ef45113` | HASH VERIFIED IN CHECKPOINT; standalone original-user-upload provenance still pending |
+A/B source-byte verification is distinct from visual acceptance. Neither A nor B is currently approved as a passing 0.8.6 visual result.
 
-Important: this proves the exact image bytes embedded in those checkpoints match the approved hashes. It does not by itself prove the standalone Library upload file IDs. Do not silently relabel other uploads as A or B.
+## C/D/E — original user-upload assets independently recovered
 
-## C/D/E — user-upload originals
+Canonical Library package:
+`/碎拼软件开发/04_意向图资产/CDE原始意向图/NSS_CDE_original_reference_assets.zip`
 
-The project’s strict reference policy and STYLE-LEARN-CDE-01 specify the following original user-upload assets:
+- Package size: 137,468 bytes
+- Package SHA-256: `5685cd06551b6bf1d446dbc05e4ae58a47a2392134ee13aea4c890cc01bb3054`
+- ZIP integrity: PASS (`testzip() = None`)
+- Package manifest explicitly maps the three exact user uploads to C/D/E and records `original_user_upload_verified`.
 
-| Style | Exact original filename | Dimensions | SHA-256 | Status |
-|---|---|---:|---|---|
-| C | `C_原始意向图_上传顺序1.webp` | 948 × 1659 px | NOT VERIFIED | Source policy identifies original; raw-byte retrieval and checksum pending |
-| D | `D_原始意向图_上传顺序2.webp` | 1278 × 1231 px | NOT VERIFIED | Source policy identifies original; raw-byte retrieval and checksum pending |
-| E | `E_原始意向图_上传顺序3.webp` | 2048 × 704 px | NOT VERIFIED | Source policy identifies original; raw-byte retrieval and checksum pending |
+| Style | Canonical filename | Runtime upload filename in manifest | Dimensions | Bytes | SHA-256 | Status |
+|---|---|---|---:|---:|---|---|
+| C | `C_原始意向图_上传顺序1.webp` | `image(2).webp` | 948 × 1659 | 59,910 | `e607ef4d808c23c718406b4f0734dcc535017682fd0236b471eaa90053acb36a` | Original bytes recovered and verified |
+| D | `D_原始意向图_上传顺序2.webp` | `image(3).webp` | 1278 × 1231 | 44,994 | `e7180d26d502be9165b1ce3d9ec0047bac7e2c33a77ebd558a32d23d49cfe08f` | Original bytes recovered and verified |
+| E | `E_原始意向图_上传顺序3.webp` | `image(4).webp` | 2048 × 704 | 32,000 | `d14fd9e4195789f666cbdc5d8de8eddc013a31ec7ad9a33095c6626a85b215ef` | Original bytes recovered and verified |
 
-Do not substitute Library files named `image(2).webp`, `image(3).webp`, or `image(4).webp` based on filename alone. The currently listed files with those names have pixel dimensions that do not match the C/D/E policy dimensions, so they are not accepted as C/D/E originals.
+Important filename distinction: the canonical C/D/E originals are the files inside the package above. Other files with similar names in `04_意向图与风格资产/用户上传原始图_待身份核验/` are separate uploads and must not be substituted based on basename alone. Always compare exact SHA-256.
+
+## GitHub migration state
+
+- A/B/C/D/E original identities and bytes are now hash-verified from their source packages.
+- The five binary image files have **not yet been committed to GitHub**. G0 must commit all five exact original bytes and re-hash them from a clean clone.
+- Do not claim the repository's five-image binary asset set is complete until all five original bytes are committed and verified from a clean clone.
 
 ## Visual acceptance protocol
 
-For each A/B/C/D/E run:
-1. Bind one and only one style ID and its immutable original image.
-2. Display the original unmodified image alongside the actual application output.
-3. Record image SHA-256, source filename, CAD boundary, area (formal test: 120 m²), random seed, style-profile version, generator version, and all relevant parameters.
-4. Evaluate stone-shape distribution, true edge count, convex/concave complementarity, shared-edge adjacency, seam rhythm, directionality, size rhythm, boundary fit, and visual similarity.
-5. Do not claim 70–80% human visual similarity based solely on a machine metric.
-6. Keep geometry, fabrication, topology, and drawing-export hard gates independent of visual acceptance.
+For each style independently:
+1. Bind one style ID and exact original SHA-256.
+2. Record source package/file, CAD boundary, 120 m² area, seed, generator version, profile version and parameters.
+3. Display the unmodified original beside the software's actual generated result.
+4. Evaluate shape distribution, effective edges, convex/concave complementarity, adjacency/meshing, seam rhythm, directionality, size rhythm and boundary adaptation.
+5. The 70–80% target is a human visual acceptance decision; machine metrics are diagnostic only.
+6. Record geometry, fabrication, topology and drawing-output gates separately from visual acceptance.
 
-## Migration state
+## Remaining work
 
-- V2.0 master specification: copied in full to `docs/master-spec/NSS_Product_Requirements_Technical_Control_Master_V2.0.md`.
-- A/B: hashes verified in historical checkpoint archives; binary image assets are not yet separately committed in this pass.
-- C/D/E: filenames and dimensions sourced from strict project policy; original binary assets not yet migrated.
-- Five-image complete GitHub binary asset set: NOT COMPLETE.
+Image identity and original-byte recovery do not prove automatic vectorization, style-model training, generation integration, cross-boundary generalization or 120 m² visual acceptance. Those remain development and acceptance tasks under G2–G4.
