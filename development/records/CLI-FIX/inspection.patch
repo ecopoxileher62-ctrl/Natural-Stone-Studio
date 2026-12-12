@@ -1,0 +1,29 @@
+--- a/natural_stone_studio/__main__.py
++++ b/natural_stone_studio/__main__.py
+@@ -33,7 +33,7 @@
+ from .reference_paving import generate_reference_candidate
+
+
+-def _inspect_candidate(stones, topology, result, *, require_grade_mix=True):
++def _inspect_candidate(stones, topology, result, *, style_id, require_grade_mix=True):
+     from .visual_baseline import quality as visual_quality
+
+     max_deficit = 0.30 if style_id == "STYLE_DENSE" and len(stones) >= 40 else 0.16
+@@ -162,7 +162,7 @@
+             boundary, stones, adjacency=adjacency, topology=topology,
+             revision_label="visual-baseline",
+         ))
+-        inspection = _inspect_candidate(stones, topology, result, require_grade_mix=False)
++        inspection = _inspect_candidate(stones, topology, result, style_id=style_id, require_grade_mix=False)
+     else:
+         if args.density is not None:
+             raise ValueError("当前密度系数只支持 A/B 风格。")
+@@ -201,7 +201,7 @@
+             if topology_errors:
+                 tried.append({**attempt, "topology_errors": list(topology_errors)})
+                 continue
+-            inspection = _inspect_candidate(shaped.stones, topology, result, require_grade_mix=False)
++            inspection = _inspect_candidate(shaped.stones, topology, result, style_id=style_id, require_grade_mix=False)
+             oversize_count = 0
+             if usable:
+                 for stone in shaped.stones.values():

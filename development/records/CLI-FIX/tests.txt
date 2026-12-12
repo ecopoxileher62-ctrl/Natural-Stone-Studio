@@ -1,0 +1,19 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0 -- /workspace/work/cli-fixed/NaturalStoneStudio-0.8.6-dev/../../env/bin/python
+rootdir: /workspace/work/cli-fixed/NaturalStoneStudio-0.8.6-dev
+configfile: pyproject.toml
+collecting ... collected 11 items
+
+::test_inspection_uses_explicit_style[STYLE_DENSE-39-0.16] PASSED        [  9%]
+::test_inspection_uses_explicit_style[STYLE_DENSE-40-0.3] PASSED         [ 18%]
+::test_inspection_uses_explicit_style[STYLE_LARGE-40-0.16] PASSED        [ 27%]
+::test_inspection_uses_explicit_style[CUSTOM-40-0.16] PASSED             [ 36%]
+::test_both_dispatch_branches_pass_resolved_style PASSED                 [ 45%]
+tests/test_reference_generation_dispatch.py::test_exact_ab_image_bytes_override_mutable_custom_style_id[STYLE_DENSE-STYLE_DENSE] PASSED [ 54%]
+tests/test_reference_generation_dispatch.py::test_exact_ab_image_bytes_override_mutable_custom_style_id[STYLE_LARGE-STYLE_LARGE] PASSED [ 63%]
+tests/test_reference_generation_dispatch.py::test_a_and_b_original_images_never_cross_bind PASSED [ 72%]
+tests/test_reference_generation_dispatch.py::test_custom_reference_requires_explicit_approval_and_exact_profile_image_binding PASSED [ 81%]
+tests/test_reference_generation_dispatch.py::test_custom_reference_with_mismatched_profile_digest_is_always_rejected PASSED [ 90%]
+tests/test_reference_generation_dispatch.py::test_cli_blocks_unapproved_custom_preset_and_allows_explicit_approval PASSED [100%]
+
+============================== 11 passed in 1.98s ==============================

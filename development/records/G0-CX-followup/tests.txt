@@ -1,0 +1,74 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0 -- /workspace/work/audit/NaturalStoneStudio-0.8.6-dev/../../compat/bin/python
+rootdir: /workspace/work/audit/NaturalStoneStudio-0.8.6-dev
+configfile: pyproject.toml
+collecting ... collected 2 items
+
+tests/test_ab_baseline_regression.py::test_ab_baseline_geometry_is_byte_stable[STYLE_DENSE-1022-14-51-55bd30aa88175078322362003caca69e4eb8b08144742fb3155dda2bbc6258e5] FAILED [ 50%]
+tests/test_ab_baseline_regression.py::test_ab_baseline_geometry_is_byte_stable[STYLE_LARGE-1021-12-45-382642e793c374405a31e4432a36e03b9a6c3b71f468b22bdd9803fded4189ec] FAILED [100%]
+
+=================================== FAILURES ===================================
+_ test_ab_baseline_geometry_is_byte_stable[STYLE_DENSE-1022-14-51-55bd30aa88175078322362003caca69e4eb8b08144742fb3155dda2bbc6258e5] _
+
+style_id = 'STYLE_DENSE', expected_seed = 1022, expected_count = 14
+expected_seams = 51
+expected_hash = '55bd30aa88175078322362003caca69e4eb8b08144742fb3155dda2bbc6258e5'
+
+    @pytest.mark.parametrize(("style_id", "expected_seed", "expected_count", "expected_seams", "expected_hash"), [
+        ("STYLE_DENSE", 1022, 14, 51,
+         "55bd30aa88175078322362003caca69e4eb8b08144742fb3155dda2bbc6258e5"),
+        ("STYLE_LARGE", 1021, 12, 45,
+         "382642e793c374405a31e4432a36e03b9a6c3b71f468b22bdd9803fded4189ec"),
+    ])
+    def test_ab_baseline_geometry_is_byte_stable(style_id, expected_seed, expected_count,
+                                                  expected_seams, expected_hash):
+        boundary = box(0, 0, 4000, 3000)
+        preset = load_builtin_style(style_id)
+        seed, stones, topology, _ = generator.generate(
+            boundary, style_id, reference_image=preset.image,
+        )
+        digest = hashlib.sha256(b"".join(g.wkb for _, g in sorted(stones.items()))).hexdigest()
+        assert seed == expected_seed
+        assert len(stones) == expected_count
+        assert len(topology.seams) == expected_seams
+>       assert digest == expected_hash
+E       AssertionError: assert '95ffb4fa407e...e710e6a584013' == '55bd30aa8817...dda2bbc6258e5'
+E
+E         - 55bd30aa88175078322362003caca69e4eb8b08144742fb3155dda2bbc6258e5
+E         + 95ffb4fa407ef89a83e55a732543c7e095d3ecc03760d764ab7e710e6a584013
+
+tests/test_ab_baseline_regression.py:29: AssertionError
+_ test_ab_baseline_geometry_is_byte_stable[STYLE_LARGE-1021-12-45-382642e793c374405a31e4432a36e03b9a6c3b71f468b22bdd9803fded4189ec] _
+
+style_id = 'STYLE_LARGE', expected_seed = 1021, expected_count = 12
+expected_seams = 45
+expected_hash = '382642e793c374405a31e4432a36e03b9a6c3b71f468b22bdd9803fded4189ec'
+
+    @pytest.mark.parametrize(("style_id", "expected_seed", "expected_count", "expected_seams", "expected_hash"), [
+        ("STYLE_DENSE", 1022, 14, 51,
+         "55bd30aa88175078322362003caca69e4eb8b08144742fb3155dda2bbc6258e5"),
+        ("STYLE_LARGE", 1021, 12, 45,
+         "382642e793c374405a31e4432a36e03b9a6c3b71f468b22bdd9803fded4189ec"),
+    ])
+    def test_ab_baseline_geometry_is_byte_stable(style_id, expected_seed, expected_count,
+                                                  expected_seams, expected_hash):
+        boundary = box(0, 0, 4000, 3000)
+        preset = load_builtin_style(style_id)
+        seed, stones, topology, _ = generator.generate(
+            boundary, style_id, reference_image=preset.image,
+        )
+        digest = hashlib.sha256(b"".join(g.wkb for _, g in sorted(stones.items()))).hexdigest()
+        assert seed == expected_seed
+        assert len(stones) == expected_count
+        assert len(topology.seams) == expected_seams
+>       assert digest == expected_hash
+E       AssertionError: assert 'a94d7e56d5c7...cebf67ecde3a9' == '382642e793c3...803fded4189ec'
+E
+E         - 382642e793c374405a31e4432a36e03b9a6c3b71f468b22bdd9803fded4189ec
+E         + a94d7e56d5c789fc38a7bdcb04869136a30b9433a76ec7bd04ccebf67ecde3a9
+
+tests/test_ab_baseline_regression.py:29: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_ab_baseline_regression.py::test_ab_baseline_geometry_is_byte_stable[STYLE_DENSE-1022-14-51-55bd30aa88175078322362003caca69e4eb8b08144742fb3155dda2bbc6258e5]
+FAILED tests/test_ab_baseline_regression.py::test_ab_baseline_geometry_is_byte_stable[STYLE_LARGE-1021-12-45-382642e793c374405a31e4432a36e03b9a6c3b71f468b22bdd9803fded4189ec]
+============================== 2 failed in 7.72s ===============================

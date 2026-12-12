@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/workspace/work/cli-fixed/NaturalStoneStudio-0.8.6-dev/../../repo/development/records/LOCAL/repair.py", line 10, in <module>
+    from natural_stone_studio.core.topology import build_shared_topology, validate_closed_regions
+ImportError: cannot import name 'build_shared_topology' from 'natural_stone_studio.core.topology' (/workspace/work/cli-fixed/NaturalStoneStudio-0.8.6-dev/natural_stone_studio/core/topology.py). Did you mean: 'build_shared_seam_topology'?

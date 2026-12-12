@@ -1,0 +1,27 @@
+{
+  "author_name": "Codex",
+  "endpoint": "Codex Cloud",
+  "session_id": "CLI-FIX-20261212",
+  "timestamp": "2026-12-12T16:26:14.820278+00:00",
+  "task": "CLI-FIX",
+  "issue": 5,
+  "branch": "codex/g0-086-audit",
+  "base_sha": "e0b627827bf3e31477cc7538b1a4e0237a210f6c",
+  "summary": "隔离恢复候选CLI检查参数修复和回归",
+  "files": [
+    "development/records/CLI-FIX/tests.txt",
+    "development/records/CLI-FIX/__pycache__",
+    "development/records/CLI-FIX/README.md",
+    "development/records/CLI-FIX/test_inspection.py",
+    "development/records/CLI-FIX/prepare.txt",
+    "development/records/CLI-FIX/inspection.patch",
+    "tools/prepare_candidate.py",
+    "HANDOFF.md",
+    "CHANGELOG.md",
+    "development/updates/CLI-FIX-Codex-01.json"
+  ],
+  "validation": [
+    "============================== 11 passed in 1.98s =============================="
+  ],
+  "bug_origin": "#1关联，恢复0.8.6 __main__.py:39未定义style_id，最初引入未定位"
+}
