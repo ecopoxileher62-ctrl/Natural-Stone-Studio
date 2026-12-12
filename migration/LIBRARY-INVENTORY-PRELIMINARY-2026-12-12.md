@@ -65,3 +65,14 @@ These hashes are recorded as targets only. No original image bytes were hashed i
 - No original image was renamed or replaced.
 - No SHA-256 of archive or image bytes was calculated in this pass.
 - No source baseline was promoted.
+
+
+## Additional exact reference asset recovery — 2026-12-12
+
+The earlier preliminary inventory did not include the separate top-level folder `/碎拼软件开发/04_意向图资产/`. A targeted listing found:
+- `CDE原始意向图/NSS_CDE_original_reference_assets.zip` — 137,468 bytes; SHA-256 `5685cd06551b6bf1d446dbc05e4ae58a47a2392134ee13aea4c890cc01bb3054`; ZIP integrity PASS.
+- `CDE风格学习/C_STYLE_REFERENCE.webp` — 59,910 bytes; `D_STYLE_REFERENCE.webp` — 44,994 bytes; `E_STYLE_REFERENCE.webp` — 32,000 bytes; plus style profiles and learning documentation.
+- The canonical package contains C/D/E exact original upload files and ASSET_MANIFEST. Dimensions and individual SHA-256 values are recorded in `references/ABCDE-ORIGINAL-IMAGE-REGISTER.md`.
+- A/B exact bytes were extracted from `02_开发检查点/NSS-development-checkpoint-0.6.15.zip` and matched the approved hashes.
+- This corrects the earlier assumption that C/D/E raw originals were not recoverable. The five image binaries are still not committed to GitHub.
+- Exact 0.8.6-dev source ZIP and wheel were not found in the inspected Library folders; G0 requires recovery from the original development workspace or owner upload.
