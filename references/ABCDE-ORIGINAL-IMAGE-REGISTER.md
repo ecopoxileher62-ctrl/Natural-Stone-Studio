@@ -74,3 +74,8 @@ Image identity and original-byte recovery do not prove automatic vectorization, 
 - ZIP integrity: PASS, 7 entries.
 - Extracted all five images; dimensions and SHA-256 exactly match the register above.
 - This is a complete owner handoff package in the Library. The five individual binaries are still not committed to GitHub.
+
+
+## 2026-12-12 仓库建设更新（当前口径）
+
+五张原图已逐字节导入 `references/originals/`，机器清单为 `references/originals/MANIFEST.json`。旧文中“原图尚未提交”的表述是本轮前的历史状态；以此更新、HANDOFF及最终远端commit为准。唯一图像基准和逐项视觉检查见 `references/README.md` 与 `governance/VISUAL-ACCEPTANCE.md`；协同控制见 `governance/CONTROL-MANUAL.md`。G0仍未通过。治理文档/原图迁移可依用户本轮仓库建设授权集成，不代表源代码基线批准。

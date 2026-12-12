@@ -66,3 +66,8 @@ Until G0 is passed:
 - Current authorization: G0 read-only recovery/audit only. No large-scale generator implementation or G1 work until G0 PASS and owner baseline approval.
 - Public repository visibility is read access only. Every endpoint must independently confirm authenticated write access; never test write access by committing directly to main.
 - If an endpoint cannot access the project Library or exact original source files, it must report the missing artifact and stop rather than reconstructing it from summaries.
+
+
+## 2026-12-12 仓库建设更新（当前口径）
+
+五张原图已逐字节导入 `references/originals/`，机器清单为 `references/originals/MANIFEST.json`。旧文中“原图尚未提交”的表述是本轮前的历史状态；以此更新、HANDOFF及最终远端commit为准。唯一图像基准和逐项视觉检查见 `references/README.md` 与 `governance/VISUAL-ACCEPTANCE.md`；协同控制见 `governance/CONTROL-MANUAL.md`。G0仍未通过。治理文档/原图迁移可依用户本轮仓库建设授权集成，不代表源代码基线批准。

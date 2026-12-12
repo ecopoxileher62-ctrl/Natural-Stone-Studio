@@ -225,3 +225,8 @@ G1必须先完成架构评审；不要求开发端此时写完整引擎。
 - The exact 0.8.6-dev source archive and wheel are not present in the GitHub tree or the project Library folders inspected. Their SHA-256 values remain checkpoint-reported only. G0 cannot independently reproduce source fixes or approve that candidate until the exact bytes are recovered from the original development workspace or provided by the owner.
 - C/D/E original user-upload bytes are recovered and SHA-256 verified in the Library package. A/B exact hashes are verified from the 0.6.15 checkpoint. All five image binaries still need migration to GitHub and clean-clone rehash.
 - G0 can proceed with read-only inventory/provenance work and exact ABCDE binary migration on a dedicated branch. No product-source edits or core generator changes are authorized.
+
+
+## 2026-12-12 仓库建设更新（当前口径）
+
+五张原图已逐字节导入 `references/originals/`，机器清单为 `references/originals/MANIFEST.json`。旧文中“原图尚未提交”的表述是本轮前的历史状态；以此更新、HANDOFF及最终远端commit为准。唯一图像基准和逐项视觉检查见 `references/README.md` 与 `governance/VISUAL-ACCEPTANCE.md`；协同控制见 `governance/CONTROL-MANUAL.md`。G0仍未通过。治理文档/原图迁移可依用户本轮仓库建设授权集成，不代表源代码基线批准。

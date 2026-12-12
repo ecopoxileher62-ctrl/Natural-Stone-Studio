@@ -24,9 +24,7 @@
     "Do not treat 0.8.6-dev as visually accepted or production-ready.",
     "Do not choose a baseline by version number alone.",
     "Do not reintroduce seamless base-unit generation; V2.0 explicitly cancels it.",
-    "All five original image byte identities are verified in the project Library/source packages; do not claim GitHub binary migration is complete until clean-clone hashes pass.",
-    "Do not start large-scale generator rewrite before G0 approval.",
-    "A/B/C/D/E source-image identities are hash-verified in Library/checkpoint packages, but the five binary files are not yet committed to GitHub."
+    "Do not start large-scale generator rewrite before G0 approval."
   ],
   "reference_assets": {
     "A": "EXACT IMAGE BYTES VERIFIED IN 0.6.15 CHECKPOINT; standalone upload-location provenance pending; not visually accepted",
@@ -34,6 +32,6 @@
     "C": "ORIGINAL USER-UPLOAD BYTES RECOVERED AND SHA-256 VERIFIED in NSS_CDE_original_reference_assets.zip",
     "D": "ORIGINAL USER-UPLOAD BYTES RECOVERED AND SHA-256 VERIFIED in NSS_CDE_original_reference_assets.zip",
     "E": "ORIGINAL USER-UPLOAD BYTES RECOVERED AND SHA-256 VERIFIED in NSS_CDE_original_reference_assets.zip",
-    "github_binary_migration": "NOT YET COMMITTED — all five binaries require a GitHub commit from a clean source package"
+    "github_binary_migration": "FIVE ORIGINAL BINARIES INCLUDED; verify hashes with tools/verify_governance.py at checked-out commit"
   }
 }

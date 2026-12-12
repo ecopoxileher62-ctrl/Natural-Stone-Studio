@@ -41,3 +41,8 @@ Follow V2.0 and DECISIONS.md. No AI-generated or network images as references. O
 
 ## Public repository
 This repository is public. Never upload secrets, credentials, access tokens, private account data or unrelated personal information. User-approved project images may be public only within the explicit scope approved by the owner.
+
+
+## 2026-12-12 仓库建设更新（当前口径）
+
+五张原图已逐字节导入 `references/originals/`，机器清单为 `references/originals/MANIFEST.json`。旧文中“原图尚未提交”的表述是本轮前的历史状态；以此更新、HANDOFF及最终远端commit为准。唯一图像基准和逐项视觉检查见 `references/README.md` 与 `governance/VISUAL-ACCEPTANCE.md`；协同控制见 `governance/CONTROL-MANUAL.md`。G0仍未通过。治理文档/原图迁移可依用户本轮仓库建设授权集成，不代表源代码基线批准。
