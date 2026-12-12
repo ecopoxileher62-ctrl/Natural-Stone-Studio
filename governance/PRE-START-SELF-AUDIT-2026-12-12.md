@@ -89,10 +89,10 @@ The exact ZIP and wheel were not found in the GitHub tree or the inspected proje
 ## 5. Authorization
 
 **Allowed now**
-- Read-only G0 source/archive/Library inventory, hash verification and source-tree comparison.
+- G0 source/archive/Library inventory, hash verification and source-tree comparison (read-only for product source).
 - Recover exact 0.8.6-dev ZIP/wheel from the producing endpoint and upload originals to the Library.
 - Verify historical candidate lineage and P0 A/B fixes without editing product source.
-- Migrate the five verified original image bytes to GitHub on a dedicated G0 branch, without recompression, then verify from a clean clone.
+- Migrate the five verified original image bytes and G0 documentation to GitHub on a dedicated G0 branch, without recompression, then verify from a clean clone. This does not authorize product source-code changes.
 - Review PR #8 and report conflicts or V2.0 discrepancies.
 
 **Not allowed yet**
@@ -111,7 +111,7 @@ The exact ZIP and wheel were not found in the GitHub tree or the inspected proje
 5. Issue #7 main protection, governance CI and independent clone/three-endpoint smoke test complete.
 6. One active writer per Issue and explicit branch/PR ownership.
 
-Until these are satisfied, the correct status is **G0 RECOVERY/AUDIT ONLY — NO PRODUCT SOURCE-CODE DEVELOPMENT**.
+Until these are satisfied, the correct status is **G0 RECOVERY/AUDIT + EXACT ASSET MIGRATION ONLY — NO PRODUCT SOURCE-CODE DEVELOPMENT**.
 
 ## 7. Audit limitations
 
