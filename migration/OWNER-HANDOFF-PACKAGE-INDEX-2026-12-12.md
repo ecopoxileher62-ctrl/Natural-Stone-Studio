@@ -37,3 +37,8 @@ These packages are Library source evidence. Their five image binaries have not y
 Persistent Library path: `/碎拼软件开发/04_意向图资产/NSS-ABCDE-ORIGINAL-REFERENCES-COMPLETE-20261212.zip`.
 
 The five binary files are not yet committed into GitHub. This package is the exact owner-distributable handoff for Codex/Work endpoints that cannot access the Library directly.
+
+
+| Package | Size (bytes) | SHA-256 | Scope | Status |
+|---|---:|---|---|---|
+| `NSS-ABCDE-ORIGINAL-REFERENCES-COMPLETE-20261212.zip` | 684702 | `575f8d5fd946a5b9132595ca2765997eed6bf000107c3d4bb9cb62117d91d740` | Exact original A/B/C/D/E images, README and manifest | ZIP integrity PASS; all five image dimensions and hashes re-verified |
