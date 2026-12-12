@@ -34,3 +34,12 @@ Governance branch: `governance/github-sync-bootstrap`
 
 ## Rules for receiving agents
 Read `AGENTS.md`, `SYNC-PROTOCOL.md`, `TASK-BOARD.md`, and this file before acting. Start with a read-only inventory. Do not declare migration complete or update the formal version pointer without evidence.
+
+
+## V2.0 development governance added
+- Roadmap and mandatory stage gates: `governance/DEVELOPMENT-ROADMAP-AND-ACCEPTANCE-GATES.md`.
+- Append-only technical acceptance log: `governance/ACCEPTANCE-LOG.md`.
+- Current active task: [G0 Issue #6 — Recover 0.8.6-dev and lock authoritative baseline](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/issues/6).
+- Current HOLD point: G0. G1–G5 remain blocked until sequential acceptance.
+- Governance PR #4 remains open and GitHub currently reports mergeable=false; do not assume these changes are on main.
+- No software source baseline has been accepted or promoted. No production release is claimed.
