@@ -36,3 +36,11 @@ Follow the latest owner-approved master specification. Existing known constraint
 
 ## Public repository warning
 This repository is public. Never upload API keys, access tokens, passwords, private credentials, confidential third-party data, or personal information unrelated to the project. User-approved project references may be public only under the owner's explicit direction.
+
+## Mandatory development roadmap and acceptance holds
+- Follow `governance/DEVELOPMENT-ROADMAP-AND-ACCEPTANCE-GATES.md` for all work.
+- G0, G1, G2, G3, G4, and G5 are mandatory HOLD points. Stop at each gate and request whole-stage review by the ChatGPT chief technical lead. Do not proceed to the next phase until an explicit PASS and release instruction is recorded in `governance/ACCEPTANCE-LOG.md`.
+- Developer self-tests or another endpoint's approval do not constitute chief technical acceptance.
+- Routine fixes within an approved phase may proceed autonomously; changes to core architecture, generator route, hard constraints, reference images, visual standards, fabrication rules, or gate sequence require prior review.
+- At a HOLD point, submit the exact candidate commit SHA, reproducible commands, full logs, metrics, raw outputs, failure cases, regression comparison, and known limitations. Missing evidence = NOT VERIFIED, not PASS.
+- Never start large-scale core-engine rewrite while G0 baseline selection is unresolved. The reported 0.8.6-dev state must be recovered from actual source artifacts and verified, not inferred from conversation/version labels.
