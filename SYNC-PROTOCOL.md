@@ -1,3 +1,5 @@
+> 2026-12-13权限更新：当前开发端可承担技术负责人/集成者，不依赖固定ChatGPT旧会话，也不要求用户审批源码/算法/基线。质量证据与实际分支保护仍有效。成本及用户两类验收见governance/COST-AND-AUTONOMY.md。
+
 # Multi-agent GitHub Sync Protocol
 
 Repository: `ecopoxileher62-ctrl/Natural-Stone-Studio` (public). GitHub is the single source of truth for active code, issues, PRs, decisions, and task state. The Library is a separate archive, not a Git remote.
@@ -63,7 +65,7 @@ Until G0 is passed:
 - Different endpoints may work in parallel only on separate, explicitly assigned Issues with non-overlapping files and dependencies. All integration still occurs by PR review.
 - Before claiming a task, post: endpoint name, operator, branch name, base commit SHA, intended paths, and expected handoff time. On completion, post candidate commit SHA and release the task.
 - If a lock owner is unavailable, do not assume the lock expired. Ask the project owner to explicitly reassign it.
-- Current authorization: G0 read-only recovery/audit only. No large-scale generator implementation or G1 work until G0 PASS and owner baseline approval.
+- Current product gate remains evidence-based. Technical baseline approval is now delegated to the current development/integration lead; G0 still needs actual PASS before dependent implementation.
 - Public repository visibility is read access only. Every endpoint must independently confirm authenticated write access; never test write access by committing directly to main.
 - If an endpoint cannot access the project Library or exact original source files, it must report the missing artifact and stop rather than reconstructing it from summaries.
 

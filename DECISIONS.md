@@ -29,7 +29,7 @@ This file is the concise index of owner-approved product decisions. The complete
 - **0.8.6-dev:** current reported development checkpoint with source archive and wheel hashes recorded in `DEVELOPMENT-CHECKPOINT.md`; restored as immutable audit archives in recovery/0.8.6, not yet approved as authoritative baseline, and not a formal release.
 - **A/B:** exact approved byte hashes are verified inside `NSS-development-checkpoint-0.6.15.zip`; standalone upload-location provenance still requires verification.
 - **C/D/E:** exact original user-upload bytes, dimensions and SHA-256 are independently verified in `NSS_CDE_original_reference_assets.zip`; five binaries are now committed and clean-clone hashes passed (PR #11).
-- **G0:** only currently open phase. No large-scale engine rewrite before G0 PASS and owner baseline approval.
+- **G0:** only currently open phase. No large-scale engine rewrite before evidence-backed G0 PASS; technical baseline selection is delegated to development/integration lead (owner instruction 2026-12-13).
 
 ## Open technical decisions — must not guess
 
@@ -68,3 +68,8 @@ B-r2-20261212：references/originals/B/REF-B-original.webp，SHA256 b0d1d9787763
 ## 2026-12-12 REPO-05 用户新增成果交付要求
 
 全部开发成果必须在本GitHub仓库（Git/同仓库Releases/已批准LFS）可获取；本地仅临时工作区，无关聊天不需同步，有效需求与决定必须整理入库。该要求取代旧规则允许仅靠外部私有归档交接的口径。更新须署名，未完成成果也推送可恢复检查点；远端获取未验证不声称交付完整。不变更产品总纲、原图身份或阶段放行。Issue #23。
+
+
+## 2026-12-13 REPO-06 用户成本与技术自治授权
+
+用户只负责视觉和施工功能验收，其余技术判断交给开发端。开发/集成端承担技术负责人角色，自行做算法、架构、技术基线、修复、测试和内部阶段放行，不再等待用户或固定旧会话审批；真实质量证据不能省略。成本规则见governance/COST-AND-AUTONOMY.md：默认节约、定点读取、工具代算、完整功能块、有限实验、相关检查，不擅自高成本模型/多代理/付费资源。新增支出需具体额度授权；无法读平台账单如实标未提供。本条覆盖旧用户技术审批口径，不改变总纲正文或原始ABCDE，不把任何现有Gate改为PASS。Issue #26。
