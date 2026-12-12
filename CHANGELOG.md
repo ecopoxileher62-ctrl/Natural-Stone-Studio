@@ -15,3 +15,12 @@ All notable repository changes are recorded here. This log distinguishes reposit
 - Added append-only `governance/ACCEPTANCE-LOG.md`; all gates currently NOT VERIFIED/BLOCKED pending evidence.
 - Updated `AGENTS.md` and `TASK-BOARD.md` to require chief technical acceptance before phase advancement.
 - Opened G0 baseline recovery Issue #6; no source baseline has been promoted.
+
+
+## 2026-12-12 — Startup self-audit corrections
+- Expanded development plan to G0–G6 and added complete V2.0 chapter traceability.
+- Added DECISIONS.md and explicit open technical decisions; documented V2.0 cancellation of seamless base-unit generation.
+- Reconciled CURRENT-VERSION.json and README with the 0.8.6-dev checkpoint and the fact that main still lacks application source/tests/build workflow.
+- Updated three-endpoint sync rules to single-writer, Issue/branch/PR handoff; no automatic live sync is claimed.
+- Opened Issue #7 for main protection, governance CI and three-endpoint smoke test. Branch protection is NOT VERIFIED (API permission denied); repository rulesets list returned empty.
+- Updated G0 Issue #6 to verify the exact 0.8.6-dev source/wheel hashes and audit Issue #1 findings before any source modification.
