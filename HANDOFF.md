@@ -13,7 +13,7 @@
 
 1. 执行BOOTSTRAP里的标准库核验；用NEXT-ACTIONS选择任务并先查看现有负责人。
 2. 优先Issue #5：隔离解包已恢复候选，核验#1各P0条目，记录依赖与实际测试、复用/替换矩阵。不要在包里修产品代码，也不要沿用包内旧规则覆盖根目录总纲。
-3. Issue #7可独立进行真实端点接入；main保护仍需管理员核验，不能把同端多clone说成三端通过。
+3. Issue #7剩余项为真实端点接入：main保护已于2026-12-13实测生效（见下方记录与governance/BRANCH-PROTECTION-VERIFICATION.md），不能把同端多clone说成三端通过。
 4. 最后#6汇总G0建议交总工/用户审查，未放行不启动后续阶段。
 
 本轮候选测试尝试因缺pytest未执行；原报告67通过不代表本轮通过。包内旧C/D命名素材不是当前批准C/D，视觉一律用仓库根references/originals。
@@ -39,6 +39,18 @@ B-r2-20261212：references/originals/B/REF-B-original.webp，SHA256 b0d1d9787763
 ## 用户验收职责澄清（#28）
 
 Codex / Codex Cloud / UX-SCOPE-20261212。用户负责视觉效果与软件全部功能、操作流程和使用逻辑的实际试用验收，施工交付属于该范围。技术实现和测试由开发端负责。详见 governance/COST-AND-AUTONOMY.md。下一端按该职责提供可试功能块。文档更新，不代表任何功能已实现或验收。
+
+
+## 2026-12-13 治理链路修复与 main 保护生效
+
+WorkBuddy / WorkBuddy Windows / NSS-WB-20261213-0047。main 已推进到 21be0295a3e3227d4b4c3fceb87dac62fd5ba39d。
+
+两处新端起步阻断已修复并合入：Windows CRLF 检出导致冻结哈希误报（PR #30）；main 上一份 alias 字段署名日志使 `session_start.py` 崩溃（PR #31）。main 分支保护已配置并做真实拒绝测试（直推 main 被 GH006 拒绝），证据见 governance/BRANCH-PROTECTION-VERIFICATION.md 与 Issue #7。
+
+对下一端的影响：Windows 新克隆执行 `python3 tools/session_start.py --fetch` 现在可直接得到 head/main/gate/待办与最近署名日志；任何更新必须走 PR 且通过 governance 检查，直推 main 会被拒绝；#25 等既有分支基线早于新 main，合并前需同步。
+
+未放行项不变：G0、源码基线、视觉、加工、施工图、三端独立接入均 NOT VERIFIED。
+
 
 
 ## 用户补充：施工功能验收包含完整软件功能试用（2026-12-13）

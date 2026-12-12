@@ -72,3 +72,14 @@ A–E原始二进制、SHA清单、唯一视觉基准规程、控制手册、记
 ## 用户功能与使用验收范围（#28）
 
 Codex 明确第二类验收包含全部软件功能与操作逻辑，更新开发规则和通用提示词。未改产品要求或实现。
+
+
+## GOV-CRLF / GOV-STARTUP / GOV-PROTECT — 2026-12-13
+
+署名：WorkBuddy / WorkBuddy Windows / NSS-WB-20261213-0047。
+
+- 修复 Windows core.autocrlf=true 检出 CRLF 导致冻结身份锁与总纲哈希误报，新端起步检查恒失败（PR #30）。
+- 修复 main 上一份使用 actor/session_instance 的署名日志使 `session_start.py` 崩溃，新端无法起步；改为别名兼容、坏日志降级记录（PR #31）。
+- 配置并实测 main 分支保护：必须经 PR、必须通过 governance 检查、禁强推/禁删除、管理员同受约束；真实直推 main 被 GH006 拒绝（Issue #7）。
+- 同步 PROJECT-STATE readiness.branch_protection=PASS、TASK-BOARD、BRANCH-PROTECTION-VERIFICATION 与交接入口。
+- G0、源码基线、视觉、加工、施工图状态不变，均 NOT VERIFIED；本轮无产品源码改动。
