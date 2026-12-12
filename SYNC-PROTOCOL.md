@@ -1,33 +1,57 @@
 # Multi-agent GitHub Sync Protocol
 
-## Repository
-`ecopoxileher62-ctrl/Natural-Stone-Studio` — public repository. Public visibility permits anyone to read and clone; write access remains permission-controlled.
+Repository: `ecopoxileher62-ctrl/Natural-Stone-Studio` (public). GitHub is the single source of truth for active code, issues, PRs, decisions, and task state. The Library is a separate archive, not a Git remote.
 
-## Session start
-1. Fetch latest `main`.
-2. Read the required control documents listed in `AGENTS.md`.
-3. Inspect open Issues, PRs, and active branches.
-4. Confirm the task is unclaimed or coordinate with its current owner.
-5. Branch from the latest main commit.
+## Three endpoint roles
 
-## Task isolation
-- One Issue = one accountable task owner.
-- Separate branches per task and contributor.
-- Avoid concurrent edits to the same core modules.
-- If overlap is unavoidable, coordinate before editing and nominate one integration owner.
-- Record branch, base SHA, and changed paths in the Issue.
+- ChatGPT conversation: chief technical lead, requirements clarification, architecture decisions, evidence review and whole-stage acceptance.
+- Codex: code execution and repository changes within its assigned Issue/branch.
+- ChatGPT Work: multi-step implementation, repository/file analysis and coordination within its assigned Issue/branch.
 
-## Delivery
-A PR must include scope, changed files, tests actually run, results, benchmark data when relevant, known limitations, and next steps. Link the Issue and update project control files. Attach large binaries as GitHub Release assets or another approved artifact store; keep manifests and SHA-256 checksums in Git.
+Roles can rotate, but there is no automatic shared live workspace or guaranteed instant notification. All endpoints must synchronize explicitly through GitHub.
 
-## Integration
-- Required checks and review must pass before merge.
-- Rebase/merge only after fetching current main and reviewing conflicts.
-- Never force-push main.
-- After merge, every active agent fetches main before continuing.
+## Mandatory session start
+
+1. Fetch latest `main`; record full commit SHA and timestamp.
+2. Read in this order: `README.md`, complete V2.0 master spec, `AGENTS.md`, `DECISIONS.md`, `DEVELOPMENT-CHECKPOINT.md`, `CURRENT-VERSION.json`, `TASK-BOARD.md`, `SYNC-PROTOCOL.md`, `governance/DEVELOPMENT-ROADMAP-AND-ACCEPTANCE-GATES.md`, `governance/ACCEPTANCE-LOG.md`, and the assigned Issue/PR.
+3. Check open Issues, PRs, branches, active owners and recent main commits.
+4. Confirm the current GATE is explicitly open. If status is HOLD/BLOCKED/NOT VERIFIED, do not start out-of-scope implementation.
+5. Record the base SHA, assigned owner, task scope and paths in the Issue.
+
+## Single-writer / task isolation
+
+- One Issue has one named writing owner at a time.
+- Other endpoints may review/read or work on a separate non-overlapping Issue and branch.
+- Never have two endpoints edit the same core file or branch concurrently.
+- If the owner changes from Codex to Work or ChatGPT, the outgoing owner must first commit/push or package its exact work, update Issue with commit SHA and uncommitted-file status, then explicitly hand over.
+- A new endpoint must fetch the latest branch and inspect the diff before editing.
+- The Library is not a lock service. Use the Issue owner/branch as the coordination lock.
+
+## Branch and PR rules
+
+- One task = one feature branch from latest main.
+- Never push directly to main; never force-push; never reset/overwrite another endpoint's work.
+- PR must link its Issue, include base SHA, exact changed files, test commands/results, raw evidence, known limitations and rollback.
+- Governance and source-code changes should not be mixed in one PR unless necessary.
+- Do not merge until required review/checks pass and the applicable gate is open.
+- After merge, all endpoints fetch main again and record the new SHA before continuing.
 
 ## Notifications and freshness
-Use GitHub Issues, PR subscriptions, repository Watch notifications, and commit history to detect changes. Notifications are hints, not proof of synchronization: always fetch and compare the latest main SHA.
 
-## Recovery
-If an agent finds unexpected commits, a changed baseline, missing files, or contradictory requirements, stop edits, preserve local work on its branch, and report exact SHAs and paths. Never resolve by deleting or overwriting unknown work.
+GitHub Watch/Issue/PR notifications are reminders only. They do not prove another endpoint has synchronized. Every endpoint must check main SHA at session start and immediately before submitting a PR. If the SHA changed, fetch and review the new commits before continuing.
+
+## Conflict and failure protocol
+
+If a file changed unexpectedly, the base SHA moved, a task overlaps, or source-of-truth files conflict:
+1. Stop writes to affected paths.
+2. Preserve local changes on the task branch.
+3. Report both SHAs, paths, diffs and tests.
+4. Ask the integration owner to decide the merge order.
+5. Never resolve conflicts by deleting unknown work or choosing the newest version number.
+
+## Current restricted mode
+
+Until G0 is passed:
+- Allowed: read-only history/source inventory, hashes, source-tree comparisons, test reproduction in isolated copies, original-image provenance recovery, baseline proposal.
+- Not allowed: large-scale source rewrite, core algorithm replacement, baseline promotion, changing hard product constraints, visual sign-off, or starting G1–G6 implementation.
+- G0's active Issue #6 is the sole source-baseline task. Issue #1's P0 generator findings must be audited as part of G0; do not run duplicate independent fixes.
