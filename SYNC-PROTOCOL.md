@@ -53,7 +53,7 @@ If a file changed unexpectedly, the base SHA moved, a task overlaps, or source-o
 
 Until G0 is passed:
 - Allowed: read-only history/source inventory, hashes, source-tree comparisons, test reproduction in isolated copies, original-image provenance recovery, baseline proposal.
-- Not allowed: large-scale source rewrite, core algorithm replacement, baseline promotion, changing hard product constraints, visual sign-off, or starting G1–G6 implementation.
+- Not allowed: product source-code edits, large-scale source rewrite, core algorithm replacement, baseline promotion, changing hard product constraints, visual sign-off, or starting G1–G6 implementation.
 - G0's active Issue #6 is the sole source-baseline task. Issue #1's P0 generator findings must be audited as part of G0; do not run duplicate independent fixes.
 
 
