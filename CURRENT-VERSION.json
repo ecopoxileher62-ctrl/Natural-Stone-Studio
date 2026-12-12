@@ -13,7 +13,7 @@
     "source_manifest": "223/223 reported matched; ZIP CRC reported PASS in DEVELOPMENT-CHECKPOINT.md",
     "wheel": "natural_stone_studio-0.8.6.dev0-py3-none-any.whl",
     "wheel_sha256": "6b6748fbd28edf5f9fb272350eb8c68c0ae324ce7b8fbba00761105a193bb762",
-    "evidence_status": "CHECKPOINT-REPORTED — archive/wheel binaries not currently found in GitHub tree or project Library inventory during pre-start audit"
+    "evidence_status": "CHECKPOINT-REPORTED — exact 0.8.6-dev archive/wheel binaries were not found in the GitHub tree or project Library folders inspected; recover them from the original development workspace or owner upload."
   },
   "candidate_status": "NOT ACCEPTED — 120 m² A/B machine diagnostics below target; A concavity/compactness and adjacency remain unresolved; human visual acceptance not granted.",
   "formal_release": null,
@@ -25,6 +25,15 @@
     "Do not choose a baseline by version number alone.",
     "Do not reintroduce seamless base-unit generation; V2.0 explicitly cancels it.",
     "Do not claim ABCDE originals are complete; C/D/E raw bytes remain unrecovered.",
-    "Do not start large-scale generator rewrite before G0 approval."
-  ]
+    "Do not start large-scale generator rewrite before G0 approval.",
+    "C/D/E original bytes are now verified in the Library package, but are not yet committed to GitHub."
+  ],
+  "reference_assets": {
+    "A": "EXACT IMAGE BYTES VERIFIED IN 0.6.15 CHECKPOINT; standalone upload-location provenance pending; not visually accepted",
+    "B": "EXACT IMAGE BYTES VERIFIED IN 0.6.15 CHECKPOINT; standalone upload-location provenance pending; not visually accepted",
+    "C": "ORIGINAL USER-UPLOAD BYTES RECOVERED AND SHA-256 VERIFIED in NSS_CDE_original_reference_assets.zip",
+    "D": "ORIGINAL USER-UPLOAD BYTES RECOVERED AND SHA-256 VERIFIED in NSS_CDE_original_reference_assets.zip",
+    "E": "ORIGINAL USER-UPLOAD BYTES RECOVERED AND SHA-256 VERIFIED in NSS_CDE_original_reference_assets.zip",
+    "github_binary_migration": "NOT YET COMMITTED — all five binaries require a GitHub commit from a clean source package"
+  }
 }
