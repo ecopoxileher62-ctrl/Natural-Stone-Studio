@@ -1,49 +1,37 @@
 # Natural Stone Studio
 
-Natural Stone Studio is a general-purpose natural-stone paving design and CAD construction-documentation application.
+天然毛石碎拼铺装设计与施工图软件。GitHub是多开发端共同使用的代码、任务、决策、验收和交接事实源。
 
-## Highest-priority product authority
+**当前阶段：G0恢复与基线核验。完整应用源码尚未集成main；不能宣称已可构建、视觉合格或正式可用。** 其他源码候选分支须先比较核验，禁止盲目合并覆盖。
 
-Read the complete `docs/master-spec/NSS_Product_Requirements_Technical_Control_Master_V2.0.md` before planning, coding, or accepting work. It supersedes older summaries and V1.0 documents.
+## 开发必读
 
-Key V2.0 locks:
-- General-purpose generation inside arbitrary legal CAD boundaries.
-- User-selected single reference image per generation; never blend styles unless the user explicitly enables a future controlled blend.
-- 70–80%+ target visual morphology similarity, finally judged by the user.
-- At least five real effective edges per stone; no triangles/four-sided stones, four-way nodes, cross-junctions, long continuous seams, wedges, narrow fragments, or malformed boundary stones.
-- P/M/S area target 35/50/15 (tolerance 30–40 / 45–55 / 10–20), controlled during generation.
-- Default joint width 0 mm.
-- Manufacturer raw-block constraints must participate during generation, including individual stone fit, block layout and utilization.
-- DXF layers: `0A-景观主线` (ACI 4), `OF-填充` (ACI 251), `0F-铺装编号` (ACI 7).
-- Unique shared seams; each seam is a separate PL object and stone regions must be closed and fillable.
-- Detailed stone shop drawings, numbering, statistics and manufacturer schedules are mandatory.
-- **Seamless base-unit generation, tiling and export are explicitly cancelled by V2.0. Do not reintroduce them from older specifications.**
+| 文件 | 用途 |
+|---|---|
+| [完整总纲V2.0](docs/master-spec/NSS_Product_Requirements_Technical_Control_Master_V2.0.md) | 最高产品依据，必须完整阅读 |
+| [控制手册](governance/CONTROL-MANUAL.md) | 多端权限、变更、风险与验收 |
+| [AGENTS](AGENTS.md) / [协同协议](SYNC-PROTOCOL.md) | 每端开始、执行、提交、交接流程 |
+| [原始A–E图](references/README.md) | 当前唯一图像基准及原始文件入口 |
+| [视觉验收规程](governance/VISUAL-ACCEPTANCE.md) | 形态、咬合、级配、线缝、边界逐项检查 |
+| [开发路线与关卡](governance/DEVELOPMENT-ROADMAP-AND-ACCEPTANCE-GATES.md) | G0–G6，关键节点整体验收后再继续 |
+| [当前交接](HANDOFF.md) / [任务板](TASK-BOARD.md) / [状态](CURRENT-VERSION.json) | 当前阻塞与下一步 |
+| [决策](DECISIONS.md) / [验收日志](governance/ACCEPTANCE-LOG.md) / [更新日志](CHANGELOG.md) | 已裁定事项和可追踪记录 |
+| [开发记录模板](development/RECORD-TEMPLATE.md) | 每端提交可复现证据 |
 
-## Original image rule
+## 视觉与产品硬约束
 
-- Only exact user-uploaded original images or images explicitly approved by the user may be used.
-- No AI-generated substitutes, web images, stock images, or redrawn/recompressed source replacements.
-- Every generation selects exactly one reference identity.
-- The ABCDE register is `references/ABCDE-ORIGINAL-IMAGE-REGISTER.md`.
-- Current status: A/B exact hashes are verified inside the 0.6.15 checkpoint archive; standalone upload-location provenance remains pending. C/D/E original user-upload bytes have been recovered from the canonical Library package and independently SHA-256/dimension verified. A complete five-image owner handoff ZIP is available in the Library: `04_意向图资产/NSS-ABCDE-ORIGINAL-REFERENCES-COMPLETE-20261212.zip` (SHA-256 recorded in the reference register). None of the five image binaries has yet been committed to GitHub.
+当前视觉开发与验收只认用户原始A、B、C、D、E。五图已按原始字节纳入 `references/originals/`；身份、大小、尺寸、SHA-256见清单。一次生成绑定一张，不混合平均。禁止生成/网络/描绘/压缩副本替代；真实软件输出必须直接与相应原图对照。
 
-## Current development status
+必须比较砖块形态、凸凹咬合、邻接、线型、方向、大小分布和空间节奏，避免卵石、气泡、机械蜂窝、波纹锯齿。正式视觉面积120 m²；70–80%以上目标由用户认可，机器分数不能冒充视觉通过。
 
-- Latest documented candidate: **0.8.6-dev** (see `DEVELOPMENT-CHECKPOINT.md`).
-- 0.8.6-dev source archive and wheel hashes are recorded in the checkpoint, and its manifest/ZIP checks are reported as passing by the handoff. However, the actual 0.8.6-dev source archive and wheel are **not currently present in this GitHub repository tree or the project Library inventory checked for this audit**. The source tree is not yet imported into GitHub.
-- 0.8.6-dev is not visually accepted or production-approved. Its reported 120 m² diagnostics remain below the user's visual target; A concavity/compactness and adjacency remain unresolved.
-- The earlier 0.8.5 geometry-only global optimizer is visually rejected and must not replace the reference-guided A/B route.
-- This repository currently contains governance and audit documents, not a complete buildable application source tree.
+每块≥5条真实有效边，包括边界板；禁止假折点、三角、规则四边、楔形、碎片、四岔、十字及贯通缝。默认缝宽0 mm。P/M/S面积目标35/50/15%，允许30–40/45–55/10–20%，生成阶段控制，不能改标签凑数。重叠尺寸档的正式分类不得猜测。
 
-## Mandatory roadmap and gates
+支持任意合法CAD边界、孔洞、多区域、生成期荒料约束、人工调整、编号、大样及统计。共享缝唯一；DXF图层 `0A-景观主线` 色4、`OF-填充` 色251、`0F-铺装编号` 色7，每根相邻分缝为独立PL、区域可闭合填充。V2.0已取消基础单元生成/拼接/重复/导出。
 
-Follow `governance/DEVELOPMENT-ROADMAP-AND-ACCEPTANCE-GATES.md`.
-G0 is the only active gate. G1–G6 are blocked until sequential whole-stage acceptance is recorded in `governance/ACCEPTANCE-LOG.md`.
+## 同步与检查
 
-## Multi-endpoint workflow
+各端开始及提交前fetch最新main并记录完整SHA，一个Issue一个写入负责人、一个任务分支；经PR复核集成。所有更新须推送并留下记录，本地完成不等于已同步。常规工作在放行阶段自主完成；关键架构、算法、质量门和阶段整体验收由总工裁定，视觉与正式发布保留用户批准权。
 
-Read `AGENTS.md`, `SYNC-PROTOCOL.md`, `TASK-BOARD.md`, `CURRENT-VERSION.json`, and `HANDOFF.md` before work. All endpoints must fetch latest main and use isolated branches/PRs. Public visibility does not grant write permission; each endpoint must verify authenticated GitHub write access. No endpoint may claim a task until it is assigned/claimed in its Issue. Do not run multiple writers on the same task or files.
+执行 `python3 tools/verify_governance.py` 检查五图及治理文件。治理CI只验证这些项目，不代表应用构建或视觉通过。main分支保护及三端独立读写/交接实测仍由Issue #7跟踪；不能声称已经自动实时同步。
 
-## Honest status
-
-The repository is not yet a complete software source-of-truth. G0 recovery and source import must finish before normal feature development starts. G0 read-only audit/recovery and exact ABCDE binary migration on a dedicated branch may begin; no product source-code edits or large-scale generator rewrite are authorized.
+带日期历史报告保留原始审计结论；当前状态以HANDOFF、CURRENT-VERSION及新的验收记录为准。

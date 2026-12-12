@@ -26,3 +26,8 @@ Last updated: 2026-12-12. GitHub Issues are the operational task records.
 - DONE: acceptance evidence complete and required approver has recorded PASS.
 
 Do not mark a task DONE from narrative claims alone. Link all tasks to GitHub Issues. The only currently open product execution gate is G0; G1–G6 are blocked. MIG-001 and MIG-002 may proceed as separate read-only subtasks; exact ABCDE binary migration may occur on a dedicated branch. Product source-code writing must wait for MIG-006 and G0 approval.
+
+
+## 2026-12-12 原图与协同控制补齐
+
+A–E原始二进制、SHA清单、唯一视觉基准规程、控制手册、记录/Issue/PR模板、治理CI已添加。MIG-004原图迁移待远端干净clone复核后记PASS；G0及软件验收不变。详细证据见development/records/REPO-20261212-Work.md。
