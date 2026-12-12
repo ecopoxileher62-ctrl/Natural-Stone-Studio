@@ -1,0 +1,29 @@
+{
+  "author_name": "WorkBuddy",
+  "endpoint": "WorkBuddy Windows",
+  "session_id": "NSS-WB-20261213-0047",
+  "timestamp": "2026-12-13T01:28:00+08:00",
+  "task": "TASK-STATE",
+  "issue": 6,
+  "branch": "governance/task-state-sync",
+  "base_sha": "304d97eb9ecc2aea07ea2f70cf1c31f856140dc8",
+  "summary": "同步 G0 任务状态：#5 标为 IN PROGRESS 并记录 Windows 实机结论与 #25 负责人，#7 标为 IN PROGRESS（main保护已实测PASS），新增可领取的 #3 资产盘点任务，#6 附新证据与基线建议方向",
+  "files": [
+    "TASK-BOARD.md",
+    "development/NEXT-ACTIONS.json",
+    "development/updates/TASK-STATE-Work-01.json"
+  ],
+  "validation": [
+    "python3 tools/verify_governance.py: PASS",
+    "python3 -m unittest discover -s tests/governance -v: 29/29 PASS",
+    "python3 tools/session_start.py --json: pending OPEN actions = ['MIG-001-INVENTORY']; G0 actions = G0-SOURCE-AUDIT(IN PROGRESS), ENDPOINT-SYNC(IN PROGRESS), MIG-001-INVENTORY(OPEN), G0-BASELINE-REVIEW(BLOCKED)",
+    "python3 tools/verify_attribution.py --base 304d97eb9ecc2aea07ea2f70cf1c31f856140dc8: PASS",
+    "仅任务与状态索引变更；未改产品源码、原图、冻结锁、总纲、Gate 结果或恢复包"
+  ],
+  "bug_origin": "非BUG变更。任务状态与交接索引同步，反映 #25 写入权归属、main保护实测结果与新增可领取任务。",
+  "cost_record": {
+    "extra_paid_resources_started": false,
+    "usage_tokens_credits_cost": "未提供；平台未暴露实际账单，不编造",
+    "execution": "单一执行端；无子代理并发；无产品生成运行"
+  }
+}
