@@ -1,0 +1,10 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0 -- /workspace/work/audit/NaturalStoneStudio-0.8.6-dev/../../env/bin/python
+rootdir: /workspace/work/audit/NaturalStoneStudio-0.8.6-dev
+configfile: pyproject.toml
+collecting ... collected 2 items
+
+tests/test_ab_baseline_regression.py::test_ab_baseline_geometry_is_byte_stable[STYLE_DENSE-1022-14-51-55bd30aa88175078322362003caca69e4eb8b08144742fb3155dda2bbc6258e5] PASSED [ 50%]
+tests/test_ab_baseline_regression.py::test_ab_baseline_geometry_is_byte_stable[STYLE_LARGE-1021-12-45-382642e793c374405a31e4432a36e03b9a6c3b71f468b22bdd9803fded4189ec] PASSED [100%]
+
+============================== 2 passed in 7.60s ===============================

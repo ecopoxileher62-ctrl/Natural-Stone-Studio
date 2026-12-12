@@ -1,0 +1,27 @@
+{
+  "author_name": "Codex",
+  "endpoint": "Codex Cloud",
+  "session_id": "G0-CX-isolate-20261212",
+  "timestamp": "2026-12-12T16:10:28.957638+00:00",
+  "task": "G0-SOURCE-AUDIT",
+  "issue": 5,
+  "branch": "codex/g0-086-audit",
+  "base_sha": "54e449576ed7761009b49f6b036d08b1b126ac38",
+  "summary": "单项隔离发现 NumPy 2.2.6 恢复历史 A/B 摘要",
+  "files": [
+    "development/records/G0-CX-isolate/pillow.jsonl",
+    "development/records/G0-CX-isolate/tests.txt",
+    "development/records/G0-CX-isolate/compat-newscipy.jsonl",
+    "development/records/G0-CX-isolate/numpy22-scipyold.jsonl",
+    "development/records/G0-CX-isolate/README.md",
+    "development/records/G0-CX-isolate/scipy.jsonl",
+    "development/records/G0-CX-isolate/numpy22.jsonl",
+    "development/updates/G0-SOURCE-AUDIT-Codex-03.json"
+  ],
+  "validation": [
+    "fixture output matches original A/B digest with NumPy 2.2.6",
+    "Pillow downgrade alone does not restore A",
+    "incompatible SciPy combinations recorded"
+  ],
+  "bug_origin": "NumPy 2.5.5 与2.2.6行为差异已隔离，具体内部原因未定位"
+}
