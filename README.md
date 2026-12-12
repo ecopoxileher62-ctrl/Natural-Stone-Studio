@@ -25,7 +25,7 @@ Key V2.0 locks:
 - No AI-generated substitutes, web images, stock images, or redrawn/recompressed source replacements.
 - Every generation selects exactly one reference identity.
 - The ABCDE register is `references/ABCDE-ORIGINAL-IMAGE-REGISTER.md`.
-- Current status: A/B exact hashes are verified inside the 0.6.15 checkpoint archive; standalone upload-location provenance remains pending. C/D/E original user-upload bytes have been recovered from the canonical Library package and independently SHA-256/dimension verified. None of the five image binaries has yet been committed to GitHub.
+- Current status: A/B exact hashes are verified inside the 0.6.15 checkpoint archive; standalone upload-location provenance remains pending. C/D/E original user-upload bytes have been recovered from the canonical Library package and independently SHA-256/dimension verified. A complete five-image owner handoff ZIP is available in the Library: `04_意向图资产/NSS-ABCDE-ORIGINAL-REFERENCES-COMPLETE-20261212.zip` (SHA-256 recorded in the reference register). None of the five image binaries has yet been committed to GitHub.
 
 ## Current development status
 
