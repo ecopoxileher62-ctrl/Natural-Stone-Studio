@@ -74,3 +74,10 @@ A package distributed to an endpoint is a read-only historical/reference handoff
 - Complete original-image package: NOT CREATED.
 - A/B image hashes inside 0.6.15 and 0.6.16 checkpoint archives were independently matched to approved hashes in the round-1 audit; standalone user-upload files still require source-level identity matching.
 - Historical candidate archives have only been partially inventoried and hashed.
+
+
+## ABCDE image asset update — 2026-12-12
+- A/B exact bytes verified from the 0.6.15 checkpoint archive; C/D/E exact user-upload originals recovered from `04_意向图资产/CDE原始意向图/NSS_CDE_original_reference_assets.zip`.
+- CDE package SHA-256: `5685cd06551b6bf1d446dbc05e4ae58a47a2392134ee13aea4c890cc01bb3054`; ZIP integrity PASS.
+- All five image bytes still require migration to GitHub and clean-clone SHA-256 verification. Keep originals in the Library as immutable evidence.
+- The 0.8.6-dev source archive/wheel are absent from the project Library folders inspected and must be recovered from the original development workspace or owner upload.
