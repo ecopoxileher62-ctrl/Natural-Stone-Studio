@@ -81,3 +81,12 @@ A package distributed to an endpoint is a read-only historical/reference handoff
 - CDE package SHA-256: `5685cd06551b6bf1d446dbc05e4ae58a47a2392134ee13aea4c890cc01bb3054`; ZIP integrity PASS.
 - All five image bytes still require migration to GitHub and clean-clone SHA-256 verification. Keep originals in the Library as immutable evidence.
 - The 0.8.6-dev source archive/wheel are absent from the project Library folders inspected and must be recovered from the original development workspace or owner upload.
+
+
+## Combined five-image handoff ZIP — independently re-verified 2026-12-12
+- Library path: `/碎拼软件开发/04_意向图资产/NSS-ABCDE-ORIGINAL-REFERENCES-COMPLETE-20261212.zip`
+- Size: 684,702 bytes
+- SHA-256: `575f8d5fd946a5b9132595ca2765997eed6bf000107c3d4bb9cb62117d91d740`
+- ZIP integrity: PASS, 7 entries.
+- Extracted all five images; dimensions and SHA-256 exactly match the register above.
+- This is a complete owner handoff package in the Library. The five individual binaries are still not committed to GitHub.
