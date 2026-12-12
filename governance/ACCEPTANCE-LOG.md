@@ -4,7 +4,7 @@ Append-only record of whole-stage gate decisions. Never overwrite or delete prio
 
 ## Initial audit — 2026-12-12
 
-- G0: NOT VERIFIED — 0.8.6-dev archive/wheel and historical candidates require independent source-level recovery and comparison; C/D/E original image bytes are not in the GitHub repository; baseline approval pending.
+- G0: NOT VERIFIED — 0.8.6-dev archive/wheel and historical candidates require independent source-level recovery and comparison; C/D/E original bytes are recovered and SHA-256 verified in the Library package but not yet committed to GitHub; 0.8.6-dev archive/wheel remain unrecovered from Library/GitHub; baseline approval pending.
 - G1: BLOCKED — requires G0 PASS and owner baseline approval.
 - G2: BLOCKED — requires G1 PASS.
 - G3: BLOCKED — requires G2 PASS.
