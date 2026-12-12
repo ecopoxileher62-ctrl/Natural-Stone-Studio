@@ -1,0 +1,43 @@
+# DECISIONS — Natural Stone Studio
+
+This file is the concise index of owner-approved product decisions. The complete controlling text remains V2.0; this file does not replace it.
+
+## Binding product decisions
+
+1. **Master authority:** `docs/master-spec/NSS_Product_Requirements_Technical_Control_Master_V2.0.md` is the highest-priority product specification. Do not silently combine it with older V1.0/legacy requirements.
+2. **Project identity:** Natural Stone Studio is a new independent product architecture. Historical projects/packages are evidence and reusable ideas only; old failed core generation flows are not automatically inherited.
+3. **Explicitly cancelled:** seamless base-unit generation, base-unit tiling/repetition and base-unit export are cancelled by V2.0 §1.3. Do not reintroduce them without a new owner-approved specification revision.
+4. **Main product:** arbitrary legal CAD boundary → selected user reference style → natural stone paving → fabrication checks → numbering/details/statistics/DXF.
+5. **Reference policy:** only exact user-uploaded originals or images explicitly approved by the user. No AI-generated or network image may substitute for an original or acceptance reference.
+6. **Single-style generation:** one generation run uses one main reference image by default. A/B/C/D/E remain independently profiled; no implicit blend.
+7. **Visual goal:** 70–80%+ perceived shape/style similarity to the selected original; machine scores cannot claim human visual acceptance.
+8. **Geometry hard gate:** every stone has at least five genuine effective edges; no fake vertices to inflate edge count. No triangles, regular quadrilaterals, sharp wedges, narrow fragments, four-way/cross junctions or long continuous seams.
+9. **Joint default:** 0 mm. Non-zero joint only when the user sets it.
+10. **P/M/S area target:** P/M/S = 35/50/15 by stone area; accepted ranges P 30–40%, M 45–55%, S 10–20%. M is the main body, P visual structure, S limited transition; S must not cluster.
+11. **Size references:** P up to 1800 mm; M 400–1200 mm; S 200–600 mm. Overlap exists; no exclusive thresholds may be invented.
+12. **Formal evaluation area:** 120 m²; smaller samples are for algorithm/geometry checks only.
+13. **Fabrication:** stock/block constraints participate during generation. Verify individual 2D fit, thickness/3D cutting feasibility, and whole-batch nesting. No universal stock dimensions may be assumed.
+14. **Editing and data consistency:** manual local edits must coordinate shared edges and update IDs, details, nesting and statistics; undo/recovery and project history required.
+15. **Numbering/details:** P/M/S/W classes; unique identifiers; separate detail drawing IDs; identical geometry may share a detail only when fabrication conditions also match.
+16. **DXF:** outline layer `0A-景观主线` ACI 4; seam layer `OF-填充` ACI 251; label layer `0F-铺装编号` ACI 7. Each shared seam is one unique independent PL entity; all stone regions must close for CAD hatch.
+17. **Three quality gates:** design quality, fabrication quality, and construction/drawing delivery quality are independent; all must pass.
+18. **Final release:** geometry, visual quality, fabrication, construction drawing and software stability must all pass. User retains final release approval.
+
+## Evidence / status decisions
+
+- **0.8.5-dev:** historical candidate; visual result explicitly NOT ACCEPTED.
+- **0.8.6-dev:** current reported development checkpoint with source archive and wheel hashes recorded in `DEVELOPMENT-CHECKPOINT.md`; not yet imported into GitHub main, not yet approved as authoritative baseline, and not a formal release.
+- **A/B:** exact approved byte hashes are verified inside `NSS-development-checkpoint-0.6.15.zip`; standalone upload-location provenance still requires verification.
+- **C/D/E:** exact original user-upload bytes, dimensions and SHA-256 are independently verified in `NSS_CDE_original_reference_assets.zip`; the binaries are not yet committed to GitHub.
+- **G0:** only currently open phase. No large-scale engine rewrite before G0 PASS and owner baseline approval.
+
+## Open technical decisions — must not guess
+
+- Exact canonical semantic-edge counting algorithm, angle tolerance and merge window.
+- Mutually consistent P/M/S classification rules for overlapping size bands.
+- Quantitative thresholds for acute angles, aspect ratio, neck width, curvature and seam continuity where V2.0 does not specify a number.
+- Vendor-specific stock dimensions, kerf, allowances, cutting direction and process constraints.
+- Formal test-set boundaries and deterministic seed policy beyond the 120 m² requirement.
+- Exact preservation scope for A/B sealed behavior, to be derived from source fixtures and owner-confirmed results.
+
+Record each decision with alternatives, evidence, owner approval and affected V2.0 sections. Do not silently rewrite this file; append a dated decision or update with traceable review.

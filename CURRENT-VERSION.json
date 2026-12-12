@@ -1,0 +1,39 @@
+{
+  "project": "Natural Stone Studio",
+  "repository": "ecopoxileher62-ctrl/Natural-Stone-Studio",
+  "default_branch": "main",
+  "record_updated": "2026-12-12",
+  "repository_visibility": "public",
+  "integrated_source_version": null,
+  "integrated_source_status": "NOT VERIFIED — no application source tree is present in the GitHub repository; source import remains blocked pending G0.",
+  "latest_documented_candidate": "0.8.6-dev",
+  "candidate_evidence": {
+    "source_archive": "NSS-0.8.6-dev-reference-routing-fix.zip",
+    "source_archive_sha256": "c1eceddf83c66579d54ba569480834c3542652e19a7ae68ea16c31da8ff677c6",
+    "source_manifest": "223/223 reported matched; ZIP CRC reported PASS in DEVELOPMENT-CHECKPOINT.md",
+    "wheel": "natural_stone_studio-0.8.6.dev0-py3-none-any.whl",
+    "wheel_sha256": "6b6748fbd28edf5f9fb272350eb8c68c0ae324ce7b8fbba00761105a193bb762",
+    "evidence_status": "CHECKPOINT-REPORTED — exact 0.8.6-dev archive/wheel binaries were not found in the GitHub tree or project Library folders inspected; recover them from the original development workspace or owner upload."
+  },
+  "candidate_status": "NOT ACCEPTED — 120 m² A/B machine diagnostics below target; A concavity/compactness and adjacency remain unresolved; human visual acceptance not granted.",
+  "formal_release": null,
+  "active_gate": "G0",
+  "next_gate": "G0 source/artifact recovery and baseline recommendation; G1 remains blocked until chief technical PASS and owner approval",
+  "do_not_infer": [
+    "Do not treat 0.8.6-dev as integrated GitHub source; actual source archive/wheel are not in the repository.",
+    "Do not treat 0.8.6-dev as visually accepted or production-ready.",
+    "Do not choose a baseline by version number alone.",
+    "Do not reintroduce seamless base-unit generation; V2.0 explicitly cancels it.",
+    "All five original image byte identities are verified in the project Library/source packages; do not claim GitHub binary migration is complete until clean-clone hashes pass.",
+    "Do not start large-scale generator rewrite before G0 approval.",
+    "A/B/C/D/E source-image identities are hash-verified in Library/checkpoint packages, but the five binary files are not yet committed to GitHub."
+  ],
+  "reference_assets": {
+    "A": "EXACT IMAGE BYTES VERIFIED IN 0.6.15 CHECKPOINT; standalone upload-location provenance pending; not visually accepted",
+    "B": "EXACT IMAGE BYTES VERIFIED IN 0.6.15 CHECKPOINT; standalone upload-location provenance pending; not visually accepted",
+    "C": "ORIGINAL USER-UPLOAD BYTES RECOVERED AND SHA-256 VERIFIED in NSS_CDE_original_reference_assets.zip",
+    "D": "ORIGINAL USER-UPLOAD BYTES RECOVERED AND SHA-256 VERIFIED in NSS_CDE_original_reference_assets.zip",
+    "E": "ORIGINAL USER-UPLOAD BYTES RECOVERED AND SHA-256 VERIFIED in NSS_CDE_original_reference_assets.zip",
+    "github_binary_migration": "NOT YET COMMITTED — all five binaries require a GitHub commit from a clean source package"
+  }
+}
