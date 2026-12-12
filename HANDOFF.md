@@ -3,7 +3,7 @@
 Updated: 2026-12-12
 Repository: https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio
 Default branch: `main`
-Governance branch: `governance/github-sync-bootstrap`
+Governance branch: `governance/prestart-audit-20261212`
 
 ## Authoritative product control
 - Full V2.0 master specification: `docs/master-spec/NSS_Product_Requirements_Technical_Control_Master_V2.0.md`.
@@ -14,8 +14,8 @@ Governance branch: `governance/github-sync-bootstrap`
 ## Current verified state
 - GitHub repository is public; default branch is `main`.
 - `main` currently contains only three text documents: `README.md`, `DEVELOPMENT-CHECKPOINT.md`, and `GENERATOR-REGRESSION-AUDIT-2026-12-12.md`. No application source modules, tests, build files, lockfiles, or CI workflows are present.
-- Governance and V2.0 files are in PR #4 branch `governance/github-sync-bootstrap`, not yet merged into main.
-- PR #4 is open. GitHub mergeability has varied between API reads; always fetch its live status. No reviews are currently recorded.
+- Governance and V2.0 files are in PR #8 branch `governance/prestart-audit-20261212`, not yet merged into main.
+- PR #8 is open. GitHub mergeability has varied between API reads; always fetch its live status. No reviews are currently recorded.
 - 0.8.6-dev checkpoint records source archive SHA-256 `c1eceddf83c66579d54ba569480834c3542652e19a7ae68ea16c31da8ff677c6` and wheel SHA-256 `6b6748fbd28edf5f9fb272350eb8c68c0ae324ce7b8fbba00761105a193bb762`, with 223/223 manifest and ZIP CRC reported PASS. These binaries were not found in the GitHub tree or the full project Library listing performed in this pre-start audit. Their actual bytes therefore still require retrieval and independent verification.
 - 0.8.6-dev is not visually accepted: its 120 m² A/B diagnostics remain below the 70–80% human visual target; A concavity/compactness and adjacency are open.
 - A/B exact bytes are verified inside the 0.6.15 checkpoint and match approved hashes. C/D/E originals are recovered from `/碎拼软件开发/04_意向图资产/CDE原始意向图/NSS_CDE_original_reference_assets.zip` (137,468 bytes; SHA-256 `5685cd06551b6bf1d446dbc05e4ae58a47a2392134ee13aea4c890cc01bb3054`; ZIP integrity PASS). C/D/E image bytes and dimensions independently match the embedded manifest. All five original image byte identities are therefore available and verified in the Library/source packages; a combined ABCDE package is now created. GitHub binary migration is still pending.
