@@ -7,7 +7,7 @@ Scope: repository structure, V2.0 controls, development gates, source candidates
 
 **LIMITED GO — G0 RECOVERY/AUDIT ONLY. NOT READY FOR PRODUCT SOURCE-CODE DEVELOPMENT.**
 
-The governance package is prepared on PR #8. The repository is not yet a buildable software source repository. G0 is the only open product phase. This audit distinguishes verified files/bytes from checkpoint-reported claims.
+The governance package is prepared on PR #9. The repository is not yet a buildable software source repository. G0 is the only open product phase. This audit distinguishes verified files/bytes from checkpoint-reported claims.
 
 ## 1. Verified checks
 
