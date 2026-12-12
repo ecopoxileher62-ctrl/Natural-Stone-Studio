@@ -88,3 +88,7 @@ Codex / Codex Cloud / G0-CX-verified-20261212，#5 / #6 / PR #25。固定 NumPy 
 ## CLI-FIX 隔离候选修复
 
 Codex / CLI-FIX-20261212，#5/#1，PR #25。显式传递检查风格参数，tools/prepare_candidate.py 可从原包建立修复候选；补丁和实际测试见 development/records/CLI-FIX。未晋升活动引擎。下一步复核完整CLI当前图生成。
+
+## 用户功能与使用验收范围（#28）
+
+Codex 明确第二类验收包含全部软件功能与操作逻辑，更新开发规则和通用提示词。未改产品要求或实现。

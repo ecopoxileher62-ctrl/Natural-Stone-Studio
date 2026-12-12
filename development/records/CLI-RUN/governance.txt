@@ -1,0 +1,27 @@
+test_missing_name (test_attribution.AttributionTests.test_missing_name) ... ok
+test_named (test_attribution.AttributionTests.test_named) ... ok
+test_no_new_log (test_attribution.AttributionTests.test_no_new_log) ... ok
+test_old_log_edited (test_attribution.AttributionTests.test_old_log_edited) ... ok
+test_timezone_required (test_attribution.AttributionTests.test_timezone_required) ... ok
+test_uncovered_file (test_attribution.AttributionTests.test_uncovered_file) ... ok
+test_broken_entry_link (test_integrity.IntegrityTests.test_broken_entry_link) ... ok
+test_clean (test_integrity.IntegrityTests.test_clean) ... ok
+test_early_parallel_writes (test_integrity.IntegrityTests.test_early_parallel_writes) ... ok
+test_inconsistent_gate (test_integrity.IntegrityTests.test_inconsistent_gate) ... ok
+test_lock_replaced_with_manifest (test_integrity.IntegrityTests.test_lock_replaced_with_manifest) ... ok
+test_manifest_path_escape (test_integrity.IntegrityTests.test_manifest_path_escape) ... ok
+test_manifest_relabelled (test_integrity.IntegrityTests.test_manifest_relabelled) ... ok
+test_original_changed (test_integrity.IntegrityTests.test_original_changed) ... ok
+test_pass_without_evidence (test_integrity.IntegrityTests.test_pass_without_evidence) ... ok
+test_spec_changed (test_integrity.IntegrityTests.test_spec_changed) ... ok
+test_blocked_and_owned_tasks_are_not_suggested (test_onboarding.OnboardingTests.test_blocked_and_owned_tasks_are_not_suggested) ... ok
+test_corrupt_artifact_rejected (test_onboarding.OnboardingTests.test_corrupt_artifact_rejected) ... ok
+test_extraction_refuses_existing_workspace (test_onboarding.OnboardingTests.test_extraction_refuses_existing_workspace) ... ok
+test_prompt_has_no_frozen_gate_or_version (test_onboarding.OnboardingTests.test_prompt_has_no_frozen_gate_or_version) ... ok
+test_recovered_artifact_identity (test_onboarding.OnboardingTests.test_recovered_artifact_identity) ... ok
+test_task_selection_uses_current_gate (test_onboarding.OnboardingTests.test_task_selection_uses_current_gate) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.292s
+
+OK

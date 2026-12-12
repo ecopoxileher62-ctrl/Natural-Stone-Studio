@@ -1,3 +1,5 @@
+> Current user delegation (2026-12-13): read `governance/COST-AND-AUTONOMY.md`. It supersedes older requirements for owner approval of technical baselines/algorithms or returning to a fixed ChatGPT session. Visual/construction acceptance and extra spending still require the owner.
+
 # AGENTS.md — Natural Stone Studio
 
 Mandatory for every human and AI contributor.
@@ -24,7 +26,7 @@ Mandatory for every human and AI contributor.
 - Add/update tests for behavior changes and run the relevant regression suite.
 - Record commands actually run and full pass/fail/unverified results.
 - Update checkpoint, task board, changelog and handoff when relevant.
-- Submit a PR linked to its Issue. Do not merge your own PR without explicit owner authorization.
+- Submit a PR linked to its Issue. Under the owner’s 2026-12-13 delegation, the development/integration endpoint may review and integrate technical changes after required evidence/checks; obey actual branch protections and record same-endpoint self-review honestly.
 
 ## Truthful status
 Use PASS / FAIL / NOT VERIFIED only. A report, test script, or verbal claim is not proof that a test ran. Separate geometry, visual, fabrication, drawing and production-readiness results.
@@ -34,8 +36,8 @@ Follow V2.0 and DECISIONS.md. No AI-generated or network images as references. O
 
 ## Mandatory acceptance holds
 - Follow G0–G6 in `governance/DEVELOPMENT-ROADMAP-AND-ACCEPTANCE-GATES.md`.
-- Do not advance without explicit chief technical PASS recorded in `governance/ACCEPTANCE-LOG.md`; G4 also requires owner visual approval and G6 requires owner release approval.
-- Developer self-test or another endpoint's approval is not chief technical acceptance.
+- Technical gates require evidence-backed technical PASS recorded in `governance/ACCEPTANCE-LOG.md` by the current development/integration lead. The owner only performs visual and construction-function acceptance; do not ask them to approve algorithms, code or technical baselines.
+- The current endpoint may act as technical lead under the owner delegation. Label self-review honestly; a bare CI pass is not a complete technical acceptance. No automatic product PASS is implied.
 - Until G0 passes, allow read-only audit/recovery and owner-authorized repository governance/original-asset maintenance only; no product source-code edits, source-baseline promotion or core-generator changes.
 - Missing evidence is NOT VERIFIED, never PASS.
 

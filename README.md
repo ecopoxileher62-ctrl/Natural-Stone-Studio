@@ -1,3 +1,5 @@
+> 用户2026-12-13最新分工：技术由开发端自主判断，用户只验收视觉和施工功能。额度/积分优先节约，新增支出先同意。详见[成本与自治规则](governance/COST-AND-AUTONOMY.md)。
+
 > **新开发端唯一入口：[START-HERE.md](START-HERE.md)。固定提示词不写死版本/阶段；执行端自行读取最新日志、任务和交接。**
 
 # Natural Stone Studio

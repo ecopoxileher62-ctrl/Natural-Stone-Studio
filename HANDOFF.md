@@ -55,3 +55,7 @@ Codex / Codex Cloud / G0-CX-verified-20261212，#5 / #6 / PR #25。固定 NumPy 
 ## CLI-FIX 隔离候选修复
 
 Codex / CLI-FIX-20261212，#5/#1，PR #25。显式传递检查风格参数，tools/prepare_candidate.py 可从原包建立修复候选；补丁和实际测试见 development/records/CLI-FIX。未晋升活动引擎。下一步复核完整CLI当前图生成。
+
+## 用户验收职责澄清（#28）
+
+Codex / Codex Cloud / UX-SCOPE-20261212。用户负责视觉效果与软件全部功能、操作流程和使用逻辑的实际试用验收，施工交付属于该范围。技术实现和测试由开发端负责。详见 governance/COST-AND-AUTONOMY.md。下一端按该职责提供可试功能块。文档更新，不代表任何功能已实现或验收。
