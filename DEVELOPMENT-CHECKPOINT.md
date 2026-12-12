@@ -1,46 +1,62 @@
-# Development checkpoint
+# Development checkpoint — 0.8.6-dev
 
-## Canonical repository
-- `ecopoxileher62-ctrl/Natural-Stone-Studio`
-- Default branch: `main`
-- P0 tracking issue: #2 — Generator visual regression and A/B reference routing bugs.
+## User image-source rule
+- Only user-supplied original reference images or images explicitly approved by the user may be used as reference assets.
+- No generated substitute images, no network images, and no derived contour preview images are saved or used as reference assets.
+- A and B are immutable, separate style identities resolved by exact original-image SHA-256.
 
-## Binding user instruction — image provenance
-- Use only original images supplied by the user or images explicitly approved by the user.
-- Never generate substitute images, never search the web for reference/benchmark images, and never use generated imagery in comparison or acceptance artifacts.
-- If the approved originals are unavailable or their identity/hash cannot be verified, stop visual comparison and restore/request the originals. Do not substitute.
-- A and B are separate immutable style baselines; one generation uses only the selected style's approved original/profile.
+## P0 source fixes in 0.8.6-dev
+- Exact A/B image bytes resolve to their corresponding frozen built-in profiles/configurations regardless of preset name, filename or mutable style ID.
+- A/B cannot silently fall through to the generic custom-reference generator.
+- All custom image/preset paths pass a common resolver. Unapproved profiles are rejected unless the user explicitly approves the custom reference for the current run.
+- The custom profile source digest must exactly match the original image bytes.
+- Reference-library bindings verify original-image bytes, profile bytes and image/profile identity together.
+- Desktop approval occurs after displaying the original user image and analysis statistics. Derived contour overlays are not saved or displayed as reference assets.
+- CLI adds explicit per-run `--approve-reference`.
+- Candidate ranking includes reference morphology, orientation and neighbor-adjacency similarity after geometry hard gates.
+- Reference-learning neighbor histograms include border-truncated components and use image-resolution-adaptive dilation.
+- Candidate morphology corner counts use the same relative contour simplification scale as reference-image contours.
+- A receives a wider concavity envelope (30% hull deficit vs B's 16%) for layouts with at least 40 stones; this rule is propagated into optional stock reallocation. It remains a partial correction, not a full A-style shape solution.
+- Large-layout contact refinement now has a bounded candidate-rebuild budget; small frozen A/B fixtures retain their historical search path.
+- The historical A/B ranking adapter remains unchanged; geometry-derived semantic-edge checks remain independent.
 
-## Current visual regression finding
-- User rejected the new output: its stone interlock/adjacency and stone shapes differ substantially from the supplied references and are worse than the previous A/B frozen visual results.
-- 0.8.5 global dual-graph optimizer output is a geometry experiment, not a production A/B generation result. Keep it opt-in only; it must not be default, fallback, or promoted over A/B.
-- The 0.8.5 benchmark's geometry hard-gate success does not imply visual acceptance. The preview was explicitly recorded as NOT_ACCEPTED.
+## 120 m² A/B fixed-boundary diagnostic
+Boundary: 12,000 × 10,000 mm; 120 m²; A/B separate; requested seeds A=1022, B=1020; original A/B image hashes verified.
 
-## Confirmed generator defects from the source audit report
-1. Preview route used `optimize_global_dual_partition`, which does not consume A/B reference images/profiles, reference seam network, adjacency constraints, or the A/B seam-shaping recipe.
-2. `core/candidate_portfolio.py::candidate_hard_gate_key` omits reference morphology, orientation, adjacency/neighbour degree, and seam rhythm; a visually unrelated but geometrically clean candidate can rank first.
-3. `__main__._generate` dispatches to `visual_baseline.generate` only when both built-in A/B style ID and image bytes match. A known A/B original under a custom style ID can fall through to `generate_reference_candidate`.
-4. Custom reference approval can be bypassed through CLI `--image` and `--preset`; every generation entry point must use one approval-binding gate and reject unapproved inputs.
-5. Preserve the 0.6.94 historical A/B ranking adapter (`semantic_edges=False`) while keeping semantic-edge geometry checks as independent hard gates.
+| Metric | A | B |
+|---|---:|---:|
+| Runtime | 28.41 s | 24.98 s |
+| Selected seed | 1025 | 1022 |
+| Stones | 111 | 104 |
+| Shared seams | 376 | 329 |
+| Topology errors | 0 | 0 |
+| Closed-region errors | 0 | 0 |
+| Four-way+ junctions | 0 | 0 |
+| Minimum canonical semantic turns | 17 | 13 |
+| Median simplified visual corners | 6 | 5 |
+| Morphology similarity diagnostic | 37.04 | 44.78 |
+| Orientation similarity | 96.66 | 88.43 |
+| Neighbor similarity | 56.39 | 81.90 |
+| Structural similarity diagnostic | 50.96 | 57.22 |
 
-## Additional known defects / limits
-- 0.6.37 A/B density scan did not find a common density satisfying all geometry/shape constraints.
-- Effective width `area / major_length` fell below 200 mm on some A/B stones even where rotated-rectangle short side passed.
-- Local seam deletion fixed some narrow faces but created many aspect-ratio >2.6 violations; local node movement did not reduce the count of aspect-ratio violations.
-- 0.6.37 face-first was unacceptable (unclassified faces, stock violations, S=0%) and supports only a single Polygon without holes.
-- `layout_scale.py::shrink_sample` scales the user's CAD boundary along with the sample and is not valid for production CAD dimension adjustment.
+These are machine diagnostics, not human visual similarity percentages. They remain below the user's 70–80% target. A still has a pronounced concavity/compactness mismatch. Neither A nor B is visually accepted or production-approved.
 
-## Required next actions
-1. Freeze the A/B production route; keep the geometry-only optimizer experimental/opt-in.
-2. Fix immutable SHA-256 based A/B dispatch, independent of mutable style ID or display name.
-3. Enforce reference approval on CLI image, preset, UI, and API/programmatic entry points.
-4. Restore visual ranking/adjacency/seam-rhythm constraints without weakening geometry hard gates.
-5. Add regression tests for A/B custom-ID dispatch, unapproved reference rejection, stable A/B fixture digest, adjacency/seam-rhythm regression, and independent geometry hard gates.
-6. Run A and B separately on the formal 120 m² boundary and fixed seeds, using only the user's original approved images; report full layout, close-ups, machine checks, and human visual decision.
-7. Do not claim source fixes until the full exact source tree is imported, modified, tested, and committed.
+## Verification and package
+- Original 0.8.5 source archive SHA-256: `af1dd0e3ac98b36402b561e92de7358c3d86ae9bcdfaf0c5a1fa55529ed4d1b1`.
+- Original archive CRC passed; 216/216 original manifest entries matched.
+- Original 0.8.5 wheel: 64/64 package files matched the original source archive.
+- 67 focused regression tests passed; compileall passed.
+- Full unfiltered suite exceeded the 300-second execution window; not claimed as passed.
+- PySide6 desktop runtime unavailable; not verified.
+- 0.8.6-dev source archive: `NSS-0.8.6-dev-reference-routing-fix.zip`, SHA-256 `08a2f7d35064ab77cd0f768da83cc1e2b4ebd1ae3d18bdfdc483d1bc8a6f7456`; manifest 223/223; ZIP CRC passed.
+- Wheel: `natural_stone_studio-0.8.6.dev0-py3-none-any.whl`, SHA-256 `063dd92d1a8628fbe8b67b6e701d6e3f4b550e233d021623a988f683744b5c13`; 64/64 package files byte-identical to the source tree.
+- Generated preview PNG/SVG and derived contour overlays are excluded from the 0.8.6-dev source package. Only original reference assets remain.
 
-## Source import status
-- This repository currently contains governance/audit documents only; the production source tree is not imported.
-- The earlier 0.8.5 archive audit report records a source archive SHA-256 and 216/216 manifest checks, but that archive still needs to be imported into this repository and its source files reviewed/changed here.
-- The older Library project control documents identify 0.6.15 as the handoff anchor, while later 0.6.72 and other candidate artifacts exist. No version is promoted solely by its number; establish the exact source lineage before code edits.
-- No production source change has been made in this repository yet.
+## Remaining P0 work
+1. Correct A-style concavity/compactness generation at the shared-seam geometry level.
+2. Improve A adjacency fit and reference profile confidence.
+3. Re-run A and B separately on fixed 120 m² and compare only against the original A/B images.
+4. Do not promote the geometry-only global dual optimizer or claim final acceptance until the user approves visual results.
+
+## Repository note
+The source package is built and validated in the working environment. The GitHub repository still holds governance/audit files rather than the full source tree; the package is supplied separately in this conversation.
