@@ -4,10 +4,10 @@ Last updated: 2026-12-12. GitHub Issues are the operational task records.
 
 | ID | Priority | Task | Status | Owner | Acceptance / evidence |
 |---|---|---|---|---|---|
-| G0 / MIG-001 | P0 | Full history, source-package and image provenance inventory | IN PROGRESS | One nominated integration owner | [Issue #6](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/issues/6) |
+| G0 / MIG-001 | P0 | Full history, source-package and image provenance inventory | OPEN — READY FOR READ-ONLY AUDIT; NO OWNER CLAIMED | One nominated integration owner | [Issue #6](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/issues/6) |
 | MIG-002 | P0 | Compare 0.8.6-dev with 0.8.5, 0.6.15/0.6.16 and later candidates; verify Issue #1 P0 fixes | BLOCKED BY MIG-001 | Same G0 owner | Reproducible source diff, manifests, focused/full test evidence |
 | MIG-003 | P0 | Select and owner-approve authoritative baseline | BLOCKED BY MIG-002 | ChatGPT + owner | G0 PASS and written owner approval |
-| MIG-004 | P0 | Recover exact A/B/C/D/E original user image bytes and provenance | IN PROGRESS WITHIN G0 | Asset curator | Five originals, dimensions, byte sizes, SHA-256, source records |
+| MIG-004 | P0 | Recover exact A/B/C/D/E original user image bytes and provenance | OPEN — RAW BYTE RECOVERY PENDING | Asset curator | Five originals, dimensions, byte sizes, SHA-256, source records |
 | MIG-005 | P0 | Import approved source tree, tests and reproducible build configuration | BLOCKED BY MIG-003 | Integration owner | Clean checkout build and test evidence |
 | MIG-006 | P0 | Protect main, add governance CI and prove three-endpoint sync | OPEN / REQUIRED BEFORE PARALLEL CODE WRITES | Repository owner + integration lead | [Issue #7](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/issues/7); branch protection, CI and independent clone evidence |
 | G1 | P1 | Product/technical architecture and data contracts | BLOCKED BY G0 + MIG-006 | ChatGPT + execution owner | Architecture package and explicit PASS |
