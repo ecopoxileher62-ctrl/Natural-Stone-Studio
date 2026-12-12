@@ -1,46 +1,43 @@
 # AGENTS.md — Natural Stone Studio
 
-This file is mandatory for every human and AI contributor.
+Mandatory for every human and AI contributor.
 
-## Source of truth
-- Highest-priority product authority: `docs/master-spec/NSS_Product_Requirements_Technical_Control_Master_V2.0.md`. All endpoints must read it in full before planning or implementing. Older V1.0 documents and summaries are historical/secondary and cannot override V2.0.
-- Five style reference register: `references/ABCDE-ORIGINAL-IMAGE-REGISTER.md`. Each task binds exactly one original style image; no generated/web substitute is allowed.
-
-- Repository: https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio
-- `main` is the integrated baseline.
-- Read `README.md`, `DEVELOPMENT-CHECKPOINT.md`, `CURRENT-VERSION.json`, `TASK-BOARD.md`, `DECISIONS.md`, and `SYNC-PROTOCOL.md` before work.
-- Never assume a newer version number means a more trusted baseline.
+## Authority and required reading
+1. Product authority: `docs/master-spec/NSS_Product_Requirements_Technical_Control_Master_V2.0.md` — read completely before planning or implementation. It overrides summaries and older V1.0/legacy documents.
+2. Decision index: `DECISIONS.md`.
+3. Execution gates: `governance/DEVELOPMENT-ROADMAP-AND-ACCEPTANCE-GATES.md`.
+4. Reference identity: `references/ABCDE-ORIGINAL-IMAGE-REGISTER.md`.
+5. Current project state: `README.md`, `DEVELOPMENT-CHECKPOINT.md`, `CURRENT-VERSION.json`, `TASK-BOARD.md`, `SYNC-PROTOCOL.md`, `governance/ACCEPTANCE-LOG.md`.
+6. Read the assigned GitHub Issue and all linked PR/evidence before editing.
 
 ## Before editing
-1. Fetch the latest `main` and inspect its commit SHA.
-2. Check Issues, open PRs, branches, and the task board for conflicting work.
-3. Claim or create a GitHub Issue.
-4. Create a task-specific branch from the latest `main`.
-5. Restrict changes to the issue scope.
+- Fetch latest main and record full commit SHA.
+- Check open Issues, PRs, branches, active owners and current gate.
+- Claim one Issue; create a task branch from latest main.
+- Do not begin work blocked by a prior gate.
+- Respect the single-writer handoff protocol.
 
 ## During and after work
-- Never force-push or overwrite another contributor's work.
-- Do not commit secrets, tokens, credentials, private user data, or unrelated files.
-- Preserve original user reference images byte-for-byte; verify SHA-256.
-- Add/update tests for behavior changes.
-- Record commands actually run and exact pass/fail results.
-- Update the checkpoint, task board, changelog, and handoff when applicable.
-- Submit a PR; do not directly push to `main` unless the repository owner explicitly authorizes a narrowly scoped exception.
-- Do not merge your own PR unless explicitly authorized.
+- Never push directly to main, force-push, or overwrite another contributor.
+- Never commit secrets, tokens, credentials or unrelated private information.
+- Preserve user-provided reference images byte-for-byte; verify SHA-256 and provenance.
+- Add/update tests for behavior changes and run the relevant regression suite.
+- Record commands actually run and full pass/fail/unverified results.
+- Update checkpoint, task board, changelog and handoff when relevant.
+- Submit a PR linked to its Issue. Do not merge your own PR without explicit owner authorization.
 
 ## Truthful status
-Use only PASS, FAIL, or NOT VERIFIED. A report, test script, or verbal claim is not proof that a test ran. Distinguish geometry validation from visual acceptance and production readiness.
+Use PASS / FAIL / NOT VERIFIED only. A report, test script, or verbal claim is not proof that a test ran. Separate geometry, visual, fabrication, drawing and production-readiness results.
 
-## Product hard constraints
-Follow the latest owner-approved master specification. Existing known constraints include: arbitrary closed CAD boundaries; default joint width 0 mm; at least five genuine semantic edges per stone; no triangles/four-sided stones/four-way junctions/cross-junctions/long continuous seams; natural faceted-organic outlines; P/M/S area targets and ranges from the approved specification; 120 m² formal visual evaluation; DXF layers `0A-景观主线` ACI 4, `OF-填充` ACI 251, `0F-铺装编号` ACI 7. If sources conflict, stop and record the conflict rather than guessing.
+## Product constraints
+Follow V2.0 and DECISIONS.md. No AI-generated or network images as references. One style per generation by default. Default joint 0 mm. Each stone at least five genuine effective edges. No triangles, regular quadrilaterals, wedges, narrow slivers, four-way/cross junctions or long continuous seams. P/M/S ratios and size ranges are V2.0 controlled. Formal visual evaluation is 120 m². DXF layers/colors: `0A-景观主线` ACI 4; `OF-填充` ACI 251; `0F-铺装编号` ACI 7. Do not reintroduce seamless base-unit generation, which V2.0 explicitly cancels.
 
-## Public repository warning
-This repository is public. Never upload API keys, access tokens, passwords, private credentials, confidential third-party data, or personal information unrelated to the project. User-approved project references may be public only under the owner's explicit direction.
+## Mandatory acceptance holds
+- Follow G0–G6 in `governance/DEVELOPMENT-ROADMAP-AND-ACCEPTANCE-GATES.md`.
+- Do not advance without explicit chief technical PASS recorded in `governance/ACCEPTANCE-LOG.md`; G4 also requires owner visual approval and G6 requires owner release approval.
+- Developer self-test or another endpoint's approval is not chief technical acceptance.
+- Until G0 passes, only read-only audit/recovery work is allowed; no large-scale source or core-generator changes.
+- Missing evidence is NOT VERIFIED, never PASS.
 
-## Mandatory development roadmap and acceptance holds
-- Follow `governance/DEVELOPMENT-ROADMAP-AND-ACCEPTANCE-GATES.md` for all work.
-- G0, G1, G2, G3, G4, and G5 are mandatory HOLD points. Stop at each gate and request whole-stage review by the ChatGPT chief technical lead. Do not proceed to the next phase until an explicit PASS and release instruction is recorded in `governance/ACCEPTANCE-LOG.md`.
-- Developer self-tests or another endpoint's approval do not constitute chief technical acceptance.
-- Routine fixes within an approved phase may proceed autonomously; changes to core architecture, generator route, hard constraints, reference images, visual standards, fabrication rules, or gate sequence require prior review.
-- At a HOLD point, submit the exact candidate commit SHA, reproducible commands, full logs, metrics, raw outputs, failure cases, regression comparison, and known limitations. Missing evidence = NOT VERIFIED, not PASS.
-- Never start large-scale core-engine rewrite while G0 baseline selection is unresolved. The reported 0.8.6-dev state must be recovered from actual source artifacts and verified, not inferred from conversation/version labels.
+## Public repository
+This repository is public. Never upload secrets, credentials, access tokens, private account data or unrelated personal information. User-approved project images may be public only within the explicit scope approved by the owner.
