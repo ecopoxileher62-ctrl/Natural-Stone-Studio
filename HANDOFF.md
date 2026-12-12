@@ -3,7 +3,7 @@
 Updated: 2026-12-12
 Repository: https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio
 Default branch: `main`
-Governance branch: `governance/github-sync-bootstrap`
+Governance branch: `governance/prestart-audit-20261212`
 
 ## Authoritative product control
 - Full V2.0 master specification: `docs/master-spec/NSS_Product_Requirements_Technical_Control_Master_V2.0.md`.
@@ -14,17 +14,17 @@ Governance branch: `governance/github-sync-bootstrap`
 ## Current verified state
 - GitHub repository is public; default branch is `main`.
 - `main` currently contains only three text documents: `README.md`, `DEVELOPMENT-CHECKPOINT.md`, and `GENERATOR-REGRESSION-AUDIT-2026-12-12.md`. No application source modules, tests, build files, lockfiles, or CI workflows are present.
-- Governance and V2.0 files are in PR #4 branch `governance/github-sync-bootstrap`, not yet merged into main.
-- PR #4 is open. GitHub mergeability has varied between API reads; always fetch its live status. No reviews are currently recorded.
+- Governance and V2.0 files are in PR #8 branch `governance/prestart-audit-20261212`, not yet merged into main.
+- PR #8 is open and was last observed mergeable with main. No reviews are currently recorded; fetch live status before merge.
 - 0.8.6-dev checkpoint records source archive SHA-256 `c1eceddf83c66579d54ba569480834c3542652e19a7ae68ea16c31da8ff677c6` and wheel SHA-256 `6b6748fbd28edf5f9fb272350eb8c68c0ae324ce7b8fbba00761105a193bb762`, with 223/223 manifest and ZIP CRC reported PASS. These binaries were not found in the GitHub tree or the full project Library listing performed in this pre-start audit. Their actual bytes therefore still require retrieval and independent verification.
 - 0.8.6-dev is not visually accepted: its 120 m² A/B diagnostics remain below the 70–80% human visual target; A concavity/compactness and adjacency are open.
 - A/B image hashes are verified inside historical source archives. C/D/E filenames and dimensions are listed in the strict reference policy, but raw C/D/E bytes were not found in the designated original-image folder; the folder currently contains 40 generic-named user-upload images requiring identity matching. The five-image ABCDE binary pack is NOT COMPLETE.
 - V2.0 explicitly cancels seamless base-unit generation, tiling and export. Do not reintroduce these older features.
 
 ## Current authorization boundary
-- Only G0 is open.
-- Other endpoints may begin a **read-only G0 recovery/audit** after confirming they can read the V2.0 specification, PR #4, Issue #6, and Library source assets.
-- No large-scale core-generator rewrite, source baseline promotion, G1 implementation, or formal release is authorized until G0 receives a written PASS and the owner approves the baseline.
+- Only G0 read-only recovery/audit is open. No source-code writing is authorized.
+- Other endpoints may begin a **read-only G0 recovery/audit** after confirming they can read the V2.0 specification, PR #8, Issue #6, Issue #7, and Library source assets.
+- No source baseline promotion, G1–G6 implementation, or formal release is authorized until G0 receives a written PASS and the owner approves the baseline.
 - One active writer per Issue. Other endpoints are read-only unless separate, non-overlapping Issues are explicitly created and assigned.
 - Public repository visibility does not grant write access. Each endpoint must test its own authenticated GitHub write permission without making a test commit to main.
 
