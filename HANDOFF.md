@@ -5,6 +5,10 @@ Repository: https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio
 Default branch: `main`
 Governance branch: `governance/prestart-audit-20261212`
 
+## Pre-start audit
+- Full readiness findings and authorization boundary: `governance/PRE-START-SELF-AUDIT-2026-12-12.md`.
+- Verdict: LIMITED GO — G0 read-only recovery/audit only; normal source-code development is not yet authorized.
+
 ## Authoritative product control
 - Full V2.0 master specification: `docs/master-spec/NSS_Product_Requirements_Technical_Control_Master_V2.0.md`.
 - Mandatory execution plan: `governance/DEVELOPMENT-ROADMAP-AND-ACCEPTANCE-GATES.md`.
