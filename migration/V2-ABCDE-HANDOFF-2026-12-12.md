@@ -39,3 +39,12 @@ Extracted byte-for-byte from:
 - The five image binaries have not yet been committed into GitHub. GitHub currently carries the register/checksums; binary import and clean-clone hash verification remain G0 work.
 - Registration does not prove automatic vectorization, style learning, generator integration, cross-boundary generalization or 120 m² visual acceptance.
 - No substitute images are permitted.
+
+
+## Combined five-image handoff ZIP — independently re-verified 2026-12-12
+- Library path: `/碎拼软件开发/04_意向图资产/NSS-ABCDE-ORIGINAL-REFERENCES-COMPLETE-20261212.zip`
+- Size: 684,702 bytes
+- SHA-256: `575f8d5fd946a5b9132595ca2765997eed6bf000107c3d4bb9cb62117d91d740`
+- ZIP integrity: PASS, 7 entries.
+- Extracted all five images; dimensions and SHA-256 exactly match the register above.
+- This is a complete owner handoff package in the Library. The five individual binaries are still not committed to GitHub.
