@@ -27,7 +27,7 @@ The governance package is prepared on PR #8. The repository is not yet a buildab
 ## 2. Current repository and PR state
 
 - Repository: public; default branch: `main`.
-- Current main contains README, DEVELOPMENT-CHECKPOINT, GENERATOR-REGRESSION-AUDIT, and this pre-start audit note. It has **no application source modules, tests, packaging metadata, dependency lock or CI workflow**.
+- Current main contains README, DEVELOPMENT-CHECKPOINT, GENERATOR-REGRESSION-AUDIT, and this pre-start audit note (four text files). It has **no application source modules, tests, packaging metadata, dependency lock or CI workflow**.
 - PR #8 is the intended governance PR. It contains V2.0, G0–G6 plan, decisions, sync protocol, asset register and migration evidence.
 - The main branch received a documentation-only self-audit commit while PR #8 was open. No product source was changed. This created a same-path add/add divergence; PR #8 must incorporate the latest main commit and resolve the audit document before merge.
 - PR #4 is an older superseded governance PR. Do not merge PR #4; use PR #8 after conflict resolution.
@@ -50,7 +50,7 @@ The main checkpoint records:
 - Wheel `natural_stone_studio-0.8.6.dev0-py3-none-any.whl`, SHA-256 `6b6748fbd28edf5f9fb272350eb8c68c0ae324ce7b8fbba00761105a193bb762`.
 - Checkpoint reports 223/223 manifest entries and ZIP CRC pass, and 64/64 wheel/source files byte-identical.
 
-The exact ZIP and wheel were not found in the GitHub tree or the inspected project Library source/checkpoint/release folders. The recorded hashes remain checkpoint-reported until the exact binaries are retrieved from the originating Codex/development workspace or uploaded by the owner and independently rehashed. **This is the main G0 blocker.**
+The exact ZIP and wheel were not found in the GitHub tree or the inspected project Library source/checkpoint/candidate/release folders. The recorded hashes remain checkpoint-reported until the exact binaries are retrieved from the originating Codex/development workspace or uploaded by the owner and independently rehashed. **This is the main G0 blocker.**
 
 ### B4 — ABCDE identities verified; GitHub binary migration pending
 - A: 1600×711, 270,678 bytes, SHA-256 `e3b1ce08d19577bde1c3191cf3148ec1bba0d825c20dbdd7fefa667c17736f32`.
