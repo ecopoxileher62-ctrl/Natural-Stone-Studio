@@ -4,9 +4,9 @@ Last updated: 2026-12-12. GitHub Issues are the operational task records.
 
 | ID | Priority | Task | Status | Owner | Acceptance / evidence |
 |---|---|---|---|---|---|
-| G0 / MIG-001 | P0 | Full history, source-package and image provenance inventory | OPEN — AWAITING ENDPOINT CLAIM | One nominated integration owner | [Issue #6](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/issues/6) |
-| MIG-002 | P0 | Compare 0.8.6-dev with 0.8.5, 0.6.15/0.6.16 and later candidates; verify Issue #1 P0 fixes | BLOCKED BY MIG-001 | Same G0 owner | Reproducible source diff, manifests, focused/full test evidence |
-| MIG-003 | P0 | Select and owner-approve authoritative baseline | BLOCKED BY MIG-002 | ChatGPT + owner | G0 PASS and written owner approval |
+| MIG-001 | P0 | Full Library and project asset inventory | OPEN — AWAITING ENDPOINT CLAIM | One nominated inventory owner | [Issue #3](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/issues/3) |
+| MIG-002 | P0 | Compare candidate source archives and verify Issue #1 P0 fixes | BLOCKED BY MIG-001 | One nominated comparison owner | [Issue #5](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/issues/5); reproducible source diff, manifests, tests |
+| G0 | P0 | Umbrella baseline recovery, integration and acceptance gate | OPEN — COORDINATES MIG-001/002/004/006 | ChatGPT + owner | [Issue #6](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/issues/6); G0 PASS and written owner approval |
 | MIG-004 | P0 | Verify/package ABCDE original user image bytes and provenance; complete GitHub binary migration | ORIGINAL BYTES VERIFIED IN LIBRARY; GITHUB BINARY MIGRATION PENDING | Asset curator | Combined package SHA-256 `575f8d5fd946a5b9132595ca2765997eed6bf000107c3d4bb9cb62117d91d740`; five image hashes in reference register |
 | MIG-005 | P0 | Import approved source tree, tests and reproducible build configuration | BLOCKED BY MIG-003 | Integration owner | Clean checkout build and test evidence |
 | MIG-006 | P0 | Protect main, add governance CI and prove three-endpoint sync | OPEN / REQUIRED BEFORE PARALLEL CODE WRITES | Repository owner + integration lead | [Issue #7](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/issues/7); branch protection, CI and independent clone evidence |
@@ -25,4 +25,4 @@ Last updated: 2026-12-12. GitHub Issues are the operational task records.
 - REVIEW: submitted for review.
 - DONE: acceptance evidence complete and required approver has recorded PASS.
 
-Do not mark a task DONE from narrative claims alone. Link all tasks to GitHub Issues. The only currently open product execution gate is G0; G1–G6 are blocked. G0 read-only audit may begin while Issue #7 is prepared; parallel source-code writing must wait for MIG-006 and G0 approval.
+Do not mark a task DONE from narrative claims alone. Link all tasks to GitHub Issues. The only currently open product execution gate is G0; G1–G6 are blocked. MIG-001 and MIG-002 may proceed as separate read-only subtasks; exact ABCDE binary migration may occur on a dedicated branch. Product source-code writing must wait for MIG-006 and G0 approval.
