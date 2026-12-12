@@ -49,3 +49,12 @@ Every endpoint reads `AGENTS.md`, `SYNC-PROTOCOL.md`, `TASK-BOARD.md`, `CURRENT-
 - The previous register statement that C/D/E raw bytes were unrecovered is superseded. The exact CDE files are in this package; similarly named files in another folder are not interchangeable.
 - None of the five image binaries has yet been committed to GitHub. G0 must migrate them with a clean-clone hash verification.
 - The 0.8.6-dev source archive and wheel are still missing from the project Library listing and GitHub tree; G0 cannot complete without recovering those exact bytes or an owner-approved alternate baseline.
+
+
+## Combined five-image handoff ZIP — independently re-verified 2026-12-12
+- Library path: `/碎拼软件开发/04_意向图资产/NSS-ABCDE-ORIGINAL-REFERENCES-COMPLETE-20261212.zip`
+- Size: 684,702 bytes
+- SHA-256: `575f8d5fd946a5b9132595ca2765997eed6bf000107c3d4bb9cb62117d91d740`
+- ZIP integrity: PASS, 7 entries.
+- Extracted all five images; dimensions and SHA-256 exactly match the register above.
+- This is a complete owner handoff package in the Library. The five individual binaries are still not committed to GitHub.
