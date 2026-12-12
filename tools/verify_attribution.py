@@ -11,6 +11,40 @@ def git(root, *args):
     return subprocess.check_output(['git', '-C', str(root), *args], text=True)
 
 
+ALIASES = {
+    'author_name': ('author_name', 'actor'),
+    'endpoint': ('endpoint',),
+    'session_id': ('session_id', 'session_instance'),
+    'task': ('task',),
+    'branch': ('branch',),
+    'summary': ('summary',),
+}
+
+
+def field(data, key):
+    """Accept the canonical key or a documented legacy alias; never a placeholder."""
+    for name in ALIASES.get(key, (key,)):
+        value = data.get(name)
+        if isinstance(value, str) and value.strip():
+            if value.strip().lower() in ('ai', 'unknown', 'tbd', 'todo', '开发端') or '填写' in value:
+                raise ValueError(f'{key}: placeholder value is not allowed')
+            return value.strip()
+    raise ValueError(f'missing real {key}')
+
+
+def issue_number(data):
+    value = data.get('issue')
+    if isinstance(value, bool):
+        raise ValueError('missing Issue number')
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str):
+        digits = value.strip().lstrip('#')
+        if digits.isdigit():
+            return int(digits)
+    raise ValueError('missing Issue number')
+
+
 def check(root, changes):
     # changes: [(status, path)]; git diff disables rename detection to expose both paths.
     root = Path(root)
@@ -23,11 +57,11 @@ def check(root, changes):
     covered = set()
     for _, path in logs:
         data = json.loads((root / path).read_text(encoding='utf-8'))
-        for key in ('author_name','endpoint','session_id','task','branch','summary'):
-            value = data.get(key)
-            if not isinstance(value, str) or not value.strip() or value.strip().lower() in ('ai','unknown','tbd','todo','开发端') or '填写' in value:
-                raise ValueError(f'{path}: missing real {key}')
-        if type(data.get('issue')) is not int or data['issue'] <= 0:
+        if not isinstance(data, dict):
+            raise ValueError(f'{path}: signed log must be a JSON object')
+        for key in ('author_name', 'endpoint', 'session_id', 'task', 'branch', 'summary'):
+            field(data, key)
+        if issue_number(data) <= 0:
             raise ValueError(f'{path}: missing Issue number')
         if not re.fullmatch(r'[0-9a-f]{40}', data.get('base_sha','')):
             raise ValueError(f'{path}: invalid base SHA')

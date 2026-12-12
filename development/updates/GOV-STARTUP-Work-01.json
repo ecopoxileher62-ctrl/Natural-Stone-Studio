@@ -1,0 +1,33 @@
+{
+  "author_name": "WorkBuddy",
+  "endpoint": "WorkBuddy Windows",
+  "session_id": "NSS-WB-20261213-0047",
+  "timestamp": "2026-12-13T01:04:29+08:00",
+  "task": "GOV-STARTUP",
+  "issue": 7,
+  "branch": "governance/startup-log-robustness",
+  "base_sha": "18b1f9ba9650c2c421fa12e2e784d8e3a07c7c2b",
+  "summary": "修复 main 上 UX-SCOPE-20261213-ChatGPT-01.json 字段别名导致 session_start.py 起步检查崩溃：按别名读取署名日志、异常日志降级记录不中断，署名校验兼容别名但仍拒占位符",
+  "files": [
+    "development/records/GOV-STARTUP-Work.md",
+    "development/updates/GOV-STARTUP-Work-01.json",
+    "tests/governance/test_attribution.py",
+    "tests/governance/test_startup.py",
+    "tools/session_start.py",
+    "tools/verify_attribution.py"
+  ],
+  "validation": [
+    "复现：main 18b1f9ba 独立克隆 session_start.py KeyError 'author_name' 崩溃（原始堆栈已记录）",
+    "修复后 python3 tools/session_start.py --json: PASS；governance PASS、recovery PASS、malformed_update_logs=[]、signed_logs=5",
+    "python3 -m unittest discover -s tests/governance -v: 29/29 PASS（新增 5 项回归）",
+    "python3 tools/verify_governance.py: PASS；python3 tools/verify_recovery.py: PASS",
+    "python3 tools/verify_attribution.py --base 18b1f9ba9650c2c421fa12e2e784d8e3a07c7c2b: PASS",
+    "未修改历史署名日志、原图、冻结锁内容、总纲、Gate 状态、恢复包或产品源码"
+  ],
+  "bug_origin": "起步脚本与署名校验器把字段名写死为单一别名，一份使用 actor/session_instance 的历史日志（7dede0d 引入，PR #29）即可中断所有新端起步检查。工具侧脆弱设计，非产品BUG；未定位到具体产品缺陷来源。",
+  "cost_record": {
+    "extra_paid_resources_started": false,
+    "usage_tokens_credits_cost": "未提供；平台未暴露实际账单，不编造",
+    "execution": "单一执行端；无子代理并发；未跑产品生成器或高成本实验"
+  }
+}
