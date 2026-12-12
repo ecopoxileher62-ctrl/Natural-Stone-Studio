@@ -67,3 +67,9 @@ A–E原始二进制、SHA清单、唯一视觉基准规程、控制手册、记
 ## REPO-05 — 2026-12-12
 
 署名ChatGPT Work / Work / REPO-05-Work-20261212。按用户要求更新固定通用提示词：所有开发成果保存到仓库，普通文件Git、大文件同仓库Releases或已批准LFS；本地仅临时工作区。同步控制/存储/交接/PR模板，要求成果位置、哈希与远端获取验证。Issue #23。
+
+## 2026-12-12 G0-CX 审计更新
+
+Codex / Codex Cloud / G0-CX-297682a3，#5 只读审计（关联 #1、#6）。两环境各 50/51 通过，历史 A 几何摘要 FAIL；另复现 CLI 检查函数 style_id 未定义。当前 A-r2、B-r2 无内置匹配，未审批被拒。G0 NOT VERIFIED，未修产品。
+
+此前缺 pytest 为旧环境记录。先查看 #5 最新交接、PR 和[审计证据](development/records/G0-CX/README.md)，再执行 `bash development/records/G0-CX/run.sh` 复现失败。历史原包比较仍依赖 #3。

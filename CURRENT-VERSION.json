@@ -13,7 +13,7 @@
     "source_manifest": "223/223 independently matched; source and wheel CRC PASS",
     "wheel": "natural_stone_studio-0.8.6.dev0-py3-none-any.whl",
     "wheel_sha256": "6b6748fbd28edf5f9fb272350eb8c68c0ae324ce7b8fbba00761105a193bb762",
-    "evidence_status": "INDEPENDENTLY VERIFIED RECOVERY BYTES — see recovery/0.8.6/VERIFICATION.json; runtime/P0 functionality and G0 baseline acceptance remain pending.",
+    "evidence_status": "INDEPENDENTLY VERIFIED RECOVERY BYTES — see recovery/0.8.6/VERIFICATION.json; focused P0 failures recorded; G0 acceptance pending.",
     "inspected_source_branch": {
       "branch": "codex/0.8.6-source-import-p0-shared-seam",
       "sha": "6d280abe2999eca51bc5c19a525b4d4b17300282",
@@ -23,7 +23,11 @@
     "artifact_paths": [
       "recovery/0.8.6/NSS-0.8.6-dev-reference-routing-fix.zip",
       "recovery/0.8.6/natural_stone_studio-0.8.6.dev0-py3-none-any.whl"
-    ]
+    ],
+    "focused_audit": {
+      "result": "Codex / Codex Cloud / G0-CX-297682a3，#5 只读审计（关联 #1、#6）。两环境各 50/51 通过，历史 A 几何摘要 FAIL；另复现 CLI 检查函数 style_id 未定义。当前 A-r2、B-r2 无内置匹配，未审批被拒。G0 NOT VERIFIED，未修产品。",
+      "report": "development/records/G0-CX/README.md"
+    }
   },
   "candidate_status": "NOT ACCEPTED — 120 m² A/B machine diagnostics below target; A concavity/compactness and adjacency remain unresolved; human visual acceptance not granted. Historical A diagnostics refer to superseded A, not current A-r2; do not reuse as current-A evaluation. Historical B diagnostics refer to superseded B, not current B-r2; do not reuse as current-B evaluation.",
   "formal_release": null,

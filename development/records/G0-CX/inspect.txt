@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/workspace/work/repo/development/records/G0-CX/inspect_failure.py", line 4, in <module>
+    _inspect_candidate({}, None, None, require_grade_mix=False)
+  File "/tmp/tmp.Ry5i1psuoL/audit/NaturalStoneStudio-0.8.6-dev/natural_stone_studio/__main__.py", line 39, in _inspect_candidate
+    max_deficit = 0.30 if style_id == "STYLE_DENSE" and len(stones) >= 40 else 0.16
+                          ^^^^^^^^
+NameError: name 'style_id' is not defined

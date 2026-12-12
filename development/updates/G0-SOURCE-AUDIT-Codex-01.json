@@ -1,0 +1,50 @@
+{
+  "author_name": "Codex",
+  "endpoint": "Codex Cloud",
+  "session_id": "G0-CX-297682a3",
+  "timestamp": "2026-12-12T16:02:01.394281+00:00",
+  "task": "G0-SOURCE-AUDIT",
+  "issue": 5,
+  "branch": "codex/g0-086-audit",
+  "base_sha": "d433b2e98cafb41e0f3445049e845fe9d3573c09",
+  "summary": "复核 #1 历史候选、当前身份和审批，提交 #6 总工审查；保留失败与复跑证据，更新交接，PR 见 #5。",
+  "files": [
+    "BOOTSTRAP.md",
+    "CHANGELOG.md",
+    "CURRENT-VERSION.json",
+    "DEVELOPMENT-CHECKPOINT.md",
+    "HANDOFF.md",
+    "TASK-BOARD.md",
+    "development/NEXT-ACTIONS.json",
+    "development/records/G0-CX/README.md",
+    "development/records/G0-CX/SHA256SUMS",
+    "development/records/G0-CX/alt.jsonl",
+    "development/records/G0-CX/base.jsonl",
+    "development/records/G0-CX/compare.txt",
+    "development/records/G0-CX/fixture.py",
+    "development/records/G0-CX/governance.txt",
+    "development/records/G0-CX/inspect.txt",
+    "development/records/G0-CX/inspect_failure.py",
+    "development/records/G0-CX/lineage.py",
+    "development/records/G0-CX/lineage.txt",
+    "development/records/G0-CX/probe.py",
+    "development/records/G0-CX/probe.txt",
+    "development/records/G0-CX/pytest.txt",
+    "development/records/G0-CX/requirements.txt",
+    "development/records/G0-CX/run.sh",
+    "development/records/G0-CX/setup.txt",
+    "development/records/G0-CX/single.jsonl",
+    "development/updates/G0-SOURCE-AUDIT-Codex-01.json"
+  ],
+  "validation": [
+    "python3 tools/session_start.py --fetch: clean main, recovery PASS",
+    "python3 -m unittest discover -s tests/governance -v: 22 PASS",
+    "bash development/records/G0-CX/run.sh: FAIL, each Shapely environment 50 passed / 1 failed (historical A); independent inspect_failure.py NameError",
+    "Visual, build, GUI, fabrication, drawings NOT VERIFIED"
+  ],
+  "bug_origin": "#1 关联发现，0.8.6 候选 __main__.py:39 与历史 A WKB，首次引入未定位，未修复。",
+  "deliverable_locations": [
+    "development/records/G0-CX/SHA256SUMS",
+    "development/records/G0-CX/README.md"
+  ]
+}

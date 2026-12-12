@@ -6,16 +6,18 @@
       "issue": 5,
       "priority": 1,
       "gate": "G0",
-      "status": "OPEN",
+      "status": "REVIEW",
       "title": "复核已恢复精确源码的P0实现与复用/替换矩阵",
       "inputs": [
         "recovery/README.md",
         "recovery/0.8.6/VERIFICATION.json",
         "GENERATOR-REGRESSION-AUDIT-2026-12-12.md",
         "references/A/REFERENCE-CHANGE-20261212.md",
-        "references/B/REFERENCE-CHANGE-20261212.md"
+        "references/B/REFERENCE-CHANGE-20261212.md",
+        "development/records/G0-CX/README.md"
       ],
-      "done_when": "可复现测试、依赖环境、P0条目逐项结果和复用/替换/拒绝矩阵；提交#6总工审查；区分候选内置旧A与当前A-r2，明确新图学习/路由适配缺口，不擅自把新图绑定到旧profile；同样区分候选内置旧B与当前B-r2，说明新B学习/路由适配缺口"
+      "done_when": "可复现测试、依赖环境、P0条目逐项结果和复用/替换/拒绝矩阵；提交#6总工审查；区分候选内置旧A与当前A-r2，明确新图学习/路由适配缺口，不擅自把新图绑定到旧profile；同样区分候选内置旧B与当前B-r2，说明新B学习/路由适配缺口",
+      "evidence": "Codex / Codex Cloud / G0-CX-297682a3，#5 只读审计（关联 #1、#6）。两环境各 50/51 通过，历史 A 几何摘要 FAIL；另复现 CLI 检查函数 style_id 未定义。当前 A-r2、B-r2 无内置匹配，未审批被拒。G0 NOT VERIFIED，未修产品。"
     },
     {
       "id": "ENDPOINT-SYNC",
