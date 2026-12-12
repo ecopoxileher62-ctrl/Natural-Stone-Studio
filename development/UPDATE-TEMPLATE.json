@@ -1,0 +1,18 @@
+{
+  "author_name": "填写实际执行者名字或稳定昵称",
+  "endpoint": "填写开发端名称",
+  "session_id": "填写会话或实例标识",
+  "timestamp": "填写带时区的ISO8601时间",
+  "task": "填写任务ID",
+  "issue": 0,
+  "branch": "填写任务分支",
+  "base_sha": "填写40位起始commit SHA",
+  "summary": "填写本批次变更摘要",
+  "files": [
+    "填写实际修改文件路径，含本日志"
+  ],
+  "validation": [
+    "填写实际命令和结果；未测明确标记"
+  ],
+  "bug_origin": "非BUG变更 / 未定位 / 引入日志及commit"
+}
