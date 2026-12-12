@@ -27,8 +27,8 @@ This file is the concise index of owner-approved product decisions. The complete
 
 - **0.8.5-dev:** historical candidate; visual result explicitly NOT ACCEPTED.
 - **0.8.6-dev:** current reported development checkpoint with source archive and wheel hashes recorded in `DEVELOPMENT-CHECKPOINT.md`; not yet imported into GitHub main, not yet approved as authoritative baseline, and not a formal release.
-- **A/B:** approved byte hashes are recorded in project evidence and found inside historical source packages; standalone original upload provenance still requires verification.
-- **C/D/E:** filenames/dimensions are recorded in the strict reference policy; raw original bytes and hashes remain NOT VERIFIED in the GitHub repository.
+- **A/B:** exact approved byte hashes are verified inside `NSS-development-checkpoint-0.6.15.zip`; standalone upload-location provenance still requires verification.
+- **C/D/E:** exact original user-upload bytes, dimensions and SHA-256 are independently verified in `NSS_CDE_original_reference_assets.zip`; the binaries are not yet committed to GitHub.
 - **G0:** only currently open phase. No large-scale engine rewrite before G0 PASS and owner baseline approval.
 
 ## Open technical decisions — must not guess
