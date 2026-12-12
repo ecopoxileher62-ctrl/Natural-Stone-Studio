@@ -1,0 +1,50 @@
+{
+  "author_name": "ChatGPT Work",
+  "endpoint": "Work",
+  "session_id": "REPO-05-Work-20261212",
+  "timestamp": "2026-12-12T23:53:39+08:00",
+  "task": "REPO-05",
+  "issue": 23,
+  "branch": "governance/repository-deliverables",
+  "base_sha": "27b796ad41f5b9a7365efe7c52e1e3308d8bd108",
+  "summary": "用户新增要求：全部开发成果仓库保存；固定通用提示词及存储/协同/交接规则同步，普通文件Git，大成果同仓库Release或批准LFS，本地仅临时工作区",
+  "files": [
+    ".github/pull_request_template.md",
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "DECISIONS.md",
+    "HANDOFF.md",
+    "START-HERE.md",
+    "STORAGE-AND-ASSET-POLICY.md",
+    "SYNC-PROTOCOL.md",
+    "development/SESSION-HANDOFF-TEMPLATE.md",
+    "development/records/REPO-05-Work.md",
+    "development/updates/REPO-05-Work-01.json",
+    "docs/UNIVERSAL-START-PROMPT.md",
+    "governance/CONTINUITY-PROTOCOL.md",
+    "governance/CONTROL-MANUAL.md"
+  ],
+  "validation": [
+    "verify_governance.py: PASS",
+    "unittest discover tests/governance: 22/22 PASS",
+    "verify_attribution.py and diff --check: PASS",
+    "Product code, reference images and master specification unchanged"
+  ],
+  "bug_origin": "用户新增成果交付要求，无产品BUG变更。",
+  "deliverable_locations": [
+    ".github/pull_request_template.md",
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "DECISIONS.md",
+    "HANDOFF.md",
+    "START-HERE.md",
+    "STORAGE-AND-ASSET-POLICY.md",
+    "SYNC-PROTOCOL.md",
+    "development/SESSION-HANDOFF-TEMPLATE.md",
+    "development/records/REPO-05-Work.md",
+    "docs/UNIVERSAL-START-PROMPT.md",
+    "governance/CONTINUITY-PROTOCOL.md",
+    "governance/CONTROL-MANUAL.md",
+    "development/updates/REPO-05-Work-01.json"
+  ]
+}
