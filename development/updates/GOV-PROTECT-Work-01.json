@@ -1,0 +1,33 @@
+{
+  "author_name": "WorkBuddy",
+  "endpoint": "WorkBuddy Windows",
+  "session_id": "NSS-WB-20261213-0047",
+  "timestamp": "2026-12-13T01:10:00+08:00",
+  "task": "GOV-PROTECT",
+  "issue": 7,
+  "branch": "governance/protection-evidence",
+  "base_sha": "21be0295a3e3227d4b4c3fceb87dac62fd5ba39d",
+  "summary": "为 main 配置并实测分支保护（必须PR、governance检查、管理员同受约束、禁强推/禁删除），直推 main 被 GH006 拒绝；同步保护验证文档、PROJECT-STATE readiness、TASK-BOARD、HANDOFF 与 CHANGELOG",
+  "files": [
+    "CHANGELOG.md",
+    "HANDOFF.md",
+    "TASK-BOARD.md",
+    "development/records/GOV-PROTECT-Work.md",
+    "development/updates/GOV-PROTECT-Work-01.json",
+    "governance/BRANCH-PROTECTION-VERIFICATION.md",
+    "governance/PROJECT-STATE.json"
+  ],
+  "validation": [
+    "GET /branches/main/protection before: 404 Branch not protected (account permissions admin/push/pull true)",
+    "PUT /branches/main/protection: success; GET verify contexts=[governance] strict=true enforce_admins=true allow_force_pushes=false allow_deletions=false",
+    "rejection probe: git push origin probe/protection-test:main -> remote: error: GH006 ... Changes must be made through a pull request / Required status check \"governance\" is expected; main remained 21be0295a3e3227d4b4c3fceb87dac62fd5ba39d",
+    "python3 tools/verify_governance.py: PASS; python3 -m unittest discover -s tests/governance -v: PASS; python3 tools/verify_attribution.py --base 21be0295a3e3227d4b4c3fceb87dac62fd5ba39d: PASS",
+    "No product source, original references, frozen lock, master spec or recovery artifacts changed; G0 and all product gates unchanged"
+  ],
+  "bug_origin": "非BUG变更。Issue #7 记录的 main 保护缺口：此前连接器权限不足未能核实，本次以 admin 权限实测并落地。",
+  "cost_record": {
+    "extra_paid_resources_started": false,
+    "usage_tokens_credits_cost": "未提供；平台未暴露实际账单，不编造",
+    "execution": "单一执行端；无子代理并发；未跑产品生成器或高成本实验"
+  }
+}

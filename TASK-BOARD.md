@@ -9,7 +9,7 @@
 | G0 唯一恢复基线 | #6 | NOT VERIFIED | 协调#3/#5、总工验收及用户基线批准 |
 | MIG-004 原图迁移 | #10 | PASS | 已合入main，5/5独立clone哈希通过，A/B独立上传位置链仍未核验 |
 | MIG-005 应用源码集成 | #6 | BLOCKED BY G0 | 核验批准后再单独开实施Issue，干净构建和回滚；不存在MIG-003依赖 |
-| MIG-006 保护与真实多端同步 | #7 | PARTIAL | 治理CI已通过；main保护及其他端点接入未验证 |
+| MIG-006 保护与真实多端同步 | #7 | PARTIAL | main保护已实测PASS（PR/直推拒绝证据见governance/BRANCH-PROTECTION-VERIFICATION.md）；治理CI已通过；三端独立接入仍未验证 |
 | REPO-02 治理加固 | #13 | PASS（PR #14） | 校验反例、状态清理、端点登记和接续指令 |
 | G1 架构与接口 | 待G0放行后建任务 | BLOCKED | 总工整体验收 |
 | G2 数学模型与原型 | 待G1放行 | BLOCKED | 总工整体验收 |

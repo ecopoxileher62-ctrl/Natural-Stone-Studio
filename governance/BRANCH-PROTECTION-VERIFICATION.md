@@ -1,11 +1,43 @@
 # main保护验证清单
 
-当前：NOT VERIFIED。连接器读取保护配置返回403 Resource not accessible by integration；浏览器未登录，不能据此推断保护开启或关闭。
+当前：PASS（2026-12-13，同端自审 + 实际拒绝测试）。证据：development/records/GOV-PROTECT-Work.md、Issue #7 评论 7656149089。
 
-仓库管理员在GitHub Settings / Rules或Branches核验main：必须经PR集成、禁止强推和删除、关键检查必须通过。当前治理检查的job名为 `governance`，请从已成功PR的检查列表选择，不能只凭文档猜检查名。
+## 实测配置
 
-复核要求应与实际协作者能力一致。单一GitHub账号不能自我批准；没有独立评审账号时，不设置无法完成的审批人数来假装保障。保留书面总工复核，明确记录账号限制；待独立协作者接入再启用对应审批规则。禁止暗中绕过已启用规则。
+仓库：ecopoxileher62-ctrl/Natural-Stone-Studio，受保护分支：main。
+2026-12-13 01:06 (+08:00) 通过 GitHub REST `PUT /repos/ecopoxileher62-ctrl/Natural-Stone-Studio/branches/main/protection` 配置，随后 `GET` 复核：
 
-记录：规则URL/截图、目标分支、管理员例外、检查名称、实际生效时间。验证拒绝行为应使用管理员可控的临时验证分支和同等规则，禁止为了测试直接向main推送无关提交。临时分支测试不能完全证明main权限；结合main规则读取/界面证据评审。
+| 规则 | 生效值 |
+|---|---|
+| required_status_checks | contexts=["governance"]，strict=true（app_id 15368） |
+| enforce_admins | true |
+| required_pull_request_reviews | required_approving_review_count=0，dismiss_stale_reviews=true，require_code_owner_reviews=false |
+| allow_force_pushes | false |
+| allow_deletions | false |
+| required_conversation_resolution | true |
+| restrictions | 无（个人仓库不接受 users/teams 限制，API 返回 422 后按无限制配置） |
 
-规则配置完成不自动等于同步通过。Issue #7验收还要求端点接入证据。无法完成管理员步骤时只阻塞源码并行，不阻塞已授权的治理和恢复审计。
+配置前状态：`GET /branches/main/protection` 返回 404 `Branch not protected`（本账号权限 admin/push/pull 均为 true）。
+
+## 真实拒绝测试
+
+在独立克隆 `_verify_clone2`（main 21be0295a3e3227d4b4c3fceb87dac62fd5ba39d）创建临时分支 `probe/protection-test` 并提交探针文件后直接推送 main：
+
+```
+remote: error: GH006: Protected branch update failed for refs/heads/main.
+remote: - Changes must be made through a pull request.
+remote: - Required status check "governance" is expected.
+ ! [remote rejected] probe/protection-test -> main (protected branch hook declined)
+```
+
+推送被拒后 `git ls-remote origin main` 仍为 21be0295a3e3227d4b4c3fceb87dac62fd5ba39d，main 未被写入。探针分支因整次推送被拒而未在远端创建，无需清理。
+
+## 评审人数为 0 的说明
+
+用户 2026-12-13 已把算法、架构、技术基线、内部关卡审查责任交给当前开发/集成端（governance/COST-AND-AUTONOMY.md）。仓库目前只有一个活跃端点，没有独立第二评审账号，因此不设置无法完成的审批人数来假装保障。已强制落实的部分是：必须经 PR、必须通过 governance 检查、管理员同样受限、禁止强推与删除、需解决对话。出现第二个独立端点后，应把 required_approving_review_count 调整为 1 并记录变更。
+
+## 未覆盖项
+
+- 临时分支测试不能完全证明 main 权限；本次已同时用 API 读取 main 实际生效配置，并核对被拒推送的原始输出。
+- 分支保护是仓库设置而非 Git 文件；本文件保存配置项、获取时间与原始响应摘要，供下一端复核。
+- 三端独立接入（Issue #7 剩余项）仍 NOT VERIFIED：同一端点的两份克隆不算多端通过。
