@@ -65,3 +65,12 @@ For each style independently:
 ## Remaining work
 
 Image identity and original-byte recovery do not prove automatic vectorization, style-model training, generation integration, cross-boundary generalization or 120 m² visual acceptance. Those remain development and acceptance tasks under G2–G4.
+
+
+## Combined five-image handoff ZIP — independently re-verified 2026-12-12
+- Library path: `/碎拼软件开发/04_意向图资产/NSS-ABCDE-ORIGINAL-REFERENCES-COMPLETE-20261212.zip`
+- Size: 684,702 bytes
+- SHA-256: `575f8d5fd946a5b9132595ca2765997eed6bf000107c3d4bb9cb62117d91d740`
+- ZIP integrity: PASS, 7 entries.
+- Extracted all five images; dimensions and SHA-256 exactly match the register above.
+- This is a complete owner handoff package in the Library. The five individual binaries are still not committed to GitHub.
