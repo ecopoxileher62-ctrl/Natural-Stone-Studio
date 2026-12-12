@@ -21,6 +21,12 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def canonical_sha256(path):
+    """Hash text as committed (LF), independent of CRLF checkout on Windows."""
+    data = path.read_bytes().replace(b'\r\n', b'\n')
+    return hashlib.sha256(data).hexdigest()
+
+
 def read_json(root, name):
     return json.loads((root / name).read_text(encoding='utf-8'))
 
@@ -34,7 +40,7 @@ def contained(root, name):
 def verify(root):
     root = Path(root)
     lock_path = root / 'governance/BASELINE-IDENTITIES.json'
-    require(hashlib.sha256(lock_path.read_bytes()).hexdigest() == LOCK_SHA256,
+    require(canonical_sha256(lock_path) == LOCK_SHA256,
             'Frozen identity lock changed; requires explicit reference/spec review')
     lock = read_json(root, 'governance/BASELINE-IDENTITIES.json')
     manifest = read_json(root, 'references/originals/MANIFEST.json')
@@ -45,7 +51,7 @@ def verify(root):
         require(len(b) == item['bytes'], f'Original size mismatch: {p.name}')
         require(hashlib.sha256(b).hexdigest() == item['sha256'], f'Original hash mismatch: {p.name}')
     spec = contained(root, lock['spec_path'])
-    require(hashlib.sha256(spec.read_bytes()).hexdigest() == lock['spec_sha256'],
+    require(canonical_sha256(spec) == lock['spec_sha256'],
             'Master V2.0 changed; requires explicit product review')
     for name in REQUIRED:
         require((root / name).is_file(), f'Missing control document: {name}')
