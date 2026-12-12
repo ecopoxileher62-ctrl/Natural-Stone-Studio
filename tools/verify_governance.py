@@ -11,7 +11,9 @@ REQUIRED = ('AGENTS.md', 'README.md', 'START-HERE.md', 'SYNC-PROTOCOL.md',
             'TASK-BOARD.md', 'HANDOFF.md', 'CHANGELOG.md', 'DECISIONS.md',
             'governance/CONTROL-MANUAL.md', 'governance/VISUAL-ACCEPTANCE.md',
             'governance/ENDPOINT-REGISTER.md', 'governance/BRANCH-PROTECTION-VERIFICATION.md',
-            'governance/ACCEPTANCE-LOG.md')
+            'governance/ACCEPTANCE-LOG.md', 'BOOTSTRAP.md',
+            'governance/CONTINUITY-PROTOCOL.md', 'docs/UNIVERSAL-START-PROMPT.md',
+            'development/SESSION-HANDOFF-TEMPLATE.md', 'recovery/README.md')
 
 
 def require(condition, message):
@@ -81,6 +83,16 @@ def verify(root):
         require(state['gate_results']['G0'] == 'PASS' and all(
             state['readiness'][k] == 'PASS' for k in ('source_baseline', 'branch_protection', 'endpoint_sync')),
             'Parallel product writes declared without prerequisites')
+    actions = read_json(root, 'development/NEXT-ACTIONS.json')['actions']
+    ids = [a['id'] for a in actions]
+    require(len(ids) == len(set(ids)), 'Duplicate next-action ID')
+    for action in actions:
+        require(action['gate'] in gates, 'Unknown next-action gate')
+        require(action['status'] in ('OPEN', 'BLOCKED', 'IN PROGRESS', 'REVIEW', 'DONE'), 'Invalid action state')
+        require(type(action['issue']) is int and action['issue'] > 0, 'Next action lacks Issue')
+        require(type(action['priority']) is int and action['priority'] > 0, 'Invalid task priority')
+        for name in action['inputs']:
+            require(contained(root, name).is_file(), 'Missing task input: '+name)
     return 'PASS: five frozen originals, master V2.0, entry links, control files and state consistency'
 
 

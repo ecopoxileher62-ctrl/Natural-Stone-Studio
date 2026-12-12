@@ -25,3 +25,8 @@ No software implementation phase has received a whole-stage PASS. Governance/doc
 ## 2026-12-12 REPO-02 治理加固复核
 
 基线c19ec2834615d8a143d7dcb760f62d424682b806，Issue #13，候选SHA见对应PR。ChatGPT / Work复核：五图与总纲内容未改变；固定身份锁/当前状态/入口链接校验通过；10项隔离反例测试通过；会话起步工具不改工作树或切分支。源码候选分支6d280abe仅3份文档已核实。状态文档及协同入口已统一。仅本轮治理加固本地检查PASS；远端CI与集成记录见PR。G0及源码、视觉、加工、施工图、main保护、其他端点接入均未放行。
+
+
+## 2026-12-12 REPO-04 精确材料恢复与通用接续
+
+ChatGPT Work / Work，基线7374e1ed3021b37ce9122888b1c604dac3547651，Issue #17。独立核验精确源码ZIP/wheel SHA与CRC、223/223清单、64/64包文件一致性PASS。仅材料恢复通过；候选功能测试因缺pytest未运行，G0基线/视觉/运行/加工/施工图和真实跨端接入均未通过。恢复只读归档不是活动基线晋升。接手检查及远端CI见关联PR，固定流程不替代阶段放行。

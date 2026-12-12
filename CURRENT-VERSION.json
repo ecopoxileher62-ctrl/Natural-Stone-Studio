@@ -5,28 +5,32 @@
   "record_updated": "2026-12-12",
   "repository_visibility": "public",
   "integrated_source_version": null,
-  "integrated_source_status": "NOT VERIFIED — main and the named source-import branch contain no application source; source recovery and G0 review remain open.",
+  "integrated_source_status": "RECOVERED AUDIT ARTIFACTS in recovery/0.8.6; exact source/wheel SHA, CRC, 223 manifest and 64 wheel package matches independently verified. No active application baseline promoted.",
   "latest_documented_candidate": "0.8.6-dev",
   "candidate_evidence": {
     "source_archive": "NSS-0.8.6-dev-reference-routing-fix.zip",
     "source_archive_sha256": "c1eceddf83c66579d54ba569480834c3542652e19a7ae68ea16c31da8ff677c6",
-    "source_manifest": "223/223 reported matched; ZIP CRC reported PASS in DEVELOPMENT-CHECKPOINT.md",
+    "source_manifest": "223/223 independently matched; source and wheel CRC PASS",
     "wheel": "natural_stone_studio-0.8.6.dev0-py3-none-any.whl",
     "wheel_sha256": "6b6748fbd28edf5f9fb272350eb8c68c0ae324ce7b8fbba00761105a193bb762",
-    "evidence_status": "CHECKPOINT-REPORTED — exact 0.8.6-dev archive/wheel binaries were not found in the GitHub tree or project Library folders inspected; recover them from the original development workspace or owner upload.",
+    "evidence_status": "INDEPENDENTLY VERIFIED RECOVERY BYTES — see recovery/0.8.6/VERIFICATION.json; runtime/P0 functionality and G0 baseline acceptance remain pending.",
     "inspected_source_branch": {
       "branch": "codex/0.8.6-source-import-p0-shared-seam",
       "sha": "6d280abe2999eca51bc5c19a525b4d4b17300282",
       "files": 3,
       "application_source_files": 0
-    }
+    },
+    "artifact_paths": [
+      "recovery/0.8.6/NSS-0.8.6-dev-reference-routing-fix.zip",
+      "recovery/0.8.6/natural_stone_studio-0.8.6.dev0-py3-none-any.whl"
+    ]
   },
   "candidate_status": "NOT ACCEPTED — 120 m² A/B machine diagnostics below target; A concavity/compactness and adjacency remain unresolved; human visual acceptance not granted.",
   "formal_release": null,
   "active_gate": "G0",
-  "next_gate": "G0 source/artifact recovery and baseline recommendation; G1 remains blocked until chief technical PASS and owner approval",
+  "next_gate": "G0 source/P0 audit, reuse matrix and baseline recommendation; artifacts already recovered. G1 waits for chief PASS and owner baseline approval.",
   "do_not_infer": [
-    "Do not treat 0.8.6-dev as integrated GitHub source; actual source archive/wheel are not in the repository.",
+    "Recovery archives are available; do not confuse restored bytes with an approved active application baseline.",
     "Do not treat 0.8.6-dev as visually accepted or production-ready.",
     "Do not choose a baseline by version number alone.",
     "Do not reintroduce seamless base-unit generation; V2.0 explicitly cancels it.",
