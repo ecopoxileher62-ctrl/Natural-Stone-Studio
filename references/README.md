@@ -20,3 +20,10 @@
 A-r2-20261212，用户上传image(10).webp，1875×839。旧A仅供历史追溯。当前学习/对照以此图与机器清单新SHA为准，旧profile/缓存不自动适用；详见[A替换记录](A/REFERENCE-CHANGE-20261212.md)。
 
 ![用户最新指定A图](originals/A/REF-A-original.webp)
+
+
+## 当前B图（用户最新指定）
+
+B-r2-20261212，用户上传image(20261212-154800).webp，1254×1254。旧B仅历史，当前学习与对照使用本图和新SHA，旧profile/路由不自动适用。详见[B替换记录](B/REFERENCE-CHANGE-20261212.md)。
+
+![用户最新指定B图](originals/B/REF-B-original.webp)
