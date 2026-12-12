@@ -4,7 +4,7 @@ Last initialized: 2026-12-12. This file is a durable index; GitHub Issues are th
 
 | ID | Priority | Task | Status | Owner | Acceptance / evidence |
 |---|---|---|---|---|---|
-| MIG-001 | P0 | Inventory all project files, source archives, wheels, patches, reports and reference assets | NOT STARTED | Integration lead | File tree, sizes, SHA-256, provenance and duplicate report |
+| MIG-001 | P0 | Inventory all project files, source archives, wheels, patches, reports and reference assets | IN PROGRESS | Integration lead | Preliminary report: `migration/LIBRARY-INVENTORY-PRELIMINARY-2026-12-12.md`; full pagination, hashes and archive inspection still required |
 | MIG-002 | P0 | Establish authoritative source baseline from all candidate checkpoints | BLOCKED | Integration lead | Reproducible comparison; owner-approved baseline decision |
 | MIG-003 | P0 | Import verified source tree and build metadata | BLOCKED | Integration lead | Clean checkout builds; source/wheel correspondence verified |
 | MIG-004 | P0 | Recover and archive approved original A/B reference images | BLOCKED | Asset curator | Original bytes independently matched to approved SHA-256 |
