@@ -1,0 +1,34 @@
+{
+  "author_name": "ChatGPT Work",
+  "endpoint": "Work",
+  "session_id": "REPO-03-Work-20261212",
+  "timestamp": "2026-12-12T23:20:27+08:00",
+  "task": "REPO-03",
+  "issue": 15,
+  "branch": "governance/change-attribution",
+  "base_sha": "d63e3b49e6187519af929a1dff5702c62d20c7f5",
+  "summary": "落实用户要求：所有开发端更新强制署名，模板/协同规程/CI与反例校验同步更新",
+  "files": [
+    ".github/ISSUE_TEMPLATE/development-task.md",
+    ".github/pull_request_template.md",
+    ".github/workflows/governance.yml",
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "START-HERE.md",
+    "SYNC-PROTOCOL.md",
+    "development/RECORD-TEMPLATE.md",
+    "development/UPDATE-TEMPLATE.json",
+    "development/updates/README.md",
+    "development/updates/REPO-03-Work-01.json",
+    "governance/CONTROL-MANUAL.md",
+    "tests/governance/test_attribution.py",
+    "tools/verify_attribution.py"
+  ],
+  "validation": [
+    "python3 tools/verify_governance.py: PASS",
+    "python3 -m unittest discover -s tests/governance -v: 16/16 PASS",
+    "python3 tools/verify_attribution.py --base origin/main: PASS",
+    "git diff --cached --check: PASS"
+  ],
+  "bug_origin": "非BUG变更；用户新增署名追溯要求。最终候选/集成SHA记录于关联PR，避免自身SHA自引用。"
+}
