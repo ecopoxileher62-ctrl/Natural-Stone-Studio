@@ -1,32 +1,49 @@
 # Natural Stone Studio
 
-Canonical public repository for the Natural Stone Studio software.
+Natural Stone Studio is a general-purpose natural-stone paving design and CAD construction-documentation application.
 
-## Start here — mandatory
+## Highest-priority product authority
 
-1. Read the complete [Product Requirements & Technical Control Master V2.0](docs/master-spec/NSS_Product_Requirements_Technical_Control_Master_V2.0.md).
-2. Read [AGENTS.md](AGENTS.md), [DECISIONS.md](DECISIONS.md), [Development Roadmap & Acceptance Gates](governance/DEVELOPMENT-ROADMAP-AND-ACCEPTANCE-GATES.md), [Acceptance Log](governance/ACCEPTANCE-LOG.md), [Current Checkpoint](DEVELOPMENT-CHECKPOINT.md), [Current Version](CURRENT-VERSION.json), [Task Board](TASK-BOARD.md), [Sync Protocol](SYNC-PROTOCOL.md), and [ABCDE Original Image Register](references/ABCDE-ORIGINAL-IMAGE-REGISTER.md).
-3. Check the active Issue and gate before making changes.
+Read the complete `docs/master-spec/NSS_Product_Requirements_Technical_Control_Master_V2.0.md` before planning, coding, or accepting work. It supersedes older summaries and V1.0 documents.
 
-## Current status — 2026-12-12
+Key V2.0 locks:
+- General-purpose generation inside arbitrary legal CAD boundaries.
+- User-selected single reference image per generation; never blend styles unless the user explicitly enables a future controlled blend.
+- 70–80%+ target visual morphology similarity, finally judged by the user.
+- At least five real effective edges per stone; no triangles/four-sided stones, four-way nodes, cross-junctions, long continuous seams, wedges, narrow fragments, or malformed boundary stones.
+- P/M/S area target 35/50/15 (tolerance 30–40 / 45–55 / 10–20), controlled during generation.
+- Default joint width 0 mm.
+- Manufacturer raw-block constraints must participate during generation, including individual stone fit, block layout and utilization.
+- DXF layers: `0A-景观主线` (ACI 4), `OF-填充` (ACI 251), `0F-铺装编号` (ACI 7).
+- Unique shared seams; each seam is a separate PL object and stone regions must be closed and fillable.
+- Detailed stone shop drawings, numbering, statistics and manufacturer schedules are mandatory.
+- **Seamless base-unit generation, tiling and export are explicitly cancelled by V2.0. Do not reintroduce them from older specifications.**
 
-- Current reported development checkpoint: **0.8.6-dev**.
-- 0.8.6-dev archive and wheel hashes are recorded in DEVELOPMENT-CHECKPOINT.md; their contents still require independent recovery/reproduction and baseline review.
-- Last visually reviewed candidate: 0.8.5-dev, explicitly **NOT ACCEPTED**. The 0.8.6-dev formal visual acceptance is also **NOT VERIFIED**.
-- The complete application source tree, tests and reproducible build workflow are **not yet present on main**. This repository is not currently a verified buildable software checkout.
-- The only active development phase is **G0 — historical recovery and authoritative baseline selection**. See [Issue #6](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/issues/6).
-- G1–G6 are blocked until sequential chief technical acceptance and owner approvals.
-- A/B image hashes are recorded in checkpoint evidence; standalone original upload provenance remains to be verified. C/D/E original binary migration is pending.
-- No formal software release is declared.
+## Original image rule
 
-## Product summary
+- Only exact user-uploaded original images or images explicitly approved by the user may be used.
+- No AI-generated substitutes, web images, stock images, or redrawn/recompressed source replacements.
+- Every generation selects exactly one reference identity.
+- The ABCDE register is `references/ABCDE-ORIGINAL-IMAGE-REGISTER.md`.
+- Current status: A/B hashes are verified inside historical checkpoint archives; C/D/E source filenames and dimensions are registered but their raw bytes are not recovered. The complete five-image binary set is NOT VERIFIED and must not be claimed complete.
 
-The product follows V2.0: arbitrary CAD/DWG space boundaries, single-reference style learning, natural stone layout, generation-time stock constraints, three quality gates, manual editing, numbering, detailed shop drawings, batch stock nesting, engineering statistics and DXF output.
+## Current development status
 
-V2.0 explicitly cancels seamless base-unit generation/repetition/export. Do not reintroduce it without a new owner-approved specification revision.
+- Latest documented candidate: **0.8.6-dev** (see `DEVELOPMENT-CHECKPOINT.md`).
+- 0.8.6-dev source archive and wheel hashes are recorded in the checkpoint, and its manifest/ZIP checks are reported as passing by the handoff. However, the actual 0.8.6-dev source archive and wheel are **not currently present in this GitHub repository tree or the project Library inventory checked for this audit**. The source tree is not yet imported into GitHub.
+- 0.8.6-dev is not visually accepted or production-approved. Its reported 120 m² diagnostics remain below the user's visual target; A concavity/compactness and adjacency remain unresolved.
+- The earlier 0.8.5 geometry-only global optimizer is visually rejected and must not replace the reference-guided A/B route.
+- This repository currently contains governance and audit documents, not a complete buildable application source tree.
 
-## Collaboration
+## Mandatory roadmap and gates
 
-GitHub is the single source of truth for active code and task state. ChatGPT conversation, Work and Codex must use separate Issue branches and PRs, synchronize latest main SHA at session start and before submission, and follow the single-writer handoff protocol. No endpoint may assume instant synchronization.
+Follow `governance/DEVELOPMENT-ROADMAP-AND-ACCEPTANCE-GATES.md`.
+G0 is the only active gate. G1–G5 are blocked until sequential whole-stage acceptance is recorded in `governance/ACCEPTANCE-LOG.md`.
 
-Repository: https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio
+## Multi-endpoint workflow
+
+Read `AGENTS.md`, `SYNC-PROTOCOL.md`, `TASK-BOARD.md`, `CURRENT-VERSION.json`, and `HANDOFF.md` before work. All endpoints must fetch latest main and use isolated branches/PRs. Public visibility does not grant write permission; each endpoint must verify authenticated GitHub write access. No endpoint may claim a task until it is assigned/claimed in its Issue. Do not run multiple writers on the same task or files.
+
+## Honest status
+
+The repository is not yet a complete software source-of-truth. G0 recovery and source import must finish before normal feature development starts. A read-only G0 audit may begin; no large-scale generator rewrite is authorized.
