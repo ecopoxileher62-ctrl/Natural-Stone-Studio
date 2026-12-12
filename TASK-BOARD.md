@@ -25,4 +25,4 @@ Last updated: 2026-12-12. GitHub Issues are the operational task records.
 - REVIEW: submitted for review.
 - DONE: acceptance evidence complete and required approver has recorded PASS.
 
-Do not mark a task DONE from narrative claims alone. Link all tasks to GitHub Issues. The only currently open product execution gate is G0; G1–G6 are blocked. G0 read-only audit may begin while Issue #7 is prepared; parallel source-code writing must wait for MIG-006 and G0 approval.
+Do not mark a task DONE from narrative claims alone. Link all tasks to GitHub Issues. The only currently open product execution gate is G0; G1–G6 are blocked. G0 read-only audit and exact ABCDE binary migration on a dedicated branch may begin; product source-code writing must wait for MIG-006 and G0 approval.
