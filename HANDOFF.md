@@ -18,7 +18,7 @@ Governance branch: `governance/github-sync-bootstrap`
 - PR #4 is open. GitHub mergeability has varied between API reads; always fetch its live status. No reviews are currently recorded.
 - 0.8.6-dev checkpoint records source archive SHA-256 `c1eceddf83c66579d54ba569480834c3542652e19a7ae68ea16c31da8ff677c6` and wheel SHA-256 `6b6748fbd28edf5f9fb272350eb8c68c0ae324ce7b8fbba00761105a193bb762`, with 223/223 manifest and ZIP CRC reported PASS. These binaries were not found in the GitHub tree or the full project Library listing performed in this pre-start audit. Their actual bytes therefore still require retrieval and independent verification.
 - 0.8.6-dev is not visually accepted: its 120 m² A/B diagnostics remain below the 70–80% human visual target; A concavity/compactness and adjacency are open.
-- A/B image hashes are verified inside historical source archives. C/D/E filenames and dimensions are listed in the strict reference policy, but raw C/D/E bytes were not found in the designated original-image folder; the folder currently contains 40 generic-named user-upload images requiring identity matching. The five-image ABCDE binary pack is NOT COMPLETE.
+- A/B exact bytes are verified inside the 0.6.15 checkpoint and match approved hashes. C/D/E originals are recovered from `/碎拼软件开发/04_意向图资产/CDE原始意向图/NSS_CDE_original_reference_assets.zip` (137,468 bytes; SHA-256 `5685cd06551b6bf1d446dbc05e4ae58a47a2392134ee13aea4c890cc01bb3054`; ZIP integrity PASS). C/D/E image bytes and dimensions independently match the embedded manifest. All five original image byte identities are therefore available and verified in the Library/source packages; a combined ABCDE package is now created. GitHub binary migration is still pending.
 - V2.0 explicitly cancels seamless base-unit generation, tiling and export. Do not reintroduce these older features.
 
 ## Current authorization boundary
@@ -32,7 +32,7 @@ Governance branch: `governance/github-sync-bootstrap`
 1. Retrieve the exact 0.8.6-dev source archive and wheel from the endpoint/session that produced them; upload them to the approved project Library candidate folder or attach them to Issue #6. Preserve original bytes.
 2. Recompute archive/wheel SHA-256, ZIP CRC, manifest and wheel/source correspondence independently.
 3. Complete candidate ancestry and source-tree comparison against relevant earlier checkpoints and later candidates.
-4. Recover exact user originals A/B/C/D/E; record source file IDs/paths, dimensions, bytes and SHA-256. Never substitute generated/web imagery.
+4. Verify the complete ABCDE image register against the combined handoff package; preserve source paths, dimensions, byte sizes and SHA-256. Import binary images into GitHub only if repository policy and available upload route support byte-exact upload; otherwise retain the immutable package and manifest for endpoint handoff.
 5. Submit one baseline recommendation separating code-recovery checkpoint from algorithmic production acceptance. Reuse modules only after review; V2.0 architecture/visual requirements remain controlling.
 6. Stop and request G0 whole-stage review.
 
