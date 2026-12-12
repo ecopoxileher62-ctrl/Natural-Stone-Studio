@@ -30,3 +30,13 @@ class AttributionTests(unittest.TestCase):
     def test_timezone_required(self):
         self.data['timestamp']='2026-12-12T23:00:00'
         with self.assertRaises(ValueError):self.run_check()
+
+    def test_alias_keys_accepted(self):
+        self.data.pop('author_name');self.data['actor']='ChatGPT'
+        self.data.pop('session_id');self.data['session_instance']='instance-1'
+        self.data['issue']='#28'
+        self.assertIn('PASS',self.run_check())
+
+    def test_placeholder_alias_rejected(self):
+        self.data.pop('author_name');self.data['actor']='AI'
+        with self.assertRaises(ValueError):self.run_check()
