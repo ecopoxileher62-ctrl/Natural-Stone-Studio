@@ -224,4 +224,4 @@ G1必须先完成架构评审；不要求开发端此时写完整引擎。
 ## G0 source-availability blocker — 2026-12-12
 - The exact 0.8.6-dev source archive and wheel are not present in the GitHub tree or the project Library folders inspected. Their SHA-256 values remain checkpoint-reported only. G0 cannot independently reproduce source fixes or approve that candidate until the exact bytes are recovered from the original development workspace or provided by the owner.
 - C/D/E original user-upload bytes are recovered and SHA-256 verified in the Library package. A/B exact hashes are verified from the 0.6.15 checkpoint. All five image binaries still need migration to GitHub and clean-clone rehash.
-- G0 can proceed with read-only inventory and provenance work now. No product-source edits or core generator changes are authorized.
+- G0 can proceed with read-only inventory/provenance work and exact ABCDE binary migration on a dedicated branch. No product-source edits or core generator changes are authorized.
