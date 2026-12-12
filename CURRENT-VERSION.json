@@ -4,15 +4,46 @@
   "default_branch": "main",
   "record_updated": "2026-12-12",
   "repository_visibility": "public",
+  "current_development_checkpoint": "0.8.6-dev",
+  "current_checkpoint_status": "CANDIDATE — source archive and wheel hashes are recorded in DEVELOPMENT-CHECKPOINT.md; repository source tree is not imported",
+  "source_archive": {
+    "filename": "NSS-0.8.6-dev-reference-routing-fix.zip",
+    "sha256": "c1eceddf83c66579d54ba569480834c3542652e19a7ae68ea16c31da8ff677c6",
+    "manifest_entries": "223/223 reported; must independently reproduce"
+  },
+  "wheel": {
+    "filename": "natural_stone_studio-0.8.6.dev0-py3-none-any.whl",
+    "sha256": "6b6748fbd28edf5f9fb272350eb8c68c0ae324ce7b8fbba00761105a193bb762",
+    "package_files": "64/64 reported byte-identical; must independently reproduce"
+  },
+  "last_visually_reviewed_candidate": "0.8.5-dev",
+  "visual_acceptance": "NOT ACCEPTED — 0.8.5 preview was mechanical; 0.8.6 formal visual acceptance still NOT VERIFIED",
   "integrated_source_version": null,
-  "integrated_source_status": "NOT VERIFIED — complete application source tree not yet imported and verified in this repository",
-  "last_candidate_reported_in_existing_README": "0.8.5-dev",
-  "candidate_status": "NOT ACCEPTED — existing README says 120 m2 geometry experiment passed reported geometry gates but visual result was not accepted",
+  "integrated_source_status": "NOT VERIFIED — main branch has no complete application source tree, test suite or reproducible build setup",
   "formal_release": null,
-  "do_not_infer": [
-    "Do not treat 0.8.5-dev as the integrated main source version.",
-    "Do not treat a candidate as a formal release.",
-    "Do not claim full source migration, image migration, or conversation-history migration until verified."
+  "active_gate": "G0",
+  "active_issue": 6,
+  "blocked_gates": [
+    "G1",
+    "G2",
+    "G3",
+    "G4",
+    "G5",
+    "G6"
   ],
-  "next_gate": "MIG-001 inventory and MIG-002 authoritative baseline decision"
+  "reference_assets": {
+    "A": "HASH FOUND IN CHECKPOINT; standalone upload provenance pending",
+    "B": "HASH FOUND IN CHECKPOINT; standalone upload provenance pending",
+    "C": "ORIGINAL BYTES NOT RECOVERED",
+    "D": "ORIGINAL BYTES NOT RECOVERED",
+    "E": "ORIGINAL BYTES NOT RECOVERED"
+  },
+  "do_not_infer": [
+    "0.8.6-dev is not yet the authoritative baseline",
+    "A/B checkpoint hashes do not prove standalone original upload provenance",
+    "C/D/E are not migrated",
+    "a clean governance PR does not make the repository buildable",
+    "no visual acceptance or formal release is implied"
+  ],
+  "next_gate": "G0 baseline recovery, comparison and owner approval"
 }
