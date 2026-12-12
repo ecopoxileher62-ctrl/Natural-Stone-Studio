@@ -25,7 +25,7 @@
       "recovery/0.8.6/natural_stone_studio-0.8.6.dev0-py3-none-any.whl"
     ]
   },
-  "candidate_status": "NOT ACCEPTED — 120 m² A/B machine diagnostics below target; A concavity/compactness and adjacency remain unresolved; human visual acceptance not granted. Historical A diagnostics refer to superseded A, not current A-r2; do not reuse as current-A evaluation.",
+  "candidate_status": "NOT ACCEPTED — 120 m² A/B machine diagnostics below target; A concavity/compactness and adjacency remain unresolved; human visual acceptance not granted. Historical A diagnostics refer to superseded A, not current A-r2; do not reuse as current-A evaluation. Historical B diagnostics refer to superseded B, not current B-r2; do not reuse as current-B evaluation.",
   "formal_release": null,
   "active_gate": "G0",
   "next_gate": "G0 source/P0 audit, reuse matrix and baseline recommendation; artifacts already recovered. G1 waits for chief PASS and owner baseline approval.",
@@ -38,10 +38,10 @@
   ],
   "reference_assets": {
     "A": "USER-APPROVED REPLACEMENT A-r2-20261212; image(10).webp, SHA256 be5fdd0e020b0efdae0ac217a2d3fe7cf11ced568c83d04f2cf8da9cd729cc52; exact upload bytes. Old A retired; current-A profile/routing/generation not verified.",
-    "B": "EXACT IMAGE BYTES VERIFIED IN 0.6.15 CHECKPOINT; standalone upload-location provenance pending; not visually accepted",
+    "B": "USER-APPROVED REPLACEMENT B-r2-20261212; image(20261212-154800).webp, SHA256 b0d1d9787763bc02966dd958c4c178f46a91b864f63fcd876a5af6bdaad20416; exact uploaded bytes. Old B retired; current-B profile/routing/generation not verified.",
     "C": "ORIGINAL USER-UPLOAD BYTES RECOVERED AND SHA-256 VERIFIED in NSS_CDE_original_reference_assets.zip",
     "D": "ORIGINAL USER-UPLOAD BYTES RECOVERED AND SHA-256 VERIFIED in NSS_CDE_original_reference_assets.zip",
     "E": "ORIGINAL USER-UPLOAD BYTES RECOVERED AND SHA-256 VERIFIED in NSS_CDE_original_reference_assets.zip",
-    "github_binary_migration": "Current five reference bytes included; A changed by explicit owner instruction, B–E unchanged. Verify checked-out manifest/lock."
+    "github_binary_migration": "Current five references included; A/B changed by explicit owner instructions, C–E unchanged. Verify checked-out manifest/lock."
   }
 }

@@ -33,3 +33,8 @@ P/M/S按面积目标35/50/15，容许30–40/45–55/10–20%；数量比例不�
 ## 2026-12-12 当前A图已由用户明确替换
 
 A-r2-20261212：references/originals/A/REF-A-original.webp，SHA256 be5fdd0e020b0efdae0ac217a2d3fe7cf11ced568c83d04f2cf8da9cd729cc52，60580字节，1875×839；来源为用户本轮image(10).webp。旧A e3b1ce08d19577bde1c3191cf3148ec1bba0d825c20dbdd7fefa667c17736f32仅供历史，不能继续作为当前对照图。新A的学习/profile/缓存/路由及视觉指标必须重新核验，历史候选报告不代表新A效果。B–E、产品总纲和不可变源码恢复包不变。完整来源与影响见references/A/REFERENCE-CHANGE-20261212.md，Issue #19。
+
+
+## 2026-12-12 当前B图已由用户明确替换
+
+B-r2-20261212：references/originals/B/REF-B-original.webp，SHA256 b0d1d9787763bc02966dd958c4c178f46a91b864f63fcd876a5af6bdaad20416，31690字节，1254×1254；来源用户本轮image(20261212-154800).webp。旧B 5a900728e55d981626422f03b34c6a27037db29f9d5cad369227a4ca6ef45113仅供历史追溯；新B学习/profile/缓存/路由及视觉指标须重新核验。当前A-r2、C–E、总纲和历史恢复原包不变。完整来源与影响见references/B/REFERENCE-CHANGE-20261212.md（Issue #21）。

@@ -35,3 +35,8 @@ ChatGPT Work / Work，基线7374e1ed3021b37ce9122888b1c604dac3547651，Issue #17
 ## 2026-12-12 REF-A-02 用户明确替换A参考图
 
 用户批准A-r2-20261212成为当前A，SHA256 be5fdd0e020b0efdae0ac217a2d3fe7cf11ced568c83d04f2cf8da9cd729cc52，1875×839，60580字节。ChatGPT Work / Work执行精确原字节替换；B–E、总纲及不可变恢复包不变。该批准仅为图像基准变更，不是生成器视觉通过或G0放行。当前A profile/路由/学习结果仍NOT VERIFIED。验证及候选SHA见Issue #19和对应PR。历史验收不重写。
+
+
+## 2026-12-12 REF-B-02 用户明确替换B参考图
+
+用户指定B-r2-20261212为当前B，SHA256 b0d1d9787763bc02966dd958c4c178f46a91b864f63fcd876a5af6bdaad20416，1254×1254，31690字节。ChatGPT Work / Work按上传原字节替换；A/C–E、总纲和恢复原包未改。仅图像基准批准，不代表新B学习/profile/生成视觉通过或G0放行。实际校验及候选SHA见Issue #21和关联PR。

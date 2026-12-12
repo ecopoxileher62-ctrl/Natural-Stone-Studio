@@ -1,0 +1,37 @@
+{
+  "author_name": "ChatGPT Work",
+  "endpoint": "Work",
+  "session_id": "REF-B-02-Work-20261212",
+  "timestamp": "2026-12-12T23:49:47+08:00",
+  "task": "REF-B-02",
+  "issue": 21,
+  "branch": "references/replace-B-user-upload",
+  "base_sha": "208d4336a3001881b1064af367d04d9ff0255e08",
+  "summary": "用户明确以新上传线稿替换当前意向图B，保存原字节并更新身份锁、预览、来源和跨端交接；旧B只供历史",
+  "files": [
+    "CHANGELOG.md",
+    "CURRENT-VERSION.json",
+    "DECISIONS.md",
+    "HANDOFF.md",
+    "development/NEXT-ACTIONS.json",
+    "development/records/REF-B-02-Work.md",
+    "development/updates/REF-B-02-Work-01.json",
+    "governance/ACCEPTANCE-LOG.md",
+    "governance/BASELINE-IDENTITIES.json",
+    "governance/VISUAL-ACCEPTANCE.md",
+    "references/ABCDE-ORIGINAL-IMAGE-REGISTER.md",
+    "references/B/REFERENCE-CHANGE-20261212.md",
+    "references/README.md",
+    "references/originals/B/REF-B-original.webp",
+    "references/originals/MANIFEST.json",
+    "tools/verify_governance.py"
+  ],
+  "validation": [
+    "Upload and repository B byte equality: PASS; Pillow WEBP1254x1254, SHA256 b0d1d9787763bc02966dd958c4c178f46a91b864f63fcd876a5af6bdaad20416",
+    "Current A/C–E, master spec, recovery archives unchanged: PASS",
+    "verify_governance.py PASS; verify_recovery.py PASS",
+    "unittest discover tests/governance: 22/22 PASS",
+    "verify_attribution.py and diff --check: PASS"
+  ],
+  "bug_origin": "用户批准的B参考基准替换；不是生成器修复，新B学习/路由/视觉未验证。"
+}
