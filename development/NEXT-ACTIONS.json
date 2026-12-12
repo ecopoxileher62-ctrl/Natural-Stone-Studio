@@ -11,9 +11,10 @@
       "inputs": [
         "recovery/README.md",
         "recovery/0.8.6/VERIFICATION.json",
-        "GENERATOR-REGRESSION-AUDIT-2026-12-12.md"
+        "GENERATOR-REGRESSION-AUDIT-2026-12-12.md",
+        "references/A/REFERENCE-CHANGE-20261212.md"
       ],
-      "done_when": "可复现测试、依赖环境、P0条目逐项结果和复用/替换/拒绝矩阵；提交#6总工审查"
+      "done_when": "可复现测试、依赖环境、P0条目逐项结果和复用/替换/拒绝矩阵；提交#6总工审查；区分候选内置旧A与当前A-r2，明确新图学习/路由适配缺口，不擅自把新图绑定到旧profile"
     },
     {
       "id": "ENDPOINT-SYNC",

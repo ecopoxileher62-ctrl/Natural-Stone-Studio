@@ -30,3 +30,8 @@ No software implementation phase has received a whole-stage PASS. Governance/doc
 ## 2026-12-12 REPO-04 精确材料恢复与通用接续
 
 ChatGPT Work / Work，基线7374e1ed3021b37ce9122888b1c604dac3547651，Issue #17。独立核验精确源码ZIP/wheel SHA与CRC、223/223清单、64/64包文件一致性PASS。仅材料恢复通过；候选功能测试因缺pytest未运行，G0基线/视觉/运行/加工/施工图和真实跨端接入均未通过。恢复只读归档不是活动基线晋升。接手检查及远端CI见关联PR，固定流程不替代阶段放行。
+
+
+## 2026-12-12 REF-A-02 用户明确替换A参考图
+
+用户批准A-r2-20261212成为当前A，SHA256 be5fdd0e020b0efdae0ac217a2d3fe7cf11ced568c83d04f2cf8da9cd729cc52，1875×839，60580字节。ChatGPT Work / Work执行精确原字节替换；B–E、总纲及不可变恢复包不变。该批准仅为图像基准变更，不是生成器视觉通过或G0放行。当前A profile/路由/学习结果仍NOT VERIFIED。验证及候选SHA见Issue #19和对应PR。历史验收不重写。
