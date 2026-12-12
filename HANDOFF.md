@@ -52,6 +52,20 @@ WorkBuddy / WorkBuddy Windows / NSS-WB-20261213-0047。main 已推进到 21be029
 未放行项不变：G0、源码基线、视觉、加工、施工图、三端独立接入均 NOT VERIFIED。
 
 
+## 2026-12-13 Windows 实机核验结论（#1/#5/#6 重要更正）
+
+WorkBuddy / WorkBuddy Windows / NSS-WB-20261213-0047。证据 development/records/WIN-RUN/。
+
+一、历史夹具在 Windows 可复现，且 #5 报告的"历史 A 摘要 FAIL"已定位为跨版本序列化差异：种子 1022/1021、块数 14/12、闭合错误 0、违规标记与归档完全一致，最大坐标偏差 2e-06 mm，仅 WKB 字节摘要不同（shapely 2.1.2 vs 2.2.0）。基线必须锁 Python/shapely 版本并以容差比较，不能以跨版本字节摘要判候选损坏。
+
+二、当前 A-r2 自定义参考路径在 Windows 不可用：6 m² 边界、seed 1022、240 秒超时无产出；`__main__.py` 单次 CLI 最多执行 4 个完整生成配置（3 种子 + 1 残余面修复）。采样栈见 development/records/WIN-RUN/cli-hang-profile.txt。
+
+三、内置档案输出与参考图在板块尺度与密度上明显不符（previews/ 内对照图），仅证明引擎可运行与当前形态水平，不是当前 A/B 验收。
+
+下一端第一条可执行操作：按 #5 已定方向继续，或裁定"仅内置档案可用"的降级路线；不得把本轮对照图当作视觉验收。
+
+
+
 
 ## 用户补充：施工功能验收包含完整软件功能试用（2026-12-13）
 

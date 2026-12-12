@@ -83,3 +83,14 @@ Codex 明确第二类验收包含全部软件功能与操作逻辑，更新开�
 - 配置并实测 main 分支保护：必须经 PR、必须通过 governance 检查、禁强推/禁删除、管理员同受约束；真实直推 main 被 GH006 拒绝（Issue #7）。
 - 同步 PROJECT-STATE readiness.branch_protection=PASS、TASK-BOARD、BRANCH-PROTECTION-VERIFICATION 与交接入口。
 - G0、源码基线、视觉、加工、施工图状态不变，均 NOT VERIFIED；本轮无产品源码改动。
+
+
+## WIN-RUN — 2026-12-13
+
+署名：WorkBuddy / WorkBuddy Windows / NSS-WB-20261213-0047。
+
+- Windows 10 实机核验恢复候选：内置历史夹具可复现，种子/块数/拓扑/违规标记与归档一致，最大坐标偏差 2e-06 mm。
+- 据此定位 #5 的“历史 A 几何摘要 FAIL”：为跨 shapely 版本 WKB 序列化差异，非几何回归；基线须锁版本并用容差比较。
+- 当前 A-r2 自定义参考路径实测：6 m² 边界 240 秒超时无产出，CLI 单次最多跑 4 个完整生成配置；判定该路径当前不可用。
+- 交付内置档案输出与参考图对照预览（明确标注非当前 A/B 验收基准）。
+- 证据 development/records/WIN-RUN/；G0 与产品门状态不变。
