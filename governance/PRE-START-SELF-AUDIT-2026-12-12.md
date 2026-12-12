@@ -5,7 +5,7 @@ Scope: repository structure, V2.0 controls, development gates, source candidates
 
 ## Executive verdict
 
-**LIMITED GO — G0 RECOVERY/AUDIT ONLY. NOT READY FOR PRODUCT SOURCE-CODE DEVELOPMENT.**
+**LIMITED GO — G0 RECOVERY/AUDIT + EXACT ABCDE ASSET MIGRATION ONLY. NOT READY FOR PRODUCT SOURCE-CODE DEVELOPMENT.**
 
 The governance package is prepared on PR #9. The repository is not yet a buildable software source repository. G0 is the only open product phase. This audit distinguishes verified files/bytes from checkpoint-reported claims.
 
@@ -111,7 +111,7 @@ The exact ZIP and wheel were not found in the GitHub tree or the inspected proje
 5. Issue #7 main protection, governance CI and independent clone/three-endpoint smoke test complete.
 6. One active writer per Issue and explicit branch/PR ownership.
 
-Until these are satisfied, the correct status is **G0 RECOVERY/AUDIT ONLY — NO PRODUCT SOURCE-CODE DEVELOPMENT**.
+Until these are satisfied, the correct status is **G0 RECOVERY/AUDIT + EXACT ASSET MIGRATION ONLY — NO PRODUCT SOURCE-CODE DEVELOPMENT**.
 
 ## 7. Audit limitations
 
