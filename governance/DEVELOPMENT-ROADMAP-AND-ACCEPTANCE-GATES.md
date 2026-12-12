@@ -207,3 +207,15 @@ G1必须先完成架构评审；不要求开发端此时写完整引擎。
 ## 10. 总工验收日志
 
 每次关卡审查在 `governance/ACCEPTANCE-LOG.md` 追加不可覆盖记录：Gate、日期、候选SHA、审查V2.0章节、证据/复现命令、硬门结果、失败/未验证项、PASS/FAIL/NOT VERIFIED、是否放行、用户确认项。更正只能追加并引用旧记录。
+
+
+## 9. Baseline semantics and explicit V2.0 supersession
+
+- G0 selects a **recoverable source/code checkpoint for controlled continuation**, not a declaration that its generator architecture or visual output is accepted for production.
+- The 0.8.6-dev checkpoint is currently documented with source archive SHA-256 `c1eceddf83c66579d54ba569480834c3542652e19a7ae68ea16c31da8ff677c6` and wheel SHA-256 `6b6748fbd28edf5f9fb272350eb8c68c0ae324ce7b8fbba00761105a193bb762`. The actual binaries were not found in the GitHub tree or the full project Library listing checked on 2026-12-12. Treat these as checkpoint-reported identities until the exact bytes are retrieved and independently rehashed.
+- G0 must distinguish: (a) historical recovery checkpoint; (b) modules approved for reuse; (c) algorithms rejected/experimental; (d) new V2.0 product acceptance. These are separate decisions.
+- V2.0 §1.3 explicitly cancels seamless base-unit generation, base-unit tiling, repetition and export. Older project records requesting those functions are superseded. Do not reintroduce them unless the owner issues a new V2.0 revision.
+- V2.0 §4.3 allows one selected reference image per generation by default. A/B/C/D/E are separate reference identities in the supplemental register, not a requirement to blend five styles. Future blending requires explicit user-controlled approval.
+- V2.0 §6.5 states size bands overlap and must not be made mutually exclusive by guessing; classification must be reconciled with product dimensions/area-grade rules before implementation.
+- V2.0 §5 requires raw-block constraints to participate during generation, including multi-condition single-stone fit, 3D feasibility, batch layout and failure handling. These must be separately represented in G1/G2/G4 acceptance, not reduced to a post-generation checker.
+- V2.0 §7 has three separate quality gates (design, fabrication, construction delivery). G2/G3/G4 must retain this separation.
