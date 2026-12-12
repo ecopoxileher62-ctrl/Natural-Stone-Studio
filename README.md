@@ -35,3 +35,5 @@
 执行 `python3 tools/verify_governance.py` 检查五图及治理文件。治理CI只验证这些项目，不代表应用构建或视觉通过。main分支保护及三端独立读写/交接实测仍由Issue #7跟踪；不能声称已经自动实时同步。
 
 带日期历史报告保留原始审计结论；当前状态以HANDOFF、CURRENT-VERSION及新的验收记录为准。
+
+新开发端可直接使用 [接续指令](START-HERE.md)；先完成 [端点接入记录](governance/ENDPOINT-REGISTER.md)。

@@ -196,20 +196,16 @@ G1必须先完成架构评审；不要求开发端此时写完整引擎。
 
 ## 9. 当前状态与最近行动
 
-- 当前 PR #4 为治理文件 PR；只有在审阅并合并后，相关文件才进入 main。
-- main 当前仅含 README、DEVELOPMENT-CHECKPOINT 和 GENERATOR-REGRESSION-AUDIT 等少量治理/审计文件；完整应用源码、测试树、构建工作流尚未进入仓库。
-- main 的 checkpoint 报告 0.8.6-dev 源码包和 wheel 的哈希/manifest结果，但这不等于代码已经导入 GitHub，也不等于视觉验收通过。
-- 0.8.5的视觉候选被明确拒绝；0.8.6-dev为当前待核验候选，尚未获G0基线批准，也非正式版本。
-- A/B精确字节已从0.6.15检查点提取并匹配批准哈希，独立上传路径仍待核验；C/D/E原图已从资料空间CDE包恢复并独立核验。五张原图的GitHub二进制迁移仍待完成。C/D/E原始字节已在资料空间包中恢复并核验，但五张原图均尚未提交GitHub。
-- Issue #1是A/B生成路线P0审计；Issue #6是G0基线恢复。两者必须合并成一条证据链，不可并行重复修同一问题。
-- 近期唯一开放阶段：G0。允许其他开发端开始只读资料/源码审计，但必须先恢复0.8.6-dev真实源码包；不得进行源码写入或大规模生成器重构。G0完成后停止，提交总工与用户审查。
+完整总纲、治理文件与原始ABCDE已经main集成；五图独立clone核验通过。当前仍仅G0开放，精确源码ZIP/wheel未恢复，main无应用源码。命名source-import的分支6d280abe也仅3份文档。治理CI已通过，但main保护与其他端点独立接入未验证。
+
+当前状态以HANDOFF、CURRENT-VERSION及governance/PROJECT-STATE.json为准；任务见TASK-BOARD，历史报告仅说明当时状态。先恢复并核验源码，完成基线建议、总工及用户批准，不把治理完成当作产品验收。
 
 ## 10. 总工验收日志
 
 每次关卡审查在 `governance/ACCEPTANCE-LOG.md` 追加不可覆盖记录：Gate、日期、候选SHA、审查V2.0章节、证据/复现命令、硬门结果、失败/未验证项、PASS/FAIL/NOT VERIFIED、是否放行、用户确认项。更正只能追加并引用旧记录。
 
 
-## 9. Baseline semantics and explicit V2.0 supersession
+## 11. Baseline semantics and explicit V2.0 supersession
 
 - G0 selects a **recoverable source/code checkpoint for controlled continuation**, not a declaration that its generator architecture or visual output is accepted for production.
 - The 0.8.6-dev checkpoint is currently documented with source archive SHA-256 `c1eceddf83c66579d54ba569480834c3542652e19a7ae68ea16c31da8ff677c6` and wheel SHA-256 `6b6748fbd28edf5f9fb272350eb8c68c0ae324ce7b8fbba00761105a193bb762`. The actual binaries were not found in the GitHub tree or the project Library source/checkpoint/release folders inspected on 2026-12-12. Treat these as checkpoint-reported identities until the exact bytes are retrieved and independently rehashed.
@@ -219,14 +215,3 @@ G1必须先完成架构评审；不要求开发端此时写完整引擎。
 - V2.0 §6.5 states size bands overlap and must not be made mutually exclusive by guessing; classification must be reconciled with product dimensions/area-grade rules before implementation.
 - V2.0 §5 requires raw-block constraints to participate during generation, including multi-condition single-stone fit, 3D feasibility, batch layout and failure handling. These must be separately represented in G1/G2/G4 acceptance, not reduced to a post-generation checker.
 - V2.0 §7 has three separate quality gates (design, fabrication, construction delivery). G2/G3/G4 must retain this separation.
-
-
-## G0 source-availability blocker — 2026-12-12
-- The exact 0.8.6-dev source archive and wheel are not present in the GitHub tree or the project Library folders inspected. Their SHA-256 values remain checkpoint-reported only. G0 cannot independently reproduce source fixes or approve that candidate until the exact bytes are recovered from the original development workspace or provided by the owner.
-- C/D/E original user-upload bytes are recovered and SHA-256 verified in the Library package. A/B exact hashes are verified from the 0.6.15 checkpoint. All five image binaries still need migration to GitHub and clean-clone rehash.
-- G0 can proceed with read-only inventory/provenance work and exact ABCDE binary migration on a dedicated branch. No product-source edits or core generator changes are authorized.
-
-
-## 2026-12-12 仓库建设更新（当前口径）
-
-五张原图已逐字节导入 `references/originals/`，机器清单为 `references/originals/MANIFEST.json`。旧文中“原图尚未提交”的表述是本轮前的历史状态；以此更新、HANDOFF及最终远端commit为准。唯一图像基准和逐项视觉检查见 `references/README.md` 与 `governance/VISUAL-ACCEPTANCE.md`；协同控制见 `governance/CONTROL-MANUAL.md`。G0仍未通过。治理文档/原图迁移可依用户本轮仓库建设授权集成，不代表源代码基线批准。
