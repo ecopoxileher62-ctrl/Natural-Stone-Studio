@@ -1,0 +1,46 @@
+{
+  "author_name": "WorkBuddy",
+  "endpoint": "WorkBuddy Windows",
+  "session_id": "NSS-WB-20261213-0047",
+  "timestamp": "2026-12-13T01:22:00+08:00",
+  "task": "WIN-RUN",
+  "issue": 5,
+  "branch": "feature/windows-runtime-verification",
+  "base_sha": "185a5067cb7deabac97ee0163022207f452a2cd1",
+  "summary": "Windows 10 实机核验恢复候选：历史夹具可复现且几何等价（最大坐标偏差2e-06mm），据此定位 #5 的历史A摘要FAIL为跨shapely版本序列化差异；当前A-r2自定义参考路径在6m²/240s超时不可用；输出内置档案对照预览作为形态水平证据",
+  "files": [
+    "CHANGELOG.md",
+    "HANDOFF.md",
+    "development/records/WIN-RUN/README.md",
+    "development/records/WIN-RUN/cli-hang-profile.txt",
+    "development/records/WIN-RUN/compare-report.json",
+    "development/records/WIN-RUN/fixture-output.jsonl",
+    "development/records/WIN-RUN/previews/compare-STYLE_DENSE.png",
+    "development/records/WIN-RUN/previews/compare-STYLE_LARGE.png",
+    "development/records/WIN-RUN/previews/paving-STYLE_DENSE.png",
+    "development/records/WIN-RUN/previews/paving-STYLE_DENSE.svg",
+    "development/records/WIN-RUN/previews/paving-STYLE_LARGE.png",
+    "development/records/WIN-RUN/previews/paving-STYLE_LARGE.svg",
+    "development/records/WIN-RUN/requirements-win.txt",
+    "development/records/WIN-RUN/scripts/compare_geometry.py",
+    "development/records/WIN-RUN/scripts/fixture_run.py",
+    "development/records/WIN-RUN/scripts/render_preview.py",
+    "development/updates/WIN-RUN-Work-01.json"
+  ],
+  "validation": [
+    "恢复候选解包校验: tools/verify_recovery.py PASS (223/223, 64/64, CRC)",
+    "Windows venv: numpy 2.2.6 / shapely 2.1.2 / scipy 1.18.1 / ezdxf 1.4.5 / Pillow 13.0.0 / opencv-python-headless 5.1.0",
+    "历史夹具复跑: STYLE_DENSE seed 1022/14块, STYLE_LARGE seed 1021/12块, 闭合区域错误 0/0, 违规标记与归档完全一致",
+    "几何对照: 与归档 base.jsonl 最大坐标偏差 2e-06 mm (STYLE_DENSE) / 0.0 mm (STYLE_LARGE); WKB 摘要不等, 归因 shapely 2.1.2 vs 2.2.0 序列化差异",
+    "当前A-r2 自定义参考: 3000x2000mm 边界, seed 1022, --approve-reference, 退出码 124 (240秒超时无产出); 45秒 faulthandler 栈见 cli-hang-profile.txt",
+    "单独 _triangulated_scaffold 同边界耗时 0.02 秒/238点, 瓶颈在 __main__ 最多4次完整生成的重复链",
+    "预览已生成: previews/compare-STYLE_DENSE.png、compare-STYLE_LARGE.png 及铺装 PNG/SVG",
+    "未做: 120m² 当前图视觉验收、加工/施工图/DXF、GUI、第二端点同步；G0 与所有产品门状态不变"
+  ],
+  "bug_origin": "非新增BUG修复。本轮为G0候选实机核验：对 #5 报告的“历史A几何摘要FAIL”给出根因（跨版本WKB序列化差异，非几何回归），并首次实测当前A-r2自定义参考路径在Windows的可用性。",
+  "cost_record": {
+    "extra_paid_resources_started": false,
+    "usage_tokens_credits_cost": "未提供；平台未暴露实际账单，不编造",
+    "execution": "单一执行端；无子代理并发；依赖安装约55秒；生成尝试2次（240秒上限各1次），未扫参数或seed"
+  }
+}
