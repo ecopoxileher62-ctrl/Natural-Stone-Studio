@@ -46,4 +46,4 @@ Read `AGENTS.md`, `SYNC-PROTOCOL.md`, `TASK-BOARD.md`, `CURRENT-VERSION.json`, a
 
 ## Honest status
 
-The repository is not yet a complete software source-of-truth. G0 recovery and source import must finish before normal feature development starts. A read-only G0 audit may begin; no large-scale generator rewrite is authorized.
+The repository is not yet a complete software source-of-truth. G0 recovery and source import must finish before normal feature development starts. G0 read-only audit/recovery and exact ABCDE binary migration on a dedicated branch may begin; no product source-code edits or large-scale generator rewrite are authorized.
