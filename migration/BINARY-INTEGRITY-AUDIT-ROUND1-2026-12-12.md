@@ -42,3 +42,20 @@ Both hashes exactly match the approved A/B reference hashes previously recorded 
 - Compare later checkpoints/wheels and reconcile the repository README's 0.8.5-dev note against available 0.8.2/0.8.3 wheels.
 - Perform build and tests only in isolated audit copies.
 - Submit a baseline recommendation for owner approval; do not merge source into main before approval.
+
+
+## Additional ABCDE original-image verification — 2026-12-12
+
+### A/B extracted from 0.6.15 checkpoint
+- Archive: `NSS-development-checkpoint-0.6.15.zip`, 3,904,567 bytes, SHA-256 `f96c71c70f630d8960fb680146b91545d9748f26d9865724229dc5cc7fa099de`, ZIP integrity PASS.
+- A: `REF-A-original.webp`, 1600×711, 270,678 bytes, SHA-256 `e3b1ce08d19577bde1c3191cf3148ec1bba0d825c20dbdd7fefa667c17736f32`.
+- B: `REF-B-original.webp`, 1600×1600, 277,092 bytes, SHA-256 `5a900728e55d981626422f03b34c6a27037db29f9d5cad369227a4ca6ef45113`.
+
+### C/D/E recovered from canonical user-upload package
+- Package: `/碎拼软件开发/04_意向图资产/CDE原始意向图/NSS_CDE_original_reference_assets.zip`, 137,468 bytes, SHA-256 `5685cd06551b6bf1d446dbc05e4ae58a47a2392134ee13aea4c890cc01bb3054`, ZIP integrity PASS.
+- C: 948×1659, 59,910 bytes, SHA-256 `e607ef4d808c23c718406b4f0734dcc535017682fd0236b471eaa90053acb36a`.
+- D: 1278×1231, 44,994 bytes, SHA-256 `e7180d26d502be9165b1ce3d9ec0047bac7e2c33a77ebd558a32d23d49cfe08f`.
+- E: 2048×704, 32,000 bytes, SHA-256 `d14fd9e4195789f666cbdc5d8de8eddc013a31ec7ad9a33095c6626a85b215ef`.
+- Embedded manifest maps C/D/E to the original user-upload sequence and marks all three `original_user_upload_verified`.
+
+All five image identities are now hash-verified from their respective source packages. This does not mean their binary files are already committed to GitHub; binary migration and clean-clone rehash remain open G0 tasks.
