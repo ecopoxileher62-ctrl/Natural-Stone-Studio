@@ -1,0 +1,21 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0 -- /workspace/work/audit/NaturalStoneStudio-0.8.6-dev/../../env/bin/python
+rootdir: /workspace/work/audit/NaturalStoneStudio-0.8.6-dev
+configfile: pyproject.toml
+collecting ... collected 13 items
+
+tests/test_release_entrypoints.py::test_project_and_runtime_versions_are_aligned PASSED [  7%]
+tests/test_release_entrypoints.py::test_cli_version_entrypoint_runs PASSED [ 15%]
+tests/test_release_entrypoints.py::test_windows_launch_scripts_and_install_guide_are_packaged PASSED [ 23%]
+tests/test_style_specific_concavity_envelope.py::test_a_style_allows_reference_supported_concavity_while_b_keeps_tighter_cap PASSED [ 30%]
+tests/test_size_reallocation_visual_guard.py::test_visual_guard_rejects_candidate_with_worse_visual_flags PASSED [ 38%]
+tests/test_size_reallocation_visual_guard.py::test_visual_guard_allows_non_degrading_visual_flags PASSED [ 46%]
+tests/test_size_reallocation_visual_guard.py::test_visual_guard_treats_new_flag_as_regression PASSED [ 53%]
+tests/test_size_reallocation_visual_guard.py::test_visual_guard_rejects_longer_near_straight_seam_chain PASSED [ 61%]
+tests/test_size_reallocation_visual_guard.py::test_visual_guard_rejects_uninspectable_candidate PASSED [ 69%]
+tests/test_visual_inspection_single_pass.py::test_joint_search_inspects_each_candidate_once_and_caches_objective PASSED [ 76%]
+tests/test_visual_inspection_single_pass.py::test_visual_contact_refinement_bounds_large_rectangles_without_changing_small_ab_fixtures PASSED [ 84%]
+tests/test_visual_objective_reallocation.py::test_visual_objective_prefers_lower_defect_rank PASSED [ 92%]
+tests/test_visual_objective_reallocation.py::test_visual_objective_penalizes_longer_near_straight_chain PASSED [100%]
+
+============================== 13 passed in 1.00s ==============================
