@@ -63,3 +63,8 @@ A-r2-20261212：references/originals/A/REF-A-original.webp，SHA256 be5fdd0e020b
 ## 2026-12-12 当前B图已由用户明确替换
 
 B-r2-20261212：references/originals/B/REF-B-original.webp，SHA256 b0d1d9787763bc02966dd958c4c178f46a91b864f63fcd876a5af6bdaad20416，31690字节，1254×1254；来源用户本轮image(20261212-154800).webp。旧B 5a900728e55d981626422f03b34c6a27037db29f9d5cad369227a4ca6ef45113仅供历史追溯；新B学习/profile/缓存/路由及视觉指标须重新核验。当前A-r2、C–E、总纲和历史恢复原包不变。完整来源与影响见references/B/REFERENCE-CHANGE-20261212.md（Issue #21）。
+
+
+## 2026-12-12 REPO-05 用户新增成果交付要求
+
+全部开发成果必须在本GitHub仓库（Git/同仓库Releases/已批准LFS）可获取；本地仅临时工作区，无关聊天不需同步，有效需求与决定必须整理入库。该要求取代旧规则允许仅靠外部私有归档交接的口径。更新须署名，未完成成果也推送可恢复检查点；远端获取未验证不声称交付完整。不变更产品总纲、原图身份或阶段放行。Issue #23。

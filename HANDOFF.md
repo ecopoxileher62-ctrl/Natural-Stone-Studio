@@ -29,3 +29,8 @@ A-r2-20261212：references/originals/A/REF-A-original.webp，SHA256 be5fdd0e020b
 ## 2026-12-12 当前B图已由用户明确替换
 
 B-r2-20261212：references/originals/B/REF-B-original.webp，SHA256 b0d1d9787763bc02966dd958c4c178f46a91b864f63fcd876a5af6bdaad20416，31690字节，1254×1254；来源用户本轮image(20261212-154800).webp。旧B 5a900728e55d981626422f03b34c6a27037db29f9d5cad369227a4ca6ef45113仅供历史追溯；新B学习/profile/缓存/路由及视觉指标须重新核验。当前A-r2、C–E、总纲和历史恢复原包不变。完整来源与影响见references/B/REFERENCE-CHANGE-20261212.md（Issue #21）。
+
+
+## REPO-05 全成果仓库交付
+
+用户要求全部开发成果保存到仓库，已更新固定提示词和存储/交接规则。本地仅临时工作区，无关聊天不用入库，有效需求/决定必须整理。大成果使用同仓库Releases或已批准LFS并提交可获取清单；不得依赖独占本地成果或外部私有包。Issue #23，详见STORAGE-AND-ASSET-POLICY.md。新端仍使用同一START-HERE入口。
