@@ -1,33 +1,46 @@
 # Development checkpoint
 
-- Canonical repository: `ecopoxileher62-ctrl/Natural-Stone-Studio`
-- Last candidate audited: `0.8.5-dev`
-- 0.8.5 source archive SHA-256: `af1dd0e3ac98b36402b561e92de7358c3d86ae9bcdfaf0c5a1fa55529ed4d1b1`
-- Source archive integrity: 217 ZIP entries, CRC passed; 216/216 manifest entries and SHA-256/size checks passed.
-- The repository currently contains governance/audit documents only. The full application source tree has **not** yet been imported; do not claim code fixes are committed until import is complete.
+## Canonical repository
+- `ecopoxileher62-ctrl/Natural-Stone-Studio`
+- Default branch: `main`
+- P0 tracking issue: #2 — Generator visual regression and A/B reference routing bugs.
 
-## Visual and generator status
-- **User rejection (2026-12-12):** the new 0.8.5-dev paving output is visually worse than the previous A/B frozen result and does not meet acceptance.
-- 0.8.5's global dual-graph output is a geometry-only experiment. The benchmark records visual status `NOT_ACCEPTED` and reference similarity `null`. It must not replace the A/B generator or be presented as an A/B candidate.
-- Preserve A and B as separate immutable visual baselines. Do not mix styles.
-- Approved A original SHA-256: `e3b1ce08d19577bde1c3191cf3148ec1bba0d825c20dbdd7fefa667c17736f32`.
-- Approved B original SHA-256: `5a900728e55d981626422f03b34c6a27037db29f9d5cad369227a4ca6ef45113`.
-- Only the user's original images or images explicitly approved by the user may be used. No generated substitute images and no web/network images.
+## Binding user instruction — image provenance
+- Use only original images supplied by the user or images explicitly approved by the user.
+- Never generate substitute images, never search the web for reference/benchmark images, and never use generated imagery in comparison or acceptance artifacts.
+- If the approved originals are unavailable or their identity/hash cannot be verified, stop visual comparison and restore/request the originals. Do not substitute.
+- A and B are separate immutable style baselines; one generation uses only the selected style's approved original/profile.
 
-## Audit evidence
-- `GENERATOR-REGRESSION-AUDIT-2026-12-12.md` records the confirmed route/approval defects and fix order.
-- GitHub issue #1 tracks the P0 fix: restore A/B reference-guided generator routing and enforce approved-reference gating.
-- 0.8.5 focused regression: 18 passed, including A/B baseline fixture and global optimizer/portfolio tests.
-- Full A/B 120 m² run exceeded the 300-second audit window; it is **unverified**, not passed.
-- Prior 0.6.93 semantic-edge metric change altered A/B candidate ranking and node moves; 0.6.94 restored historical A/B ranking via `semantic_edges=False`. Preserve this regression guard.
+## Current visual regression finding
+- User rejected the new output: its stone interlock/adjacency and stone shapes differ substantially from the supplied references and are worse than the previous A/B frozen visual results.
+- 0.8.5 global dual-graph optimizer output is a geometry experiment, not a production A/B generation result. Keep it opt-in only; it must not be default, fallback, or promoted over A/B.
+- The 0.8.5 benchmark's geometry hard-gate success does not imply visual acceptance. The preview was explicitly recorded as NOT_ACCEPTED.
 
-## Mandatory next steps
-1. Import the full 0.8.5 source tree and assets into this repository; verify all paths and hashes.
-2. Freeze production A/B route on `visual_baseline.generate`; keep global dual optimizer experimental/opt-in.
-3. Route A/B by approved original-image SHA-256 identity, not display/style ID.
-4. Enforce explicit approval for all custom image and saved-preset generation paths.
-5. Make any alternative optimizer reference-aware during generation and candidate ranking: morphology, orientation, adjacency, neighbor-degree and seam rhythm. Geometry-only success cannot pass visual acceptance.
-6. Run A and B separately on 120 m², fixed boundary/seeds, with only the corresponding original image. Require geometry gates plus human visual acceptance.
-7. Only then consider a production baseline update.
+## Confirmed generator defects from the source audit report
+1. Preview route used `optimize_global_dual_partition`, which does not consume A/B reference images/profiles, reference seam network, adjacency constraints, or the A/B seam-shaping recipe.
+2. `core/candidate_portfolio.py::candidate_hard_gate_key` omits reference morphology, orientation, adjacency/neighbour degree, and seam rhythm; a visually unrelated but geometrically clean candidate can rank first.
+3. `__main__._generate` dispatches to `visual_baseline.generate` only when both built-in A/B style ID and image bytes match. A known A/B original under a custom style ID can fall through to `generate_reference_candidate`.
+4. Custom reference approval can be bypassed through CLI `--image` and `--preset`; every generation entry point must use one approval-binding gate and reject unapproved inputs.
+5. Preserve the 0.6.94 historical A/B ranking adapter (`semantic_edges=False`) while keeping semantic-edge geometry checks as independent hard gates.
 
-Future work must branch from the latest canonical main, commit tests/evidence with each source change, and merge reviewed work before other environments sync.
+## Additional known defects / limits
+- 0.6.37 A/B density scan did not find a common density satisfying all geometry/shape constraints.
+- Effective width `area / major_length` fell below 200 mm on some A/B stones even where rotated-rectangle short side passed.
+- Local seam deletion fixed some narrow faces but created many aspect-ratio >2.6 violations; local node movement did not reduce the count of aspect-ratio violations.
+- 0.6.37 face-first was unacceptable (unclassified faces, stock violations, S=0%) and supports only a single Polygon without holes.
+- `layout_scale.py::shrink_sample` scales the user's CAD boundary along with the sample and is not valid for production CAD dimension adjustment.
+
+## Required next actions
+1. Freeze the A/B production route; keep the geometry-only optimizer experimental/opt-in.
+2. Fix immutable SHA-256 based A/B dispatch, independent of mutable style ID or display name.
+3. Enforce reference approval on CLI image, preset, UI, and API/programmatic entry points.
+4. Restore visual ranking/adjacency/seam-rhythm constraints without weakening geometry hard gates.
+5. Add regression tests for A/B custom-ID dispatch, unapproved reference rejection, stable A/B fixture digest, adjacency/seam-rhythm regression, and independent geometry hard gates.
+6. Run A and B separately on the formal 120 m² boundary and fixed seeds, using only the user's original approved images; report full layout, close-ups, machine checks, and human visual decision.
+7. Do not claim source fixes until the full exact source tree is imported, modified, tested, and committed.
+
+## Source import status
+- This repository currently contains governance/audit documents only; the production source tree is not imported.
+- The earlier 0.8.5 archive audit report records a source archive SHA-256 and 216/216 manifest checks, but that archive still needs to be imported into this repository and its source files reviewed/changed here.
+- The older Library project control documents identify 0.6.15 as the handoff anchor, while later 0.6.72 and other candidate artifacts exist. No version is promoted solely by its number; establish the exact source lineage before code edits.
+- No production source change has been made in this repository yet.
