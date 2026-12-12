@@ -24,3 +24,10 @@ All notable repository changes are recorded here. This log distinguishes reposit
 - Updated three-endpoint sync rules to single-writer, Issue/branch/PR handoff; no automatic live sync is claimed.
 - Opened Issue #7 for main protection, governance CI and three-endpoint smoke test. Branch protection is NOT VERIFIED (API permission denied); repository rulesets list returned empty.
 - Updated G0 Issue #6 to verify the exact 0.8.6-dev source/wheel hashes and audit Issue #1 findings before any source modification.
+
+
+## 2026-12-12 — ABCDE source-byte verification update
+- Recovered C/D/E original user-upload images from the canonical Library ZIP; independently verified package SHA-256, ZIP integrity, image dimensions and each image SHA-256.
+- Re-extracted A/B originals from the 0.6.15 checkpoint; both exact hashes match approved project identities.
+- Corrected the ABCDE register and project status: all five image identities are now hash-verified in their source packages, but none of the five binaries has yet been committed to GitHub.
+- Confirmed 0.8.6-dev source archive/wheel remain absent from the Library folders and GitHub tree inspected; G0 requires recovery from the original development workspace or owner upload.
