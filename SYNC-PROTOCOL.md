@@ -55,3 +55,14 @@ Until G0 is passed:
 - Allowed: read-only history/source inventory, hashes, source-tree comparisons, test reproduction in isolated copies, original-image provenance recovery, baseline proposal.
 - Not allowed: large-scale source rewrite, core algorithm replacement, baseline promotion, changing hard product constraints, visual sign-off, or starting G1–G6 implementation.
 - G0's active Issue #6 is the sole source-baseline task. Issue #1's P0 generator findings must be audited as part of G0; do not run duplicate independent fixes.
+
+
+## Single-writer coordination and G0 freeze
+- GitHub does not provide an atomic project-wide developer lock through this protocol. Treat the Issue claim/assignee plus an explicit comment as a human coordination lock, not a technical mutex.
+- Only one endpoint may be the active writer for a given Issue and overlapping source paths. Other endpoints must remain read-only for that Issue until the owner releases the task.
+- Different endpoints may work in parallel only on separate, explicitly assigned Issues with non-overlapping files and dependencies. All integration still occurs by PR review.
+- Before claiming a task, post: endpoint name, operator, branch name, base commit SHA, intended paths, and expected handoff time. On completion, post candidate commit SHA and release the task.
+- If a lock owner is unavailable, do not assume the lock expired. Ask the project owner to explicitly reassign it.
+- Current authorization: G0 read-only recovery/audit only. No large-scale generator implementation or G1 work until G0 PASS and owner baseline approval.
+- Public repository visibility is read access only. Every endpoint must independently confirm authenticated write access; never test write access by committing directly to main.
+- If an endpoint cannot access the project Library or exact original source files, it must report the missing artifact and stop rather than reconstructing it from summaries.
