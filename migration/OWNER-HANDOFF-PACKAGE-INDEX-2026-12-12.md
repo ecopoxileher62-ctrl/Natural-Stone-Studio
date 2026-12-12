@@ -26,3 +26,14 @@ These two downloadable artifacts are partial handoff packages only. They do not 
 | `NSS-development-checkpoint-0.6.15.zip` | 3904567 | `f96c71c70f630d8960fb680146b91545d9748f26d9865724229dc5cc7fa099de` | A/B original image bytes and 0.6.15 checkpoint | ZIP integrity PASS; A/B image hashes independently verified |
 
 These packages are Library source evidence. Their five image binaries have not yet been committed to GitHub.
+
+
+## Complete ABCDE original-reference package — verified
+
+| Package | Size (bytes) | SHA-256 | Scope | Status |
+|---|---:|---|---|---|
+| `NSS-ABCDE-ORIGINAL-REFERENCES-COMPLETE-20261212.zip` | 684702 | `575f8d5fd946a5b9132595ca2765997eed6bf000107c3d4bb9cb62117d91d740` | Exact original A/B/C/D/E image bytes, README and manifest | ZIP integrity PASS; all five per-image hashes independently verified |
+
+Persistent Library path: `/碎拼软件开发/04_意向图资产/NSS-ABCDE-ORIGINAL-REFERENCES-COMPLETE-20261212.zip`.
+
+The five binary files are not yet committed into GitHub. This package is the exact owner-distributable handoff for Codex/Work endpoints that cannot access the Library directly.
