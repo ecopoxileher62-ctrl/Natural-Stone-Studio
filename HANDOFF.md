@@ -34,3 +34,8 @@ B-r2-20261212：references/originals/B/REF-B-original.webp，SHA256 b0d1d9787763
 ## REPO-05 全成果仓库交付
 
 用户要求全部开发成果保存到仓库，已更新固定提示词和存储/交接规则。本地仅临时工作区，无关聊天不用入库，有效需求/决定必须整理。大成果使用同仓库Releases或已批准LFS并提交可获取清单；不得依赖独占本地成果或外部私有包。Issue #23，详见STORAGE-AND-ASSET-POLICY.md。新端仍使用同一START-HERE入口。
+
+
+## 用户验收职责澄清（#28）
+
+Codex / Codex Cloud / UX-SCOPE-20261212。用户负责视觉效果与软件全部功能、操作流程和使用逻辑的实际试用验收，施工交付属于该范围。技术实现和测试由开发端负责。详见 governance/COST-AND-AUTONOMY.md。下一端按该职责提供可试功能块。文档更新，不代表任何功能已实现或验收。
