@@ -1,3 +1,5 @@
+> 历史审计快照，保留当时结论。PR #9/#11/#12已合并，原图已入库。当前状态见HANDOFF.md、TASK-BOARD.md及governance/PROJECT-STATE.json；不可把本文历史缺项当作当前事实。
+
 # Pre-start Self-Audit — Natural Stone Studio
 
 Date: 2026-12-12  

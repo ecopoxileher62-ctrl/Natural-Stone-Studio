@@ -36,7 +36,7 @@ Follow V2.0 and DECISIONS.md. No AI-generated or network images as references. O
 - Follow G0–G6 in `governance/DEVELOPMENT-ROADMAP-AND-ACCEPTANCE-GATES.md`.
 - Do not advance without explicit chief technical PASS recorded in `governance/ACCEPTANCE-LOG.md`; G4 also requires owner visual approval and G6 requires owner release approval.
 - Developer self-test or another endpoint's approval is not chief technical acceptance.
-- Until G0 passes, only read-only audit/recovery work is allowed; no large-scale source or core-generator changes.
+- Until G0 passes, allow read-only audit/recovery and owner-authorized repository governance/original-asset maintenance only; no product source-code edits, source-baseline promotion or core-generator changes.
 - Missing evidence is NOT VERIFIED, never PASS.
 
 ## Public repository

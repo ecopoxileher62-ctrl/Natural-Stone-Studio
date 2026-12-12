@@ -28,7 +28,7 @@ This file is the concise index of owner-approved product decisions. The complete
 - **0.8.5-dev:** historical candidate; visual result explicitly NOT ACCEPTED.
 - **0.8.6-dev:** current reported development checkpoint with source archive and wheel hashes recorded in `DEVELOPMENT-CHECKPOINT.md`; not yet imported into GitHub main, not yet approved as authoritative baseline, and not a formal release.
 - **A/B:** exact approved byte hashes are verified inside `NSS-development-checkpoint-0.6.15.zip`; standalone upload-location provenance still requires verification.
-- **C/D/E:** exact original user-upload bytes, dimensions and SHA-256 are independently verified in `NSS_CDE_original_reference_assets.zip`; the binaries are not yet committed to GitHub.
+- **C/D/E:** exact original user-upload bytes, dimensions and SHA-256 are independently verified in `NSS_CDE_original_reference_assets.zip`; five binaries are now committed and clean-clone hashes passed (PR #11).
 - **G0:** only currently open phase. No large-scale engine rewrite before G0 PASS and owner baseline approval.
 
 ## Open technical decisions — must not guess
@@ -41,3 +41,10 @@ This file is the concise index of owner-approved product decisions. The complete
 - Exact preservation scope for A/B sealed behavior, to be derived from source fixtures and owner-confirmed results.
 
 Record each decision with alternatives, evidence, owner approval and affected V2.0 sections. Do not silently rewrite this file; append a dated decision or update with traceable review.
+
+
+## 2026-12-12 REPO-02 状态与待裁定补充
+
+原始ABCDE已入main；文档分支名不得作为源码恢复证据。治理和精确原图迁移是用户明确授权的G0辅助工作，不属于产品源码基线晋升。
+
+待G1裁定：围边W独立级别与P/M/S面积统计的归属、大小写w历史兼容、默认编号位数及超限扩展。不得把围边从总面积分母移除来凑比例，不得在未裁定前伪称编号实现已验收。

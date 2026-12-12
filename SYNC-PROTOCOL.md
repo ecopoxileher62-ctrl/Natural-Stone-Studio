@@ -68,6 +68,9 @@ Until G0 is passed:
 - If an endpoint cannot access the project Library or exact original source files, it must report the missing artifact and stop rather than reconstructing it from summaries.
 
 
-## 2026-12-12 仓库建设更新（当前口径）
 
-五张原图已逐字节导入 `references/originals/`，机器清单为 `references/originals/MANIFEST.json`。旧文中“原图尚未提交”的表述是本轮前的历史状态；以此更新、HANDOFF及最终远端commit为准。唯一图像基准和逐项视觉检查见 `references/README.md` 与 `governance/VISUAL-ACCEPTANCE.md`；协同控制见 `governance/CONTROL-MANUAL.md`。G0仍未通过。治理文档/原图迁移可依用户本轮仓库建设授权集成，不代表源代码基线批准。
+## 端点实测及分工
+
+实际权限/同步状态以governance/ENDPOINT-REGISTER.md为准，同端多个clone不等于多端通过。开始工作前可运行python3 tools/session_start.py --fetch，输出最新main SHA、本地修改和治理检查结果（只读，不切分支）。工具不替代Issue/PR人工检查，不获取凭据。
+
+共享控制文件由集成负责人串行整理；各端优先写独立development/records任务记录。CI检查属于辅助防线，不是不可绕过的权限系统；修改身份锁、总纲、检查器、工作流或批准记录必须在PR显著列出并由总工复核，参考图和产品范围变更另须用户批准。
