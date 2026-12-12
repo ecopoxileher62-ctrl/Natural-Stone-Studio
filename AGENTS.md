@@ -3,6 +3,9 @@
 This file is mandatory for every human and AI contributor.
 
 ## Source of truth
+- Highest-priority product authority: `docs/master-spec/NSS_Product_Requirements_Technical_Control_Master_V2.0.md`. All endpoints must read it in full before planning or implementing. Older V1.0 documents and summaries are historical/secondary and cannot override V2.0.
+- Five style reference register: `references/ABCDE-ORIGINAL-IMAGE-REGISTER.md`. Each task binds exactly one original style image; no generated/web substitute is allowed.
+
 - Repository: https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio
 - `main` is the integrated baseline.
 - Read `README.md`, `DEVELOPMENT-CHECKPOINT.md`, `CURRENT-VERSION.json`, `TASK-BOARD.md`, `DECISIONS.md`, and `SYNC-PROTOCOL.md` before work.
