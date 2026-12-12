@@ -30,6 +30,23 @@ class IntegrityTests(unittest.TestCase):
     def test_clean(self):
         self.assertTrue(checker.verify(self.root).startswith('PASS'))
 
+    def test_windows_crlf_checkout(self):
+        # Simulate core.autocrlf=true: frozen text files are stored as LF blobs
+        # but checked out with CRLF on Windows.
+        for name in ('governance/BASELINE-IDENTITIES.json',
+                     'docs/master-spec/NSS_Product_Requirements_Technical_Control_Master_V2.0.md'):
+            p = self.root / name
+            data = p.read_bytes().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')
+            p.write_bytes(data)
+        self.assertTrue(checker.verify(self.root).startswith('PASS'))
+
+    def test_crlf_does_not_hide_lock_change(self):
+        p = self.root / 'governance/BASELINE-IDENTITIES.json'
+        data = json.loads(p.read_text(encoding='utf-8'))
+        data['images'][0]['revision'] = 'tampered'
+        p.write_bytes((json.dumps(data) + '\n').replace('\n', '\r\n').encode('utf-8'))
+        self.fails()
+
     def test_original_changed(self):
         p = self.root / 'references/originals/A/REF-A-original.webp'
         data = bytearray(p.read_bytes()); data[20] ^= 1; p.write_bytes(data)

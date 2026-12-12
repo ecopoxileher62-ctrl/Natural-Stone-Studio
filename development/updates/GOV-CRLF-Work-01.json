@@ -1,0 +1,30 @@
+{
+  "author_name": "WorkBuddy",
+  "endpoint": "WorkBuddy Windows",
+  "session_id": "NSS-WB-20261213-0047",
+  "timestamp": "2026-12-13T00:51:45+08:00",
+  "task": "GOV-CRLF",
+  "issue": 7,
+  "branch": "governance/crlf-checkout-hash",
+  "base_sha": "343826ae0ba922a2c630ae04dda2e2789ea05528",
+  "summary": "修复 Windows core.autocrlf=true 工作树 CRLF 导致冻结身份锁/总纲 SHA-256 校验误报；仅归一化换行符后核对冻结哈希，并补充 CRLF 检出与篡改回归",
+  "files": [
+    "development/records/GOV-CRLF-Work.md",
+    "development/updates/GOV-CRLF-Work-01.json",
+    "tests/governance/test_integrity.py",
+    "tools/verify_governance.py"
+  ],
+  "validation": [
+    "python3 tools/verify_governance.py: PASS",
+    "python3 tools/verify_recovery.py: PASS (223/223 source, 64/64 wheel, CRC PASS; recovery candidate only)",
+    "python3 -m unittest discover -s tests/governance -v: 24/24 PASS including 2 new CRLF regressions",
+    "python3 tools/session_start.py --fetch --json: PASS; head=main=343826ae0ba922a2c630ae04dda2e2789ea05528; gate=G0",
+    "No product source, original references, frozen lock content, master spec, gate state or immutable recovery artifacts changed"
+  ],
+  "bug_origin": "校验脚本直接哈希 CRLF 工作树字节；仓库 blob 为 LF，Windows core.autocrlf=true 导致误报。不是产品BUG，未定位到某次参考图替换引入；A/B 替换时冻结常量已同步。",
+  "cost_record": {
+    "extra_paid_resources_started": false,
+    "usage_tokens_credits_cost": "未提供；平台未暴露实际账单，不编造",
+    "execution": "单一执行端；无子代理并发；未跑产品生成器或高成本实验"
+  }
+}
