@@ -17,7 +17,7 @@ Governance branch: `governance/prestart-audit-20261212`
 
 ## Current verified state
 - GitHub repository is public; default branch is `main`.
-- `main` currently contains only three text documents: `README.md`, `DEVELOPMENT-CHECKPOINT.md`, and `GENERATOR-REGRESSION-AUDIT-2026-12-12.md`. No application source modules, tests, build files, lockfiles, or CI workflows are present.
+- At the initial audit snapshot, `main` contained three text documents. A documentation-only copy of the pre-start audit report was subsequently committed to main by mistake; main now has four documentation files, but still no application source modules, tests, build files, lockfiles, or CI workflows.
 - Governance and V2.0 files are in PR #8 branch `governance/prestart-audit-20261212`, not yet merged into main.
 - PR #8 is open and was last observed mergeable with main. No reviews are currently recorded; fetch live status before merge.
 - 0.8.6-dev checkpoint records source archive SHA-256 `c1eceddf83c66579d54ba569480834c3542652e19a7ae68ea16c31da8ff677c6` and wheel SHA-256 `6b6748fbd28edf5f9fb272350eb8c68c0ae324ce7b8fbba00761105a193bb762`, with 223/223 manifest and ZIP CRC reported PASS. These binaries were not found in the GitHub tree or the full project Library listing performed in this pre-start audit. Their actual bytes therefore still require retrieval and independent verification.
