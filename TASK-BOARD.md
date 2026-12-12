@@ -1,40 +1,27 @@
 # Task Board
 
-Last initialized: 2026-12-12. This file is a durable index; GitHub Issues are the operational task records.
+Last updated: 2026-12-12. GitHub Issues are the operational task records.
 
 | ID | Priority | Task | Status | Owner | Acceptance / evidence |
 |---|---|---|---|---|---|
-| MIG-001 | P0 | Inventory all project files, source archives, wheels, patches, reports and reference assets | IN PROGRESS | Integration lead | [G0 Issue #6](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/issues/6); full pagination, hashes and archive inspection still required |
-| MIG-002 | P0 | Establish authoritative source baseline from all candidate checkpoints | BLOCKED | Integration lead | Reproducible comparison; owner-approved baseline decision |
-| MIG-003 | P0 | Import verified source tree and build metadata | BLOCKED | Integration lead | Clean checkout builds; source/wheel correspondence verified |
-| MIG-004 | P0 | Recover and archive approved original A/B reference images | BLOCKED | Asset curator | Original bytes independently matched to approved SHA-256 |
-| MIG-005 | P1 | Migrate master specification, acceptance rules and decision history | IN PROGRESS | Documentation lead | Traceable source references and conflict register |
-| MIG-006 | P1 | Archive conversation history and technical handoffs | NOT STARTED | Documentation lead | Dated transcripts; missing ranges explicitly marked |
-| MIG-007 | P1 | Configure branch protection and required checks | NOT STARTED | Repository admin | Settings verified on GitHub |
-| MIG-008 | P1 | Cross-agent sync smoke test | NOT STARTED | Integration lead | Two independent clones, branch/PR/review/merge/pull verified |
-| MIG-009 | P1 | Reconcile current development checkpoint and latest candidate status | IN PROGRESS | Integration lead | Checkpoint matches actual repo tree and evidence |
+| G0 / MIG-001 | P0 | Full history, source-package and image provenance inventory | IN PROGRESS | Single nominated integration owner | [Issue #6](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/issues/6) |
+| MIG-002 | P0 | Compare 0.8.6-dev with 0.8.5, 0.6.15/0.6.16 and later candidates; verify Issue #1 P0 fixes | BLOCKED BY MIG-001 | Same G0 owner | Reproducible source diff, manifests, focused/full test evidence |
+| MIG-003 | P0 | Select and owner-approve authoritative baseline | BLOCKED BY MIG-002 | ChatGPT + owner | G0 PASS and written owner approval |
+| MIG-004 | P0 | Recover exact A/B/C/D/E original user image bytes and provenance | IN PROGRESS WITHIN G0 | Asset curator | Five originals, dimensions, byte sizes, SHA-256, source records |
+| MIG-005 | P1 | Import approved source tree, tests and reproducible build configuration | BLOCKED BY MIG-003 | Integration owner | Clean checkout build and test evidence |
+| G1 | P1 | Product/technical architecture and data contracts | BLOCKED BY G0 | ChatGPT + execution owner | Architecture package and explicit PASS |
+| G2 | P1 | Mathematical model, algorithm comparison and feasibility prototypes | BLOCKED BY G1 | Execution owner | Reproducible prototypes and explicit PASS |
+| G3 | P1 | General-purpose generation engine and geometry gates | BLOCKED BY G2 | Execution owner | 120 m² geometry tests and explicit PASS |
+| G4 | P1 | Independent ABCDE style learning and visual acceptance | BLOCKED BY G3 + original image recovery | Execution owner + owner | Five separate style reports; user visual approval |
+| G5 | P1 | Stock fabrication, manual editing, numbering, details, DXF and statistics | BLOCKED BY G4 | Execution owner | Three quality gates and CAD verification |
+| G6 | P1 | Complete product integration, stability and release | BLOCKED BY G5 | Execution owner | Clean install, full regression, cross-endpoint sync, chief PASS + owner release approval |
 
 ## Status definitions
+
 - NOT STARTED: no work begun.
-- IN PROGRESS: active work with a named owner.
-- BLOCKED: cannot proceed until a dependency or authority decision is resolved.
+- IN PROGRESS: active with a named owner.
+- BLOCKED: dependency/gate not passed.
 - REVIEW: submitted for review.
-- DONE: evidence and acceptance criteria satisfied.
+- DONE: acceptance evidence complete and required approver has recorded PASS.
 
-Do not mark a task DONE based only on a narrative claim. Create/link a GitHub Issue for each active task and update this board when state changes.
-
-
-## V2.0 Roadmap / mandatory acceptance gates
-
-See `governance/DEVELOPMENT-ROADMAP-AND-ACCEPTANCE-GATES.md` (authoritative execution sequence and gate definitions).
-
-| Gate | Phase | Status | Mandatory next action |
-|---|---|---|---|
-| G0 | Historical recovery and authoritative baseline | NOT STARTED / HOLD | Verify 0.8.6-dev artifacts, all candidate source ancestry, A/B/C/D/E original assets; submit baseline recommendation |
-| G1 | Core geometry architecture | BLOCKED BY G0 | Submit architecture decision, invariants, interfaces, prototype evidence; await chief technical PASS |
-| G2 | General-purpose generation and geometry hard gates | BLOCKED BY G1 | 120 m² geometry test and boundary stress suite; await chief technical PASS |
-| G3 | Independent ABCDE style learning and visual acceptance | BLOCKED BY G2 + original-image recovery | Five independent style reports and 120 m² comparisons; user visual approval required |
-| G4 | Fabrication, numbering, DXF and shop drawings | BLOCKED BY G3 | Manufacturing constraints, DXF/CAD verification, schedules and shop drawings; await chief technical PASS |
-| G5 | Product integration and formal release | BLOCKED BY G4 | Clean install, full regression, performance, recovery, cross-endpoint sync; chief technical PASS + owner release approval |
-
-**Current stop point: G0.** No large-scale generator rewrite or promotion of a source baseline until G0 is passed. The reported 0.8.6-dev is a recovery target, not yet a verified repository baseline.
+Do not mark a task DONE from narrative claims alone. Link all tasks to GitHub Issues. The only currently open execution gate is G0; other phases are planning-only and blocked.
