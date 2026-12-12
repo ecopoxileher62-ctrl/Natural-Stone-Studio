@@ -38,7 +38,7 @@ Key V2.0 locks:
 ## Mandatory roadmap and gates
 
 Follow `governance/DEVELOPMENT-ROADMAP-AND-ACCEPTANCE-GATES.md`.
-G0 is the only active gate. G1–G5 are blocked until sequential whole-stage acceptance is recorded in `governance/ACCEPTANCE-LOG.md`.
+G0 is the only active gate. G1–G6 are blocked until sequential whole-stage acceptance is recorded in `governance/ACCEPTANCE-LOG.md`.
 
 ## Multi-endpoint workflow
 
