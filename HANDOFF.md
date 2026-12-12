@@ -43,3 +43,15 @@ Read `AGENTS.md`, `SYNC-PROTOCOL.md`, `TASK-BOARD.md`, and this file before acti
 - Current HOLD point: G0. G1–G5 remain blocked until sequential acceptance.
 - Governance PR #4 remains open and GitHub currently reports mergeable=false; do not assume these changes are on main.
 - No software source baseline has been accepted or promoted. No production release is claimed.
+
+
+## Startup self-audit — 2026-12-12
+- Roadmap upgraded to G0–G6, aligned with V2.0 P0–P5 implementation order and all M1–M6 feature requirements.
+- Added DECISIONS.md; corrected missing required-reading reference.
+- 0.8.6-dev is the reported current candidate, not an approved baseline or formal release. Exact archive/wheel hashes are recorded in CURRENT-VERSION.json and must be independently reproduced from actual bytes.
+- Main branch currently has only README.md, DEVELOPMENT-CHECKPOINT.md and GENERATOR-REGRESSION-AUDIT-2026-12-12.md; no full source tree, test suite or CI workflow. The repository is not yet a buildable checkout.
+- ABCDE image binary status: A/B hashes found in checkpoints but standalone upload provenance pending; C/D/E original bytes not yet migrated/verified.
+- Issue #6 = G0 read-only baseline and asset recovery. Issue #1 P0 findings must be verified under #6, not reimplemented in parallel.
+- Issue #7 = main protection, CI and three-endpoint sync smoke test. Branch-protection status is NOT VERIFIED because the GitHub integration cannot read that endpoint; no rulesets were returned.
+- Only G0 read-only audit may start now. No source-code writing or large-scale generator changes until G0 PASS, owner baseline approval and repository governance/sync prerequisites.
+- PR #4 remains open; do not treat branch-only files as present on main until merged.
