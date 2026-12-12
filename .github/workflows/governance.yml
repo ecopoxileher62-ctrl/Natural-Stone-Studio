@@ -13,6 +13,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 tools/verify_governance.py
+      - run: python3 tools/verify_recovery.py
       - run: python3 -m unittest discover -s tests/governance -v
       - name: Check named update logs
         env:

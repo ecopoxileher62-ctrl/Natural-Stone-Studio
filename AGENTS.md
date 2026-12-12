@@ -59,3 +59,8 @@ This repository is public. Never upload secrets, credentials, access tokens, pri
 历史日志只追加、不覆盖或删除；错误用新日志纠正并引用原记录。修BUG时日志同时写问题Issue、引入问题的日志/commit（不确定则标未定位）、修复路径及验证结果。历史未署名记录不追溯编造作者，后续恢复只能说明证据来源。
 
 CI按实际变更检查新增日志、署名必填和文件覆盖；不合格不能作为完成交付。CI不是身份认证，审核人仍须核查名字及责任范围。任何紧急修复/回滚也不豁免署名。
+
+
+## 通用接续要求
+
+每次从START-HERE.md进入；当前任务读取development/NEXT-ACTIONS.json并核查实时Issue/PR，不硬编码旧阶段。会话结束必须执行governance/CONTINUITY-PROTOCOL.md，推送可恢复检查点并填写development/SESSION-HANDOFF-TEMPLATE.md。更新阶段/源码/任务时同步BOOTSTRAP、HANDOFF、状态和任务索引；用户仍复用同一固定启动提示词。

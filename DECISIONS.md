@@ -26,7 +26,7 @@ This file is the concise index of owner-approved product decisions. The complete
 ## Evidence / status decisions
 
 - **0.8.5-dev:** historical candidate; visual result explicitly NOT ACCEPTED.
-- **0.8.6-dev:** current reported development checkpoint with source archive and wheel hashes recorded in `DEVELOPMENT-CHECKPOINT.md`; not yet imported into GitHub main, not yet approved as authoritative baseline, and not a formal release.
+- **0.8.6-dev:** current reported development checkpoint with source archive and wheel hashes recorded in `DEVELOPMENT-CHECKPOINT.md`; restored as immutable audit archives in recovery/0.8.6, not yet approved as authoritative baseline, and not a formal release.
 - **A/B:** exact approved byte hashes are verified inside `NSS-development-checkpoint-0.6.15.zip`; standalone upload-location provenance still requires verification.
 - **C/D/E:** exact original user-upload bytes, dimensions and SHA-256 are independently verified in `NSS_CDE_original_reference_assets.zip`; five binaries are now committed and clean-clone hashes passed (PR #11).
 - **G0:** only currently open phase. No large-scale engine rewrite before G0 PASS and owner baseline approval.
@@ -48,3 +48,8 @@ Record each decision with alternatives, evidence, owner approval and affected V2
 原始ABCDE已入main；文档分支名不得作为源码恢复证据。治理和精确原图迁移是用户明确授权的G0辅助工作，不属于产品源码基线晋升。
 
 待G1裁定：围边W独立级别与P/M/S面积统计的归属、大小写w历史兼容、默认编号位数及超限扩展。不得把围边从总面积分母移除来凑比例，不得在未裁定前伪称编号实现已验收。
+
+
+## 2026-12-12 REPO-04 恢复与入口裁定
+
+精确0.8.6包已从根目录恢复并独立核验，旧“不可得”结论仅代表旧盘点范围。允许按用户仓库接续要求保存小体量原包供只读G0审计；不推广为活动源码基线、不认可原算法或视觉。固定提示词仅指向START-HERE，具体任务由仓库动态维护。

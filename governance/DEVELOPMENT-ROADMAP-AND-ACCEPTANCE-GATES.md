@@ -196,7 +196,7 @@ G1必须先完成架构评审；不要求开发端此时写完整引擎。
 
 ## 9. 当前状态与最近行动
 
-完整总纲、治理文件与原始ABCDE已经main集成；五图独立clone核验通过。当前仍仅G0开放，精确源码ZIP/wheel未恢复，main无应用源码。命名source-import的分支6d280abe也仅3份文档。治理CI已通过，但main保护与其他端点独立接入未验证。
+完整总纲、治理文件与原始ABCDE已经main集成；五图独立clone核验通过。当前仍仅G0开放，精确源码ZIP/wheel已恢复并放入recovery/0.8.6只读审计区，未批准活动应用基线。命名source-import的分支6d280abe也仅3份文档。治理CI已通过，但main保护与其他端点独立接入未验证。
 
 当前状态以HANDOFF、CURRENT-VERSION及governance/PROJECT-STATE.json为准；任务见TASK-BOARD，历史报告仅说明当时状态。先恢复并核验源码，完成基线建议、总工及用户批准，不把治理完成当作产品验收。
 
@@ -208,7 +208,7 @@ G1必须先完成架构评审；不要求开发端此时写完整引擎。
 ## 11. Baseline semantics and explicit V2.0 supersession
 
 - G0 selects a **recoverable source/code checkpoint for controlled continuation**, not a declaration that its generator architecture or visual output is accepted for production.
-- The 0.8.6-dev checkpoint is currently documented with source archive SHA-256 `c1eceddf83c66579d54ba569480834c3542652e19a7ae68ea16c31da8ff677c6` and wheel SHA-256 `6b6748fbd28edf5f9fb272350eb8c68c0ae324ce7b8fbba00761105a193bb762`. The actual binaries were not found in the GitHub tree or the project Library source/checkpoint/release folders inspected on 2026-12-12. Treat these as checkpoint-reported identities until the exact bytes are retrieved and independently rehashed.
+- The 0.8.6-dev checkpoint is currently documented with source archive SHA-256 `c1eceddf83c66579d54ba569480834c3542652e19a7ae68ea16c31da8ff677c6` and wheel SHA-256 `6b6748fbd28edf5f9fb272350eb8c68c0ae324ce7b8fbba00761105a193bb762`. The exact artifacts have now been recovered and independently hashed under REPO-04; see recovery/README.md. This does not grant G0 baseline acceptance.
 - G0 must distinguish: (a) historical recovery checkpoint; (b) modules approved for reuse; (c) algorithms rejected/experimental; (d) new V2.0 product acceptance. These are separate decisions.
 - V2.0 §1.3 explicitly cancels seamless base-unit generation, base-unit tiling, repetition and export. Older project records requesting those functions are superseded. Do not reintroduce them unless the owner issues a new V2.0 revision.
 - V2.0 §4.3 allows one selected reference image per generation by default. A/B/C/D/E are separate reference identities in the supplemental register, not a requirement to blend five styles. Future blending requires explicit user-controlled approval.

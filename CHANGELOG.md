@@ -47,3 +47,8 @@ A–E原始二进制、SHA清单、唯一视觉基准规程、控制手册、记
 
 执行者：**ChatGPT Work**；开发端：**Work**；会话/任务：**REPO-03-Work-20261212**。
 所有开发端更新强制新增署名日志，记录路径范围、起始SHA、Issue与验证，CI检查新增记录和覆盖范围；旧记录只追加纠正。详见development/updates/REPO-03-Work-01.json、Issue #15。
+
+
+## REPO-04 — 2026-12-12
+
+署名：ChatGPT Work / Work / REPO-04-Work-20261212。精确0.8.6源码ZIP和wheel恢复并核验，纳入只读审计区；固定通用启动提示词、动态任务入口、无上下文接手及中断恢复协议。候选功能测试缺pytest未执行，G0未放行。Issue #17。

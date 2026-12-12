@@ -1,0 +1,45 @@
+{
+  "selection_rule": "Read live Issue/PR ownership and latest gate evidence before claiming. No automatic write authorization.",
+  "actions": [
+    {
+      "id": "G0-SOURCE-AUDIT",
+      "issue": 5,
+      "priority": 1,
+      "gate": "G0",
+      "status": "OPEN",
+      "title": "复核已恢复精确源码的P0实现与复用/替换矩阵",
+      "inputs": [
+        "recovery/README.md",
+        "recovery/0.8.6/VERIFICATION.json",
+        "GENERATOR-REGRESSION-AUDIT-2026-12-12.md"
+      ],
+      "done_when": "可复现测试、依赖环境、P0条目逐项结果和复用/替换/拒绝矩阵；提交#6总工审查"
+    },
+    {
+      "id": "ENDPOINT-SYNC",
+      "issue": 7,
+      "priority": 2,
+      "gate": "G0",
+      "status": "OPEN",
+      "title": "新端独立接入、署名分支及合并后拉取验证",
+      "inputs": [
+        "governance/ENDPOINT-REGISTER.md",
+        "governance/BRANCH-PROTECTION-VERIFICATION.md"
+      ],
+      "done_when": "独立端实际读写和交接证据；main保护管理员项单独记录"
+    },
+    {
+      "id": "G0-BASELINE-REVIEW",
+      "issue": 6,
+      "priority": 3,
+      "gate": "G0",
+      "status": "BLOCKED",
+      "title": "汇总G0基线建议并提交整体验收",
+      "inputs": [
+        "TASK-BOARD.md",
+        "governance/ACCEPTANCE-LOG.md"
+      ],
+      "done_when": "G0前提、源码复用边界、总工及用户基线批准均有证据"
+    }
+  ]
+}
