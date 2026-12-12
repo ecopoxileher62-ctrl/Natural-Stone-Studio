@@ -1,57 +1,43 @@
-# Current Handoff
+# Current Handoff — Pre-start Audit
 
-Updated: 2026-12-12  
-Repository: https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio  
-Default branch: `main`  
+Updated: 2026-12-12
+Repository: https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio
+Default branch: `main`
 Governance branch: `governance/github-sync-bootstrap`
 
-## Current verified repository state
-- Repository exists and is public.
-- Default branch is `main`.
-- Existing README establishes product constraints and reports 0.8.5-dev as the last candidate reviewed.
-- Existing README explicitly states the full application source tree is still pending import.
-- The current repository is therefore not yet verified as a complete buildable software repository.
+## Authoritative product control
+- Full V2.0 master specification: `docs/master-spec/NSS_Product_Requirements_Technical_Control_Master_V2.0.md`.
+- Mandatory execution plan: `governance/DEVELOPMENT-ROADMAP-AND-ACCEPTANCE-GATES.md`.
+- Append-only gate decisions: `governance/ACCEPTANCE-LOG.md`.
+- A/B/C/D/E image source register: `references/ABCDE-ORIGINAL-IMAGE-REGISTER.md`.
 
-## Important migration evidence discovered outside GitHub
-- Master specification: `NSS_开发总纲与需求追踪主控_V1.0_20261209.md`.
-- Historical handoff: `HANDOFF-0.6.18.md`.
-- BASE-01 audit: `BASE-01_PARTIAL_AUDIT_20261210.md`.
-- Source manifests exist for 0.6.77 through 0.6.98, including A/B image hashes and source file inventories.
-- 0.6.15, 0.6.16 experimental, 0.6.37, M9-07 Stage 4, and later candidate archives require provenance-aware comparison. Do not select a baseline by filename or version number alone.
-- Approved A/B image hashes recorded in project materials:
-  - A: `e3b1ce08d19577bde1c3191cf3148ec1bba0d825c20dbdd7fefa667c17736f32`
-  - B: `5a900728e55d981626422f03b34c6a27037db29f9d5cad369227a4ca6ef45113`
-  Their actual original image bytes must be independently recovered and checked before being declared migrated.
+## Current verified state
+- GitHub repository is public; default branch is `main`.
+- `main` currently contains only three text documents: `README.md`, `DEVELOPMENT-CHECKPOINT.md`, and `GENERATOR-REGRESSION-AUDIT-2026-12-12.md`. No application source modules, tests, build files, lockfiles, or CI workflows are present.
+- Governance and V2.0 files are in PR #4 branch `governance/github-sync-bootstrap`, not yet merged into main.
+- PR #4 is open. GitHub mergeability has varied between API reads; always fetch its live status. No reviews are currently recorded.
+- 0.8.6-dev checkpoint records source archive SHA-256 `c1eceddf83c66579d54ba569480834c3542652e19a7ae68ea16c31da8ff677c6` and wheel SHA-256 `6b6748fbd28edf5f9fb272350eb8c68c0ae324ce7b8fbba00761105a193bb762`, with 223/223 manifest and ZIP CRC reported PASS. These binaries were not found in the GitHub tree or the full project Library listing performed in this pre-start audit. Their actual bytes therefore still require retrieval and independent verification.
+- 0.8.6-dev is not visually accepted: its 120 m² A/B diagnostics remain below the 70–80% human visual target; A concavity/compactness and adjacency are open.
+- A/B image hashes are verified inside historical source archives. C/D/E filenames and dimensions are listed in the strict reference policy, but raw C/D/E bytes were not found in the designated original-image folder; the folder currently contains 40 generic-named user-upload images requiring identity matching. The five-image ABCDE binary pack is NOT COMPLETE.
+- V2.0 explicitly cancels seamless base-unit generation, tiling and export. Do not reintroduce these older features.
 
-## Next work
-1. Inventory every available archive, source package, patch, wheel, report, image, and conversation export.
-2. Compute SHA-256 and inspect file trees; identify duplicates and candidate ancestry.
-3. Determine one authoritative source baseline with an explicit owner-approved decision.
-4. Import verified source and tests without overwriting the existing repository history.
-5. Recover original user-uploaded images and verify their hashes.
-6. Migrate master specifications, decisions, reports, and conversation history with provenance.
-7. Configure branch protection and cross-agent sync testing.
+## Current authorization boundary
+- Only G0 is open.
+- Other endpoints may begin a **read-only G0 recovery/audit** after confirming they can read the V2.0 specification, PR #4, Issue #6, and Library source assets.
+- No large-scale core-generator rewrite, source baseline promotion, G1 implementation, or formal release is authorized until G0 receives a written PASS and the owner approves the baseline.
+- One active writer per Issue. Other endpoints are read-only unless separate, non-overlapping Issues are explicitly created and assigned.
+- Public repository visibility does not grant write access. Each endpoint must test its own authenticated GitHub write permission without making a test commit to main.
 
-## Rules for receiving agents
-Read `AGENTS.md`, `SYNC-PROTOCOL.md`, `TASK-BOARD.md`, and this file before acting. Start with a read-only inventory. Do not declare migration complete or update the formal version pointer without evidence.
+## Immediate G0 requirements
+1. Retrieve the exact 0.8.6-dev source archive and wheel from the endpoint/session that produced them; upload them to the approved project Library candidate folder or attach them to Issue #6. Preserve original bytes.
+2. Recompute archive/wheel SHA-256, ZIP CRC, manifest and wheel/source correspondence independently.
+3. Complete candidate ancestry and source-tree comparison against relevant earlier checkpoints and later candidates.
+4. Recover exact user originals A/B/C/D/E; record source file IDs/paths, dimensions, bytes and SHA-256. Never substitute generated/web imagery.
+5. Submit one baseline recommendation separating code-recovery checkpoint from algorithmic production acceptance. Reuse modules only after review; V2.0 architecture/visual requirements remain controlling.
+6. Stop and request G0 whole-stage review.
 
+## Known open issue
+Issue #1 (A/B generator route and approval gate) is P0 but must remain blocked for implementation until G0 identifies and imports the correct source tree. Its audit findings are important preservation requirements and should be translated into regression tests after source recovery.
 
-## V2.0 development governance added
-- Roadmap and mandatory stage gates: `governance/DEVELOPMENT-ROADMAP-AND-ACCEPTANCE-GATES.md`.
-- Append-only technical acceptance log: `governance/ACCEPTANCE-LOG.md`.
-- Current active task: [G0 Issue #6 — Recover 0.8.6-dev and lock authoritative baseline](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/issues/6).
-- Current HOLD point: G0. G1–G5 remain blocked until sequential acceptance.
-- Governance PR #4 remains open and GitHub currently reports mergeable=false; do not assume these changes are on main.
-- No software source baseline has been accepted or promoted. No production release is claimed.
-
-
-## Startup self-audit — 2026-12-12
-- Roadmap upgraded to G0–G6, aligned with V2.0 P0–P5 implementation order and all M1–M6 feature requirements.
-- Added DECISIONS.md; corrected missing required-reading reference.
-- 0.8.6-dev is the reported current candidate, not an approved baseline or formal release. Exact archive/wheel hashes are recorded in CURRENT-VERSION.json and must be independently reproduced from actual bytes.
-- Main branch currently has only README.md, DEVELOPMENT-CHECKPOINT.md and GENERATOR-REGRESSION-AUDIT-2026-12-12.md; no full source tree, test suite or CI workflow. The repository is not yet a buildable checkout.
-- ABCDE image binary status: A/B hashes found in checkpoints but standalone upload provenance pending; C/D/E original bytes not yet migrated/verified.
-- Issue #6 = G0 read-only baseline and asset recovery. Issue #1 P0 findings must be verified under #6, not reimplemented in parallel.
-- Issue #7 = main protection, CI and three-endpoint sync smoke test. Branch-protection status is NOT VERIFIED because the GitHub integration cannot read that endpoint; no rulesets were returned.
-- Only G0 read-only audit may start now. No source-code writing or large-scale generator changes until G0 PASS, owner baseline approval and repository governance/sync prerequisites.
-- PR #4 remains open; do not treat branch-only files as present on main until merged.
+## Handoff protocol
+Every endpoint reads `AGENTS.md`, `SYNC-PROTOCOL.md`, `TASK-BOARD.md`, `CURRENT-VERSION.json`, and this file before work. Work only on a task-specific branch from latest main. Submit PR with exact base/head SHAs, changed files, reproducible commands, raw test logs, metrics, failure cases, visual evidence using exact originals, and limitations.
