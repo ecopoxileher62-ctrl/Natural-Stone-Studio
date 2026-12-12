@@ -48,8 +48,8 @@ These are machine diagnostics, not human visual similarity percentages. They rem
 - 67 focused regression tests passed; compileall passed.
 - Full unfiltered suite exceeded the 300-second execution window; not claimed as passed.
 - PySide6 desktop runtime unavailable; not verified.
-- 0.8.6-dev source archive: `NSS-0.8.6-dev-reference-routing-fix.zip`, SHA-256 `08a2f7d35064ab77cd0f768da83cc1e2b4ebd1ae3d18bdfdc483d1bc8a6f7456`; manifest 223/223; ZIP CRC passed.
-- Wheel: `natural_stone_studio-0.8.6.dev0-py3-none-any.whl`, SHA-256 `063dd92d1a8628fbe8b67b6e701d6e3f4b550e233d021623a988f683744b5c13`; 64/64 package files byte-identical to the source tree.
+- 0.8.6-dev source archive: `NSS-0.8.6-dev-reference-routing-fix.zip`, SHA-256 `c1eceddf83c66579d54ba569480834c3542652e19a7ae68ea16c31da8ff677c6`; manifest 223/223; ZIP CRC passed.
+- Wheel: `natural_stone_studio-0.8.6.dev0-py3-none-any.whl`, SHA-256 `6b6748fbd28edf5f9fb272350eb8c68c0ae324ce7b8fbba00761105a193bb762`; 64/64 package files byte-identical to the source tree.
 - Generated preview PNG/SVG and derived contour overlays are excluded from the 0.8.6-dev source package. Only original reference assets remain.
 
 ## Remaining P0 work
