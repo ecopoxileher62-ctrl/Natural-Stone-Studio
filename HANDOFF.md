@@ -50,3 +50,8 @@ Codex / Codex Cloud / G0-CX-verified-20261212，#5 / PR #25。NumPy 2.2.6 固定
 ## 2026-12-12 固定环境追加验证
 
 Codex / Codex Cloud / G0-CX-verified-20261212，#5 / #6 / PR #25。固定 NumPy 2.2.6，其他依赖沿用 G0-CX/requirements.txt。['============================= 51 passed in 12.29s ==============================', '============================== 13 passed in 1.00s ==============================']。实际日志本目录，恢复原包未改。CLI 的 _inspect_candidate 引用未定义 style_id 仍未修复，完整CLI生成未验收。建议放行后显式传递解析身份，修改两调用点并回归40块边界。G0仍 NOT VERIFIED。下一步 #6 复核恢复检查点及复用边界，#3历史原件和#7真实多端保护仍缺证据。写入权释放、最终提交及远端获取见#5。回滚通过新署名更正。 证据 development/records/G0-CX-verified。
+
+
+## CLI-FIX 隔离候选修复
+
+Codex / CLI-FIX-20261212，#5/#1，PR #25。显式传递检查风格参数，tools/prepare_candidate.py 可从原包建立修复候选；补丁和实际测试见 development/records/CLI-FIX。未晋升活动引擎。下一步复核完整CLI当前图生成。
