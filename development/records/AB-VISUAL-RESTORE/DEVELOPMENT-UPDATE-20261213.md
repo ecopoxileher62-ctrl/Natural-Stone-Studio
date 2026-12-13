@@ -71,3 +71,10 @@
 - 为解决长期二进制未同步问题，把 Project Library 原字节历史 ZIP（4,139,482bytes）拆为15个 Git binary blob，按照各块 Git对象SHA-1 校验，加入 PR #43 的 `original_archive_parts/`，并附 `original_archive_parts.manifest.json` 和 `rebuild_original_archive.py`。原版冻结 A/B 及异形四宫格 NPZ、图片、JSON和绘制源码现有确定性仓库恢复路径；更早的 `A-balanced/B-balanced` winning seed 仍缺。仓库保存原 ZIP，不代表派生DXF已作为文件上传。
 - 新增可供主程序调用的 `stock_export_gate.py`：要求GeoJSON明确毫米单位，对最终石材逐件连续角度计算1200×600 mm原料装入是否可能，失败不可冒充施工通过；强制拒绝无效、未闭合、重复编号、多孔几何。工程入口及9项新单测与原6项共计15/15本地通过。`0.8.6` 产品内部尚未接线，因当前项目源码包不是可直接编辑目录，不允许谎称已经实现软件导出阻断。CI 工作流已经覆盖新测试。
 - GitHub原始文件重组的原字节SHA-256、逐份Git blob哈希与ZIP CRC均写入清单和重组程序；可在另一端按命令自行验证。所有新路径通过正式开发署名JSON登记。不覆盖旧效果或原项目基线。
+
+## 2026-12-13｜ChatGPT / Chat｜AB-DXF-REAL-EXPORT-09
+- 新增实际 DXF 输出前技术质量门 [dxf_output_gate.py](dxf_output_gate.py) 与 [9项隔离回归测试](test_dxf_output_gate.py)。检查 DXF `$INSUNITS=4`、指定图层/颜色、外边界闭合PL、内部共享缝独立开放PL、原线网重新 polygonize 的闭合区域/面积覆盖、部分拓扑四岔节点、分缝对象重复、石材编号实体数量与连续旋转1200×600外接矩形。遇到错误退出码1/2，禁止把此检测器输出解释成完整施工放行。
+- 对冻结 A/B 原派生 DXF **真实读取**，A原351根共享缝，面重建只有78（历史原始NPZ记录120块）；B原294根缝，面重建只有75（原始103块）。polygonize未发现外轮廓覆盖缺失，但原缝网无法形成全部独立面，不能人工误认为已闭合分石材。noded端点度数≥4数量A21/B19，这只是初步拓扑嫌疑，不是总纲完整节点终审。按照已重建面检查，切割不合格A77/B75；两版均缺石材编号。其余原面切割不合格119/103由先前独立连续验算确定，**两种计数分母不同，不应混淆**。
+- 数据：[A实际CAD结果](frozen-A-dxf-gate.json) 与 [B实际CAD结果](frozen-B-dxf-gate.json)。已在本地执行并产生失败返回码1，不修改原版几何，也没有重新绘制视觉意向图。
+- 新增 [冻结原NPZ→DXF→质量门端到端回归](test_archived_dxf_e2e.py)，A/B两种真实归档样例本地2/2通过，预期结果是**正确拒绝不合格旧CAD**。DXF隔离测试本地9/9、此前连续角度与GeoJSON接口测试15/15，合计26项。CI已接入 `.github/workflows/frozen-stock-fit.yml`，先从Git二进制分卷恢复原始ZIP再运行全部测试；此批CI独立结果以GitHub Actions实际状态为准。
+- 关键限制：此模块是完整输出**外置前置验收接口**，不是0.8.6 wheel的内置拦截。仍未完成有效边5–8、最小有效宽度、编号规则、真正共缝唯一所有权、全部CAD工作流及视觉对照的全套施工验收。主引擎还需显式接线与带成功样本的出图检验。冻结旧效果不需用户重复验收。正式新120㎡未开始。
