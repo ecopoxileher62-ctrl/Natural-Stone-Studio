@@ -110,3 +110,5 @@ Codex / Codex Desktop Windows / G0-LOCAL-JOINT-01a26cea。A 仅回退 P4/M8 时�
 按用户裁定停通用生成试验。见 [已验收输出、历史入口和取证交接](development/records/AB-VISUAL-RESTORE/README.md)。
 
 PR #43 已收到 A/B 历史源码原包，三张验收图严格同源，包内默认回放尚未精确匹配。参见 [原包与接续证据](development/records/AB-VISUAL-RESTORE/README.md)。
+
+PR #43 已按交付分卷恢复 2026-12-08 原包并校验，排除其中 STYLE_DENSE/STYLE_LARGE 为三张确认图的输出；见 [大型交接包取证](development/records/AB-VISUAL-RESTORE/README.md)。
