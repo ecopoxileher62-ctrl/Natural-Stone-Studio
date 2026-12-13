@@ -1,0 +1,21 @@
+{
+  "author_name": "Codex",
+  "endpoint": "Codex Desktop Windows",
+  "session_id": "AB-CAD-PROVENANCE-01a26cea",
+  "timestamp": "2026-12-13T20:17:48+08:00",
+  "task": "AB-CAD-PROVENANCE",
+  "issue": 6,
+  "pull_request": 43,
+  "branch": "codex/g0-pin-corners",
+  "base_sha": "decd481d9021a2bdc5908139cfbebc14336ac614",
+  "summary": "Add read-only verification of candidate historical CAD across export formats.",
+  "files": [
+    "development/records/AB-VISUAL-RESTORE/README.md",
+    "development/records/AB-VISUAL-RESTORE/check_historical_cad.py",
+    "development/records/AB-VISUAL-RESTORE/historical-cad-count.jsonl",
+    "development/updates/AB-CAD-PROVENANCE-Codex-01.json"
+  ],
+  "validation": [
+    "Both legacy CADs independently polygonized to 404/325 covered regions on 120 m\u00b2 boundaries, excluding them from the 114/102 approved layouts. Current construction reader reports missing layers for these legacy files. No CAD or generated layout was modified."
+  ]
+}
