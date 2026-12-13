@@ -61,3 +61,26 @@ Codex / Codex Desktop Windows / AB-RESTORE-01a26cea。关联 Issue #6、#3、dra
 **同步范围特别声明：** 以上两份取证文字已提交 PR #43，但 6,696,613 字节的 `NSS-20261208-irregular-evidence-and-derived-CAD.zip`（原始 NPZ/PNG/JSON + 新导出 DXF）**尚未上传 GitHub**，原包只在资料库及聊天交付工件中。派生 DXF 不得标成历史原 CAD。不能称全部成果已入库。详见 [本轮正式交接日志](DEVELOPMENT-UPDATE-20261213.md)，其中明确原始资料空间目录、SHA-256、缺项与下一步。
 
 两张矩形 A-balanced/B-balanced 实际获胜种子、完整原始运行日志和原 CAD 仍缺，不允许把异形四宫格种子移植过去。未运行新生成、施工硬门或正式 120㎡；已验收视觉无需用户重复验收。
+
+## 2026-12-13 ChatGPT｜原始二进制资料进仓及施工接口
+
+已从项目 Library 精确原字节取得 `stone-visual-baseline-and-irregular.zip`（4,139,482字节，SHA-256 `8e435b7ba5f056f2da994a7d1c1d0b8056136b08f42253645e4e06fd2d74130a`），**以15个Git原始二进制分卷**保存在 [original_archive_parts/](original_archive_parts/)，同时保存 [逐卷哈希清单](original_archive_parts.manifest.json) 与 [安全重组工具](rebuild_original_archive.py)。这是 GitHub 真正持有的原始资料字节，而非仅列出Library路径。每卷按 Git blob SHA-1 预先核验；重组器会再次核验各卷、整包 SHA-256、ZIP CRC。不能将晚期冻结 A/B（`A-contact-fit/B-staggered`）与早期 `A-balanced/B-balanced` 文件混为同版。
+
+恢复命令：
+
+```bash
+python development/records/AB-VISUAL-RESTORE/rebuild_original_archive.py \
+  development/records/AB-VISUAL-RESTORE/original_archive_parts \
+  --output /tmp/stone-visual-baseline-and-irregular.zip
+```
+
+新增 [stock_export_gate.py](stock_export_gate.py) / [test_stock_export_gate.py](test_stock_export_gate.py)：接收输出前的毫米制 GeoJSON `FeatureCollection` 石材面（根节点需明确 `"units":"mm"`，每面 `properties.piece_id`），基于已有连续旋转求解判断每块能否放入 `1200×600 mm`，拒绝未知单位、重号、未闭合面、无效面及带孔面。命令：
+
+```bash
+python development/records/AB-VISUAL-RESTORE/stock_export_gate.py final-stones.geojson \
+  --report stock-gate-result.json
+```
+
+成功返回0，不满足切割返回1，输入无效返回2；JSON注明 `full_construction_approved:false`。**此为主软件可调用的工程接口，并不等于已经修改0.8.6 wheel内的产品导出流程。** 下一步应在主软件完成铺装、施工DXF输出前调用此门，并合并共享缝拓扑、边数、节点、最小宽度等全部验收。15项本地回归测试通过；远端 CI 需独立确认。本轮未增加任何新施工缝，也未重绘原冻结图。
+
+取证边界：早期 A-balanced/B-balanced 的 winning seeds 和完整运行日志仍未恢复；原版源码只保存 PNG，不能假定存在原CAD。资料包包含后来冻结版和四宫格的原始NPZ，可用于无生成复绘和派生DXF。旧效果不要求用户复验。正式新120㎡试验及完整技术验收均未放行。

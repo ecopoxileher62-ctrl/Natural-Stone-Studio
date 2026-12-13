@@ -66,3 +66,8 @@
 4. [verify_frozen_stock_continuous.py](verify_frozen_stock_continuous.py) 对原始冻结几何真实执行完毕。**A符合 1 / 不符合119 / 面积超限76；B符合0 / 不符合103 / 面积超限90**。验证摘要和算法状态见 [frozen-continuous-stock-audit-20261213.json](frozen-continuous-stock-audit-20261213.json)。历史A/B各120㎡不等同于新运行的正式120㎡施工验收。
 5. 施工路线：维持所有原始冻结共享缝及A/B历史视觉基线作为只读源；把新增切割缝设计成单独增量派生方案，逐次检查相邻面闭合、三岔/四岔、5–8真实边、切割矩形、最小有效宽度及对原图的视觉偏离。没有证明完全无视觉变化的增缝方案必定存在，故不得对用户许诺零视觉变化或擅自覆盖原版。
 6. GitHub：上述源码、测试、CI配置、JSON报告和本日志已经提交 PR #43；**二进制NPZ/DXF和6.7MB证据ZIP仍未上传**。本次没有把历史原图替换为自己绘制的图。后续优先联通软件主引擎切割约束接口，建立基于冻结拓扑的约束求解；不能仅停留在检测器。
+
+## 2026-12-13｜ChatGPT / Chat｜AB-BINARY-AND-EXPORT-GATE-08
+- 为解决长期二进制未同步问题，把 Project Library 原字节历史 ZIP（4,139,482bytes）拆为15个 Git binary blob，按照各块 Git对象SHA-1 校验，加入 PR #43 的 `original_archive_parts/`，并附 `original_archive_parts.manifest.json` 和 `rebuild_original_archive.py`。原版冻结 A/B 及异形四宫格 NPZ、图片、JSON和绘制源码现有确定性仓库恢复路径；更早的 `A-balanced/B-balanced` winning seed 仍缺。仓库保存原 ZIP，不代表派生DXF已作为文件上传。
+- 新增可供主程序调用的 `stock_export_gate.py`：要求GeoJSON明确毫米单位，对最终石材逐件连续角度计算1200×600 mm原料装入是否可能，失败不可冒充施工通过；强制拒绝无效、未闭合、重复编号、多孔几何。工程入口及9项新单测与原6项共计15/15本地通过。`0.8.6` 产品内部尚未接线，因当前项目源码包不是可直接编辑目录，不允许谎称已经实现软件导出阻断。CI 工作流已经覆盖新测试。
+- GitHub原始文件重组的原字节SHA-256、逐份Git blob哈希与ZIP CRC均写入清单和重组程序；可在另一端按命令自行验证。所有新路径通过正式开发署名JSON登记。不覆盖旧效果或原项目基线。
