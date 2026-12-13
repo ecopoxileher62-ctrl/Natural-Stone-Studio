@@ -1,0 +1,36 @@
+{
+  "author_name": "Codex",
+  "endpoint": "Codex Desktop Windows",
+  "session_id": "MIG-001-Codex-01a26cea",
+  "timestamp": "2026-12-13T09:03:13+08:00",
+  "task": "MIG-001-INVENTORY",
+  "issue": 3,
+  "branch": "codex/mig-001-repository-inventory",
+  "base_sha": "f389a34783d7d2fe065bdde06f4a8f9a015b4dcf",
+  "summary": "从 Git 原字节生成默认分支资产清单，核对当前五图和恢复包，记录历史 Library 缺口；修复 Windows 默认 GBK 导致的治理测试读取错误。",
+  "files": [
+    "TASK-BOARD.md",
+    "development/NEXT-ACTIONS.json",
+    "development/records/MIG-001-Codex/HANDOFF.md",
+    "development/records/MIG-001-Codex/validation.txt",
+    "development/updates/MIG-001-Codex-01.json",
+    "migration/GIT-ASSET-INVENTORY-f389a34.csv",
+    "migration/LIBRARY-INVENTORY-GAPS-2026-12-13.md",
+    "migration/index_git_assets.py",
+    "tests/governance/test_integrity.py",
+    "tests/governance/test_onboarding.py"
+  ],
+  "validation": [
+    "GitHub main 与干净克隆为同一基线；公开 Releases HTTP 200，[]，无分页链接。",
+    "Python 3.12.16 生成 100 项、6023365 字节、0 LFS 指针索引；按锁对照原图 5/5、总纲 1/1、历史 A/B 2/2。",
+    "verify_recovery.py PASS，CRC、223/223 源码清单及 64/64 wheel 绑定一致。",
+    "Windows 默认 GBK 的同一治理测试命令从 7 个 UnicodeDecodeError 修复至 29/29 PASS；详见 records/MIG-001-Codex。",
+    "历史 Library 分页、缺失原件和 G0 阶段 NOT VERIFIED；本批没有运行产品生成。"
+  ],
+  "bug_origin": "Issue #3 起步复现，test_integrity.py 与 test_onboarding.py 未显式读取仓库 UTF-8 文件；引入提交未定位。修复路径及运行证据见交接。",
+  "cost_record": {
+    "tools": "现有 Codex、GitHub 连接器、Git、Python 标准库",
+    "usage_tokens_credits_cost": "平台未提供实际 token、积分或费用",
+    "extra_paid_resources_started": false
+  }
+}

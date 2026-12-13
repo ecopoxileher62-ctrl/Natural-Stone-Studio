@@ -19,9 +19,9 @@ class IntegrityTests(unittest.TestCase):
 
     def change_json(self, name, change):
         p = self.root / name
-        data = json.loads(p.read_text())
+        data = json.loads(p.read_text(encoding='utf-8'))
         change(data)
-        p.write_text(json.dumps(data))
+        p.write_text(json.dumps(data), encoding='utf-8')
 
     def fails(self):
         with self.assertRaises((ValueError, OSError)):
@@ -63,11 +63,12 @@ class IntegrityTests(unittest.TestCase):
 
     def test_spec_changed(self):
         p = self.root / 'docs/master-spec/NSS_Product_Requirements_Technical_Control_Master_V2.0.md'
-        p.write_text(p.read_text()+'\nchanged')
+        p.write_text(p.read_text(encoding='utf-8')+'\nchanged', encoding='utf-8')
         self.fails()
 
     def test_broken_entry_link(self):
-        p=self.root/'START-HERE.md';p.write_text(p.read_text()+'\n[Missing](absent.md)')
+        p=self.root/'START-HERE.md'
+        p.write_text(p.read_text(encoding='utf-8')+'\n[Missing](absent.md)', encoding='utf-8')
         self.fails()
 
     def test_early_parallel_writes(self):
