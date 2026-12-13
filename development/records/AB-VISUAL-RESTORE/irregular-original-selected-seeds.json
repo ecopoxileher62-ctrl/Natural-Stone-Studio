@@ -1,0 +1,95 @@
+{
+  "provenance": "2026-12-08 original archive: stone-visual-baseline-and-irregular.zip / experiment",
+  "author": "ChatGPT / Chat / 2026-12-13",
+  "status": "original irregular seeds and coordinate snapshots independently recovered; balanced A/B winning seeds not recovered",
+  "archive": {
+    "name": "stone-visual-baseline-and-irregular.zip",
+    "sha256": "8e435b7ba5f056f2da994a7d1c1d0b8056136b08f42253645e4e06fd2d74130a",
+    "library_path": "/碎拼软件开发/06_历史版本归档/阶段实验包_待核验/stone-visual-baseline-and-irregular.zip"
+  },
+  "cases": [
+    {
+      "case": "A-L",
+      "style": "A",
+      "outline": "L",
+      "seed": 1024,
+      "generated_seeds": [
+        1022,
+        1023,
+        1024,
+        1025,
+        1026,
+        1027
+      ],
+      "stones": 120,
+      "seams": 356,
+      "snapshot_sha256": "6a11fc9edb0fed093e692592deb68754d9da1abfa835f032380709df42530b8e"
+    },
+    {
+      "case": "B-L",
+      "style": "B",
+      "outline": "L",
+      "seed": 1021,
+      "generated_seeds": [
+        1020,
+        1021,
+        1022,
+        1023,
+        1024,
+        1025
+      ],
+      "stones": 109,
+      "seams": 304
+    },
+    {
+      "case": "A-angled",
+      "style": "A",
+      "outline": "angled",
+      "seed": 1027,
+      "generated_seeds": [
+        1022,
+        1023,
+        1024,
+        1025,
+        1026,
+        1027
+      ],
+      "stones": 117,
+      "seams": 347
+    },
+    {
+      "case": "B-angled",
+      "style": "B",
+      "outline": "angled",
+      "seed": 1023,
+      "generated_seeds": [
+        1020,
+        1022,
+        1023,
+        1024,
+        1025
+      ],
+      "stones": 97,
+      "seams": 285
+    }
+  ],
+  "replay": {
+    "source": "archived NPZ shared seam coordinates; historical render function; no candidate generation",
+    "pixel_mismatch_per_original_standalone_png": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "derived_cad": {
+    "format": "DXF",
+    "status": "new derived export, not historical original CAD; construction gate not approved"
+  },
+  "remaining": [
+    "A-balanced.png exact selected seed",
+    "B-balanced.png exact selected seed",
+    "balanced actual trials and original console logs",
+    "balanced original shared seam coordinates or CAD"
+  ]
+}
