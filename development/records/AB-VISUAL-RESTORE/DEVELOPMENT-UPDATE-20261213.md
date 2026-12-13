@@ -48,3 +48,12 @@
 - 新派生 DXF：A SHA256 `3db63027b450545930a87780885ce01fb333feb2f1baa4e9ac5e8c482d6bccdd`；B `93ce1ea9cf4c18269ac6de8ecfc46297a72f07ad339b80666a6608a96542da18`。**仅用于保留冻结原几何，非原历史 CAD，不代表已经通过编号、施工图或任意边界生成等技术硬门。**
 - 已提交 [无随机复绘及派生DXF源码](replay_frozen_rectangular.py)和 [准确哈希/参数/验收边界清单](frozen-rectangular-original-replay.json)。脚本以本地原包运行并获取上述零像素差结果；仓库源码可在其他端按原包复核。仓库中尚未纳入原始二进制 NPZ、派生 DXF 及6.7MB异形交付包，**仍非完全同步**。
 - 下一技术动作优先在冻结 NPZ 基础上做共享边拓扑 / 有效边 / 原料 1200×600 / 节点/长直通缝/闭合覆盖的只读全图诊断；任何修复只能限定共享缝局部、留有图像回归检查，不得损害已冻结视觉。正式新 120㎡ 及软件完整施工功能验收在 A/B 完整技术放行后执行。
+
+## 2026-12-13｜ChatGPT / Chat｜AB-FROZEN-RECT-STOCK-06
+**突破历史取证等待、转入原冻结样板的只读施工可行性验证。**
+- 项目 Library 的原始 `stone-visual-baseline-and-irregular.zip` 明确载明后来用户视觉确认的冻结矩形样板是 `A-contact-fit.png` / `B-staggered.png`（原始 NPZ 同包），而早期 `A-balanced.png` / `B-balanced.png` 是不同的历史节点。三张目前登记为用户认可的图仍保持锁定，不覆盖。
+- 真实执行原 NPZ + 同包原始绘制函数，两张冻结图逐像素复绘差异都是 **0**；A 351 条原共享缝，B 294 条。脚本与结果已入库：[replay_frozen_rectangular.py](replay_frozen_rectangular.py)、[frozen-rectangular-original-replay.json](frozen-rectangular-original-replay.json)。新 DXF 是由这些快照派生，**不是历史原 CAD**。
+- 只读检查冻结版各石材真实闭合面，按 `1200×600 mm` 原料、旋转每隔0.5°的外接矩形筛查：A 120块，76块**面积本身**超过720,000mm²，约119块在采样角度下不满足；B 103块，90块面积超限，采样不合格103块。严格可证明：若现有共享缝保持原样且每块新板面积 ≤0.72m²，A总块数至少221（比冻结原版多101），B至少225（比原版多122）。这是面积下界，不以近似旋转筛查替代正式切割器，亦不等于必须新增的具体分缝条数。
+- 量测脚本 [audit_frozen_rectangular_stock.py](audit_frozen_rectangular_stock.py)；摘要 [frozen-rectangular-stock-preliminary.json](frozen-rectangular-stock-preliminary.json)。原始归档 `rectangular-audit.json` 自带的历史筛查：A边数不足5有2块、B有1块，角度或长宽比异常 A4、B1；四岔与共缝归属原历史报告为0。历史口径不能冒充总纲正式边数和施工验收。
+- 方案门：**保留全部原始冻结接缝为视觉不可变基线**，增量分缝属于单独的施工层/可追踪派生方案，必须量测其对可见整体线性、块形、密度的变化；如硬门不可能兼顾原样，明确列出可行取舍，不擅自宣布已达成。先做共享缝拓扑/精确旋转卡尺/三岔和分缝策略的全局约束求解，而非逐块随意修补。
+- 二进制 NPZ/派生 DXF 与6.7MB历史交付包尚未进入 GitHub；代码、参数、哈希、统计和开发日志已进入 PR #43。正式全套 A/B 技术验收及新 120m² 样板未放行。
