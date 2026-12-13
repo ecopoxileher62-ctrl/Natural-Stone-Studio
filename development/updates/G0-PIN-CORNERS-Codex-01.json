@@ -1,0 +1,39 @@
+{
+  "author_name": "Codex",
+  "endpoint": "Codex Desktop Windows",
+  "session_id": "G0-PIN-CORNERS-01a26cea",
+  "timestamp": "2026-12-13T16:16:26+08:00",
+  "task": "G0-PIN-CORNERS",
+  "issue": 6,
+  "branch": "codex/g0-pin-corners",
+  "base_sha": "ae55448d3b9b62516a35b4a336c1e72f2ba959b4",
+  "summary": "Pin original B small stones, prove cyclic corner grouping discrepancy, replay growth admission and compare archived style to current originals.",
+  "files": [
+    "development/records/G0-PIN-CORNERS/A-style-probe.json",
+    "development/records/G0-PIN-CORNERS/A-style-probe.txt",
+    "development/records/G0-PIN-CORNERS/B-style-probe.json",
+    "development/records/G0-PIN-CORNERS/B-style-probe.txt",
+    "development/records/G0-PIN-CORNERS/README.md",
+    "development/records/G0-PIN-CORNERS/admission-replay.json",
+    "development/records/G0-PIN-CORNERS/admission.py",
+    "development/records/G0-PIN-CORNERS/admission.txt",
+    "development/records/G0-PIN-CORNERS/audit.py",
+    "development/records/G0-PIN-CORNERS/audit.txt",
+    "development/records/G0-PIN-CORNERS/corners.json",
+    "development/records/G0-PIN-CORNERS/cyclic-probe.json",
+    "development/records/G0-PIN-CORNERS/cyclic-probe.txt",
+    "development/records/G0-PIN-CORNERS/cyclic_probe.py",
+    "development/records/G0-PIN-CORNERS/pin-lock.json",
+    "development/records/G0-PIN-CORNERS/style_probe.py",
+    "development/updates/G0-PIN-CORNERS-Codex-01.json"
+  ],
+  "validation": [
+    "5 exact WKB checks; G008 original/reverse 10/9 with zero geometry delta; isolated circular group regression stabilizes G008 at 10 and G012 at 9 without changing thresholds.",
+    "4 actual growth traces replayed with simultaneous geometry and area conditions. 2 archived style comparisons verified current reference hash and closed shared topology. No generation run."
+  ],
+  "bug_origin": "Recovered 0.8.6 circular corner grouping failed to apply the concave barrier when joining first and last groups. Isolated verification only. Introducing commit not located.",
+  "cost_record": {
+    "extra_paid_resources_started": false,
+    "usage_tokens_credits_cost": "Platform did not provide"
+  }
+}
