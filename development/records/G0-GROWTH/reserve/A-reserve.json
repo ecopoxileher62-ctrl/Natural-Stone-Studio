@@ -1,0 +1,251 @@
+{
+  "source": "A-extra-small-geometry.json",
+  "source_sha256": "e6e789f8fffc42af4010e28c60ecd39239dade3ed65bc8cad103dddcd04dbc55",
+  "phase": "reserve",
+  "pinned_s_ids": [
+    "EXTRA-S"
+  ],
+  "baseline_shares": {
+    "M": 0.541072435065041,
+    "P": 0.44285991678712333,
+    "S": 0.01606764814783576
+  },
+  "before": {
+    "engine_accepted": true,
+    "hard_errors": [],
+    "warnings": [
+      "GRADE_AREA_RATIO_OUTSIDE_ACCEPTANCE"
+    ],
+    "small_cluster_violations": [],
+    "closed_errors": [],
+    "four_way_nodes_mm": [],
+    "overlap_mm2": 0.0,
+    "missing_mm2": 0.0
+  },
+  "after": {
+    "engine_accepted": true,
+    "hard_errors": [],
+    "warnings": [
+      "GRADE_AREA_RATIO_OUTSIDE_ACCEPTANCE"
+    ],
+    "small_cluster_violations": [],
+    "closed_errors": [],
+    "four_way_nodes_mm": [],
+    "overlap_mm2": 0.0,
+    "missing_mm2": 0.0
+  },
+  "shares": {
+    "M": 0.541072435065041,
+    "P": 0.44285991678712333,
+    "S": 0.01606764814783576
+  },
+  "area_mix_passed": false,
+  "steps": [
+    {
+      "counts": {
+        "not_one_small_and_one_qualified_non_small": 22
+      },
+      "budget_mm2": 167864.70370432848,
+      "attempts": [
+        {
+          "donor": "G004",
+          "corner_mm": [
+            945.2939191689762,
+            865.6998258040556
+          ],
+          "corner_turn_deg": 85.48267528928473,
+          "status": "not_one_small_and_one_qualified_non_small"
+        },
+        {
+          "donor": "G004",
+          "corner_mm": [
+            925.5363586711973,
+            2000.0
+          ],
+          "corner_turn_deg": 85.78674652865138,
+          "status": "not_one_small_and_one_qualified_non_small"
+        },
+        {
+          "donor": "G004",
+          "corner_mm": [
+            867.1438735538331,
+            664.8213796638086
+          ],
+          "corner_turn_deg": 61.14389980511688,
+          "status": "not_one_small_and_one_qualified_non_small"
+        },
+        {
+          "donor": "G004",
+          "corner_mm": [
+            0.0,
+            2000.0
+          ],
+          "corner_turn_deg": 90.0,
+          "status": "not_one_small_and_one_qualified_non_small"
+        },
+        {
+          "donor": "G004",
+          "corner_mm": [
+            98.99542176605081,
+            1034.3405411156846
+          ],
+          "corner_turn_deg": 116.58774589352075,
+          "status": "not_one_small_and_one_qualified_non_small"
+        },
+        {
+          "donor": "G004",
+          "corner_mm": [
+            762.6137607642089,
+            1224.585751221559
+          ],
+          "corner_turn_deg": 24.987628745095154,
+          "status": "not_one_small_and_one_qualified_non_small"
+        },
+        {
+          "donor": "G009",
+          "corner_mm": [
+            2993.179926528198,
+            794.438646447402
+          ],
+          "corner_turn_deg": 68.10291525664839,
+          "status": "not_one_small_and_one_qualified_non_small"
+        },
+        {
+          "donor": "G009",
+          "corner_mm": [
+            3000.0,
+            0.0
+          ],
+          "corner_turn_deg": 90.0,
+          "status": "not_one_small_and_one_qualified_non_small"
+        },
+        {
+          "donor": "G009",
+          "corner_mm": [
+            2238.4398397477084,
+            780.6753059638229
+          ],
+          "corner_turn_deg": 58.43633127754345,
+          "status": "not_one_small_and_one_qualified_non_small"
+        },
+        {
+          "donor": "G009",
+          "corner_mm": [
+            1680.19303860478,
+            318.5044095921828
+          ],
+          "corner_turn_deg": 102.64165723248009,
+          "status": "not_one_small_and_one_qualified_non_small"
+        },
+        {
+          "donor": "G009",
+          "corner_mm": [
+            1859.719081646181,
+            324.7456414984125
+          ],
+          "corner_turn_deg": 39.78438501736056,
+          "status": "not_one_small_and_one_qualified_non_small"
+        },
+        {
+          "donor": "G009",
+          "corner_mm": [
+            2484.6192097576604,
+            978.2598708277453
+          ],
+          "corner_turn_deg": 111.53616861820862,
+          "status": "not_one_small_and_one_qualified_non_small"
+        },
+        {
+          "donor": "G008",
+          "corner_mm": [
+            1676.470588235294,
+            0.0
+          ],
+          "corner_turn_deg": 85.97632504390852,
+          "status": "not_one_small_and_one_qualified_non_small"
+        },
+        {
+          "donor": "G008",
+          "corner_mm": [
+            794.1176470588234,
+            0.0
+          ],
+          "corner_turn_deg": 86.75311331797478,
+          "status": "not_one_small_and_one_qualified_non_small"
+        },
+        {
+          "donor": "G008",
+          "corner_mm": [
+            955.3931680107755,
+            612.8337969534974
+          ],
+          "corner_turn_deg": 44.61536410100818,
+          "status": "not_one_small_and_one_qualified_non_small"
+        },
+        {
+          "donor": "G008",
+          "corner_mm": [
+            2006.3573957952472,
+            418.42577166222674
+          ],
+          "corner_turn_deg": 43.70345211455075,
+          "status": "not_one_small_and_one_qualified_non_small"
+        },
+        {
+          "donor": "G008",
+          "corner_mm": [
+            1630.9360926862155,
+            910.7399533584099
+          ],
+          "corner_turn_deg": 108.95419041020119,
+          "status": "not_one_small_and_one_qualified_non_small"
+        },
+        {
+          "donor": "G008",
+          "corner_mm": [
+            1734.670242675313,
+            742.1215703583355
+          ],
+          "corner_turn_deg": 29.900424556287188,
+          "status": "not_one_small_and_one_qualified_non_small"
+        },
+        {
+          "donor": "G010",
+          "corner_mm": [
+            183.7949351844315,
+            1076.7822922407177
+          ],
+          "corner_turn_deg": 75.80562802958492,
+          "status": "not_one_small_and_one_qualified_non_small"
+        },
+        {
+          "donor": "G010",
+          "corner_mm": [
+            0.0,
+            0.0
+          ],
+          "corner_turn_deg": 90.0,
+          "status": "not_one_small_and_one_qualified_non_small"
+        },
+        {
+          "donor": "G010",
+          "corner_mm": [
+            794.1176470588234,
+            0.0
+          ],
+          "corner_turn_deg": 93.24688668202523,
+          "status": "not_one_small_and_one_qualified_non_small"
+        },
+        {
+          "donor": "G010",
+          "corner_mm": [
+            552.8134642374004,
+            623.6065333354371
+          ],
+          "corner_turn_deg": 33.109339560153096,
+          "status": "not_one_small_and_one_qualified_non_small"
+        }
+      ]
+    }
+  ]
+}
