@@ -1,0 +1,20 @@
+Python 3.12.16; Shapely 2.1.2; NumPy 2.3.5
+Cloud fixture Git SHA-256: 56ad42b9de11a66f7b6a4b980f0c222a1f0ac02a047673d391b222985c0e014c
+Windows fixture Git SHA-256: 9e97049a09931e8b67ed5f7356b0d4f5c7a4cf200b15e4295078e2c0b4653a93
+Archived fixture comparison exit=0 (see archived-comparison.json).
+Old comparator deliberately given 13/14 stones and 1/2 styles: exit=0, report rows=1.
+test_cli_exit_codes_for_difference_and_missing_style (test_compare_fixtures.FixtureComparisonTests.test_cli_exit_codes_for_difference_and_missing_style) ... ok
+test_delta_above_tolerance_fails_before_rounding (test_compare_fixtures.FixtureComparisonTests.test_delta_above_tolerance_fails_before_rounding) ... ok
+test_invalid_geometry_fails (test_compare_fixtures.FixtureComparisonTests.test_invalid_geometry_fails) ... ok
+test_missing_and_duplicate_styles_fail (test_compare_fixtures.FixtureComparisonTests.test_missing_and_duplicate_styles_fail) ... ok
+test_missing_seam_fails (test_compare_fixtures.FixtureComparisonTests.test_missing_seam_fails) ... ok
+test_reference_identity_change_fails (test_compare_fixtures.FixtureComparisonTests.test_reference_identity_change_fails) ... ok
+test_seam_use_direction_change_fails (test_compare_fixtures.FixtureComparisonTests.test_seam_use_direction_change_fails) ... ok
+test_small_delta_and_changed_digest_pass (test_compare_fixtures.FixtureComparisonTests.test_small_delta_and_changed_digest_pass) ... ok
+test_substituted_stone_id_fails_at_same_count (test_compare_fixtures.FixtureComparisonTests.test_substituted_stone_id_fails_at_same_count) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.334s
+
+OK
+exit=0

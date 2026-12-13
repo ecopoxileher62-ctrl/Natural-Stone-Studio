@@ -1,0 +1,45 @@
+{
+  "tolerance_mm": 1e-05,
+  "fixtures": [
+    {
+      "style": "STYLE_DENSE",
+      "seed": 1022,
+      "image_sha256": "e3b1ce08d19577bde1c3191cf3148ec1bba0d825c20dbdd7fefa667c17736f32",
+      "stone_counts": [
+        14,
+        14
+      ],
+      "seam_counts": [
+        51,
+        51
+      ],
+      "wkb_digest_equal": false,
+      "max_coordinate_delta_mm": {
+        "stones": 2.4819491954986006e-06,
+        "seams": 2.4819491954986006e-06,
+        "boundary": 0.0
+      },
+      "issues": []
+    },
+    {
+      "style": "STYLE_LARGE",
+      "seed": 1021,
+      "image_sha256": "5a900728e55d981626422f03b34c6a27037db29f9d5cad369227a4ca6ef45113",
+      "stone_counts": [
+        12,
+        12
+      ],
+      "seam_counts": [
+        45,
+        45
+      ],
+      "wkb_digest_equal": false,
+      "max_coordinate_delta_mm": {
+        "stones": 9.094947017729282e-13,
+        "seams": 9.094947017729282e-13,
+        "boundary": 0.0
+      },
+      "issues": []
+    }
+  ]
+}
