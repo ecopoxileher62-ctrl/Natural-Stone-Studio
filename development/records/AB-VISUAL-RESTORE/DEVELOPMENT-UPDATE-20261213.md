@@ -33,3 +33,9 @@
 - 对 12月8日同一分钟的 `balanced_stone_review.py` / `balanced_stone_geometry.py` 原始字节开展 AST 和实际写出函数复核，结果见 [BALANCED-ORIGINAL-IO-FORENSICS.md](BALANCED-ORIGINAL-IO-FORENSICS.md)。两份脚本明确只保存 PNG；review 仅向终端打印统计，无任何内置 DXF/NPZ/JSON 几何输出。**原 CAD 是否曾被其他程序生成尚无证据**，不能假设原 CAD 原本存在。
 - 审计本地八份历史档案，均未找到三张锁定 PNG 的 SHA256 完整字节副本；这仅是八份档案的排除结果，不代表其他资料库与原会话也不存在。
 - 当前 PR #43 新增源码、审计说明，矩形真实 winning seeds、完整 stdout 和任何原 CAD/快照仍未找回；6.7MB 原始几何交付 ZIP 仍未上传 GitHub。这些缺口维持开放，不启动正式120㎡。
+
+## 2026-12-13｜ChatGPT / Chat｜AB-HISTORICAL-AUDIT-04
+- 进一步检索历史会话和当前项目 Library。已确证 `A-balanced.png`/ `B-balanced.png` 与各自两份 balanced 历史脚本同一分钟进入资料库，但无原会话参数、`--trials`、winning seed 或当年另存 CAD 的直接记录。此前同批源码没有保留 seed、NPZ、DXF、JSON 的写出逻辑，故“原 CAD 必然存在”不能作为搜寻前提。原始 PNG 内没有 Pillow info 元信息可恢复参数。本轮**未进行候选种子试跑**。
+- [新增历史几何只读审计源码](audit_frozen_irregular.py)及 [原始历史审计结果 JSON](original-irregular-historical-audit.json)。执行方式：
+  `python development/records/AB-VISUAL-RESTORE/audit_frozen_irregular.py /资料空间/stone-visual-baseline-and-irregular.zip --output audit.json`。实际以资料库 ZIP 本地执行成功，读取原始 NPZ/JSON、原版审核函数；不重新生成石材。历史自检 A-L、B-L、A-angled、B-angled 的石材分别 120/109/117/97，四岔及共缝归属错误全部 0；少于5边的筛查数量分别 0/4/3/1，角度或长宽比筛查异常分别 4/6/9/3。这些是**历史检查程序的筛查，不是总纲施工门通过证明**。历史样本虽报告约120㎡，不能冒充本轮正式120㎡测试。
+- 下一步真实阻塞：A/B矩形原生成会话参数（winning seed、原日志、如有原几何文件）仍未找到；6.7MB二进制交付包仍未同步 GitHub；本轮提交的审计脚本和 JSON 已可由 Codex 在仓库读取。不要按默认种子重跑，不让用户重验旧图。
