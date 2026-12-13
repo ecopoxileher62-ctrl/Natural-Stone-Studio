@@ -8,7 +8,7 @@
       "gate": "G0",
       "status": "IN PROGRESS",
       "title": "复核已恢复精确源码的P0实现与复用/替换矩阵",
-      "owner_note": "Codex / Codex Cloud / G0-CX-297682a3 持有 #25（codex/g0-086-audit）写入权；WorkBuddy 已补 Windows 实机证据 development/records/WIN-RUN（PR #33）。合并前须把 #25 同步到新 main 并通过 governance 检查。",
+      "owner_note": "Codex #25 与 #38 的诊断证据已合入 main（39f138d）。WorkBuddy 已交付 G0-EDGE：A/B 6 m² 超8边 A 6->4、B 11->4，级配/闭合/小板/DXF 全过，B 五块合格小板保住；各仍剩 4 块超8边，120 m² 样板运行中。写入 development/records/G0-EDGE/。",
       "inputs": [
         "recovery/README.md",
         "recovery/0.8.6/VERIFICATION.json",
@@ -16,7 +16,7 @@
         "references/A/REFERENCE-CHANGE-20261212.md",
         "references/B/REFERENCE-CHANGE-20261212.md"
       ],
-      "done_when": "可复现测试、依赖环境、P0条目逐项结果和复用/替换/拒绝矩阵；提交#6总工审查；区分候选内置旧A与当前A-r2，明确新图学习/路由适配缺口，不擅自把新图绑定到旧profile；同样区分候选内置旧B与当前B-r2，说明新B学习/路由适配缺口。补充：历史A摘要FAIL已定位为跨shapely版本WKB序列化差异（最大坐标偏差2e-06mm），基线须锁版本并用容差比较；当前A-r2自定义参考路径在Windows 6m²/240s超时不可用"
+      "done_when": "可复现测试、依赖环境、P0条目逐项结果和复用/替换/拒绝矩阵；提交#6总工审查；区分候选内置旧A与当前A-r2，明确新图学习/路由适配缺口，不擅自把新图绑定到旧profile；同样区分候选内置旧B与当前B-r2，说明新B学习/路由适配缺口。补充：历史A摘要FAIL已定位为跨shapely版本WKB序列化差异（最大坐标偏差2e-06mm），基线须锁版本并用容差比较；当前A-r2自定义参考路径在Windows 6m²/240s超时不可用。补充进展：根因=共享缝真实轮廓转折过多（角点87-96%在共享缝、相邻角点间距60-200mm横跨140mm窗口）；有效修复=共享缝真实轮廓重建（scripts/real_contour_repair.py）+DXF节点化导出；剩余=各4块超8边需从生成期改轮廓生成方式，120m²正式样板待完成"
     },
     {
       "id": "ENDPOINT-SYNC",
@@ -55,7 +55,7 @@
       "gate": "G0",
       "status": "BLOCKED",
       "title": "汇总G0基线建议并提交整体验收",
-      "notes": "依赖 #5 审计收尾与 #25 集成。新证据：历史夹具几何等价（跨版本仅WKB摘要不同）；当前A-r2自定义参考路径Windows超时不可用；内置档案输出尺度与密度不符参考图。据此基线建议倾向于保留恢复包只读、不晋升为活动引擎，待开发/集成端按证据裁定并写入 ACCEPTANCE-LOG。",
+      "notes": "依赖 #5 审计收尾与 #25 集成。新证据：历史夹具几何等价（跨版本仅WKB摘要不同）；当前A-r2自定义参考路径Windows超时不可用；内置档案输出尺度与密度不符参考图。据此基线建议倾向于保留恢复包只读、不晋升为活动引擎，待开发/集成端按证据裁定并写入 ACCEPTANCE-LOG。 G0-EDGE 已提供当前 A/B 6 m² 的完整技术门结果与预览；生成主流程在 36 m² 有 55-56/64-66 块超8边，说明候选不可直接晋升为活动引擎。",
       "inputs": [
         "TASK-BOARD.md",
         "governance/ACCEPTANCE-LOG.md"
