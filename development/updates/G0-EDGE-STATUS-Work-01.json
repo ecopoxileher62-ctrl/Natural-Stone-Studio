@@ -1,0 +1,28 @@
+{
+  "author_name": "WorkBuddy",
+  "endpoint": "WorkBuddy Windows",
+  "session_id": "NSS-WB-20261213-0047",
+  "timestamp": "2026-12-13T14:15:00+08:00",
+  "task": "G0-EDGE-STATUS",
+  "issue": 5,
+  "branch": "governance/g0-edge-status",
+  "base_sha": "39f138d3485487a8f5a6fde28cef1b9d3f09f4c3",
+  "summary": "同步 G0 任务状态与交接入口：记录 G0-EDGE 的 A/B 超8有效边修复成果、根因与剩余缺口，正式 120 m2 样板运行状态，以及生成主流程在 9/36 m2 的规模缺陷实测",
+  "files": [
+    "HANDOFF.md",
+    "development/NEXT-ACTIONS.json",
+    "development/updates/G0-EDGE-STATUS-Work-01.json"
+  ],
+  "validation": [
+    "python3 tools/verify_governance.py: PASS",
+    "python3 -m unittest discover -s tests/governance -v: 29/29 PASS",
+    "python3 tools/verify_attribution.py --base 39f138d3485487a8f5a6fde28cef1b9d3f09f4c3: PASS",
+    "状态快照与仓库实际证据一致；G0、视觉、加工、施工图仍为 NOT VERIFIED"
+  ],
+  "bug_origin": "非BUG变更。任务状态与交接索引同步，不改产品源码、原图、冻结锁与总纲。",
+  "cost_record": {
+    "extra_paid_resources_started": false,
+    "usage_tokens_credits_cost": "未提供；平台未暴露实际账单，不编造",
+    "execution": "单一执行端；无子代理并发；120 m2 正式样板在后台运行，单次上限 1800 秒"
+  }
+}
