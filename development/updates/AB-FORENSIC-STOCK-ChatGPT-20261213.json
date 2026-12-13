@@ -1,0 +1,40 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT Chat (project 碎拼软件开发)",
+  "session_id": "AB-FORENSIC-STOCK-ChatGPT-20261213",
+  "timestamp": "2026-12-13T20:46:00+08:00",
+  "task": "PR43 historical A/B geometry recovery, immutable evidence checks, continuous 1200x600 mm stock envelope, test and CI provenance",
+  "issue": 6,
+  "pull_request": 43,
+  "branch": "codex/g0-pin-corners",
+  "base_sha": "ae55448d3b9b62516a35b4a336c1e72f2ba959b4",
+  "summary": "Trace and lock exact archived A/B and irregular geometry; add immutable snapshot replay, historic audit, continuous-orientation stock-fit solver and regression; record immutable-source and construction-gate boundaries. Register authorship for every ChatGPT-origin new/updated file. Binary evidence ZIP not uploaded.",
+  "files": [
+    ".github/workflows/frozen-stock-fit.yml",
+    "development/records/AB-VISUAL-RESTORE/BALANCED-ORIGINAL-IO-FORENSICS.md",
+    "development/records/AB-VISUAL-RESTORE/DEVELOPMENT-UPDATE-20261213.md",
+    "development/records/AB-VISUAL-RESTORE/FORENSIC-ORIGINAL-DELIVERY-20261213.md",
+    "development/records/AB-VISUAL-RESTORE/audit_frozen_irregular.py",
+    "development/records/AB-VISUAL-RESTORE/audit_frozen_rectangular_stock.py",
+    "development/records/AB-VISUAL-RESTORE/derived-dxf-structure-20261213.json",
+    "development/records/AB-VISUAL-RESTORE/frozen-continuous-stock-audit-20261213.json",
+    "development/records/AB-VISUAL-RESTORE/frozen-rectangular-original-replay.json",
+    "development/records/AB-VISUAL-RESTORE/frozen-rectangular-stock-preliminary.json",
+    "development/records/AB-VISUAL-RESTORE/irregular-original-selected-seeds.json",
+    "development/records/AB-VISUAL-RESTORE/original-irregular-historical-audit.json",
+    "development/records/AB-VISUAL-RESTORE/replay_frozen_rectangular.py",
+    "development/records/AB-VISUAL-RESTORE/replay_irregular_original.py",
+    "development/records/AB-VISUAL-RESTORE/stock_fit_continuous.py",
+    "development/records/AB-VISUAL-RESTORE/test_stock_fit_continuous.py",
+    "development/records/AB-VISUAL-RESTORE/verify_frozen_stock_continuous.py",
+    "development/records/AB-VISUAL-RESTORE/verify_irregular_evidence.py",
+    "development/updates/AB-FORENSIC-STOCK-ChatGPT-20261213.json"
+  ],
+  "validation": [
+    "Historical frozen rectangular A and B replay from archived NPZ compared to archived PNGs at zero differing pixels each; early balanced PNGs remain distinct and winning seeds remain unknown.",
+    "Six deterministic local stock-fit tests passed (pytest -q 6 passed), and GitHub Actions Frozen stock geometry regression previously returned success at commit 0a87ed1.",
+    "Continuous all-rotation stock envelopes on archived original faces: A 1 pass / 119 fail, B 0 pass / 103 fail; status is stock-only pre-construction gate.",
+    "ZIP CRC and stored SHA checks passed; no default generation, no modifications to original seams, no formal new 120sqm generation.",
+    "Previous governance job failed due missing required development/updates named author log; this new log is provided to satisfy unchanged repository rule."
+  ]
+}
