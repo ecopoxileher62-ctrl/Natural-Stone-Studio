@@ -96,3 +96,7 @@ Codex / Codex Desktop Windows / G0-FRONTIER-01a26cea。最新结果和接续命�
 ## 2026-12-13，PR #43 连续共缝与 B 原位锁板
 
 Codex / Codex Desktop Windows / G0-SEAM-FRONT-01a26cea。最新实际结果、命令及下一步见 [连续共缝与 B 原位锁板](development/records/G0-PIN-CORNERS/frontier/SEAM-CONSTRUCTION.md)，远端 SHA 和写入权见 #6。
+
+## 2026-12-13，PR #43 固定余区与锁板逐段验证
+
+Codex / Codex Desktop Windows / G0-FIXED-FILL-01a26cea。A 最好覆盖 5.3256 m²，B 已量测两块锁板与 G011。下一操作和失败几何见 [固定余区与锁板](development/records/G0-PIN-CORNERS/frontier/FIXED-FILL.md)。远端与写入权见 #6。

@@ -104,7 +104,7 @@ def corner_locations(geometry, seams, semantic):
     return locations
 
 
-def check_b(classify, minimum_piece_area, semantic, *, rim_expansion=False):
+def check_b(classify, minimum_piece_area, semantic, *, rim_expansion=False, builder=None):
     sample = read_git(BASE, FIXTURE)
     domain = decode(sample['boundary_wkb'])
     manifest = json.loads((HERE.parent / 'pin-lock.json').read_bytes())
@@ -115,7 +115,10 @@ def check_b(classify, minimum_piece_area, semantic, *, rim_expansion=False):
     assert digests == manifest['wkb_sha256']
     seams = [({use['stone_id'] for use in row['uses']}, decode(row['geometry']))
              for row in sample['topology']['seams'].values()]
-    replacement, parameters, eligible_geometry = pinned_large(domain, archived, seams, rim_expansion=rim_expansion)
+    if builder is None:
+        replacement, parameters, eligible_geometry = pinned_large(domain, archived, seams, rim_expansion=rim_expansion)
+    else:
+        replacement, parameters, eligible_geometry = builder(domain, archived, seams)
     result = {**parameters, 'geometry': replacement.wkb_hex, 'B_wkb_sha256': digests}
     if not replacement.is_valid or not eligible_geometry or replacement.difference(domain).area > AREA_EPS:
         return {**result, 'failures': ['INVALID_OR_EXCESSIVE_FREE_ARC']}

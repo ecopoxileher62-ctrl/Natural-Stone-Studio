@@ -1,0 +1,43 @@
+{
+  "author_name": "Codex",
+  "endpoint": "Codex Desktop Windows",
+  "session_id": "G0-FIXED-FILL-01a26cea",
+  "timestamp": "2026-12-13T18:07:21+08:00",
+  "task": "G0-FIXED-FILL",
+  "issue": 6,
+  "pull_request": 43,
+  "branch": "codex/g0-pin-corners",
+  "base_sha": "6bbda54536b1acdec12fcb80f7c8b3e19c0cfd68",
+  "summary": "Continue the saved A field under anchored constraints, measure all 19 G008/G012 corner groups and test constrained G011 free seams.",
+  "files": [
+    "HANDOFF.md",
+    "TASK-BOARD.md",
+    "development/NEXT-ACTIONS.json",
+    "development/records/G0-PIN-CORNERS/frontier/A-fixed-fill.json",
+    "development/records/G0-PIN-CORNERS/frontier/A-fixed-resume.json",
+    "development/records/G0-PIN-CORNERS/frontier/A-fixed-spread.json",
+    "development/records/G0-PIN-CORNERS/frontier/B-locked-free-side.json",
+    "development/records/G0-PIN-CORNERS/frontier/B-locked-turns.json",
+    "development/records/G0-PIN-CORNERS/frontier/FIXED-FILL.md",
+    "development/records/G0-PIN-CORNERS/frontier/fill_a.py",
+    "development/records/G0-PIN-CORNERS/frontier/fill_a.txt",
+    "development/records/G0-PIN-CORNERS/frontier/fill_a_resume.txt",
+    "development/records/G0-PIN-CORNERS/frontier/fill_a_spread.txt",
+    "development/records/G0-PIN-CORNERS/frontier/locked_turns.py",
+    "development/records/G0-PIN-CORNERS/frontier/locked_turns.txt",
+    "development/records/G0-PIN-CORNERS/frontier/locked_turns_free_side.txt",
+    "development/records/G0-PIN-CORNERS/frontier/place_pins.py",
+    "development/updates/G0-FIXED-FILL-Codex-01.json"
+  ],
+  "validation": [
+    "Three bounded A runs on the same field: 6000/30/6000 cut tests, 12/12/11 stones, 0.674399/0.674399/2.077049 m² unfilled. Independent reconstruction checks three exact initial WKB values, qualifying grade and edge counts of all retained stones, and negligible overlap.",
+    "Measured all 10/9 existing G008/G012 turn clusters without altering WKB or counting. Three groups show repeated same-owner gradual turning. Each of the two B G011 trials independently preserves all five pin WKB hashes.",
+    "G011 tangent trial: 18 edges and 26.800 mm² pin overlap. Free-side trial: 13 edges, 1756.303 mm long, 2.511 aspect and zero pin overlap, no differential contact loss or gain. Neither qualifies as P. Full layouts and DXF NOT VERIFIED; no formal 120 m².",
+    "29 governance unit tests, governance and attribution verifiers, and staged diff check passed."
+  ],
+  "bug_origin": "Issue #6 and PR #43. A trapped remainder and B locked-seam/edge conflict persist. B diagnostic script startup import order corrected and executed successfully.",
+  "cost_record": {
+    "extra_paid_resources_started": false,
+    "usage_tokens_credits_cost": "Platform did not provide"
+  }
+}

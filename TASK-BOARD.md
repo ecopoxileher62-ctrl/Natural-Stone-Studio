@@ -30,3 +30,5 @@ REPO-03署名要求已合入PR #16；REPO-04通用接续与源码恢复见Issue 
 2026-12-13，#6 / draft PR #43：B 五块原始小板哈希已锁定。真实生长前沿的两轮固定 A/B 小样均卡在首块大板超 8 边。完整 A/B 技术门和正式 120 m² 待验证。接续见 [前沿诊断](development/records/G0-PIN-CORNERS/frontier/README.md)。
 
 2026-12-13，#6 / draft PR #43：A/B 首块 P 的固定前沿替代轮廓均为 7 边。B 原位锁板回归保住五板 WKB 和原邻接，大板与两块锁板仍超边。接续见 [连续共缝](development/records/G0-PIN-CORNERS/frontier/SEAM-CONSTRUCTION.md)。
+
+2026-12-13，#6 / draft PR #43：A 保持已冻结三板，最好 12 块覆盖 5.3256 m²；B 自由侧候选尺寸合格、保原 WKB 和邻接，G011 仍 13 边。完整 A/B 及 120 m² 待验证。见 [固定小样](development/records/G0-PIN-CORNERS/frontier/FIXED-FILL.md)。
