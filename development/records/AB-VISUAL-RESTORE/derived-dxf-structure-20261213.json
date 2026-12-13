@@ -1,0 +1,56 @@
+{
+  "task": "PR43 derived DXF read-only structural inspection",
+  "executor": "ChatGPT / Chat",
+  "date": "2026-12-13",
+  "source_zip": "NSS-20261208-irregular-evidence-and-derived-CAD.zip",
+  "source_sha256": "ab564e51ce416f104215c5c2908dbfc4ecfb8c0a6445693df0c6190ec7518d4c",
+  "method": "ezdxf 1.4.4; all four derived DXFs read through actual bytes, not generation",
+  "units": "mm (source historic geometry)",
+  "required_layers": {
+    "0A-景观主线": 4,
+    "OF-填充": 251,
+    "0F-铺装编号": 7
+  },
+  "results": [
+    {
+      "case": "A-L",
+      "boundary_closed_LWPOLYLINE": 1,
+      "seam_LWPOLYLINE": 356,
+      "seam_closed_count": 0,
+      "number_text_count": 0,
+      "layer_colors_match": true
+    },
+    {
+      "case": "B-L",
+      "boundary_closed_LWPOLYLINE": 1,
+      "seam_LWPOLYLINE": 304,
+      "seam_closed_count": 0,
+      "number_text_count": 0,
+      "layer_colors_match": true
+    },
+    {
+      "case": "A-angled",
+      "boundary_closed_LWPOLYLINE": 1,
+      "seam_LWPOLYLINE": 347,
+      "seam_closed_count": 0,
+      "number_text_count": 0,
+      "layer_colors_match": true
+    },
+    {
+      "case": "B-angled",
+      "boundary_closed_LWPOLYLINE": 1,
+      "seam_LWPOLYLINE": 285,
+      "seam_closed_count": 0,
+      "number_text_count": 0,
+      "layer_colors_match": true
+    }
+  ],
+  "findings": [
+    "All DXFs can be parsed; correct three layer names and color numbers; boundary is closed LWPOLYLINE; shared-seam records are individual nonclosed LWPOLYLINE. These are appropriate for a common-edge graph and do not require every seam to be closed individually.",
+    "No numbering entities in these recovery-only DXFs. Not a construction drawing; numbering gate is NOT passed.",
+    "No determination of duplicate geometry, exact topology, ownership, effective edge count, 1200x600 cutting fit, or coverage through this limited structural check.",
+    "Do not label recovered derived DXFs as original Dec 8 CAD.",
+    "Irregular archive outlines each ~120 sqm but are historical experimental cases; do not label as the formally authorized post-A/B 120sqm run."
+  ],
+  "acceptance": "EVIDENCE_LAYER_STRUCTURE_ONLY__NOT_CONSTRUCTION_APPROVED"
+}
