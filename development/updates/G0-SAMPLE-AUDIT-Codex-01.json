@@ -1,0 +1,28 @@
+{
+  "author_name": "Codex",
+  "endpoint": "Codex Desktop Windows",
+  "session_id": "G0-SAMPLE-AUDIT-01a26cea",
+  "timestamp": "2026-12-13T14:43:33+08:00",
+  "task": "G0-SAMPLE-AUDIT",
+  "issue": 6,
+  "branch": "codex/g0-geometry-path-audit",
+  "base_sha": "83d81f6586129c1766ce10bdb12d176091641e30",
+  "summary": "核对归档样板的实际面积、合格级配和 B 小板身份，修复后续运行的尺寸、合格面积分母与修补后状态报告。",
+  "files": [
+    "development/records/G0-EDGE/120/README.md",
+    "development/records/G0-EDGE/scripts/run_120_final.py",
+    "development/records/G0-EDGE/scripts/sample_contract.py",
+    "development/records/G0-SAMPLE-AUDIT/README.md",
+    "development/records/G0-SAMPLE-AUDIT/audit.py",
+    "development/records/G0-SAMPLE-AUDIT/audit.txt",
+    "development/records/G0-SAMPLE-AUDIT/test_contract.py",
+    "development/records/G0-SAMPLE-AUDIT/verification.json",
+    "development/updates/G0-SAMPLE-AUDIT-Codex-01.json"
+  ],
+  "validation": [
+    "直接复核四份实际归档几何；两份大样均为144m²，S 合格面积0.0609%及0.3219%；B 锁定几何保持0/5。",
+    "4 项参数及级配单测通过，默认实际120m²且兼容旧方形复现，CLI help 成功。未运行生成。"
+  ],
+  "bug_origin": "Refs #5 #6 #41。大样入口的方形约定、使用分类档位但未检查valid、只用有档面积作分母、修复前报告冒充修复后均来自此前归档诊断脚本。保留旧输出作历史证据。",
+  "cost_record": {"extra_paid_resources_started": false, "usage_tokens_credits_cost": "平台未提供"}
+}
