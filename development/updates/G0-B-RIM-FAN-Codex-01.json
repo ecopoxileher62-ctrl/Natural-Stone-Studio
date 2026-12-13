@@ -1,0 +1,53 @@
+{
+  "author_name": "Codex",
+  "endpoint": "Codex Desktop Windows",
+  "session_id": "G0-B-RIM-FAN-01a26cea",
+  "timestamp": "2026-12-13T12:00:11+08:00",
+  "task": "G0-B-RIM-FAN",
+  "issue": 6,
+  "branch": "codex/g0-current-growth-audit",
+  "base_sha": "e612bcdfe4f2524d64a11e0ff6ff94c3dc12521d",
+  "summary": "Reserve non-small G009 neighbors, preserve current small stones and A/B grades, and verify real diagnostic CAD readback.",
+  "files": [
+    "development/records/G0-GROWTH/rim-fan/.gitattributes",
+    "development/records/G0-GROWTH/rim-fan/A-6m2-diagnostic.dxf",
+    "development/records/G0-GROWTH/rim-fan/A-technical.json",
+    "development/records/G0-GROWTH/rim-fan/A-technical.txt",
+    "development/records/G0-GROWTH/rim-fan/B-6m2-diagnostic.dxf",
+    "development/records/G0-GROWTH/rim-fan/B-6m2-grid-diagnostic.dxf",
+    "development/records/G0-GROWTH/rim-fan/B-calibrated-diagnostic.svg",
+    "development/records/G0-GROWTH/rim-fan/B-calibrated-geometry.json",
+    "development/records/G0-GROWTH/rim-fan/B-technical.json",
+    "development/records/G0-GROWTH/rim-fan/B-technical.txt",
+    "development/records/G0-GROWTH/rim-fan/README.md",
+    "development/records/G0-GROWTH/rim-fan/area-seam.json",
+    "development/records/G0-GROWTH/rim-fan/area-seam.txt",
+    "development/records/G0-GROWTH/rim-fan/area_seam.py",
+    "development/records/G0-GROWTH/rim-fan/calibrate.py",
+    "development/records/G0-GROWTH/rim-fan/calibrated.json",
+    "development/records/G0-GROWTH/rim-fan/calibrated.txt",
+    "development/records/G0-GROWTH/rim-fan/dxf-precision.json",
+    "development/records/G0-GROWTH/rim-fan/dxf-precision.txt",
+    "development/records/G0-GROWTH/rim-fan/dxf-replay-failure.json",
+    "development/records/G0-GROWTH/rim-fan/dxf-replay.txt",
+    "development/records/G0-GROWTH/rim-fan/dxf_precision.py",
+    "development/records/G0-GROWTH/rim-fan/dxf_replay.py",
+    "development/records/G0-GROWTH/rim-fan/fan.json",
+    "development/records/G0-GROWTH/rim-fan/fan.py",
+    "development/records/G0-GROWTH/rim-fan/fan.txt",
+    "development/records/G0-GROWTH/rim-fan/side-seam.json",
+    "development/records/G0-GROWTH/rim-fan/side-seam.txt",
+    "development/records/G0-GROWTH/rim-fan/technical.py",
+    "development/updates/G0-B-RIM-FAN-Codex-01.json"
+  ],
+  "validation": [
+    "18 fan, 12 north-seam, and 12 side-seam outcomes retained. One analytic calibration removed B G009 clustering; existing small stone WKB unchanged and A checkpoint identical.",
+    "Actual DXF: A verified with 13 closed labeled faces. B raw export reproduced microscopic redundant face; area filtering alone was rejected.",
+    "B diagnostic export rebuilt on a 1e-6 mm grid and read back 18 labeled regions. Removal of a real label still rejected. V2.0 over-eight-edge and integrated generator gaps remain. No 120 m2 formal run."
+  ],
+  "bug_origin": "Refs #5 #6. G009 clustering removed in the isolated geometry. B readback discrepancy came from a near-coincident seam loop; original production source and input geometry unchanged.",
+  "cost_record": {
+    "extra_paid_resources_started": false,
+    "usage_tokens_credits_cost": "Not provided by platform"
+  }
+}

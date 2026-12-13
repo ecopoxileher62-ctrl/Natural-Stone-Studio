@@ -1,0 +1,109 @@
+{
+  "prior_seam_length_mm": 625.0213147578496,
+  "new_seam_chord_mm": 595.0208869476809,
+  "prior_major_mm": [
+    1135.5176833900232,
+    639.0661656066153
+  ],
+  "area_bounds_mm2": [
+    142677.5361872096,
+    155556.59644184646
+  ],
+  "target_area_mm2": 149117.06631452803,
+  "actual_short_area_mm2": 149117.11444015085,
+  "bend_mm": 290.2560043334961,
+  "cut_mm": [
+    [
+      1620.7591238899777,
+      977.8048886031573
+    ],
+    [
+      1625.3341709934612,
+      995.2137640407296
+    ],
+    [
+      1714.4039432983907,
+      1334.1402354488223
+    ],
+    [
+      1581.1531439550108,
+      1486.3650291483154
+    ],
+    [
+      1233.4200552776376,
+      1442.933745509827
+    ],
+    [
+      1215.5588300946167,
+      1440.7029082317144
+    ]
+  ],
+  "grades": [
+    {
+      "stone_id": "G004",
+      "grade": "M",
+      "measure": {
+        "stone_id": "G004",
+        "area_mm2": 502362.71634455904,
+        "major_length_mm": 1135.5176833900232,
+        "minor_bbox_width_mm": 830.0245975008546,
+        "effective_width_mm": 442.40853638208773,
+        "aspect_ratio": 2.5666721819520437,
+        "orientation_rad": 2.32565462404277,
+        "effective_edge_count": 12
+      },
+      "valid": true,
+      "reasons": []
+    },
+    {
+      "stone_id": "G005",
+      "grade": "M",
+      "measure": {
+        "stone_id": "G005",
+        "area_mm2": 149117.11444015085,
+        "major_length_mm": 608.1601560169174,
+        "minor_bbox_width_mm": 358.86977238606573,
+        "effective_width_mm": 245.19382429914202,
+        "aspect_ratio": 2.4803241180942153,
+        "orientation_rad": -0.919135095714893,
+        "effective_edge_count": 6
+      },
+      "valid": true,
+      "reasons": []
+    }
+  ],
+  "shares": {
+    "M": 0.5444093557401308,
+    "S": 0.12039499482805226,
+    "P": 0.33519564943181657
+  },
+  "quality": {
+    "engine_accepted": true,
+    "hard_errors": [],
+    "warnings": [
+      "GRADE_COUNT_RATIO_OUTSIDE_TOLERANCE"
+    ],
+    "small_cluster_violations": [],
+    "closed_errors": [],
+    "four_way_nodes_mm": [],
+    "overlap_mm2": 0.0,
+    "missing_mm2": 0.0
+  },
+  "g009_neighbors": [
+    "G004",
+    "G005",
+    "G006",
+    "G011",
+    "G012"
+  ],
+  "protected_small_ids": [
+    "G006",
+    "G008",
+    "G009",
+    "G012",
+    "RESERVE-S1",
+    "RESERVE-S2",
+    "RESTORED-S"
+  ],
+  "passed": true
+}

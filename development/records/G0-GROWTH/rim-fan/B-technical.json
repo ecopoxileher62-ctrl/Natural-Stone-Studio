@@ -1,0 +1,67 @@
+{
+  "layout_sha256": "9a20975538592ea09eadf2f31136f460d28e34cb17bfa95f7ae06e87043f2027",
+  "area_shares": {
+    "M": 0.5444093557401308,
+    "S": 0.12039499482805226,
+    "P": 0.33519564943181657
+  },
+  "quality": {
+    "engine_accepted": true,
+    "hard_errors": [],
+    "warnings": [
+      "GRADE_COUNT_RATIO_OUTSIDE_TOLERANCE"
+    ],
+    "small_cluster_violations": [],
+    "closed_errors": [],
+    "four_way_nodes_mm": [],
+    "overlap_mm2": 0.0,
+    "missing_mm2": 0.0
+  },
+  "protected_small_ids": [
+    "G006",
+    "G008",
+    "G009",
+    "G012",
+    "RESERVE-S1",
+    "RESERVE-S2",
+    "RESTORED-S"
+  ],
+  "checked_fixture_geometry_area_spacing_passed": true,
+  "effective_edge_distribution": {
+    "19": 1,
+    "23": 1,
+    "10": 3,
+    "12": 1,
+    "6": 3,
+    "7": 2,
+    "8": 1,
+    "17": 1,
+    "28": 1,
+    "9": 1,
+    "20": 1,
+    "13": 1,
+    "5": 1
+  },
+  "over_eight_edges": {
+    "G001": 19,
+    "G002": 23,
+    "G003": 10,
+    "G004": 12,
+    "G007": 10,
+    "G008": 10,
+    "G010": 17,
+    "G011": 28,
+    "G012": 9,
+    "G013": 20,
+    "G014": 13
+  },
+  "dxf_roundtrip": {
+    "passed": false,
+    "error": "原图编号未覆盖全部闭合板块。",
+    "path": "B-6m2-diagnostic.dxf",
+    "bytes": 47874,
+    "sha256": "5c6677d92c6c254bac7542a2e0777b1a2f02b56dd33dc70218341e544e954b7d"
+  },
+  "production_generation_with_reserved_region_verified": false,
+  "formal_120m2_gate_cleared": false
+}
