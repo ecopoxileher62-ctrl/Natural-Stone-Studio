@@ -92,3 +92,7 @@ WorkBuddy / WorkBuddy Windows / NSS-WB-20261213-0047。证据 development/record
 ## 2026-12-13，PR #43 前沿诊断
 
 Codex / Codex Desktop Windows / G0-FRONTIER-01a26cea。最新结果和接续命令见 [前沿诊断与交接](development/records/G0-PIN-CORNERS/frontier/README.md)。旧记录所称运行中样板经 #42 核对为 144 m² 失败档案。正式 120 m² 尚未启动。
+
+## 2026-12-13，PR #43 连续共缝与 B 原位锁板
+
+Codex / Codex Desktop Windows / G0-SEAM-FRONT-01a26cea。最新实际结果、命令及下一步见 [连续共缝与 B 原位锁板](development/records/G0-PIN-CORNERS/frontier/SEAM-CONSTRUCTION.md)，远端 SHA 和写入权见 #6。
