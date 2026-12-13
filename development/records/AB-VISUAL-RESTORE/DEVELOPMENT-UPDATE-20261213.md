@@ -57,3 +57,12 @@
 - 量测脚本 [audit_frozen_rectangular_stock.py](audit_frozen_rectangular_stock.py)；摘要 [frozen-rectangular-stock-preliminary.json](frozen-rectangular-stock-preliminary.json)。原始归档 `rectangular-audit.json` 自带的历史筛查：A边数不足5有2块、B有1块，角度或长宽比异常 A4、B1；四岔与共缝归属原历史报告为0。历史口径不能冒充总纲正式边数和施工验收。
 - 方案门：**保留全部原始冻结接缝为视觉不可变基线**，增量分缝属于单独的施工层/可追踪派生方案，必须量测其对可见整体线性、块形、密度的变化；如硬门不可能兼顾原样，明确列出可行取舍，不擅自宣布已达成。先做共享缝拓扑/精确旋转卡尺/三岔和分缝策略的全局约束求解，而非逐块随意修补。
 - 二进制 NPZ/派生 DXF 与6.7MB历史交付包尚未进入 GitHub；代码、参数、哈希、统计和开发日志已进入 PR #43。正式全套 A/B 技术验收及新 120m² 样板未放行。
+
+## 2026-12-13｜ChatGPT / Chat｜STOCK-CONTINUOUS-07
+**本轮成果属于可复用几何算法与只读施工诊断，尚非生成器集成或施工图放行。**
+1. 现场在原始 `stone-visual-baseline-and-irregular.zip` 的冻结共享缝 NPZ 上重建 A 120、B 103 个区域；面积分别为 119999999.999996 / 120000000.000003 mm²，原 ZIP CRC 通过。**未生成任何新砖形、未改一根原缝。**
+2. 已实现 [stock_fit_continuous.py](stock_fit_continuous.py)：将任意多边形的凸包置入 1200×600 mm 矩形，连续优化旋转角度；枚举凸包支撑点切换角、局部宽/高极值和两条尺寸超限函数交点，不再0.5°抽样。求解是浮点数值精确（容差 1e-7 mm），不是符号/区间证明。
+3. [test_stock_fit_continuous.py](test_stock_fit_continuous.py) 六项测试已在本地实际运行 **6/6通过**：各种旋转的精准贴边矩形、超长/超宽拒绝、较小矩形、非凸几何、无效输入及近边界精度。新增 [CI](../../../.github/workflows/frozen-stock-fit.yml)（实际仓库路径为 `.github/workflows/frozen-stock-fit.yml`），只在相关文件变化或手动触发时运行；CI 云端实际运行状态待 GitHub Actions 返回，不可等同于本地通过。
+4. [verify_frozen_stock_continuous.py](verify_frozen_stock_continuous.py) 对原始冻结几何真实执行完毕。**A符合 1 / 不符合119 / 面积超限76；B符合0 / 不符合103 / 面积超限90**。验证摘要和算法状态见 [frozen-continuous-stock-audit-20261213.json](frozen-continuous-stock-audit-20261213.json)。历史A/B各120㎡不等同于新运行的正式120㎡施工验收。
+5. 施工路线：维持所有原始冻结共享缝及A/B历史视觉基线作为只读源；把新增切割缝设计成单独增量派生方案，逐次检查相邻面闭合、三岔/四岔、5–8真实边、切割矩形、最小有效宽度及对原图的视觉偏离。没有证明完全无视觉变化的增缝方案必定存在，故不得对用户许诺零视觉变化或擅自覆盖原版。
+6. GitHub：上述源码、测试、CI配置、JSON报告和本日志已经提交 PR #43；**二进制NPZ/DXF和6.7MB证据ZIP仍未上传**。本次没有把历史原图替换为自己绘制的图。后续优先联通软件主引擎切割约束接口，建立基于冻结拓扑的约束求解；不能仅停留在检测器。
