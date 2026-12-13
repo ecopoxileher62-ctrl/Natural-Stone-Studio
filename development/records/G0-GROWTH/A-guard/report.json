@@ -1,0 +1,71 @@
+{
+  "style": "A",
+  "seed": 1022,
+  "mode": "guard",
+  "source_sha256": "be5fdd0e020b0efdae0ac217a2d3fe7cf11ced568c83d04f2cf8da9cd729cc52",
+  "boundary_mm": [
+    0.0,
+    0.0,
+    3000.0,
+    2000.0
+  ],
+  "numpy": "2.2.6",
+  "shapely": "2.1.2",
+  "geos": "3.13.1",
+  "synthetic_notch_cases_passed": 29,
+  "elapsed_s": 9.0013500999994,
+  "notch_calls": 6304,
+  "notch_elapsed_s": 3.883297900421894,
+  "stone_count": 10,
+  "seam_count": 71,
+  "engine_accepted": false,
+  "closed_region_errors": [],
+  "overlap_mm2": 0.0,
+  "missing_mm2": 0.0,
+  "issues": [
+    {
+      "code": "GRADE:G001:EFFECTIVE_EDGE_COUNT_LT_5",
+      "severity": "HARD_ERROR",
+      "message": "G001:EFFECTIVE_EDGE_COUNT_LT_5"
+    },
+    {
+      "code": "GRADE:G001:OUTSIDE_GRADE_LENGTH_BANDS",
+      "severity": "HARD_ERROR",
+      "message": "G001:OUTSIDE_GRADE_LENGTH_BANDS"
+    },
+    {
+      "code": "GRADE:G010:ASPECT_RATIO_TOO_HIGH",
+      "severity": "HARD_ERROR",
+      "message": "G010:ASPECT_RATIO_TOO_HIGH"
+    },
+    {
+      "code": "GRADE_COUNT_RATIO_OUTSIDE_TOLERANCE",
+      "severity": "WARNING",
+      "message": "GRADE_COUNT_RATIO_OUTSIDE_TOLERANCE"
+    },
+    {
+      "code": "GRADE_AREA_RATIO_OUTSIDE_ACCEPTANCE",
+      "severity": "WARNING",
+      "message": "GRADE_AREA_RATIO_OUTSIDE_ACCEPTANCE"
+    }
+  ],
+  "generator_warnings": [
+    "STOCK_DIMENSION_VIOLATIONS:1",
+    "FACES_BELOW_MINIMUM_SEMANTIC_EDGES:1",
+    "UNCLASSIFIED_BY_MEASURED_PMS:2"
+  ],
+  "shaper_warnings": [
+    "SCALE_1_REJECTED:G001:UNDER_EFFECTIVE_EDGES,G001:ASPECT_RATIO,G001:STOCK_UNDERSIZE",
+    "SCALE_0.7_REJECTED:G001:UNDER_EFFECTIVE_EDGES,G001:ASPECT_RATIO,G001:STOCK_UNDERSIZE",
+    "SCALE_0.45_REJECTED:G001:UNDER_EFFECTIVE_EDGES,G001:ASPECT_RATIO,G001:STOCK_UNDERSIZE",
+    "SCALE_0.25_REJECTED:G001:UNDER_EFFECTIVE_EDGES,G001:ASPECT_RATIO,G001:STOCK_UNDERSIZE",
+    "SCALE_0.12_REJECTED:G001:UNDER_EFFECTIVE_EDGES,G001:ASPECT_RATIO,G001:STOCK_UNDERSIZE",
+    "SCALE_0_REJECTED:G001:UNDER_EFFECTIVE_EDGES,G001:ASPECT_RATIO,G001:STOCK_UNDERSIZE",
+    "CURVE_SHAPING_REJECTED_TO_PRESERVE_PLANAR_TOPOLOGY"
+  ],
+  "geometry_sha256": "054fadbf174405a8894d3144f8c4e70af0b8ac34321c0e1e61178ab385af828a",
+  "issue_counts": {
+    "HARD_ERROR": 3,
+    "WARNING": 2
+  }
+}

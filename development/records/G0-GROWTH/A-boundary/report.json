@@ -1,0 +1,51 @@
+{
+  "style": "A",
+  "seed": 1022,
+  "mode": "boundary",
+  "source_sha256": "be5fdd0e020b0efdae0ac217a2d3fe7cf11ced568c83d04f2cf8da9cd729cc52",
+  "boundary_mm": [
+    0.0,
+    0.0,
+    3000.0,
+    2000.0
+  ],
+  "numpy": "2.2.6",
+  "shapely": "2.1.2",
+  "geos": "3.13.1",
+  "synthetic_notch_cases_passed": 29,
+  "elapsed_s": 5.925812400004361,
+  "notch_calls": 5728,
+  "notch_elapsed_s": 2.3166391000704607,
+  "stone_count": 10,
+  "seam_count": 74,
+  "engine_accepted": false,
+  "closed_region_errors": [],
+  "overlap_mm2": 0.0,
+  "missing_mm2": 0.0,
+  "issues": [
+    {
+      "code": "GRADE:G006:ASPECT_RATIO_TOO_HIGH",
+      "severity": "HARD_ERROR",
+      "message": "G006:ASPECT_RATIO_TOO_HIGH"
+    },
+    {
+      "code": "GRADE_COUNT_RATIO_OUTSIDE_TOLERANCE",
+      "severity": "WARNING",
+      "message": "GRADE_COUNT_RATIO_OUTSIDE_TOLERANCE"
+    },
+    {
+      "code": "GRADE_AREA_RATIO_OUTSIDE_ACCEPTANCE",
+      "severity": "WARNING",
+      "message": "GRADE_AREA_RATIO_OUTSIDE_ACCEPTANCE"
+    }
+  ],
+  "generator_warnings": [
+    "UNCLASSIFIED_BY_MEASURED_PMS:1"
+  ],
+  "shaper_warnings": [],
+  "geometry_sha256": "2e3a2203dfce37b29aa88cdf799ac296c0f370e7c4ece0681bdb4fc5ae281517",
+  "issue_counts": {
+    "HARD_ERROR": 1,
+    "WARNING": 2
+  }
+}
