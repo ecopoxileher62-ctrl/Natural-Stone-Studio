@@ -1,0 +1,21 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT Chat / 碎拼软件开发",
+  "session_id": "AB-ORIGINAL-ARCHIVE-CI-ChatGPT-20261213",
+  "timestamp": "2026-12-13T20:46:00+08:00",
+  "task": "PR43 protect immutable Dec8 original archive reassembly in GitHub Actions",
+  "issue": 6,
+  "pull_request": 43,
+  "branch": "codex/g0-pin-corners",
+  "base_sha": "ae55448d3b9b62516a35b4a336c1e72f2ba959b4",
+  "summary": "Wire original archive reassembly, complete SHA256 and ZIP CRC integrity into frozen-stock CI; add relevant manifest and part triggers",
+  "files": [
+    ".github/workflows/frozen-stock-fit.yml",
+    "development/updates/AB-ORIGINAL-ARCHIVE-CI-ChatGPT-20261213.json"
+  ],
+  "validation": [
+    "Prior commit b70190f: 15 archived binary parts read back from GitHub; 15/15 exact Git blob SHA-1, aggregate 4,139,482 bytes, original target SHA-256 recorded.",
+    "Updated CI uses original_archive_parts.manifest.json to reconstruct archive and fail on SHA or CRC mismatch.",
+    "Current workflow run success pending after adding this commit; no production generator or geometry modified."
+  ]
+}
