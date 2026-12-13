@@ -1,0 +1,419 @@
+{
+  "case": "B-grade-anchored",
+  "fixture": "B-area/geometry.json",
+  "target": "G014",
+  "protected_s_ids": [
+    "G006",
+    "G008",
+    "G009",
+    "G012"
+  ],
+  "baseline": {
+    "engine_accepted": false,
+    "hard_errors": [
+      "GRADE:G001:ASPECT_RATIO_TOO_HIGH",
+      "GRADE:G014:EFFECTIVE_WIDTH_TOO_SMALL",
+      "GRADE:G014:ASPECT_RATIO_TOO_HIGH"
+    ],
+    "warnings": [
+      "GRADE_COUNT_RATIO_OUTSIDE_TOLERANCE",
+      "GRADE_AREA_RATIO_OUTSIDE_ACCEPTANCE",
+      "SMALL_STONE_ADJACENCY_CLUSTER_DETECTED"
+    ],
+    "closed_errors": [],
+    "four_way_nodes_mm": [],
+    "overlap_mm2": 0.0,
+    "missing_mm2": 0.0
+  },
+  "baseline_area_shares": {
+    "unqualified": 0.125308176955627,
+    "M": 0.45646444905798844,
+    "S": 0.06879018133099822,
+    "P": 0.3494371926553863
+  },
+  "neighbors": [
+    {
+      "stone_id": "G013",
+      "shared_mm": 796.0273770392796,
+      "protected_s": false
+    },
+    {
+      "stone_id": "G012",
+      "shared_mm": 532.863518503227,
+      "protected_s": true
+    },
+    {
+      "stone_id": "G007",
+      "shared_mm": 286.8722353645693,
+      "protected_s": false
+    }
+  ],
+  "attempt_counts": {
+    "local_improvement": 1,
+    "eligible_for_full_review": 2,
+    "local_geometry_refused": 1
+  },
+  "chosen": {
+    "attempt": {
+      "donor": "G007",
+      "axis_position_bend": [
+        1,
+        0.5,
+        0.12
+      ],
+      "cut_coordinates_mm": [
+        [
+          832.8363440923885,
+          808.5187788471088
+        ],
+        [
+          2290.3819862990968,
+          909.4944679859366
+        ],
+        [
+          3740.560566113847,
+          731.6814325827339
+        ]
+      ],
+      "anchored_coordinates_mm": [
+        [
+          2012.8831157699817,
+          916.82814376418
+        ],
+        [
+          2290.3819862990968,
+          909.4944679859366
+        ],
+        [
+          2507.967677314563,
+          886.2793159403068
+        ]
+      ],
+      "measurements": [
+        {
+          "stone_id": "G014",
+          "area_mm2": 223541.27162132028,
+          "major_length_mm": 720.4558940787002,
+          "minor_bbox_width_mm": 584.6890701710499,
+          "effective_width_mm": 310.27752490966697,
+          "aspect_ratio": 2.321972544703169,
+          "orientation_rad": -1.5972179447779256,
+          "effective_edge_count": 13
+        },
+        {
+          "stone_id": "G007",
+          "area_mm2": 190525.03745868013,
+          "major_length_mm": 568.5317791287149,
+          "minor_bbox_width_mm": 447.9052944060947,
+          "effective_width_mm": 335.1176564846791,
+          "aspect_ratio": 1.6965139500332684,
+          "orientation_rad": 3.079966523784154,
+          "effective_edge_count": 10
+        }
+      ],
+      "status": "local_improvement",
+      "area_shares": {
+        "unqualified": 0.1127148694632594,
+        "M": 0.469057756550356,
+        "S": 0.06879018133099822,
+        "P": 0.3494371926553863
+      },
+      "full_review": {
+        "engine_accepted": false,
+        "hard_errors": [
+          "GRADE:G001:ASPECT_RATIO_TOO_HIGH"
+        ],
+        "warnings": [
+          "GRADE_COUNT_RATIO_OUTSIDE_TOLERANCE",
+          "GRADE_AREA_RATIO_OUTSIDE_ACCEPTANCE",
+          "SMALL_STONE_ADJACENCY_CLUSTER_DETECTED"
+        ],
+        "closed_errors": [],
+        "four_way_nodes_mm": [],
+        "overlap_mm2": 0.0,
+        "missing_mm2": 0.0
+      }
+    },
+    "s_stones_preserved_byte_for_byte": [
+      "G006",
+      "G008",
+      "G009",
+      "G012"
+    ],
+    "full_grade_area_passed": false
+  },
+  "attempts": [
+    {
+      "donor": "G007",
+      "axis_position_bend": [
+        1,
+        0.5,
+        0.12
+      ],
+      "cut_coordinates_mm": [
+        [
+          832.8363440923885,
+          808.5187788471088
+        ],
+        [
+          2290.3819862990968,
+          909.4944679859366
+        ],
+        [
+          3740.560566113847,
+          731.6814325827339
+        ]
+      ],
+      "anchored_coordinates_mm": [
+        [
+          2012.8831157699817,
+          916.82814376418
+        ],
+        [
+          2290.3819862990968,
+          909.4944679859366
+        ],
+        [
+          2507.967677314563,
+          886.2793159403068
+        ]
+      ],
+      "measurements": [
+        {
+          "stone_id": "G014",
+          "area_mm2": 223541.27162132028,
+          "major_length_mm": 720.4558940787002,
+          "minor_bbox_width_mm": 584.6890701710499,
+          "effective_width_mm": 310.27752490966697,
+          "aspect_ratio": 2.321972544703169,
+          "orientation_rad": -1.5972179447779256,
+          "effective_edge_count": 13
+        },
+        {
+          "stone_id": "G007",
+          "area_mm2": 190525.03745868013,
+          "major_length_mm": 568.5317791287149,
+          "minor_bbox_width_mm": 447.9052944060947,
+          "effective_width_mm": 335.1176564846791,
+          "aspect_ratio": 1.6965139500332684,
+          "orientation_rad": 3.079966523784154,
+          "effective_edge_count": 10
+        }
+      ],
+      "status": "local_improvement",
+      "area_shares": {
+        "unqualified": 0.1127148694632594,
+        "M": 0.469057756550356,
+        "S": 0.06879018133099822,
+        "P": 0.3494371926553863
+      },
+      "full_review": {
+        "engine_accepted": false,
+        "hard_errors": [
+          "GRADE:G001:ASPECT_RATIO_TOO_HIGH"
+        ],
+        "warnings": [
+          "GRADE_COUNT_RATIO_OUTSIDE_TOLERANCE",
+          "GRADE_AREA_RATIO_OUTSIDE_ACCEPTANCE",
+          "SMALL_STONE_ADJACENCY_CLUSTER_DETECTED"
+        ],
+        "closed_errors": [],
+        "four_way_nodes_mm": [],
+        "overlap_mm2": 0.0,
+        "missing_mm2": 0.0
+      }
+    },
+    {
+      "donor": "G007",
+      "axis_position_bend": [
+        1,
+        0.65,
+        0.0
+      ],
+      "cut_coordinates_mm": [
+        [
+          837.4407580873622,
+          982.7617316858779
+        ],
+        [
+          2291.302869098092,
+          944.3430585536904
+        ],
+        [
+          3745.164980108821,
+          905.924385421503
+        ]
+      ],
+      "anchored_coordinates_mm": [
+        [
+          2012.8831157699817,
+          916.82814376418
+        ],
+        [
+          2291.302869098092,
+          944.3430585536904
+        ],
+        [
+          2460.035100664431,
+          938.9609530183048
+        ]
+      ],
+      "measurements": [
+        {
+          "stone_id": "G014",
+          "area_mm2": 236500.993338244,
+          "major_length_mm": 755.316374032427,
+          "minor_bbox_width_mm": 584.6888863455736,
+          "effective_width_mm": 313.11514150769705,
+          "aspect_ratio": 2.4122639690800765,
+          "orientation_rad": 1.5443772227567722,
+          "effective_edge_count": 14
+        },
+        {
+          "stone_id": "G007",
+          "area_mm2": 177565.31574175638,
+          "major_length_mm": 572.4515806879854,
+          "minor_bbox_width_mm": 442.3740224385335,
+          "effective_width_mm": 310.1839906326301,
+          "aspect_ratio": 1.8455226509932126,
+          "orientation_rad": 3.110864146911208,
+          "effective_edge_count": 9
+        }
+      ],
+      "status": "eligible_for_full_review",
+      "area_shares": {
+        "unqualified": 0.1127148694632594,
+        "M": 0.469057756550356,
+        "S": 0.06879018133099822,
+        "P": 0.3494371926553863
+      }
+    },
+    {
+      "donor": "G007",
+      "axis_position_bend": [
+        1,
+        0.65,
+        -0.12
+      ],
+      "cut_coordinates_mm": [
+        [
+          837.4407580873622,
+          982.7617316858779
+        ],
+        [
+          2287.619337902113,
+          804.9486962826753
+        ],
+        [
+          3745.164980108821,
+          905.924385421503
+        ]
+      ],
+      "anchored_coordinates_mm": [
+        [
+          1995.6716424779918,
+          823.8246225871119
+        ],
+        [
+          2287.619337902113,
+          804.9486962826753
+        ],
+        [
+          2555.5504104645856,
+          825.867333488704
+        ]
+      ],
+      "measurements": [
+        {
+          "stone_id": "G014",
+          "area_mm2": 175252.79706906693,
+          "major_length_mm": 643.862363964925,
+          "minor_bbox_width_mm": 584.6888863455736,
+          "effective_width_mm": 272.18984503124955,
+          "aspect_ratio": 2.365490027341044,
+          "orientation_rad": 1.5443772227567722,
+          "effective_edge_count": 12
+        },
+        {
+          "stone_id": "G007",
+          "area_mm2": 238813.51201093342,
+          "major_length_mm": 568.1305724177079,
+          "minor_bbox_width_mm": 542.3295007198138,
+          "effective_width_mm": 420.3496935478242,
+          "aspect_ratio": 1.3515665198244526,
+          "orientation_rad": -0.0645652974498494,
+          "effective_edge_count": 12
+        }
+      ],
+      "status": "eligible_for_full_review",
+      "area_shares": {
+        "unqualified": 0.1127148694632594,
+        "M": 0.46905775655035603,
+        "S": 0.06879018133099822,
+        "P": 0.3494371926553863
+      }
+    },
+    {
+      "donor": "G007",
+      "axis_position_bend": [
+        2,
+        0.35,
+        0.0
+      ],
+      "cut_coordinates_mm": [
+        [
+          882.117994616081,
+          1548.913290599603
+        ],
+        [
+          2131.7399524741472,
+          689.1567878032355
+        ],
+        [
+          3381.361910332213,
+          -170.599714993132
+        ]
+      ],
+      "anchored_coordinates_mm": [
+        [
+          2032.7111219655062,
+          767.7365697297722
+        ],
+        [
+          2131.7399524741472,
+          689.1567878032355
+        ],
+        [
+          2357.2325544340965,
+          519.9053866593102
+        ]
+      ],
+      "measurements": [
+        {
+          "stone_id": "G014",
+          "area_mm2": 86124.3894958974,
+          "major_length_mm": 436.0841650900355,
+          "minor_bbox_width_mm": 416.9518626983199,
+          "effective_width_mm": 197.4948791780042,
+          "aspect_ratio": 2.2080783405882047,
+          "orientation_rad": 2.5299506033246923,
+          "effective_edge_count": 9
+        },
+        {
+          "stone_id": "G007",
+          "area_mm2": 327941.91958410305,
+          "major_length_mm": 825.5564480595929,
+          "minor_bbox_width_mm": 586.0994854114278,
+          "effective_width_mm": 397.23742737992706,
+          "aspect_ratio": 2.0782443726532636,
+          "orientation_rad": -1.6182819829997606,
+          "effective_edge_count": 14
+        }
+      ],
+      "status": "local_geometry_refused",
+      "reasons": [
+        "EFFECTIVE_WIDTH_TOO_SMALL"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "add_small.py", line 93, in <module>
+    result = try_extra_small(input_layout, output, style)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "add_small.py", line 38, in try_extra_small
+    for trimmings, cutter in cutters(donor, LineString(), (0.18, 0.30, 0.42, 0.58, 0.70, 0.82)):
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "replay.py", line 48, in cutters
+    for index, (ux, uy) in enumerate(axes(outline, shared)):
+                                     ^^^^^^^^^^^^^^^^^^^^^
+  File "replay.py", line 33, in axes
+    a, b = longest.coords[0], longest.coords[-1]
+           ~~~~~~~~~~~~~~^^^
+  File "coords.py", line 65, in __getitem__
+    raise IndexError("index out of range")
+IndexError: index out of range
+exit=1

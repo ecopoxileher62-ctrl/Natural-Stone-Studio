@@ -1,0 +1,1587 @@
+{
+  "style": "B",
+  "baseline_area_shares": {
+    "M": 0.5817726260136152,
+    "S": 0.08303172455456793,
+    "P": 0.33519564943181657
+  },
+  "baseline_quality": {
+    "engine_accepted": true,
+    "hard_errors": [],
+    "warnings": [
+      "GRADE_COUNT_RATIO_OUTSIDE_TOLERANCE",
+      "GRADE_AREA_RATIO_OUTSIDE_ACCEPTANCE",
+      "SMALL_STONE_ADJACENCY_CLUSTER_DETECTED"
+    ],
+    "small_cluster_violations": [
+      "G009"
+    ],
+    "closed_errors": [],
+    "four_way_nodes_mm": [],
+    "overlap_mm2": 0.0,
+    "missing_mm2": 0.0
+  },
+  "reviewed_donors": [
+    "G001",
+    "G002",
+    "G004"
+  ],
+  "protected_small_board_ids": [
+    "G006",
+    "G008",
+    "G009",
+    "G012",
+    "RESTORED-S"
+  ],
+  "attempt_counts": {
+    "not_two_valid_pieces": 24,
+    "stone_or_small_grade_refused": 84
+  },
+  "chosen": null,
+  "attempts": [
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        0,
+        0.18,
+        0.0
+      ],
+      "status": "not_two_valid_pieces"
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        0,
+        0.18,
+        -0.12
+      ],
+      "status": "not_two_valid_pieces"
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        0,
+        0.18,
+        0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        0,
+        0.3,
+        0.0
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        0,
+        0.3,
+        -0.12
+      ],
+      "status": "not_two_valid_pieces"
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        0,
+        0.3,
+        0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        0,
+        0.42,
+        0.0
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        0,
+        0.42,
+        -0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        0,
+        0.42,
+        0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        0,
+        0.58,
+        0.0
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        0,
+        0.58,
+        -0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        []
+      ]
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        0,
+        0.58,
+        0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        0,
+        0.7,
+        0.0
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        0,
+        0.7,
+        -0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        0,
+        0.7,
+        0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        0,
+        0.82,
+        0.0
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        0,
+        0.82,
+        -0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        0,
+        0.82,
+        0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_EDGE_COUNT_LT_5",
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        1,
+        0.18,
+        0.0
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        1,
+        0.18,
+        -0.12
+      ],
+      "status": "not_two_valid_pieces"
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        1,
+        0.18,
+        0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        1,
+        0.3,
+        0.0
+      ],
+      "status": "not_two_valid_pieces"
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        1,
+        0.3,
+        -0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        1,
+        0.3,
+        0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        1,
+        0.42,
+        0.0
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        1,
+        0.42,
+        -0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        1,
+        0.42,
+        0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        1,
+        0.58,
+        0.0
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        []
+      ]
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        1,
+        0.58,
+        -0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        1,
+        0.58,
+        0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_EDGE_COUNT_LT_5",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        1,
+        0.7,
+        0.0
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_EDGE_COUNT_LT_5",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        1,
+        0.7,
+        -0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        1,
+        0.7,
+        0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_EDGE_COUNT_LT_5",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        1,
+        0.82,
+        0.0
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_EDGE_COUNT_LT_5",
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        1,
+        0.82,
+        -0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G001",
+      "axis_position_bend": [
+        1,
+        0.82,
+        0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_EDGE_COUNT_LT_5",
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        0,
+        0.18,
+        0.0
+      ],
+      "status": "not_two_valid_pieces"
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        0,
+        0.18,
+        -0.12
+      ],
+      "status": "not_two_valid_pieces"
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        0,
+        0.18,
+        0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        0,
+        0.3,
+        0.0
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        0,
+        0.3,
+        -0.12
+      ],
+      "status": "not_two_valid_pieces"
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        0,
+        0.3,
+        0.12
+      ],
+      "status": "not_two_valid_pieces"
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        0,
+        0.42,
+        0.0
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        0,
+        0.42,
+        -0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        0,
+        0.42,
+        0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        0,
+        0.58,
+        0.0
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        0,
+        0.58,
+        -0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        0,
+        0.58,
+        0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        0,
+        0.7,
+        0.0
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        0,
+        0.7,
+        -0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        0,
+        0.7,
+        0.12
+      ],
+      "status": "not_two_valid_pieces"
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        0,
+        0.82,
+        0.0
+      ],
+      "status": "not_two_valid_pieces"
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        0,
+        0.82,
+        -0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        0,
+        0.82,
+        0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_EDGE_COUNT_LT_5",
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        1,
+        0.18,
+        0.0
+      ],
+      "status": "not_two_valid_pieces"
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        1,
+        0.18,
+        -0.12
+      ],
+      "status": "not_two_valid_pieces"
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        1,
+        0.18,
+        0.12
+      ],
+      "status": "not_two_valid_pieces"
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        1,
+        0.3,
+        0.0
+      ],
+      "status": "not_two_valid_pieces"
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        1,
+        0.3,
+        -0.12
+      ],
+      "status": "not_two_valid_pieces"
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        1,
+        0.3,
+        0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        1,
+        0.42,
+        0.0
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        1,
+        0.42,
+        -0.12
+      ],
+      "status": "not_two_valid_pieces"
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        1,
+        0.42,
+        0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ],
+        []
+      ]
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        1,
+        0.58,
+        0.0
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        []
+      ]
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        1,
+        0.58,
+        -0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        1,
+        0.58,
+        0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        1,
+        0.7,
+        0.0
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        1,
+        0.7,
+        -0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        1,
+        0.7,
+        0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        1,
+        0.82,
+        0.0
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        1,
+        0.82,
+        -0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G002",
+      "axis_position_bend": [
+        1,
+        0.82,
+        0.12
+      ],
+      "status": "not_two_valid_pieces"
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        0,
+        0.18,
+        0.0
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_EDGE_COUNT_LT_5",
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        0,
+        0.18,
+        -0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_EDGE_COUNT_LT_5",
+          "OUTSIDE_GRADE_LENGTH_BANDS"
+        ]
+      ]
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        0,
+        0.18,
+        0.12
+      ],
+      "status": "not_two_valid_pieces"
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        0,
+        0.3,
+        0.0
+      ],
+      "status": "not_two_valid_pieces"
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        0,
+        0.3,
+        -0.12
+      ],
+      "status": "not_two_valid_pieces"
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        0,
+        0.3,
+        0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        0,
+        0.42,
+        0.0
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        0,
+        0.42,
+        -0.12
+      ],
+      "status": "not_two_valid_pieces"
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        0,
+        0.42,
+        0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        0,
+        0.58,
+        0.0
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        0,
+        0.58,
+        -0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        0,
+        0.58,
+        0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        0,
+        0.7,
+        0.0
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        0,
+        0.7,
+        -0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        0,
+        0.7,
+        0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        0,
+        0.82,
+        0.0
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        0,
+        0.82,
+        -0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        0,
+        0.82,
+        0.12
+      ],
+      "status": "not_two_valid_pieces"
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        1,
+        0.18,
+        0.0
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        1,
+        0.18,
+        -0.12
+      ],
+      "status": "not_two_valid_pieces"
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        1,
+        0.18,
+        0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        1,
+        0.3,
+        0.0
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        1,
+        0.3,
+        -0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        1,
+        0.3,
+        0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        1,
+        0.42,
+        0.0
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        1,
+        0.42,
+        -0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        1,
+        0.42,
+        0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        []
+      ]
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        1,
+        0.58,
+        0.0
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        []
+      ]
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        1,
+        0.58,
+        -0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        []
+      ]
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        1,
+        0.58,
+        0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        []
+      ]
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        1,
+        0.7,
+        0.0
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        1,
+        0.7,
+        -0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        []
+      ]
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        1,
+        0.7,
+        0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        1,
+        0.82,
+        0.0
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        1,
+        0.82,
+        -0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    },
+    {
+      "donor": "G004",
+      "axis_position_bend": [
+        1,
+        0.82,
+        0.12
+      ],
+      "status": "stone_or_small_grade_refused",
+      "reasons": [
+        [],
+        [
+          "EFFECTIVE_EDGE_COUNT_LT_5",
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ]
+      ]
+    }
+  ]
+}
