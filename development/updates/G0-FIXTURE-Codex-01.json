@@ -1,0 +1,29 @@
+{
+  "author_name": "Codex",
+  "endpoint": "Codex Desktop Windows",
+  "session_id": "G0-FIXTURE-01a26cea",
+  "timestamp": "2026-12-13T09:20:02+08:00",
+  "task": "G0-FIXTURE",
+  "issue": 6,
+  "branch": "codex/g0-fixture-validation",
+  "base_sha": "86e864eda64fd765a38d843c4270f854a4cf9d0e",
+  "summary": "将历史 A/B 归档比对变为可复现的石块和共享缝回归检查，补齐缺块和缺样本的拒绝路径。",
+  "files": [
+    "development/records/G0-FIXTURE/README.md",
+    "development/records/G0-FIXTURE/archived-comparison.json",
+    "development/records/G0-FIXTURE/compare_fixtures.py",
+    "development/records/G0-FIXTURE/test_compare_fixtures.py",
+    "development/records/G0-FIXTURE/validation.txt",
+    "development/updates/G0-FIXTURE-Codex-01.json"
+  ],
+  "validation": [
+    "旧比较脚本用 13/14 石块和 1/2 样例仍退出 0；用固定归档证据实跑新比较通过 2/2。",
+    "归档比较工具单元测试 9/9 PASS，覆盖缺块、缺样本、身份、共享缝关系、超差、无效 WKB 与 CLI 退出码。",
+    "只读归档回归；未运行生成器，未将历史 A/B 用作现用原图验收。"
+  ],
+  "bug_origin": "Refs #6/#5。PR #33 归档中的 compare_geometry.py 按 zip 和石块 ID 交集比较且不返回失败；新增 G0 专用比较与负向测试作为接续命令，保留历史证据。",
+  "cost_record": {
+    "usage_tokens_credits_cost": "平台未提供",
+    "extra_paid_resources_started": false
+  }
+}
