@@ -104,3 +104,7 @@ Codex / Codex Desktop Windows / G0-FIXED-FILL-01a26cea。A 最好覆盖 5.3256 m
 ## 2026-12-13，PR #43 局部重划与自由缝
 
 Codex / Codex Desktop Windows / G0-LOCAL-JOINT-01a26cea。A 仅回退 P4/M8 时最小未填 0.366819 m²；B G011 降到 11 边，达到尺寸并保持锁板邻接。复现、当前阻塞及接续见 [局部重划与自由缝](development/records/G0-PIN-CORNERS/frontier/LOCAL-JOINTS.md)。写入权和远端头见 #6。
+
+## A/B 已验收视觉路线优先恢复
+
+按用户裁定停通用生成试验。见 [已验收输出、历史入口和取证交接](development/records/AB-VISUAL-RESTORE/README.md)。

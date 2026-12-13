@@ -1,0 +1,30 @@
+{
+  "author_name": "Codex",
+  "endpoint": "Codex Desktop Windows",
+  "session_id": "AB-RESTORE-01a26cea",
+  "timestamp": "2026-12-13T18:32:42+08:00",
+  "task": "AB-VISUAL-RESTORE",
+  "issue": 6,
+  "pull_request": 43,
+  "branch": "codex/g0-pin-corners",
+  "base_sha": "90c8de3fe01fa557c027529170a0b4984dfef50a",
+  "summary": "Stop general-generation experiments, lock owner-accepted output images and test the historical route.",
+  "files": [
+    "HANDOFF.md",
+    "development/NEXT-ACTIONS.json",
+    "development/records/AB-VISUAL-RESTORE/A-balanced.png",
+    "development/records/AB-VISUAL-RESTORE/A-replay.png",
+    "development/records/AB-VISUAL-RESTORE/A-replay.txt",
+    "development/records/AB-VISUAL-RESTORE/B-balanced.png",
+    "development/records/AB-VISUAL-RESTORE/B-replay.png",
+    "development/records/AB-VISUAL-RESTORE/B-replay.txt",
+    "development/records/AB-VISUAL-RESTORE/README.md",
+    "development/records/AB-VISUAL-RESTORE/manifest.json",
+    "development/records/AB-VISUAL-RESTORE/stone-irregular-review.png",
+    "development/updates/AB-VISUAL-RESTORE-Codex-01.json"
+  ],
+  "validation": [
+    "All three approved PNG files preserved and SHA-256 recorded. Historical fixed default A and B runs completed but exact image match failed for both. Geometry candidate with 199 stones excluded by count.",
+    "Exact source/parameters/CAD and full technical validation remain NOT VERIFIED. No new formal 120 m\u00b2 run."
+  ]
+}
