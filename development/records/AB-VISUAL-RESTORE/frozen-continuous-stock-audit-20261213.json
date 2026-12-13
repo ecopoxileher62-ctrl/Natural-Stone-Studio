@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-13",
+  "executor": "ChatGPT / Chat",
+  "state": "PRELIMINARY_PROCESSING_GATE_ONLY",
+  "baseline": "Later archived frozen rectangles A-contact-fit.png and B-staggered.png (NOT the earlier A-balanced/B-balanced PNGs)",
+  "source": "/碎拼软件开发/06_历史版本归档/阶段实验包_待核验/stone-visual-baseline-and-irregular.zip",
+  "source_sha256": "8e435b7ba5f056f2da994a7d1c1d0b8056136b08f42253645e4e06fd2d74130a",
+  "method": "Each face reconstructed from original saved shared seam NPZ via original historical face graph. Convex-hull envelope optimized over all continuous orientations, examining support vertex switches, extrema and constraint crossovers; floating-point tolerance 1e-7 mm.",
+  "validation": "6/6 pytest test functions passed locally; original ZIP CRC passed; each A/B reconstructed area sums 120000000 mm² to rounding",
+  "A": {
+    "source_seams": 351,
+    "faces": 120,
+    "area_mm2": 119999999.999996,
+    "passes_stock_1200x600": 1,
+    "fails_stock_1200x600": 119,
+    "over_stock_area": 76,
+    "largest_margin_violation_mm": 1087.705395,
+    "stock_area_only_min_final_parts": 221,
+    "minimum_extra_parts_from_area": 101
+  },
+  "B": {
+    "source_seams": 294,
+    "faces": 103,
+    "area_mm2": 120000000.000003,
+    "passes_stock_1200x600": 0,
+    "fails_stock_1200x600": 103,
+    "over_stock_area": 90,
+    "largest_margin_violation_mm": 892.724893,
+    "stock_area_only_min_final_parts": 225,
+    "minimum_extra_parts_from_area": 122
+  },
+  "files": [
+    "stock_fit_continuous.py",
+    "test_stock_fit_continuous.py",
+    "verify_frozen_stock_continuous.py"
+  ],
+  "warnings": [
+    "Numerically exact over all orientations but implemented using floating-point, not interval/exact arithmetic; 1e-7 mm tolerance.",
+    "Stock envelope alone is not full construction acceptance; no numbering, topology or effective edge gate computed in this audit.",
+    "Frozen 120 m² rectangles are historical previews, not newly accepted formal 120 m² generator tests.",
+    "Original geometry and archived visual bitmaps unchanged. No cutting lines added."
+  ]
+}
