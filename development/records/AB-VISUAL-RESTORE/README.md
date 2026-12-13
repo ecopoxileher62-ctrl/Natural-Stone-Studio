@@ -93,3 +93,5 @@ python development/records/AB-VISUAL-RESTORE/stock_export_gate.py final-stones.g
 此脚本目前为外置可调用质量门，尚未接入0.8.6 wheel产品内部导出按钮，不能宣布正式软件已可阻断导出。
 
 最新施工诊断见 [冻结版闭合与编号](FROZEN-CLOSURE-AND-NUMBERING.md)。A/B 已在原缝派生 CAD 恢复完整闭合、双归属、逐块编号且复绘零像素差；原料和有效边硬门仍失败。
+
+[冻结版原料分切小样](FROZEN-MACHINING-PROBE.md)已实测 A/B 四块固定编号板。三块全部通过局部几何和装箱门，A P05 宽度／长宽比仍失败。原缝与试验加工缝分别存放。

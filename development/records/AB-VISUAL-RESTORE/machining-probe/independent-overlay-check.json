@@ -1,0 +1,86 @@
+[
+  {
+    "style": "A",
+    "parent": "M26",
+    "source": "DXF overlay",
+    "overlay_sha256": "c531399c4590ac2535764a9facee4b5990bd1f4b08444e54ea7035bb9b7da3cc",
+    "raw_float_face_count": 2,
+    "grid_mm": 1e-06,
+    "verified_face_count": 4,
+    "parent_coverage_delta_mm2": 0.00045600092054820323,
+    "total_added_seam_mm": 1177.4094704527035,
+    "piece_effective_edges": [
+      6,
+      7,
+      8,
+      8
+    ],
+    "piece_stock_pass_count": 4,
+    "hard_failures": []
+  },
+  {
+    "style": "A",
+    "parent": "P05",
+    "source": "diagnostic WKB",
+    "overlay_sha256": "c531399c4590ac2535764a9facee4b5990bd1f4b08444e54ea7035bb9b7da3cc",
+    "raw_float_face_count": 6,
+    "grid_mm": 1e-06,
+    "verified_face_count": 6,
+    "parent_coverage_delta_mm2": 0.0005474076184546389,
+    "total_added_seam_mm": 2878.05264118535,
+    "piece_effective_edges": [
+      6,
+      7,
+      7,
+      7,
+      8,
+      8
+    ],
+    "piece_stock_pass_count": 6,
+    "hard_failures": [
+      [
+        "EFFECTIVE_WIDTH_TOO_SMALL",
+        "ASPECT_RATIO_TOO_HIGH"
+      ]
+    ]
+  },
+  {
+    "style": "B",
+    "parent": "P41",
+    "source": "DXF overlay",
+    "overlay_sha256": "361a2b04eef888943213a393e76ed0d450804cfea26ae0b203c06b592a2e690a",
+    "raw_float_face_count": 3,
+    "grid_mm": 1e-06,
+    "verified_face_count": 4,
+    "parent_coverage_delta_mm2": 0.0004104976891422949,
+    "total_added_seam_mm": 1527.6423420967647,
+    "piece_effective_edges": [
+      5,
+      6,
+      7,
+      8
+    ],
+    "piece_stock_pass_count": 4,
+    "hard_failures": []
+  },
+  {
+    "style": "B",
+    "parent": "P49",
+    "source": "DXF overlay",
+    "overlay_sha256": "361a2b04eef888943213a393e76ed0d450804cfea26ae0b203c06b592a2e690a",
+    "raw_float_face_count": 1,
+    "grid_mm": 1e-06,
+    "verified_face_count": 5,
+    "parent_coverage_delta_mm2": 0.000816537852784983,
+    "total_added_seam_mm": 2867.266141305175,
+    "piece_effective_edges": [
+      6,
+      7,
+      7,
+      8,
+      8
+    ],
+    "piece_stock_pass_count": 5,
+    "hard_failures": []
+  }
+]
