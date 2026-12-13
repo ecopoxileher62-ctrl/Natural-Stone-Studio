@@ -91,3 +91,5 @@ python development/records/AB-VISUAL-RESTORE/stock_export_gate.py final-stones.g
 使用：`python development/records/AB-VISUAL-RESTORE/dxf_output_gate.py source.dxf --expected-faces N --report result.json`。输入须毫米 DXF，原轮廓层 `0A-景观主线` 色4，单根共缝 `OF-填充` 色251，编号 `0F-铺装编号` 色7。输出检查的是**真实DXF实体**，不是Raster。样板A经复核仅78个可由线网重新 polygonize 的面（原数据120），B仅75个（原103），并有节点、尺寸、编号缺陷。若检测器通过也**不等于完整施工放行**，后续需有效边、颈宽、共缝唯一性及全部施工/使用功能验收。
 
 此脚本目前为外置可调用质量门，尚未接入0.8.6 wheel产品内部导出按钮，不能宣布正式软件已可阻断导出。
+
+最新施工诊断见 [冻结版闭合与编号](FROZEN-CLOSURE-AND-NUMBERING.md)。A/B 已在原缝派生 CAD 恢复完整闭合、双归属、逐块编号且复绘零像素差；原料和有效边硬门仍失败。

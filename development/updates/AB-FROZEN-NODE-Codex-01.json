@@ -1,0 +1,26 @@
+{
+  "author_name": "Codex",
+  "endpoint": "Codex Desktop Windows",
+  "session_id": "AB-FROZEN-NODE-01a26cea",
+  "timestamp": "2026-12-13T21:26:01+08:00",
+  "task": "AB-FROZEN-NODE",
+  "issue": 6,
+  "pull_request": 43,
+  "branch": "codex/g0-pin-corners",
+  "base_sha": "d1b809604af7b42fe2a8b825335b15d720d2074f",
+  "summary": "Build topology-clean, uniquely numbered derived CAD from the frozen historical A/B snapshots.",
+  "files": [
+    "development/records/AB-VISUAL-RESTORE/FROZEN-CLOSURE-AND-NUMBERING.md",
+    "development/records/AB-VISUAL-RESTORE/README.md",
+    "development/records/AB-VISUAL-RESTORE/repair_frozen_topology.py",
+    "development/records/AB-VISUAL-RESTORE/topology-repair/A-numbered-diagnostic.dxf",
+    "development/records/AB-VISUAL-RESTORE/topology-repair/B-numbered-diagnostic.dxf",
+    "development/records/AB-VISUAL-RESTORE/topology-repair/independent-readback.json",
+    "development/records/AB-VISUAL-RESTORE/topology-repair/topology-repair.json",
+    "development/updates/AB-FROZEN-NODE-Codex-01.json"
+  ],
+  "validation": [
+    "Archive and historical raster independently replayed. A/B 120/103 regions and unique labels read back; 351/294 seams with two owners; no four-way nodes or coverage loss; zero pixel differences.",
+    "Continuous 1200x600 fit rejected 119/120 and 103/103. No original coordinates were changed in the source archive. No formal generation or construction approval."
+  ]
+}
