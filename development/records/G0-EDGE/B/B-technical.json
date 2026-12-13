@@ -1,0 +1,352 @@
+{
+  "style": "B",
+  "fixture": "rim-fan/B-calibrated-geometry.json",
+  "elapsed_s": 1.799,
+  "stone_count": 18,
+  "edges_before": {
+    "G001": 19,
+    "G002": 23,
+    "G003": 10,
+    "G004": 12,
+    "G005": 6,
+    "G006": 7,
+    "G007": 10,
+    "G008": 10,
+    "G009": 8,
+    "G010": 17,
+    "G011": 28,
+    "G012": 9,
+    "G013": 20,
+    "G014": 13,
+    "G015": 5,
+    "RESERVE-S1": 6,
+    "RESERVE-S2": 6,
+    "RESTORED-S": 7
+  },
+  "edges_after": {
+    "G001": 10,
+    "G002": 13,
+    "G003": 6,
+    "G004": 7,
+    "G005": 5,
+    "G006": 6,
+    "G007": 6,
+    "G008": 6,
+    "G009": 5,
+    "G010": 7,
+    "G011": 14,
+    "G012": 5,
+    "G013": 12,
+    "G014": 6,
+    "G015": 5,
+    "RESERVE-S1": 5,
+    "RESERVE-S2": 5,
+    "RESTORED-S": 7
+  },
+  "over_eight_before": {
+    "G001": 19,
+    "G002": 23,
+    "G003": 10,
+    "G004": 12,
+    "G007": 10,
+    "G008": 10,
+    "G010": 17,
+    "G011": 28,
+    "G012": 9,
+    "G013": 20,
+    "G014": 13
+  },
+  "over_eight_after": {
+    "G001": 10,
+    "G002": 13,
+    "G011": 14,
+    "G013": 12
+  },
+  "under_five_after": {},
+  "closed_region_errors": [],
+  "coverage_gap_mm2": 0.0,
+  "overlap_mm2": 0.0,
+  "area_ratio_before": {
+    "P": 0.335196,
+    "M": 0.544409,
+    "S": 0.120395
+  },
+  "area_ratio_after": {
+    "P": 0.336779,
+    "M": 0.545718,
+    "S": 0.117503
+  },
+  "area_ratio_within_v2_tolerance": {
+    "P": true,
+    "M": true,
+    "S": true
+  },
+  "grade_counts_after": {
+    "P": 2,
+    "M": 9,
+    "S": 7,
+    "U": 0
+  },
+  "small_boards_after": [
+    "G006",
+    "G008",
+    "G009",
+    "G012",
+    "RESERVE-S1",
+    "RESERVE-S2",
+    "RESTORED-S"
+  ],
+  "clustered_small_boards_after": [],
+  "approved_small_boards": {
+    "G006": {
+      "present": true,
+      "grade_before": "S",
+      "grade_after": "S",
+      "still_small": true,
+      "edges_before": 7,
+      "edges_after": 6,
+      "area_mm2_before": 98360.524,
+      "area_mm2_after": 98663.295,
+      "area_change_pct": 0.3078,
+      "neighbours_before": [
+        "G002",
+        "G004",
+        "G007",
+        "G009",
+        "G012",
+        "G014"
+      ],
+      "neighbours_after": [
+        "G002",
+        "G004",
+        "G007",
+        "G009",
+        "G012",
+        "G014"
+      ],
+      "neighbour_count_preserved": true
+    },
+    "G008": {
+      "present": true,
+      "grade_before": "S",
+      "grade_after": "S",
+      "still_small": true,
+      "edges_before": 10,
+      "edges_after": 6,
+      "area_mm2_before": 102073.735,
+      "area_mm2_after": 101032.668,
+      "area_change_pct": -1.0199,
+      "neighbours_before": [
+        "G001",
+        "G010",
+        "G011"
+      ],
+      "neighbours_after": [
+        "G001",
+        "G010",
+        "G011"
+      ],
+      "neighbour_count_preserved": true
+    },
+    "G009": {
+      "present": true,
+      "grade_before": "S",
+      "grade_after": "S",
+      "still_small": true,
+      "edges_before": 8,
+      "edges_after": 5,
+      "area_mm2_before": 111605.991,
+      "area_mm2_after": 109431.714,
+      "area_change_pct": -1.9482,
+      "neighbours_before": [
+        "G004",
+        "G005",
+        "G006",
+        "G011",
+        "G012"
+      ],
+      "neighbours_after": [
+        "G004",
+        "G005",
+        "G006",
+        "G011",
+        "G012"
+      ],
+      "neighbour_count_preserved": true
+    },
+    "G012": {
+      "present": true,
+      "grade_before": "S",
+      "grade_after": "S",
+      "still_small": true,
+      "edges_before": 9,
+      "edges_after": 5,
+      "area_mm2_before": 100700.837,
+      "area_mm2_after": 98626.986,
+      "area_change_pct": -2.0594,
+      "neighbours_before": [
+        "G006",
+        "G009",
+        "G011",
+        "G013",
+        "G014"
+      ],
+      "neighbours_after": [
+        "G006",
+        "G009",
+        "G011",
+        "G013",
+        "G014"
+      ],
+      "neighbour_count_preserved": true
+    },
+    "RESTORED-S": {
+      "present": true,
+      "grade_before": "S",
+      "grade_after": "S",
+      "still_small": true,
+      "edges_before": 7,
+      "edges_after": 7,
+      "area_mm2_before": 85449.259,
+      "area_mm2_after": 85876.273,
+      "area_change_pct": 0.4997,
+      "neighbours_before": [
+        "G013",
+        "G014"
+      ],
+      "neighbours_after": [
+        "G013",
+        "G014"
+      ],
+      "neighbour_count_preserved": true
+    }
+  },
+  "reserved_small_boards": {
+    "RESERVE-S1": "S",
+    "RESERVE-S2": "S"
+  },
+  "dxf_roundtrip": {
+    "node_grid_mm": 1e-06,
+    "node_region_count": 18,
+    "node_max_area_delta_mm2": 0.000851981,
+    "node_dangles_mm": 0.0,
+    "node_cuts_mm": 0.0,
+    "node_invalid_mm": 0.0,
+    "audit": {
+      "valid": true,
+      "outline_entities": 1,
+      "internal_seam_entities": 39,
+      "label_entities": 18,
+      "layer_colors": {
+        "0A-景观主线": 4,
+        "OF-填充": 251,
+        "0F-铺装编号": 7
+      },
+      "duplicate_internal_seams": 0,
+      "partial_overlap_pairs": 0
+    },
+    "bytes": 31291,
+    "sha256": "fefb7d5771c3b3e6f0ecf184b242462bebef64de6bcf3410a29a0f38251e5407",
+    "readback_stones": 18,
+    "readback_numbers": 18,
+    "readback_passed": true,
+    "missing_label_rejected": "原图编号未覆盖全部闭合板块。",
+    "removed_label": "P02",
+    "passed": true
+  },
+  "repair_log": [
+    {
+      "stage": 1,
+      "turn_deg": 18.0,
+      "edges": {
+        "G001": 11,
+        "G002": 15,
+        "G003": 6,
+        "G004": 7,
+        "G005": 5,
+        "G006": 7,
+        "G007": 7,
+        "G008": 6,
+        "G009": 5,
+        "G010": 9,
+        "G011": 14,
+        "G012": 5,
+        "G013": 12,
+        "G014": 6,
+        "G015": 5,
+        "RESERVE-S1": 6,
+        "RESERVE-S2": 6,
+        "RESTORED-S": 7
+      }
+    },
+    {
+      "stage": 2,
+      "round": 0,
+      "stone": "G001",
+      "before": 11,
+      "after": 10
+    },
+    {
+      "stage": 2,
+      "round": 0,
+      "stone": "G002",
+      "before": 15,
+      "after": 13
+    },
+    {
+      "stage": 2,
+      "round": 0,
+      "stone": "G010",
+      "before": 9,
+      "after": 7
+    },
+    {
+      "stage": 2,
+      "round": 0,
+      "stone": "G011",
+      "result": "no improvement",
+      "before": 14,
+      "after": 14
+    },
+    {
+      "stage": 2,
+      "round": 0,
+      "stone": "G013",
+      "result": "no improvement",
+      "before": 12,
+      "after": 12
+    },
+    {
+      "stage": 2,
+      "round": 1,
+      "stone": "G001",
+      "result": "no improvement",
+      "before": 10,
+      "after": 10
+    },
+    {
+      "stage": 2,
+      "round": 1,
+      "stone": "G002",
+      "result": "no improvement",
+      "before": 13,
+      "after": 13
+    },
+    {
+      "stage": 2,
+      "round": 1,
+      "stone": "G011",
+      "result": "no improvement",
+      "before": 14,
+      "after": 14
+    },
+    {
+      "stage": 2,
+      "round": 1,
+      "stone": "G013",
+      "result": "no improvement",
+      "before": 12,
+      "after": 12
+    }
+  ]
+}
