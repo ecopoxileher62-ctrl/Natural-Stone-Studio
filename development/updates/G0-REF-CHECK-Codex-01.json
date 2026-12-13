@@ -1,0 +1,22 @@
+{
+  "author_name": "Codex",
+  "endpoint": "Codex Desktop Windows",
+  "session_id": "G0-REF-CHECK-01a26cea",
+  "timestamp": "2026-12-13T10:08:06+08:00",
+  "task": "G0-REF-CHECK",
+  "issue": 6,
+  "branch": "codex/g0-current-reference-probe",
+  "base_sha": "8807257d49ffb4e27f518f899f4dc383c4a5d274",
+  "summary": "保存当前 A/B 实际提取轮廓与邻接诊断，核查局部曲缝简化及跨缝支撑差异。",
+  "files": [
+    "development/records/G0-REF-PROBE/check_regions.py",
+    "development/records/G0-REF-PROBE/diagnostics/README.md",
+    "development/records/G0-REF-PROBE/diagnostics/A-contour-diagnostic.png",
+    "development/records/G0-REF-PROBE/diagnostics/A-regions.json",
+    "development/records/G0-REF-PROBE/diagnostics/B-contour-diagnostic.png",
+    "development/records/G0-REF-PROBE/diagnostics/B-regions.json",
+    "development/updates/G0-REF-CHECK-Codex-01.json"
+  ],
+  "validation": ["同一固定解析环境，A/B 两次分别 20 秒上限，都正常退出、原图 SHA 匹配。", "逐图检视真实轮廓叠加层，发现曲缝失真；逐对保存跨缝支持数。未声明真实邻接精确率，未运行生成器。"],
+  "cost_record": {"extra_paid_resources_started": false, "usage_tokens_credits_cost": "平台未提供"}
+}
