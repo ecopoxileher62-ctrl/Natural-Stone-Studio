@@ -8,7 +8,7 @@
       "gate": "G0",
       "status": "IN PROGRESS",
       "title": "复核已恢复精确源码的P0实现与复用/替换矩阵",
-      "owner_note": "Codex #25 与 #38 的诊断证据已合入 main（39f138d）。WorkBuddy 已交付 G0-EDGE：A/B 6 m² 超8边 A 6->4、B 11->4，级配/闭合/小板/DXF 全过，B 五块合格小板保住；各仍剩 4 块超8边。#42 核实旧大样为 144 m² 失败档案。#43 的 A 固定三板小样最高覆盖 5.3256 m²；B 的 G011 自由侧方案保原邻接并达尺寸但仍 13 边，锁板仍 10/9 边。下一操作见 development/records/G0-PIN-CORNERS/frontier/FIXED-FILL.md。正式 120 m² 待完整 A/B 技术门通过。",
+      "owner_note": "Codex #25 与 #38 的诊断证据已合入 main（39f138d）。WorkBuddy 已交付 G0-EDGE：A/B 6 m² 超8边 A 6->4、B 11->4，级配/闭合/小板/DXF 全过，B 五块合格小板保住；各仍剩 4 块超8边。#42 核实旧大样为 144 m² 失败档案。#43 的 A 仅释放邻板 P4/M8 后剩余未填 0.366819 m²，所有其余原板 WKB 一致；B G011 自由缝方案保原邻接并达尺寸，11 边，锁板仍 10/9 边。接续见 development/records/G0-PIN-CORNERS/frontier/LOCAL-JOINTS.md。正式 120 m² 待完整 A/B 技术门通过。",
       "inputs": [
         "recovery/README.md",
         "recovery/0.8.6/VERIFICATION.json",

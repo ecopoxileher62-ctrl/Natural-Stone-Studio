@@ -100,3 +100,7 @@ Codex / Codex Desktop Windows / G0-SEAM-FRONT-01a26cea。最新实际结果、�
 ## 2026-12-13，PR #43 固定余区与锁板逐段验证
 
 Codex / Codex Desktop Windows / G0-FIXED-FILL-01a26cea。A 最好覆盖 5.3256 m²，B 已量测两块锁板与 G011。下一操作和失败几何见 [固定余区与锁板](development/records/G0-PIN-CORNERS/frontier/FIXED-FILL.md)。远端与写入权见 #6。
+
+## 2026-12-13，PR #43 局部重划与自由缝
+
+Codex / Codex Desktop Windows / G0-LOCAL-JOINT-01a26cea。A 仅回退 P4/M8 时最小未填 0.366819 m²；B G011 降到 11 边，达到尺寸并保持锁板邻接。复现、当前阻塞及接续见 [局部重划与自由缝](development/records/G0-PIN-CORNERS/frontier/LOCAL-JOINTS.md)。写入权和远端头见 #6。
