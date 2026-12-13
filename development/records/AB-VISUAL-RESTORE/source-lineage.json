@@ -1,0 +1,387 @@
+{
+  "manifests_checked": 25,
+  "matched_manifests": 0,
+  "historical_fingerprints": {
+    "balanced_stone_geometry.py": "9c626551388aa8973102666afe4f4becee3be5e2c14658aa62d9164a93b960ea",
+    "balanced_stone_review.py": "84c38c7adeea0c4244710761d98169ca0eb9c20a53ee38d7e1420ed78ac25ba0",
+    "detail_stone_geometry.py": "f5144a2eea1c38dac551f8f5ada52686a3b6eff98346f3ce0ac471cabe060d8c",
+    "detail_stone_review.py": "99eecb0f7b563a707541ad213fd4e97382b15e88bbdedc75938110e08ac0dfa4"
+  },
+  "same_named_source_files": [
+    {
+      "name": "detail_stone_review.py",
+      "historical_sha256": "99eecb0f7b563a707541ad213fd4e97382b15e88bbdedc75938110e08ac0dfa4",
+      "restored_sha256": "42cc485fe4c2a0714aa15b9ddefff47388d974f21c9345845e5cc484fa1d3756",
+      "equal_normalized_lines": false,
+      "equal_ast": false,
+      "changed_common_functions": [
+        "graph",
+        "produce",
+        "shape_flags",
+        "shape_junctions"
+      ]
+    },
+    {
+      "name": "detail_stone_geometry.py",
+      "historical_sha256": "f5144a2eea1c38dac551f8f5ada52686a3b6eff98346f3ce0ac471cabe060d8c",
+      "restored_sha256": "f41ef6612f70b3b3de44d4c0f32b01ad39d17b93ef3c2960f031bcd8054bbcc1",
+      "equal_normalized_lines": false,
+      "equal_ast": false,
+      "changed_common_functions": [
+        "generate"
+      ]
+    }
+  ],
+  "manifests": [
+    {
+      "manifest": "SOURCE-MANIFEST-0.6.92.json",
+      "matches": [],
+      "related_files": [
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_geometry.py",
+          "sha256": "383cbb6c76991cc55f1a94512fcfcef316e9606cd5a1d1bb2b946905a29edcc2"
+        },
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_review.py",
+          "sha256": "a8f7bda1b73dae0f86302335cdfd501e725f252a8e13e4b3f1927129b2f6dca3"
+        }
+      ]
+    },
+    {
+      "manifest": "SOURCE-MANIFEST-0.6.93.json",
+      "matches": [],
+      "related_files": [
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_geometry.py",
+          "sha256": "383cbb6c76991cc55f1a94512fcfcef316e9606cd5a1d1bb2b946905a29edcc2"
+        },
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_review.py",
+          "sha256": "a8f7bda1b73dae0f86302335cdfd501e725f252a8e13e4b3f1927129b2f6dca3"
+        }
+      ]
+    },
+    {
+      "manifest": "SOURCE-MANIFEST-0.6.94.json",
+      "matches": [],
+      "related_files": [
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_geometry.py",
+          "sha256": "f41ef6612f70b3b3de44d4c0f32b01ad39d17b93ef3c2960f031bcd8054bbcc1"
+        },
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_review.py",
+          "sha256": "a8f7bda1b73dae0f86302335cdfd501e725f252a8e13e4b3f1927129b2f6dca3"
+        }
+      ]
+    },
+    {
+      "manifest": "SOURCE-MANIFEST-0.6.95.json",
+      "matches": [],
+      "related_files": [
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_geometry.py",
+          "sha256": "f41ef6612f70b3b3de44d4c0f32b01ad39d17b93ef3c2960f031bcd8054bbcc1"
+        },
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_review.py",
+          "sha256": "a8f7bda1b73dae0f86302335cdfd501e725f252a8e13e4b3f1927129b2f6dca3"
+        }
+      ]
+    },
+    {
+      "manifest": "SOURCE-MANIFEST-0.6.96.json",
+      "matches": [],
+      "related_files": [
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_geometry.py",
+          "sha256": "f41ef6612f70b3b3de44d4c0f32b01ad39d17b93ef3c2960f031bcd8054bbcc1"
+        },
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_review.py",
+          "sha256": "a8f7bda1b73dae0f86302335cdfd501e725f252a8e13e4b3f1927129b2f6dca3"
+        }
+      ]
+    },
+    {
+      "manifest": "SOURCE-MANIFEST-0.6.97.json",
+      "matches": [],
+      "related_files": [
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_geometry.py",
+          "sha256": "f41ef6612f70b3b3de44d4c0f32b01ad39d17b93ef3c2960f031bcd8054bbcc1"
+        },
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_review.py",
+          "sha256": "a8f7bda1b73dae0f86302335cdfd501e725f252a8e13e4b3f1927129b2f6dca3"
+        }
+      ]
+    },
+    {
+      "manifest": "SOURCE-MANIFEST-0.6.98.json",
+      "matches": [],
+      "related_files": [
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_geometry.py",
+          "sha256": "f41ef6612f70b3b3de44d4c0f32b01ad39d17b93ef3c2960f031bcd8054bbcc1"
+        },
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_review.py",
+          "sha256": "a8f7bda1b73dae0f86302335cdfd501e725f252a8e13e4b3f1927129b2f6dca3"
+        }
+      ]
+    },
+    {
+      "manifest": "SOURCE-MANIFEST-0.6.99.json",
+      "matches": [],
+      "related_files": [
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_geometry.py",
+          "sha256": "f41ef6612f70b3b3de44d4c0f32b01ad39d17b93ef3c2960f031bcd8054bbcc1"
+        },
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_review.py",
+          "sha256": "a8f7bda1b73dae0f86302335cdfd501e725f252a8e13e4b3f1927129b2f6dca3"
+        }
+      ]
+    },
+    {
+      "manifest": "SOURCE-MANIFEST-0.7.0.json",
+      "matches": [],
+      "related_files": [
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_geometry.py",
+          "sha256": "f41ef6612f70b3b3de44d4c0f32b01ad39d17b93ef3c2960f031bcd8054bbcc1"
+        },
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_review.py",
+          "sha256": "a8f7bda1b73dae0f86302335cdfd501e725f252a8e13e4b3f1927129b2f6dca3"
+        }
+      ]
+    },
+    {
+      "manifest": "SOURCE-MANIFEST-0.7.1.json",
+      "matches": [],
+      "related_files": [
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_geometry.py",
+          "sha256": "f41ef6612f70b3b3de44d4c0f32b01ad39d17b93ef3c2960f031bcd8054bbcc1"
+        },
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_review.py",
+          "sha256": "a8f7bda1b73dae0f86302335cdfd501e725f252a8e13e4b3f1927129b2f6dca3"
+        }
+      ]
+    },
+    {
+      "manifest": "SOURCE-MANIFEST-0.7.2.json",
+      "matches": [],
+      "related_files": [
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_geometry.py",
+          "sha256": "f41ef6612f70b3b3de44d4c0f32b01ad39d17b93ef3c2960f031bcd8054bbcc1"
+        },
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_review.py",
+          "sha256": "a8f7bda1b73dae0f86302335cdfd501e725f252a8e13e4b3f1927129b2f6dca3"
+        }
+      ]
+    },
+    {
+      "manifest": "SOURCE-MANIFEST-0.7.3.json",
+      "matches": [],
+      "related_files": [
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_geometry.py",
+          "sha256": "f41ef6612f70b3b3de44d4c0f32b01ad39d17b93ef3c2960f031bcd8054bbcc1"
+        },
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_review.py",
+          "sha256": "a8f7bda1b73dae0f86302335cdfd501e725f252a8e13e4b3f1927129b2f6dca3"
+        }
+      ]
+    },
+    {
+      "manifest": "SOURCE-MANIFEST-0.7.4.json",
+      "matches": [],
+      "related_files": [
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_geometry.py",
+          "sha256": "f41ef6612f70b3b3de44d4c0f32b01ad39d17b93ef3c2960f031bcd8054bbcc1"
+        },
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_review.py",
+          "sha256": "a8f7bda1b73dae0f86302335cdfd501e725f252a8e13e4b3f1927129b2f6dca3"
+        }
+      ]
+    },
+    {
+      "manifest": "SOURCE-MANIFEST-0.7.5.json",
+      "matches": [],
+      "related_files": [
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_geometry.py",
+          "sha256": "f41ef6612f70b3b3de44d4c0f32b01ad39d17b93ef3c2960f031bcd8054bbcc1"
+        },
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_review.py",
+          "sha256": "a8f7bda1b73dae0f86302335cdfd501e725f252a8e13e4b3f1927129b2f6dca3"
+        }
+      ]
+    },
+    {
+      "manifest": "SOURCE-MANIFEST-0.7.6.json",
+      "matches": [],
+      "related_files": [
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_geometry.py",
+          "sha256": "f41ef6612f70b3b3de44d4c0f32b01ad39d17b93ef3c2960f031bcd8054bbcc1"
+        },
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_review.py",
+          "sha256": "a8f7bda1b73dae0f86302335cdfd501e725f252a8e13e4b3f1927129b2f6dca3"
+        }
+      ]
+    },
+    {
+      "manifest": "SOURCE-MANIFEST-0.7.7.json",
+      "matches": [],
+      "related_files": [
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_geometry.py",
+          "sha256": "f41ef6612f70b3b3de44d4c0f32b01ad39d17b93ef3c2960f031bcd8054bbcc1"
+        },
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_review.py",
+          "sha256": "a8f7bda1b73dae0f86302335cdfd501e725f252a8e13e4b3f1927129b2f6dca3"
+        }
+      ]
+    },
+    {
+      "manifest": "SOURCE-MANIFEST-0.7.8.json",
+      "matches": [],
+      "related_files": [
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_geometry.py",
+          "sha256": "f41ef6612f70b3b3de44d4c0f32b01ad39d17b93ef3c2960f031bcd8054bbcc1"
+        },
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_review.py",
+          "sha256": "a8f7bda1b73dae0f86302335cdfd501e725f252a8e13e4b3f1927129b2f6dca3"
+        }
+      ]
+    },
+    {
+      "manifest": "SOURCE-MANIFEST-0.7.9.json",
+      "matches": [],
+      "related_files": [
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_geometry.py",
+          "sha256": "f41ef6612f70b3b3de44d4c0f32b01ad39d17b93ef3c2960f031bcd8054bbcc1"
+        },
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_review.py",
+          "sha256": "a8f7bda1b73dae0f86302335cdfd501e725f252a8e13e4b3f1927129b2f6dca3"
+        }
+      ]
+    },
+    {
+      "manifest": "SOURCE-MANIFEST-0.8.0.json",
+      "matches": [],
+      "related_files": [
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_geometry.py",
+          "sha256": "f41ef6612f70b3b3de44d4c0f32b01ad39d17b93ef3c2960f031bcd8054bbcc1"
+        },
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_review.py",
+          "sha256": "a8f7bda1b73dae0f86302335cdfd501e725f252a8e13e4b3f1927129b2f6dca3"
+        }
+      ]
+    },
+    {
+      "manifest": "SOURCE-MANIFEST-0.8.1.json",
+      "matches": [],
+      "related_files": [
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_geometry.py",
+          "sha256": "f41ef6612f70b3b3de44d4c0f32b01ad39d17b93ef3c2960f031bcd8054bbcc1"
+        },
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_review.py",
+          "sha256": "a8f7bda1b73dae0f86302335cdfd501e725f252a8e13e4b3f1927129b2f6dca3"
+        }
+      ]
+    },
+    {
+      "manifest": "SOURCE-MANIFEST-0.8.2.json",
+      "matches": [],
+      "related_files": [
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_geometry.py",
+          "sha256": "f41ef6612f70b3b3de44d4c0f32b01ad39d17b93ef3c2960f031bcd8054bbcc1"
+        },
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_review.py",
+          "sha256": "a8f7bda1b73dae0f86302335cdfd501e725f252a8e13e4b3f1927129b2f6dca3"
+        }
+      ]
+    },
+    {
+      "manifest": "SOURCE-MANIFEST-0.8.3.json",
+      "matches": [],
+      "related_files": [
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_geometry.py",
+          "sha256": "f41ef6612f70b3b3de44d4c0f32b01ad39d17b93ef3c2960f031bcd8054bbcc1"
+        },
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_review.py",
+          "sha256": "a8f7bda1b73dae0f86302335cdfd501e725f252a8e13e4b3f1927129b2f6dca3"
+        }
+      ]
+    },
+    {
+      "manifest": "SOURCE-MANIFEST-0.8.4.json",
+      "matches": [],
+      "related_files": [
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_geometry.py",
+          "sha256": "f41ef6612f70b3b3de44d4c0f32b01ad39d17b93ef3c2960f031bcd8054bbcc1"
+        },
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_review.py",
+          "sha256": "a8f7bda1b73dae0f86302335cdfd501e725f252a8e13e4b3f1927129b2f6dca3"
+        }
+      ]
+    },
+    {
+      "manifest": "SOURCE-MANIFEST-0.8.5.json",
+      "matches": [],
+      "related_files": [
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_geometry.py",
+          "sha256": "f41ef6612f70b3b3de44d4c0f32b01ad39d17b93ef3c2960f031bcd8054bbcc1"
+        },
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_review.py",
+          "sha256": "a8f7bda1b73dae0f86302335cdfd501e725f252a8e13e4b3f1927129b2f6dca3"
+        }
+      ]
+    },
+    {
+      "manifest": "SOURCE-MANIFEST-0.8.6.json",
+      "matches": [],
+      "related_files": [
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_geometry.py",
+          "sha256": "f41ef6612f70b3b3de44d4c0f32b01ad39d17b93ef3c2960f031bcd8054bbcc1"
+        },
+        {
+          "path": "natural_stone_studio/visual_baseline/detail_stone_review.py",
+          "sha256": "42cc485fe4c2a0714aa15b9ddefff47388d974f21c9345845e5cc484fa1d3756"
+        }
+      ]
+    }
+  ]
+}
