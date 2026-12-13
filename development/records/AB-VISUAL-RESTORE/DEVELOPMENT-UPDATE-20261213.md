@@ -27,3 +27,9 @@
 3. 用 ezdxf 1.4.4 读取四份真实派生 DXF：每案 1 根闭合 `0A-景观主线` 外边界 PL，独立未闭合 `OF-填充` 分缝 PL 分别 356 / 304 / 347 / 285 根；`0F-铺装编号` 图层存在但无编号实体。三个图层颜色分别 4 / 251 / 7。证据见 [derived-dxf-structure-20261213.json](derived-dxf-structure-20261213.json)。这不代表闭合填充区、切割与编号等施工硬门已经通过。
 4. GitHub 同步状态：工具、两份追溯报告、种子清单、交接日志、DXF只读审计均已提交至 PR #43；**6.7MB 的二进制交付 ZIP 仍未提交 GitHub**，不可宣称“全部入库”。原始包在 Library 的确切位置见上文。
 5. 原始矩形 A-balanced/B-balanced 的 winning seed、运行命令、原始 CAD 仍未找回，故没有执行默认生成、施工硬门修复或新的正式 120㎡ 测试。用户认可的历史视觉保持冻结。
+
+## 补充执行：2026-12-13｜ChatGPT / Chat｜AB-BALANCED-PROVENANCE-03
+- 提交 [replay_irregular_original.py](replay_irregular_original.py)，可移植、无种子搜索，使用资料库原始 `stone-visual-baseline-and-irregular.zip` 内存储的四组 NPZ 及同批源码复绘，并可选导出明确标记“派生”的 DXF。禁止误称历史 CAD。
+- 对 12月8日同一分钟的 `balanced_stone_review.py` / `balanced_stone_geometry.py` 原始字节开展 AST 和实际写出函数复核，结果见 [BALANCED-ORIGINAL-IO-FORENSICS.md](BALANCED-ORIGINAL-IO-FORENSICS.md)。两份脚本明确只保存 PNG；review 仅向终端打印统计，无任何内置 DXF/NPZ/JSON 几何输出。**原 CAD 是否曾被其他程序生成尚无证据**，不能假设原 CAD 原本存在。
+- 审计本地八份历史档案，均未找到三张锁定 PNG 的 SHA256 完整字节副本；这仅是八份档案的排除结果，不代表其他资料库与原会话也不存在。
+- 当前 PR #43 新增源码、审计说明，矩形真实 winning seeds、完整 stdout 和任何原 CAD/快照仍未找回；6.7MB 原始几何交付 ZIP 仍未上传 GitHub。这些缺口维持开放，不启动正式120㎡。
