@@ -84,3 +84,10 @@ python development/records/AB-VISUAL-RESTORE/stock_export_gate.py final-stones.g
 成功返回0，不满足切割返回1，输入无效返回2；JSON注明 `full_construction_approved:false`。**此为主软件可调用的工程接口，并不等于已经修改0.8.6 wheel内的产品导出流程。** 下一步应在主软件完成铺装、施工DXF输出前调用此门，并合并共享缝拓扑、边数、节点、最小宽度等全部验收。15项本地回归测试通过；远端 CI 需独立确认。本轮未增加任何新施工缝，也未重绘原冻结图。
 
 取证边界：早期 A-balanced/B-balanced 的 winning seeds 和完整运行日志仍未恢复；原版源码只保存 PNG，不能假定存在原CAD。资料包包含后来冻结版和四宫格的原始NPZ，可用于无生成复绘和派生DXF。旧效果不要求用户复验。正式新120㎡试验及完整技术验收均未放行。
+
+## 2026-12-13 真实 DXF 出图质量门
+新 [DXF预检接口](dxf_output_gate.py)、[独立测试](test_dxf_output_gate.py)、[源NPZ端到端回归](test_archived_dxf_e2e.py) 及 [A/B实际失败数据](frozen-A-dxf-gate.json) / [B](frozen-B-dxf-gate.json) 已进入 PR #43。
+
+使用：`python development/records/AB-VISUAL-RESTORE/dxf_output_gate.py source.dxf --expected-faces N --report result.json`。输入须毫米 DXF，原轮廓层 `0A-景观主线` 色4，单根共缝 `OF-填充` 色251，编号 `0F-铺装编号` 色7。输出检查的是**真实DXF实体**，不是Raster。样板A经复核仅78个可由线网重新 polygonize 的面（原数据120），B仅75个（原103），并有节点、尺寸、编号缺陷。若检测器通过也**不等于完整施工放行**，后续需有效边、颈宽、共缝唯一性及全部施工/使用功能验收。
+
+此脚本目前为外置可调用质量门，尚未接入0.8.6 wheel产品内部导出按钮，不能宣布正式软件已可阻断导出。
