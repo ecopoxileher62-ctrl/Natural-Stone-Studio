@@ -26,3 +26,16 @@ Codex / Codex Desktop Windows / AB-RESTORE-01a26cea。关联 Issue #6、#3、dra
 [递归检索](handoff-provenance.json)检查了 43 个容器、2,460 个文件成员（含 ZIP、wheel、DOCX 内部），按已锁三图与历史脚本的 SHA-256、精确文件名及可索引文本查找。没有匹配三图、四份已知脚本或 A-contact-fit/B-staggered 的命名。原包 START-HERE 标示截至 2026-12-08 的 0.6.4 加补丁快照。其 docs/成果与复现索引.md 记录 STYLE_DENSE/STYLE_LARGE 共享分缝样板使用种子 20261209，分别 404/325 板，且原记录视觉不通过。这两份 CAD 对应更早的试验。仓库已确认 A-balanced/B-balanced 为 114/102 板；不能把上述命令、seed 或 DXF 用于复现这批图。交接包记录限历史排除与技术沿革。
 
 后续按三张确认图与 NSS-AB-historical-source.zip 的指纹追查 12 月 8 日之后的实际输出目录和日志。精确参数、获胜 seed、环境、原 CAD 和四图合成仍缺。未执行生成或新 120 m² 试验。
+
+## 跨端获取
+
+从 PR #43 检出本目录即可接续，无需读取其他开发端的本地目录。
+
+| 所需材料 | 仓库文件 |
+| --- | --- |
+| 已验收的 A/B 效果与异形边界图 | [A](A-balanced.png) · [B](B-balanced.png) · [异形边界](stone-irregular-review.png) · [基线指纹](manifest.json) |
+| 已获得的平衡版历史脚本、原图、回放样例和日志 | [NSS-AB-historical-source.zip](NSS-AB-historical-source.zip) · [取证清单](historical-source.json) |
+| 12 月 8 日早期 A/B 源码、两个场地边界、两套 DXF、预设、预览、完整报告与现存日志 | [59 项协同取证 ZIP](handoff-20261208-ab-evidence.zip) · [归档 SHA-256、逐项指纹及原包 337 项索引](handoff-20261208-ab-evidence.json) |
+| 早期包恢复过程与嵌套档案检索 | [恢复脚本](recover_handoff.py) · [检索脚本](inspect_handoff.py) · [检索结果](handoff-provenance.json) |
+
+协同包 5,189,492 字节，SHA-256 `2654f71a727aaa08716f8606c969a2104133e6dd04489b2c7b75c40bb127fd0d`。59 项内容逐字节取自已验证原包。原包其余内容有历史沟通、其他版本和非本任务素材，在这里提供成员索引作为溯源。早期 CAD 和运行资料只对应 404/325 板的早期试验。未找到的 114/102 板确认版实际运行参数、选中种子和原 CAD 仍须从后续交付找回；任何端均可用本目录指纹核对新材料，无须借用本机。未执行生成。
