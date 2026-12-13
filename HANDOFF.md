@@ -108,3 +108,5 @@ Codex / Codex Desktop Windows / G0-LOCAL-JOINT-01a26cea。A 仅回退 P4/M8 时�
 ## A/B 已验收视觉路线优先恢复
 
 按用户裁定停通用生成试验。见 [已验收输出、历史入口和取证交接](development/records/AB-VISUAL-RESTORE/README.md)。
+
+PR #43 已收到 A/B 历史源码原包，三张验收图严格同源，包内默认回放尚未精确匹配。参见 [原包与接续证据](development/records/AB-VISUAL-RESTORE/README.md)。

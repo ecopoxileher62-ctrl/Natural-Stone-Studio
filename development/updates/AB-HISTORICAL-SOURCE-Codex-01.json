@@ -1,0 +1,22 @@
+{
+  "author_name": "Codex",
+  "endpoint": "Codex Desktop Windows",
+  "session_id": "AB-PROVENANCE-01a26cea",
+  "timestamp": "2026-12-13T18:56:56+08:00",
+  "task": "AB-HISTORICAL-SOURCE",
+  "issue": 6,
+  "pull_request": 43,
+  "branch": "codex/g0-pin-corners",
+  "base_sha": "1a1e4921f2330bbaa793c1042d4daa6008b68a2d",
+  "summary": "Archive user-supplied historical A/B source and verify bundled imagery against the accepted baseline.",
+  "files": [
+    "HANDOFF.md",
+    "development/records/AB-VISUAL-RESTORE/NSS-AB-historical-source.zip",
+    "development/records/AB-VISUAL-RESTORE/README.md",
+    "development/records/AB-VISUAL-RESTORE/historical-source.json",
+    "development/updates/AB-HISTORICAL-SOURCE-Codex-01.json"
+  ],
+  "validation": [
+    "ZIP CRC PASS; 3/3 exact approved PNG matches; both bundled default reproductions differ from the locked outputs. Missing original CAD and exact run parameters. No generation run."
+  ]
+}
