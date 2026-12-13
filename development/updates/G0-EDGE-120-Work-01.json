@@ -1,0 +1,43 @@
+{
+  "author_name": "WorkBuddy",
+  "endpoint": "WorkBuddy Windows",
+  "session_id": "NSS-WB-20261213-0047",
+  "timestamp": "2026-12-13T14:35:00+08:00",
+  "task": "G0-EDGE-120",
+  "issue": 5,
+  "branch": "feature/g0-edge-120m2",
+  "base_sha": "6a57fa42a1614dcfb7b50015adb4149509777cb8",
+  "summary": "运行 A/B 正式 120 m2 样板（12000x12000mm=144m2，种子A1022/B1020，当前A-r2/B-r2原字节）：两图生成+真实轮廓修复+DXF节点化导出+CAD回读全部完成；几何链路可靠（闭合零错误、覆盖零缺口、255/256块编号一一对应、702条独立内缝无重复、层色4/251/7正确），但正式120m2门未通过——超8边188/255与191/256、S面积比0.30%/0.52%不达标；瓶颈定位为生成期石块轮廓的锯齿折角",
+  "files": [
+    "development/records/G0-EDGE/120/A-120m2-report.json",
+    "development/records/G0-EDGE/120/A-120m2-geometry.json",
+    "development/records/G0-EDGE/120/A-120m2.dxf",
+    "development/records/G0-EDGE/120/A-120m2.svg",
+    "development/records/G0-EDGE/120/B-120m2-report.json",
+    "development/records/G0-EDGE/120/B-120m2-geometry.json",
+    "development/records/G0-EDGE/120/B-120m2.dxf",
+    "development/records/G0-EDGE/120/B-120m2.svg",
+    "development/records/G0-EDGE/120/README.md",
+    "development/records/G0-EDGE/120/preview/A-120m2-paving.png",
+    "development/records/G0-EDGE/120/preview/A-120m2-reference-vs-generated.png",
+    "development/records/G0-EDGE/120/preview/B-120m2-paving.png",
+    "development/records/G0-EDGE/120/preview/B-120m2-reference-vs-generated.png",
+    "development/records/G0-EDGE/scripts/render_120.py",
+    "development/records/G0-EDGE/scripts/run_120_final.py",
+    "development/updates/G0-EDGE-120-Work-01.json"
+  ],
+  "validation": [
+    "A 120m2: 生成199.3s + 修复428.8s, 255块, 超8边 231->188, 少边17, 闭合错误0, 覆盖缺口0.0mm2, P/M/S 31.59/68.11/0.30, DXF回读255/255, 内缝702, 层色4/251/7正确, 重复/部分重叠缝0/0",
+    "B 120m2: 生成195.1s + 修复424.5s, 256块, 超8边 227->191, 少边12, 闭合错误0, 覆盖缺口0.0mm2, P/M/S 26.12/73.35/0.52, DXF回读256/256, 内缝702, 层色4/251/7正确, 重复/部分重叠缝0/0",
+    "正式120m2门: 未通过, 报告 formal_120m2_gate_cleared=false",
+    "规模对照实测: 未修复生成路径 9m2 有13-14/17-20块超8边, 36m2 有55-56/64-66块超8边, 缺陷随规模加剧",
+    "python3 tools/verify_governance.py: PASS; 治理单测 29/29 PASS; verify_attribution 覆盖检查 PASS",
+    "未验证: 加工、荒料排样、编号索引、大样与统计输出; 用户视觉认可尚未取得"
+  ],
+  "bug_origin": "非新增BUG修复。运行并记录正式 120 m2 样板，确认 PR #39 的真实轮廓修复与 DXF 节点化在正式规模上可复现且几何链路可靠，同时量化确认超8边与级配缺口来自生成期的石块轮廓生成与被硬编码关闭的面积级配调度。",
+  "cost_record": {
+    "extra_paid_resources_started": false,
+    "usage_tokens_credits_cost": "未提供；平台未暴露实际账单，不编造",
+    "execution": "单一执行端；无子代理并发；A 628 秒、B 620 秒（生成+修复+导出），单次上限 1800 秒"
+  }
+}

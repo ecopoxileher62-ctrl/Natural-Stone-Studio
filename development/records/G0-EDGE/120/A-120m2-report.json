@@ -1,0 +1,82 @@
+{
+  "style": "A",
+  "area_m2": 144.0,
+  "side_mm": 12000.0,
+  "seed": 1022,
+  "gen_s": 199.3,
+  "repair_s": 428.8,
+  "stone_count": 255,
+  "over8_raw": 231,
+  "over8_after": 188,
+  "under5_after": 17,
+  "edge_histogram": {
+    "2": 6,
+    "3": 5,
+    "4": 6,
+    "5": 3,
+    "6": 2,
+    "7": 11,
+    "8": 34,
+    "9": 38,
+    "10": 52,
+    "11": 44,
+    "12": 33,
+    "13": 8,
+    "14": 7,
+    "15": 4,
+    "16": 1,
+    "17": 1
+  },
+  "closed_errors": 0,
+  "gap_mm2": 0.0,
+  "area_ratio": {
+    "P": 0.315904,
+    "M": 0.681084,
+    "S": 0.003011
+  },
+  "area_ratio_within_v2_tolerance": {
+    "P": true,
+    "M": false,
+    "S": false
+  },
+  "dxf_audit": {
+    "valid": true,
+    "outline_entities": 1,
+    "internal_seam_entities": 702,
+    "label_entities": 255,
+    "layer_colors": {
+      "0A-景观主线": 4,
+      "OF-填充": 251,
+      "0F-铺装编号": 7
+    },
+    "duplicate_internal_seams": 0,
+    "partial_overlap_pairs": 0
+  },
+  "dxf_readback_stones": 255,
+  "dxf_readback_numbers": 255,
+  "dxf_bytes": 288648,
+  "engine_accepted": false,
+  "engine_issues": [
+    "GRADE:G001:EFFECTIVE_EDGE_COUNT_LT_5",
+    "GRADE:G001:EFFECTIVE_WIDTH_TOO_SMALL",
+    "GRADE:G002:ASPECT_RATIO_TOO_HIGH",
+    "GRADE:G003:ASPECT_RATIO_TOO_HIGH",
+    "GRADE:G004:ASPECT_RATIO_TOO_HIGH",
+    "GRADE:G005:ASPECT_RATIO_TOO_HIGH",
+    "GRADE:G007:EFFECTIVE_WIDTH_TOO_SMALL",
+    "GRADE:G014:ASPECT_RATIO_TOO_HIGH",
+    "GRADE:G031:EFFECTIVE_WIDTH_TOO_SMALL",
+    "GRADE:G035:ASPECT_RATIO_TOO_HIGH",
+    "GRADE:G048:EFFECTIVE_EDGE_COUNT_LT_5",
+    "GRADE:G048:OUTSIDE_GRADE_LENGTH_BANDS",
+    "GRADE:G053:ASPECT_RATIO_TOO_HIGH",
+    "GRADE:G057:ASPECT_RATIO_TOO_HIGH",
+    "GRADE:G085:ASPECT_RATIO_TOO_HIGH",
+    "GRADE:G086:ASPECT_RATIO_TOO_HIGH",
+    "GRADE:G087:EFFECTIVE_EDGE_COUNT_LT_5",
+    "GRADE:G087:EFFECTIVE_WIDTH_TOO_SMALL",
+    "GRADE:G087:ASPECT_RATIO_TOO_HIGH",
+    "GRADE:G096:EFFECTIVE_EDGE_COUNT_LT_5"
+  ],
+  "formal_120m2_gate_cleared": false
+}
