@@ -1,0 +1,19 @@
+name: Frozen stock geometry regression
+on:
+  pull_request:
+    paths:
+      - 'development/records/AB-VISUAL-RESTORE/stock_fit_continuous.py'
+      - 'development/records/AB-VISUAL-RESTORE/test_stock_fit_continuous.py'
+      - '.github/workflows/frozen-stock-fit.yml'
+  workflow_dispatch:
+jobs:
+  continuous-stock-fit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check numpy pytest
+      - run: python -m pytest -q development/records/AB-VISUAL-RESTORE/test_stock_fit_continuous.py
