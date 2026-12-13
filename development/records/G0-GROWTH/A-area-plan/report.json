@@ -1,0 +1,81 @@
+{
+  "style": "A",
+  "seed": 1022,
+  "mode": "area-plan",
+  "source_sha256": "be5fdd0e020b0efdae0ac217a2d3fe7cf11ced568c83d04f2cf8da9cd729cc52",
+  "boundary_mm": [
+    0.0,
+    0.0,
+    3000.0,
+    2000.0
+  ],
+  "numpy": "2.2.6",
+  "shapely": "2.1.2",
+  "geos": "3.13.1",
+  "synthetic_notch_cases_passed": 29,
+  "elapsed_s": 6.466709300002549,
+  "notch_calls": 5847,
+  "notch_elapsed_s": 2.68563770003675,
+  "stone_count": 16,
+  "seam_count": 92,
+  "engine_accepted": false,
+  "closed_region_errors": [],
+  "overlap_mm2": 0.0,
+  "missing_mm2": 0.0,
+  "issues": [
+    {
+      "code": "GRADE:G007:EFFECTIVE_WIDTH_TOO_SMALL",
+      "severity": "HARD_ERROR",
+      "message": "G007:EFFECTIVE_WIDTH_TOO_SMALL"
+    },
+    {
+      "code": "GRADE:G007:ASPECT_RATIO_TOO_HIGH",
+      "severity": "HARD_ERROR",
+      "message": "G007:ASPECT_RATIO_TOO_HIGH"
+    },
+    {
+      "code": "GRADE:G008:EFFECTIVE_WIDTH_TOO_SMALL",
+      "severity": "HARD_ERROR",
+      "message": "G008:EFFECTIVE_WIDTH_TOO_SMALL"
+    },
+    {
+      "code": "GRADE:G001:ASPECT_RATIO_TOO_HIGH",
+      "severity": "HARD_ERROR",
+      "message": "G001:ASPECT_RATIO_TOO_HIGH"
+    },
+    {
+      "code": "GRADE:G016:ASPECT_RATIO_TOO_HIGH",
+      "severity": "HARD_ERROR",
+      "message": "G016:ASPECT_RATIO_TOO_HIGH"
+    },
+    {
+      "code": "GRADE:G013:ASPECT_RATIO_TOO_HIGH",
+      "severity": "HARD_ERROR",
+      "message": "G013:ASPECT_RATIO_TOO_HIGH"
+    },
+    {
+      "code": "GRADE_COUNT_RATIO_OUTSIDE_TOLERANCE",
+      "severity": "WARNING",
+      "message": "GRADE_COUNT_RATIO_OUTSIDE_TOLERANCE"
+    },
+    {
+      "code": "GRADE_AREA_RATIO_OUTSIDE_ACCEPTANCE",
+      "severity": "WARNING",
+      "message": "GRADE_AREA_RATIO_OUTSIDE_ACCEPTANCE"
+    },
+    {
+      "code": "SMALL_STONE_ADJACENCY_CLUSTER_DETECTED",
+      "severity": "WARNING",
+      "message": "SMALL_STONE_ADJACENCY_CLUSTER_DETECTED"
+    }
+  ],
+  "generator_warnings": [
+    "UNCLASSIFIED_BY_MEASURED_PMS:3"
+  ],
+  "shaper_warnings": [],
+  "geometry_sha256": "25a2e5c696d5af6353396a8b63d77af31382831a4d6912da11dae3b579bc674f",
+  "issue_counts": {
+    "HARD_ERROR": 6,
+    "WARNING": 3
+  }
+}

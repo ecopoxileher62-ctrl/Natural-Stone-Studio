@@ -1,0 +1,1614 @@
+{
+  "A": {
+    "diagnose_guard_remnant": {
+      "target": "G001",
+      "neighbors": [
+        {
+          "neighbor_id": "G002",
+          "shared_mm": 89.94216537108403,
+          "union_type": "Polygon",
+          "reasons": [
+            "ASPECT_RATIO_TOO_HIGH"
+          ],
+          "measure": {
+            "stone_id": "G002",
+            "area_mm2": 598036.3966648381,
+            "major_length_mm": 1248.4473057853222,
+            "minor_bbox_width_mm": 682.9791958821188,
+            "effective_width_mm": 479.024139740243,
+            "aspect_ratio": 2.6062304635885547,
+            "orientation_rad": 0.0,
+            "effective_edge_count": 8
+          },
+          "holes": 0
+        },
+        {
+          "neighbor_id": "G003",
+          "shared_mm": 57.85087251780656,
+          "union_type": "Polygon",
+          "reasons": [],
+          "measure": {
+            "stone_id": "G003",
+            "area_mm2": 598474.1485012097,
+            "major_length_mm": 953.3077165658249,
+            "minor_bbox_width_mm": 940.4632892798038,
+            "effective_width_mm": 627.7869549374257,
+            "aspect_ratio": 1.5185210668495737,
+            "orientation_rad": 0.0,
+            "effective_edge_count": 10
+          },
+          "holes": 0
+        }
+      ]
+    },
+    "area": {
+      "scheduler": {
+        "planned_counts": {
+          "S": 6,
+          "M": 5,
+          "P": 8
+        },
+        "commit_area_shares": {
+          "S": 0.08150668527783447,
+          "M": 0.3789075884979488,
+          "P": 0.1827329242604974,
+          "unqualified": 0.3568528019637192
+        },
+        "planned_to_qualified": {
+          "S->S": 5,
+          "M->M": 4,
+          "P->P": 1,
+          "S->unqualified": 1,
+          "M->unqualified": 1,
+          "P->unqualified": 6,
+          "P->M": 1
+        }
+      },
+      "final_trial": {
+        "hard_errors": 7,
+        "raw_area_shares": {
+          "unqualified": 0.34203606681367044,
+          "M": 0.40048136891400554,
+          "S": 0.06697332005364076,
+          "P": 0.19050924421868315
+        },
+        "final_area_shares": {
+          "unqualified": 0.34203606681367044,
+          "M": 0.40048136891400554,
+          "S": 0.06697332005364076,
+          "P": 0.19050924421868315
+        },
+        "raw_failures": [
+          {
+            "stone_id": "G001",
+            "reasons": [
+              "ASPECT_RATIO_TOO_HIGH"
+            ],
+            "center_mm": [
+              274.68778910682073,
+              1643.6400003391204
+            ],
+            "boundary_contact_mm": 2205.8823529411757,
+            "measure": {
+              "stone_id": "G001",
+              "area_mm2": 607896.4730653377,
+              "major_length_mm": 1470.5882352941173,
+              "minor_bbox_width_mm": 735.2941176470586,
+              "effective_width_mm": 413.36960168442977,
+              "aspect_ratio": 3.5575626008822443,
+              "orientation_rad": 0.0,
+              "effective_edge_count": 10
+            }
+          },
+          {
+            "stone_id": "G007",
+            "reasons": [
+              "ASPECT_RATIO_TOO_HIGH"
+            ],
+            "center_mm": [
+              2676.714276825276,
+              1118.003649477745
+            ],
+            "boundary_contact_mm": 2499.9999999999995,
+            "measure": {
+              "stone_id": "G007",
+              "area_mm2": 1159314.3917720492,
+              "major_length_mm": 1778.6982499587589,
+              "minor_bbox_width_mm": 953.3077165658249,
+              "effective_width_mm": 651.7768777244422,
+              "aspect_ratio": 2.7289986968680955,
+              "orientation_rad": -1.5707963267948966,
+              "effective_edge_count": 12
+            }
+          },
+          {
+            "stone_id": "G009",
+            "reasons": [
+              "EFFECTIVE_EDGE_COUNT_LT_5",
+              "EFFECTIVE_WIDTH_TOO_SMALL",
+              "ASPECT_RATIO_TOO_HIGH"
+            ],
+            "center_mm": [
+              87.82873791061334,
+              1097.2146755321237
+            ],
+            "boundary_contact_mm": 294.1176470588234,
+            "measure": {
+              "stone_id": "G009",
+              "area_mm2": 60749.91914728526,
+              "major_length_mm": 470.96968566052425,
+              "minor_bbox_width_mm": 233.7438205322192,
+              "effective_width_mm": 128.98902200485554,
+              "aspect_ratio": 3.651238518908962,
+              "orientation_rad": 2.1780689835659763,
+              "effective_edge_count": 4
+            }
+          },
+          {
+            "stone_id": "G014",
+            "reasons": [
+              "EFFECTIVE_WIDTH_TOO_SMALL",
+              "ASPECT_RATIO_TOO_HIGH"
+            ],
+            "center_mm": [
+              2645.4143986587205,
+              184.18028678532647
+            ],
+            "boundary_contact_mm": 1470.588235294117,
+            "measure": {
+              "stone_id": "G014",
+              "area_mm2": 224255.61689735058,
+              "major_length_mm": 1176.4705882352937,
+              "minor_bbox_width_mm": 302.3032230677864,
+              "effective_width_mm": 190.61727436274808,
+              "aspect_ratio": 6.171899121778696,
+              "orientation_rad": 3.141592653589793,
+              "effective_edge_count": 7
+            }
+          }
+        ],
+        "final_failures": [
+          {
+            "stone_id": "G001",
+            "reasons": [
+              "ASPECT_RATIO_TOO_HIGH"
+            ],
+            "center_mm": [
+              274.68778910682073,
+              1643.6400003391204
+            ],
+            "boundary_contact_mm": 2205.8823529411757,
+            "measure": {
+              "stone_id": "G001",
+              "area_mm2": 607896.4730653377,
+              "major_length_mm": 1470.5882352941173,
+              "minor_bbox_width_mm": 735.2941176470586,
+              "effective_width_mm": 413.36960168442977,
+              "aspect_ratio": 3.5575626008822443,
+              "orientation_rad": 0.0,
+              "effective_edge_count": 10
+            }
+          },
+          {
+            "stone_id": "G007",
+            "reasons": [
+              "ASPECT_RATIO_TOO_HIGH"
+            ],
+            "center_mm": [
+              2676.714276825276,
+              1118.003649477745
+            ],
+            "boundary_contact_mm": 2499.9999999999995,
+            "measure": {
+              "stone_id": "G007",
+              "area_mm2": 1159314.3917720492,
+              "major_length_mm": 1778.6982499587589,
+              "minor_bbox_width_mm": 953.3077165658249,
+              "effective_width_mm": 651.7768777244422,
+              "aspect_ratio": 2.7289986968680955,
+              "orientation_rad": -1.5707963267948966,
+              "effective_edge_count": 12
+            }
+          },
+          {
+            "stone_id": "G009",
+            "reasons": [
+              "EFFECTIVE_EDGE_COUNT_LT_5",
+              "EFFECTIVE_WIDTH_TOO_SMALL",
+              "ASPECT_RATIO_TOO_HIGH"
+            ],
+            "center_mm": [
+              87.82873791061334,
+              1097.2146755321237
+            ],
+            "boundary_contact_mm": 294.1176470588234,
+            "measure": {
+              "stone_id": "G009",
+              "area_mm2": 60749.91914728526,
+              "major_length_mm": 470.96968566052425,
+              "minor_bbox_width_mm": 233.7438205322192,
+              "effective_width_mm": 128.98902200485554,
+              "aspect_ratio": 3.651238518908962,
+              "orientation_rad": 2.1780689835659763,
+              "effective_edge_count": 4
+            }
+          },
+          {
+            "stone_id": "G014",
+            "reasons": [
+              "EFFECTIVE_WIDTH_TOO_SMALL",
+              "ASPECT_RATIO_TOO_HIGH"
+            ],
+            "center_mm": [
+              2645.4143986587205,
+              184.18028678532647
+            ],
+            "boundary_contact_mm": 1470.588235294117,
+            "measure": {
+              "stone_id": "G014",
+              "area_mm2": 224255.61689735058,
+              "major_length_mm": 1176.4705882352937,
+              "minor_bbox_width_mm": 302.3032230677864,
+              "effective_width_mm": 190.61727436274808,
+              "aspect_ratio": 6.171899121778696,
+              "orientation_rad": 3.141592653589793,
+              "effective_edge_count": 7
+            }
+          }
+        ],
+        "raw_matches_final_wkb": true,
+        "area_mix_passed": false,
+        "formal_run_allowed": false
+      },
+      "small_stone_trace": [
+        {
+          "commit_index": 1,
+          "area_mm2": 90063.19815599149,
+          "center_mm": [
+            1809.579177386034,
+            1061.0204831920946
+          ],
+          "raw_stones": [
+            {
+              "stone_id": "G005",
+              "grade": "S",
+              "area_fraction": 5.827078901776223e-05
+            },
+            {
+              "stone_id": "G008",
+              "grade": "S",
+              "area_fraction": 0.9999417292109825
+            }
+          ],
+          "shaped_stones": [
+            {
+              "stone_id": "G005",
+              "grade": "S",
+              "area_fraction": 5.827078901776223e-05
+            },
+            {
+              "stone_id": "G008",
+              "grade": "S",
+              "area_fraction": 0.9999417292109825
+            }
+          ]
+        },
+        {
+          "commit_index": 5,
+          "area_mm2": 82779.53717804376,
+          "center_mm": [
+            880.7878004860609,
+            1319.135294070993
+          ],
+          "raw_stones": [
+            {
+              "stone_id": "G004",
+              "grade": "S",
+              "area_fraction": 1.0
+            }
+          ],
+          "shaped_stones": [
+            {
+              "stone_id": "G004",
+              "grade": "S",
+              "area_fraction": 1.0
+            }
+          ]
+        },
+        {
+          "commit_index": 7,
+          "area_mm2": 104584.79359294235,
+          "center_mm": [
+            1195.846360576295,
+            1379.3600231715895
+          ],
+          "raw_stones": [
+            {
+              "stone_id": "G003",
+              "grade": "S",
+              "area_fraction": 1.0
+            }
+          ],
+          "shaped_stones": [
+            {
+              "stone_id": "G003",
+              "grade": "S",
+              "area_fraction": 1.0
+            }
+          ]
+        },
+        {
+          "commit_index": 10,
+          "area_mm2": 107433.19407335021,
+          "center_mm": [
+            656.2243398972543,
+            751.7038857885873
+          ],
+          "raw_stones": [
+            {
+              "stone_id": "G013",
+              "grade": "M",
+              "area_fraction": 0.9999999999999999
+            }
+          ],
+          "shaped_stones": [
+            {
+              "stone_id": "G013",
+              "grade": "M",
+              "area_fraction": 0.9999999999999999
+            }
+          ]
+        },
+        {
+          "commit_index": 11,
+          "area_mm2": 104179.38866667912,
+          "center_mm": [
+            2177.0634234015156,
+            1266.7990272180195
+          ],
+          "raw_stones": [
+            {
+              "stone_id": "G005",
+              "grade": "S",
+              "area_fraction": 1.0
+            }
+          ],
+          "shaped_stones": [
+            {
+              "stone_id": "G005",
+              "grade": "S",
+              "area_fraction": 1.0
+            }
+          ]
+        }
+      ]
+    },
+    "area-plan": {
+      "scheduler": {
+        "planned_counts": {
+          "P": 6,
+          "M": 7,
+          "S": 8
+        },
+        "commit_area_shares": {
+          "P": 0.1961264951738453,
+          "M": 0.3755779184605896,
+          "S": 0.11229050695181808,
+          "unqualified": 0.316005079413747
+        },
+        "planned_to_qualified": {
+          "P->P": 1,
+          "M->M": 5,
+          "S->S": 7,
+          "M->unqualified": 2,
+          "P->unqualified": 5,
+          "S->unqualified": 1
+        }
+      },
+      "final_trial": {
+        "hard_errors": 6,
+        "raw_area_shares": {
+          "unqualified": 0.28554190624704745,
+          "M": 0.3971898940659306,
+          "S": 0.11288400985653299,
+          "P": 0.20438418983048887
+        },
+        "final_area_shares": {
+          "unqualified": 0.3105087738633331,
+          "M": 0.40150333449514075,
+          "S": 0.08078772849877718,
+          "P": 0.2072001631427488
+        },
+        "raw_failures": [
+          {
+            "stone_id": "G001",
+            "reasons": [
+              "ASPECT_RATIO_TOO_HIGH"
+            ],
+            "center_mm": [
+              825.8973148363618,
+              1763.4065109866517
+            ],
+            "boundary_contact_mm": 1323.5294117647059,
+            "measure": {
+              "stone_id": "G001",
+              "area_mm2": 325089.81689098873,
+              "major_length_mm": 1323.5294117647059,
+              "minor_bbox_width_mm": 514.8316632820301,
+              "effective_width_mm": 245.62341720652483,
+              "aspect_ratio": 5.38844963080966,
+              "orientation_rad": 0.0,
+              "effective_edge_count": 9
+            }
+          },
+          {
+            "stone_id": "G013",
+            "reasons": [
+              "ASPECT_RATIO_TOO_HIGH"
+            ],
+            "center_mm": [
+              2889.6108214942924,
+              676.0210640299181
+            ],
+            "boundary_contact_mm": 2352.9411764705883,
+            "measure": {
+              "stone_id": "G013",
+              "area_mm2": 501237.84014061885,
+              "major_length_mm": 1330.7524182764612,
+              "minor_bbox_width_mm": 1029.4117647058831,
+              "effective_width_mm": 376.6574708087344,
+              "aspect_ratio": 3.5330572772634943,
+              "orientation_rad": 1.5707963267948966,
+              "effective_edge_count": 11
+            }
+          },
+          {
+            "stone_id": "G016",
+            "reasons": [
+              "ASPECT_RATIO_TOO_HIGH"
+            ],
+            "center_mm": [
+              1203.6900350179012,
+              385.3706055621901
+            ],
+            "boundary_contact_mm": 1617.6470588235286,
+            "measure": {
+              "stone_id": "G016",
+              "area_mm2": 886923.7804506771,
+              "major_length_mm": 1797.2085735456762,
+              "minor_bbox_width_mm": 731.5157171028919,
+              "effective_width_mm": 493.50075083432483,
+              "aspect_ratio": 3.6417544867100404,
+              "orientation_rad": 3.141592653589793,
+              "effective_edge_count": 14
+            }
+          }
+        ],
+        "final_failures": [
+          {
+            "stone_id": "G001",
+            "reasons": [
+              "ASPECT_RATIO_TOO_HIGH"
+            ],
+            "center_mm": [
+              802.3493742330224,
+              1748.9653139047964
+            ],
+            "boundary_contact_mm": 1323.5294117647059,
+            "measure": {
+              "stone_id": "G001",
+              "area_mm2": 317948.79136442963,
+              "major_length_mm": 1323.5294117647059,
+              "minor_bbox_width_mm": 514.8316632820301,
+              "effective_width_mm": 240.22797569756906,
+              "aspect_ratio": 5.509472441423478,
+              "orientation_rad": 0.0,
+              "effective_edge_count": 12
+            }
+          },
+          {
+            "stone_id": "G007",
+            "reasons": [
+              "EFFECTIVE_WIDTH_TOO_SMALL",
+              "ASPECT_RATIO_TOO_HIGH"
+            ],
+            "center_mm": [
+              712.442237156369,
+              1088.406639461424
+            ],
+            "boundary_contact_mm": 0.0,
+            "measure": {
+              "stone_id": "G007",
+              "area_mm2": 94078.50673895839,
+              "major_length_mm": 521.3056358393058,
+              "minor_bbox_width_mm": 268.2682675953755,
+              "effective_width_mm": 180.46708163339022,
+              "aspect_ratio": 2.888646677948236,
+              "orientation_rad": 2.3732853498609274,
+              "effective_edge_count": 8
+            }
+          },
+          {
+            "stone_id": "G008",
+            "reasons": [
+              "EFFECTIVE_WIDTH_TOO_SMALL"
+            ],
+            "center_mm": [
+              887.9889311560376,
+              888.4703569708527
+            ],
+            "boundary_contact_mm": 0.0,
+            "measure": {
+              "stone_id": "G008",
+              "area_mm2": 71046.42503013281,
+              "major_length_mm": 405.6126426196953,
+              "minor_bbox_width_mm": 270.6464042532648,
+              "effective_width_mm": 175.1583100843983,
+              "aspect_ratio": 2.31569168727567,
+              "orientation_rad": -0.9301729920083449,
+              "effective_edge_count": 7
+            }
+          },
+          {
+            "stone_id": "G013",
+            "reasons": [
+              "ASPECT_RATIO_TOO_HIGH"
+            ],
+            "center_mm": [
+              2897.263781996647,
+              659.9880060640489
+            ],
+            "boundary_contact_mm": 2352.941176470589,
+            "measure": {
+              "stone_id": "G013",
+              "area_mm2": 499542.606976226,
+              "major_length_mm": 1330.7524182764612,
+              "minor_bbox_width_mm": 1029.4117647058831,
+              "effective_width_mm": 375.3835800826228,
+              "aspect_ratio": 3.5450469569914578,
+              "orientation_rad": 1.5707963267948966,
+              "effective_edge_count": 13
+            }
+          },
+          {
+            "stone_id": "G016",
+            "reasons": [
+              "ASPECT_RATIO_TOO_HIGH"
+            ],
+            "center_mm": [
+              1201.452118378943,
+              372.6563940038857
+            ],
+            "boundary_contact_mm": 1617.6470588235286,
+            "measure": {
+              "stone_id": "G016",
+              "area_mm2": 880436.313070252,
+              "major_length_mm": 1797.2085735456762,
+              "minor_bbox_width_mm": 731.5157171028919,
+              "effective_width_mm": 489.8910043219174,
+              "aspect_ratio": 3.6685886405146024,
+              "orientation_rad": 3.141592653589793,
+              "effective_edge_count": 20
+            }
+          }
+        ],
+        "raw_matches_final_wkb": false,
+        "area_mix_passed": false,
+        "formal_run_allowed": false
+      },
+      "small_stone_trace": [
+        {
+          "commit_index": 3,
+          "area_mm2": 81585.1761377275,
+          "center_mm": [
+            892.2344726668985,
+            888.4703569708527
+          ],
+          "raw_stones": [
+            {
+              "stone_id": "G008",
+              "grade": "S",
+              "area_fraction": 1.0000000000000002
+            }
+          ],
+          "shaped_stones": [
+            {
+              "stone_id": "G005",
+              "grade": "P",
+              "area_fraction": 0.0811208283938446
+            },
+            {
+              "stone_id": "G007",
+              "grade": "unqualified",
+              "area_fraction": 0.004035534772573594
+            },
+            {
+              "stone_id": "G008",
+              "grade": "unqualified",
+              "area_fraction": 0.8421691944732809
+            },
+            {
+              "stone_id": "G011",
+              "grade": "S",
+              "area_fraction": 0.02655468018518361
+            },
+            {
+              "stone_id": "G012",
+              "grade": "M",
+              "area_fraction": 0.04611976217511737
+            }
+          ]
+        },
+        {
+          "commit_index": 4,
+          "area_mm2": 103248.87919685422,
+          "center_mm": [
+            691.3863004788731,
+            1082.7123140592353
+          ],
+          "raw_stones": [
+            {
+              "stone_id": "G007",
+              "grade": "S",
+              "area_fraction": 0.9999999999999999
+            }
+          ],
+          "shaped_stones": [
+            {
+              "stone_id": "G005",
+              "grade": "P",
+              "area_fraction": 0.002674864928592481
+            },
+            {
+              "stone_id": "G007",
+              "grade": "unqualified",
+              "area_fraction": 0.90391308341461
+            },
+            {
+              "stone_id": "G008",
+              "grade": "unqualified",
+              "area_fraction": 0.0014580746668250975
+            },
+            {
+              "stone_id": "G012",
+              "grade": "M",
+              "area_fraction": 0.09195397698997235
+            }
+          ]
+        },
+        {
+          "commit_index": 6,
+          "area_mm2": 104910.12032412495,
+          "center_mm": [
+            1191.9262141085937,
+            664.7213675063217
+          ],
+          "raw_stones": [
+            {
+              "stone_id": "G011",
+              "grade": "S",
+              "area_fraction": 1.0
+            }
+          ],
+          "shaped_stones": [
+            {
+              "stone_id": "G005",
+              "grade": "P",
+              "area_fraction": 0.05300356110960564
+            },
+            {
+              "stone_id": "G011",
+              "grade": "S",
+              "area_fraction": 0.9418656728389028
+            },
+            {
+              "stone_id": "G016",
+              "grade": "unqualified",
+              "area_fraction": 0.005130766051491567
+            }
+          ]
+        },
+        {
+          "commit_index": 8,
+          "area_mm2": 94575.43155523033,
+          "center_mm": [
+            732.7615029911019,
+            1401.3645933972336
+          ],
+          "raw_stones": [
+            {
+              "stone_id": "G004",
+              "grade": "S",
+              "area_fraction": 0.9999999999999999
+            }
+          ],
+          "shaped_stones": [
+            {
+              "stone_id": "G003",
+              "grade": "M",
+              "area_fraction": 0.03979935145195832
+            },
+            {
+              "stone_id": "G004",
+              "grade": "S",
+              "area_fraction": 0.955746487854617
+            },
+            {
+              "stone_id": "G007",
+              "grade": "unqualified",
+              "area_fraction": 0.004454160693424229
+            }
+          ]
+        },
+        {
+          "commit_index": 11,
+          "area_mm2": 106791.74562220984,
+          "center_mm": [
+            2481.6569745693623,
+            356.4758779894999
+          ],
+          "raw_stones": [
+            {
+              "stone_id": "G014",
+              "grade": "S",
+              "area_fraction": 0.9999999999999999
+            }
+          ],
+          "shaped_stones": [
+            {
+              "stone_id": "G009",
+              "grade": "M",
+              "area_fraction": 0.054083044752898914
+            },
+            {
+              "stone_id": "G013",
+              "grade": "unqualified",
+              "area_fraction": 0.0008010797688230618
+            },
+            {
+              "stone_id": "G014",
+              "grade": "S",
+              "area_fraction": 0.9451158754782777
+            }
+          ]
+        },
+        {
+          "commit_index": 13,
+          "area_mm2": 85805.6031385492,
+          "center_mm": [
+            2616.4964312088478,
+            767.7201620024745
+          ],
+          "raw_stones": [
+            {
+              "stone_id": "G009",
+              "grade": "M",
+              "area_fraction": 0.014720341299219591
+            },
+            {
+              "stone_id": "G010",
+              "grade": "S",
+              "area_fraction": 0.9733985168229934
+            },
+            {
+              "stone_id": "G013",
+              "grade": "unqualified",
+              "area_fraction": 0.011881141877787302
+            }
+          ],
+          "shaped_stones": [
+            {
+              "stone_id": "G009",
+              "grade": "M",
+              "area_fraction": 0.03020451131522979
+            },
+            {
+              "stone_id": "G010",
+              "grade": "S",
+              "area_fraction": 0.9579143468069834
+            },
+            {
+              "stone_id": "G013",
+              "grade": "unqualified",
+              "area_fraction": 0.011881141877787302
+            }
+          ]
+        },
+        {
+          "commit_index": 17,
+          "area_mm2": 96826.08573621251,
+          "center_mm": [
+            2201.1393496635283,
+            274.71180889806385
+          ],
+          "raw_stones": [
+            {
+              "stone_id": "G015",
+              "grade": "S",
+              "area_fraction": 1.0
+            }
+          ],
+          "shaped_stones": [
+            {
+              "stone_id": "G009",
+              "grade": "M",
+              "area_fraction": 0.0016684517419915915
+            },
+            {
+              "stone_id": "G013",
+              "grade": "unqualified",
+              "area_fraction": 0.0077350246467590145
+            },
+            {
+              "stone_id": "G014",
+              "grade": "S",
+              "area_fraction": 0.08107106486195428
+            },
+            {
+              "stone_id": "G015",
+              "grade": "S",
+              "area_fraction": 0.906344593425066
+            },
+            {
+              "stone_id": "G016",
+              "grade": "unqualified",
+              "area_fraction": 0.0031808653242291892
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "B": {
+    "diagnose_guard_remnant": {
+      "target": "G010",
+      "neighbors": [
+        {
+          "neighbor_id": "G005",
+          "shared_mm": 202.29535490062037,
+          "union_type": "Polygon",
+          "reasons": [
+            "OUTSIDE_GRADE_LENGTH_BANDS"
+          ],
+          "measure": {
+            "stone_id": "G005",
+            "area_mm2": 437325.81291226234,
+            "major_length_mm": 1999.9999999999998,
+            "minor_bbox_width_mm": 387.3737234978621,
+            "effective_width_mm": 218.6629064561312,
+            "aspect_ratio": 9.146498747382404,
+            "orientation_rad": -1.5707963267948966,
+            "effective_edge_count": 13
+          },
+          "holes": 0
+        },
+        {
+          "neighbor_id": "G008",
+          "shared_mm": 367.8518069621638,
+          "union_type": "Polygon",
+          "reasons": [
+            "OUTSIDE_GRADE_LENGTH_BANDS"
+          ],
+          "measure": {
+            "stone_id": "G008",
+            "area_mm2": 1128349.1139202025,
+            "major_length_mm": 1911.7647058823532,
+            "minor_bbox_width_mm": 1098.4162890271082,
+            "effective_width_mm": 590.213382665952,
+            "aspect_ratio": 3.2391076888955777,
+            "orientation_rad": 3.141592653589793,
+            "effective_edge_count": 15
+          },
+          "holes": 0
+        }
+      ]
+    },
+    "area": {
+      "scheduler": {
+        "planned_counts": {
+          "S": 6,
+          "M": 5,
+          "P": 6
+        },
+        "commit_area_shares": {
+          "S": 0.09638783451762996,
+          "M": 0.454926376527721,
+          "P": 0.20449983461384103,
+          "unqualified": 0.24418595434080792
+        },
+        "planned_to_qualified": {
+          "S->S": 6,
+          "M->M": 5,
+          "P->P": 1,
+          "P->unqualified": 3,
+          "P->M": 2
+        }
+      },
+      "final_trial": {
+        "hard_errors": 3,
+        "raw_area_shares": {
+          "unqualified": 0.11440764987258784,
+          "M": 0.457254749888561,
+          "S": 0.08248849768502398,
+          "P": 0.34584910255382706
+        },
+        "final_area_shares": {
+          "unqualified": 0.125308176955627,
+          "M": 0.45646444905798844,
+          "S": 0.06879018133099822,
+          "P": 0.3494371926553863
+        },
+        "raw_failures": [
+          {
+            "stone_id": "G001",
+            "reasons": [
+              "ASPECT_RATIO_TOO_HIGH"
+            ],
+            "center_mm": [
+              1175.44365736003,
+              1611.8699840140353
+            ],
+            "boundary_contact_mm": 2499.999999999999,
+            "measure": {
+              "stone_id": "G001",
+              "area_mm2": 686445.899235527,
+              "major_length_mm": 1764.705882352941,
+              "minor_bbox_width_mm": 779.1963889478818,
+              "effective_width_mm": 388.9860095667987,
+              "aspect_ratio": 4.536682140106369,
+              "orientation_rad": 0.0,
+              "effective_edge_count": 13
+            }
+          }
+        ],
+        "final_failures": [
+          {
+            "stone_id": "G001",
+            "reasons": [
+              "ASPECT_RATIO_TOO_HIGH"
+            ],
+            "center_mm": [
+              1168.1214016345589,
+              1611.8699840140353
+            ],
+            "boundary_contact_mm": 2499.9999999999995,
+            "measure": {
+              "stone_id": "G001",
+              "area_mm2": 676289.2167795564,
+              "major_length_mm": 1764.705882352941,
+              "minor_bbox_width_mm": 779.1963889478818,
+              "effective_width_mm": 383.230556175082,
+              "aspect_ratio": 4.604815179577489,
+              "orientation_rad": 0.0,
+              "effective_edge_count": 20
+            }
+          },
+          {
+            "stone_id": "G014",
+            "reasons": [
+              "EFFECTIVE_WIDTH_TOO_SMALL",
+              "ASPECT_RATIO_TOO_HIGH"
+            ],
+            "center_mm": [
+              2142.2937459073046,
+              395.9911812920012
+            ],
+            "boundary_contact_mm": 0.0,
+            "measure": {
+              "stone_id": "G014",
+              "area_mm2": 75559.84495420546,
+              "major_length_mm": 468.62201257050697,
+              "minor_bbox_width_mm": 300.48579189194976,
+              "effective_width_mm": 161.23836039997593,
+              "aspect_ratio": 2.906392817490948,
+              "orientation_rad": 1.0328544396934647,
+              "effective_edge_count": 9
+            }
+          }
+        ],
+        "raw_matches_final_wkb": false,
+        "area_mix_passed": false,
+        "formal_run_allowed": false
+      },
+      "small_stone_trace": [
+        {
+          "commit_index": 1,
+          "area_mm2": 99826.82379581753,
+          "center_mm": [
+            1728.7794483274686,
+            806.6771749047618
+          ],
+          "raw_stones": [
+            {
+              "stone_id": "G006",
+              "grade": "S",
+              "area_fraction": 0.01262761131621426
+            },
+            {
+              "stone_id": "G009",
+              "grade": "S",
+              "area_fraction": 0.9740846581230662
+            },
+            {
+              "stone_id": "G012",
+              "grade": "S",
+              "area_fraction": 0.01328773056071962
+            }
+          ],
+          "shaped_stones": [
+            {
+              "stone_id": "G006",
+              "grade": "S",
+              "area_fraction": 0.013437267205132414
+            },
+            {
+              "stone_id": "G009",
+              "grade": "S",
+              "area_fraction": 0.981445566972175
+            },
+            {
+              "stone_id": "G012",
+              "grade": "S",
+              "area_fraction": 0.005117165822692593
+            }
+          ]
+        },
+        {
+          "commit_index": 4,
+          "area_mm2": 101698.97085808628,
+          "center_mm": [
+            1877.4683347630084,
+            1107.0108545525538
+          ],
+          "raw_stones": [
+            {
+              "stone_id": "G006",
+              "grade": "S",
+              "area_fraction": 0.9999891675668121
+            },
+            {
+              "stone_id": "G012",
+              "grade": "S",
+              "area_fraction": 1.0832433188090353e-05
+            }
+          ],
+          "shaped_stones": [
+            {
+              "stone_id": "G002",
+              "grade": "M",
+              "area_fraction": 0.005370317300231896
+            },
+            {
+              "stone_id": "G006",
+              "grade": "S",
+              "area_fraction": 0.9345329899520853
+            },
+            {
+              "stone_id": "G007",
+              "grade": "M",
+              "area_fraction": 0.020846754451598618
+            },
+            {
+              "stone_id": "G009",
+              "grade": "S",
+              "area_fraction": 0.03923910586289601
+            },
+            {
+              "stone_id": "G012",
+              "grade": "S",
+              "area_fraction": 1.0832433188090353e-05
+            }
+          ]
+        },
+        {
+          "commit_index": 6,
+          "area_mm2": 101032.66773961682,
+          "center_mm": [
+            648.3963100759856,
+            877.265254300386
+          ],
+          "raw_stones": [
+            {
+              "stone_id": "G008",
+              "grade": "S",
+              "area_fraction": 1.0
+            }
+          ],
+          "shaped_stones": [
+            {
+              "stone_id": "G008",
+              "grade": "S",
+              "area_fraction": 0.9956658070516166
+            },
+            {
+              "stone_id": "G010",
+              "grade": "M",
+              "area_fraction": 0.004334192948383099
+            }
+          ]
+        },
+        {
+          "commit_index": 8,
+          "area_mm2": 101485.10811518806,
+          "center_mm": [
+            2006.007252356494,
+            533.19271019347
+          ],
+          "raw_stones": [
+            {
+              "stone_id": "G012",
+              "grade": "S",
+              "area_fraction": 0.9999999999999999
+            }
+          ],
+          "shaped_stones": [
+            {
+              "stone_id": "G009",
+              "grade": "S",
+              "area_fraction": 0.0633846012399402
+            },
+            {
+              "stone_id": "G011",
+              "grade": "P",
+              "area_fraction": 0.005024589278019814
+            },
+            {
+              "stone_id": "G012",
+              "grade": "S",
+              "area_fraction": 0.93159080948204
+            }
+          ]
+        },
+        {
+          "commit_index": 10,
+          "area_mm2": 85449.2593414183,
+          "center_mm": [
+            2606.3016414716526,
+            648.7233117103185
+          ],
+          "raw_stones": [
+            {
+              "stone_id": "G013",
+              "grade": "P",
+              "area_fraction": 1.0
+            }
+          ],
+          "shaped_stones": [
+            {
+              "stone_id": "G013",
+              "grade": "P",
+              "area_fraction": 1.0
+            }
+          ]
+        },
+        {
+          "commit_index": 11,
+          "area_mm2": 88834.17725565276,
+          "center_mm": [
+            2158.1252711919524,
+            376.8509571463625
+          ],
+          "raw_stones": [
+            {
+              "stone_id": "G014",
+              "grade": "S",
+              "area_fraction": 1.0000000000000002
+            }
+          ],
+          "shaped_stones": [
+            {
+              "stone_id": "G012",
+              "grade": "S",
+              "area_fraction": 0.007554153220344697
+            },
+            {
+              "stone_id": "G013",
+              "grade": "P",
+              "area_fraction": 0.14187405911335588
+            },
+            {
+              "stone_id": "G014",
+              "grade": "unqualified",
+              "area_fraction": 0.8505717876662993
+            }
+          ]
+        }
+      ]
+    },
+    "area-plan": {
+      "scheduler": {
+        "planned_counts": {
+          "P": 7,
+          "M": 7,
+          "S": 8
+        },
+        "commit_area_shares": {
+          "P": 0.20718501249689755,
+          "M": 0.4346901344895557,
+          "S": 0.12845395393511033,
+          "unqualified": 0.22967089907843644
+        },
+        "planned_to_qualified": {
+          "P->P": 1,
+          "M->M": 6,
+          "S->S": 8,
+          "P->unqualified": 5,
+          "M->unqualified": 1,
+          "P->M": 1
+        }
+      },
+      "final_trial": {
+        "hard_errors": 6,
+        "raw_area_shares": {
+          "unqualified": 0.22544301012901907,
+          "S": 0.12845395393511033,
+          "M": 0.4389180234389731,
+          "P": 0.20718501249689755
+        },
+        "final_area_shares": {
+          "unqualified": 0.22544301012901907,
+          "S": 0.12845395393511033,
+          "M": 0.4389180234389731,
+          "P": 0.20718501249689755
+        },
+        "raw_failures": [
+          {
+            "stone_id": "G001",
+            "reasons": [
+              "ASPECT_RATIO_TOO_HIGH"
+            ],
+            "center_mm": [
+              105.5262993383777,
+              1688.5860841428796
+            ],
+            "boundary_contact_mm": 2205.8823529411757,
+            "measure": {
+              "stone_id": "G001",
+              "area_mm2": 458843.4270103628,
+              "major_length_mm": 1697.5677134481527,
+              "minor_bbox_width_mm": 633.6907705566989,
+              "effective_width_mm": 270.29462411154464,
+              "aspect_ratio": 6.280434614739522,
+              "orientation_rad": 0.0,
+              "effective_edge_count": 13
+            }
+          },
+          {
+            "stone_id": "G005",
+            "reasons": [
+              "ASPECT_RATIO_TOO_HIGH"
+            ],
+            "center_mm": [
+              2840.5152395796817,
+              1544.1176470588234
+            ],
+            "boundary_contact_mm": 2058.823529411765,
+            "measure": {
+              "stone_id": "G005",
+              "area_mm2": 373820.7175492878,
+              "major_length_mm": 1235.2941176470592,
+              "minor_bbox_width_mm": 823.5294117647059,
+              "effective_width_mm": 302.61677134942335,
+              "aspect_ratio": 4.082041164270763,
+              "orientation_rad": 3.141592653589793,
+              "effective_edge_count": 9
+            }
+          },
+          {
+            "stone_id": "G019",
+            "reasons": [
+              "ASPECT_RATIO_TOO_HIGH"
+            ],
+            "center_mm": [
+              1628.4882918900353,
+              277.7811424270635
+            ],
+            "boundary_contact_mm": 1764.7058823529414,
+            "measure": {
+              "stone_id": "G019",
+              "area_mm2": 504804.0821960227,
+              "major_length_mm": 1799.8345435510346,
+              "minor_bbox_width_mm": 555.6413456664163,
+              "effective_width_mm": 280.47249343267697,
+              "aspect_ratio": 6.4171517196678565,
+              "orientation_rad": 3.141592653589793,
+              "effective_edge_count": 13
+            }
+          },
+          {
+            "stone_id": "G020",
+            "reasons": [
+              "EFFECTIVE_EDGE_COUNT_LT_5",
+              "EFFECTIVE_WIDTH_TOO_SMALL",
+              "ASPECT_RATIO_TOO_HIGH"
+            ],
+            "center_mm": [
+              60.62193465614692,
+              54.84087489183974
+            ],
+            "boundary_contact_mm": 441.17647058823513,
+            "measure": {
+              "stone_id": "G020",
+              "area_mm2": 15189.834018441044,
+              "major_length_mm": 352.9411764705883,
+              "minor_bbox_width_mm": 88.23529411764684,
+              "effective_width_mm": 43.03786305224962,
+              "aspect_ratio": 8.200713312417584,
+              "orientation_rad": 0.0,
+              "effective_edge_count": 3
+            }
+          }
+        ],
+        "final_failures": [
+          {
+            "stone_id": "G001",
+            "reasons": [
+              "ASPECT_RATIO_TOO_HIGH"
+            ],
+            "center_mm": [
+              105.5262993383777,
+              1688.5860841428796
+            ],
+            "boundary_contact_mm": 2205.8823529411757,
+            "measure": {
+              "stone_id": "G001",
+              "area_mm2": 458843.4270103628,
+              "major_length_mm": 1697.5677134481527,
+              "minor_bbox_width_mm": 633.6907705566989,
+              "effective_width_mm": 270.29462411154464,
+              "aspect_ratio": 6.280434614739522,
+              "orientation_rad": 0.0,
+              "effective_edge_count": 13
+            }
+          },
+          {
+            "stone_id": "G005",
+            "reasons": [
+              "ASPECT_RATIO_TOO_HIGH"
+            ],
+            "center_mm": [
+              2840.5152395796817,
+              1544.1176470588234
+            ],
+            "boundary_contact_mm": 2058.823529411765,
+            "measure": {
+              "stone_id": "G005",
+              "area_mm2": 373820.7175492878,
+              "major_length_mm": 1235.2941176470592,
+              "minor_bbox_width_mm": 823.5294117647059,
+              "effective_width_mm": 302.61677134942335,
+              "aspect_ratio": 4.082041164270763,
+              "orientation_rad": 3.141592653589793,
+              "effective_edge_count": 9
+            }
+          },
+          {
+            "stone_id": "G019",
+            "reasons": [
+              "ASPECT_RATIO_TOO_HIGH"
+            ],
+            "center_mm": [
+              1628.4882918900353,
+              277.7811424270635
+            ],
+            "boundary_contact_mm": 1764.7058823529414,
+            "measure": {
+              "stone_id": "G019",
+              "area_mm2": 504804.0821960227,
+              "major_length_mm": 1799.8345435510346,
+              "minor_bbox_width_mm": 555.6413456664163,
+              "effective_width_mm": 280.47249343267697,
+              "aspect_ratio": 6.4171517196678565,
+              "orientation_rad": 3.141592653589793,
+              "effective_edge_count": 13
+            }
+          },
+          {
+            "stone_id": "G020",
+            "reasons": [
+              "EFFECTIVE_EDGE_COUNT_LT_5",
+              "EFFECTIVE_WIDTH_TOO_SMALL",
+              "ASPECT_RATIO_TOO_HIGH"
+            ],
+            "center_mm": [
+              60.62193465614692,
+              54.84087489183974
+            ],
+            "boundary_contact_mm": 441.17647058823513,
+            "measure": {
+              "stone_id": "G020",
+              "area_mm2": 15189.834018441044,
+              "major_length_mm": 352.9411764705883,
+              "minor_bbox_width_mm": 88.23529411764684,
+              "effective_width_mm": 43.03786305224962,
+              "aspect_ratio": 8.200713312417584,
+              "orientation_rad": 0.0,
+              "effective_edge_count": 3
+            }
+          }
+        ],
+        "raw_matches_final_wkb": true,
+        "area_mix_passed": false,
+        "formal_run_allowed": false
+      },
+      "small_stone_trace": [
+        {
+          "commit_index": 3,
+          "area_mm2": 99955.17985928195,
+          "center_mm": [
+            1478.7695669291102,
+            641.3366476826862
+          ],
+          "raw_stones": [
+            {
+              "stone_id": "G014",
+              "grade": "S",
+              "area_fraction": 1.0
+            }
+          ],
+          "shaped_stones": [
+            {
+              "stone_id": "G014",
+              "grade": "S",
+              "area_fraction": 1.0
+            }
+          ]
+        },
+        {
+          "commit_index": 4,
+          "area_mm2": 110567.62267141716,
+          "center_mm": [
+            1261.7652943618732,
+            1522.977724655057
+          ],
+          "raw_stones": [
+            {
+              "stone_id": "G008",
+              "grade": "S",
+              "area_fraction": 1.0
+            }
+          ],
+          "shaped_stones": [
+            {
+              "stone_id": "G008",
+              "grade": "S",
+              "area_fraction": 1.0
+            }
+          ]
+        },
+        {
+          "commit_index": 6,
+          "area_mm2": 94950.2876517033,
+          "center_mm": [
+            785.3960760627776,
+            1344.5542850528745
+          ],
+          "raw_stones": [
+            {
+              "stone_id": "G009",
+              "grade": "S",
+              "area_fraction": 0.9999999999999999
+            }
+          ],
+          "shaped_stones": [
+            {
+              "stone_id": "G009",
+              "grade": "S",
+              "area_fraction": 0.9999999999999999
+            }
+          ]
+        },
+        {
+          "commit_index": 8,
+          "area_mm2": 108215.53442310706,
+          "center_mm": [
+            561.1722337596282,
+            538.9606488292143
+          ],
+          "raw_stones": [
+            {
+              "stone_id": "G015",
+              "grade": "S",
+              "area_fraction": 1.0000000000000002
+            }
+          ],
+          "shaped_stones": [
+            {
+              "stone_id": "G015",
+              "grade": "S",
+              "area_fraction": 1.0000000000000002
+            }
+          ]
+        },
+        {
+          "commit_index": 11,
+          "area_mm2": 88852.8401895621,
+          "center_mm": [
+            900.8813603969222,
+            1642.070750561488
+          ],
+          "raw_stones": [
+            {
+              "stone_id": "G006",
+              "grade": "S",
+              "area_fraction": 0.9999999999999999
+            }
+          ],
+          "shaped_stones": [
+            {
+              "stone_id": "G006",
+              "grade": "S",
+              "area_fraction": 0.9999999999999999
+            }
+          ]
+        },
+        {
+          "commit_index": 13,
+          "area_mm2": 88778.14360172118,
+          "center_mm": [
+            1481.3863771865251,
+            1722.8408382961507
+          ],
+          "raw_stones": [
+            {
+              "stone_id": "G004",
+              "grade": "S",
+              "area_fraction": 0.9999999999999999
+            }
+          ],
+          "shaped_stones": [
+            {
+              "stone_id": "G004",
+              "grade": "S",
+              "area_fraction": 0.9999999999999999
+            }
+          ]
+        },
+        {
+          "commit_index": 15,
+          "area_mm2": 87472.51492870247,
+          "center_mm": [
+            329.55786137903516,
+            1675.0776056654508
+          ],
+          "raw_stones": [
+            {
+              "stone_id": "G003",
+              "grade": "S",
+              "area_fraction": 0.9999999999999999
+            }
+          ],
+          "shaped_stones": [
+            {
+              "stone_id": "G003",
+              "grade": "S",
+              "area_fraction": 0.9999999999999999
+            }
+          ]
+        },
+        {
+          "commit_index": 17,
+          "area_mm2": 91931.6002851667,
+          "center_mm": [
+            1754.756436237249,
+            1747.4360583997225
+          ],
+          "raw_stones": [
+            {
+              "stone_id": "G002",
+              "grade": "S",
+              "area_fraction": 1.0
+            }
+          ],
+          "shaped_stones": [
+            {
+              "stone_id": "G002",
+              "grade": "S",
+              "area_fraction": 1.0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "author_name": "WorkBuddy",
+  "endpoint": "WorkBuddy Windows",
+  "session_id": "NSS-WB-20261213-0047",
+  "timestamp": "2026-12-13T13:40:00+08:00",
+  "task": "G0-EDGE",
+  "issue": 5,
+  "branch": "feature/growth-edge-ceiling",
+  "base_sha": "05f3173440964287767f4865b2935e65c6976386",
+  "summary": "接续 PR #38：从真实轮廓与共享缝定位当前 A/B 超 8 条真实有效边的根因（角点 87-96% 来自共享缝、相邻角点间距 60-200mm 横跨 140mm 合并窗口、缝整形全程被拒），实现共享缝真实轮廓修复并接入生成主流程出口；A 超边 6->4、B 11->4，级配与闭合零回退，B 五块已批准合格小板等级/邻接集/面积全部保住，DXF 节点化导出回读通过且真实漏号仍被拒",
+  "files": [
+    "development/records/G0-EDGE/A/A-6m2-repaired.dxf",
+    "development/records/G0-EDGE/A/A-repaired-geometry.json",
+    "development/records/G0-EDGE/A/A-technical.json",
+    "development/records/G0-EDGE/B/B-6m2-repaired.dxf",
+    "development/records/G0-EDGE/B/B-missing-label.dxf",
+    "development/records/G0-EDGE/B/B-noded.dxf",
+    "development/records/G0-EDGE/B/B-repaired-geometry.json",
+    "development/records/G0-EDGE/B/B-technical.json",
+    "development/records/G0-EDGE/README.md",
+    "development/records/G0-EDGE/preview/A-reference-vs-repaired.png",
+    "development/records/G0-EDGE/preview/A-repaired-paving.png",
+    "development/records/G0-EDGE/preview/B-reference-vs-repaired.png",
+    "development/records/G0-EDGE/preview/B-repaired-paving.png",
+    "development/records/G0-EDGE/requirements-win.txt",
+    "development/records/G0-EDGE/scripts/check_ab_technical.py",
+    "development/records/G0-EDGE/scripts/edge_ceiling.py",
+    "development/records/G0-EDGE/scripts/real_contour_repair.py",
+    "development/records/G0-EDGE/scripts/run_growth_fixes.py",
+    "development/updates/G0-EDGE-Work-01.json"
+  ],
+  "validation": [
+    "根因实测: A 超8边 6/13、B 11/18; 角点来源共享缝占比 A 62/68、B 70/78; 相邻角点间距 60-200mm 横跨 140mm 语义合并窗口",
+    "缝整形诊断: A/B 六个幅度全部被拒回退, raw 与 shaped 边数逐块相同; 修改整形逻辑两轮结果逐字节相同, 已停止该路线",
+    "修复后 A: 超8边 6->4, 少边 0, 闭合错误 0, 覆盖缺口 0.0 mm2, P/M/S 38.37/51.63/10.00 (V2.0 容差全过), 小板聚集 0, DXF 导出回读通过",
+    "修复后 B: 超8边 11->4, 少边 0, 闭合错误 0, 覆盖缺口 0.0 mm2, P/M/S 33.68/54.57/11.75 (V2.0 容差全过), 小板聚集 0, DXF 导出回读通过",
+    "B 五块已批准合格小板: G006/G008/G009/G012/RESTORED-S 等级均为 S 未变, S 邻接数与邻接集完全一致, 面积变化 -2.06%..+0.50%, G009 邻接集前后同为 G004/G005/G006/G011/G012",
+    "DXF 节点化: 18 块全闭合, 18 编号齐全, 层色 4/251/7 正确, 无重复缝与部分重叠缝, 最大单块面积差 0.000852 mm2, 删除真实编号的负向反例仍被拒",
+    "python3 tools/verify_governance.py: PASS; 治理单测 29/29 PASS; verify_attribution 覆盖检查 PASS",
+    "未通过/未验证: A/B 各仍有 4 块超 8 边 (A G003/G008/G009/G006, B G001/G011/G013/G002); 与参考图的板块密度差距明显 (A 13 块 vs 参考约 60 块); 正式 120 m2 样板未运行; 加工/排样/编号索引/大样/统计未验证"
+  ],
+  "bug_origin": "非新增BUG修复。定位 0.8.6 候选在当前 A-r2/B-r2 参考上产出 10..28 条真实有效边的根因：共享缝链上的真实轮廓转折过多，且候选把 balanced 硬编码为 False 以致级配豁免与 V2.0 §6.4 冲突。",
+  "cost_record": {
+    "extra_paid_resources_started": false,
+    "usage_tokens_credits_cost": "未提供；平台未暴露实际账单，不编造",
+    "execution": "单一执行端；无子代理并发；依赖安装约 55 秒；实验 12 组分离变量 + 6 组参数扫描，每组单次生成 6-10 秒，同类失败两轮无新证据即停止"
+  }
+}

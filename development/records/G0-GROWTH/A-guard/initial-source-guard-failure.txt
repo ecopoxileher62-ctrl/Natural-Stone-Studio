@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "run_candidate.py", line 147, in <module>
+    main()
+  File "run_candidate.py", line 94, in main
+    install(global_graph_generator, width_floors.pop())
+  File "growth_guard.py", line 54, in install
+    raise ValueError('Finalization source must match the verified 0.8.6 candidate')
+ValueError: Finalization source must match the verified 0.8.6 candidate
+
+exit=1

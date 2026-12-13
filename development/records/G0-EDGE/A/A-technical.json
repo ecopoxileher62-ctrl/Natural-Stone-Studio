@@ -1,0 +1,163 @@
+{
+  "style": "A",
+  "fixture": "reserve/A-edge-wide-geometry.json",
+  "elapsed_s": 0.374,
+  "stone_count": 13,
+  "edges_before": {
+    "EXTRA-S": 5,
+    "G002": 8,
+    "G003": 12,
+    "G004": 10,
+    "G005": 8,
+    "G006": 10,
+    "G007": 10,
+    "G008": 15,
+    "G009": 11,
+    "G010": 7,
+    "RESERVE-S1": 6,
+    "RESERVE-S2": 6,
+    "RESERVE-S3": 6
+  },
+  "edges_after": {
+    "EXTRA-S": 5,
+    "G002": 8,
+    "G003": 12,
+    "G004": 8,
+    "G005": 6,
+    "G006": 9,
+    "G007": 8,
+    "G008": 11,
+    "G009": 10,
+    "G010": 6,
+    "RESERVE-S1": 6,
+    "RESERVE-S2": 6,
+    "RESERVE-S3": 6
+  },
+  "over_eight_before": {
+    "G003": 12,
+    "G004": 10,
+    "G006": 10,
+    "G007": 10,
+    "G008": 15,
+    "G009": 11
+  },
+  "over_eight_after": {
+    "G003": 12,
+    "G006": 9,
+    "G008": 11,
+    "G009": 10
+  },
+  "under_five_after": {},
+  "closed_region_errors": [],
+  "coverage_gap_mm2": 0.0,
+  "overlap_mm2": 1e-09,
+  "area_ratio_before": {
+    "P": 0.386882,
+    "M": 0.513103,
+    "S": 0.100015
+  },
+  "area_ratio_after": {
+    "P": 0.383696,
+    "M": 0.516288,
+    "S": 0.100015
+  },
+  "area_ratio_within_v2_tolerance": {
+    "P": true,
+    "M": true,
+    "S": true
+  },
+  "grade_counts_after": {
+    "P": 3,
+    "M": 6,
+    "S": 4,
+    "U": 0
+  },
+  "small_boards_after": [
+    "EXTRA-S",
+    "RESERVE-S1",
+    "RESERVE-S2",
+    "RESERVE-S3"
+  ],
+  "clustered_small_boards_after": [],
+  "approved_small_boards": {},
+  "reserved_small_boards": {
+    "RESERVE-S1": "S",
+    "RESERVE-S2": "S"
+  },
+  "dxf_roundtrip": {
+    "node_grid_mm": 1e-06,
+    "node_region_count": 13,
+    "node_max_area_delta_mm2": 0.001120098,
+    "node_dangles_mm": 0.0,
+    "node_cuts_mm": 0.0,
+    "node_invalid_mm": 0.0,
+    "audit": {
+      "valid": true,
+      "outline_entities": 1,
+      "internal_seam_entities": 22,
+      "label_entities": 13,
+      "layer_colors": {
+        "0A-景观主线": 4,
+        "OF-填充": 251,
+        "0F-铺装编号": 7
+      },
+      "duplicate_internal_seams": 0,
+      "partial_overlap_pairs": 0
+    },
+    "bytes": 27095,
+    "sha256": "8ddde314030920bf33712bb4c8eb819191fdbf4121503b1d69b424904563a4ee",
+    "readback_stones": 13,
+    "readback_numbers": 13,
+    "readback_passed": true,
+    "missing_label_rejected": "原图编号未覆盖全部闭合板块。",
+    "removed_label": "P03",
+    "passed": true
+  },
+  "repair_log": [
+    {
+      "stage": 1,
+      "turn_deg": 18.0,
+      "edges": {
+        "EXTRA-S": 5,
+        "G002": 8,
+        "G003": 12,
+        "G004": 8,
+        "G005": 6,
+        "G006": 9,
+        "G007": 8,
+        "G008": 11,
+        "G009": 10,
+        "G010": 6,
+        "RESERVE-S1": 6,
+        "RESERVE-S2": 6,
+        "RESERVE-S3": 6
+      }
+    },
+    {
+      "stage": 2,
+      "round": 0,
+      "stone": "G003",
+      "result": "would drop below five edges"
+    },
+    {
+      "stage": 2,
+      "round": 0,
+      "stone": "G006",
+      "result": "no improvement",
+      "before": 9,
+      "after": 9
+    },
+    {
+      "stage": 2,
+      "round": 0,
+      "stone": "G008",
+      "result": "would drop below five edges"
+    },
+    {
+      "stage": 2,
+      "round": 0,
+      "stone": "G009",
+      "result": "would drop below five edges"
+    }
+  ]
+}
