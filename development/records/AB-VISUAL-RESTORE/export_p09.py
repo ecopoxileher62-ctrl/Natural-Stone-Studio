@@ -71,8 +71,10 @@ def directed_check(p):
     return len(ring)*2
 
 
-def verify(folder,cycles=True):
-    row=selected()
+def verify(folder,cycles=True,*,candidate=None):
+    row=selected() if candidate is None else candidate
+    if row.get('errors'):
+        raise ValueError('Rejected machining candidate')
     parent,pts,fixed,rim,prior,p05,amplitudes,background=context()
     original,_,source_hashes=load_cases('A',SRC)
     doc=ezdxf.readfile(folder/PAIR)

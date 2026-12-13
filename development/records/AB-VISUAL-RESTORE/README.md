@@ -101,3 +101,5 @@ python development/records/AB-VISUAL-RESTORE/stock_export_gate.py final-stones.g
 [最新环起点修复与加工缝缓弯](FROZEN-RING-CURVES.md)保留原方案。31 件新计数稳定，A/B 固定邻区已叠加复核。A 仍有直贯缝，整图与视觉未放行。
 
 [A P09 五件分区与实际 CAD](P09-FIVE-PIECES.md)替代局部六件方案，最长近直段从 781 降至 541 mm，保留 P05 与冻结共缝。R05 短向总余量 2.36 mm，加工损耗及整图门未放行。
+
+[P09 余量复核与离线试算](P09-LOSS.md)保留五件和 P05。新 R05 每侧可扣约 16 mm，示例损耗下 P05-02 超限。工厂参数和完整 A/B 仍待核实。
