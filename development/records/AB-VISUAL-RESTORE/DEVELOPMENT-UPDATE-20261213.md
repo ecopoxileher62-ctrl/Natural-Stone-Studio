@@ -39,3 +39,12 @@
 - [新增历史几何只读审计源码](audit_frozen_irregular.py)及 [原始历史审计结果 JSON](original-irregular-historical-audit.json)。执行方式：
   `python development/records/AB-VISUAL-RESTORE/audit_frozen_irregular.py /资料空间/stone-visual-baseline-and-irregular.zip --output audit.json`。实际以资料库 ZIP 本地执行成功，读取原始 NPZ/JSON、原版审核函数；不重新生成石材。历史自检 A-L、B-L、A-angled、B-angled 的石材分别 120/109/117/97，四岔及共缝归属错误全部 0；少于5边的筛查数量分别 0/4/3/1，角度或长宽比筛查异常分别 4/6/9/3。这些是**历史检查程序的筛查，不是总纲施工门通过证明**。历史样本虽报告约120㎡，不能冒充本轮正式120㎡测试。
 - 下一步真实阻塞：A/B矩形原生成会话参数（winning seed、原日志、如有原几何文件）仍未找到；6.7MB二进制交付包仍未同步 GitHub；本轮提交的审计脚本和 JSON 已可由 Codex 在仓库读取。不要按默认种子重跑，不让用户重验旧图。
+
+## 2026-12-13｜ChatGPT / Chat｜AB-FROZEN-RECT-05（后续冻结样板精确恢复）
+- 从 Project Library 原始 `stone-visual-baseline-and-irregular.zip` 的 README 原文确认：**2026年12月8日用户视觉确认的是冻结矩形 `frozen/A-contact-fit.png` 与 `frozen/B-staggered.png`，二者有冻结的原始共享缝 NPZ 快照**。其身份/源码阶段不得与更早的 `A-balanced.png`/`B-balanced.png` 混为一谈，三张目前锁定的效果文件也不得删除。此前一直追查早期 balanced 的未知 winning seeds，不应阻止已冻结几何的施工技术开发。
+- 真实执行**无随机数原快照复绘**，`A-seams.npz` 351 根共享缝，`B-seams.npz` 294 根；使用同包 `adjust_seam_amplitude.render`，相对各自冻结 PNG 像素差 **0 / 0**。
+- README 实存参数：A seed 1022、内投点101、形态拟合权重0.5；B seed 1020、内投点80、形态拟合权重1.0，另有三处错缝后处理；roughness 0.68、gain 1、单参考、12000×10000mm、默认接缝0mm。该参数属于**后续冻结版**，禁止移植到早期 balanced 文件。
+- 原 NPZ SHA-256：A `e61d81f0cb3b806e8f3189d9f69ea0ec8d67d1152e5445af3d12b521fa12e7d6`；B `3b5bc6d800b6e43b66677416c5249cbcb39ebef17e8fc2c1278a4b6d1038f78e`。
+- 新派生 DXF：A SHA256 `3db63027b450545930a87780885ce01fb333feb2f1baa4e9ac5e8c482d6bccdd`；B `93ce1ea9cf4c18269ac6de8ecfc46297a72f07ad339b80666a6608a96542da18`。**仅用于保留冻结原几何，非原历史 CAD，不代表已经通过编号、施工图或任意边界生成等技术硬门。**
+- 已提交 [无随机复绘及派生DXF源码](replay_frozen_rectangular.py)和 [准确哈希/参数/验收边界清单](frozen-rectangular-original-replay.json)。脚本以本地原包运行并获取上述零像素差结果；仓库源码可在其他端按原包复核。仓库中尚未纳入原始二进制 NPZ、派生 DXF 及6.7MB异形交付包，**仍非完全同步**。
+- 下一技术动作优先在冻结 NPZ 基础上做共享边拓扑 / 有效边 / 原料 1200×600 / 节点/长直通缝/闭合覆盖的只读全图诊断；任何修复只能限定共享缝局部、留有图像回归检查，不得损害已冻结视觉。正式新 120㎡ 及软件完整施工功能验收在 A/B 完整技术放行后执行。
