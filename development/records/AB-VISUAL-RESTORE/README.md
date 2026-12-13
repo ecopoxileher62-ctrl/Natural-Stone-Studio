@@ -99,3 +99,5 @@ python development/records/AB-VISUAL-RESTORE/stock_export_gate.py final-stones.g
 [最新 P05 修复与相邻加工缝校验](FROZEN-ADJACENT-CUTS.md)已修复 P05 条片，保留旧三组分切。A/B 两组相邻小样读回闭合编号 12/10 件。B 四件环起点计数与新增缝观感尚有问题，未放行整图。
 
 [最新环起点修复与加工缝缓弯](FROZEN-RING-CURVES.md)保留原方案。31 件新计数稳定，A/B 固定邻区已叠加复核。A 仍有直贯缝，整图与视觉未放行。
+
+[A P09 五件分区与实际 CAD](P09-FIVE-PIECES.md)替代局部六件方案，最长近直段从 781 降至 541 mm，保留 P05 与冻结共缝。R05 短向总余量 2.36 mm，加工损耗及整图门未放行。

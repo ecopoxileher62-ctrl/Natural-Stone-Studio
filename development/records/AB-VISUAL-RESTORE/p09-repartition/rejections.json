@@ -1,0 +1,40 @@
+{
+  "initial_skeleton": {
+    "tested": 12,
+    "passed": 0,
+    "reason": "End piece aspect > 2.6. First sample [301,469,576,34,170] measured 3.05 and 2.77 at the ends.",
+    "first_plan": [
+      301,
+      469,
+      576,
+      34,
+      170
+    ]
+  },
+  "four_way": {
+    "path": [
+      519,
+      640,
+      96,
+      262,
+      404
+    ],
+    "node": [
+      5646.232349,
+      613.093127
+    ],
+    "degree": 4,
+    "reason": "Original third neighbour not visible inside pair."
+  },
+  "legacy": {
+    "anchor": [
+      6610.262128,
+      1425.542658
+    ],
+    "cases": "curves.json",
+    "restored": "restored.json",
+    "legacy_edges": 9,
+    "circular_edges": 8,
+    "reason": "5.61 degree group crosses the source seam endpoint, same outcome after reverting the adjacent curve."
+  }
+}
