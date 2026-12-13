@@ -26,3 +26,5 @@
 
 
 REPO-03署名要求已合入PR #16；REPO-04通用接续与源码恢复见Issue #17。可执行任务与输入见development/NEXT-ACTIONS.json，领取前核查实时Issue/PR。恢复包已可取得，G0仍未通过。
+
+2026-12-13，#6 / draft PR #43：B 五块原始小板哈希已锁定。真实生长前沿的两轮固定 A/B 小样均卡在首块大板超 8 边。完整 A/B 技术门和正式 120 m² 待验证。接续见 [前沿诊断](development/records/G0-PIN-CORNERS/frontier/README.md)。
