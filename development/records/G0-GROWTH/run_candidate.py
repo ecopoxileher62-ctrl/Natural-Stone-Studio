@@ -72,7 +72,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source_root', type=Path)
     parser.add_argument('style', choices=SEEDS)
-    parser.add_argument('mode', choices=('baseline', 'vector', 'guard', 'boundary'))
+    parser.add_argument('mode', choices=('baseline', 'vector', 'guard', 'boundary', 'area', 'area-plan'))
     parser.add_argument('output', type=Path)
     args = parser.parse_args()
     sys.path.insert(0, str(args.source_root.resolve()))
@@ -82,16 +82,18 @@ def main():
 
     cases = check_notch_equivalence(semantic_geometry.substantial_notch_count)
     preset = load_bound_profile(args.style, style_preset)
-    if args.mode in ('guard', 'boundary'):
+    area_mode = args.mode in ('area', 'area-plan')
+    if args.mode in ('guard', 'boundary') or area_mode:
         from growth_guard import install
-        from natural_stone_studio.core.grading import GradingConfig
+        from natural_stone_studio.core.grading import GradeClassifier, GradingConfig
 
         bands = GradingConfig().bands
         width_floors = {band.min_effective_width_mm for band in bands}
         aspect_caps = {band.max_aspect_ratio for band in bands}
         if len(width_floors) != 1 or len(aspect_caps) != 1:
             raise ValueError('Trial assumes common width and aspect constraints across grade bands')
-        install(global_graph_generator, width_floors.pop(), boundary_first=args.mode == 'boundary')
+        install(global_graph_generator, width_floors.pop(), boundary_first=args.mode == 'boundary',
+                grade_classifier=GradeClassifier() if area_mode else None, planned_grades=args.mode == 'area-plan')
         preset = replace(preset, config=replace(
             preset.config, max_aspect_ratio=min(preset.config.max_aspect_ratio, aspect_caps.pop()),
         ))
@@ -125,6 +127,10 @@ def main():
     }
     geometry_bytes = (json.dumps(geometry, default=lambda value: value.wkb_hex, sort_keys=True) + '\n').encode()
     (args.output / 'geometry.json').write_bytes(geometry_bytes)
+    if area_mode:
+        trace = global_graph_generator.diagnostic_grade_trace
+        (args.output / 'grade-trace.json').write_text(json.dumps(trace, indent=2) + '\n',
+                                                    encoding='utf-8', newline='\n')
     write_preview(boundary, topology, args.output / 'diagnostic.svg')
     report = {
         'style': args.style, 'seed': generated.seed, 'mode': args.mode,
