@@ -1,0 +1,24 @@
+{
+  "author_name": "Codex",
+  "endpoint": "Codex Desktop Windows",
+  "session_id": "G0-REF-DIAG-01a26cea",
+  "timestamp": "2026-12-13T10:20:31+08:00",
+  "task": "G0-REF-DIAG",
+  "issue": 6,
+  "branch": "codex/g0-current-reference-probe",
+  "base_sha": "d90cd13760e89faed37ba0191c02db6be009e960",
+  "summary": "用原图和有界诊断解释 A/B 的跨缝差异，量化轮廓简化影响，并验证真实档案的绑定与审批。",
+  "files": [
+    "development/records/G0-REF-PROBE/diagnostics/A-seam-samples.png",
+    "development/records/G0-REF-PROBE/diagnostics/A-support.json",
+    "development/records/G0-REF-PROBE/diagnostics/B-seam-samples.png",
+    "development/records/G0-REF-PROBE/diagnostics/B-support.json",
+    "development/records/G0-REF-PROBE/diagnostics/FOLLOWUP.md",
+    "development/records/G0-REF-PROBE/diagnostics/binding.json",
+    "development/records/G0-REF-PROBE/diagnostics/check_binding.py",
+    "development/records/G0-REF-PROBE/diagnostics/check_support.py",
+    "development/updates/G0-REF-DIAG-Codex-01.json"
+  ],
+  "validation": ["A/B SHA 匹配，各执行一次诊断，3 个合成反例通过，重现先前窄阈值结果。", "逐个查看 4 个原图缝定位，记录 A 确认共享缝与 B 外框短接触。", "两档轮廓栅格对照完成；8 个档案绑定场景通过。未执行生成。", "Git merge-tree 确认 #25 与 main 两个索引文件冲突，未写入 #25。"],
+  "cost_record": {"extra_paid_resources_started": false, "usage_tokens_credits_cost": "平台未提供"}
+}

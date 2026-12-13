@@ -1,0 +1,14 @@
+{
+  "author_name": "Codex",
+  "endpoint": "Codex Desktop Windows",
+  "session_id": "G0-REF-PROBE-01a26cea",
+  "timestamp": "2026-12-13T09:27:00+08:00",
+  "task": "G0-REF-PROBE",
+  "issue": 6,
+  "branch": "codex/g0-current-reference-probe",
+  "base_sha": "f7f5da0dcd2b258e0b1c87d4f5f9aae56788b142",
+  "summary": "在原始恢复候选上核验当前 A-r2/B-r2 线稿解析路径并保存具备准确来源身份的诊断档案。",
+  "files": ["development/records/G0-REF-PROBE/README.md", "development/records/G0-REF-PROBE/probe.py", "development/records/G0-REF-PROBE/result.json", "development/updates/G0-REF-PROBE-Codex-01.json"],
+  "validation": ["verify_recovery.py 实跑 CRC PASS、223/223 源码清单及 64/64 wheel 匹配", "两张锁定原图各跑 auto/linework，4/4 成功且原图和 profile 哈希匹配，保留人工审核状态。未运行生成器。"],
+  "cost_record": {"extra_paid_resources_started": false, "usage_tokens_credits_cost": "平台未提供"}
+}
