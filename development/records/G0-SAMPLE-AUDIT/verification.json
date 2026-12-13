@@ -1,0 +1,225 @@
+{
+  "A-large": {
+    "source_path": "120/A-120m2-geometry.json",
+    "geometry_sha256_lf": "b3ce0379bb89a04fa5decafc4fde32d094f72a482b08abef95d1b5a062384ba5",
+    "actual_bounds_mm": [
+      0.0,
+      0.0,
+      12000.0,
+      12000.0
+    ],
+    "area_m2": 144.0,
+    "stone_count": 255,
+    "effective_edge_histogram": {
+      "2": 6,
+      "3": 5,
+      "4": 6,
+      "5": 3,
+      "6": 2,
+      "7": 11,
+      "8": 34,
+      "9": 38,
+      "10": 52,
+      "11": 44,
+      "12": 33,
+      "13": 8,
+      "14": 7,
+      "15": 4,
+      "16": 1,
+      "17": 1
+    },
+    "strict_area_report": {
+      "area_ratio": {
+        "P": 0.23555272405656272,
+        "M": 0.6655163199141679,
+        "S": 0.000609173485455617
+      },
+      "area_ratio_unqualified": 0.09832178254381371,
+      "area_ratio_denominator_mm2": 144000000.0,
+      "area_ratio_within_v2_tolerance": {
+        "P": false,
+        "M": false,
+        "S": false
+      }
+    },
+    "unqualified_reason_counts": {
+      "EFFECTIVE_EDGE_COUNT_LT_5": 17,
+      "EFFECTIVE_WIDTH_TOO_SMALL": 10,
+      "ASPECT_RATIO_TOO_HIGH": 30,
+      "OUTSIDE_GRADE_LENGTH_BANDS": 8
+    },
+    "archived_area_ratio": {
+      "P": 0.315904,
+      "M": 0.681084,
+      "S": 0.003011
+    }
+  },
+  "B-large": {
+    "source_path": "120/B-120m2-geometry.json",
+    "geometry_sha256_lf": "ea2253a0537550b907f3c3b14630cda03d00067d014d6eea256cf79e92aa1e6a",
+    "actual_bounds_mm": [
+      0.0,
+      0.0,
+      12000.0,
+      12000.0
+    ],
+    "area_m2": 144.0,
+    "stone_count": 256,
+    "effective_edge_histogram": {
+      "2": 6,
+      "3": 3,
+      "4": 3,
+      "5": 6,
+      "6": 5,
+      "7": 12,
+      "8": 30,
+      "9": 57,
+      "10": 53,
+      "11": 38,
+      "12": 23,
+      "13": 10,
+      "14": 5,
+      "15": 2,
+      "16": 1,
+      "17": 2
+    },
+    "strict_area_report": {
+      "area_ratio": {
+        "P": 0.1762084348380219,
+        "M": 0.7228377098279001,
+        "S": 0.0032185220662012885
+      },
+      "area_ratio_unqualified": 0.09773533326787699,
+      "area_ratio_denominator_mm2": 144000000.0,
+      "area_ratio_within_v2_tolerance": {
+        "P": false,
+        "M": false,
+        "S": false
+      }
+    },
+    "unqualified_reason_counts": {
+      "EFFECTIVE_EDGE_COUNT_LT_5": 12,
+      "OUTSIDE_GRADE_LENGTH_BANDS": 8,
+      "ASPECT_RATIO_TOO_HIGH": 31,
+      "EFFECTIVE_WIDTH_TOO_SMALL": 9
+    },
+    "archived_area_ratio": {
+      "P": 0.261214,
+      "M": 0.733545,
+      "S": 0.005242
+    }
+  },
+  "A-small": {
+    "source_path": "A/A-repaired-geometry.json",
+    "geometry_sha256_lf": "bd8a2cfc83ceb58d10d9cba340d9ae9da592ed6006da176ceea6e25b7d691719",
+    "actual_bounds_mm": [
+      0.0,
+      0.0,
+      3000.0,
+      2000.0
+    ],
+    "area_m2": 6.0,
+    "stone_count": 13,
+    "effective_edge_histogram": {
+      "5": 1,
+      "6": 5,
+      "8": 3,
+      "9": 1,
+      "10": 1,
+      "11": 1,
+      "12": 1
+    },
+    "strict_area_report": {
+      "area_ratio": {
+        "P": 0.28860590526443775,
+        "M": 0.48290669630548305,
+        "S": 0.10001505909839571
+      },
+      "area_ratio_unqualified": 0.1284723393316835,
+      "area_ratio_denominator_mm2": 6000000.0,
+      "area_ratio_within_v2_tolerance": {
+        "P": false,
+        "M": true,
+        "S": true
+      }
+    },
+    "unqualified_reason_counts": {
+      "ASPECT_RATIO_TOO_HIGH": 2
+    },
+    "archived_area_ratio": null
+  },
+  "B-small": {
+    "source_path": "B/B-repaired-geometry.json",
+    "geometry_sha256_lf": "e7970564f6101e8ba8af789a11df19ecfd10b4bd8fff7c888e673bd34a0393df",
+    "actual_bounds_mm": [
+      0.0,
+      0.0,
+      3000.0,
+      2000.0
+    ],
+    "area_m2": 6.0,
+    "stone_count": 18,
+    "effective_edge_histogram": {
+      "5": 6,
+      "6": 5,
+      "7": 3,
+      "10": 1,
+      "12": 1,
+      "13": 1,
+      "14": 1
+    },
+    "strict_area_report": {
+      "area_ratio": {
+        "P": 0.33677948810954084,
+        "M": 0.5457177841668603,
+        "S": 0.11750272772359871
+      },
+      "area_ratio_unqualified": 0.0,
+      "area_ratio_denominator_mm2": 6000000.0,
+      "area_ratio_within_v2_tolerance": {
+        "P": true,
+        "M": true,
+        "S": true
+      }
+    },
+    "unqualified_reason_counts": {},
+    "archived_area_ratio": null
+  },
+  "b_pinned_small_boards": {
+    "G006": {
+      "exact_wkb_preserved": false,
+      "symmetric_difference_mm2": 1676.9913764569278,
+      "pinned_effective_edges": 7,
+      "repaired_effective_edges": 6,
+      "grade_valid_now": true
+    },
+    "G008": {
+      "exact_wkb_preserved": false,
+      "symmetric_difference_mm2": 1916.8576879110792,
+      "pinned_effective_edges": 10,
+      "repaired_effective_edges": 6,
+      "grade_valid_now": true
+    },
+    "G009": {
+      "exact_wkb_preserved": false,
+      "symmetric_difference_mm2": 3582.490228392015,
+      "pinned_effective_edges": 8,
+      "repaired_effective_edges": 5,
+      "grade_valid_now": true
+    },
+    "G012": {
+      "exact_wkb_preserved": false,
+      "symmetric_difference_mm2": 3445.710475550236,
+      "pinned_effective_edges": 9,
+      "repaired_effective_edges": 5,
+      "grade_valid_now": true
+    },
+    "RESTORED-S": {
+      "exact_wkb_preserved": false,
+      "symmetric_difference_mm2": 427.01360273889486,
+      "pinned_effective_edges": 7,
+      "repaired_effective_edges": 7,
+      "grade_valid_now": true
+    }
+  }
+}
