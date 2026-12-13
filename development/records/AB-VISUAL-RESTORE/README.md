@@ -53,3 +53,11 @@ Codex / Codex Desktop Windows / AB-RESTORE-01a26cea。关联 Issue #6、#3、dra
 [源码谱系对照](source-lineage.json)直接从仓库的两个原 ZIP 取指纹。0.8.6 恢复包内 25 份版本清单没有匹配四个补交脚本的 SHA-256。0.8.6 内两份同名 detail 脚本即使统一换行，源码与语法树也不同，生成和复核逻辑发生了实质变更。0.8.6 A/B 专用入口内置的 A 1022、B 1020 不能据此归给已确认的 balanced 图。此处仅排除已查版本，无法由清单反推实际参数。
 
 仓库远端分支和本地交付目录本轮无新增历史后续原件。现阶段直接可核验的最高优先级输入为 12 月 8 日之后的同批交付 ZIP、运行日志或原 CAD。唯一有效复现前提是取得能与锁定图或同批 CAD 对证的历史调用。未运行生成。
+
+## 2026-12-13 ChatGPT 原始异形证据恢复及交接状态
+
+已从 Project Library 同批历史归档恢复异形四宫格的四份原始共享缝 NPZ、原始 JSON 选中种子、独立 PNG 和生成代码；原始几何复绘四单图均像素差 0。种子依次为 A-L 1024、B-L 1021、A-angled 1027、B-angled 1023。参见 [原始种子结构化清单](irregular-original-selected-seeds.json) 和 [技术取证报告](FORENSIC-ORIGINAL-DELIVERY-20261213.md)。
+
+**同步范围特别声明：** 以上两份取证文字已提交 PR #43，但 6,696,613 字节的 `NSS-20261208-irregular-evidence-and-derived-CAD.zip`（原始 NPZ/PNG/JSON + 新导出 DXF）**尚未上传 GitHub**，原包只在资料库及聊天交付工件中。派生 DXF 不得标成历史原 CAD。不能称全部成果已入库。详见 [本轮正式交接日志](DEVELOPMENT-UPDATE-20261213.md)，其中明确原始资料空间目录、SHA-256、缺项与下一步。
+
+两张矩形 A-balanced/B-balanced 实际获胜种子、完整原始运行日志和原 CAD 仍缺，不允许把异形四宫格种子移植过去。未运行新生成、施工硬门或正式 120㎡；已验收视觉无需用户重复验收。
