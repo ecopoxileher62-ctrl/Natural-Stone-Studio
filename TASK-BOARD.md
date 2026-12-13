@@ -4,7 +4,7 @@
 
 | 任务 | Issue | 状态 | 下一行动 / 验收 |
 |---|---|---|---|
-| MIG-001 资产盘点 | #3 | 待端点领取 | 精确源码ZIP/wheel已恢复，历史全量盘点仍待完成；已知包不重复寻找 |
+| MIG-001 资产盘点 | #3 | PARTIAL | 默认分支固定快照索引及[历史缺口](migration/LIBRARY-INVENTORY-GAPS-2026-12-13.md)已有证据；待有 Library 权限的端领取并续查历史原件 |
 | MIG-002 候选比较 | #5 | IN PROGRESS（Codex #25 持有写入权） | 审计矩阵已入库；Windows 实机证据已补（development/records/WIN-RUN，PR #33）：历史夹具几何等价、"历史A摘要FAIL"根因为跨shapely版本WKB序列化差异；当前A-r2自定义参考路径Windows超时不可用 |
 | G0 唯一恢复基线 | #6 | NOT VERIFIED | 协调#3/#5、总工验收及用户基线批准 |
 | MIG-004 原图迁移 | #10 | PASS | 已合入main，5/5独立clone哈希通过，A/B独立上传位置链仍未核验 |

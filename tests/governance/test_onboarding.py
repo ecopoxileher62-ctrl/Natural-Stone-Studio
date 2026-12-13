@@ -34,7 +34,7 @@ class OnboardingTests(unittest.TestCase):
             with self.assertRaises(ValueError):verify(ROOT,p)
             self.assertEqual((p/'keep.txt').read_text(),'preserve')
     def test_prompt_has_no_frozen_gate_or_version(self):
-        prompt=(ROOT/'docs/UNIVERSAL-START-PROMPT.md').read_text()
+        prompt=(ROOT/'docs/UNIVERSAL-START-PROMPT.md').read_text(encoding='utf-8')
         self.assertNotIn('0.8.6',prompt)
         self.assertNotIn('G0',prompt)
         self.assertIn('START-HERE.md',prompt)

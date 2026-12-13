@@ -1,0 +1,59 @@
+Windows NT 10.0.26100 / Python 3.12.16 / default GBK mode
+Initial baseline unittest: 29 run, 7 UnicodeDecodeError (GBK decoding UTF-8).
+Public GitHub releases API: {"status":200,"link":null,"body":"[]"}
+Git inventory: 100 paths, 6023365 bytes; 0 LFS pointers.
+Identity lock comparison: current ABCDE 5/5, V2.0 1/1. Recovery ZIP historical A/B 2/2.
+
+> python tools/verify_governance.py
+PASS: five frozen originals, master V2.0, entry links, control files and state consistency
+Evidence presence is not proof of approval; product and endpoint acceptance remain separate.
+exit=0
+
+> python tools/verify_recovery.py
+{
+  "source_sha256": "c1eceddf83c66579d54ba569480834c3542652e19a7ae68ea16c31da8ff677c6",
+  "wheel_sha256": "6b6748fbd28edf5f9fb272350eb8c68c0ae324ce7b8fbba00761105a193bb762",
+  "crc": "PASS",
+  "source_manifest_matched": 223,
+  "wheel_package_files_matched": 64,
+  "source_file_count": 224,
+  "scope": "Exact recovery candidate only; no G0, runtime, visual or production acceptance"
+}
+exit=0
+
+> python -m unittest discover -s tests/governance -v
+test_alias_keys_accepted (test_attribution.AttributionTests.test_alias_keys_accepted) ... ok
+test_missing_name (test_attribution.AttributionTests.test_missing_name) ... ok
+test_named (test_attribution.AttributionTests.test_named) ... ok
+test_no_new_log (test_attribution.AttributionTests.test_no_new_log) ... ok
+test_old_log_edited (test_attribution.AttributionTests.test_old_log_edited) ... ok
+test_placeholder_alias_rejected (test_attribution.AttributionTests.test_placeholder_alias_rejected) ... ok
+test_timezone_required (test_attribution.AttributionTests.test_timezone_required) ... ok
+test_uncovered_file (test_attribution.AttributionTests.test_uncovered_file) ... ok
+test_broken_entry_link (test_integrity.IntegrityTests.test_broken_entry_link) ... ok
+test_clean (test_integrity.IntegrityTests.test_clean) ... ok
+test_crlf_does_not_hide_lock_change (test_integrity.IntegrityTests.test_crlf_does_not_hide_lock_change) ... ok
+test_early_parallel_writes (test_integrity.IntegrityTests.test_early_parallel_writes) ... ok
+test_inconsistent_gate (test_integrity.IntegrityTests.test_inconsistent_gate) ... ok
+test_lock_replaced_with_manifest (test_integrity.IntegrityTests.test_lock_replaced_with_manifest) ... ok
+test_manifest_path_escape (test_integrity.IntegrityTests.test_manifest_path_escape) ... ok
+test_manifest_relabelled (test_integrity.IntegrityTests.test_manifest_relabelled) ... ok
+test_original_changed (test_integrity.IntegrityTests.test_original_changed) ... ok
+test_pass_without_evidence (test_integrity.IntegrityTests.test_pass_without_evidence) ... ok
+test_spec_changed (test_integrity.IntegrityTests.test_spec_changed) ... ok
+test_windows_crlf_checkout (test_integrity.IntegrityTests.test_windows_crlf_checkout) ... ok
+test_blocked_and_owned_tasks_are_not_suggested (test_onboarding.OnboardingTests.test_blocked_and_owned_tasks_are_not_suggested) ... ok
+test_corrupt_artifact_rejected (test_onboarding.OnboardingTests.test_corrupt_artifact_rejected) ... ok
+test_extraction_refuses_existing_workspace (test_onboarding.OnboardingTests.test_extraction_refuses_existing_workspace) ... ok
+test_prompt_has_no_frozen_gate_or_version (test_onboarding.OnboardingTests.test_prompt_has_no_frozen_gate_or_version) ... ok
+test_recovered_artifact_identity (test_onboarding.OnboardingTests.test_recovered_artifact_identity) ... ok
+test_task_selection_uses_current_gate (test_onboarding.OnboardingTests.test_task_selection_uses_current_gate) ... ok
+test_alias_keys_are_accepted (test_startup.StartupLogTests.test_alias_keys_are_accepted) ... ok
+test_incomplete_log_is_reported (test_startup.StartupLogTests.test_incomplete_log_is_reported) ... ok
+test_unreadable_log_is_reported_not_fatal (test_startup.StartupLogTests.test_unreadable_log_is_reported_not_fatal) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 1.538s
+
+OK
+exit=0
