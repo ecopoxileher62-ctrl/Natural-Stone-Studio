@@ -1,0 +1,147 @@
+{
+  "P05_straight": {
+    "budget_seconds": 25,
+    "candidate_limit": 1800,
+    "observed": 1005,
+    "nonexclusive_failures": {
+      "area_or_count": 580,
+      "EFFECTIVE_WIDTH_TOO_SMALL": 447,
+      "OUTSIDE_5_TO_8": 403,
+      "ASPECT_RATIO_TOO_HIGH": 394,
+      "EFFECTIVE_EDGE_COUNT_LT_5": 87
+    },
+    "best_chord_mm": [
+      [
+        7340.24550715381,
+        649.5413749384531
+      ],
+      [
+        7291.72028841579,
+        193.00700005375214
+      ]
+    ],
+    "edges": [
+      5,
+      11
+    ],
+    "effective_width_mm": [
+      229.98668709873968,
+      215.95499642086546
+    ]
+  },
+  "P09": {
+    "original_file": "A-P09-rejected.dxf",
+    "cause": "P09-02 8 local / 9 global, same polygon. WKB evidence in P09.json",
+    "third_seam": {
+      "tested": 60,
+      "qualified": 0
+    },
+    "first_seam": {
+      "tested": 24,
+      "qualified": 0,
+      "local_edges_01_02": [
+        [
+          8,
+          7
+        ],
+        [
+          9,
+          7
+        ],
+        [
+          9,
+          7
+        ],
+        [
+          9,
+          7
+        ],
+        [
+          9,
+          7
+        ],
+        [
+          9,
+          7
+        ],
+        [
+          9,
+          7
+        ],
+        [
+          9,
+          7
+        ],
+        [
+          9,
+          7
+        ],
+        [
+          9,
+          7
+        ],
+        [
+          9,
+          7
+        ],
+        [
+          9,
+          7
+        ],
+        [
+          9,
+          7
+        ],
+        [
+          9,
+          7
+        ],
+        [
+          9,
+          7
+        ],
+        [
+          9,
+          7
+        ],
+        [
+          9,
+          7
+        ],
+        [
+          9,
+          7
+        ],
+        [
+          9,
+          7
+        ],
+        [
+          9,
+          7
+        ],
+        [
+          10,
+          7
+        ],
+        [
+          10,
+          7
+        ],
+        [
+          10,
+          7
+        ],
+        [
+          10,
+          6
+        ]
+      ]
+    }
+  },
+  "P35": {
+    "initial": "neighbour-attempts.json",
+    "failed": "P35-05",
+    "reason": "EFFECTIVE_WIDTH_TOO_SMALL"
+  }
+}

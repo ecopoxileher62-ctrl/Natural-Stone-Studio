@@ -95,3 +95,5 @@ python development/records/AB-VISUAL-RESTORE/stock_export_gate.py final-stones.g
 最新施工诊断见 [冻结版闭合与编号](FROZEN-CLOSURE-AND-NUMBERING.md)。A/B 已在原缝派生 CAD 恢复完整闭合、双归属、逐块编号且复绘零像素差；原料和有效边硬门仍失败。
 
 [冻结版原料分切小样](FROZEN-MACHINING-PROBE.md)已实测 A/B 四块固定编号板。三块全部通过局部几何和装箱门，A P05 宽度／长宽比仍失败。原缝与试验加工缝分别存放。
+
+[最新 P05 修复与相邻加工缝校验](FROZEN-ADJACENT-CUTS.md)已修复 P05 条片，保留旧三组分切。A/B 两组相邻小样读回闭合编号 12/10 件。B 四件环起点计数与新增缝观感尚有问题，未放行整图。
