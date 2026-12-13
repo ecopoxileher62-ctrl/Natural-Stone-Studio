@@ -5,6 +5,8 @@ on:
       - 'development/records/AB-VISUAL-RESTORE/stock_fit_continuous.py'
       - 'development/records/AB-VISUAL-RESTORE/test_stock_fit_continuous.py'
       - '.github/workflows/frozen-stock-fit.yml'
+      - 'development/records/AB-VISUAL-RESTORE/stock_export_gate.py'
+      - 'development/records/AB-VISUAL-RESTORE/test_stock_export_gate.py'
   workflow_dispatch:
 jobs:
   continuous-stock-fit:
@@ -15,5 +17,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install --disable-pip-version-check numpy pytest
-      - run: python -m pytest -q development/records/AB-VISUAL-RESTORE/test_stock_fit_continuous.py
+      - run: python -m pip install --disable-pip-version-check numpy shapely pytest
+      - run: python -m pytest -q development/records/AB-VISUAL-RESTORE/test_stock_fit_continuous.py development/records/AB-VISUAL-RESTORE/test_stock_export_gate.py
