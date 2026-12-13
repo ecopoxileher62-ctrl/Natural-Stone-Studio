@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "dxf_replay.py", line 88, in <module>
+    run()
+  File "dxf_replay.py", line 62, in run
+    recovered = parse(path)
+                ^^^^^^^^^^^
+  File "<isolated DXF area parity test>", line 41, in read_paving_review
+ValueError: 缝线未完整围合铺装，或存在重复缝线。
+exit=1

@@ -1,0 +1,85 @@
+{
+  "style": "B",
+  "seed": 1020,
+  "mode": "boundary",
+  "source_sha256": "b0d1d9787763bc02966dd958c4c178f46a91b864f63fcd876a5af6bdaad20416",
+  "boundary_mm": [
+    0.0,
+    0.0,
+    3000.0,
+    2000.0
+  ],
+  "numpy": "2.2.6",
+  "shapely": "2.1.2",
+  "geos": "3.13.1",
+  "synthetic_notch_cases_passed": 29,
+  "elapsed_s": 6.2971325000034994,
+  "notch_calls": 5942,
+  "notch_elapsed_s": 2.4207767000916647,
+  "stone_count": 12,
+  "seam_count": 94,
+  "engine_accepted": false,
+  "closed_region_errors": [],
+  "overlap_mm2": 9.313225746154785e-10,
+  "missing_mm2": 0.0,
+  "issues": [
+    {
+      "code": "GRADE:G001:EFFECTIVE_EDGE_COUNT_LT_5",
+      "severity": "HARD_ERROR",
+      "message": "G001:EFFECTIVE_EDGE_COUNT_LT_5"
+    },
+    {
+      "code": "GRADE:G001:EFFECTIVE_WIDTH_TOO_SMALL",
+      "severity": "HARD_ERROR",
+      "message": "G001:EFFECTIVE_WIDTH_TOO_SMALL"
+    },
+    {
+      "code": "GRADE:G002:EFFECTIVE_EDGE_COUNT_LT_5",
+      "severity": "HARD_ERROR",
+      "message": "G002:EFFECTIVE_EDGE_COUNT_LT_5"
+    },
+    {
+      "code": "GRADE:G002:EFFECTIVE_WIDTH_TOO_SMALL",
+      "severity": "HARD_ERROR",
+      "message": "G002:EFFECTIVE_WIDTH_TOO_SMALL"
+    },
+    {
+      "code": "GRADE:G006:ASPECT_RATIO_TOO_HIGH",
+      "severity": "HARD_ERROR",
+      "message": "G006:ASPECT_RATIO_TOO_HIGH"
+    },
+    {
+      "code": "GRADE:G007:ASPECT_RATIO_TOO_HIGH",
+      "severity": "HARD_ERROR",
+      "message": "G007:ASPECT_RATIO_TOO_HIGH"
+    },
+    {
+      "code": "GRADE_COUNT_RATIO_OUTSIDE_TOLERANCE",
+      "severity": "WARNING",
+      "message": "GRADE_COUNT_RATIO_OUTSIDE_TOLERANCE"
+    },
+    {
+      "code": "GRADE_AREA_RATIO_OUTSIDE_ACCEPTANCE",
+      "severity": "WARNING",
+      "message": "GRADE_AREA_RATIO_OUTSIDE_ACCEPTANCE"
+    }
+  ],
+  "generator_warnings": [
+    "FACES_BELOW_MINIMUM_SEMANTIC_EDGES:2",
+    "UNCLASSIFIED_BY_MEASURED_PMS:4"
+  ],
+  "shaper_warnings": [
+    "SCALE_1_REJECTED:G001:UNDER_EFFECTIVE_EDGES",
+    "SCALE_0.7_REJECTED:G001:UNDER_EFFECTIVE_EDGES",
+    "SCALE_0.45_REJECTED:G001:UNDER_EFFECTIVE_EDGES",
+    "SCALE_0.25_REJECTED:G001:UNDER_EFFECTIVE_EDGES",
+    "SCALE_0.12_REJECTED:G001:UNDER_EFFECTIVE_EDGES",
+    "SCALE_0_REJECTED:G002:UNDER_EFFECTIVE_EDGES,G001:UNDER_EFFECTIVE_EDGES",
+    "CURVE_SHAPING_REJECTED_TO_PRESERVE_PLANAR_TOPOLOGY"
+  ],
+  "geometry_sha256": "522da1092891db72f95dd5fcaf14f560da245ce355511d6c182c3aec06902fa4",
+  "issue_counts": {
+    "HARD_ERROR": 6,
+    "WARNING": 2
+  }
+}

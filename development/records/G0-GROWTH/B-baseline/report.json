@@ -1,0 +1,101 @@
+{
+  "style": "B",
+  "seed": 1020,
+  "mode": "baseline",
+  "source_sha256": "b0d1d9787763bc02966dd958c4c178f46a91b864f63fcd876a5af6bdaad20416",
+  "boundary_mm": [
+    0.0,
+    0.0,
+    3000.0,
+    2000.0
+  ],
+  "numpy": "2.2.6",
+  "shapely": "2.1.2",
+  "geos": "3.13.1",
+  "synthetic_notch_cases_passed": 29,
+  "elapsed_s": 8.675977299993974,
+  "notch_calls": 5973,
+  "notch_elapsed_s": 4.775440100165724,
+  "stone_count": 12,
+  "seam_count": 88,
+  "engine_accepted": false,
+  "closed_region_errors": [],
+  "overlap_mm2": 2.7939677238464355e-09,
+  "missing_mm2": 3.725290298461914e-09,
+  "issues": [
+    {
+      "code": "GRADE:G001:ASPECT_RATIO_TOO_HIGH",
+      "severity": "HARD_ERROR",
+      "message": "G001:ASPECT_RATIO_TOO_HIGH"
+    },
+    {
+      "code": "GRADE:G002:ASPECT_RATIO_TOO_HIGH",
+      "severity": "HARD_ERROR",
+      "message": "G002:ASPECT_RATIO_TOO_HIGH"
+    },
+    {
+      "code": "GRADE:G007:EFFECTIVE_EDGE_COUNT_LT_5",
+      "severity": "HARD_ERROR",
+      "message": "G007:EFFECTIVE_EDGE_COUNT_LT_5"
+    },
+    {
+      "code": "GRADE:G007:EFFECTIVE_WIDTH_TOO_SMALL",
+      "severity": "HARD_ERROR",
+      "message": "G007:EFFECTIVE_WIDTH_TOO_SMALL"
+    },
+    {
+      "code": "GRADE:G009:ASPECT_RATIO_TOO_HIGH",
+      "severity": "HARD_ERROR",
+      "message": "G009:ASPECT_RATIO_TOO_HIGH"
+    },
+    {
+      "code": "GRADE:G011:EFFECTIVE_EDGE_COUNT_LT_5",
+      "severity": "HARD_ERROR",
+      "message": "G011:EFFECTIVE_EDGE_COUNT_LT_5"
+    },
+    {
+      "code": "GRADE:G011:EFFECTIVE_WIDTH_TOO_SMALL",
+      "severity": "HARD_ERROR",
+      "message": "G011:EFFECTIVE_WIDTH_TOO_SMALL"
+    },
+    {
+      "code": "GRADE:G012:EFFECTIVE_WIDTH_TOO_SMALL",
+      "severity": "HARD_ERROR",
+      "message": "G012:EFFECTIVE_WIDTH_TOO_SMALL"
+    },
+    {
+      "code": "GRADE:G012:ASPECT_RATIO_TOO_HIGH",
+      "severity": "HARD_ERROR",
+      "message": "G012:ASPECT_RATIO_TOO_HIGH"
+    },
+    {
+      "code": "GRADE_COUNT_RATIO_OUTSIDE_TOLERANCE",
+      "severity": "WARNING",
+      "message": "GRADE_COUNT_RATIO_OUTSIDE_TOLERANCE"
+    },
+    {
+      "code": "GRADE_AREA_RATIO_OUTSIDE_ACCEPTANCE",
+      "severity": "WARNING",
+      "message": "GRADE_AREA_RATIO_OUTSIDE_ACCEPTANCE"
+    }
+  ],
+  "generator_warnings": [
+    "STOCK_DIMENSION_VIOLATIONS:3",
+    "FACES_BELOW_MINIMUM_SEMANTIC_EDGES:2",
+    "UNCLASSIFIED_BY_MEASURED_PMS:6"
+  ],
+  "shaper_warnings": [
+    "SCALE_1_REJECTED:G001:ASPECT_RATIO,G007:UNDER_EFFECTIVE_EDGES,G007:STOCK_UNDERSIZE,G011:UNDER_EFFECTIVE_EDGES,G011:STOCK_UNDERSIZE,G012:STOCK_UNDERSIZE",
+    "SCALE_0.7_REJECTED:G001:ASPECT_RATIO,G007:UNDER_EFFECTIVE_EDGES,G007:STOCK_UNDERSIZE,G011:UNDER_EFFECTIVE_EDGES,G011:STOCK_UNDERSIZE,G012:STOCK_UNDERSIZE",
+    "SCALE_0.45_REJECTED:G001:ASPECT_RATIO,G007:UNDER_EFFECTIVE_EDGES,G007:STOCK_UNDERSIZE,G011:UNDER_EFFECTIVE_EDGES,G011:STOCK_UNDERSIZE,G012:STOCK_UNDERSIZE",
+    "SCALE_0.25_REJECTED:G001:ASPECT_RATIO,G007:UNDER_EFFECTIVE_EDGES,G007:STOCK_UNDERSIZE,G011:UNDER_EFFECTIVE_EDGES,G011:STOCK_UNDERSIZE,G012:STOCK_UNDERSIZE",
+    "SCALE_0.12_REJECTED:G001:ASPECT_RATIO,G007:UNDER_EFFECTIVE_EDGES,G007:STOCK_UNDERSIZE,G011:UNDER_EFFECTIVE_EDGES,G011:STOCK_UNDERSIZE,G012:STOCK_UNDERSIZE",
+    "SCALE_0_REJECTED:G001:ASPECT_RATIO,G007:UNDER_EFFECTIVE_EDGES,G007:STOCK_UNDERSIZE,G011:UNDER_EFFECTIVE_EDGES,G011:STOCK_UNDERSIZE,G012:STOCK_UNDERSIZE",
+    "CURVE_SHAPING_REJECTED_TO_PRESERVE_PLANAR_TOPOLOGY"
+  ],
+  "geometry_sha256": "955c59d4b9a447ab8cae8783729fcc331840d3f736bfabb0870ebf775354641e",
+  "issue_counts": {
+    "HARD_ERROR": 9,
+    "WARNING": 2
+  }
+}

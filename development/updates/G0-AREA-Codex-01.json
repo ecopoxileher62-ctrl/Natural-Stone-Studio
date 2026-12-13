@@ -1,0 +1,50 @@
+{
+  "author_name": "Codex",
+  "endpoint": "Codex Desktop Windows",
+  "session_id": "G0-AREA-01a26cea",
+  "timestamp": "2026-12-13T10:47:34+08:00",
+  "task": "G0-AREA",
+  "issue": 6,
+  "branch": "codex/g0-current-growth-audit",
+  "base_sha": "5cc6eb380515bb229a78492739d77afcd2df6f99",
+  "summary": "Restore and test two bounded area-scheduling approaches in the isolated candidate, trace grade losses, and verify targeted boundary-fragment cases.",
+  "files": [
+    "development/records/G0-GROWTH/A-area-plan/diagnostic.svg",
+    "development/records/G0-GROWTH/A-area-plan/geometry.json",
+    "development/records/G0-GROWTH/A-area-plan/grade-trace.json",
+    "development/records/G0-GROWTH/A-area-plan/report.json",
+    "development/records/G0-GROWTH/A-area-plan/run.txt",
+    "development/records/G0-GROWTH/A-area/diagnostic.svg",
+    "development/records/G0-GROWTH/A-area/geometry.json",
+    "development/records/G0-GROWTH/A-area/grade-trace.json",
+    "development/records/G0-GROWTH/A-area/report.json",
+    "development/records/G0-GROWTH/A-area/run.txt",
+    "development/records/G0-GROWTH/A-guard-union-replay.json",
+    "development/records/G0-GROWTH/AREA-FOLLOWUP.md",
+    "development/records/G0-GROWTH/B-area-plan/diagnostic.svg",
+    "development/records/G0-GROWTH/B-area-plan/geometry.json",
+    "development/records/G0-GROWTH/B-area-plan/grade-trace.json",
+    "development/records/G0-GROWTH/B-area-plan/report.json",
+    "development/records/G0-GROWTH/B-area-plan/run.txt",
+    "development/records/G0-GROWTH/B-area/diagnostic.svg",
+    "development/records/G0-GROWTH/B-area/geometry.json",
+    "development/records/G0-GROWTH/B-area/grade-trace.json",
+    "development/records/G0-GROWTH/B-area/report.json",
+    "development/records/G0-GROWTH/B-area/run.txt",
+    "development/records/G0-GROWTH/area-comparison.json",
+    "development/records/G0-GROWTH/audit_area.py",
+    "development/records/G0-GROWTH/growth_guard.py",
+    "development/records/G0-GROWTH/run_candidate.py",
+    "development/updates/G0-AREA-Codex-01.json"
+  ],
+  "validation": [
+    "Four actual 6 m2 bounded runs completed with fixed current images and seeds. All four closed-region checks passed; all failed area gradation or other hard gates.",
+    "Tracked overlaps of qualified small stones through cleanup and seam shaping; found total incorporation of two formerly qualified S stones.",
+    "Enumerated direct neighbors for A G001 and B G010. Rebuilt A G001/G003 union; no overlap, gaps or interior four-way nodes, one remaining hard error. Formal 120 m2 not run."
+  ],
+  "bug_origin": "Refs #1 #5 #6. Dormant generation-stage area scheduling and later absorption of already-qualified small stones were reproduced in the recovery candidate. No production-source edits.",
+  "cost_record": {
+    "extra_paid_resources_started": false,
+    "usage_tokens_credits_cost": "Not provided by platform"
+  }
+}

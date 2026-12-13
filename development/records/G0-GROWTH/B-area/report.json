@@ -1,0 +1,66 @@
+{
+  "style": "B",
+  "seed": 1020,
+  "mode": "area",
+  "source_sha256": "b0d1d9787763bc02966dd958c4c178f46a91b864f63fcd876a5af6bdaad20416",
+  "boundary_mm": [
+    0.0,
+    0.0,
+    3000.0,
+    2000.0
+  ],
+  "numpy": "2.2.6",
+  "shapely": "2.1.2",
+  "geos": "3.13.1",
+  "synthetic_notch_cases_passed": 29,
+  "elapsed_s": 6.316572700001416,
+  "notch_calls": 5457,
+  "notch_elapsed_s": 2.7109627000027103,
+  "stone_count": 15,
+  "seam_count": 95,
+  "engine_accepted": false,
+  "closed_region_errors": [],
+  "overlap_mm2": 0.0,
+  "missing_mm2": 0.0,
+  "issues": [
+    {
+      "code": "GRADE:G001:ASPECT_RATIO_TOO_HIGH",
+      "severity": "HARD_ERROR",
+      "message": "G001:ASPECT_RATIO_TOO_HIGH"
+    },
+    {
+      "code": "GRADE:G014:EFFECTIVE_WIDTH_TOO_SMALL",
+      "severity": "HARD_ERROR",
+      "message": "G014:EFFECTIVE_WIDTH_TOO_SMALL"
+    },
+    {
+      "code": "GRADE:G014:ASPECT_RATIO_TOO_HIGH",
+      "severity": "HARD_ERROR",
+      "message": "G014:ASPECT_RATIO_TOO_HIGH"
+    },
+    {
+      "code": "GRADE_COUNT_RATIO_OUTSIDE_TOLERANCE",
+      "severity": "WARNING",
+      "message": "GRADE_COUNT_RATIO_OUTSIDE_TOLERANCE"
+    },
+    {
+      "code": "GRADE_AREA_RATIO_OUTSIDE_ACCEPTANCE",
+      "severity": "WARNING",
+      "message": "GRADE_AREA_RATIO_OUTSIDE_ACCEPTANCE"
+    },
+    {
+      "code": "SMALL_STONE_ADJACENCY_CLUSTER_DETECTED",
+      "severity": "WARNING",
+      "message": "SMALL_STONE_ADJACENCY_CLUSTER_DETECTED"
+    }
+  ],
+  "generator_warnings": [
+    "UNCLASSIFIED_BY_MEASURED_PMS:1"
+  ],
+  "shaper_warnings": [],
+  "geometry_sha256": "ca73f569b1178296457bd5f3a5529c53659489081d0ddef5b186d9a60dab03ab",
+  "issue_counts": {
+    "HARD_ERROR": 3,
+    "WARNING": 3
+  }
+}

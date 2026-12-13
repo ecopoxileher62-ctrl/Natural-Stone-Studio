@@ -1,0 +1,90 @@
+{
+  "style": "A",
+  "seed": 1022,
+  "mode": "area",
+  "source_sha256": "be5fdd0e020b0efdae0ac217a2d3fe7cf11ced568c83d04f2cf8da9cd729cc52",
+  "boundary_mm": [
+    0.0,
+    0.0,
+    3000.0,
+    2000.0
+  ],
+  "numpy": "2.2.6",
+  "shapely": "2.1.2",
+  "geos": "3.13.1",
+  "synthetic_notch_cases_passed": 29,
+  "elapsed_s": 6.58345470000495,
+  "notch_calls": 5766,
+  "notch_elapsed_s": 2.740850499860244,
+  "stone_count": 14,
+  "seam_count": 87,
+  "engine_accepted": false,
+  "closed_region_errors": [],
+  "overlap_mm2": 0.0,
+  "missing_mm2": 9.313225746154785e-10,
+  "issues": [
+    {
+      "code": "GRADE:G001:ASPECT_RATIO_TOO_HIGH",
+      "severity": "HARD_ERROR",
+      "message": "G001:ASPECT_RATIO_TOO_HIGH"
+    },
+    {
+      "code": "GRADE:G007:ASPECT_RATIO_TOO_HIGH",
+      "severity": "HARD_ERROR",
+      "message": "G007:ASPECT_RATIO_TOO_HIGH"
+    },
+    {
+      "code": "GRADE:G009:EFFECTIVE_EDGE_COUNT_LT_5",
+      "severity": "HARD_ERROR",
+      "message": "G009:EFFECTIVE_EDGE_COUNT_LT_5"
+    },
+    {
+      "code": "GRADE:G009:EFFECTIVE_WIDTH_TOO_SMALL",
+      "severity": "HARD_ERROR",
+      "message": "G009:EFFECTIVE_WIDTH_TOO_SMALL"
+    },
+    {
+      "code": "GRADE:G009:ASPECT_RATIO_TOO_HIGH",
+      "severity": "HARD_ERROR",
+      "message": "G009:ASPECT_RATIO_TOO_HIGH"
+    },
+    {
+      "code": "GRADE:G014:EFFECTIVE_WIDTH_TOO_SMALL",
+      "severity": "HARD_ERROR",
+      "message": "G014:EFFECTIVE_WIDTH_TOO_SMALL"
+    },
+    {
+      "code": "GRADE:G014:ASPECT_RATIO_TOO_HIGH",
+      "severity": "HARD_ERROR",
+      "message": "G014:ASPECT_RATIO_TOO_HIGH"
+    },
+    {
+      "code": "GRADE_COUNT_RATIO_OUTSIDE_TOLERANCE",
+      "severity": "WARNING",
+      "message": "GRADE_COUNT_RATIO_OUTSIDE_TOLERANCE"
+    },
+    {
+      "code": "GRADE_AREA_RATIO_OUTSIDE_ACCEPTANCE",
+      "severity": "WARNING",
+      "message": "GRADE_AREA_RATIO_OUTSIDE_ACCEPTANCE"
+    }
+  ],
+  "generator_warnings": [
+    "FACES_BELOW_MINIMUM_SEMANTIC_EDGES:1",
+    "UNCLASSIFIED_BY_MEASURED_PMS:4"
+  ],
+  "shaper_warnings": [
+    "SCALE_1_REJECTED:G014:ASPECT_RATIO",
+    "SCALE_0.7_REJECTED:G014:ASPECT_RATIO",
+    "SCALE_0.45_REJECTED:G014:ASPECT_RATIO",
+    "SCALE_0.25_REJECTED:G014:ASPECT_RATIO",
+    "SCALE_0.12_REJECTED:G014:ASPECT_RATIO",
+    "SCALE_0_REJECTED:G009:UNDER_EFFECTIVE_EDGES,G014:ASPECT_RATIO",
+    "CURVE_SHAPING_REJECTED_TO_PRESERVE_PLANAR_TOPOLOGY"
+  ],
+  "geometry_sha256": "457b1eff53e8d3161c2561b31a5b8d120d509bb4c64982793cf84e1f128d2440",
+  "issue_counts": {
+    "HARD_ERROR": 7,
+    "WARNING": 2
+  }
+}
