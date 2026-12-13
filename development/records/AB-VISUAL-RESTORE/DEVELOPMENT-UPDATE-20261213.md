@@ -20,3 +20,10 @@
 
 ## 交接纪律
 所有端读最新 PR #43 和本日志，接手先确认远端 HEAD、冲突与归档哈希；每次开发提交独立可复验结果、更新日志、开发者署名。二进制与长日志没有真正 GitHub 提交前必须持续标注“未同步”，不得使用“全部完成”口径。
+
+## 补充执行：2026-12-13｜ChatGPT / Chat｜AB-FORENSIC-INTEGRITY-02
+1. 本地逐字节复核 `NSS-20261208-irregular-evidence-and-derived-CAD.zip`：6,696,613 bytes，SHA256 `ab564e51ce416f104215c5c2908dbfc4ecfb8c0a6445693df0c6190ec7518d4c`；ZIP CRC 零错误，36 项成员。四个原 JSON 的选中种子、候选列表、板块数、共享缝数、NPZ/P​​NG 哈希及派生 DXF 哈希一致，8 种核验项每案全部通过。
+2. 新增无需 NumPy、无随机生成行为的独立工具 [verify_irregular_evidence.py](verify_irregular_evidence.py)，输入为上述 ZIP，输出 JSON 和明确的 `PASS_EVIDENCE_INTEGRITY_ONLY`，失败返回退出码 1。原型在本地同一资料包复核通过；**仅历史证据完整性**。
+3. 用 ezdxf 1.4.4 读取四份真实派生 DXF：每案 1 根闭合 `0A-景观主线` 外边界 PL，独立未闭合 `OF-填充` 分缝 PL 分别 356 / 304 / 347 / 285 根；`0F-铺装编号` 图层存在但无编号实体。三个图层颜色分别 4 / 251 / 7。证据见 [derived-dxf-structure-20261213.json](derived-dxf-structure-20261213.json)。这不代表闭合填充区、切割与编号等施工硬门已经通过。
+4. GitHub 同步状态：工具、两份追溯报告、种子清单、交接日志、DXF只读审计均已提交至 PR #43；**6.7MB 的二进制交付 ZIP 仍未提交 GitHub**，不可宣称“全部入库”。原始包在 Library 的确切位置见上文。
+5. 原始矩形 A-balanced/B-balanced 的 winning seed、运行命令、原始 CAD 仍未找回，故没有执行默认生成、施工硬门修复或新的正式 120㎡ 测试。用户认可的历史视觉保持冻结。
