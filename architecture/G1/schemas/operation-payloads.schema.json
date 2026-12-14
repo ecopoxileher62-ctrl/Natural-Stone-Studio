@@ -35,514 +35,6 @@
       "type": "object"
     }
   },
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "operation": {
-            "const": "capabilities"
-          },
-          "direction": {
-            "const": "request"
-          }
-        },
-        "required": [
-          "operation",
-          "direction"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "#/$defs/capabilitiesRequest"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "operation": {
-            "const": "capabilities"
-          },
-          "direction": {
-            "const": "result"
-          }
-        },
-        "required": [
-          "operation",
-          "direction"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "#/$defs/capabilitiesResult"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "operation": {
-            "const": "analyze_reference"
-          },
-          "direction": {
-            "const": "request"
-          }
-        },
-        "required": [
-          "operation",
-          "direction"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "#/$defs/analyze_referenceRequest"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "operation": {
-            "const": "analyze_reference"
-          },
-          "direction": {
-            "const": "result"
-          }
-        },
-        "required": [
-          "operation",
-          "direction"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "#/$defs/analyze_referenceResult"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "operation": {
-            "const": "validate_boundary"
-          },
-          "direction": {
-            "const": "request"
-          }
-        },
-        "required": [
-          "operation",
-          "direction"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "#/$defs/validate_boundaryRequest"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "operation": {
-            "const": "validate_boundary"
-          },
-          "direction": {
-            "const": "result"
-          }
-        },
-        "required": [
-          "operation",
-          "direction"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "#/$defs/validate_boundaryResult"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "operation": {
-            "const": "edit"
-          },
-          "direction": {
-            "const": "request"
-          }
-        },
-        "required": [
-          "operation",
-          "direction"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "#/$defs/editRequest"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "operation": {
-            "const": "edit"
-          },
-          "direction": {
-            "const": "result"
-          }
-        },
-        "required": [
-          "operation",
-          "direction"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "#/$defs/editResult"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "operation": {
-            "const": "validate_design"
-          },
-          "direction": {
-            "const": "request"
-          }
-        },
-        "required": [
-          "operation",
-          "direction"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "#/$defs/validate_designRequest"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "operation": {
-            "const": "validate_design"
-          },
-          "direction": {
-            "const": "result"
-          }
-        },
-        "required": [
-          "operation",
-          "direction"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "#/$defs/validate_designResult"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "operation": {
-            "const": "evaluate_piece_fit"
-          },
-          "direction": {
-            "const": "request"
-          }
-        },
-        "required": [
-          "operation",
-          "direction"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "#/$defs/evaluate_piece_fitRequest"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "operation": {
-            "const": "evaluate_piece_fit"
-          },
-          "direction": {
-            "const": "result"
-          }
-        },
-        "required": [
-          "operation",
-          "direction"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "#/$defs/evaluate_piece_fitResult"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "operation": {
-            "const": "evaluate_3d_cut"
-          },
-          "direction": {
-            "const": "request"
-          }
-        },
-        "required": [
-          "operation",
-          "direction"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "#/$defs/evaluate_3d_cutRequest"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "operation": {
-            "const": "evaluate_3d_cut"
-          },
-          "direction": {
-            "const": "result"
-          }
-        },
-        "required": [
-          "operation",
-          "direction"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "#/$defs/evaluate_3d_cutResult"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "operation": {
-            "const": "nest_batch"
-          },
-          "direction": {
-            "const": "request"
-          }
-        },
-        "required": [
-          "operation",
-          "direction"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "#/$defs/nest_batchRequest"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "operation": {
-            "const": "nest_batch"
-          },
-          "direction": {
-            "const": "result"
-          }
-        },
-        "required": [
-          "operation",
-          "direction"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "#/$defs/nest_batchResult"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "operation": {
-            "const": "validate_fabrication"
-          },
-          "direction": {
-            "const": "request"
-          }
-        },
-        "required": [
-          "operation",
-          "direction"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "#/$defs/validate_fabricationRequest"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "operation": {
-            "const": "validate_fabrication"
-          },
-          "direction": {
-            "const": "result"
-          }
-        },
-        "required": [
-          "operation",
-          "direction"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "#/$defs/validate_fabricationResult"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "operation": {
-            "const": "replay"
-          },
-          "direction": {
-            "const": "request"
-          }
-        },
-        "required": [
-          "operation",
-          "direction"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "#/$defs/replayRequest"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "operation": {
-            "const": "replay"
-          },
-          "direction": {
-            "const": "result"
-          }
-        },
-        "required": [
-          "operation",
-          "direction"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "#/$defs/replayResult"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "operation": {
-            "const": "cancel"
-          },
-          "direction": {
-            "const": "request"
-          }
-        },
-        "required": [
-          "operation",
-          "direction"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "#/$defs/cancelRequest"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "operation": {
-            "const": "cancel"
-          },
-          "direction": {
-            "const": "result"
-          }
-        },
-        "required": [
-          "operation",
-          "direction"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "#/$defs/cancelResult"
-          }
-        }
-      }
-    }
-  ],
   "$defs": {
     "uuid": {
       "type": "string",
@@ -2879,5 +2371,447 @@
         }
       }
     }
-  }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "direction",
+        "payload"
+      ],
+      "properties": {
+        "operation": {
+          "const": "capabilities"
+        },
+        "direction": {
+          "const": "request"
+        },
+        "payload": {
+          "$ref": "#/$defs/capabilitiesRequest"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "direction",
+        "payload"
+      ],
+      "properties": {
+        "operation": {
+          "const": "capabilities"
+        },
+        "direction": {
+          "const": "result"
+        },
+        "payload": {
+          "$ref": "#/$defs/capabilitiesResult"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "direction",
+        "payload"
+      ],
+      "properties": {
+        "operation": {
+          "const": "analyze_reference"
+        },
+        "direction": {
+          "const": "request"
+        },
+        "payload": {
+          "$ref": "#/$defs/analyze_referenceRequest"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "direction",
+        "payload"
+      ],
+      "properties": {
+        "operation": {
+          "const": "analyze_reference"
+        },
+        "direction": {
+          "const": "result"
+        },
+        "payload": {
+          "$ref": "#/$defs/analyze_referenceResult"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "direction",
+        "payload"
+      ],
+      "properties": {
+        "operation": {
+          "const": "validate_boundary"
+        },
+        "direction": {
+          "const": "request"
+        },
+        "payload": {
+          "$ref": "#/$defs/validate_boundaryRequest"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "direction",
+        "payload"
+      ],
+      "properties": {
+        "operation": {
+          "const": "validate_boundary"
+        },
+        "direction": {
+          "const": "result"
+        },
+        "payload": {
+          "$ref": "#/$defs/validate_boundaryResult"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "direction",
+        "payload"
+      ],
+      "properties": {
+        "operation": {
+          "const": "edit"
+        },
+        "direction": {
+          "const": "request"
+        },
+        "payload": {
+          "$ref": "#/$defs/editRequest"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "direction",
+        "payload"
+      ],
+      "properties": {
+        "operation": {
+          "const": "edit"
+        },
+        "direction": {
+          "const": "result"
+        },
+        "payload": {
+          "$ref": "#/$defs/editResult"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "direction",
+        "payload"
+      ],
+      "properties": {
+        "operation": {
+          "const": "validate_design"
+        },
+        "direction": {
+          "const": "request"
+        },
+        "payload": {
+          "$ref": "#/$defs/validate_designRequest"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "direction",
+        "payload"
+      ],
+      "properties": {
+        "operation": {
+          "const": "validate_design"
+        },
+        "direction": {
+          "const": "result"
+        },
+        "payload": {
+          "$ref": "#/$defs/validate_designResult"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "direction",
+        "payload"
+      ],
+      "properties": {
+        "operation": {
+          "const": "evaluate_piece_fit"
+        },
+        "direction": {
+          "const": "request"
+        },
+        "payload": {
+          "$ref": "#/$defs/evaluate_piece_fitRequest"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "direction",
+        "payload"
+      ],
+      "properties": {
+        "operation": {
+          "const": "evaluate_piece_fit"
+        },
+        "direction": {
+          "const": "result"
+        },
+        "payload": {
+          "$ref": "#/$defs/evaluate_piece_fitResult"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "direction",
+        "payload"
+      ],
+      "properties": {
+        "operation": {
+          "const": "evaluate_3d_cut"
+        },
+        "direction": {
+          "const": "request"
+        },
+        "payload": {
+          "$ref": "#/$defs/evaluate_3d_cutRequest"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "direction",
+        "payload"
+      ],
+      "properties": {
+        "operation": {
+          "const": "evaluate_3d_cut"
+        },
+        "direction": {
+          "const": "result"
+        },
+        "payload": {
+          "$ref": "#/$defs/evaluate_3d_cutResult"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "direction",
+        "payload"
+      ],
+      "properties": {
+        "operation": {
+          "const": "nest_batch"
+        },
+        "direction": {
+          "const": "request"
+        },
+        "payload": {
+          "$ref": "#/$defs/nest_batchRequest"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "direction",
+        "payload"
+      ],
+      "properties": {
+        "operation": {
+          "const": "nest_batch"
+        },
+        "direction": {
+          "const": "result"
+        },
+        "payload": {
+          "$ref": "#/$defs/nest_batchResult"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "direction",
+        "payload"
+      ],
+      "properties": {
+        "operation": {
+          "const": "validate_fabrication"
+        },
+        "direction": {
+          "const": "request"
+        },
+        "payload": {
+          "$ref": "#/$defs/validate_fabricationRequest"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "direction",
+        "payload"
+      ],
+      "properties": {
+        "operation": {
+          "const": "validate_fabrication"
+        },
+        "direction": {
+          "const": "result"
+        },
+        "payload": {
+          "$ref": "#/$defs/validate_fabricationResult"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "direction",
+        "payload"
+      ],
+      "properties": {
+        "operation": {
+          "const": "replay"
+        },
+        "direction": {
+          "const": "request"
+        },
+        "payload": {
+          "$ref": "#/$defs/replayRequest"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "direction",
+        "payload"
+      ],
+      "properties": {
+        "operation": {
+          "const": "replay"
+        },
+        "direction": {
+          "const": "result"
+        },
+        "payload": {
+          "$ref": "#/$defs/replayResult"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "direction",
+        "payload"
+      ],
+      "properties": {
+        "operation": {
+          "const": "cancel"
+        },
+        "direction": {
+          "const": "request"
+        },
+        "payload": {
+          "$ref": "#/$defs/cancelRequest"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "direction",
+        "payload"
+      ],
+      "properties": {
+        "operation": {
+          "const": "cancel"
+        },
+        "direction": {
+          "const": "result"
+        },
+        "payload": {
+          "$ref": "#/$defs/cancelResult"
+        }
+      }
+    }
+  ]
 }

@@ -402,15 +402,37 @@ def main() -> int:
     require_valid(envelope_schemas["error"], error_envelope, "valid error envelope")
 
     for case in valid_operation_cases:
+        key = case["operation"] + ("Request" if case["direction"] == "request" else "Result")
+        payload_schema = {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$defs": operation_payload_schema["$defs"],
+            "$ref": f"#/$defs/{key}",
+        }
         require_valid(
             operation_payload_schema,
             case,
+            f"valid {case['operation']} {case['direction']} selector",
+        )
+        require_valid(
+            payload_schema,
+            case["payload"],
             f"valid {case['operation']} {case['direction']} payload",
         )
     for case in invalid_operation_cases:
+        key = case["operation"] + ("Request" if case["direction"] == "request" else "Result")
+        payload_schema = {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$defs": operation_payload_schema["$defs"],
+            "$ref": f"#/$defs/{key}",
+        }
         require_invalid(
             operation_payload_schema,
             case,
+            f"invalid {case['operation']} {case['direction']} selector",
+        )
+        require_invalid(
+            payload_schema,
+            case["payload"],
             f"invalid {case['operation']} {case['direction']} payload",
         )
     expected_operation_cases = {
