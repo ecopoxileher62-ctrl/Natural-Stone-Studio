@@ -11,7 +11,7 @@ This checklist distinguishes document completeness from formal gate release. G1 
 | Unique shared seam and closed face topology | DOMAIN-MODEL, GEOMETRY-CONTRACT, result schema | PASS — documented |
 | Versioned transport envelope and generate payload contract, including explicit boundary_segments and tolerance binding | ENGINE-API and transport/payload schemas | PASS — draft contract documented |
 | Full Draft 2020-12 payload/envelope schema validation | tools/validate_g1_schemas.py; CI 49214198192 | PASS — 2 payload + 5 transport schemas |
-| Transport accepted/event/result/error envelope semantics | five engine envelope schemas + positive fixtures; CI 49213726912 | PASS — correlation and terminal envelope checks |
+| Transport accepted/event/result/error envelope semantics | five engine envelope schemas + positive fixtures; CI 49214198192 | PASS — correlation and terminal envelope checks |
 | Semantic result validation: endpoint nodes, opposite seam traversal, area/region conservation, grade summary | validator + positive/negative topology/area fixtures; CI 49213726912 | PASS — fixture-level semantics |
 | Production tolerance-policy approval gate and exact result echo | request/result schemas + validator; CI 49213726912 | PASS — diagnostic fixture/candidate cannot be production |
 | Non-generation operation-specific payload schemas | ENGINE-API operation descriptions | NOT VERIFIED — must be formalized before each such operation is implemented |
