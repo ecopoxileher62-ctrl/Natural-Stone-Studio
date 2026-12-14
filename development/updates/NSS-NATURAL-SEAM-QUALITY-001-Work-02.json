@@ -1,0 +1,55 @@
+{
+  "schema": "nss-development-update-v1",
+  "task": "NSS-NATURAL-SEAM-QUALITY-001",
+  "batch": "02",
+  "title": "按项目负责人裁定收敛修复方式：只微调直线曲率，不重新分块；0.8.6-dev 放弃",
+  "executor": "WorkBuddy",
+  "endpoint": "WorkBuddy / Windows",
+  "session": "2026-12-15 04:35-05:05 GMT+8",
+  "issue": "#56",
+  "branch": "feature/natural-seam-quality-001",
+  "base_sha": "f6c9efe",
+  "changed_paths": [
+    "development/records/NSS-NATURAL-SEAM-QUALITY-001/seam_curvature.py",
+    "development/records/NSS-NATURAL-SEAM-QUALITY-001/five_curved.py",
+    "development/records/NSS-NATURAL-SEAM-QUALITY-001/FIVE-STYLE-REGRESSION.md",
+    "development/records/NSS-NATURAL-SEAM-QUALITY-001/README.md",
+    "development/records/NSS-NATURAL-SEAM-QUALITY-001/product-source/",
+    "development/records/NSS-NATURAL-SEAM-QUALITY-001/evidence/",
+    "development/records/NSS-NATURAL-SEAM-QUALITY-001/test_seam_quality.py",
+    "development/updates/NSS-NATURAL-SEAM-QUALITY-001-Work-02.json",
+    "docs/master-spec/NSS_Product_Requirements_Technical_Control_Master_V2.0.md",
+    "governance/BASELINE-IDENTITIES.json",
+    "governance/ACCEPTANCE-LOG.md",
+    "tools/verify_governance.py",
+    "CHANGELOG.md",
+    "TASK-BOARD.md",
+    "HANDOFF.md",
+    "CURRENT-VERSION.json"
+  ],
+  "owner_rulings": [
+    "产品侧补丁并入源码树；0.8.6-dev 直接放弃不再往下做；主线只保留五风格候选引擎。",
+    "不许重新分配砖块：现有铺装分块形态满意，只把直线的曲率按意向图的曲率微调。",
+    "弯深取自各风格原始意向图统计，不统一曲线风格。"
+  ],
+  "changes": [
+    "协调层删除“移动交汇点”手段，修复只改共享缝形状，分块数量、位置、布局、级配不变。",
+    "补弧位置改为优先贴着既有弯或交汇点，让新弧并入既有角簇。",
+    "新增石材面积同一性保护：重建后的面与原石材面积偏差超过 25% 即拒绝该候选。",
+    "新增边数超限兜底：只在曲率规则其余门禁全过时执行，并记录 EDGE_BAND_EXCEEDED，不隐藏。",
+    "产品侧补丁以真实源码形态并入 product-source/，恢复包与 wheel 保持原样不动。"
+  ],
+  "verification": [
+    "已验收 15 例：内部纯直线缝 16 → 0，明显长直段 64 → 0，弯深低于风格范围 16 → 0，节点审计 15/15 通过，delta_mm2 = 0，重复缝 0",
+    "修复手段 65 条缝，全部为形状微调，无交汇点移动",
+    "风格身份指标修复前后基本不动，仍贴住原始意向图",
+    "python -m unittest test_seam_quality：12 项通过",
+    "tools/verify_governance.py 通过，tests/governance 29/29 通过",
+    "待裁定并如实记录：60 条缝掰弯后有效边计数达 9（门槛 5–8）；B44、B45、D43 各 1–2 块不再满足历史净板 1170×570 试算值"
+  ],
+  "not_verified": [
+    "9 边石材与净板阻断的口径未裁定，保留现状记录，未擅自放宽既有门槛",
+    "0.8.6-dev 产品线按裁定放弃，本批不再验证"
+  ],
+  "attribution": "WorkBuddy（自然石材碎拼铺装 NSS 项目 G0 与公共几何规则执行端）"
+}
