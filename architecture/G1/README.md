@@ -59,3 +59,17 @@ ENGINE-API.md and schemas define the versioned engine boundary. Codex G2 prototy
 
 ## 8. G1 completion definition
 G1 documentation is complete when V2.0 M1–M6 and §§8–14 are fully traced to modules/data/API/workflow/tests; domain and topology contracts are internally consistent; request/result schemas and examples are machine-valid; persistence, failure/recovery and invalidation are explicit; G2 and G3 can implement against one engine port; and risks are recorded. Gate status remains NOT VERIFIED until G0 and internal review pass. No source code or 0.8.6 recovery archive is modified by G1.
+
+## 9. G1 document index
+- [APPLICATION-WORKFLOW.md](APPLICATION-WORKFLOW.md) — complete user workflow and visible states.
+- [DOMAIN-MODEL.md](DOMAIN-MODEL.md) — canonical entities and data invariants.
+- [GEOMETRY-CONTRACT.md](GEOMETRY-CONTRACT.md) — coordinates, precision, topology and DXF rules.
+- [ENGINE-API.md](ENGINE-API.md) — engine port, operations, jobs, errors and compatibility.
+- [PROJECT-PACKAGE.md](PROJECT-PACKAGE.md) — project format, revisions, undo/redo, autosave and invalidation.
+- [QA-AND-USER-ACCEPTANCE.md](QA-AND-USER-ACCEPTANCE.md) — full technical test matrix and owner use acceptance.
+- [TRACEABILITY.md](TRACEABILITY.md) — detailed V2.0 traceability.
+- [DECISION-REGISTER.md](DECISION-REGISTER.md) — fixed decisions, unresolved issues and risks.
+- [G3-WORKBUDDY-HANDOFF.md](G3-WORKBUDDY-HANDOFF.md) — WorkBuddy G3 core generation engine assignment.
+- [schemas/](schemas/) — machine-readable generation request/result contracts.
+
+The former WORKBUDDY-APP-HANDOFF.md is retained as a superseded pointer; WorkBuddy is assigned G3 engine implementation, not UI development.
