@@ -16,7 +16,7 @@ No UI module imports engine internals. No engine module depends on UI, Qt, CAD d
 
 ## 2. M1–M6 module responsibility
 - M1 Project/CAD: new/open/save, DXF, DWG adapter, unit/scale confirmation, closed rings, holes, obstacles, multiple independent regions, boundary preview and source preservation.
-- M2 Reference/Style: exact user image import, immutable bytes/SHA/provenance, independent A–E and custom profiles, feature extraction, one main style per generation.
+- M2 Reference/Style: exact user image import, reusable user Style Library, immutable bytes/SHA/provenance, independent A–E and custom profiles, versioned feature extraction, one main style per generation.
 - M3 Material/Fabrication: multi-vendor stock library, L/W/H, usable dimensions, finished thickness, process, cut direction, kerf, allowance, max area/length/width, minimum effective width and neck constraints.
 - M4 Generation: request assembly, capabilities handshake, job queue/progress/cancel, full-area layout, style-conditioned shapes, shared seams, generation-stage P/M/S and fabrication constraints.
 - M5 QA/Edit: independent design/fabrication/delivery gates; stone selection; local shape/size/seam/adjacency edits; local reflow; undo/redo and dependency invalidation.
@@ -29,7 +29,7 @@ No UI module imports engine internals. No engine module depends on UI, Qt, CAD d
 - **ChatGPT — G1 architecture owner:** application architecture, domain model, geometry/topology, engine API, workflow/persistence and QA matrix. Codex reviews the G1 contracts before they are frozen for G2/G3 implementation.
 - **Owner:** visual and complete software function/use acceptance; no code review or technical debugging.
 
-The owner reports Codex calculations have so far matched the required visual direction most closely. Because Codex quota is scarce, reserve it for visual-critical computation, core implementation and decisive technical review. WorkBuddy/scripts handle repetitive, low-risk and mechanically verifiable tasks. Do not purchase upgrades/services without approval. One Issue/branch has one writing owner; WorkBuddy support uses separate Issues/branches and non-overlapping paths.
+The owner reports Codex calculations have so far matched the required visual direction most closely. This owner-directed endpoint allocation supersedes only the older endpoint assignment in V2.0 §15.3; V2.0 product requirements and hard quality constraints remain authoritative. Because Codex quota is scarce, reserve it for visual-critical computation, core implementation and decisive technical review. WorkBuddy/scripts handle repetitive, low-risk and mechanically verifiable tasks. Do not purchase upgrades/services without approval. One Issue/branch has one writing owner; WorkBuddy support uses separate Issues/branches and non-overlapping paths.
 
 Complete desktop application integration and release remain later roadmap work. G1 documents may be designed while G0 runs, but G1 cannot be recorded PASS until G0 dependency and internal technical review are satisfied. G2/G3 implementation cannot bypass the roadmap gates.
 
@@ -40,10 +40,10 @@ Complete desktop application integration and release remain later roadmap work. 
 - A face boundary is a closed ordered cycle of shared seams and source-boundary segments. Do not duplicate shared seam coordinates inside each face as independent geometry.
 - Each stone records at least five genuine effective edges under the run-bound semantic-edge policy; no artificial vertices to inflate edge count.
 - Default joint width is 0 mm. Non-zero only when explicitly set.
-- P/M/S defaults 35/50/15 by stone area, with V2.0 accepted ranges. Classification policy must handle overlapping size bands without guessed exclusive cutoffs.
+- V2.0 P/M/S targets 35/50/15 and accepted ranges remain available. Current visual iteration defaults to style_priority (ratios reported/advisory); enforce_targets applies ratios only when explicitly reactivated. Preserve the selected reference's size distribution, adjacency/interlock and spatial rhythm; do not distort shapes to force quotas.
 - Stock/process constraints must enter the generation request. Single-stone 2D fit, thickness/3D feasibility and whole-batch nesting are separate checks.
 - Every generation request binds a named tolerance policy with all effective numeric values; results echo them. Production requires an approved policy; fixture/candidate policies are diagnostic-only.
-- Original reference images are immutable. Each run binds one selected original image SHA and one profile version.
+- Original reference images are immutable. Each run binds one selected original image SHA and one profile version. Reusable library entries can be archived, but project/run-pinned profile versions remain resolvable.
 - Design, fabrication and construction-delivery QA are independent PASS/FAIL/NOT VERIFIED gates.
 
 ## 5. Application workflow and persistence
