@@ -20,6 +20,7 @@ Supported operations:
 - evaluate_3d_cut
 - nest_batch
 - replay
+- cancel (control request; payload identifies job_id and cancellation intent)
 
 ## 3. analyze_reference
 Input: immutable project asset ID, managed asset URI, exact source SHA-256, media type, optional analysis ROI only when explicitly supplied, and analysis/profile schema version.
@@ -49,13 +50,12 @@ validate_fabrication aggregates the three distinct sub-results but must preserve
 Job states: queued, running, completed, failed, cancelled.
 Gate states: PASS, FAIL, NOT VERIFIED.
 Each issue has stable code, severity, message, affected entity IDs, rule/tolerance version, evidence reference and remediation hint where known.
-Each run echoes request hash, engine version/build SHA, dependency versions, style-profile version and source SHA, random seed, precision/tolerance policy and project revision.
+Each run echoes request hash, engine version/build SHA, dependency versions, style-profile version and source SHA, random seed, project/boundary revisions, and the tolerance policy ID, version, status and every effective numeric value. Production generation requires an approved tolerance policy. Candidate or fixture-only policies are permitted only when diagnostic_only=true; such results are non-production and cannot claim design/fabrication PASS.
 A failed or cancelled job cannot be marked completed/accepted. Partial geometry may be retained for diagnosis only, with an explicit non-deliverable flag.
 Stale job output is stored as history but cannot become current project geometry if its source revision changed while the job was running.
 
 ## 9. Progress protocol
-Events: job.accepted, job.started, job.progress, job.warning, job.failed_item, job.completed, job.cancelled.
-Every progress event includes job_id, request_id, timestamp, stage, fraction (0..1 where meaningful), message and optional entity IDs. Events are informational; only a final result is authoritative. The application must not infer PASS from 100% progress.
+The accepted acknowledgement is a separate envelope, not a progress event. Non-terminal events are: job.started, job.progress, job.warning and job.failed_item. Each event includes job_id, request_id, timestamp, stage and message; fraction (0..1) and affected entity IDs are included where meaningful. Events are informational; only a terminal result/error envelope is authoritative. The application must not infer PASS from 100% progress.
 
 ## 10. Compatibility and security
 Capabilities negotiation precedes generation. Required unsupported capabilities fail before work begins. API major versions change only for breaking changes; additive optional fields are minor-compatible. Unknown required enums are rejected; unknown optional metadata is preserved. File URIs are restricted to managed project assets; no arbitrary shell command or network fetch may be requested by engine payload. Every request/result is persisted with its hash for replay/audit.
@@ -76,7 +76,7 @@ A long-running operation first responds:
   "job_id": "UUID",
   "state": "queued"
 }
-Then emits zero or more job events and exactly one terminal job event/result. A synchronous operation such as capabilities may return its result immediately. A cancel request identifies job_id and request_id; it does not erase already persisted diagnostics.
+Then emits zero or more non-terminal job events and exactly one terminal envelope: a result envelope with status=completed, or an error envelope with status=failed/cancelled. Do not send a second terminal job event. A synchronous operation such as capabilities may return its result immediately. A cancel request identifies job_id and request_id; it does not erase already persisted diagnostics.
 
 ## 12. Operation contract summary
 | Operation | Input | Output | Notes |
@@ -92,6 +92,7 @@ Then emits zero or more job events and exactly one terminal job event/result. A 
 | nest_batch | face set, stock inventory, kerf/allowance policy | placements, quantities, waste/utilization, exceptions | batch-level optimization |
 | validate_fabrication | piece/3D/batch results | fabrication gate report | missing data = NOT VERIFIED |
 | replay | stored request and requested engine build | replayed result + reproducibility comparison | no seed cherry-picking |
+| cancel | job_id and request_id | cancellation acknowledgement/error | safe checkpoint; diagnostics retained |
 
 ## 13. Geometry payload notes
 - Region outer_ring and holes are ordered XY coordinate sequences in mm. Ring closure is implicit; do not duplicate the first point as a final coordinate unless an adapter specifically requires it.
@@ -101,12 +102,21 @@ Then emits zero or more job events and exactly one terminal job event/result. A 
 
 - The result schema is the interchange representation. Internal engine classes may differ, but conversion must preserve all IDs, references and invariants.
 - P/M/S area targets default to 0.35/0.50/0.15; target values are constrained to V2.0 accepted ranges and must sum to 1.0. The schema validates per-grade bounds; semantic validation enforces the sum.
-- The request schema fixes hard constraints such as minimum 5 genuine edges and prohibited triangles/four-way junctions. A client cannot disable them through request flags.
+- The request payload schema fixes hard constraints such as minimum 5 genuine edges and prohibited triangles/four-way junctions. A client cannot disable them through request flags.
+- The result payload records genuine_effective_edge_count per face, canonical endpoint references, exact area and grade summaries. A schema-valid payload is not a design PASS; semantic validation must reconcile it with the request boundary.
 
 ## 14. Schema files and validation status
+Transport envelopes:
+- schemas/engine-request-envelope.schema.json
+- schemas/engine-job-accepted.schema.json
+- schemas/engine-job-event.schema.json
+- schemas/engine-result-envelope.schema.json
+- schemas/engine-error-envelope.schema.json
+
+Generate operation payloads:
 - schemas/generation-request.schema.json
 - schemas/generation-result.schema.json
-- examples/generation-request.valid.json and generation-result.valid.json
-- examples/generation-request.invalid-min-edges.json and generation-result.invalid-gate.json
 
-A standards-based validator is now wired into `.github/workflows/governance.yml` through `tools/validate_g1_schemas.py`. It performs Draft 2020-12 meta-schema checks, validates positive/negative request and result fixtures, checks P/M/S target semantics, and verifies face boundary cycles, canonical seam references, adjacency and node incidence. Governance CI run 49206619799 completed PASS on commit f323ca4d9d048ac6abc33ee98a488f0de6ae194b. This contract validation does not execute the geometry engine or prove visual/fabrication correctness.
+Fixtures cover valid request/accepted/event/result/error envelopes; valid generation payloads; invalid minimum-edge and QA-gate payloads; and schema-valid but semantically invalid endpoint/area cases. The generation payload schemas deliberately exclude the outer protocol envelope; request_id/operation/protocol_version and terminal state are validated by the envelope schemas. Non-generation operation payload schemas remain specified at API level and must be added before those operations are implemented; do not infer them from the generic envelope.
+
+`tools/validate_g1_schemas.py` is wired into `.github/workflows/governance.yml`. It performs Draft 2020-12 meta-schema checks, validates payload and transport fixtures, checks request/result correlation, enforces approved tolerance policies for production, and semantically checks endpoint-node identity, face cycles, opposite seam traversal, one adjacency per seam, node incidence, per-face area, region coverage conservation and P/M/S summary consistency. The latest run for the expanded contract is pending. This validates the interchange fixtures, not the runtime geometry engine or visual/fabrication acceptance.
