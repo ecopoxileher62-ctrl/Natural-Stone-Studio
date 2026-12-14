@@ -1,0 +1,42 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT conversation / GitHub connector",
+  "session_id": "G1-ChatGPT-20261214-09",
+  "task": "G1-CODEX-PRIMARY-WORKBUDDY-SUPPORT-ROLE-UPDATE",
+  "issue": 44,
+  "pull_request": 45,
+  "branch": "architecture/g1-contracts",
+  "base_sha": "ae55448d3b9b62516a35b4a336c1e72f2ba959b4",
+  "timestamp": "2026-12-14T11:16:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "summary": "Recorded the owner's new development hierarchy: Codex is primary developer and core technical/visual algorithm lead; WorkBuddy supports Codex with delegated non-overlapping routine, test, adapter, packaging and evidence tasks; ChatGPT owns G1 architecture. Added quota protection and updated the central developer entry, contributor rules, sync protocol, universal start prompt, cost/autonomy policy, control manual, roadmap and G1 handoffs.",
+  "files": [
+    "README.md",
+    "START-HERE.md",
+    "AGENTS.md",
+    "SYNC-PROTOCOL.md",
+    "docs/UNIVERSAL-START-PROMPT.md",
+    "governance/COST-AND-AUTONOMY.md",
+    "governance/CONTROL-MANUAL.md",
+    "governance/DEVELOPMENT-ROADMAP-AND-ACCEPTANCE-GATES.md",
+    "architecture/G1/README.md",
+    "architecture/G1/G3-WORKBUDDY-HANDOFF.md",
+    "architecture/G1/DEVELOPMENT-ROLE-ALLOCATION.md",
+    "architecture/G1/G3-CODEX-LEAD-HANDOFF.md",
+    "architecture/G1/DECISION-REGISTER.md",
+    "architecture/G1/TRACEABILITY.md",
+    "architecture/G1/G1-REVIEW-CHECKLIST.md",
+    "architecture/G1/MODULE-DEPENDENCY-MAP.md",
+    "development/updates/G1-ChatGPT-20261214-09.json"
+  ],
+  "validation": [
+    "All modified documentation files were remotely read and updated on the G1 branch.",
+    "Role hierarchy is consistent across root entry/governance documents and G1 architecture/handoff documents.",
+    "WorkBuddy G3 handoff now explicitly defines support-only scope; Codex G3 lead handoff added.",
+    "One Issue/branch one writing owner rule retained; WorkBuddy support uses separate Issues/branches and disjoint paths.",
+    "No product source code, generator implementation, reference image or 0.8.6 recovery artifact changed.",
+    "Governance CI for this new commit is pending; no CI PASS is claimed in this log."
+  ],
+  "model": "GPT-6.2",
+  "cost": "No paid services, upgrades, subscriptions or additional spending initiated."
+}
