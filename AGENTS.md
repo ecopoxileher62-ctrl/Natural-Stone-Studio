@@ -4,6 +4,13 @@
 
 Mandatory for every human and AI contributor.
 
+## Current development role hierarchy (owner instruction, 2026-12-14)
+- **Codex is the primary development and core technical lead** for G0, G2, G3 and subsequent core integration. Codex owns the final technical direction for the core generation algorithm, natural-stone shape synthesis, visual-critical geometry calculations and core engine changes. The owner reports Codex's calculations have so far aligned most closely with the required visual result; this is the reason for prioritizing Codex on those tasks, not a claim that formal visual acceptance has passed.
+- **WorkBuddy is Codex's supporting execution endpoint**, not a competing G3 owner. Codex may delegate bounded, non-overlapping work: test harnesses/fixtures, regression/performance execution, adapters, scaffolding, routine non-core implementation, documentation, packaging and evidence collection. WorkBuddy must not independently change the selected algorithm, visual geometry strategy or engine contract. Core-impacting patches require Codex review/acceptance before integration.
+- **ChatGPT owns G1 architecture and contracts** in the current assignment: application architecture, canonical domain model, geometry/topology, engine API, project workflow/persistence and QA matrix. Codex reviews the contracts before using them as frozen G2/G3 implementation interfaces.
+- **Quota discipline:** Codex quota is scarce. Do not spend it on repeated scans, repetitive documentation, mechanical formatting or routine test execution that WorkBuddy/scripts can perform. Batch high-value Codex work around visual-critical calculations, core implementation and decisive technical review. Do not purchase upgrades/services without owner approval.
+- One Issue/branch has one writing owner. WorkBuddy support uses separate Issues/branches and disjoint paths; Codex leads integration. If Codex quota is temporarily unavailable, WorkBuddy may continue only previously scoped low-risk support tasks and must not unilaterally re-route the core algorithm.
+
 ## Authority and required reading
 1. Product authority: `docs/master-spec/NSS_Product_Requirements_Technical_Control_Master_V2.0.md` — read completely before planning or implementation. It overrides summaries and older V1.0/legacy documents.
 2. Decision index: `DECISIONS.md`.
