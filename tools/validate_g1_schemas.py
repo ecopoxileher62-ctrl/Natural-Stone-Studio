@@ -137,6 +137,8 @@ def check_result_semantics(
         raise AssertionError("result style profile version does not match the request")
     if binding["seed"] != request["parameters"]["seed"]:
         raise AssertionError("result seed does not match the request")
+    if binding["grade_control_mode"] != request["parameters"]["grade_control_mode"]:
+        raise AssertionError("result grade-control mode does not match the request")
     policy = request["tolerance_policy"]
     if binding["tolerance_policy_id"] != policy["policy_id"]:
         raise AssertionError("result tolerance policy ID does not match the request")
@@ -342,7 +344,10 @@ def check_result_semantics(
         if not math.isclose(float(metric["ratio"]), expected_ratio, rel_tol=0.0, abs_tol=1e-9):
             raise AssertionError(f"{grade} grade summary ratio does not match canonical faces")
 
-    if result["qa"]["design"]["result"] == "PASS":
+    if (
+        result["qa"]["design"]["result"] == "PASS"
+        and request["parameters"]["grade_control_mode"] == "enforce_targets"
+    ):
         accepted = request["parameters"]["grade_area_targets"]["accepted_ranges"]
         for grade in ("P", "M", "S"):
             ratio = grade_summary[grade]["ratio"]
@@ -406,6 +411,33 @@ def main() -> int:
     check_request_semantics(valid_request)
     check_result_semantics(valid_result, valid_request)
 
+    # Owner-directed current visual iteration: style_priority reports grade
+    # ratios without enforcing them. The same geometry/grades must fail when
+    # the explicit enforce_targets mode is selected.
+    style_priority_request = copy.deepcopy(valid_request)
+    style_priority_request["parameters"]["grade_control_mode"] = "style_priority"
+    ratio_outside_targets = copy.deepcopy(valid_result)
+    for face in ratio_outside_targets["geometry"]["faces"]:
+        face["area_grade"] = "P"
+        face["number_class"] = "P"
+    ratio_outside_targets["grade_summary"] = {
+        "P": {"area_mm2": 1800000, "ratio": 1.0},
+        "M": {"area_mm2": 0, "ratio": 0.0},
+        "S": {"area_mm2": 0, "ratio": 0.0},
+    }
+    ratio_outside_targets["qa"]["design"]["result"] = "PASS"
+    ratio_outside_targets["input_binding"]["grade_control_mode"] = "style_priority"
+    check_result_semantics(ratio_outside_targets, style_priority_request)
+
+    enforce_targets_request = copy.deepcopy(valid_request)
+    enforce_targets_request["parameters"]["grade_control_mode"] = "enforce_targets"
+    enforce_targets_result = copy.deepcopy(ratio_outside_targets)
+    enforce_targets_result["input_binding"]["grade_control_mode"] = "enforce_targets"
+    require_semantically_invalid(
+        lambda: check_result_semantics(enforce_targets_result, enforce_targets_request),
+        "enforced P/M/S ratios outside the accepted ranges",
+    )
+
     production_with_unapproved_policy = copy.deepcopy(valid_request)
     production_with_unapproved_policy["parameters"]["diagnostic_only"] = False
     require_invalid(
@@ -429,6 +461,7 @@ def main() -> int:
     print("PASS: generation payload positive/negative fixtures")
     print("PASS: request/accepted/event/result/error envelope fixtures and correlation")
     print("PASS: production request cannot use fixture-only/candidate tolerances")
+    print("PASS: style_priority reports ratios without forcing them; enforce_targets applies accepted ranges")
     print("PASS: exact project/style/seed/tolerance input binding")
     print("PASS: face boundary cycles, endpoint nodes, unique shared seams and opposite traversal")
     print("PASS: one adjacency record per seam and exact node incidence")
