@@ -15,7 +15,9 @@ This checklist distinguishes document completeness from formal gate release. G1 
 | Application workflow and visible state model | APPLICATION-WORKFLOW | PASS — documented |
 | Project package, revisions, undo/redo, autosave, recovery and invalidation | PROJECT-PACKAGE | PASS — documented |
 | Three independent QA gates and user-facing full function trial | QA-AND-USER-ACCEPTANCE | PASS — documented |
-| WorkBuddy G3 engine handoff aligned with roadmap | G3-WORKBUDDY-HANDOFF | PASS — documented |
+| Codex primary-owner G3 handoff | G3-CODEX-LEAD-HANDOFF | PASS — documented |
+| WorkBuddy support handoff and non-overlapping delegation rules | G3-WORKBUDDY-HANDOFF | PASS — documented |
+| Owner-directed role hierarchy and Codex quota protection | DEVELOPMENT-ROLE-ALLOCATION, repository handoff/governance docs | PASS — documented |
 | G2 prototypes consume same API | Codex G2 work has not yet been integrated against this branch | NOT VERIFIED |
 | Runtime integration against actual engine | No engine runtime available on this documentation branch | NOT VERIFIED |
 | G0 baseline/dependency gate | Codex G0 remains open / NOT VERIFIED | NOT VERIFIED |
