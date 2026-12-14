@@ -10,6 +10,7 @@ All persisted entities have stable UUIDs, schema versions and project revision p
 | Region | id, project_id, region_code, boundary_id, active flag | per-region settings and generation |
 | Boundary | id, outer ring, holes, source refs, transform, validation | closed rings; holes inside correct outer |
 | StyleProfile | id/version, source asset SHA, feature model version, descriptors/confidence | exact original image identity; profile immutable once run-bound |
+| StyleLibraryEntry | id, display name, source asset SHA, profile ID/version, tags, status | reusable user-level item; archive safely; never destructively remove a profile version referenced by a project/run |
 | FabricationSpec | vendor, stock specs, thickness, kerf, allowance, process, min width | vendor values explicit; unknown is null |
 | GenerationRun | request hash, engine build, seed, style/fabrication/boundary revisions, tolerance policy ID/version/status/effective values, status | immutable provenance |
 | Node | id, x/y mm, incident seam IDs | topology identity explicit |
@@ -34,7 +35,7 @@ Region rings are oriented and validated for closure/self-intersection. A region 
 The canonical model stores geometry once. It may cache a derived face polygon for display or spatial indexing, but the cache is never authoritative and must be rebuildable from boundary references. No face may own a private copy of a shared seam.
 
 ## Grade and numbering semantics
-P/M/S are area grades governed by V2.0: default target 35/50/15, accepted ranges P 30–40%, M 45–55%, S 10–20%. Target values must sum to 100%; grade is assigned during generation and re-evaluated against final qualified stone area. Size bands overlap; no exclusive thresholds may be invented.
+P/M/S are area grades retained by V2.0: target 35/50/15, accepted ranges P 30–40%, M 45–55%, S 10–20%. The generation request carries grade_control_mode. In the current owner-directed visual iteration, style_priority reports ratios without enforcing them; the generator preserves the selected reference's size distribution, adjacency and spatial rhythm rather than distorting shapes to force quotas. enforce_targets applies the V2.0 area targets when explicitly selected/reactivated. Size bands overlap; no exclusive thresholds may be invented.
 
 W is a special numbering/fabrication class. The model keeps area_grade (P/M/S) separate from number_class (P/M/S/W) and special_processing flags so W does not silently disappear from the total-area denominator. Exact W assignment and whether it overrides the display prefix remain an open policy decision.
 
