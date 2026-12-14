@@ -33,6 +33,7 @@ sys.path.insert(0, str(HERE.parent / "G0-LIVE-REGION"))
 from five import (CASES, ALIGNED, NET, source, layout, adjust, constrain,  # noqa: E402
                   bend, rings, options, inspect, export, read, preview, save,
                   score, flowing, optimize, audit)
+from split_overflow import split_overflow_stones  # noqa: E402
 
 LAYER_OUTLINE = "0A-景观主线"
 LAYER_FILL = "OF-填充"
@@ -127,9 +128,15 @@ def generate(style, seed, folder, width, height, n, budget=82.0):
     # undo an earlier choice and leave a stone with more than eight edges.
     # This pass re-selects the seams of the offending stones.
     repaired = repair_edge_overflow(edges, profile, seed)
-    data = dict(width=width, height=height, stones=n, seed=seed, style=style,
+    # A stone that owns more than eight edges owns real edges: no seam
+    # shape removes them. Such a stone is also a large stone, and a large
+    # stone has room for two, so it is cut in two instead. The cut is only
+    # kept when both halves pass the full gate set.
+    edges, splits = split_overflow_stones(edges, unit=unit)
+    stone_count = len({o for e in edges for o in e["owners"]})
+    data = dict(width=width, height=height, stones=stone_count, seed=seed, style=style,
                 style_sha=profile["sha256"], edges=edges,
-                edge_overflow_repair=repaired)
+                edge_overflow_repair=repaired, stone_split=splits)
     save(folder / "geometry.json", data)
     export(folder, data)
     paths = read(folder, data)
@@ -137,7 +144,7 @@ def generate(style, seed, folder, width, height, n, budget=82.0):
     after = audit(paths, unit)
     preview(folder, data, paths)
     report = dict(style=style, seed=seed, unit=unit, width_mm=width,
-                  height_mm=height, stones=n, before=before, after=after,
+                  height_mm=height, stones=stone_count, before=before, after=after,
                   diagnostic_only=True, visual_accepted=False,
                   production_released=False)
     try:
