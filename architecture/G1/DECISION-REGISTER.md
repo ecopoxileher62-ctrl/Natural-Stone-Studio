@@ -20,7 +20,8 @@
 | D17 | Detail grouping | Same contour within approved tolerance AND same fabrication signature | Fixed by V2.0 |
 | D18 | Project persistence | Versioned project folder/package, immutable assets, command journal, atomic snapshots | G1 design; implementation later |
 | D19 | Numbering | P/M/S/W, unique stable IDs; separate detail IDs; reduced display digits | V2.0; exact digit/overflow rule requires controlled policy |
-| D20 | Phase ownership | Codex G0/G2; ChatGPT G1; WorkBuddy G3 core engine | Owner-directed allocation |
+| D20 | Phase ownership | Codex is primary lead for G0/G2/G3 and later core integration; ChatGPT owns G1 architecture/contracts; WorkBuddy is Codex's supporting execution endpoint for bounded non-overlapping tasks | Owner-directed allocation, 2026-12-14 |
+| D21 | Codex quota protection | Reserve scarce Codex quota for visual-critical computation, core algorithm/geometry implementation and decisive technical review; delegate routine docs, fixtures, mechanical checks, regression execution, adapters, packaging and evidence gathering to WorkBuddy/scripts | Owner-directed allocation; no paid upgrade without consent |
 
 ## Risks and controls
 - 0.8.6-dev is recovered audit material, not an approved active source baseline.
