@@ -7,6 +7,7 @@
 | MIG-001 资产盘点 | #3 | PARTIAL | 默认分支固定快照索引及[历史缺口](migration/LIBRARY-INVENTORY-GAPS-2026-12-13.md)已有证据；待有 Library 权限的端领取并续查历史原件 |
 | MIG-002 候选比较 | #5 | IN PROGRESS（Codex #25 持有写入权） | 审计矩阵已入库；Windows 实机证据已补（development/records/WIN-RUN，PR #33）：历史夹具几何等价、"历史A摘要FAIL"根因为跨shapely版本WKB序列化差异；当前A-r2自定义参考路径Windows超时不可用 |
 | G0 唯一恢复基线 | #6 | PASS（技术门） | 11 项完成标准全部 PASS，见 `development/records/G0-CLOSURE/README.md`；总工验收与用户基线批准仍独立 |
+| 内部共享分缝自然曲率公共规则 | #56 | PASS（技术门） | 公共曲率质量门、共享缝协调层修复、ABCDE 五风格固定回归、落盘 DXF 与 AutoCAD 实测：见 `development/records/NSS-NATURAL-SEAM-QUALITY-001/`；余 23 条缝与既有 5–8 有效边门槛的冲突待裁定 |
 | MIG-004 原图迁移 | #10 | PASS | 已合入main，5/5独立clone哈希通过，A/B独立上传位置链仍未核验 |
 | MIG-005 应用源码集成 | #6 | READY FOR BASELINE APPROVAL | G0 技术门已 PASS；待总工/用户批准基线后单独开实施Issue，干净构建和回滚；不存在MIG-003依赖 |
 | MIG-006 保护与真实多端同步 | #7 | PARTIAL | main保护已实测PASS（PR/直推拒绝证据见governance/BRANCH-PROTECTION-VERIFICATION.md）；治理CI已通过；三端独立接入仍未验证 |

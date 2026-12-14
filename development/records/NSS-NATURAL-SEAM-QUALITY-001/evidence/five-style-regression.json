@@ -1,0 +1,3803 @@
+{
+  "A43": {
+    "before": {
+      "internal_seams": 90,
+      "straight_internal_seams": 0,
+      "long_straight_seams": 3,
+      "below_style_bow": 1,
+      "mechanical_waves": 0,
+      "jitter_seams": 0,
+      "fake_kinks": 0,
+      "failures": {
+        "LONG_STRAIGHT_RUN": 3,
+        "BOW_BELOW_STYLE_RANGE": 1
+      },
+      "topology_passed": true,
+      "junction_ok": true,
+      "junction_four": 0,
+      "junction_near": 0,
+      "junction_cross": 0
+    },
+    "after": {
+      "internal_seams": 90,
+      "straight_internal_seams": 0,
+      "long_straight_seams": 1,
+      "below_style_bow": 0,
+      "mechanical_waves": 0,
+      "jitter_seams": 0,
+      "fake_kinks": 0,
+      "failures": {
+        "LONG_STRAIGHT_RUN": 1
+      },
+      "topology_passed": true,
+      "junction_ok": true,
+      "junction_four": 0,
+      "junction_near": 0,
+      "junction_cross": 0
+    },
+    "coordination": {
+      "fixed": 6,
+      "unresolved": [
+        {
+          "edge": 16,
+          "stones": [
+            3,
+            12
+          ],
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "reasons": [
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8"
+          ]
+        }
+      ],
+      "log": [
+        {
+          "edge": 16,
+          "action": "UNRESOLVED",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "reasons": [
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8"
+          ]
+        },
+        {
+          "edge": 58,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "BOW_BELOW_STYLE_RANGE"
+          ],
+          "family": "depth_scale",
+          "sign": null,
+          "strength": null,
+          "side": null,
+          "factor": 0.85,
+          "bow_ratio": 0.02869921564406307,
+          "straight_run_mm": 75.47378055897227
+        },
+        {
+          "edge": 66,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "local_fill",
+          "sign": 1.0,
+          "strength": 0.35,
+          "side": null,
+          "factor": null,
+          "bow_ratio": 0.028940038257471535,
+          "straight_run_mm": 162.10999861525028
+        },
+        {
+          "edge": 77,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "depth_scale",
+          "sign": null,
+          "strength": null,
+          "side": null,
+          "factor": 0.85,
+          "bow_ratio": 0.06150114933137537,
+          "straight_run_mm": 194.60232441751444
+        }
+      ]
+    },
+    "graded": {
+      "local_pass": true,
+      "failures": {},
+      "net_blocked": 0,
+      "faces": 38,
+      "duplicate_mm": 7.275957614183426e-12,
+      "delta_mm2": 0.0,
+      "unclosed": 0.0,
+      "degrees": [
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "grades": {
+        "Grade.S": 0.2021,
+        "Grade.M": 0.7979
+      },
+      "small_pairs": 1,
+      "contacts": 90,
+      "median_adjacent_ratio": 1.6401450900001129
+    },
+    "style_metrics": {
+      "before": {
+        "ratio": 1.6390302826168768,
+        "spread": 2.6987814897392526,
+        "sag": 0.053299324186124555,
+        "opposing": 0.16666666666666666,
+        "angle": 0.7041811934709861
+      },
+      "after": {
+        "ratio": 1.6401450900001129,
+        "spread": 2.6936623186423825,
+        "sag": 0.053299324186124555,
+        "opposing": 0.16666666666666666,
+        "angle": 0.7041811934709861
+      },
+      "original": {
+        "ratio": 1.7629464464803195,
+        "spread": 3.910234591820705,
+        "sag": 0.05690037097333795,
+        "opposing": 0.2
+      }
+    }
+  },
+  "A44": {
+    "before": {
+      "internal_seams": 92,
+      "straight_internal_seams": 0,
+      "long_straight_seams": 2,
+      "below_style_bow": 0,
+      "mechanical_waves": 0,
+      "jitter_seams": 0,
+      "fake_kinks": 0,
+      "failures": {
+        "LONG_STRAIGHT_RUN": 2
+      },
+      "topology_passed": true,
+      "junction_ok": true,
+      "junction_four": 0,
+      "junction_near": 0,
+      "junction_cross": 0
+    },
+    "after": {
+      "internal_seams": 92,
+      "straight_internal_seams": 0,
+      "long_straight_seams": 1,
+      "below_style_bow": 0,
+      "mechanical_waves": 0,
+      "jitter_seams": 0,
+      "fake_kinks": 0,
+      "failures": {
+        "LONG_STRAIGHT_RUN": 1
+      },
+      "topology_passed": true,
+      "junction_ok": true,
+      "junction_four": 0,
+      "junction_near": 0,
+      "junction_cross": 0
+    },
+    "coordination": {
+      "fixed": 1,
+      "unresolved": [
+        {
+          "edge": 56,
+          "stones": [
+            10,
+            18
+          ],
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "reasons": [
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8"
+          ]
+        }
+      ],
+      "log": [
+        {
+          "edge": 7,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "local_fill",
+          "sign": -1.0,
+          "strength": 0.35,
+          "side": null,
+          "factor": null,
+          "bow_ratio": 0.03065732671714196,
+          "straight_run_mm": 81.60394009258695
+        },
+        {
+          "edge": 56,
+          "action": "UNRESOLVED",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "reasons": [
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8"
+          ]
+        }
+      ]
+    },
+    "graded": {
+      "local_pass": true,
+      "failures": {},
+      "net_blocked": 0,
+      "faces": 38,
+      "duplicate_mm": -1.4551915228366852e-11,
+      "delta_mm2": 0.0,
+      "unclosed": 0.0,
+      "degrees": [
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "grades": {
+        "Grade.M": 0.7141,
+        "Grade.S": 0.2859
+      },
+      "small_pairs": 2,
+      "contacts": 92,
+      "median_adjacent_ratio": 1.4223898408550362
+    },
+    "style_metrics": {
+      "before": {
+        "ratio": 1.421594909454189,
+        "spread": 2.706516327454478,
+        "sag": 0.05392178912131736,
+        "opposing": 0.16304347826086957,
+        "angle": 0.7704549868145486
+      },
+      "after": {
+        "ratio": 1.4223898408550362,
+        "spread": 2.706516327454478,
+        "sag": 0.05392178912131736,
+        "opposing": 0.16304347826086957,
+        "angle": 0.7704549868145486
+      },
+      "original": {
+        "ratio": 1.7629464464803195,
+        "spread": 3.910234591820705,
+        "sag": 0.05690037097333795,
+        "opposing": 0.2
+      }
+    }
+  },
+  "A45": {
+    "before": {
+      "internal_seams": 86,
+      "straight_internal_seams": 0,
+      "long_straight_seams": 4,
+      "below_style_bow": 1,
+      "mechanical_waves": 0,
+      "jitter_seams": 0,
+      "fake_kinks": 0,
+      "failures": {
+        "LONG_STRAIGHT_RUN": 4,
+        "BOW_BELOW_STYLE_RANGE": 1
+      },
+      "topology_passed": true,
+      "junction_ok": true,
+      "junction_four": 0,
+      "junction_near": 0,
+      "junction_cross": 0
+    },
+    "after": {
+      "internal_seams": 86,
+      "straight_internal_seams": 0,
+      "long_straight_seams": 1,
+      "below_style_bow": 0,
+      "mechanical_waves": 0,
+      "jitter_seams": 0,
+      "fake_kinks": 0,
+      "failures": {
+        "LONG_STRAIGHT_RUN": 1
+      },
+      "topology_passed": true,
+      "junction_ok": true,
+      "junction_four": 0,
+      "junction_near": 0,
+      "junction_cross": 0
+    },
+    "coordination": {
+      "fixed": 4,
+      "unresolved": [
+        {
+          "edge": 19,
+          "stones": [
+            3,
+            13
+          ],
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "reasons": [
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "LONG_STRAIGHT_RUN",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "LONG_STRAIGHT_RUN",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8"
+          ]
+        }
+      ],
+      "log": [
+        {
+          "edge": 19,
+          "action": "UNRESOLVED",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "reasons": [
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "LONG_STRAIGHT_RUN",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "LONG_STRAIGHT_RUN",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8"
+          ]
+        },
+        {
+          "edge": 32,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "style_shape",
+          "sign": null,
+          "strength": null,
+          "side": null,
+          "factor": null,
+          "bow_ratio": 0.07627372039031727,
+          "straight_run_mm": 41.48267097202432
+        },
+        {
+          "edge": 66,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "depth_scale",
+          "sign": null,
+          "strength": null,
+          "side": null,
+          "factor": 0.85,
+          "bow_ratio": 0.03999731076690046,
+          "straight_run_mm": 196.42465969367095
+        },
+        {
+          "edge": 67,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "style_shape",
+          "sign": null,
+          "strength": null,
+          "side": null,
+          "factor": null,
+          "bow_ratio": 0.05800349645088121,
+          "straight_run_mm": 26.958691474016
+        },
+        {
+          "edge": 87,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "BOW_BELOW_STYLE_RANGE"
+          ],
+          "family": "depth_scale",
+          "sign": null,
+          "strength": null,
+          "side": null,
+          "factor": 0.85,
+          "bow_ratio": 0.028800448567280888,
+          "straight_run_mm": 70.20334337019845
+        }
+      ]
+    },
+    "graded": {
+      "local_pass": true,
+      "failures": {},
+      "net_blocked": 0,
+      "faces": 38,
+      "duplicate_mm": 0.0,
+      "delta_mm2": 0.0,
+      "unclosed": 0.0,
+      "degrees": [
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "grades": {
+        "Grade.S": 0.3414,
+        "Grade.M": 0.6586
+      },
+      "small_pairs": 1,
+      "contacts": 86,
+      "median_adjacent_ratio": 1.5482528944234688
+    },
+    "style_metrics": {
+      "before": {
+        "ratio": 1.5482528944234688,
+        "spread": 2.8993528754377733,
+        "sag": 0.052001243209665704,
+        "opposing": 0.1744186046511628,
+        "angle": 0.7124718862257098
+      },
+      "after": {
+        "ratio": 1.5482528944234688,
+        "spread": 2.8875976985191225,
+        "sag": 0.05231134924211748,
+        "opposing": 0.18604651162790697,
+        "angle": 0.7124718862257098
+      },
+      "original": {
+        "ratio": 1.7629464464803195,
+        "spread": 3.910234591820705,
+        "sag": 0.05690037097333795,
+        "opposing": 0.2
+      }
+    }
+  },
+  "B43": {
+    "before": {
+      "internal_seams": 61,
+      "straight_internal_seams": 1,
+      "long_straight_seams": 7,
+      "below_style_bow": 1,
+      "mechanical_waves": 0,
+      "jitter_seams": 0,
+      "fake_kinks": 0,
+      "failures": {
+        "LONG_STRAIGHT_RUN": 7,
+        "PURE_STRAIGHT_SEAM": 1,
+        "BOW_BELOW_STYLE_RANGE": 1
+      },
+      "topology_passed": true,
+      "junction_ok": true,
+      "junction_four": 0,
+      "junction_near": 0,
+      "junction_cross": 0
+    },
+    "after": {
+      "internal_seams": 61,
+      "straight_internal_seams": 1,
+      "long_straight_seams": 6,
+      "below_style_bow": 1,
+      "mechanical_waves": 0,
+      "jitter_seams": 0,
+      "fake_kinks": 0,
+      "failures": {
+        "LONG_STRAIGHT_RUN": 6,
+        "PURE_STRAIGHT_SEAM": 1,
+        "BOW_BELOW_STYLE_RANGE": 1
+      },
+      "topology_passed": true,
+      "junction_ok": true,
+      "junction_four": 0,
+      "junction_near": 0,
+      "junction_cross": 0
+    },
+    "coordination": {
+      "fixed": 13,
+      "unresolved": [
+        {
+          "edge": 1,
+          "stones": [
+            0,
+            19
+          ],
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "reasons": [
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "LONG_STRAIGHT_RUN",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "LONG_STRAIGHT_RUN",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8"
+          ]
+        },
+        {
+          "edge": 34,
+          "stones": [
+            6,
+            14
+          ],
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "reasons": [
+            "FACE_COUNT",
+            "STONE_OUTSIDE_5_TO_8",
+            "FACE_COUNT",
+            "FACE_COUNT",
+            "STONE_OUTSIDE_5_TO_8",
+            "FACE_COUNT",
+            "FACE_COUNT",
+            "STONE_OUTSIDE_5_TO_8"
+          ]
+        }
+      ],
+      "log": [
+        {
+          "edge": 0,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "local_fill",
+          "sign": -1.0,
+          "strength": 0.35,
+          "side": null,
+          "factor": null,
+          "bow_ratio": 0.012229706681754465,
+          "straight_run_mm": 127.04046919381776
+        },
+        {
+          "edge": 1,
+          "action": "UNRESOLVED",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "reasons": [
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "LONG_STRAIGHT_RUN",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "LONG_STRAIGHT_RUN",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8"
+          ]
+        },
+        {
+          "edge": 3,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "local_fill",
+          "sign": -1.0,
+          "strength": 0.35,
+          "side": null,
+          "factor": null,
+          "bow_ratio": 0.02585799991775207,
+          "straight_run_mm": 110.52961247109927
+        },
+        {
+          "edge": 16,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "PURE_STRAIGHT_SEAM",
+            "LONG_STRAIGHT_RUN",
+            "BOW_BELOW_STYLE_RANGE"
+          ],
+          "family": "style_shape",
+          "sign": null,
+          "strength": null,
+          "side": null,
+          "factor": null,
+          "bow_ratio": 0.05668742438210628,
+          "straight_run_mm": 27.226963086632672
+        },
+        {
+          "edge": 20,
+          "action": "RESHAPED",
+          "method": "junction",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "style_shape",
+          "straight_run_mm": 40.86514503157943,
+          "bow_ratio": 0.05616951990590737
+        },
+        {
+          "edge": 32,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "local_fill",
+          "sign": -1.0,
+          "strength": 0.35,
+          "side": null,
+          "factor": null,
+          "bow_ratio": 0.01784110095444211,
+          "straight_run_mm": 177.08034781795888
+        },
+        {
+          "edge": 34,
+          "action": "UNRESOLVED",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "reasons": [
+            "FACE_COUNT",
+            "STONE_OUTSIDE_5_TO_8",
+            "FACE_COUNT",
+            "FACE_COUNT",
+            "STONE_OUTSIDE_5_TO_8",
+            "FACE_COUNT",
+            "FACE_COUNT",
+            "STONE_OUTSIDE_5_TO_8"
+          ]
+        }
+      ]
+    },
+    "graded": {
+      "local_pass": true,
+      "failures": {},
+      "net_blocked": 0,
+      "faces": 26,
+      "duplicate_mm": 7.275957614183426e-12,
+      "delta_mm2": 0.0,
+      "unclosed": 0.0,
+      "degrees": [
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "grades": {
+        "Grade.M": 0.9026,
+        "Grade.S": 0.0974
+      },
+      "small_pairs": 0,
+      "contacts": 61,
+      "median_adjacent_ratio": 1.7264592451319574
+    },
+    "style_metrics": {
+      "before": {
+        "ratio": 1.7264592451319574,
+        "spread": 5.7431653675735745,
+        "sag": 0.035015776702649735,
+        "opposing": 0.06557377049180328,
+        "angle": 0.6040729654040068
+      },
+      "after": {
+        "ratio": 1.7264592451319574,
+        "spread": 5.521005821186959,
+        "sag": 0.035015776702649735,
+        "opposing": 0.06557377049180328,
+        "angle": 0.6018450740516954
+      },
+      "original": {
+        "ratio": 1.9772809020104463,
+        "spread": 9.915845579580994,
+        "sag": 0.03132932047284067,
+        "opposing": 0.12280701754385964
+      }
+    }
+  },
+  "B44": {
+    "before": {
+      "internal_seams": 59,
+      "straight_internal_seams": 1,
+      "long_straight_seams": 8,
+      "below_style_bow": 1,
+      "mechanical_waves": 0,
+      "jitter_seams": 0,
+      "fake_kinks": 0,
+      "failures": {
+        "LONG_STRAIGHT_RUN": 8,
+        "PURE_STRAIGHT_SEAM": 1,
+        "BOW_BELOW_STYLE_RANGE": 1
+      },
+      "topology_passed": true,
+      "junction_ok": true,
+      "junction_four": 0,
+      "junction_near": 0,
+      "junction_cross": 0
+    },
+    "after": {
+      "internal_seams": 59,
+      "straight_internal_seams": 1,
+      "long_straight_seams": 2,
+      "below_style_bow": 1,
+      "mechanical_waves": 0,
+      "jitter_seams": 0,
+      "fake_kinks": 0,
+      "failures": {
+        "PURE_STRAIGHT_SEAM": 1,
+        "LONG_STRAIGHT_RUN": 2,
+        "BOW_BELOW_STYLE_RANGE": 1
+      },
+      "topology_passed": true,
+      "junction_ok": true,
+      "junction_four": 0,
+      "junction_near": 0,
+      "junction_cross": 0
+    },
+    "coordination": {
+      "fixed": 9,
+      "unresolved": [
+        {
+          "edge": 6,
+          "stones": [
+            0,
+            11
+          ],
+          "failures": [
+            "PURE_STRAIGHT_SEAM",
+            "LONG_STRAIGHT_RUN",
+            "BOW_BELOW_STYLE_RANGE"
+          ],
+          "reasons": [
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN"
+          ]
+        },
+        {
+          "edge": 51,
+          "stones": [
+            10,
+            21
+          ],
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "reasons": [
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN"
+          ]
+        }
+      ],
+      "log": [
+        {
+          "edge": 1,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "local_fill",
+          "sign": -1.0,
+          "strength": 0.35,
+          "side": null,
+          "factor": null,
+          "bow_ratio": 0.023966897175870056,
+          "straight_run_mm": 191.92011517044457
+        },
+        {
+          "edge": 6,
+          "action": "UNRESOLVED",
+          "failures": [
+            "PURE_STRAIGHT_SEAM",
+            "LONG_STRAIGHT_RUN",
+            "BOW_BELOW_STYLE_RANGE"
+          ],
+          "reasons": [
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN"
+          ]
+        },
+        {
+          "edge": 12,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "local_fill",
+          "sign": -1.0,
+          "strength": 0.35,
+          "side": null,
+          "factor": null,
+          "bow_ratio": 0.023847966481346457,
+          "straight_run_mm": 152.75242028871375
+        },
+        {
+          "edge": 20,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "local_fill",
+          "sign": -1.0,
+          "strength": 0.35,
+          "side": null,
+          "factor": null,
+          "bow_ratio": 0.0765737497838944,
+          "straight_run_mm": 129.00403869237743
+        },
+        {
+          "edge": 35,
+          "action": "RESHAPED",
+          "method": "junction",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "local_fill",
+          "straight_run_mm": 194.71058766400898,
+          "bow_ratio": 0.0413320005777807
+        },
+        {
+          "edge": 50,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "style_shape",
+          "sign": null,
+          "strength": null,
+          "side": null,
+          "factor": null,
+          "bow_ratio": 0.021540395667951268,
+          "straight_run_mm": 99.79522938227902
+        },
+        {
+          "edge": 51,
+          "action": "UNRESOLVED",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "reasons": [
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN"
+          ]
+        },
+        {
+          "edge": 60,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "depth_scale",
+          "sign": null,
+          "strength": null,
+          "side": null,
+          "factor": 0.85,
+          "bow_ratio": 0.04189039788472578,
+          "straight_run_mm": 196.25819575113516
+        }
+      ]
+    },
+    "graded": {
+      "local_pass": true,
+      "failures": {},
+      "net_blocked": 0,
+      "faces": 26,
+      "duplicate_mm": -1.0913936421275139e-11,
+      "delta_mm2": 0.0,
+      "unclosed": 0.0,
+      "degrees": [
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "grades": {
+        "Grade.M": 0.8624,
+        "Grade.S": 0.1376
+      },
+      "small_pairs": 1,
+      "contacts": 59,
+      "median_adjacent_ratio": 1.5685554958759738
+    },
+    "style_metrics": {
+      "before": {
+        "ratio": 1.5685554958759738,
+        "spread": 4.153826028991084,
+        "sag": 0.03642644735249231,
+        "opposing": 0.1016949152542373,
+        "angle": 0.7078754346497221
+      },
+      "after": {
+        "ratio": 1.5685554958759738,
+        "spread": 4.171650420888551,
+        "sag": 0.03862514729506967,
+        "opposing": 0.11864406779661017,
+        "angle": 0.7078754346497221
+      },
+      "original": {
+        "ratio": 1.9772809020104463,
+        "spread": 9.915845579580994,
+        "sag": 0.03132932047284067,
+        "opposing": 0.12280701754385964
+      }
+    }
+  },
+  "B45": {
+    "before": {
+      "internal_seams": 59,
+      "straight_internal_seams": 1,
+      "long_straight_seams": 11,
+      "below_style_bow": 1,
+      "mechanical_waves": 0,
+      "jitter_seams": 0,
+      "fake_kinks": 0,
+      "failures": {
+        "LONG_STRAIGHT_RUN": 11,
+        "PURE_STRAIGHT_SEAM": 1,
+        "BOW_BELOW_STYLE_RANGE": 1
+      },
+      "topology_passed": true,
+      "junction_ok": true,
+      "junction_four": 0,
+      "junction_near": 0,
+      "junction_cross": 0
+    },
+    "after": {
+      "internal_seams": 59,
+      "straight_internal_seams": 1,
+      "long_straight_seams": 7,
+      "below_style_bow": 1,
+      "mechanical_waves": 0,
+      "jitter_seams": 0,
+      "fake_kinks": 0,
+      "failures": {
+        "LONG_STRAIGHT_RUN": 7,
+        "PURE_STRAIGHT_SEAM": 1,
+        "BOW_BELOW_STYLE_RANGE": 1
+      },
+      "topology_passed": true,
+      "junction_ok": true,
+      "junction_four": 0,
+      "junction_near": 0,
+      "junction_cross": 0
+    },
+    "coordination": {
+      "fixed": 23,
+      "unresolved": [
+        {
+          "edge": 23,
+          "stones": [
+            4,
+            17
+          ],
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "reasons": [
+            "JUNCTION_cross=1",
+            "STONE_OUTSIDE_5_TO_8",
+            "JUNCTION_cross=1",
+            "JUNCTION_cross=1",
+            "STONE_OUTSIDE_5_TO_8",
+            "JUNCTION_cross=1",
+            "JUNCTION_cross=1",
+            "STONE_OUTSIDE_5_TO_8"
+          ]
+        },
+        {
+          "edge": 40,
+          "stones": [
+            8,
+            21
+          ],
+          "failures": [
+            "PURE_STRAIGHT_SEAM",
+            "LONG_STRAIGHT_RUN",
+            "BOW_BELOW_STYLE_RANGE"
+          ],
+          "reasons": [
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN"
+          ]
+        }
+      ],
+      "log": [
+        {
+          "edge": 5,
+          "action": "RESHAPED",
+          "method": "junction",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "local_fill",
+          "straight_run_mm": 197.9313223778313,
+          "bow_ratio": 0.013715552680077885
+        },
+        {
+          "edge": 9,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "style_shape",
+          "sign": null,
+          "strength": null,
+          "side": null,
+          "factor": null,
+          "bow_ratio": 0.04149465559327035,
+          "straight_run_mm": 52.91596075406309
+        },
+        {
+          "edge": 11,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "style_shape",
+          "sign": null,
+          "strength": null,
+          "side": null,
+          "factor": null,
+          "bow_ratio": 0.02521840037981703,
+          "straight_run_mm": 101.97119082124244
+        },
+        {
+          "edge": 16,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "style_shape",
+          "sign": null,
+          "strength": null,
+          "side": null,
+          "factor": null,
+          "bow_ratio": 0.021594717778900478,
+          "straight_run_mm": 64.95459454120382
+        },
+        {
+          "edge": 17,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "style_shape",
+          "sign": null,
+          "strength": null,
+          "side": null,
+          "factor": null,
+          "bow_ratio": 0.0356890094237479,
+          "straight_run_mm": 61.87607395482801
+        },
+        {
+          "edge": 23,
+          "action": "UNRESOLVED",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "reasons": [
+            "JUNCTION_cross=1",
+            "STONE_OUTSIDE_5_TO_8",
+            "JUNCTION_cross=1",
+            "JUNCTION_cross=1",
+            "STONE_OUTSIDE_5_TO_8",
+            "JUNCTION_cross=1",
+            "JUNCTION_cross=1",
+            "STONE_OUTSIDE_5_TO_8"
+          ]
+        },
+        {
+          "edge": 28,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "style_shape",
+          "sign": null,
+          "strength": null,
+          "side": null,
+          "factor": null,
+          "bow_ratio": 0.027459458481511864,
+          "straight_run_mm": 90.34214170169324
+        },
+        {
+          "edge": 32,
+          "action": "RESHAPED",
+          "method": "junction",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "local_fill",
+          "straight_run_mm": 198.63981436304115,
+          "bow_ratio": 0.024088468895637493
+        },
+        {
+          "edge": 40,
+          "action": "UNRESOLVED",
+          "failures": [
+            "PURE_STRAIGHT_SEAM",
+            "LONG_STRAIGHT_RUN",
+            "BOW_BELOW_STYLE_RANGE"
+          ],
+          "reasons": [
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN"
+          ]
+        },
+        {
+          "edge": 44,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "local_fill",
+          "sign": -1.0,
+          "strength": 0.35,
+          "side": null,
+          "factor": null,
+          "bow_ratio": 0.05272092803632375,
+          "straight_run_mm": 118.4916414177079
+        },
+        {
+          "edge": 54,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "style_shape",
+          "sign": null,
+          "strength": null,
+          "side": null,
+          "factor": null,
+          "bow_ratio": 0.031496936361598796,
+          "straight_run_mm": 44.01045360793201
+        }
+      ]
+    },
+    "graded": {
+      "local_pass": true,
+      "failures": {},
+      "net_blocked": 0,
+      "faces": 26,
+      "duplicate_mm": -1.0913936421275139e-11,
+      "delta_mm2": 0.0,
+      "unclosed": 0.0,
+      "degrees": [
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "grades": {
+        "Grade.M": 0.8989,
+        "Grade.S": 0.1011
+      },
+      "small_pairs": 0,
+      "contacts": 59,
+      "median_adjacent_ratio": 1.8335014651338888
+    },
+    "style_metrics": {
+      "before": {
+        "ratio": 1.844220686169921,
+        "spread": 3.948072152947534,
+        "sag": 0.026796438623421272,
+        "opposing": 0.05084745762711865,
+        "angle": 0.7747465570581076
+      },
+      "after": {
+        "ratio": 1.8335014651338888,
+        "spread": 4.059431166572455,
+        "sag": 0.02729409310047309,
+        "opposing": 0.06779661016949153,
+        "angle": 0.752207083938936
+      },
+      "original": {
+        "ratio": 1.9772809020104463,
+        "spread": 9.915845579580994,
+        "sag": 0.03132932047284067,
+        "opposing": 0.12280701754385964
+      }
+    }
+  },
+  "C43": {
+    "before": {
+      "internal_seams": 103,
+      "straight_internal_seams": 0,
+      "long_straight_seams": 1,
+      "below_style_bow": 0,
+      "mechanical_waves": 0,
+      "jitter_seams": 0,
+      "fake_kinks": 0,
+      "failures": {
+        "LONG_STRAIGHT_RUN": 1
+      },
+      "topology_passed": true,
+      "junction_ok": true,
+      "junction_four": 0,
+      "junction_near": 0,
+      "junction_cross": 0
+    },
+    "after": {
+      "internal_seams": 103,
+      "straight_internal_seams": 0,
+      "long_straight_seams": 0,
+      "below_style_bow": 0,
+      "mechanical_waves": 0,
+      "jitter_seams": 0,
+      "fake_kinks": 0,
+      "failures": {},
+      "topology_passed": true,
+      "junction_ok": true,
+      "junction_four": 0,
+      "junction_near": 0,
+      "junction_cross": 0
+    },
+    "coordination": {
+      "fixed": 1,
+      "unresolved": [],
+      "log": [
+        {
+          "edge": 124,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "local_fill",
+          "sign": 1.0,
+          "strength": 0.35,
+          "side": null,
+          "factor": null,
+          "bow_ratio": 0.0572106763920198,
+          "straight_run_mm": 188.21877325372958
+        }
+      ]
+    },
+    "graded": {
+      "local_pass": true,
+      "failures": {},
+      "net_blocked": 0,
+      "faces": 43,
+      "duplicate_mm": -7.275957614183426e-12,
+      "delta_mm2": 0.0,
+      "unclosed": 0.0,
+      "degrees": [
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "grades": {
+        "Grade.S": 0.4121,
+        "Grade.M": 0.5879
+      },
+      "small_pairs": 2,
+      "contacts": 103,
+      "median_adjacent_ratio": 1.385214867452369
+    },
+    "style_metrics": {
+      "before": {
+        "ratio": 1.385214867452369,
+        "spread": 2.2467308083744126,
+        "sag": 0.07538448951673161,
+        "opposing": 0.21359223300970873,
+        "angle": 0.7338633873893741
+      },
+      "after": {
+        "ratio": 1.385214867452369,
+        "spread": 2.2467308083744126,
+        "sag": 0.07538448951673161,
+        "opposing": 0.21359223300970873,
+        "angle": 0.7338633873893741
+      },
+      "original": {
+        "ratio": 1.5187103594080338,
+        "spread": 3.5395468148781535,
+        "sag": 0.06732301930130838,
+        "opposing": 0.23563218390804597
+      }
+    }
+  },
+  "C44": {
+    "before": {
+      "internal_seams": 104,
+      "straight_internal_seams": 0,
+      "long_straight_seams": 4,
+      "below_style_bow": 0,
+      "mechanical_waves": 0,
+      "jitter_seams": 0,
+      "fake_kinks": 0,
+      "failures": {
+        "LONG_STRAIGHT_RUN": 4
+      },
+      "topology_passed": true,
+      "junction_ok": true,
+      "junction_four": 0,
+      "junction_near": 0,
+      "junction_cross": 0
+    },
+    "after": {
+      "internal_seams": 104,
+      "straight_internal_seams": 0,
+      "long_straight_seams": 0,
+      "below_style_bow": 0,
+      "mechanical_waves": 0,
+      "jitter_seams": 0,
+      "fake_kinks": 0,
+      "failures": {},
+      "topology_passed": true,
+      "junction_ok": true,
+      "junction_four": 0,
+      "junction_near": 0,
+      "junction_cross": 0
+    },
+    "coordination": {
+      "fixed": 8,
+      "unresolved": [],
+      "log": [
+        {
+          "edge": 2,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "style_shape",
+          "sign": null,
+          "strength": null,
+          "side": null,
+          "factor": null,
+          "bow_ratio": 0.08107353574029966,
+          "straight_run_mm": 42.264914064145714
+        },
+        {
+          "edge": 57,
+          "action": "RESHAPED",
+          "method": "junction",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "local_fill",
+          "straight_run_mm": 194.36039406481174,
+          "bow_ratio": 0.08198487918739585
+        },
+        {
+          "edge": 82,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "local_fill",
+          "sign": -1.0,
+          "strength": 0.35,
+          "side": null,
+          "factor": null,
+          "bow_ratio": 0.03227917813881102,
+          "straight_run_mm": 107.15470465881589
+        },
+        {
+          "edge": 122,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "local_fill",
+          "sign": -1.0,
+          "strength": 0.35,
+          "side": null,
+          "factor": null,
+          "bow_ratio": 0.06899262889037794,
+          "straight_run_mm": 118.94511753074514
+        }
+      ]
+    },
+    "graded": {
+      "local_pass": true,
+      "failures": {},
+      "net_blocked": 0,
+      "faces": 43,
+      "duplicate_mm": 0.0,
+      "delta_mm2": 0.0,
+      "unclosed": 0.0,
+      "degrees": [
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "grades": {
+        "Grade.M": 0.6181,
+        "Grade.S": 0.3819
+      },
+      "small_pairs": 2,
+      "contacts": 104,
+      "median_adjacent_ratio": 1.3901747442198058
+    },
+    "style_metrics": {
+      "before": {
+        "ratio": 1.3811005912398842,
+        "spread": 2.4710785775386803,
+        "sag": 0.06704728302211796,
+        "opposing": 0.23076923076923078,
+        "angle": 0.6911195166060631
+      },
+      "after": {
+        "ratio": 1.3901747442198058,
+        "spread": 2.4661016208377697,
+        "sag": 0.06704728302211796,
+        "opposing": 0.23076923076923078,
+        "angle": 0.6769968272729852
+      },
+      "original": {
+        "ratio": 1.5187103594080338,
+        "spread": 3.5395468148781535,
+        "sag": 0.06732301930130838,
+        "opposing": 0.23563218390804597
+      }
+    }
+  },
+  "C45": {
+    "before": {
+      "internal_seams": 100,
+      "straight_internal_seams": 0,
+      "long_straight_seams": 2,
+      "below_style_bow": 0,
+      "mechanical_waves": 0,
+      "jitter_seams": 0,
+      "fake_kinks": 0,
+      "failures": {
+        "LONG_STRAIGHT_RUN": 2
+      },
+      "topology_passed": true,
+      "junction_ok": true,
+      "junction_four": 0,
+      "junction_near": 0,
+      "junction_cross": 0
+    },
+    "after": {
+      "internal_seams": 100,
+      "straight_internal_seams": 0,
+      "long_straight_seams": 0,
+      "below_style_bow": 0,
+      "mechanical_waves": 0,
+      "jitter_seams": 0,
+      "fake_kinks": 0,
+      "failures": {},
+      "topology_passed": true,
+      "junction_ok": true,
+      "junction_four": 0,
+      "junction_near": 0,
+      "junction_cross": 0
+    },
+    "coordination": {
+      "fixed": 2,
+      "unresolved": [],
+      "log": [
+        {
+          "edge": 71,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "depth_scale",
+          "sign": null,
+          "strength": null,
+          "side": null,
+          "factor": 0.85,
+          "bow_ratio": 0.04818594087654188,
+          "straight_run_mm": 139.8131949526583
+        },
+        {
+          "edge": 94,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "style_shape",
+          "sign": null,
+          "strength": null,
+          "side": null,
+          "factor": null,
+          "bow_ratio": 0.0556659783408014,
+          "straight_run_mm": 42.12341169900367
+        }
+      ]
+    },
+    "graded": {
+      "local_pass": true,
+      "failures": {},
+      "net_blocked": 0,
+      "faces": 43,
+      "duplicate_mm": -7.275957614183426e-12,
+      "delta_mm2": 0.0,
+      "unclosed": 0.0,
+      "degrees": [
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "grades": {
+        "Grade.M": 0.5664,
+        "Grade.S": 0.4336
+      },
+      "small_pairs": 1,
+      "contacts": 100,
+      "median_adjacent_ratio": 1.3262761109522119
+    },
+    "style_metrics": {
+      "before": {
+        "ratio": 1.3262761109522119,
+        "spread": 2.1810830529091847,
+        "sag": 0.07072738246581656,
+        "opposing": 0.2,
+        "angle": 0.7162957356851674
+      },
+      "after": {
+        "ratio": 1.3262761109522119,
+        "spread": 2.1810830529091847,
+        "sag": 0.07072738246581656,
+        "opposing": 0.2,
+        "angle": 0.7162957356851674
+      },
+      "original": {
+        "ratio": 1.5187103594080338,
+        "spread": 3.5395468148781535,
+        "sag": 0.06732301930130838,
+        "opposing": 0.23563218390804597
+      }
+    }
+  },
+  "D43": {
+    "before": {
+      "internal_seams": 69,
+      "straight_internal_seams": 3,
+      "long_straight_seams": 5,
+      "below_style_bow": 3,
+      "mechanical_waves": 0,
+      "jitter_seams": 0,
+      "fake_kinks": 0,
+      "failures": {
+        "PURE_STRAIGHT_SEAM": 3,
+        "LONG_STRAIGHT_RUN": 5,
+        "BOW_BELOW_STYLE_RANGE": 3
+      },
+      "topology_passed": true,
+      "junction_ok": true,
+      "junction_four": 0,
+      "junction_near": 0,
+      "junction_cross": 0
+    },
+    "after": {
+      "internal_seams": 69,
+      "straight_internal_seams": 3,
+      "long_straight_seams": 3,
+      "below_style_bow": 3,
+      "mechanical_waves": 0,
+      "jitter_seams": 0,
+      "fake_kinks": 0,
+      "failures": {
+        "PURE_STRAIGHT_SEAM": 3,
+        "LONG_STRAIGHT_RUN": 3,
+        "BOW_BELOW_STYLE_RANGE": 3
+      },
+      "topology_passed": true,
+      "junction_ok": true,
+      "junction_four": 0,
+      "junction_near": 0,
+      "junction_cross": 0
+    },
+    "coordination": {
+      "fixed": 3,
+      "unresolved": [
+        {
+          "edge": 0,
+          "stones": [
+            0,
+            19
+          ],
+          "failures": [
+            "PURE_STRAIGHT_SEAM",
+            "LONG_STRAIGHT_RUN",
+            "BOW_BELOW_STYLE_RANGE"
+          ],
+          "reasons": [
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN"
+          ]
+        },
+        {
+          "edge": 56,
+          "stones": [
+            10,
+            17
+          ],
+          "failures": [
+            "PURE_STRAIGHT_SEAM",
+            "LONG_STRAIGHT_RUN",
+            "BOW_BELOW_STYLE_RANGE"
+          ],
+          "reasons": [
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN"
+          ]
+        },
+        {
+          "edge": 65,
+          "stones": [
+            13,
+            28
+          ],
+          "failures": [
+            "PURE_STRAIGHT_SEAM",
+            "LONG_STRAIGHT_RUN",
+            "BOW_BELOW_STYLE_RANGE"
+          ],
+          "reasons": [
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN"
+          ]
+        }
+      ],
+      "log": [
+        {
+          "edge": 0,
+          "action": "UNRESOLVED",
+          "failures": [
+            "PURE_STRAIGHT_SEAM",
+            "LONG_STRAIGHT_RUN",
+            "BOW_BELOW_STYLE_RANGE"
+          ],
+          "reasons": [
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN"
+          ]
+        },
+        {
+          "edge": 41,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "local_fill",
+          "sign": -1.0,
+          "strength": 0.35,
+          "side": null,
+          "factor": null,
+          "bow_ratio": 0.04078011530558676,
+          "straight_run_mm": 117.87122515457492
+        },
+        {
+          "edge": 43,
+          "action": "RESHAPED",
+          "method": "junction",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "local_fill",
+          "straight_run_mm": 199.60578133809477,
+          "bow_ratio": 0.050450630988137644
+        },
+        {
+          "edge": 56,
+          "action": "UNRESOLVED",
+          "failures": [
+            "PURE_STRAIGHT_SEAM",
+            "LONG_STRAIGHT_RUN",
+            "BOW_BELOW_STYLE_RANGE"
+          ],
+          "reasons": [
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN"
+          ]
+        },
+        {
+          "edge": 65,
+          "action": "UNRESOLVED",
+          "failures": [
+            "PURE_STRAIGHT_SEAM",
+            "LONG_STRAIGHT_RUN",
+            "BOW_BELOW_STYLE_RANGE"
+          ],
+          "reasons": [
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN"
+          ]
+        }
+      ]
+    },
+    "graded": {
+      "local_pass": true,
+      "failures": {},
+      "net_blocked": 0,
+      "faces": 30,
+      "duplicate_mm": 7.275957614183426e-12,
+      "delta_mm2": 0.0,
+      "unclosed": 0.0,
+      "degrees": [
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "grades": {
+        "Grade.M": 0.8979,
+        "Grade.S": 0.1021
+      },
+      "small_pairs": 0,
+      "contacts": 69,
+      "median_adjacent_ratio": 1.361649901414468
+    },
+    "style_metrics": {
+      "before": {
+        "ratio": 1.361649901414468,
+        "spread": 2.3735397750302027,
+        "sag": 0.06365096756515395,
+        "opposing": 0.13043478260869565,
+        "angle": 0.6386249666574442
+      },
+      "after": {
+        "ratio": 1.361649901414468,
+        "spread": 2.2961219729566213,
+        "sag": 0.06365096756515395,
+        "opposing": 0.13043478260869565,
+        "angle": 0.6346666297332811
+      },
+      "original": {
+        "ratio": 1.6327501738081784,
+        "spread": 3.027493870897774,
+        "sag": 0.06814801827680274,
+        "opposing": 0.25
+      }
+    }
+  },
+  "D44": {
+    "before": {
+      "internal_seams": 69,
+      "straight_internal_seams": 1,
+      "long_straight_seams": 3,
+      "below_style_bow": 1,
+      "mechanical_waves": 0,
+      "jitter_seams": 0,
+      "fake_kinks": 0,
+      "failures": {
+        "LONG_STRAIGHT_RUN": 3,
+        "PURE_STRAIGHT_SEAM": 1,
+        "BOW_BELOW_STYLE_RANGE": 1
+      },
+      "topology_passed": true,
+      "junction_ok": true,
+      "junction_four": 0,
+      "junction_near": 0,
+      "junction_cross": 0
+    },
+    "after": {
+      "internal_seams": 69,
+      "straight_internal_seams": 1,
+      "long_straight_seams": 3,
+      "below_style_bow": 1,
+      "mechanical_waves": 0,
+      "jitter_seams": 0,
+      "fake_kinks": 0,
+      "failures": {
+        "LONG_STRAIGHT_RUN": 3,
+        "PURE_STRAIGHT_SEAM": 1,
+        "BOW_BELOW_STYLE_RANGE": 1
+      },
+      "topology_passed": true,
+      "junction_ok": true,
+      "junction_four": 0,
+      "junction_near": 0,
+      "junction_cross": 0
+    },
+    "coordination": {
+      "fixed": 0,
+      "unresolved": [
+        {
+          "edge": 21,
+          "stones": [
+            4,
+            14
+          ],
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "reasons": [
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8"
+          ]
+        },
+        {
+          "edge": 27,
+          "stones": [
+            5,
+            14
+          ],
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "reasons": [
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8"
+          ]
+        },
+        {
+          "edge": 30,
+          "stones": [
+            5,
+            17
+          ],
+          "failures": [
+            "PURE_STRAIGHT_SEAM",
+            "LONG_STRAIGHT_RUN",
+            "BOW_BELOW_STYLE_RANGE"
+          ],
+          "reasons": [
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN"
+          ]
+        }
+      ],
+      "log": [
+        {
+          "edge": 21,
+          "action": "UNRESOLVED",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "reasons": [
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8"
+          ]
+        },
+        {
+          "edge": 27,
+          "action": "UNRESOLVED",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "reasons": [
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8"
+          ]
+        },
+        {
+          "edge": 30,
+          "action": "UNRESOLVED",
+          "failures": [
+            "PURE_STRAIGHT_SEAM",
+            "LONG_STRAIGHT_RUN",
+            "BOW_BELOW_STYLE_RANGE"
+          ],
+          "reasons": [
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN"
+          ]
+        }
+      ]
+    },
+    "graded": {
+      "local_pass": true,
+      "failures": {},
+      "net_blocked": 0,
+      "faces": 30,
+      "duplicate_mm": -2.546585164964199e-11,
+      "delta_mm2": 0.0,
+      "unclosed": 0.0,
+      "degrees": [
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "grades": {
+        "Grade.M": 0.8974,
+        "Grade.S": 0.1026
+      },
+      "small_pairs": 2,
+      "contacts": 69,
+      "median_adjacent_ratio": 1.2491888636809199
+    },
+    "style_metrics": {
+      "before": {
+        "ratio": 1.2491888636809199,
+        "spread": 2.4557993021876903,
+        "sag": 0.07235357039047667,
+        "opposing": 0.2028985507246377,
+        "angle": 0.5877657011513593
+      },
+      "after": {
+        "ratio": 1.2491888636809199,
+        "spread": 2.4557993021876903,
+        "sag": 0.07235357039047667,
+        "opposing": 0.2028985507246377,
+        "angle": 0.5877657011513593
+      },
+      "original": {
+        "ratio": 1.6327501738081784,
+        "spread": 3.027493870897774,
+        "sag": 0.06814801827680274,
+        "opposing": 0.25
+      }
+    }
+  },
+  "D45": {
+    "before": {
+      "internal_seams": 68,
+      "straight_internal_seams": 2,
+      "long_straight_seams": 6,
+      "below_style_bow": 2,
+      "mechanical_waves": 0,
+      "jitter_seams": 0,
+      "fake_kinks": 0,
+      "failures": {
+        "PURE_STRAIGHT_SEAM": 2,
+        "LONG_STRAIGHT_RUN": 6,
+        "BOW_BELOW_STYLE_RANGE": 2
+      },
+      "topology_passed": true,
+      "junction_ok": true,
+      "junction_four": 0,
+      "junction_near": 0,
+      "junction_cross": 0
+    },
+    "after": {
+      "internal_seams": 68,
+      "straight_internal_seams": 2,
+      "long_straight_seams": 3,
+      "below_style_bow": 2,
+      "mechanical_waves": 0,
+      "jitter_seams": 0,
+      "fake_kinks": 0,
+      "failures": {
+        "PURE_STRAIGHT_SEAM": 2,
+        "LONG_STRAIGHT_RUN": 3,
+        "BOW_BELOW_STYLE_RANGE": 2
+      },
+      "topology_passed": true,
+      "junction_ok": true,
+      "junction_four": 0,
+      "junction_near": 0,
+      "junction_cross": 0
+    },
+    "coordination": {
+      "fixed": 7,
+      "unresolved": [
+        {
+          "edge": 0,
+          "stones": [
+            0,
+            14
+          ],
+          "failures": [
+            "PURE_STRAIGHT_SEAM",
+            "LONG_STRAIGHT_RUN",
+            "BOW_BELOW_STYLE_RANGE"
+          ],
+          "reasons": [
+            "STONE_OUTSIDE_5_TO_8",
+            "BOW_BELOW_STYLE_RANGE",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "BOW_BELOW_STYLE_RANGE",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8"
+          ]
+        },
+        {
+          "edge": 48,
+          "stones": [
+            9,
+            18
+          ],
+          "failures": [
+            "PURE_STRAIGHT_SEAM",
+            "LONG_STRAIGHT_RUN",
+            "BOW_BELOW_STYLE_RANGE"
+          ],
+          "reasons": [
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN"
+          ]
+        },
+        {
+          "edge": 61,
+          "stones": [
+            13,
+            28
+          ],
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "reasons": [
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "FACE_COUNT",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "FACE_COUNT",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8"
+          ]
+        }
+      ],
+      "log": [
+        {
+          "edge": 0,
+          "action": "UNRESOLVED",
+          "failures": [
+            "PURE_STRAIGHT_SEAM",
+            "LONG_STRAIGHT_RUN",
+            "BOW_BELOW_STYLE_RANGE"
+          ],
+          "reasons": [
+            "STONE_OUTSIDE_5_TO_8",
+            "BOW_BELOW_STYLE_RANGE",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "BOW_BELOW_STYLE_RANGE",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8"
+          ]
+        },
+        {
+          "edge": 36,
+          "action": "RESHAPED",
+          "method": "junction",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "local_fill",
+          "straight_run_mm": 198.01404577873387,
+          "bow_ratio": 0.07201285623935061
+        },
+        {
+          "edge": 48,
+          "action": "UNRESOLVED",
+          "failures": [
+            "PURE_STRAIGHT_SEAM",
+            "LONG_STRAIGHT_RUN",
+            "BOW_BELOW_STYLE_RANGE"
+          ],
+          "reasons": [
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN"
+          ]
+        },
+        {
+          "edge": 56,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "style_shape",
+          "sign": null,
+          "strength": null,
+          "side": null,
+          "factor": null,
+          "bow_ratio": 0.055741244296384454,
+          "straight_run_mm": 77.92723995446096
+        },
+        {
+          "edge": 61,
+          "action": "UNRESOLVED",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "reasons": [
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "FACE_COUNT",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "FACE_COUNT",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8"
+          ]
+        },
+        {
+          "edge": 69,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "local_fill",
+          "sign": 1.0,
+          "strength": 0.35,
+          "side": null,
+          "factor": null,
+          "bow_ratio": 0.04345465663807288,
+          "straight_run_mm": 162.16209126515784
+        }
+      ]
+    },
+    "graded": {
+      "local_pass": true,
+      "failures": {},
+      "net_blocked": 0,
+      "faces": 30,
+      "duplicate_mm": -3.637978807091713e-12,
+      "delta_mm2": 0.0,
+      "unclosed": 0.0,
+      "degrees": [
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "grades": {
+        "Grade.M": 0.8858,
+        "Grade.S": 0.1142
+      },
+      "small_pairs": 1,
+      "contacts": 68,
+      "median_adjacent_ratio": 1.3792815289864349
+    },
+    "style_metrics": {
+      "before": {
+        "ratio": 1.3993461571332988,
+        "spread": 2.2251596810470344,
+        "sag": 0.06593410920356971,
+        "opposing": 0.17647058823529413,
+        "angle": 0.5717928031065656
+      },
+      "after": {
+        "ratio": 1.3792815289864349,
+        "spread": 2.2196029255975516,
+        "sag": 0.06593411304492018,
+        "opposing": 0.17647058823529413,
+        "angle": 0.5608024689358979
+      },
+      "original": {
+        "ratio": 1.6327501738081784,
+        "spread": 3.027493870897774,
+        "sag": 0.06814801827680274,
+        "opposing": 0.25
+      }
+    }
+  },
+  "E43": {
+    "before": {
+      "internal_seams": 82,
+      "straight_internal_seams": 1,
+      "long_straight_seams": 1,
+      "below_style_bow": 2,
+      "mechanical_waves": 0,
+      "jitter_seams": 0,
+      "fake_kinks": 0,
+      "failures": {
+        "BOW_BELOW_STYLE_RANGE": 2,
+        "PURE_STRAIGHT_SEAM": 1,
+        "LONG_STRAIGHT_RUN": 1
+      },
+      "topology_passed": true,
+      "junction_ok": true,
+      "junction_four": 0,
+      "junction_near": 0,
+      "junction_cross": 0
+    },
+    "after": {
+      "internal_seams": 82,
+      "straight_internal_seams": 1,
+      "long_straight_seams": 1,
+      "below_style_bow": 2,
+      "mechanical_waves": 0,
+      "jitter_seams": 0,
+      "fake_kinks": 0,
+      "failures": {
+        "BOW_BELOW_STYLE_RANGE": 2,
+        "PURE_STRAIGHT_SEAM": 1,
+        "LONG_STRAIGHT_RUN": 1
+      },
+      "topology_passed": true,
+      "junction_ok": true,
+      "junction_four": 0,
+      "junction_near": 0,
+      "junction_cross": 0
+    },
+    "coordination": {
+      "fixed": 4,
+      "unresolved": [
+        {
+          "edge": 79,
+          "stones": [
+            9,
+            14
+          ],
+          "failures": [
+            "PURE_STRAIGHT_SEAM",
+            "LONG_STRAIGHT_RUN",
+            "BOW_BELOW_STYLE_RANGE"
+          ],
+          "reasons": [
+            "BOW_BELOW_STYLE_RANGE",
+            "BOW_BELOW_STYLE_RANGE",
+            "BOW_BELOW_STYLE_RANGE",
+            "BOW_BELOW_STYLE_RANGE",
+            "BOW_BELOW_STYLE_RANGE",
+            "BOW_BELOW_STYLE_RANGE",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8"
+          ]
+        }
+      ],
+      "log": [
+        {
+          "edge": 69,
+          "action": "RESHAPED",
+          "method": "junction",
+          "failures": [
+            "BOW_BELOW_STYLE_RANGE"
+          ],
+          "family": "style_shape",
+          "straight_run_mm": 14.49836181026154,
+          "bow_ratio": 0.12640844600134107
+        },
+        {
+          "edge": 79,
+          "action": "UNRESOLVED",
+          "failures": [
+            "PURE_STRAIGHT_SEAM",
+            "LONG_STRAIGHT_RUN",
+            "BOW_BELOW_STYLE_RANGE"
+          ],
+          "reasons": [
+            "BOW_BELOW_STYLE_RANGE",
+            "BOW_BELOW_STYLE_RANGE",
+            "BOW_BELOW_STYLE_RANGE",
+            "BOW_BELOW_STYLE_RANGE",
+            "BOW_BELOW_STYLE_RANGE",
+            "BOW_BELOW_STYLE_RANGE",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8"
+          ]
+        }
+      ]
+    },
+    "graded": {
+      "local_pass": true,
+      "failures": {},
+      "net_blocked": 0,
+      "faces": 35,
+      "duplicate_mm": -7.275957614183426e-12,
+      "delta_mm2": 0.0,
+      "unclosed": 0.0,
+      "degrees": [
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "grades": {
+        "Grade.M": 0.7699,
+        "Grade.S": 0.2301
+      },
+      "small_pairs": 2,
+      "contacts": 82,
+      "median_adjacent_ratio": 1.5814538630045525
+    },
+    "style_metrics": {
+      "before": {
+        "ratio": 1.5848383407484001,
+        "spread": 2.8422620261330938,
+        "sag": 0.09440991659514245,
+        "opposing": 0.18292682926829268,
+        "angle": 0.7802878341490025
+      },
+      "after": {
+        "ratio": 1.5814538630045525,
+        "spread": 2.8536553776392832,
+        "sag": 0.09440991659514245,
+        "opposing": 0.18292682926829268,
+        "angle": 0.7802878341490025
+      },
+      "original": {
+        "ratio": 2.213841138114997,
+        "spread": 3.791698176623813,
+        "sag": 0.09603505890689185,
+        "opposing": 0.125
+      }
+    }
+  },
+  "E44": {
+    "before": {
+      "internal_seams": 82,
+      "straight_internal_seams": 1,
+      "long_straight_seams": 1,
+      "below_style_bow": 1,
+      "mechanical_waves": 0,
+      "jitter_seams": 0,
+      "fake_kinks": 0,
+      "failures": {
+        "PURE_STRAIGHT_SEAM": 1,
+        "LONG_STRAIGHT_RUN": 1,
+        "BOW_BELOW_STYLE_RANGE": 1
+      },
+      "topology_passed": true,
+      "junction_ok": true,
+      "junction_four": 0,
+      "junction_near": 0,
+      "junction_cross": 0
+    },
+    "after": {
+      "internal_seams": 82,
+      "straight_internal_seams": 1,
+      "long_straight_seams": 1,
+      "below_style_bow": 1,
+      "mechanical_waves": 0,
+      "jitter_seams": 0,
+      "fake_kinks": 0,
+      "failures": {
+        "PURE_STRAIGHT_SEAM": 1,
+        "LONG_STRAIGHT_RUN": 1,
+        "BOW_BELOW_STYLE_RANGE": 1
+      },
+      "topology_passed": true,
+      "junction_ok": true,
+      "junction_four": 0,
+      "junction_near": 0,
+      "junction_cross": 0
+    },
+    "coordination": {
+      "fixed": 0,
+      "unresolved": [
+        {
+          "edge": 76,
+          "stones": [
+            17,
+            31
+          ],
+          "failures": [
+            "PURE_STRAIGHT_SEAM",
+            "LONG_STRAIGHT_RUN",
+            "BOW_BELOW_STYLE_RANGE"
+          ],
+          "reasons": [
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN"
+          ]
+        }
+      ],
+      "log": [
+        {
+          "edge": 76,
+          "action": "UNRESOLVED",
+          "failures": [
+            "PURE_STRAIGHT_SEAM",
+            "LONG_STRAIGHT_RUN",
+            "BOW_BELOW_STYLE_RANGE"
+          ],
+          "reasons": [
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN"
+          ]
+        }
+      ]
+    },
+    "graded": {
+      "local_pass": true,
+      "failures": {},
+      "net_blocked": 0,
+      "faces": 35,
+      "duplicate_mm": 1.4551915228366852e-11,
+      "delta_mm2": 0.0,
+      "unclosed": 0.0,
+      "degrees": [
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "grades": {
+        "Grade.S": 0.3132,
+        "Grade.M": 0.6868
+      },
+      "small_pairs": 2,
+      "contacts": 82,
+      "median_adjacent_ratio": 1.5672366307352468
+    },
+    "style_metrics": {
+      "before": {
+        "ratio": 1.5672366307352468,
+        "spread": 2.8493011922080567,
+        "sag": 0.09400879734189527,
+        "opposing": 0.15853658536585366,
+        "angle": 0.8150804272655681
+      },
+      "after": {
+        "ratio": 1.5672366307352468,
+        "spread": 2.8493011922080567,
+        "sag": 0.09400879734189527,
+        "opposing": 0.15853658536585366,
+        "angle": 0.8150804272655681
+      },
+      "original": {
+        "ratio": 2.213841138114997,
+        "spread": 3.791698176623813,
+        "sag": 0.09603505890689185,
+        "opposing": 0.125
+      }
+    }
+  },
+  "E45": {
+    "before": {
+      "internal_seams": 82,
+      "straight_internal_seams": 1,
+      "long_straight_seams": 4,
+      "below_style_bow": 1,
+      "mechanical_waves": 0,
+      "jitter_seams": 0,
+      "fake_kinks": 0,
+      "failures": {
+        "LONG_STRAIGHT_RUN": 4,
+        "PURE_STRAIGHT_SEAM": 1,
+        "BOW_BELOW_STYLE_RANGE": 1
+      },
+      "topology_passed": true,
+      "junction_ok": true,
+      "junction_four": 0,
+      "junction_near": 0,
+      "junction_cross": 0
+    },
+    "after": {
+      "internal_seams": 82,
+      "straight_internal_seams": 0,
+      "long_straight_seams": 2,
+      "below_style_bow": 0,
+      "mechanical_waves": 0,
+      "jitter_seams": 0,
+      "fake_kinks": 0,
+      "failures": {
+        "LONG_STRAIGHT_RUN": 2
+      },
+      "topology_passed": true,
+      "junction_ok": true,
+      "junction_four": 0,
+      "junction_near": 0,
+      "junction_cross": 0
+    },
+    "coordination": {
+      "fixed": 2,
+      "unresolved": [
+        {
+          "edge": 40,
+          "stones": [
+            7,
+            27
+          ],
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "reasons": [
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN"
+          ]
+        },
+        {
+          "edge": 63,
+          "stones": [
+            12,
+            22
+          ],
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "reasons": [
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8"
+          ]
+        }
+      ],
+      "log": [
+        {
+          "edge": 4,
+          "action": "RESHAPED",
+          "method": "junction",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "family": "local_fill",
+          "straight_run_mm": 197.7455579563056,
+          "bow_ratio": 0.09647330021043427
+        },
+        {
+          "edge": 30,
+          "action": "RESHAPED",
+          "method": "shape",
+          "failures": [
+            "PURE_STRAIGHT_SEAM",
+            "LONG_STRAIGHT_RUN",
+            "BOW_BELOW_STYLE_RANGE"
+          ],
+          "family": "style_shape",
+          "sign": null,
+          "strength": null,
+          "side": null,
+          "factor": null,
+          "bow_ratio": 0.09816692421450791,
+          "straight_run_mm": 29.48537439972298
+        },
+        {
+          "edge": 40,
+          "action": "UNRESOLVED",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "reasons": [
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN",
+            "LONG_STRAIGHT_RUN"
+          ]
+        },
+        {
+          "edge": 63,
+          "action": "UNRESOLVED",
+          "failures": [
+            "LONG_STRAIGHT_RUN"
+          ],
+          "reasons": [
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8",
+            "STONE_OUTSIDE_5_TO_8"
+          ]
+        }
+      ]
+    },
+    "graded": {
+      "local_pass": true,
+      "failures": {},
+      "net_blocked": 0,
+      "faces": 35,
+      "duplicate_mm": 0.0,
+      "delta_mm2": 0.0,
+      "unclosed": 0.0,
+      "degrees": [
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "grades": {
+        "Grade.M": 0.6829,
+        "Grade.S": 0.3171
+      },
+      "small_pairs": 3,
+      "contacts": 82,
+      "median_adjacent_ratio": 1.521281060012722
+    },
+    "style_metrics": {
+      "before": {
+        "ratio": 1.5226371597691792,
+        "spread": 3.002824616351516,
+        "sag": 0.09338438148878969,
+        "opposing": 0.2073170731707317,
+        "angle": 0.7604238369949254
+      },
+      "after": {
+        "ratio": 1.521281060012722,
+        "spread": 2.976032641533053,
+        "sag": 0.09350858249895805,
+        "opposing": 0.21951219512195122,
+        "angle": 0.7604238369949254
+      },
+      "original": {
+        "ratio": 2.213841138114997,
+        "spread": 3.791698176623813,
+        "sag": 0.09603505890689185,
+        "opposing": 0.125
+      }
+    }
+  }
+}

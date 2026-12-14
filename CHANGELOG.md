@@ -2,6 +2,13 @@
 
 All notable repository changes are recorded here. This log distinguishes repository governance changes from software releases.
 
+## 2026-12-15 — NSS-NATURAL-SEAM-QUALITY-001: 内部共享分缝自然曲率统一质量规则
+- 定位并修复内部共享分缝退化为纯直线与长直段的真实根因：五风格引擎共享缝候选集合含裸弦候选、肩形候选两节点之间为直线、生成路径无任何曲率质量门；0.8.6-dev 产品包共享缝整形被否决后静默退回直线脚手架。
+- 新增公共共享接缝曲率质量门（阈值由五张登记原始意向图标定）与共享缝协调层修复，新增 12 项自动化测试。
+- 五风格固定回归：已验收 15 例违规 89 → 54，节点审计与分级硬门 15/15 通过；新建 15 例纯直线、长直段、低于风格弯深全部为 0。
+- 0.8.6-dev 参考风格落盘 DXF：纯直线缝 270 → 0，长直段 42 → 0；AutoCAD 2024 实测回读一致。
+- 总纲 V2.0 增补 6.3.1 内部共享分缝自然曲率公共规则；余 23 条缝与既有 5–8 有效边门槛的冲突待裁定。
+
 ## 2026-12-12 — Repository governance bootstrap
 - Added multi-agent contribution and synchronization rules.
 - Added a task board for full project migration and source-baseline reconciliation.

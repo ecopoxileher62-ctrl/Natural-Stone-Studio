@@ -6,7 +6,7 @@ import re
 import sys
 from pathlib import Path
 
-LOCK_SHA256 = 'b04d5cee552e72e362f273508b5dfb8b9eec7e2467fe73ecdbbdd68f97c4417e'
+LOCK_SHA256 = 'b5b98436ee7fa7c87907a4249b018beb7bea32c566416d96b7e64cf2d79a4224'
 REQUIRED = ('AGENTS.md', 'README.md', 'START-HERE.md', 'SYNC-PROTOCOL.md',
             'TASK-BOARD.md', 'HANDOFF.md', 'CHANGELOG.md', 'DECISIONS.md',
             'governance/CONTROL-MANUAL.md', 'governance/VISUAL-ACCEPTANCE.md',

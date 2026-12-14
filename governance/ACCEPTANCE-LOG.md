@@ -55,3 +55,16 @@ WorkBuddy / WorkBuddy Windows / NSS-WB-20261215-G0-CLOSURE。分支 `feature/g0-
 原第 6 项与第 10 项已关闭：确定性 seed 恢复使曲线固定集 48/48、大样 3 case 与施工 DXF 全通过；本机 AutoCAD 2024 accoreconsole 真实回读 120 m² 施工 DXF，边界、共享缝、编号与图层色均与合同一致。治理 29/29、拓扑 2/2、native/regions 10/10、junction 策略 6/6、曲线 5/5、大样 2 测试/3 case、锁定视觉基线 3/3、ABCDE seed 999 重生成 A–E 全通过。
 
 裁定：G0 完成标准 11 项全部 PASS，具备提交正式验收条件。该裁定只限 G0 技术门，不晋升产品基线，不放行 G1–G6。证据见 `development/records/G0-CLOSURE/README.md`。
+
+
+## 2026-12-15 内部共享分缝自然曲率公共规则（NSS-NATURAL-SEAM-QUALITY-001）
+
+WorkBuddy / WorkBuddy Windows / NSS-WB-20261215-SEAM-CURVATURE。Issue #56，分支 `feature/natural-seam-quality-001`，基线 `de3b717`。
+
+根因（实测）：五风格引擎共享缝候选集合含裸弦候选、肩形候选两节点之间为直线、生成路径无任何曲率质量门；0.8.6-dev 产品包共享缝整形被两块石材长宽比否决后静默退回直线脚手架（C 风格落盘 DXF 367 条内部缝中 270 条纯直线）。
+
+修复在共享缝生成与协调层：新增公共曲率质量门（阈值由五张登记原始意向图标定，原图纯直线缝 0 条）、共享缝协调层修复（贴端补弧、深度缩放、风格自身形状、交汇点移动）、五风格生成路径规则内置。锁定引擎文件未改动。
+
+技术裁定：产品真实生产路径落盘 DXF 纯直线缝 270 → 0、长直段 42 → 0，图层 4/251/7 与 AutoCAD 2024 实测回读一致，PASS；五风格新建 15 例纯直线/长直段/低于风格弯深全部为 0，PASS；五风格已验收锁定样本违规 89 → 54，节点审计与分级硬门 15/15 通过，部分 PASS（余 23 条缝与既有 5–8 有效边门槛冲突，待裁定）；0.8.6-dev 参考学习未记录意向图缝弯深分布，NOT VERIFIED。
+
+证据见 `development/records/NSS-NATURAL-SEAM-QUALITY-001/`。本裁定只限本任务技术门，不晋升产品基线，不改变 G1–G6 状态；视觉与施工功能验收仍归项目负责人。

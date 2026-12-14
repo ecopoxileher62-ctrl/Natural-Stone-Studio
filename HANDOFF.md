@@ -2,6 +2,8 @@
 
 日期2026-12-12；当前Gate和权限以governance/PROJECT-STATE.json及ACCEPTANCE-LOG为准。固定流程START-HERE.md，下一任务development/NEXT-ACTIONS.json，并核查对应Issue所有评论和开放PR。
 
+
+2026-12-15，#56 / branch feature/natural-seam-quality-001：内部共享分缝自然曲率公共规则已落地。根因是共享缝候选集合含裸弦候选且整形失败会静默退回直线脚手架；修复在共享缝生成与协调层，五风格共用同一检测门，阈值由五张登记原始意向图标定。产品真实生产路径落盘 DXF 纯直线缝 270 → 0、长直段 42 → 0，AutoCAD 2024 实测可读；五风格已验收锁定样本违规 89 → 54，节点审计与分级硬门 15/15 通过，余 23 条缝受既有 5–8 有效边门槛限制待裁定。证据见 `development/records/NSS-NATURAL-SEAM-QUALITY-001/`。
 ## 当前材料与已完成项
 
 - 原始A–E、完整总纲、视觉规程、控制手册、署名日志及治理CI已在main。
