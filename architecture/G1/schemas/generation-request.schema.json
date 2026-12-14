@@ -135,7 +135,8 @@
         "joint_width_mm",
         "grade_area_targets",
         "seed",
-        "diagnostic_only"
+        "diagnostic_only",
+        "grade_control_mode"
       ],
       "properties": {
         "joint_width_mm": {
@@ -165,6 +166,13 @@
             "balanced",
             "adaptive"
           ]
+        },
+        "grade_control_mode": {
+          "enum": [
+            "style_priority",
+            "enforce_targets"
+          ],
+          "default": "style_priority"
         }
       }
     },
