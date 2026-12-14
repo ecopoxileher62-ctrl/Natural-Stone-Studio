@@ -73,3 +73,25 @@ B-r2-20261212：references/originals/B/REF-B-original.webp，SHA256 b0d1d9787763
 ## 2026-12-13 REPO-06 用户成本与技术自治授权
 
 用户只负责视觉和施工功能验收，其余技术判断交给开发端。开发/集成端承担技术负责人角色，自行做算法、架构、技术基线、修复、测试和内部阶段放行，不再等待用户或固定旧会话审批；真实质量证据不能省略。成本规则见governance/COST-AND-AUTONOMY.md：默认节约、定点读取、工具代算、完整功能块、有限实验、相关检查，不擅自高成本模型/多代理/付费资源。新增支出需具体额度授权；无法读平台账单如实标未提供。本条覆盖旧用户技术审批口径，不改变总纲正文或原始ABCDE，不把任何现有Gate改为PASS。Issue #26。
+
+## 2026-12-14 OWNER OVERRIDE — DEVELOPMENT ENDPOINT RESPONSIBILITY
+
+The owner explicitly changed the endpoint allocation after V2.0 was written:
+
+- **Codex is the primary development endpoint and core technical lead**, including G0 source/baseline audit, G2 mathematical models/prototypes, G3 core generation engine, visual-critical calculations and later core integration.
+- **WorkBuddy is Codex's supporting execution endpoint**, handling Codex-delegated, bounded, non-overlapping test/fixture, regression/performance, adapter, scaffolding, routine non-core, documentation, packaging and evidence tasks. WorkBuddy is not an independent G3 owner and cannot change the core algorithm/visual strategy/API without Codex acceptance.
+- **ChatGPT owns G1 architecture and contracts** and prepares the application/domain/geometry/API/workflow/persistence/QA architecture for Codex review.
+- Codex quota is scarce: reserve it for visual-critical computation, core implementation and decisive technical review. WorkBuddy/scripts handle repetitive and routine tasks. No paid upgrade/service without explicit owner approval.
+
+This dated owner instruction supersedes the older endpoint-allocation wording in V2.0 §15.3 and any earlier DECISIONS.md phrasing **only as to which endpoint owns technical development and decisions**. It does not change V2.0 product requirements, geometry/fabrication hard gates, or the owner's final visual and practical-use acceptance authority. Codex reviews the G1 interface before treating it as frozen for G2/G3.
+
+## 2026-12-14 OWNER OVERRIDE — CURRENT VISUAL ITERATION GRADE PRIORITY
+
+The owner previously paused enforced large/medium/small area-ratio targeting for the current visual iteration, prioritizing the selected reference image's contour character, adjacency/interlock, seam direction and spatial rhythm.
+
+- The product retains the V2.0 P/M/S area-target capability (35/50/15 target and accepted ranges) as an optional enforceable mode.
+- **Current visual-first mode is `style_priority`:** P/M/S area ratios are reported but are not a hard pass/fail quota. The generator must not distort natural shapes, adjacency or reference-style rhythm merely to force those percentages.
+- **`enforce_targets` mode** may apply the V2.0 area targets when explicitly selected/reactivated by the owner or user-facing product setting.
+- The style learner must still extract and preserve size distribution, local scale rhythm and adjacency from the single selected reference image. Do not create artificial small-stone clusters or boundary concentration to meet a numeric ratio.
+- This temporary iteration priority does not delete P/M/S functionality or amend the controlling V2.0 text. Any permanent product-default change requires a controlled specification revision.
+
