@@ -53,3 +53,12 @@ Each region has its own boundary, style, fabrication specification, parameter se
 
 ## 6. Failure propagation
 A failed M1 boundary validation blocks M4 production generation for that region. A missing M2 style profile blocks style-conditioned production generation. Missing mandatory M3 stock inputs prevent fabrication PASS and may permit only explicitly labelled geometry diagnostics. M4 failure never flows to numbering or construction export as an accepted result. M5 edits invalidate all dependent M6 artifacts. Export failure does not mutate the source project or accepted geometry.
+
+
+## 7. Development ownership and support boundaries
+- Codex is the primary development/technical lead for G0, G2, G3 and later core integration. It owns the chosen algorithm, visual-critical shape synthesis, core geometry and acceptance of core-impacting changes.
+- WorkBuddy is a support endpoint delegated by Codex. It may own a bounded support Issue for test harnesses, fixtures, adapters, scaffolding, routine non-core components, regression/performance execution, packaging and evidence collection. It may not independently alter the core algorithm, style-conditioned shape synthesis, shared-seam topology or engine contract.
+- ChatGPT owns G1 architecture and contracts. It does not create a competing production generation route.
+- The owner accepts visual results and complete user-facing software operation; developers retain all technical verification duties.
+- Codex quota is reserved for high-value visual/algorithm computation, core implementation and decisive technical review. WorkBuddy/scripts absorb repeatable low-risk work. No paid quota expansion without explicit owner approval.
+- One Issue/branch has one writing owner. WorkBuddy delegated work must use separate Issues/branches and disjoint paths. Codex leads integration of accepted support patches.
