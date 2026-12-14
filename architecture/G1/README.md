@@ -73,5 +73,6 @@ G1 documentation is complete when V2.0 M1–M6 and §§8–14 are fully traced t
 - [DECISION-REGISTER.md](DECISION-REGISTER.md) — fixed decisions, unresolved issues and risks.
 - [G3-WORKBUDDY-HANDOFF.md](G3-WORKBUDDY-HANDOFF.md) — WorkBuddy G3 core generation engine assignment.
 - [schemas/](schemas/) — machine-readable generation request/result contracts.
+- [examples/](examples/) — positive and negative API request/result fixtures.
 
 The former WORKBUDDY-APP-HANDOFF.md is retained as a superseded pointer; WorkBuddy is assigned G3 engine implementation, not UI development.
