@@ -1,0 +1,751 @@
+[
+  {
+    "operation": "capabilities",
+    "direction": "request",
+    "payload": {
+      "schema_version": "1.0",
+      "client": {
+        "name": "Natural Stone Studio",
+        "version": "0.8.6-dev",
+        "build_sha": null
+      },
+      "supported_protocol_versions": [
+        "1.0"
+      ],
+      "required_operations": [
+        "generate",
+        "validate_design"
+      ]
+    }
+  },
+  {
+    "operation": "capabilities",
+    "direction": "result",
+    "payload": {
+      "schema_version": "1.0",
+      "engine": {
+        "name": "NSS Geometry Engine",
+        "version": "0.1.0",
+        "build_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "supported_protocol_versions": [
+        "1.0"
+      ],
+      "supported_operations": [
+        "capabilitiesRequest",
+        "analyze_referenceRequest",
+        "validate_boundaryRequest",
+        "editRequest",
+        "validate_designRequest",
+        "evaluate_piece_fitRequest",
+        "evaluate_3d_cutRequest",
+        "nest_batchRequest",
+        "validate_fabricationRequest",
+        "replayRequest",
+        "cancelRequest"
+      ],
+      "schema_versions": {
+        "generate_request": "1.0",
+        "generate_result": "1.0"
+      },
+      "feature_flags": {
+        "supports_async_jobs": true,
+        "supports_replay": true
+      },
+      "limits": {}
+    }
+  },
+  {
+    "operation": "analyze_reference",
+    "direction": "request",
+    "payload": {
+      "schema_version": "1.0",
+      "asset": {
+        "asset_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "managed_asset_uri": "nss-asset://reference/A-r2.png",
+        "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "media_type": "image/png"
+      },
+      "analysis": {
+        "profile_schema_version": "1.0",
+        "requested_features": [
+          "shape",
+          "size_distribution",
+          "orientation",
+          "seam_style",
+          "adjacency",
+          "density_rhythm",
+          "boundary_style"
+        ],
+        "roi": null
+      }
+    }
+  },
+  {
+    "operation": "analyze_reference",
+    "direction": "result",
+    "payload": {
+      "schema_version": "1.0",
+      "profile_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      "profile_version": "1.0.0",
+      "source_image_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "analysis_version": "1.0",
+      "status": "complete",
+      "descriptors": {
+        "shape": {},
+        "size_distribution": {},
+        "orientation": {},
+        "seam_style": {},
+        "adjacency": {},
+        "density_rhythm": {},
+        "boundary_style": {}
+      },
+      "confidence": {
+        "shape": 0.9,
+        "size_distribution": 0.8,
+        "orientation": 0.8,
+        "seam_style": 0.9,
+        "adjacency": 0.8,
+        "density_rhythm": 0.8,
+        "boundary_style": 0.7
+      },
+      "issues": [],
+      "unsupported_regions": []
+    }
+  },
+  {
+    "operation": "validate_boundary",
+    "direction": "request",
+    "payload": {
+      "schema_version": "1.0",
+      "project_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "boundary_revision": 1,
+      "source_asset_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "source_units": "mm",
+      "transform": {
+        "source_units": "mm",
+        "target_units": "mm",
+        "matrix": [
+          1,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      "regions": [
+        {
+          "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+          "outer_ring": [
+            [
+              0,
+              0
+            ],
+            [
+              1000,
+              0
+            ],
+            [
+              1000,
+              1000
+            ],
+            [
+              0,
+              1000
+            ]
+          ],
+          "holes": [],
+          "source_entity_refs": [
+            {
+              "source_handle": "A1",
+              "source_layer": "BOUNDARY",
+              "source_entity_type": "LWPOLYLINE"
+            }
+          ],
+          "exclusions": []
+        }
+      ],
+      "tolerance_policy": {
+        "policy_id": "fixture-tolerance",
+        "version": "0.0-fixture",
+        "status": "fixture-only",
+        "values": {
+          "coordinate_snap_grid_mm": 0.01,
+          "endpoint_join_tolerance_mm": 0.1,
+          "curve_approximation_chord_error_mm": 0.2,
+          "closure_tolerance_mm": 0.1,
+          "intersection_tolerance_mm": 0.01,
+          "area_conservation_tolerance_mm2": 1,
+          "semantic_edge_angle_threshold_deg": 1,
+          "semantic_edge_merge_window_mm": 10,
+          "minimum_seam_length_mm": 5
+        }
+      }
+    }
+  },
+  {
+    "operation": "validate_boundary",
+    "direction": "result",
+    "payload": {
+      "schema_version": "1.0",
+      "project_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "boundary_revision": 1,
+      "source_asset_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "overall_validity": "valid",
+      "regions": [
+        {
+          "region_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+          "validity": "valid",
+          "closure": "closed",
+          "self_intersection": "none",
+          "duplicate_or_overlapping_entities": "none",
+          "hole_containment": "valid",
+          "exclusion_checks": [],
+          "source_mapping": "complete",
+          "tiny_space_warnings": [],
+          "issues": []
+        }
+      ],
+      "issues": []
+    }
+  },
+  {
+    "operation": "edit",
+    "direction": "request",
+    "payload": {
+      "schema_version": "1.0",
+      "project_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "expected_project_revision": 1,
+      "expected_geometry_revision": 2,
+      "expected_geometry_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "command_id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+      "command_type": "replace_seam",
+      "target_entity_ids": [
+        "SEAM-01"
+      ],
+      "affected_neighbor_scope": "local_neighbors",
+      "atomicity": "all_or_nothing",
+      "parameters": {
+        "new_control_points": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            20
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "operation": "edit",
+    "direction": "result",
+    "payload": {
+      "schema_version": "1.0",
+      "project_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "committed": true,
+      "previous_project_revision": 1,
+      "new_project_revision": 2,
+      "previous_geometry_revision": 2,
+      "new_geometry_revision": 3,
+      "before_geometry_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "after_geometry_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "changed_entity_ids": [
+        "SEAM-01"
+      ],
+      "affected_face_ids": [
+        "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+      ],
+      "invalidated_artifact_types": [
+        "design_qa",
+        "fabrication_qa",
+        "numbering",
+        "details",
+        "nesting",
+        "statistics",
+        "dxf",
+        "reports",
+        "previews"
+      ],
+      "geometry_snapshot_asset_id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+      "conflict": null,
+      "issues": []
+    }
+  },
+  {
+    "operation": "validate_design",
+    "direction": "request",
+    "payload": {
+      "schema_version": "1.0",
+      "geometry": {
+        "project_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "project_revision": 1,
+        "geometry_revision": 2,
+        "geometry_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "coordinate_frame": "project-local-xy",
+        "run_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "boundary_revision": 1
+      },
+      "rule_set_version": "1.0",
+      "checks": [
+        "coverage",
+        "overlap",
+        "voids",
+        "area_conservation",
+        "face_closure",
+        "genuine_effective_edges",
+        "prohibited_shapes",
+        "junction_degree",
+        "long_continuous_seams",
+        "boundary_preservation",
+        "grade_summary"
+      ],
+      "tolerance_policy": {
+        "policy_id": "fixture-tolerance",
+        "version": "0.0-fixture",
+        "status": "fixture-only",
+        "values": {
+          "coordinate_snap_grid_mm": 0.01,
+          "endpoint_join_tolerance_mm": 0.1,
+          "curve_approximation_chord_error_mm": 0.2,
+          "closure_tolerance_mm": 0.1,
+          "intersection_tolerance_mm": 0.01,
+          "area_conservation_tolerance_mm2": 1,
+          "semantic_edge_angle_threshold_deg": 1,
+          "semantic_edge_merge_window_mm": 10,
+          "minimum_seam_length_mm": 5
+        }
+      }
+    }
+  },
+  {
+    "operation": "validate_design",
+    "direction": "result",
+    "payload": {
+      "schema_version": "1.0",
+      "geometry": {
+        "project_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "project_revision": 1,
+        "geometry_revision": 2,
+        "geometry_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "coordinate_frame": "project-local-xy",
+        "run_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "boundary_revision": 1
+      },
+      "design_gate": {
+        "result": "NOT VERIFIED",
+        "rule_version": "fixture-1.0",
+        "issues": [],
+        "metrics": {}
+      },
+      "metrics": {
+        "coverage_ratio": 1,
+        "overlap_area_mm2": 0,
+        "void_area_mm2": 0
+      },
+      "issues": []
+    }
+  },
+  {
+    "operation": "evaluate_piece_fit",
+    "direction": "request",
+    "payload": {
+      "schema_version": "1.0",
+      "geometry": {
+        "project_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "project_revision": 1,
+        "geometry_revision": 2,
+        "geometry_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "coordinate_frame": "project-local-xy",
+        "run_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "boundary_revision": 1
+      },
+      "face_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      "stock_specs": [
+        {
+          "stock_id": "STOCK-01",
+          "length_mm": 1200,
+          "width_mm": 600,
+          "height_mm": 30,
+          "usable_length_mm": 1180,
+          "usable_width_mm": 580,
+          "usable_height_mm": 28,
+          "quantity_available": 10,
+          "kerf_mm": 3,
+          "allowance_mm": 5,
+          "finished_thickness_mm": 20,
+          "process": "sample",
+          "cutting_directions": [
+            "x",
+            "y"
+          ],
+          "allow_rotation": true,
+          "allow_mirror": false,
+          "usable_outline": null
+        }
+      ],
+      "cutting_policy": {
+        "kerf_mm": 3,
+        "allowance_mm": 5,
+        "allow_rotation": true,
+        "allow_mirror": false,
+        "minimum_effective_width_mm": 100,
+        "minimum_neck_width_mm": 100
+      }
+    }
+  },
+  {
+    "operation": "evaluate_piece_fit",
+    "direction": "result",
+    "payload": {
+      "schema_version": "1.0",
+      "geometry": {
+        "project_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "project_revision": 1,
+        "geometry_revision": 2,
+        "geometry_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "coordinate_frame": "project-local-xy",
+        "run_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "boundary_revision": 1
+      },
+      "face_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      "overall_status": "NOT VERIFIED",
+      "stock_evaluations": [
+        {
+          "stock_id": "STOCK-01",
+          "status": "NOT VERIFIED",
+          "fit_method": "not_evaluated",
+          "rotations_tested": [],
+          "placement": null,
+          "effective_width_mm": null,
+          "issues": [
+            {
+              "code": "FIXTURE_NOTE",
+              "severity": "info",
+              "message": "Fixture only."
+            }
+          ]
+        }
+      ],
+      "best_fit_stock_id": null,
+      "issues": [
+        {
+          "code": "FIXTURE_NOTE",
+          "severity": "info",
+          "message": "Fixture only."
+        }
+      ]
+    }
+  },
+  {
+    "operation": "evaluate_3d_cut",
+    "direction": "request",
+    "payload": {
+      "schema_version": "1.0",
+      "geometry": {
+        "project_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "project_revision": 1,
+        "geometry_revision": 2,
+        "geometry_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "coordinate_frame": "project-local-xy",
+        "run_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "boundary_revision": 1
+      },
+      "face_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      "stock_id": "STOCK-01",
+      "material": {
+        "raw_height_mm": 30,
+        "finished_thickness_mm": 20,
+        "machining_allowance_mm": 2
+      },
+      "process": {
+        "method": "saw_cut",
+        "requested_cutting_direction": "x",
+        "allowed_cutting_directions": [
+          "x",
+          "y"
+        ],
+        "kerf_mm": 3,
+        "process_constraints": {}
+      },
+      "tolerance_policy": {
+        "policy_id": "fixture-tolerance",
+        "version": "0.0-fixture",
+        "status": "fixture-only",
+        "values": {
+          "coordinate_snap_grid_mm": 0.01,
+          "endpoint_join_tolerance_mm": 0.1,
+          "curve_approximation_chord_error_mm": 0.2,
+          "closure_tolerance_mm": 0.1,
+          "intersection_tolerance_mm": 0.01,
+          "area_conservation_tolerance_mm2": 1,
+          "semantic_edge_angle_threshold_deg": 1,
+          "semantic_edge_merge_window_mm": 10,
+          "minimum_seam_length_mm": 5
+        }
+      }
+    }
+  },
+  {
+    "operation": "evaluate_3d_cut",
+    "direction": "result",
+    "payload": {
+      "schema_version": "1.0",
+      "geometry": {
+        "project_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "project_revision": 1,
+        "geometry_revision": 2,
+        "geometry_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "coordinate_frame": "project-local-xy",
+        "run_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "boundary_revision": 1
+      },
+      "face_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      "stock_id": "STOCK-01",
+      "feasibility": "NOT VERIFIED",
+      "checks": [
+        {
+          "code": "thickness",
+          "result": "NOT VERIFIED",
+          "issues": [
+            {
+              "code": "FIXTURE_NOTE",
+              "severity": "info",
+              "message": "Fixture only."
+            }
+          ]
+        }
+      ],
+      "issues": [
+        {
+          "code": "FIXTURE_NOTE",
+          "severity": "info",
+          "message": "Fixture only."
+        }
+      ]
+    }
+  },
+  {
+    "operation": "nest_batch",
+    "direction": "request",
+    "payload": {
+      "schema_version": "1.0",
+      "geometry": {
+        "project_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "project_revision": 1,
+        "geometry_revision": 2,
+        "geometry_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "coordinate_frame": "project-local-xy",
+        "run_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "boundary_revision": 1
+      },
+      "pieces": [
+        {
+          "face_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+          "area_mm2": 500000,
+          "geometry_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "stock_inventory": [
+        {
+          "stock_id": "STOCK-01",
+          "length_mm": 1200,
+          "width_mm": 600,
+          "height_mm": 30,
+          "usable_length_mm": 1180,
+          "usable_width_mm": 580,
+          "usable_height_mm": 28,
+          "quantity_available": 10,
+          "kerf_mm": 3,
+          "allowance_mm": 5,
+          "finished_thickness_mm": 20,
+          "process": "sample",
+          "cutting_directions": [
+            "x",
+            "y"
+          ],
+          "allow_rotation": true,
+          "allow_mirror": false,
+          "usable_outline": null
+        }
+      ],
+      "nesting_policy": {
+        "kerf_mm": 3,
+        "spacing_mm": 5,
+        "allow_rotation": true,
+        "allow_mirror": false,
+        "objective": "minimize_waste"
+      },
+      "execution": {
+        "deadline_seconds": 60,
+        "diagnostic_level": "standard"
+      }
+    }
+  },
+  {
+    "operation": "nest_batch",
+    "direction": "result",
+    "payload": {
+      "schema_version": "1.0",
+      "geometry": {
+        "project_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "project_revision": 1,
+        "geometry_revision": 2,
+        "geometry_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "coordinate_frame": "project-local-xy",
+        "run_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "boundary_revision": 1
+      },
+      "status": "NOT VERIFIED",
+      "placements": [],
+      "inventory_usage": [
+        {
+          "stock_id": "STOCK-01",
+          "quantity_used": 0,
+          "quantity_available": 10
+        }
+      ],
+      "unplaced_face_ids": [
+        "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+      ],
+      "summary": {
+        "total_piece_area_mm2": 500000,
+        "total_stock_area_mm2": 696000,
+        "waste_area_mm2": 196000,
+        "utilization_ratio": 0.71839
+      },
+      "issues": [
+        {
+          "code": "FIXTURE_NOTE",
+          "severity": "info",
+          "message": "Fixture only."
+        }
+      ]
+    }
+  },
+  {
+    "operation": "validate_fabrication",
+    "direction": "request",
+    "payload": {
+      "schema_version": "1.0",
+      "geometry": {
+        "project_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "project_revision": 1,
+        "geometry_revision": 2,
+        "geometry_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "coordinate_frame": "project-local-xy",
+        "run_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "boundary_revision": 1
+      },
+      "fabrication_spec_revision": 1,
+      "piece_fit_report_ids": [
+        "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+      ],
+      "three_d_cut_report_ids": [],
+      "nesting_report_ids": [],
+      "required_subchecks": [
+        "piece_fit_2d",
+        "thickness_and_3d_cut",
+        "batch_nesting",
+        "stock_quantity",
+        "vendor_data_completeness"
+      ]
+    }
+  },
+  {
+    "operation": "validate_fabrication",
+    "direction": "result",
+    "payload": {
+      "schema_version": "1.0",
+      "geometry": {
+        "project_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "project_revision": 1,
+        "geometry_revision": 2,
+        "geometry_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "coordinate_frame": "project-local-xy",
+        "run_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        "boundary_revision": 1
+      },
+      "fabrication_spec_revision": 1,
+      "piece_fit_gate": {
+        "result": "NOT VERIFIED",
+        "rule_version": "fixture-1.0",
+        "issues": [],
+        "metrics": {}
+      },
+      "three_d_cut_gate": {
+        "result": "NOT VERIFIED",
+        "rule_version": "fixture-1.0",
+        "issues": [],
+        "metrics": {}
+      },
+      "batch_nesting_gate": {
+        "result": "NOT VERIFIED",
+        "rule_version": "fixture-1.0",
+        "issues": [],
+        "metrics": {}
+      },
+      "overall_gate": {
+        "result": "NOT VERIFIED",
+        "rule_version": "fixture-1.0",
+        "issues": [],
+        "metrics": {}
+      },
+      "issues": []
+    }
+  },
+  {
+    "operation": "replay",
+    "direction": "request",
+    "payload": {
+      "schema_version": "1.0",
+      "original_run_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      "stored_request_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "target_engine_build": null,
+      "compare_to_run_id": null,
+      "replay_mode": "same_engine_build"
+    }
+  },
+  {
+    "operation": "replay",
+    "direction": "result",
+    "payload": {
+      "schema_version": "1.0",
+      "original_run_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      "replay_run_id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+      "request_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "input_hashes_match": true,
+      "engine_build_original": "engine-build-1",
+      "engine_build_replay": "engine-build-1",
+      "deterministic_comparison": "INDETERMINATE",
+      "geometry_sha256_original": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "geometry_sha256_replay": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "comparison_metrics": {},
+      "issues": []
+    }
+  },
+  {
+    "operation": "cancel",
+    "direction": "request",
+    "payload": {
+      "schema_version": "1.0",
+      "job_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      "reason": "User requested cancellation."
+    }
+  },
+  {
+    "operation": "cancel",
+    "direction": "result",
+    "payload": {
+      "schema_version": "1.0",
+      "job_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      "accepted": true,
+      "state": "cancellation_requested",
+      "message": "Cancellation will be processed at the next safe checkpoint.",
+      "checkpoint_available": true
+    }
+  }
+]
