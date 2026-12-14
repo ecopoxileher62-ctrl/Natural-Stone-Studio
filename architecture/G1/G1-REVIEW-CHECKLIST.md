@@ -11,11 +11,11 @@ This checklist distinguishes document completeness from formal gate release. G1 
 | Unique shared seam and closed face topology | DOMAIN-MODEL, GEOMETRY-CONTRACT, result schema | PASS — documented |
 | DXF clean-line entity/lineweight/hatch contract | GEOMETRY-CONTRACT, QA-AND-USER-ACCEPTANCE | PASS — contract documented; target-CAD round-trip NOT VERIFIED |
 | Versioned transport envelope and generate payload contract, including explicit boundary_segments and tolerance binding | ENGINE-API and transport/payload schemas | PASS — draft contract documented |
-| Full Draft 2020-12 payload/envelope schema validation | tools/validate_g1_schemas.py; CI 49214198192 | PASS — 2 payload + 5 transport schemas |
+| Full Draft 2020-12 payload/envelope schema validation | tools/validate_g1_schemas.py; CI 49216644965 | PASS — 3 payload + 5 transport schemas |
 | Transport accepted/event/result/error envelope semantics | five engine envelope schemas + positive fixtures; CI 49214198192 | PASS — correlation and terminal envelope checks |
-| Semantic result validation: endpoint nodes, opposite seam traversal, area/region conservation, grade summary | validator + positive/negative topology/area fixtures; CI 49213726912 | PASS — fixture-level semantics |
+| Semantic result validation: endpoint nodes, opposite seam traversal, area/region conservation, grade summary | validator + positive/negative topology/area fixtures; CI 49216644965 | PASS — fixture-level semantics |
 | Production tolerance-policy approval gate and exact result echo | request/result schemas + validator; CI 49213726912 | PASS — diagnostic fixture/candidate cannot be production |
-| Non-generation operation-specific request/result payload schemas (11 operations) | operation-payloads.schema.json; 22 positive/negative fixtures; validator | NOT VERIFIED — latest CI pending |
+| Non-generation operation-specific request/result payload schemas (11 operations) | operation-payloads.schema.json; 22 positive/22 negative fixtures; CI 49216644965 | PASS — all 11 operations × request/result |
 | Reusable Style Library and project-pinned immutable profile snapshots | DOMAIN-MODEL, APPLICATION-WORKFLOW, PROJECT-PACKAGE | PASS — documented |
 | Visual-first style_priority and optional enforce_targets grade modes | request/result schemas, ENGINE-API, decision register, validator; CI 49213726912 | PASS — style_priority advisory and enforce_targets ratio gate verified |
 | Application workflow and visible state model | APPLICATION-WORKFLOW | PASS — documented |
@@ -31,8 +31,8 @@ This checklist distinguishes document completeness from formal gate release. G1 
 
 ## Governance evidence
 - PR #45 contains architecture documentation and schemas only.
-- Governance integrity CI runs 49213726912 (pull_request) and 49214192995 (push): PASS on current expanded contract commit; earlier runs 49202322777, 49203163360, 49203314959, 49206619799, 49206744144, 49206750467, 49206974352 and 49206979761 also passed their then-current scopes.
-- Governance verifier and recovery verifier: PASS; 29/29 governance tests: PASS; attribution: 16 named update logs / 61 changed paths covered.
+- Governance integrity CI runs 49216644965 (pull_request) and 49216639379 (push): PASS on current expanded contract commit; earlier runs 49202322777, 49203163360, 49203314959, 49206619799, 49206744144, 49206750467, 49206974352 and 49206979761 also passed their then-current scopes.
+- Governance verifier and recovery verifier: PASS; 29/29 governance tests: PASS; attribution: 24 named update logs / 72 changed paths covered.
 - Named update-log coverage: PASS.
 - No product source or 0.8.6 recovery archive changed.
 
@@ -40,7 +40,7 @@ This checklist distinguishes document completeness from formal gate release. G1 
 1. Codex G0 must establish and internally review the recoverable source baseline.
 2. Review any G2 interface feedback and freeze the v1.0 engine contract; runtime engine integration remains a separate NOT VERIFIED item.
 3. Codex must review the transport/payload split, tolerance-policy binding and semantic validation contract before the generate payload is frozen for G2/G3.
-4. Add machine-readable payload schemas for each non-generation operation before that operation is implemented; do not let a generic envelope stand in for an operation contract.
+4. Codex reviews all 11 non-generation operation payload contracts for semantic compatibility; runtime implementation must conform to the validated schemas. Any future operation must extend the registry before implementation.
 5. Resolve or explicitly carry forward the listed open decisions without inventing product requirements.
 6. Complete internal technical review and record G1 PASS in the acceptance log only when all dependencies are satisfied.
 
