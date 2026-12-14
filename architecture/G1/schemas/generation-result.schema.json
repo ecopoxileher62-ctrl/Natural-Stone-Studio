@@ -53,7 +53,8 @@
         "tolerance_policy_id",
         "tolerance_policy_version",
         "tolerance_policy_status",
-        "tolerance_values"
+        "tolerance_values",
+        "grade_control_mode"
       ],
       "properties": {
         "project_revision": {
@@ -145,6 +146,12 @@
               "exclusiveMinimum": 0
             }
           }
+        },
+        "grade_control_mode": {
+          "enum": [
+            "style_priority",
+            "enforce_targets"
+          ]
         }
       }
     },
