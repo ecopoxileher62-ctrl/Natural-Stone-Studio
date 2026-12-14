@@ -15,6 +15,8 @@ This checklist distinguishes document completeness from formal gate release. G1 
 | Semantic result validation: endpoint nodes, opposite seam traversal, area/region conservation, grade summary | validator + positive/negative topology/area fixtures; CI 49211708646 | PASS — fixture-level semantics |
 | Production tolerance-policy approval gate and exact result echo | request/result schemas + validator; CI 49211708646 | PASS — diagnostic fixture/candidate cannot be production |
 | Non-generation operation-specific payload schemas | ENGINE-API operation descriptions | NOT VERIFIED — must be formalized before each such operation is implemented |
+| Reusable Style Library and project-pinned immutable profile snapshots | DOMAIN-MODEL, APPLICATION-WORKFLOW, PROJECT-PACKAGE | PASS — documented |
+| Visual-first style_priority and optional enforce_targets grade modes | request/result schemas, ENGINE-API, decision register, validator | NOT VERIFIED — expanded CI pending |
 | Application workflow and visible state model | APPLICATION-WORKFLOW | PASS — documented |
 | Project package, revisions, undo/redo, autosave, recovery and invalidation | PROJECT-PACKAGE | PASS — documented |
 | Three independent QA gates and user-facing full function trial | QA-AND-USER-ACCEPTANCE | PASS — documented |
