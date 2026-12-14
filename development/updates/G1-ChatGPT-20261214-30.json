@@ -1,0 +1,24 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT conversation / GitHub connector",
+  "session_id": "G1-ChatGPT-20261214-30",
+  "task": "G1-FIX-BASELINE-ATTRIBUTION-COUNT-CLARITY",
+  "issue": 44,
+  "pull_request": 45,
+  "branch": "architecture/g1-contracts",
+  "base_sha": "5139c525e3bb550e54ca392d523b028de99fb7af",
+  "timestamp": "2026-12-14T14:35:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "summary": "Clarified that the attribution count in the contract audit belongs to the cited baseline head, not the latest evidence-refresh head; linked the latest passing evidence to PR #45.",
+  "files": [
+    "architecture/G1/G1-CONTRACT-AUDIT.md",
+    "development/updates/G1-ChatGPT-20261214-30.json"
+  ],
+  "validation": [
+    "Previous evidence-refresh head 5139c525e3bb550e54ca392d523b028de99fb7af has PR CI 49234392743 PASS and push CI 49234387004 PASS.",
+    "This commit changes audit wording only and records the update atomically; fresh CI is required before claiming this commit validated.",
+    "G0 and formal G1 remain NOT VERIFIED; Codex semantic review remains pending."
+  ],
+  "model": "GPT-6.2",
+  "cost": "No paid upgrades, subscriptions or external compute initiated."
+}

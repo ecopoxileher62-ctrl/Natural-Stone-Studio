@@ -86,7 +86,7 @@ Verified in the successful run:
 - Reusable Style Library and immutable project-pinned style profile snapshots are documented; destructive deletion of in-use versions is prohibited.
 - Governance verifier and recovery verifier PASS.
 - 29/29 governance tests PASS.
-- Attribution check PASS: 25 named update logs cover 74 changed paths.
+- Attribution for the cited baseline head `22bb2f142bd9dd4ec9993a5e718bbf930187ab6e`: 26 named update logs cover 75 changed paths. The later evidence-refresh commit `5139c525e3bb550e54ca392d523b028de99fb7af` has its own passing CI and attribution recorded in PR #45.
 
 ## 4. Explicit limits — not proven by this audit
 - No production geometry engine was run.
