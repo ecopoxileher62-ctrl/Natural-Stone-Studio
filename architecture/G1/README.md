@@ -80,4 +80,4 @@ G1 documentation is complete when V2.0 M1–M6 and §§8–14 are fully traced t
 - [schemas/](schemas/) — machine-readable generation request/result contracts.
 - [examples/](examples/) — positive and negative API request/result fixtures.
 
-The former WORKBUDDY-APP-HANDOFF.md is retained as a superseded pointer; WorkBuddy is assigned G3 engine implementation, not UI development.
+The former WORKBUDDY-APP-HANDOFF.md is retained as a superseded pointer. Current ownership is Codex-led G3 core engine with WorkBuddy as delegated support; WorkBuddy is not the independent G3 owner or UI implementation owner.
