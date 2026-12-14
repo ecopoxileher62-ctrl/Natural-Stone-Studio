@@ -102,7 +102,8 @@
         "nodes",
         "seams",
         "faces",
-        "adjacency"
+        "adjacency",
+        "boundary_segments"
       ],
       "properties": {
         "units": {
@@ -133,6 +134,12 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/adjacency"
+          }
+        },
+        "boundary_segments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/boundarySegment"
           }
         }
       }
@@ -486,6 +493,55 @@
         },
         "remediation_hint": {
           "type": "string"
+        }
+      }
+    },
+    "boundarySegment": {
+      "type": "object",
+      "required": [
+        "id",
+        "start_node_id",
+        "end_node_id",
+        "coordinates",
+        "incident_face_id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "start_node_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "end_node_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "coordinates": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/point"
+          }
+        },
+        "incident_face_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "source_entity_refs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source_handle": {
+                "type": "string"
+              },
+              "source_layer": {
+                "type": "string"
+              }
+            }
+          }
         }
       }
     }
