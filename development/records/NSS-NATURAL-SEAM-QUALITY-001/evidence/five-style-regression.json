@@ -49,8 +49,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.07141873418636452,
-          "straight_run_mm": 90.66902327771669
+          "bow_ratio": 0.07049676790953434,
+          "straight_run_mm": 52.55970925418702
         },
         {
           "edge": 58,
@@ -63,9 +63,9 @@
           "sign": null,
           "strength": null,
           "side": null,
-          "factor": 0.85,
-          "bow_ratio": 0.02869921564406307,
-          "straight_run_mm": 75.47378055897227
+          "factor": 0.95,
+          "bow_ratio": 0.026203630329660343,
+          "straight_run_mm": 75.35750247321002
         },
         {
           "edge": 66,
@@ -95,7 +95,7 @@
           "side": null,
           "factor": null,
           "bow_ratio": 0.08980713246207431,
-          "straight_run_mm": 50.74428943043138
+          "straight_run_mm": 31.36689540172175
         },
         {
           "action": "EDGE_BAND_EXCEEDED",
@@ -111,7 +111,7 @@
     "graded": {
       "local_pass": false,
       "failures": {
-        "OUTSIDE_5_TO_8": 4,
+        "OUTSIDE_5_TO_8": 5,
         "CIRCULAR_EDGES": 4
       },
       "net_blocked": 0,
@@ -205,7 +205,7 @@
       },
       "small_pairs": 1,
       "contacts": 90,
-      "median_adjacent_ratio": 1.633541699765982
+      "median_adjacent_ratio": 1.6249421039640208
     },
     "style_metrics": {
       "before": {
@@ -216,8 +216,8 @@
         "angle": 0.7041811934709861
       },
       "after": {
-        "ratio": 1.633541699765982,
-        "spread": 2.7394906552251372,
+        "ratio": 1.6249421039640208,
+        "spread": 2.7321442963212883,
         "sag": 0.05348576376885067,
         "opposing": 0.16666666666666666,
         "angle": 0.7041811934709861
@@ -294,8 +294,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.05593840665973613,
-          "straight_run_mm": 27.395533253044846
+          "bow_ratio": 0.028178092252933478,
+          "straight_run_mm": 65.02083204032917
         },
         {
           "action": "EDGE_BAND_EXCEEDED",
@@ -313,7 +313,7 @@
       },
       "net_blocked": 0,
       "faces": 38,
-      "duplicate_mm": -1.4551915228366852e-11,
+      "duplicate_mm": -2.1827872842550278e-11,
       "delta_mm2": 0.0,
       "unclosed": 0.0,
       "degrees": [
@@ -402,7 +402,7 @@
       },
       "small_pairs": 2,
       "contacts": 92,
-      "median_adjacent_ratio": 1.4223898408550362
+      "median_adjacent_ratio": 1.4221724548076824
     },
     "style_metrics": {
       "before": {
@@ -413,9 +413,9 @@
         "angle": 0.7704549868145486
       },
       "after": {
-        "ratio": 1.4223898408550362,
+        "ratio": 1.4221724548076824,
         "spread": 2.706516327454478,
-        "sag": 0.05392178912131736,
+        "sag": 0.05306365074483714,
         "opposing": 0.17391304347826086,
         "angle": 0.7704549868145486
       },
@@ -477,8 +477,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.05734812432685808,
-          "straight_run_mm": 61.689854662842414
+          "bow_ratio": 0.05144356440931467,
+          "straight_run_mm": 46.43372665201933
         },
         {
           "edge": 32,
@@ -487,13 +487,13 @@
           "failures": [
             "LONG_STRAIGHT_RUN"
           ],
-          "family": "style_shape",
-          "sign": null,
-          "strength": null,
+          "family": "local_fill",
+          "sign": -1.0,
+          "strength": 0.35,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.04465423309752013,
-          "straight_run_mm": 33.060220057470275
+          "bow_ratio": 0.04534619572705764,
+          "straight_run_mm": 94.17657102308894
         },
         {
           "edge": 66,
@@ -502,13 +502,13 @@
           "failures": [
             "LONG_STRAIGHT_RUN"
           ],
-          "family": "depth_scale",
-          "sign": null,
-          "strength": null,
+          "family": "local_fill",
+          "sign": -1.0,
+          "strength": 0.35,
           "side": null,
-          "factor": 0.85,
-          "bow_ratio": 0.03999731076690046,
-          "straight_run_mm": 196.42465969367095
+          "factor": null,
+          "bow_ratio": 0.03478027253394051,
+          "straight_run_mm": 131.64906780501875
         },
         {
           "edge": 67,
@@ -517,13 +517,13 @@
           "failures": [
             "LONG_STRAIGHT_RUN"
           ],
-          "family": "style_shape",
-          "sign": null,
-          "strength": null,
+          "family": "local_fill",
+          "sign": -1.0,
+          "strength": 0.35,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.05919086828884839,
-          "straight_run_mm": 34.698911516612604
+          "bow_ratio": 0.057772590002292006,
+          "straight_run_mm": 87.13254208740747
         },
         {
           "edge": 87,
@@ -536,9 +536,9 @@
           "sign": null,
           "strength": null,
           "side": null,
-          "factor": 0.85,
-          "bow_ratio": 0.028800448567280888,
-          "straight_run_mm": 70.20334337019845
+          "factor": 0.95,
+          "bow_ratio": 0.026296065124592708,
+          "straight_run_mm": 82.12573697400494
         },
         {
           "action": "EDGE_BAND_EXCEEDED",
@@ -555,12 +555,12 @@
     "graded": {
       "local_pass": false,
       "failures": {
-        "OUTSIDE_5_TO_8": 1,
-        "CIRCULAR_EDGES": 1
+        "OUTSIDE_5_TO_8": 2,
+        "CIRCULAR_EDGES": 2
       },
       "net_blocked": 0,
       "faces": 38,
-      "duplicate_mm": -7.275957614183426e-12,
+      "duplicate_mm": 0.0,
       "delta_mm2": 0.0,
       "unclosed": 0.0,
       "degrees": [
@@ -649,7 +649,7 @@
       },
       "small_pairs": 1,
       "contacts": 86,
-      "median_adjacent_ratio": 1.5611296118236093
+      "median_adjacent_ratio": 1.569208341731141
     },
     "style_metrics": {
       "before": {
@@ -660,9 +660,9 @@
         "angle": 0.7124718862257098
       },
       "after": {
-        "ratio": 1.5611296118236093,
-        "spread": 2.922650479317274,
-        "sag": 0.05231134924211748,
+        "ratio": 1.569208341731141,
+        "spread": 2.930686231033738,
+        "sag": 0.052001243209665704,
         "opposing": 0.18604651162790697,
         "angle": 0.7124718862257098
       },
@@ -740,8 +740,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.030260195452154894,
-          "straight_run_mm": 122.36357373768261
+          "bow_ratio": 0.01840376429154195,
+          "straight_run_mm": 73.34504000408263
         },
         {
           "edge": 3,
@@ -772,8 +772,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.059439576702216806,
-          "straight_run_mm": 85.49245329153429
+          "bow_ratio": 0.05297255530258058,
+          "straight_run_mm": 60.469103686094115
         },
         {
           "edge": 20,
@@ -787,8 +787,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.0958559424570156,
-          "straight_run_mm": 83.56873233030414
+          "bow_ratio": 0.06526619150706398,
+          "straight_run_mm": 47.759933941481655
         },
         {
           "edge": 32,
@@ -817,12 +817,13 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.0244480749750837,
-          "straight_run_mm": 117.10603593494986
+          "bow_ratio": 0.016269367630954865,
+          "straight_run_mm": 78.17023262770464
         },
         {
           "action": "EDGE_BAND_EXCEEDED",
           "edges": [
+            0,
             1,
             3,
             16,
@@ -836,12 +837,12 @@
     "graded": {
       "local_pass": false,
       "failures": {
-        "OUTSIDE_5_TO_8": 5,
-        "CIRCULAR_EDGES": 5
+        "OUTSIDE_5_TO_8": 7,
+        "CIRCULAR_EDGES": 7
       },
       "net_blocked": 0,
       "faces": 26,
-      "duplicate_mm": 7.275957614183426e-12,
+      "duplicate_mm": 3.637978807091713e-12,
       "delta_mm2": 0.0,
       "unclosed": 0.0,
       "degrees": [
@@ -918,7 +919,7 @@
       },
       "after": {
         "ratio": 1.7264592451319574,
-        "spread": 5.74204583264551,
+        "spread": 5.742273180792266,
         "sag": 0.03664238383150635,
         "opposing": 0.06557377049180328,
         "angle": 0.6040729654040068
@@ -999,8 +1000,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.026325241333157282,
-          "straight_run_mm": 112.18177930816034
+          "bow_ratio": 0.026176984636479075,
+          "straight_run_mm": 79.80072521257512
         },
         {
           "edge": 12,
@@ -1015,7 +1016,7 @@
           "side": null,
           "factor": null,
           "bow_ratio": 0.023847966481346457,
-          "straight_run_mm": 152.75242028871375
+          "straight_run_mm": 182.34460857714527
         },
         {
           "edge": 20,
@@ -1039,13 +1040,13 @@
           "failures": [
             "LONG_STRAIGHT_RUN"
           ],
-          "family": "style_shape",
-          "sign": null,
-          "strength": null,
+          "family": "local_fill",
+          "sign": -1.0,
+          "strength": 0.35,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.04549601591556338,
-          "straight_run_mm": 69.84743889024114
+          "bow_ratio": 0.04133200469079995,
+          "straight_run_mm": 89.9135327479569
         },
         {
           "edge": 50,
@@ -1054,13 +1055,13 @@
           "failures": [
             "LONG_STRAIGHT_RUN"
           ],
-          "family": "local_fill",
-          "sign": -1.0,
-          "strength": 0.35,
+          "family": "style_shape",
+          "sign": null,
+          "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.013326527875961983,
-          "straight_run_mm": 177.88498460458416
+          "bow_ratio": 0.05095547473325601,
+          "straight_run_mm": 43.32629503370106
         },
         {
           "edge": 51,
@@ -1074,8 +1075,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.08044082179452293,
-          "straight_run_mm": 57.9264409086797
+          "bow_ratio": 0.06882703994388248,
+          "straight_run_mm": 60.3730242003699
         },
         {
           "edge": 60,
@@ -1084,17 +1085,18 @@
           "failures": [
             "LONG_STRAIGHT_RUN"
           ],
-          "family": "depth_scale",
-          "sign": null,
-          "strength": null,
+          "family": "local_fill",
+          "sign": -1.0,
+          "strength": 0.35,
           "side": null,
-          "factor": 0.85,
-          "bow_ratio": 0.04189039788472578,
-          "straight_run_mm": 196.25819575113516
+          "factor": null,
+          "bow_ratio": 0.03642644735249229,
+          "straight_run_mm": 90.89002325682894
         },
         {
           "action": "EDGE_BAND_EXCEEDED",
           "edges": [
+            1,
             6,
             12,
             20,
@@ -1109,12 +1111,12 @@
     "graded": {
       "local_pass": false,
       "failures": {
-        "OUTSIDE_5_TO_8": 5,
-        "CIRCULAR_EDGES": 5
+        "OUTSIDE_5_TO_8": 8,
+        "CIRCULAR_EDGES": 7
       },
       "net_blocked": 1,
       "faces": 26,
-      "duplicate_mm": -1.8189894035458565e-11,
+      "duplicate_mm": -7.275957614183426e-12,
       "delta_mm2": 0.0,
       "unclosed": 0.0,
       "degrees": [
@@ -1174,8 +1176,8 @@
         3
       ],
       "grades": {
-        "Grade.M": 0.8624,
-        "Grade.S": 0.1376
+        "Grade.M": 0.8625,
+        "Grade.S": 0.1375
       },
       "small_pairs": 1,
       "contacts": 59,
@@ -1191,9 +1193,9 @@
       },
       "after": {
         "ratio": 1.5685554958759738,
-        "spread": 4.175205027270603,
+        "spread": 4.179538076002818,
         "sag": 0.038896781251345054,
-        "opposing": 0.11864406779661017,
+        "opposing": 0.1016949152542373,
         "angle": 0.7078754346497221
       },
       "original": {
@@ -1250,13 +1252,13 @@
           "failures": [
             "LONG_STRAIGHT_RUN"
           ],
-          "family": "style_shape",
-          "sign": null,
-          "strength": null,
+          "family": "local_fill",
+          "sign": -1.0,
+          "strength": 0.35,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.02429380999677211,
-          "straight_run_mm": 65.24972121666625
+          "bow_ratio": 0.013715547846759067,
+          "straight_run_mm": 100.1410665775042
         },
         {
           "edge": 9,
@@ -1270,8 +1272,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.020184977121732506,
-          "straight_run_mm": 78.08699651004493
+          "bow_ratio": 0.019057300220498386,
+          "straight_run_mm": 143.17544958441007
         },
         {
           "edge": 11,
@@ -1286,7 +1288,7 @@
           "side": null,
           "factor": null,
           "bow_ratio": 0.018904655292399652,
-          "straight_run_mm": 130.25099092443796
+          "straight_run_mm": 82.25107883958285
         },
         {
           "edge": 16,
@@ -1300,8 +1302,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.06054969900009395,
-          "straight_run_mm": 44.35417713091289
+          "bow_ratio": 0.05902671582973127,
+          "straight_run_mm": 44.039657729399224
         },
         {
           "edge": 17,
@@ -1316,7 +1318,7 @@
           "side": null,
           "factor": null,
           "bow_ratio": 0.015598099155325347,
-          "straight_run_mm": 184.61533239856223
+          "straight_run_mm": 107.82060629989505
         },
         {
           "edge": 23,
@@ -1330,8 +1332,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.056316801730609566,
-          "straight_run_mm": 50.95873293482157
+          "bow_ratio": 0.05565328865682566,
+          "straight_run_mm": 49.633566076198335
         },
         {
           "edge": 28,
@@ -1345,8 +1347,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.05556827783655401,
-          "straight_run_mm": 60.44856736777209
+          "bow_ratio": 0.0547647016868945,
+          "straight_run_mm": 61.18079058554021
         },
         {
           "edge": 32,
@@ -1355,13 +1357,13 @@
           "failures": [
             "LONG_STRAIGHT_RUN"
           ],
-          "family": "style_shape",
-          "sign": null,
-          "strength": null,
+          "family": "local_fill",
+          "sign": -1.0,
+          "strength": 0.35,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.06409448141650353,
-          "straight_run_mm": 47.39835120893854
+          "bow_ratio": 0.024088481848213352,
+          "straight_run_mm": 91.72039443443023
         },
         {
           "edge": 40,
@@ -1377,8 +1379,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.059588242179159014,
-          "straight_run_mm": 97.16876266874849
+          "bow_ratio": 0.05946297161103426,
+          "straight_run_mm": 65.7850177404606
         },
         {
           "edge": 44,
@@ -1431,12 +1433,12 @@
     "graded": {
       "local_pass": false,
       "failures": {
-        "OUTSIDE_5_TO_8": 7,
-        "CIRCULAR_EDGES": 6
+        "OUTSIDE_5_TO_8": 9,
+        "CIRCULAR_EDGES": 9
       },
       "net_blocked": 2,
       "faces": 26,
-      "duplicate_mm": -3.637978807091713e-12,
+      "duplicate_mm": -7.275957614183426e-12,
       "delta_mm2": 0.0,
       "unclosed": 0.0,
       "degrees": [
@@ -1496,8 +1498,8 @@
         3
       ],
       "grades": {
-        "Grade.M": 0.8985,
-        "Grade.S": 0.1015
+        "Grade.M": 0.8986,
+        "Grade.S": 0.1014
       },
       "small_pairs": 0,
       "contacts": 59,
@@ -1513,9 +1515,9 @@
       },
       "after": {
         "ratio": 1.844220686169921,
-        "spread": 3.968067954967262,
-        "sag": 0.028172900048114853,
-        "opposing": 0.06779661016949153,
+        "spread": 4.005432723634281,
+        "sag": 0.027920771242314357,
+        "opposing": 0.05084745762711865,
         "angle": 0.7747465570581076
       },
       "original": {
@@ -1594,7 +1596,7 @@
       },
       "net_blocked": 0,
       "faces": 43,
-      "duplicate_mm": -7.275957614183426e-12,
+      "duplicate_mm": 0.0,
       "delta_mm2": 0.0,
       "unclosed": 0.0,
       "degrees": [
@@ -1767,8 +1769,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.06432122772277306,
-          "straight_run_mm": 60.47602553687496
+          "bow_ratio": 0.050437817251430296,
+          "straight_run_mm": 89.0514054151602
         },
         {
           "edge": 57,
@@ -1782,8 +1784,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.0678063459066586,
-          "straight_run_mm": 34.85510801876928
+          "bow_ratio": 0.06569572660059882,
+          "straight_run_mm": 34.94041977723374
         },
         {
           "edge": 82,
@@ -1834,7 +1836,7 @@
       },
       "net_blocked": 0,
       "faces": 43,
-      "duplicate_mm": 7.275957614183426e-12,
+      "duplicate_mm": 0.0,
       "delta_mm2": 0.0,
       "unclosed": 0.0,
       "degrees": [
@@ -1933,7 +1935,7 @@
       },
       "small_pairs": 2,
       "contacts": 104,
-      "median_adjacent_ratio": 1.4098344357421815
+      "median_adjacent_ratio": 1.4093639269641787
     },
     "style_metrics": {
       "before": {
@@ -1944,9 +1946,9 @@
         "angle": 0.6911195166060631
       },
       "after": {
-        "ratio": 1.4098344357421815,
-        "spread": 2.328411753811867,
-        "sag": 0.06615359658952072,
+        "ratio": 1.4093639269641787,
+        "spread": 2.343507098626576,
+        "sag": 0.06583227588934834,
         "opposing": 0.23076923076923078,
         "angle": 0.6911195166060631
       },
@@ -2002,13 +2004,13 @@
           "failures": [
             "LONG_STRAIGHT_RUN"
           ],
-          "family": "depth_scale",
-          "sign": null,
-          "strength": null,
+          "family": "local_fill",
+          "sign": -1.0,
+          "strength": 0.35,
           "side": null,
-          "factor": 0.85,
-          "bow_ratio": 0.04818594087654188,
-          "straight_run_mm": 139.8131949526583
+          "factor": null,
+          "bow_ratio": 0.04190080373919294,
+          "straight_run_mm": 89.92256396871726
         },
         {
           "edge": 94,
@@ -2041,7 +2043,7 @@
       },
       "net_blocked": 0,
       "faces": 43,
-      "duplicate_mm": -7.275957614183426e-12,
+      "duplicate_mm": -1.4551915228366852e-11,
       "delta_mm2": 0.0,
       "unclosed": 0.0,
       "degrees": [
@@ -2135,8 +2137,8 @@
         3
       ],
       "grades": {
-        "Grade.M": 0.5664,
-        "Grade.S": 0.4336
+        "Grade.M": 0.5665,
+        "Grade.S": 0.4335
       },
       "small_pairs": 1,
       "contacts": 100,
@@ -2218,8 +2220,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.10983675125009153,
-          "straight_run_mm": 43.22961219931739
+          "bow_ratio": 0.10640753051776315,
+          "straight_run_mm": 26.755754134398416
         },
         {
           "edge": 41,
@@ -2248,8 +2250,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.060990457156973564,
-          "straight_run_mm": 46.77607454891177
+          "bow_ratio": 0.03729679443846027,
+          "straight_run_mm": 58.40332664782661
         },
         {
           "edge": 56,
@@ -2265,8 +2267,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.06830898407231716,
-          "straight_run_mm": 75.41860764481399
+          "bow_ratio": 0.06707582618617709,
+          "straight_run_mm": 28.935457373730866
         },
         {
           "edge": 65,
@@ -2282,8 +2284,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.051053356662936894,
-          "straight_run_mm": 59.73620173037858
+          "bow_ratio": 0.04936385625502142,
+          "straight_run_mm": 59.784905392375386
         },
         {
           "action": "EDGE_BAND_EXCEEDED",
@@ -2300,12 +2302,12 @@
     "graded": {
       "local_pass": false,
       "failures": {
-        "OUTSIDE_5_TO_8": 6,
-        "CIRCULAR_EDGES": 5
+        "OUTSIDE_5_TO_8": 8,
+        "CIRCULAR_EDGES": 7
       },
       "net_blocked": 1,
       "faces": 30,
-      "duplicate_mm": 7.275957614183426e-12,
+      "duplicate_mm": 1.0913936421275139e-11,
       "delta_mm2": 0.0,
       "unclosed": 0.0,
       "degrees": [
@@ -2378,7 +2380,7 @@
       },
       "small_pairs": 0,
       "contacts": 69,
-      "median_adjacent_ratio": 1.3407056227666476
+      "median_adjacent_ratio": 1.361649901414468
     },
     "style_metrics": {
       "before": {
@@ -2389,10 +2391,10 @@
         "angle": 0.6386249666574442
       },
       "after": {
-        "ratio": 1.3407056227666476,
-        "spread": 2.462919097736285,
-        "sag": 0.06830898407231716,
-        "opposing": 0.14492753623188406,
+        "ratio": 1.361649901414468,
+        "spread": 2.440224404699532,
+        "sag": 0.06707582618617709,
+        "opposing": 0.13043478260869565,
         "angle": 0.6386249666574442
       },
       "original": {
@@ -2454,8 +2456,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.04998031422023999,
-          "straight_run_mm": 43.007955919317354
+          "bow_ratio": 0.04919691037991742,
+          "straight_run_mm": 42.24727387626134
         },
         {
           "edge": 27,
@@ -2469,8 +2471,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.07085211648538543,
-          "straight_run_mm": 42.94896893085114
+          "bow_ratio": 0.043732096361792844,
+          "straight_run_mm": 42.45326380185395
         },
         {
           "edge": 30,
@@ -2486,8 +2488,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.07218716711170242,
-          "straight_run_mm": 54.22531092563141
+          "bow_ratio": 0.07014346683386731,
+          "straight_run_mm": 79.4733541000248
         },
         {
           "action": "EDGE_BAND_EXCEEDED",
@@ -2580,7 +2582,7 @@
       },
       "small_pairs": 2,
       "contacts": 69,
-      "median_adjacent_ratio": 1.2382310372464502
+      "median_adjacent_ratio": 1.2450816296252867
     },
     "style_metrics": {
       "before": {
@@ -2591,10 +2593,10 @@
         "angle": 0.5877657011513593
       },
       "after": {
-        "ratio": 1.2382310372464502,
-        "spread": 2.5331474544892343,
-        "sag": 0.07085211648538542,
-        "opposing": 0.21739130434782608,
+        "ratio": 1.2450816296252867,
+        "spread": 2.5288071340311236,
+        "sag": 0.06964479604543564,
+        "opposing": 0.2028985507246377,
         "angle": 0.5877657011513593
       },
       "original": {
@@ -2658,8 +2660,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.0914680056368952,
-          "straight_run_mm": 26.944860286148746
+          "bow_ratio": 0.0828710558718342,
+          "straight_run_mm": 31.0701219753614
         },
         {
           "edge": 36,
@@ -2673,8 +2675,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.08995413090048196,
-          "straight_run_mm": 36.61039488906578
+          "bow_ratio": 0.0799238775658384,
+          "straight_run_mm": 50.91701592016915
         },
         {
           "edge": 48,
@@ -2690,8 +2692,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.06860895995499619,
-          "straight_run_mm": 43.84036769797695
+          "bow_ratio": 0.061705794654309566,
+          "straight_run_mm": 24.037327302705386
         },
         {
           "edge": 56,
@@ -2705,8 +2707,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.05482759334775025,
-          "straight_run_mm": 78.52827123690493
+          "bow_ratio": 0.034246994894834466,
+          "straight_run_mm": 102.98010711875838
         },
         {
           "edge": 61,
@@ -2754,8 +2756,8 @@
     "graded": {
       "local_pass": false,
       "failures": {
-        "OUTSIDE_5_TO_8": 9,
-        "CIRCULAR_EDGES": 9
+        "OUTSIDE_5_TO_8": 8,
+        "CIRCULAR_EDGES": 8
       },
       "net_blocked": 0,
       "faces": 30,
@@ -2832,7 +2834,7 @@
       },
       "small_pairs": 1,
       "contacts": 68,
-      "median_adjacent_ratio": 1.4129469257750273
+      "median_adjacent_ratio": 1.4060063901760573
     },
     "style_metrics": {
       "before": {
@@ -2843,9 +2845,9 @@
         "angle": 0.5717928031065656
       },
       "after": {
-        "ratio": 1.4129469257750273,
-        "spread": 2.2697735743265186,
-        "sag": 0.06735136851239429,
+        "ratio": 1.4060063901760573,
+        "spread": 2.2395138347713197,
+        "sag": 0.06652833862516616,
         "opposing": 0.19117647058823528,
         "angle": 0.5717928031065656
       },
@@ -2908,8 +2910,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.13901743483437531,
-          "straight_run_mm": 13.870614245252746
+          "bow_ratio": 0.1200875728087966,
+          "straight_run_mm": 12.100585037147063
         },
         {
           "edge": 79,
@@ -2925,12 +2927,13 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.08934924980585406,
-          "straight_run_mm": 14.195320313153069
+          "bow_ratio": 0.08310862643462448,
+          "straight_run_mm": 33.85716433825266
         },
         {
           "action": "EDGE_BAND_EXCEEDED",
           "edges": [
+            69,
             79
           ]
         }
@@ -2939,12 +2942,12 @@
     "graded": {
       "local_pass": false,
       "failures": {
-        "OUTSIDE_5_TO_8": 2,
-        "CIRCULAR_EDGES": 2
+        "OUTSIDE_5_TO_8": 3,
+        "CIRCULAR_EDGES": 3
       },
       "net_blocked": 0,
       "faces": 35,
-      "duplicate_mm": -7.275957614183426e-12,
+      "duplicate_mm": -1.4551915228366852e-11,
       "delta_mm2": 0.0,
       "unclosed": 0.0,
       "degrees": [
@@ -3027,7 +3030,7 @@
       },
       "small_pairs": 2,
       "contacts": 82,
-      "median_adjacent_ratio": 1.5979771817366064
+      "median_adjacent_ratio": 1.593390970876797
     },
     "style_metrics": {
       "before": {
@@ -3038,7 +3041,7 @@
         "angle": 0.7802878341490025
       },
       "after": {
-        "ratio": 1.5979771817366064,
+        "ratio": 1.593390970876797,
         "spread": 2.8422620261330938,
         "sag": 0.09472338947225722,
         "opposing": 0.1951219512195122,
@@ -3105,8 +3108,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.09050125731693223,
-          "straight_run_mm": 66.22391386655039
+          "bow_ratio": 0.07299568903726159,
+          "straight_run_mm": 88.28675882998762
         },
         {
           "action": "EDGE_BAND_EXCEEDED",
@@ -3283,8 +3286,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.08854374976830562,
-          "straight_run_mm": 79.28209439565688
+          "bow_ratio": 0.05589757298193299,
+          "straight_run_mm": 48.79482594451025
         },
         {
           "edge": 30,
@@ -3300,8 +3303,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.1002749507769245,
-          "straight_run_mm": 55.461741557769386
+          "bow_ratio": 0.08791624718782956,
+          "straight_run_mm": 45.64349777905942
         },
         {
           "edge": 40,
@@ -3315,8 +3318,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.13186025988540162,
-          "straight_run_mm": 40.629163152038316
+          "bow_ratio": 0.11525666734783037,
+          "straight_run_mm": 45.23797355531121
         },
         {
           "edge": 63,
@@ -3330,8 +3333,8 @@
           "strength": null,
           "side": null,
           "factor": null,
-          "bow_ratio": 0.1262490878107809,
-          "straight_run_mm": 50.52054775711957
+          "bow_ratio": 0.10764250891912817,
+          "straight_run_mm": 37.786982218625695
         },
         {
           "action": "EDGE_BAND_EXCEEDED",
@@ -3347,8 +3350,8 @@
     "graded": {
       "local_pass": false,
       "failures": {
-        "OUTSIDE_5_TO_8": 5,
-        "CIRCULAR_EDGES": 5
+        "OUTSIDE_5_TO_8": 4,
+        "CIRCULAR_EDGES": 4
       },
       "net_blocked": 0,
       "faces": 35,
@@ -3430,12 +3433,12 @@
         3
       ],
       "grades": {
-        "Grade.M": 0.685,
-        "Grade.S": 0.315
+        "Grade.M": 0.6846,
+        "Grade.S": 0.3154
       },
       "small_pairs": 3,
       "contacts": 82,
-      "median_adjacent_ratio": 1.5221210612649587
+      "median_adjacent_ratio": 1.521281060012722
     },
     "style_metrics": {
       "before": {
@@ -3446,9 +3449,9 @@
         "angle": 0.7604238369949254
       },
       "after": {
-        "ratio": 1.5221210612649587,
-        "spread": 2.9799522601956974,
-        "sag": 0.09413514600449577,
+        "ratio": 1.521281060012722,
+        "spread": 2.976032641533053,
+        "sag": 0.09350858249895805,
         "opposing": 0.23170731707317074,
         "angle": 0.7604238369949254
       },

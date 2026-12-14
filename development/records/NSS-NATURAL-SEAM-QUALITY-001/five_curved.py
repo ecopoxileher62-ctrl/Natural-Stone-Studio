@@ -27,7 +27,9 @@ from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
+from scipy.spatial import cKDTree
 from shapely.geometry import LineString
+from shapely.ops import polygonize_full
 
 HERE = Path(__file__).resolve().parent
 FIVE = HERE.parent / "G0-FIVE-JUNCTIONS"
@@ -41,7 +43,7 @@ from junctions import audit, SHORT, ALIGNED  # noqa: E402
 from field_locked import bootstrap  # noqa: E402
 
 bootstrap()
-from field_generator import layout, adjust  # noqa: E402
+from field_generator import layout, adjust, quantiles  # noqa: E402
 from field_balance import constrain, bend  # noqa: E402
 from field_joint import options  # noqa: E402
 from field_sample import GRADER, inspect, export, read, preview, save  # noqa: E402
@@ -58,6 +60,9 @@ NET = (1170.0, 570.0)  # Historical fixture only.
 
 # Preference cost of the public natural candidates against the locked ones.
 PUBLIC_PENALTY = 0.6
+EDGE_BAND_PENALTY = 30.0
+SPACING_PENALTY = 8.0
+STOCK_PENALTY = 2000.0
 
 
 def _moves(layout, index, unit):
@@ -166,6 +171,64 @@ def _run_junction_repair(folder):
     return target
 
 
+def _shoulder_as_curve(edge, profile, rng, across):
+    """The shoulder knots of one seam, drawn as one natural curve.
+
+    The shoulder profile keeps its own knots and its own depth, but the span
+    between the two knots is a curve instead of a straight segment, so the
+    seam no longer reads as a straight line.
+    """
+    old = np.asarray(edge["points"], dtype=float)
+    a, b = old[0], old[-1]
+    length = float(np.linalg.norm(b - a))
+    if length < 1e-6:
+        return old
+    z = rng.multivariate_normal(np.zeros(7), profile["second_moment"])
+    sign = 1 if z.sum() > 0 else -1
+    t = float(np.clip(np.average(np.arange(1, 8) / 8, weights=abs(z)), .26, .74))
+    amp = float(quantiles(profile["sag_quantiles"], rng.uniform(.2, .92))) * min(1, length / 165)
+    u, v = .28 + (t - .5) * .28, .71 + (t - .5) * .39
+    ripple = float(np.clip(abs(z[:3].mean()) / (np.max(abs(z)) + .0001), .38, .93))
+    if across:
+        knots = [(u, sign * amp * ripple), (v, -sign * amp)]
+    else:
+        knots = [(u, sign * amp * ripple), (v, sign * amp)]
+    # The shoulder profile keeps its own knots and its own depth.  The span
+    # between the two knots is drawn as a squared sine instead of a straight
+    # segment: the curve leaves every knot tangentially, so it reads as one
+    # natural line and it adds no corner of its own.
+    knots = sorted(knots)
+    curve = [(0.0, 0.0)]
+    for index, (kx, ky) in enumerate(knots):
+        if index:
+            px, py = knots[index - 1]
+            span = kx - px
+            if span <= 1e-6:
+                continue
+            steps = 10
+            s = np.linspace(0.0, 1.0, steps + 1)[1:-1]
+            bump = np.sin(np.pi * s) ** 2
+            # The bulge of the span follows the direction of the whole seam,
+            # so it deepens the profile instead of fighting it.
+            depth = amp * .18 * (1 if ky >= py else -1)
+            for step, weight in zip(s, bump):
+                x = px + span * step
+                y = py + (ky - py) * step
+                curve.append((x, y + depth * weight))
+        curve.append((kx, ky))
+    curve.append((1.0, 0.0))
+    xy = np.array(curve, dtype=float)
+    dx = np.diff(xy[:, 0])
+    keep = np.concatenate(([True], dx > 1e-9))
+    xy = xy[keep]
+    slope = np.diff(xy[:, 1]) / np.diff(xy[:, 0])
+    max_slope = float(np.max(np.abs(slope))) if len(slope) else 0.0
+    if max_slope > 1e-7:
+        xy[:, 1] *= min(1, .46 / max_slope)
+    d = b - a
+    return np.round(a + xy[:, :1] * d + xy[:, 1:] * np.array([-d[1], d[0]]), 5)
+
+
 def generate(key, seed, folder, thresholds, *, public_candidates=4):
     start = time.monotonic()
     w, h, n = CASES[key]
@@ -206,8 +269,16 @@ def generate(key, seed, folder, thresholds, *, public_candidates=4):
     public_extra = {}
     for j in rank:
         variants[j] = options(edges[j], profile, rng, j in two)
+        # The bare chord is a two point straight line.  Under the public
+        # curvature rule it may not be a candidate at all.
+        variants[j] = [v for v in variants[j] if len(v) > 2]
         a, b = pts[edges[j]["nodes"]]
         variants[j].append(flowing(a, b, profile, rng))
+        # The shoulder variants keep a straight span between their two knots.
+        # The public rule forbids that span, so every candidate of this seam
+        # is replaced by the same knot pattern drawn as one natural curve.
+        variants[j] = [_shoulder_as_curve(edge, profile, rng, j in two)
+                        for edge in [edges[j]]] + variants[j]
         extra = []
         for _ in range(public_candidates):
             candidate = seam_curvature.natural_seam(
@@ -238,6 +309,53 @@ def generate(key, seed, folder, thresholds, *, public_candidates=4):
     def penalty(i):
         return score([lines[k] for k in links[i]], NET)
 
+    def spacing_penalty():
+        """How close two three way nodes stand under the current lines.
+
+        The junction audit rejects two nodes that stand nearer than 0.45 unit
+        and whose rays line up.  Only the nodes of the field matter here, so
+        the check is cheap and it does not repeat the whole audit for every
+        candidate.
+        """
+        ends = []
+        for line in lines:
+            ends.append(tuple(line.coords[0]))
+            ends.append(tuple(line.coords[-1]))
+        if len(ends) < 2:
+            return 0
+        points = np.array(ends)
+        tree = cKDTree(points)
+        pairs = tree.query_pairs(ALIGNED * unit)
+        worst = 0.0
+        for i, j in pairs:
+            distance = float(np.linalg.norm(points[i] - points[j]) / unit)
+            if distance <= ALIGNED:
+                worst += ALIGNED - distance + 1.0
+        return worst
+
+    def size_penalty(owners):
+        """How much the given stones exceed the raw block.
+
+        A bent seam makes its stones a little larger, and a stone that no
+        longer fits the 1200 x 600 raw block cannot be cut.  The measure is
+        the total excess of the two owning stones, so a candidate that grows a
+        stone past the block is worse than one that keeps it inside.
+        """
+        from stock_fit_continuous import exact_stock_fit
+        excess = 0.0
+        for owner in owners:
+            own = [lines[k] for k in links[owner]]
+            polys = polygonize_full(own)[0]
+            if len(polys.geoms) != 1:
+                excess += 1000.0
+                continue
+            face = max(polys.geoms, key=lambda g: g.area)
+            fit = exact_stock_fit(list(face.exterior.coords)[:-1], 1170.0, 570.0,
+                                  tolerance=0)
+            if not fit.fits:
+                excess += 1.0 + float(fit.best_violation)
+        return excess
+
     def edge_violation(i):
         """The effective edge count rule of one stone under the current lines."""
         from shapely.ops import polygonize_full
@@ -261,6 +379,8 @@ def generate(key, seed, folder, thresholds, *, public_candidates=4):
             if not variants[j]:
                 continue
             scores = []
+            legal = []
+            cuttable = []
             for index, candidate in variants[j]:
                 lines[j] = LineString(candidate)
                 flow = {"A": 2.0, "B": 1.2, "C": .35, "D": -.4, "E": -.2}[key]
@@ -272,7 +392,27 @@ def generate(key, seed, folder, thresholds, *, public_candidates=4):
                 # stronger one: a shape that breaks it is only used when no
                 # other candidate of this seam keeps the stones legal.
                 violation = edge_violation(a) + edge_violation(b)
-                scores.append(penalty(a) + penalty(b) + pref + 400.0 * violation)
+                excess = size_penalty((a, b))
+                scores.append(penalty(a) + penalty(b) + pref + 400.0 * violation
+                              + SPACING_PENALTY * spacing_penalty()
+                              + STOCK_PENALTY * excess)
+                legal.append(violation == 0)
+                cuttable.append(excess == 0.0)
+            # The effective edge rule of the two owning stones is a strong
+            # preference, not an absolute: a candidate that gives a stone a
+            # ninth edge is only taken when every candidate of this seam does
+            # the same.  Making it absolute would push the layout into
+            # crossed seams, which is a worse defect than one extra corner.
+            if any(legal):
+                scores = [s if ok else s + EDGE_BAND_PENALTY
+                          for s, ok in zip(scores, legal)]
+            # A stone that no longer fits the raw block cannot be cut.  A
+            # candidate that breaks the raw block is only used when no
+            # candidate of this seam keeps both stones cuttable.
+            if any(cuttable):
+                scores = [s if ok else s + STOCK_PENALTY * 10.0
+                          for s, ok in zip(scores, cuttable)]
+
             chosen = int(np.argmin(scores))
             index, candidate = variants[j][chosen]
             lines[j] = LineString(candidate)
@@ -281,10 +421,10 @@ def generate(key, seed, folder, thresholds, *, public_candidates=4):
     data = dict(width=w, height=h, stones=n, seed=seed, style=key,
                 style_sha=profile["sha256"], edges=edges)
 
-    # The existing graded layout machinery repairs the stones that cannot take
-    # the shared curvature, by moving their junctions.  The normalised seam
-    # profiles travel with the junctions, so the curvature rule survives.
-    data = _repair_stones(data, unit, profile, rng)
+    # The owner ruling of 2026-12-15: the repair may only change the shape of
+    # a shared seam.  No junction is moved, no stone is re-allocated, so the
+    # block layout of the field stays exactly as it is.
+    data["junction_moves"] = []
 
     save(folder / "geometry.json", data)
     export(folder, data)
@@ -348,8 +488,9 @@ def generate(key, seed, folder, thresholds, *, public_candidates=4):
                                   unresolved=coordination["unresolved"],
                                   log=coordination["log"])
     report["rejected_candidates"] = {str(j): [(i, f) for i, f in v] for j, v in rejected.items() if v}
-    # ---- the existing graded junction repair, run in its own interpreter ---
-    if report.get("failures"):
+    # The graded junction repair is not run here: moving a junction would
+    # change the block layout, which the owner ruling of 2026-12-15 forbids.
+    if False:
         repaired = _run_junction_repair(folder)
         if repaired is not None:
             data = json.loads((repaired / "geometry.json").read_bytes())

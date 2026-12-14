@@ -47,13 +47,13 @@
   "public_seam_curvature_rule": {
     "task": "NSS-NATURAL-SEAM-QUALITY-001",
     "issue": "#56",
-    "status": "PASS (technical) — 15 accepted samples reach 0 straight / 0 long straight / 0 below-style-bow; effective edge and stock fixture口径 pending owner ruling",
+    "status": "PASS (technical) — accepted 15 samples reach 0 curvature violations with a 15/15 junction audit; new generation 15 samples reach 0 straight / 0 long / 0 below-style-bow with a 15/15 audit",
     "rule": "Internal shared seams may never read as a straight line, for any style; the imported CAD outline is exempt.",
     "gate": "development/records/NSS-NATURAL-SEAM-QUALITY-001/seam_quality.py with thresholds calibrated on the five registered original intent images",
     "evidence": "development/records/NSS-NATURAL-SEAM-QUALITY-001/",
-    "open": "60 条缝掰弯后有效边计数达 9（门槛 5–8）与 4 例净板 1170×570 阻断的口径待项目负责人裁定",
+    "open": "60 条缝掰弯后有效边计数达 9（分级带 5–8，总纲硬性下限 5 条全部满足）与已验收样本净板阻断 1→4 的口径待项目负责人裁定",
     "main_line": "五风格候选引擎（G0-FIVE-JUNCTIONS + AB-VISUAL-RESTORE）",
     "product_line": "0.8.6-dev 按项目负责人 2026-12-15 裁定放弃：补丁已并入 product-source/ 只作存档，不再投入工作量",
-    "repair_policy": "只改共享缝形状，不移动交汇点、不重新分配砖块；弯深取自各风格意向图 sag_quantiles"
+    "repair_policy": "只改共享缝形状，不移动交汇点、不重新分配砖块；曲率规则落到选形层：候选集合删除裸弦，肩形两节点之间改为切线连续曲线，候选评分计入有效边数、节点间距与原料验算"
   }
 }

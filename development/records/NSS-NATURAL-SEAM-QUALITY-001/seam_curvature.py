@@ -114,7 +114,11 @@ def natural_seam(a, b, style, rng, *, double=False, gain=1.0, phase=0.0):
     if phase:
         shift = np.interp(t, np.clip(t + phase, 0.0, 1.0), profile)
         profile = profile * (1.0 - 0.35) + shift * 0.35
-    offsets = profile * bow
+    # A squared sine envelope leaves the chord tangentially at both ends, so
+    # the seam has no straight span between its knots and no new corner at
+    # either junction.
+    envelope = np.sin(np.pi * t) ** 2
+    offsets = profile * bow * envelope
     points = a + np.outer(t, chord) + np.outer(offsets, normal)
     points[0] = a
     points[-1] = b
@@ -174,9 +178,12 @@ def _fill_run(points, run, side, sign, delta_ratio, max_span=120.0):
     delta = sign * delta_ratio * length
     if abs(delta) < 1.8:
         delta = math.copysign(1.8, delta if delta else 1.0)
-    samples = 9
+    samples = 13
     t = np.linspace(0.0, 1.0, samples)
-    arc = a + np.outer(t, chord) + np.outer(delta * np.sin(np.pi * t), normal)
+    # A squared sine leaves the straight run tangentially at both ends.  A
+    # plain sine would put a direction change at both ends of the arc, and
+    # that change is a new corner for the two owning stones.
+    arc = a + np.outer(t, chord) + np.outer(delta * np.sin(np.pi * t) ** 2, normal)
     arc[0] = a
     arc[-1] = b
     arc_points = [tuple(v) for v in arc]
@@ -302,7 +309,9 @@ def candidates_for_seam(points, style, rng, style_thresholds):
                 out.append(dict(points=filled, metrics=metrics,
                                 family="local_fill", sign=sign, strength=strength,
                                 side=side))
-    for factor in (1.15, 1.3, 1.6, 0.85):
+    # Finer depth steps: the bow of a seam is what makes a stone grow, so the
+    # selection needs a finer handle on it than a few coarse factors.
+    for factor in (1.05, 1.15, 1.3, 1.6, 0.95, 0.85, 0.75):
         scaled = scale_offsets(points, factor)
         metrics = seam_quality.seam_metrics(scaled, style_thresholds)
         out.append(dict(points=scaled, metrics=metrics,
