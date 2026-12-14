@@ -15,7 +15,7 @@ This checklist distinguishes document completeness from formal gate release. G1 
 | Transport accepted/event/result/error envelope semantics | five engine envelope schemas + positive fixtures; CI 49214198192 | PASS — correlation and terminal envelope checks |
 | Semantic result validation: endpoint nodes, opposite seam traversal, area/region conservation, grade summary | validator + positive/negative topology/area fixtures; CI 49213726912 | PASS — fixture-level semantics |
 | Production tolerance-policy approval gate and exact result echo | request/result schemas + validator; CI 49213726912 | PASS — diagnostic fixture/candidate cannot be production |
-| Non-generation operation-specific payload schemas | ENGINE-API operation descriptions | NOT VERIFIED — must be formalized before each such operation is implemented |
+| Non-generation operation-specific request/result payload schemas (11 operations) | operation-payloads.schema.json; 22 positive/negative fixtures; validator | NOT VERIFIED — latest CI pending |
 | Reusable Style Library and project-pinned immutable profile snapshots | DOMAIN-MODEL, APPLICATION-WORKFLOW, PROJECT-PACKAGE | PASS — documented |
 | Visual-first style_priority and optional enforce_targets grade modes | request/result schemas, ENGINE-API, decision register, validator; CI 49213726912 | PASS — style_priority advisory and enforce_targets ratio gate verified |
 | Application workflow and visible state model | APPLICATION-WORKFLOW | PASS — documented |
