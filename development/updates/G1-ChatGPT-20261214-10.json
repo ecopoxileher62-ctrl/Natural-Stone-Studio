@@ -1,0 +1,24 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT conversation / GitHub connector",
+  "session_id": "G1-ChatGPT-20261214-10",
+  "task": "G1-FIX-UNIVERSAL-PROMPT-GOVERNANCE-TEST",
+  "issue": 44,
+  "pull_request": 45,
+  "branch": "architecture/g1-contracts",
+  "base_sha": "ae55448d3b9b62516a35b4a336c1e72f2ba959b4",
+  "timestamp": "2026-12-14T11:18:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "summary": "Corrected the universal handoff prompt to preserve its stage-neutral contract while retaining the new Codex-primary / WorkBuddy-support role hierarchy. The prompt no longer hardcodes phase identifiers; current gate is always read dynamically from the repository.",
+  "files": [
+    "docs/UNIVERSAL-START-PROMPT.md",
+    "development/updates/G1-ChatGPT-20261214-10.json"
+  ],
+  "validation": [
+    "Latest governance CI run 49206006746: governance verifier PASS; recovery verifier PASS; 28/29 governance tests PASS, with one failure in test_prompt_has_no_frozen_gate_or_version because the newly inserted role paragraph hardcoded a phase token.",
+    "Corrected the prompt by removing all frozen phase labels while retaining role responsibilities; rerun pending.",
+    "No product source code, generator, reference image or recovery artifact changed."
+  ],
+  "model": "GPT-6.2",
+  "cost": "No paid services or upgrades initiated."
+}
