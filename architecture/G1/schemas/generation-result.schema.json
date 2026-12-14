@@ -1,7 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "NSS generation result v1.0",
+  "$id": "https://natural-stone-studio.local/schema/generation-result-1.0.json",
+  "title": "Natural Stone Studio Generation Result v1.0",
   "type": "object",
+  "additionalProperties": false,
   "required": [
     "schema_version",
     "request_id",
@@ -10,17 +12,20 @@
     "engine",
     "input_binding",
     "geometry",
-    "qa"
+    "qa",
+    "diagnostics"
   ],
   "properties": {
     "schema_version": {
       "const": "1.0"
     },
     "request_id": {
-      "type": "string"
+      "type": "string",
+      "format": "uuid"
     },
     "run_id": {
-      "type": "string"
+      "type": "string",
+      "format": "uuid"
     },
     "status": {
       "enum": [
@@ -54,6 +59,7 @@
       "type": "object",
       "required": [
         "project_revision",
+        "boundary_revision",
         "request_sha256",
         "source_image_sha256",
         "style_profile_version",
@@ -63,17 +69,28 @@
         "project_revision": {
           "type": "integer"
         },
+        "boundary_revision": {
+          "type": "integer"
+        },
         "request_sha256": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
         },
         "source_image_sha256": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
         },
         "style_profile_version": {
           "type": "string"
         },
         "seed": {
           "type": "integer"
+        },
+        "tolerance_policy_id": {
+          "type": "string"
+        },
+        "dependency_versions": {
+          "type": "object"
         }
       }
     },
@@ -95,16 +112,45 @@
           "const": "project-local-xy"
         },
         "nodes": {
-          "type": "array"
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/node"
+          }
         },
         "seams": {
-          "type": "array"
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/seam"
+          }
         },
         "faces": {
-          "type": "array"
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/face"
+          }
         },
         "adjacency": {
-          "type": "array"
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/adjacency"
+          }
+        }
+      }
+    },
+    "grade_summary": {
+      "type": "object",
+      "properties": {
+        "P": {
+          "$ref": "#/$defs/gradeMetric"
+        },
+        "M": {
+          "$ref": "#/$defs/gradeMetric"
+        },
+        "S": {
+          "$ref": "#/$defs/gradeMetric"
+        },
+        "W": {
+          "$ref": "#/$defs/gradeMetric"
         }
       }
     },
@@ -126,9 +172,259 @@
           "$ref": "#/$defs/gate"
         }
       }
+    },
+    "diagnostics": {
+      "type": "object",
+      "required": [
+        "warnings",
+        "failures"
+      ],
+      "properties": {
+        "warnings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          }
+        },
+        "failures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          }
+        },
+        "metrics": {
+          "type": "object"
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        }
+      }
     }
   },
   "$defs": {
+    "point": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "node": {
+      "type": "object",
+      "required": [
+        "id",
+        "x_mm",
+        "y_mm",
+        "incident_seam_ids"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "x_mm": {
+          "type": "number"
+        },
+        "y_mm": {
+          "type": "number"
+        },
+        "incident_seam_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      }
+    },
+    "seam": {
+      "type": "object",
+      "required": [
+        "id",
+        "start_node_id",
+        "end_node_id",
+        "coordinates",
+        "adjacent_face_ids"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "start_node_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "end_node_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "coordinates": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/point"
+          }
+        },
+        "adjacent_face_ids": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "curve_kind": {
+          "enum": [
+            "line",
+            "polyline",
+            "arc_approximated_polyline",
+            "other"
+          ]
+        }
+      }
+    },
+    "faceUse": {
+      "type": "object",
+      "required": [
+        "reference_kind",
+        "reference_id",
+        "direction"
+      ],
+      "properties": {
+        "reference_kind": {
+          "enum": [
+            "seam",
+            "boundary_segment"
+          ]
+        },
+        "reference_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "direction": {
+          "enum": [
+            1,
+            -1
+          ]
+        }
+      }
+    },
+    "face": {
+      "type": "object",
+      "required": [
+        "id",
+        "region_id",
+        "boundary_uses",
+        "area_mm2",
+        "area_grade",
+        "number_class"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "region_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "boundary_uses": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "$ref": "#/$defs/faceUse"
+          }
+        },
+        "area_mm2": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "area_grade": {
+          "enum": [
+            "P",
+            "M",
+            "S"
+          ]
+        },
+        "number_class": {
+          "enum": [
+            "P",
+            "M",
+            "S",
+            "W"
+          ]
+        },
+        "special_processing": {
+          "type": "boolean"
+        },
+        "boundary_cut": {
+          "type": "boolean"
+        }
+      }
+    },
+    "adjacency": {
+      "type": "object",
+      "required": [
+        "face_a_id",
+        "face_b_id",
+        "shared_seam_id"
+      ],
+      "properties": {
+        "face_a_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "face_b_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "shared_seam_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "gradeMetric": {
+      "type": "object",
+      "required": [
+        "area_mm2",
+        "ratio"
+      ],
+      "properties": {
+        "area_mm2": {
+          "type": "number",
+          "minimum": 0
+        },
+        "ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
     "gate": {
       "type": "object",
       "required": [
@@ -144,7 +440,52 @@
           ]
         },
         "issues": {
-          "type": "array"
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          }
+        },
+        "evidence_uri": {
+          "type": "string"
+        },
+        "ruleset_version": {
+          "type": "string"
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "required": [
+        "code",
+        "severity",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "info",
+            "warning",
+            "error",
+            "critical"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "entity_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence_uri": {
+          "type": "string"
+        },
+        "remediation_hint": {
+          "type": "string"
         }
       }
     }
