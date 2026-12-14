@@ -1,0 +1,68 @@
+{
+  "author_name": "WorkBuddy",
+  "endpoint": "WorkBuddy Desktop Windows",
+  "session_id": "G0-CURVE-JOINT-01a272d5",
+  "timestamp": "2026-12-14T15:15:00+08:00",
+  "task": "G0 曲线联合选形接管（Codex 额度耗尽后代执行）",
+  "issue": 6,
+  "branch": "workbuddy/g0-curve-joint-20261214",
+  "base_sha": "82998d2dceb34db73847952c036f9545bf1467c3",
+  "stacked_on": "bc46f281fdfd1f82bda29331a3b997c9d871f9fe (PR #53)",
+  "summary": "Solved bulge stone-10 9/9 in-memory via bounded dual contact-point slide along immutable source curve plus seam-shape reselection from the generator's existing field_joint.options library. Stone 10 -> 8/8, all 38 stones <=8, failures empty. No generator/algorithm/threshold/sample changes; read-only on source DXF.",
+  "hypothesis_registered": "Issue #6 takeover comment before execution: sliding shared boundary contacts 8/23 along source 2F plus joint seam reselection can move stone 10 off the two adjacent shallow bends without touching thresholds or fake nodes.",
+  "fixed_inputs": {
+    "sample": "curve-inputs/bulge.dxf (second-round corrected)",
+    "style": "A",
+    "seed": 43,
+    "stones": 38,
+    "net_mm": [1170, 570],
+    "chord_mm": 0.01,
+    "contact_mm": 0.000001
+  },
+  "chosen_solution": {
+    "tag": "d15",
+    "t8": -1.66,
+    "t23": -1.615,
+    "original_t8": -1.6653603500650913,
+    "original_t23": -1.6129832715730152,
+    "reselected_internal_seams": [32, 33, 38, 45, 46, 48, 50, 59, 65, 66, 77, 87],
+    "stone10_counts": [8, 8],
+    "max_count_all_stones": 8,
+    "failures": []
+  },
+  "validation": [
+    "verify_solution.py d15: PASS - native entity byte-identical true; seam contact 0.0mm; chord 2.05e-12mm; faces 38/38; overlap 2.79e-9mm2; holes 0; no dangling/cut; four/near/intersection 0/0/0; dual counts all <=8; grading and net fit failures [].",
+    "verify_solution.py d18 (t23=-1.618): independent second solution also PASS with identical gates.",
+    "Sweeps 8.8-12.5s per case (<90s single-case budget). Deterministic grid, seed fixed 43, no random resampling.",
+    "All candidate results on disk: probe_shift_result.json, probe_joint_result.json, probe_triple_result.json, joint_shapes_result_*.json, joint_shapes_edges_*.json."
+  ],
+  "failed_directions_recorded": [
+    "Single point-8 slide: stone 3 becomes hard (aspect 1.54->3.33, sharp 0.08->0.77).",
+    "Single point-23 slide: stone 11 becomes 9/9.",
+    "Three-node joint slide (8+32+10): polygonize fails / no feasible geometry in bounded grid.",
+    "Pure seam-shape reselection without contact slide: stone 10 stays 9/9."
+  ],
+  "limitations": [
+    "In-memory solution only: solver writes solved edges JSON and reproducible entry script; it did NOT write back network.dxf, did NOT change the core generator, did NOT integrate into main, did NOT release, did NOT run formal 120m2.",
+    "Target CAD (AutoCAD/T30) not installed; native curve behaviour in target CAD NOT VERIFIED.",
+    "Coverage delta metric (coarse-domain vs fine-chord) is a sampling artifact: baseline bulge 22751.627 vs solved 22751.655, not a gate. Real coverage gate boundary_cover_delta=0 from PR #53 holds because source boundary entity is byte-identical.",
+    "R5 ellipse-arc and R6 hole-plus-concave fixtures still pending generation."
+  ],
+  "files": [
+    "development/records/G0-CURVE-SUPPORT/solve/SOLUTION.md",
+    "development/records/G0-CURVE-SUPPORT/solve/joint_shapes.py",
+    "development/records/G0-CURVE-SUPPORT/solve/verify_solution.py",
+    "development/records/G0-CURVE-SUPPORT/solve/probe_shift.py",
+    "development/records/G0-CURVE-SUPPORT/solve/probe_joint.py",
+    "development/records/G0-CURVE-SUPPORT/solve/probe_shift_result.json",
+    "development/records/G0-CURVE-SUPPORT/solve/probe_joint_result.json",
+    "development/records/G0-CURVE-SUPPORT/solve/probe_triple_result.json",
+    "development/records/G0-CURVE-SUPPORT/solve/joint_shapes_result_d15.json",
+    "development/records/G0-CURVE-SUPPORT/solve/joint_shapes_edges_d15.json",
+    "development/records/G0-CURVE-SUPPORT/solve/verify_d15.json",
+    "development/records/G0-CURVE-SUPPORT/solve/verify_d18.json",
+    "development/updates/G0-CURVE-JOINT-WorkBuddy-02.json"
+  ],
+  "next_step": "Total-engineer/Codex decision: port d15 contact parameters and seam reselection into the generator's joint-optimization stage; then regenerate and re-run R1-R4 plus R5/R6 fixtures. No release/120m2 until visual acceptance.",
+  "push_status": "PENDING - local commit then PR to Codex curve branch and Issue #6 update."
+}
