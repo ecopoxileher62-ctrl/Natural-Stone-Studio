@@ -9,7 +9,7 @@ This is an internal technical consistency audit of the G1 architecture documents
 - Tracking: Issue #44, Draft PR #45
 - Branch: `architecture/g1-contracts`
 - Current formal G1 gate: **NOT VERIFIED**
-- Current contract-level CI: **PASS** (runs 49211708646 and 49211703374)
+- Current contract-level CI: **PASS** (runs 49211989248 and 49211984428)
 
 ## 2. Material inconsistencies found and corrected
 
@@ -59,8 +59,8 @@ Correction:
 
 ## 3. Current automated evidence
 Latest successful governance runs:
-- `49211708646` — pull_request, PASS
-- `49211703374` — push, PASS
+- `49211989248` — pull_request, PASS
+- `49211984428` — push, PASS
 
 Verified in the successful run:
 - Draft 2020-12 validation: 2 payload schemas + 5 transport schemas.
@@ -74,7 +74,7 @@ Verified in the successful run:
 - Schema-valid broken-topology and area-mismatch fixtures rejected semantically.
 - Governance verifier and recovery verifier PASS.
 - 29/29 governance tests PASS.
-- Attribution check PASS: 11 named update logs cover 54 changed paths.
+- Attribution check PASS: 12 named update logs cover 56 changed paths.
 
 ## 4. Explicit limits — not proven by this audit
 - No production geometry engine was run.
