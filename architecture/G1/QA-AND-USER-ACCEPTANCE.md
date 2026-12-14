@@ -84,3 +84,11 @@ The G1 API examples directory contains positive and negative request/result fixt
 - result with an unknown QA gate state rejected;
 - every face boundary reference resolves to a seam or boundary segment;
 - every seam references exactly two adjacent faces and every face closes.
+
+### 10.1 Automated contract validation
+Run from repository root in Python 3.12:
+```bash
+python -m pip install "jsonschema==4.24.0"
+python3 tools/validate_g1_schemas.py
+```
+The same command is part of the GitHub governance workflow. It validates both schemas against Draft 2020-12, runs positive/negative fixtures, checks P/M/S target semantics and verifies result face-boundary reference cycles. It does not replace runtime geometry, fabrication, CAD interoperability or owner visual/use acceptance.
