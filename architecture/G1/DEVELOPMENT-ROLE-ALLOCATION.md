@@ -1,0 +1,64 @@
+# Development Role Allocation and Codex Quota Policy
+
+Owner instruction recorded: 2026-12-14.
+
+## 1. Primary development ownership
+
+**Codex is the primary development endpoint and core technical lead** for Natural Stone Studio. Codex leads:
+- G0 source recovery, historical comparison and baseline recommendation.
+- G2 mathematical models, algorithm route evaluation and minimum feasibility prototypes.
+- G3 general core generation engine and visual-critical geometry.
+- Subsequent core algorithm integration and technical decisions.
+
+The owner reports that Codex's calculation results have so far matched the required visual expectations most closely. This user-reported experience is the reason to place visual-critical computation and core algorithm ownership with Codex. It is not a claim that any current build or generated result has passed formal visual acceptance.
+
+## 2. Codex quota protection
+
+Codex quota is limited and must be reserved for work where its reasoning/calculation advantage materially affects product quality:
+1. Mathematical model and core algorithm selection.
+2. Natural-stone shape synthesis, contour/adjacency generation and visual-critical geometry.
+3. Critical shared-seam/topology decisions that can change generated visual output.
+4. Core generation engine implementation and high-risk fixes.
+5. Final review/acceptance of changes that materially affect generated output.
+
+Do not spend Codex quota on repetitive documentation, mechanical repository scans, bulk formatting, repeated fixture creation, routine test execution, packaging or evidence collation when WorkBuddy or deterministic scripts can do those tasks. Batch Codex work into coherent assignments with explicit inputs, expected outputs, tests and stop conditions. Avoid duplicate research and unnecessary parallel-agent runs. No paid upgrades, subscriptions or external compute may be started without owner approval.
+
+## 3. WorkBuddy supporting role
+
+WorkBuddy works under Codex's technical direction. Suitable delegated tasks include:
+- Test harnesses, fixtures, property-based test scaffolding and test data preparation.
+- Running regression, performance and compatibility suites; collecting full outputs.
+- CAD/file adapters, serializers and other bounded components whose behavior is already specified.
+- Non-core application/engine scaffolding, packaging and developer tooling.
+- Routine non-core implementation where Codex has fixed the algorithm and API.
+- Documentation, issue/PR preparation, logs, evidence bundles and handoff snapshots.
+
+WorkBuddy may identify and propose algorithm improvements with a minimal reproducible fixture, metrics, failure cases and cost/complexity comparison. It must not independently replace the selected route, alter visual shape synthesis, tune core geometry to chase metrics, change shared-seam topology or freeze a competing API. Codex must explicitly accept core-impacting proposals and patches before integration.
+
+If Codex quota is temporarily unavailable, WorkBuddy may continue only already-scoped low-risk support work. It must preserve the approved algorithm and hard constraints; it cannot treat Codex unavailability as authority to choose a new route.
+
+## 4. ChatGPT G1 architecture role
+
+ChatGPT owns the current G1 architecture/documentation task:
+- Application and engine separation.
+- Canonical domain model and geometry/topology contracts.
+- Versioned engine request/result/event API.
+- CAD/style/fabrication/project data flow.
+- Project persistence, workflow and invalidation.
+- QA matrix, traceability and G3 handoff documents.
+
+Codex reviews the G1 contract for compatibility with the selected G2 model before the interface is treated as frozen for G2/G3 implementation. ChatGPT does not create a competing production generation algorithm.
+
+## 5. Single-writer and handoff rules
+
+- One Issue/branch has one named writing owner.
+- Codex's core algorithm branch/files are not concurrently edited by WorkBuddy.
+- WorkBuddy delegated work uses its own Issue/branch and non-overlapping paths, with a written task definition from Codex.
+- WorkBuddy returns patch SHA, exact changed paths, fixtures, commands, logs, test results, failure coordinates and known limitations.
+- Codex reviews and integrates accepted support work into the core branch.
+- ChatGPT's G1 architecture branch remains separately owned; Codex supplies interface feedback through Issue/PR comments or a separate non-overlapping task.
+- Every endpoint follows repository署名、PR、证据和连续交接规则.
+
+## 6. Acceptance boundary
+
+Codex and WorkBuddy remain responsible for all technical verification. The owner continues to judge only the visual output and the complete user-facing software functions, operation sequence and practical design/construction use. Machine metrics and internal technical PASS cannot replace owner visual/use acceptance.
