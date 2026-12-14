@@ -10,10 +10,10 @@ This checklist distinguishes document completeness from formal gate release. G1 
 | Coordinate/unit/source preservation contract | GEOMETRY-CONTRACT | PASS — documented |
 | Unique shared seam and closed face topology | DOMAIN-MODEL, GEOMETRY-CONTRACT, result schema | PASS — documented |
 | Versioned transport envelope and generate payload contract, including explicit boundary_segments and tolerance binding | ENGINE-API and transport/payload schemas | PASS — draft contract documented |
-| Full Draft 2020-12 payload/envelope schema validation | tools/validate_g1_schemas.py + governance CI | NOT VERIFIED — expanded schema set awaiting CI |
-| Transport accepted/event/result/error envelope semantics | five engine envelope schemas + positive fixtures | NOT VERIFIED — expanded schema set awaiting CI |
-| Semantic result validation: endpoint nodes, opposite seam traversal, area/region conservation, grade summary | validator + positive/negative topology/area fixtures | NOT VERIFIED — expanded semantic checks awaiting CI |
-| Production tolerance-policy approval gate and exact result echo | request/result schemas + validator | NOT VERIFIED — expanded checks awaiting CI |
+| Full Draft 2020-12 payload/envelope schema validation | tools/validate_g1_schemas.py; CI 49211708646 | PASS — 2 payload + 5 transport schemas |
+| Transport accepted/event/result/error envelope semantics | five engine envelope schemas + positive fixtures; CI 49211708646 | PASS — correlation and terminal envelope checks |
+| Semantic result validation: endpoint nodes, opposite seam traversal, area/region conservation, grade summary | validator + positive/negative topology/area fixtures; CI 49211708646 | PASS — fixture-level semantics |
+| Production tolerance-policy approval gate and exact result echo | request/result schemas + validator; CI 49211708646 | PASS — diagnostic fixture/candidate cannot be production |
 | Non-generation operation-specific payload schemas | ENGINE-API operation descriptions | NOT VERIFIED — must be formalized before each such operation is implemented |
 | Application workflow and visible state model | APPLICATION-WORKFLOW | PASS — documented |
 | Project package, revisions, undo/redo, autosave, recovery and invalidation | PROJECT-PACKAGE | PASS — documented |
@@ -28,8 +28,8 @@ This checklist distinguishes document completeness from formal gate release. G1 
 
 ## Governance evidence
 - PR #45 contains architecture documentation and schemas only.
-- Prior governance integrity CI runs 49202322777, 49203163360, 49203314959, 49206619799, 49206744144, 49206750467, 49206974352 and 49206979761: PASS. They predate the expanded envelope/semantic validator and do not validate the current commit.
-- Prior governance verifier, recovery verifier and 29/29 governance tests: PASS; prior attribution check: 10 named update logs / 41 changed paths. Current-commit rerun is pending.
+- Governance integrity CI runs 49211708646 (pull_request) and 49211703374 (push): PASS on current expanded contract commit; earlier runs 49202322777, 49203163360, 49203314959, 49206619799, 49206744144, 49206750467, 49206974352 and 49206979761 also passed their then-current scopes.
+- Governance verifier and recovery verifier: PASS; 29/29 governance tests: PASS; attribution: 11 named update logs / 54 changed paths covered.
 - Named update-log coverage: PASS.
 - No product source or 0.8.6 recovery archive changed.
 
@@ -41,4 +41,4 @@ This checklist distinguishes document completeness from formal gate release. G1 
 5. Resolve or explicitly carry forward the listed open decisions without inventing product requirements.
 6. Complete internal technical review and record G1 PASS in the acceptance log only when all dependencies are satisfied.
 
-G1 document set is prepared for review; the formal G1 gate is NOT VERIFIED. Codex-led G3 core implementation must not start until G0, G1 and G2 are released; WorkBuddy support begins only under Codex delegation.
+G1 document set is prepared for review; the formal G1 gate is NOT VERIFIED. Contract-level CI is PASS, but this does not replace Codex interface review, G0 dependency release or runtime engine integration. Codex-led G3 core implementation must not start until G0, G1 and G2 are released; WorkBuddy support begins only under Codex delegation.
