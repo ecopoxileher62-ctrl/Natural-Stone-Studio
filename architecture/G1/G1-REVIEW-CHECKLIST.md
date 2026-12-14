@@ -23,7 +23,7 @@ This checklist distinguishes document completeness from formal gate release. G1 
 
 ## Governance evidence
 - PR #45 contains architecture documentation and schemas only.
-- Governance integrity CI: PASS (latest recorded run 49202322777).
+- Governance integrity CI: PASS (recorded successful runs 49202322777 and 49203163360).
 - Governance verifier, recovery verifier and 29 governance tests: PASS.
 - Named update-log coverage: PASS.
 - No product source or 0.8.6 recovery archive changed.
