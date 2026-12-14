@@ -4,13 +4,16 @@
 
 Repository: `ecopoxileher62-ctrl/Natural-Stone-Studio` (public). GitHub is the single source of truth for active code, issues, PRs, decisions, and task state. The Library is a separate archive, not a Git remote.
 
-## Three endpoint roles
+## Three endpoint roles — owner-directed hierarchy (2026-12-14)
 
-- ChatGPT conversation: chief technical lead, requirements clarification, architecture decisions, evidence review and whole-stage acceptance.
-- Codex: code execution and repository changes within its assigned Issue/branch.
-- ChatGPT Work: multi-step implementation, repository/file analysis and coordination within its assigned Issue/branch.
+- **Codex: primary development and core technical lead.** Owns G0, G2 and G3 core-engine development, visual-critical algorithms/geometry, and subsequent core integration. Codex has produced calculations the owner considers closest to the required visual style; therefore Codex is prioritized for visual-critical computation and core algorithm decisions.
+- **WorkBuddy: supporting execution endpoint to Codex.** Performs Codex-delegated, bounded, non-overlapping support tasks such as test harnesses/fixtures, regression/performance runs, adapters, scaffolding, routine non-core coding, documentation, packaging and evidence collection. WorkBuddy does not independently select/replace the core algorithm, alter visual shape synthesis strategy or redefine the engine API. Codex reviews and accepts any core-impacting patch before integration.
+- **ChatGPT conversation: G1 architecture owner.** Defines the product/application architecture, domain model, geometry/topology and engine contracts, persistence/workflow and QA matrix; aligns the contract with Codex before G2/G3 implementation.
+- **Owner:** visual acceptance and complete user-facing software/function/workflow use acceptance; no code or technical debugging.
 
-Roles can rotate, but there is no automatic shared live workspace or guaranteed instant notification. All endpoints must synchronize explicitly through GitHub.
+Codex quota is scarce. Reserve Codex for visual-critical calculations, core algorithm implementation and decisive technical review. Delegate repetitive documentation, mechanical scans, test execution, fixture preparation and routine non-core work to WorkBuddy/scripts. Batch Codex tasks and avoid duplicate research or unnecessary multi-agent runs. Do not incur paid upgrades/services without owner approval.
+
+Roles may change only by a new explicit owner instruction. No automatic shared live workspace or instant notification exists; all endpoints synchronize through GitHub. WorkBuddy support work must use a separate Issue/branch and non-overlapping paths; one Issue/branch has one writing owner. If Codex quota is temporarily unavailable, WorkBuddy may continue already-scoped support tasks but must not independently change the core algorithm or visual direction.
 
 ## Mandatory session start
 
@@ -25,7 +28,7 @@ Roles can rotate, but there is no automatic shared live workspace or guaranteed 
 - One Issue has one named writing owner at a time.
 - Other endpoints may review/read or work on a separate non-overlapping Issue and branch.
 - Never have two endpoints edit the same core file or branch concurrently.
-- If the owner changes from Codex to Work or ChatGPT, the outgoing owner must first commit/push or package its exact work, update Issue with commit SHA and uncommitted-file status, then explicitly hand over.
+- If a task owner changes between Codex, WorkBuddy or ChatGPT, the outgoing owner must first commit/push or package its exact work, update Issue with commit SHA and uncommitted-file status, then explicitly hand over. WorkBuddy's delegated support role does not transfer Codex's core technical ownership.
 - A new endpoint must fetch the latest branch and inspect the diff before editing.
 - The Library is not a lock service. Use the Issue owner/branch as the coordination lock.
 
