@@ -1,0 +1,24 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT conversation / GitHub connector",
+  "session_id": "G1-ChatGPT-20261214-26",
+  "task": "G1-RECORD-CODEX-OPERATION-SCHEMA-LOG-METADATA-FIX",
+  "issue": 44,
+  "pull_request": 45,
+  "branch": "architecture/g1-contracts",
+  "base_sha": "ae55448d3b9b62516a35b4a336c1e72f2ba959b4",
+  "timestamp": "2026-12-14T14:37:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "summary": "Completed the missing base_sha metadata in the primary-development operation-payload schema update log so the repository attribution verifier can validate it.",
+  "files": [
+    "development/updates/G1-Codex-20261214-01.json",
+    "development/updates/G1-ChatGPT-20261214-26.json"
+  ],
+  "validation": [
+    "The operation payload schema and 22 positive/22 negative operation-direction fixtures pass Draft 2020-12 and selector validation.",
+    "The preceding PR run failed only because the Codex contribution log omitted base_sha; the field is now populated with the PR base commit SHA.",
+    "A fresh governance run is pending."
+  ],
+  "model": "GPT-6.2",
+  "cost": "No paid upgrades, subscriptions or external compute initiated."
+}
