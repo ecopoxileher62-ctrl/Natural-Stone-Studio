@@ -1,0 +1,53 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT conversation / GitHub connector",
+  "session_id": "G1-ChatGPT-20261214-04",
+  "task": "G1-ARCH-CONTRACT-CONSOLIDATION",
+  "branch": "architecture/g1-contracts",
+  "summary": "Consolidated G1 architecture, complete V2.0 traceability, workflow, geometry/topology, project persistence, QA/user acceptance, engine API, schemas and WorkBuddy G3 handoff into one CI-compliant signed batch. Removed unmerged draft log files with incomplete governance fields; no merged history was changed.",
+  "issue": 44,
+  "base_sha": "ae55448d3b9b62516a35b4a336c1e72f2ba959b4",
+  "timestamp": "2026-12-14T10:59:28+08:00",
+  "timezone": "Asia/Shanghai",
+  "files": [
+    "architecture/G1/APPLICATION-WORKFLOW.md",
+    "architecture/G1/DECISION-REGISTER.md",
+    "architecture/G1/DOMAIN-MODEL.md",
+    "architecture/G1/ENGINE-API.md",
+    "architecture/G1/G3-WORKBUDDY-HANDOFF.md",
+    "architecture/G1/GEOMETRY-CONTRACT.md",
+    "architecture/G1/PROJECT-PACKAGE.md",
+    "architecture/G1/QA-AND-USER-ACCEPTANCE.md",
+    "architecture/G1/README.md",
+    "architecture/G1/TRACEABILITY.md",
+    "architecture/G1/WORKBUDDY-APP-HANDOFF.md",
+    "architecture/G1/schemas/generation-request.schema.json",
+    "architecture/G1/schemas/generation-result.schema.json",
+    "development/updates/G1-ChatGPT-20261214-04.json"
+  ],
+  "validation": [
+    "Remote GitHub readback of all 13 architecture files PASS.",
+    "Both generation JSON schemas parse successfully.",
+    "Local JSON Schema references resolve: request 9/9, result 16/16.",
+    "Required-property consistency check PASS for both schemas.",
+    "Custom contract fixture smoke: valid request/result accepted; invalid min-edge, missing-stock and invalid gate-status fixtures rejected.",
+    "Governance workflow run 49201918612: governance verifier PASS, recovery verifier PASS, 29/29 governance unit tests PASS; attribution step failed because initial draft logs omitted canonical author_name/files/validation fields. Corrected by consolidating into this canonical signed batch; rerun pending.",
+    "Full JSON Schema meta-validation NOT RUN; custom checker covers used keywords only.",
+    "No product source files or 0.8.6 recovery archive changed."
+  ],
+  "model": "GPT-6.2",
+  "gate_status": {
+    "G0": "NOT VERIFIED",
+    "G1": "IN PROGRESS",
+    "G2": "NOT STARTED HERE",
+    "G3": "NOT STARTED"
+  },
+  "limitations": [
+    "G0 baseline approval remains pending.",
+    "G2 mathematical model/route evidence remains pending.",
+    "DXF shared-seam polyline closure-bit semantics need CAD fixture verification.",
+    "Visual target 80–90% versus V2.0 70–80% requires controlled spec reconciliation.",
+    "W numbering/area denominator and size-band classification remain open."
+  ],
+  "cost": "No paid services or additional spending initiated."
+}
