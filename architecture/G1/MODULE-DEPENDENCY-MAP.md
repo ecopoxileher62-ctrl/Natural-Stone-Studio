@@ -21,8 +21,8 @@ Dependencies are directional. The engine returns data through the public contrac
 1. CAD adapter stores original source asset and produces normalized regions with source mappings.
 2. Reference service stores original image, verifies hash and creates a versioned StyleProfile.
 3. Material service creates a versioned FabricationSpec from explicit vendor/user data.
-4. Generation controller snapshots exact revisions and sends one engine request for each configured region/run.
-5. Engine validates inputs, performs layout/shape/topology synthesis, applies generation-stage constraints and returns canonical result.
+4. Generation controller snapshots exact revisions, the single selected style, stock/process inputs and an approved tolerance policy, then sends one engine request for each configured region/run. The transport envelope carries protocol/request IDs; the generate payload carries all generation parameters.
+5. Engine validates inputs, performs layout/shape/topology synthesis, applies generation-stage constraints and returns canonical result plus an immutable echo of all input revisions and effective tolerance values.
 6. QA orchestrator runs design, fabrication and delivery checks independently.
 7. Edit service submits atomic geometry commands through the engine port; project command journal records the returned new revision.
 8. Numbering/detail/statistics services consume only current canonical geometry and relevant fabrication/QA revisions.
