@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://natural-stone-studio/schemas/engine-result-envelope.schema.json",
+  "title": "NSS Engine Result Envelope v1.0",
+  "type": "object",
+  "required": [
+    "protocol_version",
+    "request_id",
+    "operation",
+    "status",
+    "payload"
+  ],
+  "properties": {
+    "protocol_version": {
+      "const": "1.0"
+    },
+    "request_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "operation": {
+      "enum": [
+        "analyze_reference",
+        "validate_boundary",
+        "generate",
+        "edit",
+        "validate_design",
+        "validate_fabrication",
+        "evaluate_piece_fit",
+        "evaluate_3d_cut",
+        "nest_batch",
+        "replay"
+      ]
+    },
+    "status": {
+      "const": "completed"
+    },
+    "payload": {
+      "type": "object"
+    }
+  }
+}
