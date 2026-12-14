@@ -106,6 +106,10 @@ Then emits zero or more non-terminal job events and exactly one terminal envelop
 - The result payload records genuine_effective_edge_count per face, canonical endpoint references, exact area and grade summaries, and echoes grade_control_mode. A schema-valid payload is not a design PASS; semantic validation must reconcile it with the request boundary.
 
 ## 14. Schema files and validation status
+Operation payload selector:
+- schemas/operation-payloads.schema.json — request/result payloads for all supported operations (11 × 2)
+- examples/operation-payloads.valid.json and operation-payloads.invalid.json — positive and negative fixtures for each operation/direction
+
 Transport envelopes:
 - schemas/engine-request-envelope.schema.json
 - schemas/engine-job-accepted.schema.json
@@ -117,6 +121,6 @@ Generate operation payloads:
 - schemas/generation-request.schema.json
 - schemas/generation-result.schema.json
 
-Fixtures cover valid request/accepted/event/result/error envelopes; valid generation payloads; invalid minimum-edge and QA-gate payloads; and schema-valid but semantically invalid endpoint/area cases. The generation payload schemas deliberately exclude the outer protocol envelope; request_id/operation/protocol_version and terminal state are validated by the envelope schemas. Non-generation operation payload schemas remain specified at API level and must be added before those operations are implemented; do not infer them from the generic envelope.
+Fixtures cover valid request/accepted/event/result/error envelopes; valid generation payloads; invalid minimum-edge and QA-gate payloads; and schema-valid but semantically invalid endpoint/area cases. The generation payload schemas deliberately exclude the outer protocol envelope; request_id/operation/protocol_version and terminal state are validated by the envelope schemas. All 11 non-generation operations now have explicit request and result payload definitions in schemas/operation-payloads.schema.json, selected by operation and direction. Positive and negative fixtures cover all 22 payloads in examples/operation-payloads.valid.json and operation-payloads.invalid.json. The generic transport envelope remains separate; the adapter validates both the transport envelope and the selected operation payload. Any future operation must add its request/result definitions and positive/negative fixtures before implementation.
 
-`tools/validate_g1_schemas.py` is wired into `.github/workflows/governance.yml`. It performs Draft 2020-12 meta-schema checks, validates payload and transport fixtures, checks request/result correlation, enforces approved tolerance policies for production, and semantically checks endpoint-node identity, face cycles, opposite seam traversal, one adjacency per seam, node incidence, per-face area, region coverage conservation and P/M/S summary consistency. Governance CI runs 49214198192 (pull_request) and 49214192995 (push) passed on commit 77d8e9de73da4ae6667795d58604d764bc3ffc33. This validates the interchange fixtures, not the runtime geometry engine or visual/fabrication acceptance.
+`tools/validate_g1_schemas.py` is wired into `.github/workflows/governance.yml`. It performs Draft 2020-12 meta-schema checks, validates generate and all non-generation operation payload fixtures plus transport fixtures, checks request/result correlation, enforces approved tolerance policies for production, and semantically checks endpoint-node identity, face cycles, opposite seam traversal, one adjacency per seam, node incidence, per-face area, region coverage conservation and P/M/S summary consistency. Governance CI runs 49214198192 (pull_request) and 49214192995 (push) passed on commit 77d8e9de73da4ae6667795d58604d764bc3ffc33. This validates the interchange fixtures, not the runtime geometry engine or visual/fabrication acceptance.
