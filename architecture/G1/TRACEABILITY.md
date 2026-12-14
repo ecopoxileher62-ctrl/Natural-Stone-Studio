@@ -29,7 +29,7 @@
 | M5 §7.3 shared-seam edits, undo/redo and consistency | geometry contract, project package | G5/G6 |
 | §8 numbering P/M/S/W, unique IDs, region config, stable local updates | domain model, workflow | G5 |
 | M6 §9.1–9.4 detail IDs, detailed dimensions, contour+fabrication grouping, batch sheets | workflow, QA matrix | G5 |
-| §10.1–10.4 DXF layers/colors, one PL per seam, hatchable closed faces, drawing layout | geometry contract, QA matrix | G5 |
+| §10.1–10.4 DXF layers/colors, one PL per seam, uniform lineweight, no dots/degenerate/double strokes, hatchable closed faces, drawing layout | geometry contract, QA matrix | G5 |
 | §11 quantities, grades, W, details, stock, utilization, export | domain model, QA matrix | G5 |
 | §12 project data, versions, undo/redo, autosave, recovery, consistency | project package | G6 |
 | §13 operation sequence, parameter tiers and defaults | workflow | G6 owner use acceptance |
