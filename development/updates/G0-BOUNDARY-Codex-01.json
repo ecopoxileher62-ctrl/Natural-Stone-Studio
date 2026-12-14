@@ -1,0 +1,35 @@
+{
+  "author_name": "Codex",
+  "endpoint": "Codex Desktop Windows",
+  "session_id": "G0-BOUNDARY-01a272d5",
+  "timestamp": "2026-12-14T13:14:31+08:00",
+  "task": "G0-BOUNDARY",
+  "issue": 6,
+  "branch": "codex/g0-boundary-01a272d5",
+  "base_sha": "096fa1cc7ee4e46269d64886e279bf0518150e61",
+  "summary": "Implement boundary-first capacity scaffold and two-face shared-curve allocation as an isolated G0 feasibility kernel. Preserve all 12 CAD/geometry/failure results and delegate only read-only verification to WorkBuddy #47.",
+  "files": [
+    "development/records/G0-BOUNDARY-PROTOTYPE/evidence-manifest.json",
+    "development/records/G0-BOUNDARY-PROTOTYPE/joint_allocator.py",
+    "development/records/G0-BOUNDARY-PROTOTYPE/prototype.py",
+    "development/records/G0-BOUNDARY-PROTOTYPE/README.md",
+    "development/records/G0-BOUNDARY-PROTOTYPE/test_prototype.py",
+    "development/records/G0-BOUNDARY-PROTOTYPE/evidence.zip",
+    "development/updates/G0-BOUNDARY-Codex-01.json"
+  ],
+  "validation": [
+    "12 fixed runs: seeds 43,44,45 across rectangle,L,hole. Global reconstruction geometry checks PASS for 12/12; kernel time sum 17.076s excluding startup/preparation.",
+    "V1 count failures rectangle/L/hole=10/10/2. V2 seed43 count failures=0/0/0, but legacy width/aspect not measured in early reports. Six independent runs reveal width/aspect risks and hole44/45 each retain one four-edge face. Combined route FAIL as final generator.",
+    "python -m unittest -v test_prototype: 5 tests PASS after correcting positive fixture endpoint noding. Open seam, overlap, missing coverage and hole intrusion rejected.",
+    "python -m unittest -v test_field_locked: 3 tests PASS. Locked source/assets unchanged.",
+    "Evidence ZIP CRC plus exact 37-member path/size/SHA256 manifest PASS."
+  ],
+  "limitations": [
+    "G0 and later gates NOT VERIFIED. No full generator release, visual acceptance, fabrication, 120m2 run or CAD round-trip.",
+    "Historical shape/tolerance settings are candidate diagnostics only. No vendor inputs inferred.",
+    "Current preview retains cellular rhythm, shallow interlock and narrow boundary pieces. No third curve-tuning round.",
+    "Machine price/quota data unavailable. No paid upgrade/API/cloud compute invoked. WorkBuddy #47 has been specified, not executed or independently reviewed."
+  ],
+  "next_step": "Codex co-design boundary neighbourhood/junction positions with width/corner/neck and caller-supplied fabrication envelopes. Retain failed44/45 regressions and A-field1.0 visual baseline. WorkBuddy executes #47 only, with no algorithm or threshold changes.",
+  "rollback": "Close draft PR or revert its isolated commit. No modification of A lock, BCDE ownership or G1 source."
+}
