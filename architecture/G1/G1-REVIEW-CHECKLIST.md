@@ -9,6 +9,7 @@ This checklist distinguishes document completeness from formal gate release. G1 
 | Canonical project/domain model | DOMAIN-MODEL | PASS — documented |
 | Coordinate/unit/source preservation contract | GEOMETRY-CONTRACT | PASS — documented |
 | Unique shared seam and closed face topology | DOMAIN-MODEL, GEOMETRY-CONTRACT, result schema | PASS — documented |
+| DXF clean-line entity/lineweight/hatch contract | GEOMETRY-CONTRACT, QA-AND-USER-ACCEPTANCE | PASS — contract documented; target-CAD round-trip NOT VERIFIED |
 | Versioned transport envelope and generate payload contract, including explicit boundary_segments and tolerance binding | ENGINE-API and transport/payload schemas | PASS — draft contract documented |
 | Full Draft 2020-12 payload/envelope schema validation | tools/validate_g1_schemas.py; CI 49214198192 | PASS — 2 payload + 5 transport schemas |
 | Transport accepted/event/result/error envelope semantics | five engine envelope schemas + positive fixtures; CI 49214198192 | PASS — correlation and terminal envelope checks |
