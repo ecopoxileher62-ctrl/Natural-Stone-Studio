@@ -1,27 +1,52 @@
-# G1 Canonical Domain Model (Draft)
-All entities have UUIDs, schema versions and project revision provenance.
+# G1 Canonical Domain Model
+
+All persisted entities have stable UUIDs, schema versions and project revision provenance. Display labels and row order are never used as identity.
 
 | Entity | Core fields | Invariants |
 |---|---|---|
-| Project | id, schema_version, revision, units, local_frame | mm; revisioned |
-| SourceAsset | id, kind, name, bytes, SHA-256, provenance, immutable URI | originals immutable |
-| CADDocument | source asset, source units, adapter/version | derivative never overwrites source |
-| Region/Boundary | id, outer/hole role, ordered segments, source refs, transform | closed rings; holes associated to containing outer |
-| StyleProfile | id/version, source SHA, feature model version | exact original identity |
+| Project | id, schema_version, revision, units, local_frame, source refs | mm; revisioned |
+| SourceAsset | id, kind, name, byte_size, SHA-256, provenance, immutable URI | original bytes immutable |
+| CADDocument | source asset, source units, adapter/version, entity map | normalized derivative never overwrites source |
+| Region | id, project_id, region_code, boundary_id, active flag | per-region settings and generation |
+| Boundary | id, outer ring, holes, source refs, transform, validation | closed rings; holes inside correct outer |
+| StyleProfile | id/version, source asset SHA, feature model version, descriptors/confidence | exact original image identity; profile immutable once run-bound |
 | FabricationSpec | vendor, stock specs, thickness, kerf, allowance, process, min width | vendor values explicit; unknown is null |
-| GenerationRun | request hash, engine build, seed, style binding, status | immutable provenance |
-| StoneFace | id, region, ordered seam refs, area, grade, boundary flag | closed; ≥5 genuine edges at design gate |
-| Seam | id, canonical geometry, endpoint node IDs, provenance | one object per physical seam |
-| Node | id, coordinate, incident seam IDs, degree | degree from unique seam IDs |
-| Adjacency | face A/B IDs, shared seam ID | both faces reference same seam |
+| GenerationRun | request hash, engine build, seed, style/fabrication/boundary revisions, status | immutable provenance |
+| Node | id, x/y mm, incident seam IDs | topology identity explicit |
+| Seam | id, canonical geometry, endpoint node IDs, adjacent face IDs, provenance | one object per physical shared seam |
+| BoundarySegment | id, canonical geometry, source entity refs | immutable imported boundary unless explicit edit |
+| StoneFace | id, region, ordered boundary uses, area, area grade, number class, special flags | closed face; ≥5 genuine effective edges at design gate |
+| FaceBoundaryUse | reference kind/id, direction | references one seam or boundary segment; never embeds duplicate seam geometry |
+| Adjacency | face A/B IDs, shared seam ID | both faces reference same seam ID |
+| FabricationResult | stone ID, stock ID, 2D fit, 3D cut, failure details | separate from batch nesting result |
+| NestingPlan | stock instances, placements, waste, utilization, source run | every placement maps to one stone and stock instance |
 | QAReport | gate, result, rule version, evidence, failures | PASS/FAIL/NOT VERIFIED |
-| NumberAssignment | stone ID, P/M/S/W class, display code | unique; stable where possible |
-| DetailGroup | detail ID, geometry signature, fabrication signature, members | merge only if geometry and fabrication match |
-| NestingPlan | stock instances, placements, waste, utilization | every placement maps to stone and stock |
+| NumberPolicy | prefixes, region code, digit rule, W display rule | user-configurable within approved rules |
+| NumberAssignment | stone ID, area grade, number class, display code, sequence | unique; stable where possible |
+| DetailGroup | detail ID, contour signature, fabrication signature, members | merge only when geometry and fabrication both match |
+| DetailSheet | detail IDs, dimensions, annotations, page/layout | derived from current geometry revision |
+| StatisticsSnapshot | geometry revision, grade/area/count, W, details, nesting data | exact source revision; stale on dependency change |
 | ExportArtifact | type, project revision, run ID, SHA, layer manifest | immutable snapshot |
 
-Topology is ID-based, not inferred solely from floating-point equality. A face boundary is an ordered cycle of shared-seam IDs and immutable external-boundary segment IDs. Adjacent faces traverse the same seam in opposite directions. Boundary cuts retain source mapping. Geometry edits update incident faces atomically.
+## Geometry and topology
+Region rings are oriented and validated for closure/self-intersection. A region contains one outer ring and zero or more holes/obstacles. Each StoneFace is a planar closed region represented by an ordered cycle of references to canonical seams and immutable boundary segments. A physical seam shared by two faces is stored once; both faces reference its same Seam ID in opposite traversal directions. Nodes are explicit topological vertices. Junction degree is computed from unique incident seam IDs. Four-way/cross junctions are rejected.
 
-P/M/S targets remain 35/50/15 by area with V2.0 tolerances. Size bands overlap; no exclusive thresholds may be invented. W remains a special class/flag until its interaction with P/M/S and area denominator is decided. Single-stone 2D fit, thickness/3D feasibility and whole-batch nesting are separate results.
+The canonical model stores geometry once. It may cache a derived face polygon for display or spatial indexing, but the cache is never authoritative and must be rebuildable from boundary references. No face may own a private copy of a shared seam.
 
-Edits are transactions with before/after revision hashes and affected IDs. Geometry changes invalidate dependent QA, grade summary, numbering where needed, details, nesting, statistics and exports. Breaking schema changes require a major version and tested migration.
+## Grade and numbering semantics
+P/M/S are area grades governed by V2.0: default target 35/50/15, accepted ranges P 30–40%, M 45–55%, S 10–20%. Target values must sum to 100%; grade is assigned during generation and re-evaluated against final qualified stone area. Size bands overlap; no exclusive thresholds may be invented.
+
+W is a special numbering/fabrication class. The model keeps area_grade (P/M/S) separate from number_class (P/M/S/W) and special_processing flags so W does not silently disappear from the total-area denominator. Exact W assignment and whether it overrides the display prefix remain an open policy decision.
+
+The display numbering policy preserves the owner requirement to reduce the historical digit length by one zero, but the exact prefix/width/overflow rule must be controlled and tested. Every stone has a unique stable internal ID independent of its display number. Detail drawing IDs are separate from stone IDs.
+
+## Fabrication semantics
+FabricationSpec supports multiple vendor stock sizes and process variants. Fields include raw L/W/H, usable L/W/H, finished thickness, kerf, allowance, cutting directions, permitted rotation/mirroring, quantity and vendor identity. Missing thickness, kerf, allowances, usable dimensions or process data remain missing and cause affected checks to return NOT VERIFIED.
+
+Three separate checks exist: individual 2D contour fit, thickness/3D cutting feasibility and whole-batch multi-stock nesting. Bounding-box fit alone is insufficient. Detail grouping requires matching contour within approved geometric tolerance AND matching fabrication signature.
+
+## Edits, revisions and invalidation
+Edits are atomic commands with before/after revision hashes and affected entity IDs. A shared seam edit updates all incident faces. Geometry changes invalidate topology, design QA, fabrication, grade summary, affected numbering, details, nesting, statistics and exports. A non-geometric sheet layout change invalidates only delivery artifacts. The dependency graph is specified in PROJECT-PACKAGE.md.
+
+## Serialization and evolution
+All persisted payloads have schema_version. Additive optional fields are backward-compatible within a major version. Breaking changes increment major schema version and require a tested migration. Unknown required enum values are rejected; unknown optional metadata is preserved. Geometry-bearing payloads declare units and coordinate frame at the document envelope; mixed-unit payloads are invalid.
