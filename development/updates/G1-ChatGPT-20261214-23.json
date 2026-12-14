@@ -1,0 +1,27 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT conversation / GitHub connector",
+  "session_id": "G1-ChatGPT-20261214-23",
+  "task": "G1-REVIEW-AND-CORRECT-OPERATION-PAYLOAD-SELECTOR",
+  "issue": 44,
+  "pull_request": 45,
+  "branch": "architecture/g1-contracts",
+  "timestamp": "2026-12-14T14:24:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "summary": "Reviewed the newly added 11-operation request/result payload registry. Found and corrected a selector defect: operation enums and allOf conditions used definition-name suffixes rather than protocol operation names, and several local $refs did not resolve to actual $defs. Corrected operation names, request/result definition refs, and capability supported_operations examples. Added cancel to the completed result-envelope operation set so cancel request/result schemas can be transported consistently.",
+  "files": [
+    "architecture/G1/schemas/operation-payloads.schema.json",
+    "architecture/G1/examples/operation-payloads.valid.json",
+    "architecture/G1/examples/operation-payloads.invalid.json",
+    "architecture/G1/schemas/engine-result-envelope.schema.json",
+    "development/updates/G1-ChatGPT-20261214-23.json"
+  ],
+  "validation": [
+    "Remote structural check: all 22 selector $refs resolve to existing $defs.",
+    "The schema operation enum and allOf condition names now match the 11 protocol operation names.",
+    "Valid and invalid fixture sets each contain exactly 22 unique operation/direction cases covering all 11 operations.",
+    "The validator's Draft 2020-12 and fixture run is pending after these corrections; no PASS is claimed yet."
+  ],
+  "model": "GPT-6.2",
+  "cost": "No paid services or quota upgrades initiated."
+}
