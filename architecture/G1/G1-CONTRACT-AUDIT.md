@@ -49,7 +49,17 @@ Correction:
 - The fixture has two canonical shared seams, three closed faces, exact per-face polygon areas, total region area conservation and P/M/S area summaries of 35/50/15.
 - All QA gates remain NOT VERIFIED; it is a contract fixture, not a visual sample or production result.
 
-### E. Semantic validator was too shallow
+### E. Current grade-ratio waiver and reusable style-library lifecycle
+
+The architecture previously treated V2.0 P/M/S 35/50/15 targets as always-enforced generation constraints, while the owner had paused ratio enforcement for the current visual iteration and prioritized reference-style size distribution/interlock.
+
+Correction:
+- Added grade_control_mode: style_priority (current visual-iteration default; ratios reported/advisory) and enforce_targets (V2.0 ranges enforced when explicitly reactivated).
+- Request/result payloads bind and echo the selected mode.
+- Validator tests that a PASS result outside target ranges is accepted in style_priority but rejected in enforce_targets.
+- Added a reusable user-level Style Library with immutable original assets, versioned profiles, archive/reuse and project-pinned snapshots. Existing projects/runs cannot be changed by later library edits.
+
+### F. Semantic validator was too shallow
 The previous checker did not fully prove endpoint-node existence, endpoint-coordinate agreement, opposite shared-seam traversal, unique adjacency records, per-face area consistency, region-area conservation or P/M/S summary reconciliation.
 
 Correction:
