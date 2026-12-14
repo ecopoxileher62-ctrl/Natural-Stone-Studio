@@ -38,3 +38,5 @@
 
 | D26 | Reusable style library | User-level library stores immutable original image assets and versioned reusable StyleProfiles; project runs pin an exact profile/image snapshot. In-use profile versions are not destructively deleted. | G1 design; implementation G6 |
 | D27 | Current grade-control mode | style_priority reports P/M/S ratios but does not enforce quotas in the current visual iteration; enforce_targets activates V2.0 targets. | Owner-directed current iteration policy; future mode remains available |
+
+| D28 | DXF clean-line serialization | One independent shared-seam PL/LWPOLYLINE per physical seam; no duplicate, zero-length, isolated POINT/dot, degenerate fragment or narrow double-stroke; uniform lineweight policy; closed face loops must hatch after re-import. | G1 export contract; target-CAD round-trip pending |
