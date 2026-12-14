@@ -1,0 +1,24 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT conversation / GitHub connector",
+  "session_id": "G1-ChatGPT-20261214-17",
+  "task": "G1-REFINE-GRADE-PRIORITY-NEGATIVE-FIXTURE",
+  "issue": 44,
+  "pull_request": 45,
+  "branch": "architecture/g1-contracts",
+  "base_sha": "ae55448d3b9b62516a35b4a336c1e72f2ba959b4",
+  "timestamp": "2026-12-14T13:18:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "summary": "Refined the grade-control semantic test to use a plausible non-target P/M/S distribution (50/35/15) rather than assigning all faces to one grade. The fixture must remain accepted under style_priority and be rejected under enforce_targets. This preserves the intended distinction without relying on an extreme classification example.",
+  "files": [
+    "tools/validate_g1_schemas.py",
+    "development/updates/G1-ChatGPT-20261214-17.json"
+  ],
+  "validation": [
+    "The validator's style_priority/enforce_targets dual-mode assertion is updated; current-commit CI is pending.",
+    "No request/result schema or production geometry engine code changed in this refinement.",
+    "Formal G1 remains NOT VERIFIED; Codex review and G0 dependency remain open."
+  ],
+  "model": "GPT-6.2",
+  "cost": "No paid upgrades, subscriptions or external compute initiated."
+}
