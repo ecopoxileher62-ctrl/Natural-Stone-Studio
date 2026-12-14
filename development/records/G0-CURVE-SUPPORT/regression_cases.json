@@ -1,0 +1,20 @@
+{
+  "note": "WorkBuddy 独立回归用例登记。只固定输入与判据，不在本端生成或放行。交由 Codex 求解侧在联合选形时使用。",
+  "common": {
+    "seed": 43,
+    "stones": 38,
+    "net_mm": [1170, 570],
+    "chord_mm": 0.01,
+    "contact_mm": 0.000001,
+    "forbid": ["four-junction", "near-four-junction", "fake nodes", "threshold changes"]
+  },
+  "cases": [
+    {"id": "R1", "name": "concave-L", "input": "curve-inputs/arc.dxf", "covers": "凹边界+L形转角", "expect_faces": 38, "expect_holes": 0},
+    {"id": "R2", "name": "inner-hole", "input": "curve-inputs/hole.dxf", "covers": "内孔闭合与孔边缝端", "expect_faces": 38, "expect_holes": 1},
+    {"id": "R3", "name": "mixed-line-arc-spline", "input": "curve-inputs/spline.dxf", "covers": "LINE+SPLINE 混合原生曲线", "expect_faces": 38, "expect_holes": 0},
+    {"id": "R4", "name": "bulge-shallow-turn", "input": "curve-inputs/bulge.dxf", "covers": "凸度多段线浅弯语义角（10号砖9/9）", "expect_faces": 38, "expect_holes": 0, "known_fail": "stone 10 count 9/9"},
+    {"id": "R5", "name": "ellipse-arc", "input": "build from ARC/CIRCLE fixture", "covers": "椭圆弧原生实体", "expect_faces": 38, "expect_holes": 0, "status": "fixture pending"},
+    {"id": "R6", "name": "hole-plus-concave", "input": "combine hole.dxf + concave boundary", "covers": "孔洞+凹边界复合", "expect_faces": 38, "expect_holes": 1, "status": "fixture pending"}
+  ],
+  "acceptance": ["native entity byte-identical", "boundary coverage delta 0", "faces=38", "no dangling/cut/overlap", "contacts<=1e-6mm", "chord<=0.01mm", "four/near junction=0", "dual edge count within target", "holes preserved"]
+}
