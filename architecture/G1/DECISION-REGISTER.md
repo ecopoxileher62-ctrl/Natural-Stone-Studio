@@ -25,7 +25,7 @@
 | D22 | API envelope/payload separation | Common transport envelopes are separate from operation payload schemas; accepted, non-terminal event, completed-result and failed/cancelled error messages have distinct schemas. Generate payload is separately validated. | G1 contract decision; Codex review pending |
 | D23 | Tolerance policy provenance | Every request carries policy ID/version/status and all effective numeric values; result echoes them. Production requires approved policy; candidate/fixture-only is diagnostic-only. | Contract fixed; numeric values Codex G2 must derive |
 | D24 | Result semantic validation | Result must resolve endpoint nodes, close every face cycle, traverse shared seams oppositely, map exactly one adjacency per seam, conserve per-face/region area and reconcile P/M/S summaries. | G1 contract; runtime engine proof pending |
-| D25 | Non-generation operation payload schemas | Generic transport envelopes exist, but analyze/edit/QA/fabrication/nesting payload schemas remain described at API level and must be formalized before each operation is implemented. | NOT VERIFIED; staged before implementation |
+| D25 | Non-generation operation payload schemas | All 11 non-generation operations have explicit request/result payload definitions in operation-payloads.schema.json, with positive/negative fixtures; validator checks each direction. Future operations must extend the registry before implementation. | Contract added; CI verification pending |
 
 ## Risks and controls
 - 0.8.6-dev is recovered audit material, not an approved active source baseline.
