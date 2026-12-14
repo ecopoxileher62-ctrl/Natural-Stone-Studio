@@ -69,8 +69,8 @@ Correction:
 
 ## 3. Current automated evidence
 Latest successful governance runs:
-- `49213726912` — pull_request, PASS
-- `49213721007` — push, PASS
+- `49220993281` — pull_request, PASS
+- `49220988847` — push, PASS
 
 Verified in the successful run:
 - Draft 2020-12 validation: 3 payload schemas + 5 transport schemas; the operation selector covers all 11 non-generation operations × request/result.
@@ -86,7 +86,7 @@ Verified in the successful run:
 - Reusable Style Library and immutable project-pinned style profile snapshots are documented; destructive deletion of in-use versions is prohibited.
 - Governance verifier and recovery verifier PASS.
 - 29/29 governance tests PASS.
-- Attribution check PASS: 24 named update logs cover 72 changed paths.
+- Attribution check PASS: 25 named update logs cover 74 changed paths.
 
 ## 4. Explicit limits — not proven by this audit
 - No production geometry engine was run.

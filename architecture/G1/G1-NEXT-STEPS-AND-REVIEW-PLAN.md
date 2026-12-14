@@ -3,7 +3,7 @@
 Date: 2026-12-14 (Asia/Shanghai)  
 Tracking: Issue #44 / Draft PR #45  
 Branch: `architecture/g1-contracts`  
-Branch head before this plan batch: `0b0a4cbaf3b792db522f9ece66649fbe20a7d608`
+Latest plan/role-alignment head: `48a5f830b78b1b274aa071cb6af6b72db21f9dfd`
 
 ## 1. Current verified position
 
@@ -16,9 +16,9 @@ Branch head before this plan batch: `0b0a4cbaf3b792db522f9ece66649fbe20a7d608`
 
 ### G1 — architecture and schema package prepared, formal gate NOT VERIFIED
 - Draft PR #45 remains OPEN/DRAFT; this branch is architecture/schema/governance only.
-- Latest completed PR CI before this plan batch: run 49216901664 PASS on head `0b0a4cbaf3b792db522f9ece66649fbe20a7d608`.
+- Latest CI on current plan head `48a5f830b78b1b274aa071cb6af6b72db21f9dfd`: PR run 49220993281 PASS and push run 49220988847 PASS.
 - That run validated 3 payload + 5 transport schemas; all 11 non-generation operations × request/result with 22 positive and 22 negative fixtures; generation/envelope fixtures; tolerance approval; style_priority/enforce_targets semantics; topology/area semantics; governance/recovery verification; and 29/29 governance tests.
-- Push run 49216895338 passed technical/schema/governance/recovery checks and 29/29 tests, but failed only attribution because the preceding single-file documentation commit did not include its own new named update log. This batch is committed atomically with a named log covering every changed path; a fresh run must confirm the repair.
+- The earlier per-commit attribution failure is resolved: the plan/role batch was committed atomically with its named log, and both current push and PR CI now pass.
 - No generator/runtime source, production DXF, original reference image or 0.8.6 recovery archive is changed by G1.
 
 ## 2. Confirmed responsibility model

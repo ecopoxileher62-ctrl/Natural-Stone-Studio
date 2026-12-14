@@ -11,13 +11,13 @@ This checklist distinguishes document completeness from formal gate release. G1 
 | Unique shared seam and closed face topology | DOMAIN-MODEL, GEOMETRY-CONTRACT, result schema | PASS — documented |
 | DXF clean-line entity/lineweight/hatch contract | GEOMETRY-CONTRACT, QA-AND-USER-ACCEPTANCE | PASS — contract documented; target-CAD round-trip NOT VERIFIED |
 | Versioned transport envelope and generate payload contract, including explicit boundary_segments and tolerance binding | ENGINE-API and transport/payload schemas | PASS — draft contract documented |
-| Full Draft 2020-12 payload/envelope schema validation | tools/validate_g1_schemas.py; CI 49216901664 | PASS — 3 payload + 5 transport schemas |
-| Transport accepted/event/result/error envelope semantics | five engine envelope schemas + positive fixtures; CI 49216901664 | PASS — correlation and terminal envelope checks |
-| Semantic result validation: endpoint nodes, opposite seam traversal, area/region conservation, grade summary | validator + positive/negative topology/area fixtures; CI 49216901664 | PASS — fixture-level semantics |
-| Production tolerance-policy approval gate and exact result echo | request/result schemas + validator; CI 49216901664 | PASS — diagnostic fixture/candidate cannot be production |
-| Non-generation operation-specific request/result payload schemas (11 operations) | operation-payloads.schema.json; 22 positive/22 negative fixtures; CI 49216901664 | PASS — all 11 operations × request/result |
+| Full Draft 2020-12 payload/envelope schema validation | tools/validate_g1_schemas.py; CI 49220993281 | PASS — 3 payload + 5 transport schemas |
+| Transport accepted/event/result/error envelope semantics | five engine envelope schemas + positive fixtures; CI 49220993281 | PASS — correlation and terminal envelope checks |
+| Semantic result validation: endpoint nodes, opposite seam traversal, area/region conservation, grade summary | validator + positive/negative topology/area fixtures; CI 49220993281 | PASS — fixture-level semantics |
+| Production tolerance-policy approval gate and exact result echo | request/result schemas + validator; CI 49220993281 | PASS — diagnostic fixture/candidate cannot be production |
+| Non-generation operation-specific request/result payload schemas (11 operations) | operation-payloads.schema.json; 22 positive/22 negative fixtures; CI 49220993281 | PASS — all 11 operations × request/result |
 | Reusable Style Library and project-pinned immutable profile snapshots | DOMAIN-MODEL, APPLICATION-WORKFLOW, PROJECT-PACKAGE | PASS — documented |
-| Visual-first style_priority and optional enforce_targets grade modes | request/result schemas, ENGINE-API, decision register, validator; CI 49216901664 | PASS — style_priority advisory and enforce_targets ratio gate verified |
+| Visual-first style_priority and optional enforce_targets grade modes | request/result schemas, ENGINE-API, decision register, validator; CI 49220993281 | PASS — style_priority advisory and enforce_targets ratio gate verified |
 | Application workflow and visible state model | APPLICATION-WORKFLOW | PASS — documented |
 | Project package, revisions, undo/redo, autosave, recovery and invalidation | PROJECT-PACKAGE | PASS — documented |
 | Three independent QA gates and user-facing full function trial | QA-AND-USER-ACCEPTANCE | PASS — documented |
@@ -32,8 +32,9 @@ This checklist distinguishes document completeness from formal gate release. G1 
 
 ## Governance evidence
 - PR #45 contains architecture documentation and schemas only.
-- Latest completed PR governance CI: 49216901664 (pull_request) PASS on head 0b0a4cbaf3b792db522f9ece66649fbe20a7d608. It verified 3 payload + 5 transport schemas, all 11 non-generation operation request/result schemas and 22 positive/22 negative fixtures, semantic geometry checks, governance/recovery checks and 29/29 governance tests; attribution was 24 named logs / 72 paths.
-- Push CI 49216895338 passed schema, geometry, governance/recovery and 29/29 tests but failed only because the preceding single-file API documentation commit did not include a new named update log. This plan commit includes one atomic log covering every changed path; push rerun is pending.
+- Latest governance CI on head 48a5f830b78b1b274aa071cb6af6b72db21f9dfd: PR run 49220993281 PASS; push run 49220988847 PASS.
+- Verified 3 payload + 5 transport schemas; all 11 non-generation operations × request/result and 22 positive/22 negative fixtures; tolerance and grade-mode semantics; topology/area checks; governance/recovery verification; 29/29 governance tests.
+- Attribution: PR check 25 named update logs / 74 changed paths; push check 1 named update log / 8 changed paths.
 - No product source or 0.8.6 recovery archive changed.
 - No product source or 0.8.6 recovery archive changed.
 

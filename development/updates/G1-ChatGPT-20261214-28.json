@@ -1,0 +1,29 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT conversation / GitHub connector",
+  "session_id": "G1-ChatGPT-20261214-28",
+  "task": "G1-REFRESH-CI-EVIDENCE-AND-PLAN-STATUS",
+  "issue": 44,
+  "pull_request": 45,
+  "branch": "architecture/g1-contracts",
+  "base_sha": "48a5f830b78b1b274aa071cb6af6b72db21f9dfd",
+  "timestamp": "2026-12-14T13:50:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "summary": "Refreshed G1 checklist, contract audit, Engine API and next-step plan with the latest passing PR and push CI runs after the atomic plan/role-alignment commit.",
+  "files": [
+    "architecture/G1/G1-REVIEW-CHECKLIST.md",
+    "architecture/G1/G1-CONTRACT-AUDIT.md",
+    "architecture/G1/ENGINE-API.md",
+    "architecture/G1/G1-NEXT-STEPS-AND-REVIEW-PLAN.md",
+    "development/updates/G1-ChatGPT-20261214-28.json"
+  ],
+  "validation": [
+    "PR governance CI 49220993281 PASS and push CI 49220988847 PASS on commit 48a5f830b78b1b274aa071cb6af6b72db21f9dfd.",
+    "Draft 2020-12: 3 payload + 5 transport schemas; 11 non-generation operations × request/result with positive/negative fixtures; topology/area semantics; tolerance policy and grade-mode checks all PASS.",
+    "Governance verifier and recovery verifier PASS; 29/29 governance tests PASS.",
+    "Attribution: PR 25 named logs / 74 changed paths; push 1 named update log / 8 changed paths.",
+    "G0 and formal G1 remain NOT VERIFIED; no generator runtime, 120 m² visual evaluation, production fabrication or target-CAD round-trip is claimed."
+  ],
+  "model": "GPT-6.2",
+  "cost": "No paid upgrades, subscriptions or external compute initiated."
+}
