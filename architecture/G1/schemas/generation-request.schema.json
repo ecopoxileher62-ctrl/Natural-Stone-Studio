@@ -1,7 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "NSS generation request v1.0",
+  "$id": "https://natural-stone-studio.local/schema/generation-request-1.0.json",
+  "title": "Natural Stone Studio Generation Request v1.0",
   "type": "object",
+  "additionalProperties": false,
   "required": [
     "schema_version",
     "operation",
@@ -11,7 +13,8 @@
     "style",
     "fabrication",
     "parameters",
-    "constraints"
+    "constraints",
+    "execution"
   ],
   "properties": {
     "schema_version": {
@@ -21,10 +24,12 @@
       "const": "generate"
     },
     "request_id": {
-      "type": "string"
+      "type": "string",
+      "format": "uuid"
     },
     "project": {
       "type": "object",
+      "additionalProperties": false,
       "required": [
         "id",
         "revision",
@@ -33,7 +38,8 @@
       ],
       "properties": {
         "id": {
-          "type": "string"
+          "type": "string",
+          "format": "uuid"
         },
         "revision": {
           "type": "integer",
@@ -49,23 +55,37 @@
     },
     "boundary": {
       "type": "object",
+      "additionalProperties": false,
       "required": [
+        "revision",
+        "source_asset_sha256",
         "regions",
-        "source_asset_sha256"
+        "preserve_external_boundary"
       ],
       "properties": {
-        "regions": {
-          "type": "array",
-          "minItems": 1
+        "revision": {
+          "type": "integer",
+          "minimum": 0
         },
         "source_asset_sha256": {
           "type": "string",
           "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "preserve_external_boundary": {
+          "const": true
+        },
+        "regions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/region"
+          }
         }
       }
     },
     "style": {
       "type": "object",
+      "additionalProperties": false,
       "required": [
         "profile_id",
         "profile_version",
@@ -73,10 +93,12 @@
       ],
       "properties": {
         "profile_id": {
-          "type": "string"
+          "type": "string",
+          "format": "uuid"
         },
         "profile_version": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
         "source_image_sha256": {
           "type": "string",
@@ -86,41 +108,29 @@
     },
     "fabrication": {
       "type": "object",
+      "additionalProperties": false,
       "required": [
-        "spec_id",
-        "stock_specs"
+        "spec_revision",
+        "stock_specs",
+        "stone_limits"
       ],
       "properties": {
-        "spec_id": {
-          "type": [
-            "string",
-            "null"
-          ]
+        "spec_revision": {
+          "type": "integer",
+          "minimum": 0
         },
         "stock_specs": {
-          "type": "array"
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stockSpec"
+          }
         },
-        "finished_thickness_mm": {
-          "type": [
-            "number",
-            "null"
-          ]
+        "stone_limits": {
+          "$ref": "#/$defs/stoneLimits"
         },
-        "kerf_mm": {
+        "process_policy_version": {
           "type": [
-            "number",
-            "null"
-          ]
-        },
-        "allowance_mm": {
-          "type": [
-            "number",
-            "null"
-          ]
-        },
-        "minimum_effective_width_mm": {
-          "type": [
-            "number",
+            "string",
             "null"
           ]
         }
@@ -128,18 +138,380 @@
     },
     "parameters": {
       "type": "object",
+      "additionalProperties": false,
       "required": [
         "joint_width_mm",
         "grade_area_targets",
-        "seed"
+        "seed",
+        "diagnostic_only"
       ],
       "properties": {
         "joint_width_mm": {
           "type": "number",
-          "minimum": 0
+          "minimum": 0,
+          "default": 0
         },
         "grade_area_targets": {
+          "$ref": "#/$defs/gradeTargets"
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "diagnostic_only": {
+          "type": "boolean",
+          "default": false
+        },
+        "style_strength": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "boundary_reorganization": {
+          "type": "string",
+          "enum": [
+            "conservative",
+            "balanced",
+            "adaptive"
+          ]
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min_genuine_edges",
+        "preferred_genuine_edges",
+        "max_genuine_edges",
+        "forbid_triangles",
+        "forbid_regular_quadrilaterals",
+        "forbid_four_way_junctions",
+        "forbid_long_continuous_seams"
+      ],
+      "properties": {
+        "min_genuine_edges": {
+          "const": 5
+        },
+        "preferred_genuine_edges": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": 5
+            },
+            {
+              "const": 7
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "max_genuine_edges": {
+          "const": 8
+        },
+        "forbid_triangles": {
+          "const": true
+        },
+        "forbid_regular_quadrilaterals": {
+          "const": true
+        },
+        "forbid_four_way_junctions": {
+          "const": true
+        },
+        "forbid_long_continuous_seams": {
+          "const": true
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "deadline_seconds",
+        "diagnostic_level"
+      ],
+      "properties": {
+        "deadline_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400
+        },
+        "diagnostic_level": {
+          "enum": [
+            "minimal",
+            "standard",
+            "full"
+          ]
+        },
+        "keep_partial_diagnostics": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "parameters": {
+            "properties": {
+              "diagnostic_only": {
+                "const": false
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "fabrication": {
+            "properties": {
+              "stock_specs": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "point": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "region": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "outer_ring",
+        "holes"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "outer_ring": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "$ref": "#/$defs/point"
+          }
+        },
+        "holes": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "$ref": "#/$defs/point"
+            }
+          }
+        },
+        "source_entity_refs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "source_handle",
+              "source_layer"
+            ],
+            "properties": {
+              "source_handle": {
+                "type": "string"
+              },
+              "source_layer": {
+                "type": "string"
+              },
+              "source_entity_type": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "stockSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stock_id",
+        "length_mm",
+        "width_mm",
+        "height_mm"
+      ],
+      "properties": {
+        "stock_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "vendor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "specification_code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "length_mm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "width_mm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height_mm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "usable_length_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "usable_width_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "usable_height_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "quantity_available": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "kerf_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "allowance_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "finished_thickness_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "process": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cutting_directions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "allow_rotation": {
+          "type": "boolean",
+          "default": true
+        },
+        "allow_mirror": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "stoneLimits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maximum_area_mm2": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "maximum_length_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "maximum_width_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "minimum_effective_width_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "minimum_neck_width_mm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "maximum_aspect_ratio": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 1
+        }
+      }
+    },
+    "gradeTargets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target",
+        "accepted_ranges"
+      ],
+      "properties": {
+        "target": {
           "type": "object",
+          "additionalProperties": false,
           "required": [
             "P",
             "M",
@@ -147,42 +519,88 @@
           ],
           "properties": {
             "P": {
-              "const": 0.35
+              "type": "number",
+              "minimum": 0.3,
+              "maximum": 0.4,
+              "default": 0.35
             },
             "M": {
-              "const": 0.5
+              "type": "number",
+              "minimum": 0.45,
+              "maximum": 0.55,
+              "default": 0.5
             },
             "S": {
-              "const": 0.15
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 0.2,
+              "default": 0.15
             }
           }
         },
-        "seed": {
-          "type": "integer"
+        "accepted_ranges": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "P",
+            "M",
+            "S"
+          ],
+          "properties": {
+            "P": {
+              "$ref": "#/$defs/rangeP"
+            },
+            "M": {
+              "$ref": "#/$defs/rangeM"
+            },
+            "S": {
+              "$ref": "#/$defs/rangeS"
+            }
+          }
         }
       }
     },
-    "constraints": {
-      "type": "object",
-      "required": [
-        "min_genuine_edges",
-        "forbid_four_way_junctions"
-      ],
-      "properties": {
-        "min_genuine_edges": {
-          "const": 5
+    "rangeP": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": 0.3
         },
-        "forbid_four_way_junctions": {
-          "const": true
-        },
-        "forbid_triangles": {
-          "type": "boolean"
-        },
-        "forbid_regular_quadrilaterals": {
-          "type": "boolean"
+        {
+          "const": 0.4
         }
-      }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "rangeM": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": 0.45
+        },
+        {
+          "const": 0.55
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "rangeS": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": 0.1
+        },
+        {
+          "const": 0.2
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
     }
-  },
-  "additionalProperties": false
+  }
 }
