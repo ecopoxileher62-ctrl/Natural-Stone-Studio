@@ -10,8 +10,8 @@ This checklist distinguishes document completeness from formal gate release. G1 
 | Coordinate/unit/source preservation contract | GEOMETRY-CONTRACT | PASS — documented |
 | Unique shared seam and closed face topology | DOMAIN-MODEL, GEOMETRY-CONTRACT, result schema | PASS — documented |
 | Versioned transport envelope and generate payload contract, including explicit boundary_segments and tolerance binding | ENGINE-API and transport/payload schemas | PASS — draft contract documented |
-| Full Draft 2020-12 payload/envelope schema validation | tools/validate_g1_schemas.py; CI 49211989248 | PASS — 2 payload + 5 transport schemas |
-| Transport accepted/event/result/error envelope semantics | five engine envelope schemas + positive fixtures; CI 49213424796 | PASS — correlation and terminal envelope checks |
+| Full Draft 2020-12 payload/envelope schema validation | tools/validate_g1_schemas.py; CI 49213726912 | PASS — 2 payload + 5 transport schemas |
+| Transport accepted/event/result/error envelope semantics | five engine envelope schemas + positive fixtures; CI 49213726912 | PASS — correlation and terminal envelope checks |
 | Semantic result validation: endpoint nodes, opposite seam traversal, area/region conservation, grade summary | validator + positive/negative topology/area fixtures; CI 49211708646 | PASS — fixture-level semantics |
 | Production tolerance-policy approval gate and exact result echo | request/result schemas + validator; CI 49211708646 | PASS — diagnostic fixture/candidate cannot be production |
 | Non-generation operation-specific payload schemas | ENGINE-API operation descriptions | NOT VERIFIED — must be formalized before each such operation is implemented |
@@ -30,8 +30,8 @@ This checklist distinguishes document completeness from formal gate release. G1 
 
 ## Governance evidence
 - PR #45 contains architecture documentation and schemas only.
-- Governance integrity CI runs 49213424796 (pull_request) and 49213420687 (push): PASS on current expanded contract commit; earlier runs 49202322777, 49203163360, 49203314959, 49206619799, 49206744144, 49206750467, 49206974352 and 49206979761 also passed their then-current scopes.
-- Governance verifier and recovery verifier: PASS; 29/29 governance tests: PASS; attribution: 13 named update logs / 58 changed paths covered.
+- Governance integrity CI runs 49213726912 (pull_request) and 49213721007 (push): PASS on current expanded contract commit; earlier runs 49202322777, 49203163360, 49203314959, 49206619799, 49206744144, 49206750467, 49206974352 and 49206979761 also passed their then-current scopes.
+- Governance verifier and recovery verifier: PASS; 29/29 governance tests: PASS; attribution: 14 named update logs / 59 changed paths covered.
 - Named update-log coverage: PASS.
 - No product source or 0.8.6 recovery archive changed.
 
