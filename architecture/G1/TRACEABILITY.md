@@ -20,6 +20,7 @@
 | M4 §6.2 genuine edges, forbidden forms, organic shape | geometry contract, G3 handoff | G2/G3/G4 |
 | M4 §6.3 0 mm default, one shared seam, no four-way/long seams | geometry contract, API | G3 |
 | M4 §6.4 P/M/S area target and ranges during generation | request schema, domain model | G2/G3 |
+| M4 generation request/result provenance and tolerance policy | ENGINE-API, generate payload schemas, transport envelopes, geometry contract | G2/G3 |
 | M4 §6.5 overlapping dimension bands; no guessed exclusive classes | decision register | G2/G3 |
 | M4 §6.6 rectangular/curved/L/U/narrow/concave/obstacle/multi-region boundaries | QA matrix, G3 handoff | G3 |
 | M5 §7.1 design/fabrication/delivery gates | API, QA matrix | G3/G5 |
