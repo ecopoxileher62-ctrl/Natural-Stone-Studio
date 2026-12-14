@@ -96,6 +96,8 @@ The G1 API examples directory contains positive and negative payload and transpo
 
 The positive geometry fixture is intentionally diagnostic-only, uses a fixture-only tolerance profile, and leaves all QA gates NOT VERIFIED. It demonstrates contract consistency only; its numeric tolerance values are not product defaults and it is not a visual/fabrication acceptance sample.
 
+The operation-payload selector schema also covers capabilities, reference analysis, boundary validation, atomic edit, design validation, 2D piece fit, 3D cut, batch nesting, fabrication aggregation, replay and cancellation. Each operation has both request and result fixtures, plus a negative fixture with a required field omitted. The transport envelope and selected operation payload are validated separately.
+
 ### 10.1 Automated contract validation
 Run from repository root in Python 3.12:
 ```bash
