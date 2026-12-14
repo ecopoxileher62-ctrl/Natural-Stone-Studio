@@ -9,7 +9,7 @@ This is an internal technical consistency audit of the G1 architecture documents
 - Tracking: Issue #44, Draft PR #45
 - Branch: `architecture/g1-contracts`
 - Current formal G1 gate: **NOT VERIFIED**
-- Current contract-level CI: **PASS** (runs 49214198192 and 49214192995)
+- Current contract-level CI: **PASS** (runs 49216644965 and 49216639379)
 
 ## 2. Material inconsistencies found and corrected
 
@@ -56,7 +56,7 @@ The architecture previously treated V2.0 P/M/S 35/50/15 targets as always-enforc
 Correction:
 - Added grade_control_mode: style_priority (current visual-iteration default; ratios reported/advisory) and enforce_targets (V2.0 ranges enforced when explicitly reactivated).
 - Request/result payloads bind and echo the selected mode.
-- Validator tests that a PASS result outside target ranges is accepted in style_priority but rejected in enforce_targets. The latest CI runs 49214198192/49214192995 pass these mode-specific checks.
+- Validator tests that a PASS result outside target ranges is accepted in style_priority but rejected in enforce_targets. The latest CI runs 49216644965/49216639379 pass these mode-specific checks.
 - Added a reusable user-level Style Library with immutable original assets, versioned profiles, archive/reuse and project-pinned snapshots. Existing projects/runs cannot be changed by later library edits.
 
 ### F. Semantic validator was too shallow
@@ -73,7 +73,7 @@ Latest successful governance runs:
 - `49213721007` — push, PASS
 
 Verified in the successful run:
-- Draft 2020-12 validation: 2 payload schemas + 5 transport schemas.
+- Draft 2020-12 validation: 3 payload schemas + 5 transport schemas; the operation selector covers all 11 non-generation operations × request/result.
 - Positive/negative generation payload fixtures.
 - Request, accepted-job, event, result and error envelope fixtures and request correlation.
 - Production rejection of unapproved tolerance policy.
@@ -86,7 +86,7 @@ Verified in the successful run:
 - Reusable Style Library and immutable project-pinned style profile snapshots are documented; destructive deletion of in-use versions is prohibited.
 - Governance verifier and recovery verifier PASS.
 - 29/29 governance tests PASS.
-- Attribution check PASS: 16 named update logs cover 61 changed paths.
+- Attribution check PASS: 24 named update logs cover 72 changed paths.
 
 ## 4. Explicit limits — not proven by this audit
 - No production geometry engine was run.
@@ -95,7 +95,7 @@ Verified in the successful run:
 - No actual CAD/DXF round-trip or target-CAD hatch test was run.
 - No 2D stock contour fit, 3D cutting or batch nesting was executed.
 - Area conservation in the fixture does not prove non-overlap for arbitrary generated geometry; runtime geometry checks must independently test overlap and voids.
-- Non-generation operation payload schemas (reference analysis, boundary validation, edit, QA, piece-fit, 3D cut, nesting, replay and cancel) are not all machine-specified yet. Each must be formalized before its corresponding operation is implemented.
+- All 11 non-generation operations now have request/result payload schemas and positive/negative fixtures. Codex semantic review and runtime conformance remain NOT VERIFIED; future operations must extend the registry before implementation.
 - Production tolerance numeric values remain open for Codex G2 derivation.
 - Codex review of the G1 contract remains pending.
 - G0 baseline recovery remains NOT VERIFIED; G1 cannot be formally released before the roadmap dependency and internal review.
