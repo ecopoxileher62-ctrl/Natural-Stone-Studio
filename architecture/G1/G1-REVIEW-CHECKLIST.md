@@ -11,7 +11,7 @@ This checklist distinguishes document completeness from formal gate release. G1 
 | Unique shared seam and closed face topology | DOMAIN-MODEL, GEOMETRY-CONTRACT, result schema | PASS — documented |
 | Versioned engine request/result contract including explicit boundary_segments | ENGINE-API and JSON schemas | PASS — draft contract documented |
 | Schema syntax and local reference checks | Remote readback + custom smoke checker | PASS — limited structural checks only |
-| Full JSON Schema meta-validation and full fixture validation | No standards-compliant validator run yet | NOT VERIFIED |
+| Full JSON Schema meta-validation and fixture validation | tools/validate_g1_schemas.py + governance CI | NOT VERIFIED — latest CI pending |
 | Application workflow and visible state model | APPLICATION-WORKFLOW | PASS — documented |
 | Project package, revisions, undo/redo, autosave, recovery and invalidation | PROJECT-PACKAGE | PASS — documented |
 | Three independent QA gates and user-facing full function trial | QA-AND-USER-ACCEPTANCE | PASS — documented |
@@ -32,7 +32,7 @@ This checklist distinguishes document completeness from formal gate release. G1 
 
 ## Remaining blockers before formal G1 PASS
 1. Codex G0 must establish and internally review the recoverable source baseline.
-2. Run a standards-compliant JSON Schema meta-validator and validate positive/negative fixtures.
+2. Confirm the new standards-based JSON Schema/fixture validator passes in CI; runtime engine integration remains a separate NOT VERIFIED item.
 3. Review any G2 interface feedback and freeze the v1.0 engine contract.
 4. Resolve or explicitly carry forward the listed open decisions without inventing product requirements.
 5. Complete internal technical review and record G1 PASS in the acceptance log only when all dependencies are satisfied.
