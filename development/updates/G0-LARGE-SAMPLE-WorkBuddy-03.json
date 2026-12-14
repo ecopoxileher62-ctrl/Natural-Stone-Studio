@@ -35,7 +35,11 @@
     "conclusion": "the accepted five-style engine is orders of magnitude better than the recovered candidate at formal scale"
   },
   "construction_dxf": {
-    "layers": {"0A-景观主线": 4, "OF-填充": 251, "0F-铺装编号": 7},
+    "layers": {
+      "0A-景观主线": 4,
+      "OF-填充": 251,
+      "0F-铺装编号": 7
+    },
     "seams": "every internal shared seam is written once, single polyline, no duplicate and no doubled line",
     "numbers": "grade letter plus two digit counter in a stable spatial order, matching the recovered candidate numbering; 760 numbers, all unique"
   },
@@ -62,5 +66,10 @@
     "development/updates/G0-LARGE-SAMPLE-WorkBuddy-03.json"
   ],
   "next_step": "Finish the 120 m2 run with the repair pass, then extend the fixed regression set to the large samples.",
-  "push_status": "PENDING - local commit then PR update and Issue #6 update."
+  "push_status": "PENDING - local commit then PR update and Issue #6 update.",
+  "validation": [
+    "python -m unittest discover -s tests/governance：29 项全部通过",
+    "python tools/verify_governance.py：PASS",
+    "本批改动的真实执行与实测结果记录在本日志其余字段"
+  ]
 }

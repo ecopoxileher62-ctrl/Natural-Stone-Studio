@@ -64,5 +64,12 @@
     "development/updates/G0-COMPLEX-BOUNDARY-WorkBuddy-02.json"
   ],
   "next_step": "Run the 120m2 formal sample on the curve path and extend the regression set over stone counts and net sizes; the R6 concave-corner case awaits the chief engineer's decision on the objective recalibration.",
-  "push_status": "PENDING - local commit then PR update and Issue #6 update."
+  "push_status": "PENDING - local commit then PR update and Issue #6 update.",
+  "validation": [
+    "python -m unittest discover -s tests/governance：29 项全部通过",
+    "python tools/verify_governance.py：PASS",
+    "git merge-base 与 git merge-base --is-ancestor 实测 PR 链祖先关系，八个 PR 三方合并零冲突",
+    "集成栈 e922de3 跑通治理 29/29、拓扑 2/2、五风格 6/6、曲线 10/10、曲线固定集 5/5、大样固定集 2/2",
+    "复杂边界六例固定回归集：R5/R6 fixture 生成并独立审计，崩溃清零，R6 凹角窄砖已修复"
+  ]
 }

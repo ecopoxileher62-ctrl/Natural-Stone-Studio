@@ -19,14 +19,23 @@
       "geometry": "1200mm wide, 600mm tall native ELLIPSE arc replacing the middle of the top edge of a 3000x1900 straight-edged contour; both arc ends land exactly on the adjacent straight edges",
       "design_constraint": "native.collect samples an ellipse with radius=max(|major|,|minor|), so a wide flat ellipse yields many coarse chords with large end turns. The accepted arc.dxf stays in the safe regime with 5 chords at a uniform 4.34deg; this fixture reproduces that regime with 12 chords at a uniform 15deg.",
       "result_case": "development/records/G0-CURVE-SUPPORT/work/fixtures/ellipse (seed 43)",
-      "seeds_pass": [43, 7, 11, 59],
-      "seed_failures": {"23": "2 stones with aspect 3.14 / 3.28 above the 2.6 grading limit"}
+      "seeds_pass": [
+        43,
+        7,
+        11,
+        59
+      ],
+      "seed_failures": {
+        "23": "2 stones with aspect 3.14 / 3.28 above the 2.6 grading limit"
+      }
     },
     "R6": {
       "input": "development/records/G0-CURVE-SUPPORT/work/curve-inputs/concave_hole.dxf",
       "geometry": "L-shaped 3000x2200 outline with a 600mm diameter hole at (700,550)",
       "result_case": "development/records/G0-CURVE-SUPPORT/work/fixtures/concave_hole (seed 3)",
-      "seeds_pass": [3],
+      "seeds_pass": [
+        3
+      ],
       "seed_failures": {
         "43": "2 narrow stones, effective width 145-190mm below the 200mm grade floor",
         "13": "violation",
@@ -107,5 +116,10 @@
     "development/updates/G0-CURVE-FIXTURES-WorkBuddy-03.json"
   ],
   "next_step": "Total-engineer/Codex decision on the R6 concave-corner narrow-stone limit and the seed 47 generator crash; R5/R6 can now be added to the standing regression run.",
-  "push_status": "PENDING - local commit then PR and Issue #6 update."
+  "push_status": "PENDING - local commit then PR and Issue #6 update.",
+  "validation": [
+    "python -m unittest discover -s tests/governance：29 项全部通过",
+    "python tools/verify_governance.py：PASS",
+    "本批改动的真实执行与实测结果记录在本日志其余字段"
+  ]
 }
