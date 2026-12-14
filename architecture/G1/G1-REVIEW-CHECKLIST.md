@@ -9,9 +9,12 @@ This checklist distinguishes document completeness from formal gate release. G1 
 | Canonical project/domain model | DOMAIN-MODEL | PASS — documented |
 | Coordinate/unit/source preservation contract | GEOMETRY-CONTRACT | PASS — documented |
 | Unique shared seam and closed face topology | DOMAIN-MODEL, GEOMETRY-CONTRACT, result schema | PASS — documented |
-| Versioned engine request/result contract including explicit boundary_segments | ENGINE-API and JSON schemas | PASS — draft contract documented |
-| Schema syntax and local reference checks | Remote readback + custom smoke checker | PASS — limited structural checks only |
-| Full JSON Schema meta-validation and fixture validation | tools/validate_g1_schemas.py; Governance CI run 49206619799 | PASS — Draft 2020-12 + positive/negative fixtures + topology semantics |
+| Versioned transport envelope and generate payload contract, including explicit boundary_segments and tolerance binding | ENGINE-API and transport/payload schemas | PASS — draft contract documented |
+| Full Draft 2020-12 payload/envelope schema validation | tools/validate_g1_schemas.py + governance CI | NOT VERIFIED — expanded schema set awaiting CI |
+| Transport accepted/event/result/error envelope semantics | five engine envelope schemas + positive fixtures | NOT VERIFIED — expanded schema set awaiting CI |
+| Semantic result validation: endpoint nodes, opposite seam traversal, area/region conservation, grade summary | validator + positive/negative topology/area fixtures | NOT VERIFIED — expanded semantic checks awaiting CI |
+| Production tolerance-policy approval gate and exact result echo | request/result schemas + validator | NOT VERIFIED — expanded checks awaiting CI |
+| Non-generation operation-specific payload schemas | ENGINE-API operation descriptions | NOT VERIFIED — must be formalized before each such operation is implemented |
 | Application workflow and visible state model | APPLICATION-WORKFLOW | PASS — documented |
 | Project package, revisions, undo/redo, autosave, recovery and invalidation | PROJECT-PACKAGE | PASS — documented |
 | Three independent QA gates and user-facing full function trial | QA-AND-USER-ACCEPTANCE | PASS — documented |
@@ -25,15 +28,17 @@ This checklist distinguishes document completeness from formal gate release. G1 
 
 ## Governance evidence
 - PR #45 contains architecture documentation and schemas only.
-- Governance integrity CI: PASS (recorded successful runs 49202322777, 49203163360, 49203314959, 49206619799, 49206744144, 49206750467, 49206974352 and 49206979761).
-- Governance verifier, recovery verifier and 29/29 governance tests: PASS; latest recorded attribution check: 10 named update logs / 41 changed paths covered.
+- Prior governance integrity CI runs 49202322777, 49203163360, 49203314959, 49206619799, 49206744144, 49206750467, 49206974352 and 49206979761: PASS. They predate the expanded envelope/semantic validator and do not validate the current commit.
+- Prior governance verifier, recovery verifier and 29/29 governance tests: PASS; prior attribution check: 10 named update logs / 41 changed paths. Current-commit rerun is pending.
 - Named update-log coverage: PASS.
 - No product source or 0.8.6 recovery archive changed.
 
 ## Remaining blockers before formal G1 PASS
 1. Codex G0 must establish and internally review the recoverable source baseline.
 2. Review any G2 interface feedback and freeze the v1.0 engine contract; runtime engine integration remains a separate NOT VERIFIED item.
-3. Resolve or explicitly carry forward the listed open decisions without inventing product requirements.
-4. Complete internal technical review and record G1 PASS in the acceptance log only when all dependencies are satisfied.
+3. Codex must review the transport/payload split, tolerance-policy binding and semantic validation contract before the generate payload is frozen for G2/G3.
+4. Add machine-readable payload schemas for each non-generation operation before that operation is implemented; do not let a generic envelope stand in for an operation contract.
+5. Resolve or explicitly carry forward the listed open decisions without inventing product requirements.
+6. Complete internal technical review and record G1 PASS in the acceptance log only when all dependencies are satisfied.
 
 G1 document set is prepared for review; the formal G1 gate is NOT VERIFIED. Codex-led G3 core implementation must not start until G0, G1 and G2 are released; WorkBuddy support begins only under Codex delegation.
