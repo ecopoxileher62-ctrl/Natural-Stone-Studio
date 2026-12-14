@@ -3,7 +3,7 @@
 Date: 2026-12-14 (Asia/Shanghai)  
 Tracking: Issue #44 / Draft PR #45  
 Branch: `architecture/g1-contracts`  
-Latest plan/role-alignment head: `48a5f830b78b1b274aa071cb6af6b72db21f9dfd`
+Latest reviewed parent head before evidence-refresh commit: `22bb2f142bd9dd4ec9993a5e718bbf930187ab6e`
 
 ## 1. Current verified position
 
@@ -16,7 +16,7 @@ Latest plan/role-alignment head: `48a5f830b78b1b274aa071cb6af6b72db21f9dfd`
 
 ### G1 — architecture and schema package prepared, formal gate NOT VERIFIED
 - Draft PR #45 remains OPEN/DRAFT; this branch is architecture/schema/governance only.
-- Latest CI on current plan head `48a5f830b78b1b274aa071cb6af6b72db21f9dfd`: PR run 49220993281 PASS and push run 49220988847 PASS.
+- Last verified CI on parent head `22bb2f142bd9dd4ec9993a5e718bbf930187ab6e`: PR run 49221392855 PASS and push run 49221387222 PASS. CI for this evidence-refresh commit is pending.
 - That run validated 3 payload + 5 transport schemas; all 11 non-generation operations × request/result with 22 positive and 22 negative fixtures; generation/envelope fixtures; tolerance approval; style_priority/enforce_targets semantics; topology/area semantics; governance/recovery verification; and 29/29 governance tests.
 - The earlier per-commit attribution failure is resolved: the plan/role batch was committed atomically with its named log, and both current push and PR CI now pass.
 - No generator/runtime source, production DXF, original reference image or 0.8.6 recovery archive is changed by G1.

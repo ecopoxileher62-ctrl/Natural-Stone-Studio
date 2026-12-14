@@ -1,0 +1,27 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT conversation / GitHub connector",
+  "session_id": "G1-ChatGPT-20261214-29",
+  "task": "G1-REFRESH-CI-EVIDENCE-AND-CLOSE-DOCUMENTATION-DRIFT",
+  "issue": 44,
+  "pull_request": 45,
+  "branch": "architecture/g1-contracts",
+  "base_sha": "22bb2f142bd9dd4ec9993a5e718bbf930187ab6e",
+  "timestamp": "2026-12-14T14:20:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "summary": "Aligned the G1 audit, review checklist and next-step plan to the latest verified PR/push CI evidence; removed a duplicated checklist line and corrected stale CI references. Post-commit CI is explicitly marked pending.",
+  "files": [
+    "architecture/G1/G1-CONTRACT-AUDIT.md",
+    "architecture/G1/G1-REVIEW-CHECKLIST.md",
+    "architecture/G1/G1-NEXT-STEPS-AND-REVIEW-PLAN.md",
+    "development/updates/G1-ChatGPT-20261214-29.json"
+  ],
+  "validation": [
+    "Parent head 22bb2f142bd9dd4ec9993a5e718bbf930187ab6e: PR governance CI 49221392855 PASS and push CI 49221387222 PASS.",
+    "Verified schemas, operation payload fixtures, semantic topology/area checks, governance/recovery and 29/29 governance tests.",
+    "This documentation-only commit requires fresh PR and push CI; no result is pre-claimed.",
+    "G0 and formal G1 remain NOT VERIFIED; Codex semantic review remains pending."
+  ],
+  "model": "GPT-6.2",
+  "cost": "No paid upgrades, subscriptions or external compute initiated."
+}

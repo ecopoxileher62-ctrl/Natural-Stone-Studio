@@ -9,7 +9,7 @@ This is an internal technical consistency audit of the G1 architecture documents
 - Tracking: Issue #44, Draft PR #45
 - Branch: `architecture/g1-contracts`
 - Current formal G1 gate: **NOT VERIFIED**
-- Current contract-level CI: **PASS** (runs 49216644965 and 49216639379)
+- Last verified contract-level CI: **PASS** on parent head `22bb2f142bd9dd4ec9993a5e718bbf930187ab6e` (PR run 49221392855; push run 49221387222). CI for the evidence-refresh commit is pending.
 
 ## 2. Material inconsistencies found and corrected
 
@@ -56,7 +56,7 @@ The architecture previously treated V2.0 P/M/S 35/50/15 targets as always-enforc
 Correction:
 - Added grade_control_mode: style_priority (current visual-iteration default; ratios reported/advisory) and enforce_targets (V2.0 ranges enforced when explicitly reactivated).
 - Request/result payloads bind and echo the selected mode.
-- Validator tests that a PASS result outside target ranges is accepted in style_priority but rejected in enforce_targets. The latest CI runs 49216644965/49216639379 pass these mode-specific checks.
+- Validator tests that a PASS result outside target ranges is accepted in style_priority but rejected in enforce_targets. The latest verified CI runs 49221392855/49221387222 pass these mode-specific checks.
 - Added a reusable user-level Style Library with immutable original assets, versioned profiles, archive/reuse and project-pinned snapshots. Existing projects/runs cannot be changed by later library edits.
 
 ### F. Semantic validator was too shallow
@@ -69,8 +69,8 @@ Correction:
 
 ## 3. Current automated evidence
 Latest successful governance runs:
-- `49220993281` — pull_request, PASS
-- `49220988847` — push, PASS
+- `49221392855` — pull_request, PASS
+- `49221387222` — push, PASS
 
 Verified in the successful run:
 - Draft 2020-12 validation: 3 payload schemas + 5 transport schemas; the operation selector covers all 11 non-generation operations × request/result.
