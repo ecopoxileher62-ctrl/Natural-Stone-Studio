@@ -175,10 +175,12 @@ def export_construction_dxf(folder, data, paths, label_height=80.0):
             doc.layers.new(name, dxfattribs={"color": color})
     msp = doc.modelspace()
 
-    for e in data["edges"]:
-        if len(e["owners"]) == 1:
-            msp.add_lwpolyline(e["points"], close=False,
-                               dxfattribs={"layer": LAYER_OUTLINE})
+    # The outline is written as closed rings: the contractual form of
+    # 0A-景观主线 is a closed polyline, so the boundary edges are chained
+    # into their loops instead of being written edge by edge.
+    for ring in _boundary_rings(data):
+        msp.add_lwpolyline(ring, close=True,
+                           dxfattribs={"layer": LAYER_OUTLINE})
     for e in data["edges"]:
         if len(e["owners"]) == 2:
             msp.add_lwpolyline(e["points"], close=False,
@@ -223,6 +225,49 @@ def export_construction_dxf(folder, data, paths, label_height=80.0):
     path = folder / "construction.dxf"
     doc.saveas(path)
     return path
+
+
+def _boundary_rings(data):
+    """Chain the source-bound edges into closed boundary rings."""
+    from collections import defaultdict
+
+    def key(p):
+        return (round(p[0], 6), round(p[1], 6))
+
+    adjacency = defaultdict(list)
+    points = {}
+    for e in data["edges"]:
+        if len(e["owners"]) != 1:
+            continue
+        a, b = e["points"][0], e["points"][-1]
+        ka, kb = key(a), key(b)
+        points[ka] = a
+        points[kb] = b
+        adjacency[ka].append(kb)
+        adjacency[kb].append(ka)
+    rings = []
+    seen = set()
+    for start in list(adjacency):
+        if start in seen:
+            continue
+        ring = [start]
+        seen.add(start)
+        current = start
+        while True:
+            nxt = None
+            for candidate in adjacency[current]:
+                if candidate not in seen:
+                    nxt = candidate
+                    break
+            if nxt is None:
+                break
+            seen.add(nxt)
+            ring.append(nxt)
+            current = nxt
+        if len(ring) < 3:
+            continue
+        rings.append([points[k] for k in ring] + [points[ring[0]]])
+    return rings
 
 
 def _grade_of(face):
