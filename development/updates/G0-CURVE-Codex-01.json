@@ -1,0 +1,29 @@
+{
+  "author_name": "Codex",
+  "endpoint": "Codex Desktop Windows",
+  "session_id": "G0-CURVE-01a272d5",
+  "timestamp": "2026-12-14T14:24:26.974017+08:00",
+  "task": "G0-CURVE",
+  "issue": 6,
+  "branch": "codex/g0-native-curves-01a272d5",
+  "base_sha": "f4202d228d4803672b1cbd5f2f671d79b3f5879a",
+  "summary": "Preserve DXF source curves, bind seam contacts and score using curved walls. Retain both trials.",
+  "files": [
+    "development/records/G0-LIVE-REGION/native.py",
+    "development/records/G0-LIVE-REGION/regions.py",
+    "development/records/G0-LIVE-REGION/curve_trial.py",
+    "development/records/G0-LIVE-REGION/curve_fixtures.py",
+    "development/records/G0-LIVE-REGION/test_native.py",
+    "development/records/G0-LIVE-REGION/verify_curve_contacts.py",
+    "development/records/G0-LIVE-REGION/CURVES.md",
+    "development/records/G0-LIVE-REGION/curves.zip",
+    "development/records/G0-LIVE-REGION/curve-members.json",
+    "development/updates/G0-CURVE-Codex-01.json"
+  ],
+  "validation": [
+    "10 unit tests passed",
+    "4 native boundaries unchanged, 152 faces, 92 independently measured contacts within 1e-6 mm, zero four/near junctions in round 2",
+    "3/4 local pass. Bulge stone 10 has 9/9 edges. No production release. 45 archive hashes checked."
+  ],
+  "next_step": "WorkBuddy independent CAD and edge audit per CURVES.md. Codex owns solver changes."
+}

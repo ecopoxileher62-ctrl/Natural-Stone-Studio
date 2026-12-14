@@ -95,7 +95,7 @@ def extract(cells,domain,n):
                 break
     return points,adj,np.array([p.area for p in faces])
 
-def allocate(pts,adj,key,seed,style,unit,net,deadline):
+def allocate(pts,adj,key,seed,style,unit,net,deadline,walls=None):
     rng=np.random.default_rng(seed)
     lines=[];links=defaultdict(list);variants={}
     for j,((a,b),owners) in enumerate(adj.items()):
@@ -107,7 +107,7 @@ def allocate(pts,adj,key,seed,style,unit,net,deadline):
             variants[j].append(flowing(pts[a],pts[b],style,rng))
             for variant in variants[j]:
                 variant[[0,-1]]=pts[[a,b]]
-        lines.append(LineString(xy))
+        lines.append(walls[(a,b)] if walls and (a,b) in walls else LineString(xy))
     owners=list(adj.values())
     for order in (list(variants),list(variants)[::-1]):
         for j in order:
