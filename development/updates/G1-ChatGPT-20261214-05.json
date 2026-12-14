@@ -1,0 +1,25 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT conversation / GitHub connector",
+  "session_id": "G1-ChatGPT-20261214-05",
+  "task": "G1-GOVERNANCE-CI-RECHECK",
+  "branch": "architecture/g1-contracts",
+  "summary": "Recorded successful governance CI rerun after consolidating G1 attribution into the canonical signed update log.",
+  "issue": 44,
+  "base_sha": "ae55448d3b9b62516a35b4a336c1e72f2ba959b4",
+  "timestamp": "2026-12-14T11:00:34+08:00",
+  "timezone": "Asia/Shanghai",
+  "files": [
+    "development/updates/G1-ChatGPT-20261214-05.json"
+  ],
+  "validation": [
+    "Governance integrity workflow run 49202213670 completed SUCCESS.",
+    "verify_governance.py PASS.",
+    "verify_recovery.py PASS.",
+    "29/29 governance unit tests PASS.",
+    "Check named update logs PASS; canonical attribution and file coverage accepted.",
+    "G0 remains NOT VERIFIED; G1 remains IN PROGRESS."
+  ],
+  "model": "GPT-6.2",
+  "cost": "No paid services or additional spending initiated."
+}
