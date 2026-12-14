@@ -26,13 +26,10 @@
     },
     "event": {
       "enum": [
-        "job.accepted",
         "job.started",
         "job.progress",
         "job.warning",
-        "job.failed_item",
-        "job.completed",
-        "job.cancelled"
+        "job.failed_item"
       ]
     },
     "timestamp": {
