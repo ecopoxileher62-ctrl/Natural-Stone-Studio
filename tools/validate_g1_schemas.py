@@ -359,6 +359,7 @@ def check_result_semantics(
 def main() -> int:
     request_schema = load_json(SCHEMAS / "generation-request.schema.json")
     result_schema = load_json(SCHEMAS / "generation-result.schema.json")
+    operation_payload_schema = load_json(SCHEMAS / "operation-payloads.schema.json")
     envelope_schemas = {
         "request": load_json(SCHEMAS / "engine-request-envelope.schema.json"),
         "accepted": load_json(SCHEMAS / "engine-job-accepted.schema.json"),
@@ -366,7 +367,12 @@ def main() -> int:
         "result": load_json(SCHEMAS / "engine-result-envelope.schema.json"),
         "error": load_json(SCHEMAS / "engine-error-envelope.schema.json"),
     }
-    for schema in [request_schema, result_schema, *envelope_schemas.values()]:
+    for schema in [
+        request_schema,
+        result_schema,
+        operation_payload_schema,
+        *envelope_schemas.values(),
+    ]:
         Draft202012Validator.check_schema(schema)
 
     valid_request = load_json(EXAMPLES / "generation-request.valid.json")
@@ -381,6 +387,8 @@ def main() -> int:
     event = load_json(EXAMPLES / "engine-job-event.valid.json")
     result_envelope = load_json(EXAMPLES / "engine-result-envelope.valid.json")
     error_envelope = load_json(EXAMPLES / "engine-error-envelope.valid.json")
+    valid_operation_cases = load_json(EXAMPLES / "operation-payloads.valid.json")
+    invalid_operation_cases = load_json(EXAMPLES / "operation-payloads.invalid.json")
 
     require_valid(request_schema, valid_request, "valid generation payload")
     require_invalid(request_schema, invalid_request, "invalid generation payload")
@@ -392,6 +400,40 @@ def main() -> int:
     require_valid(envelope_schemas["event"], event, "valid job event")
     require_valid(envelope_schemas["result"], result_envelope, "valid result envelope")
     require_valid(envelope_schemas["error"], error_envelope, "valid error envelope")
+
+    for case in valid_operation_cases:
+        require_valid(
+            operation_payload_schema,
+            case,
+            f"valid {case['operation']} {case['direction']} payload",
+        )
+    for case in invalid_operation_cases:
+        require_invalid(
+            operation_payload_schema,
+            case,
+            f"invalid {case['operation']} {case['direction']} payload",
+        )
+    expected_operation_cases = {
+        (operation, direction)
+        for operation in (
+            "capabilities",
+            "analyze_reference",
+            "validate_boundary",
+            "edit",
+            "validate_design",
+            "evaluate_piece_fit",
+            "evaluate_3d_cut",
+            "nest_batch",
+            "validate_fabrication",
+            "replay",
+            "cancel",
+        )
+        for direction in ("request", "result")
+    }
+    if {(case["operation"], case["direction"]) for case in valid_operation_cases} != expected_operation_cases:
+        raise AssertionError("valid operation fixture set does not cover every request/result operation")
+    if {(case["operation"], case["direction"]) for case in invalid_operation_cases} != expected_operation_cases:
+        raise AssertionError("negative operation fixture set does not cover every request/result operation")
 
     if request_envelope["payload"] != valid_request:
         raise AssertionError("request envelope payload differs from the validated generation payload")
@@ -459,9 +501,10 @@ def main() -> int:
         "result with non-conserved face area",
     )
 
-    print("PASS: Draft 2020-12 meta-schema validation (2 payload + 5 transport schemas)")
+    print("PASS: Draft 2020-12 meta-schema validation (3 payload + 5 transport schemas)")
     print("PASS: generation payload positive/negative fixtures")
     print("PASS: request/accepted/event/result/error envelope fixtures and correlation")
+    print("PASS: 11 non-generation operations x request/result schemas and positive/negative fixtures")
     print("PASS: production request cannot use fixture-only/candidate tolerances")
     print("PASS: style_priority reports ratios without forcing them; enforce_targets applies accepted ranges")
     print("PASS: exact project/style/seed/tolerance input binding")
