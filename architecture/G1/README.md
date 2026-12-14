@@ -70,6 +70,7 @@ G1 documentation is complete when V2.0 M1–M6 and §§8–14 are fully traced t
 - [APPLICATION-WORKFLOW.md](APPLICATION-WORKFLOW.md) — complete user workflow and visible states.
 - [MODULE-DEPENDENCY-MAP.md](MODULE-DEPENDENCY-MAP.md) — module dependencies, data flow and forbidden dependency patterns.
 - [G1-REVIEW-CHECKLIST.md](G1-REVIEW-CHECKLIST.md) — formal gate checklist and current evidence status.
+- [G1-CONTRACT-AUDIT.md](G1-CONTRACT-AUDIT.md) — inconsistencies found, corrections, CI evidence and explicit remaining limits.
 - [DOMAIN-MODEL.md](DOMAIN-MODEL.md) — canonical entities and data invariants.
 - [GEOMETRY-CONTRACT.md](GEOMETRY-CONTRACT.md) — coordinates, precision, topology and DXF rules.
 - [ENGINE-API.md](ENGINE-API.md) — engine port, operations, jobs, errors and compatibility.
