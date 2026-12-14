@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>天然碎拼 · 五风格对照</title>
+<style>
+body{margin:0;background:#f4f2ec;color:#1b322e;font:16px/1.55 system-ui}main{max-width:1600px;padding:3vw;margin:auto}h1{font-size:clamp(25px,3vw,44px);margin:0}small,footer{color:#556660}button,select{border:1px solid #a4b3aa;padding:9px 18px;border-radius:6px;background:white;color:inherit;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#174c42;color:white}nav{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}figure{margin:0;background:white;padding:14px;border-radius:8px}figcaption{margin-bottom:12px;font-weight:600}img{display:block;width:100%;height:53vh;object-fit:contain;cursor:zoom-in}dialog{width:94vw;max-width:94vw;border:0}dialog img{width:100%;height:auto;cursor:zoom-out}dialog::backdrop{background:#112a28ca}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;border-bottom:1px solid #ccd5cd;padding:8px}footer{font-size:14px;margin-top:18px}@media(max-width:720px){.pair{grid-template-columns:1fr}img{height:34vh}button,select{padding:6px 11px}table{font-size:13px}}
+</style><main><small>NATURAL STONE STUDIO　/　G0　·　固定小样</small><h1>五种铺装，逐张对照</h1>
+<nav id="styles"></nav><nav><select id="seed" aria-label="样本"><option>43</option><option>44</option><option>45</option></select><button id="toggle">查看上一版</button><button id="more">查看 L 形和孔洞</button></nav>
+<p id="note"></p><section class="pair"><figure><figcaption id="left"></figcaption><img id="original" alt="原始意向图"></figure><figure><figcaption id="right"></figcaption><img id="current" alt="算法生成小样"></figure></section>
+<p id="hint"></p><details id="detail"><summary>查看形态差异</summary><table><thead><tr><th>统计项</th><th>原图估计</th><th>当前候选</th></tr></thead><tbody id="metrics"></tbody></table><small>原图只统计可识别的完整轮廓和有足够长度的共缝，新样统计完整生成场。两者取样范围有差异。数值用于找偏差，不能代替视觉判断。</small></details>
+<footer>点击图面放大。每张矩形候选为 6 m²。原图和小样按各自宽高比显示，无共同物理比例。重点看砖形、大小穿插、咬合、缓弯和三岔错开程度。此页只供视觉方向比较，未作正式 120 m² 或施工验收。</footer>
+<dialog id="zoom"><button onclick="this.parentElement.close()">关闭</button><img alt="放大图" onclick="this.parentElement.close()"></dialog></main>
+<script>
+const [data,extra]=__DATA__, el=id=>document.getElementById(id)
+let style='A',old=false,other=false
+const notes={A:'保留 A-field 1.0 作对照。新样重新分配交接点间距，留意错落感是否保留。',B:'留意大块之间的小砖过渡、长缓弯与局部直段。',C:'原图为异形场地。这里先看砖形和反向咬合，矩形小样未复现原场地。',D:'留意连续弯折和砖块大小反差。当前大、小砖差异偏弱。',E:'原图为开边长条。新样为闭合条带，边缘和相邻大小反差仍有差异。'}
+for(const k of Object.keys(data)){const b=document.createElement('button');b.textContent=k;b.onclick=()=>{style=k;other=old=false;render()};el('styles').append(b)}
+function render(){
+const s=el('seed').value,r=data[style],v=r.examples[s]
+for(const b of el('styles').children)b.setAttribute('aria-pressed',!other&&b.textContent===style)
+el('more').textContent=other?'返回五风格':'查看 L 形和孔洞'
+el('toggle').hidden=other||!v.old;el('toggle').textContent=old?'返回新样':style==='A'?'查看 A-field 1.0':'查看首轮试验'
+el('detail').hidden=other||old
+el('left').textContent=other?'A · L 形':style+' · 原始意向图'
+el('right').textContent=(other?'A · 孔洞':style+(old?(style==='A'?' · A-field 1.0':' · 首轮试验，含失败件'):' · 新样'))+'　'+s
+const which=k=>extra[s==='43'?'v2-'+k:'validation-'+k+'-'+s]
+el('original').src=other?which('L'):r.original;el('current').src=other?which('hole'):old?v.old:v.result
+el('note').textContent=other?'两图均为原场地内重新计算的 A 风格诊断样本。观察凹角和孔边收口。':notes[style]
+el('hint').textContent=other?'L 形 6 m²，孔洞净铺装面积 6.56 m²。':style==='A'&&s==='45'?'45 号的锁定样本与新样边界比例不同。':!v.old?'该种子只有新样。切到 43 可看首轮对照。':''
+el('metrics').innerHTML=['相邻面积比中位数','大、小砖面积比 P90/P10','弯曲深度与弦长比中位数','反向弯折共缝占比'].map((label,i)=>'<tr><td>'+label+'</td><td>'+r.ref[i].toFixed(3)+'</td><td>'+v.metrics[i].toFixed(3)+'</td></tr>').join('')
+}
+el('toggle').onclick=()=>{old=!old;render()};el('more').onclick=()=>{other=!other;old=false;render()};el('seed').onchange=()=>{old=false;render()}
+for(const id of ['original','current'])el(id).onclick=()=>{el('zoom').querySelector('img').src=el(id).src;el('zoom').showModal()}
+render()</script></html>
