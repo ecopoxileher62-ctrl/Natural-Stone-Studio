@@ -1,0 +1,35 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT conversation / GitHub connector",
+  "session_id": "G1-ChatGPT-20261214-24",
+  "task": "G1-COMPLETE-AND-VALIDATE-ALL-OPERATION-PAYLOAD-CONTRACTS",
+  "issue": 44,
+  "pull_request": 45,
+  "branch": "architecture/g1-contracts",
+  "base_sha": "ae55448d3b9b62516a35b4a336c1e72f2ba959b4",
+  "timestamp": "2026-12-14T12:45:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "summary": "Completed the 11 non-generation engine operation contracts with request/result payload schemas selected by a strict oneOf registry. Added positive and negative fixtures for all 22 request/result payloads. Extended the G1 validator to meta-validate the operation schema and independently validate both each operation selector and the payload against its selected definition. Added cancellation result support and documented the complete operation contract set in API, QA, checklist and decision register.",
+  "files": [
+    "architecture/G1/schemas/operation-payloads.schema.json",
+    "architecture/G1/examples/operation-payloads.valid.json",
+    "architecture/G1/examples/operation-payloads.invalid.json",
+    "architecture/G1/schemas/engine-result-envelope.schema.json",
+    "tools/validate_g1_schemas.py",
+    "architecture/G1/ENGINE-API.md",
+    "architecture/G1/G1-REVIEW-CHECKLIST.md",
+    "architecture/G1/DECISION-REGISTER.md",
+    "architecture/G1/QA-AND-USER-ACCEPTANCE.md",
+    "development/updates/G1-ChatGPT-20261214-24.json"
+  ],
+  "validation": [
+    "The latest governance run passed Draft 2020-12 meta-schema validation for 3 payload schemas and 5 transport schemas.",
+    "The latest governance run passed all 22 positive operation payload selector/payload cases and all 22 negative required-field cases.",
+    "The latest full governance run failed only the signed update-log attribution check because the three new schema/fixture paths were not yet included in a named update log; this log records those paths for the next rerun.",
+    "No production geometry engine, algorithm, 0.8.6 baseline, original reference image, or production DXF was changed.",
+    "Operation schemas and fixtures establish API contracts only; runtime behavior, CAD round-trip, fabrication and visual acceptance remain unverified.",
+    "G1 remains NOT VERIFIED pending G0 dependency release and Codex technical review."
+  ],
+  "model": "GPT-6.2",
+  "cost": "No paid upgrades or external compute initiated."
+}
