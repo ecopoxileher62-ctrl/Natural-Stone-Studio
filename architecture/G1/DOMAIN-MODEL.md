@@ -11,11 +11,11 @@ All persisted entities have stable UUIDs, schema versions and project revision p
 | Boundary | id, outer ring, holes, source refs, transform, validation | closed rings; holes inside correct outer |
 | StyleProfile | id/version, source asset SHA, feature model version, descriptors/confidence | exact original image identity; profile immutable once run-bound |
 | FabricationSpec | vendor, stock specs, thickness, kerf, allowance, process, min width | vendor values explicit; unknown is null |
-| GenerationRun | request hash, engine build, seed, style/fabrication/boundary revisions, status | immutable provenance |
+| GenerationRun | request hash, engine build, seed, style/fabrication/boundary revisions, tolerance policy ID/version/status/effective values, status | immutable provenance |
 | Node | id, x/y mm, incident seam IDs | topology identity explicit |
 | Seam | id, canonical geometry, endpoint node IDs, adjacent face IDs, provenance | one object per physical shared seam |
 | BoundarySegment | id, canonical geometry, source entity refs | immutable imported boundary unless explicit edit |
-| StoneFace | id, region, ordered boundary uses, area, area grade, number class, special flags | closed face; ≥5 genuine effective edges at design gate |
+| StoneFace | id, region, ordered boundary uses, area, genuine effective-edge count, area grade, number class, special flags | closed face; ≥5 genuine effective edges; no fake vertices |
 | FaceBoundaryUse | reference kind/id, direction | references one seam or boundary segment; never embeds duplicate seam geometry |
 | Adjacency | face A/B IDs, shared seam ID | both faces reference same seam ID |
 | FabricationResult | stone ID, stock ID, 2D fit, 3D cut, failure details | separate from batch nesting result |
@@ -29,7 +29,7 @@ All persisted entities have stable UUIDs, schema versions and project revision p
 | ExportArtifact | type, project revision, run ID, SHA, layer manifest | immutable snapshot |
 
 ## Geometry and topology
-Region rings are oriented and validated for closure/self-intersection. A region contains one outer ring and zero or more holes/obstacles. Each StoneFace is a planar closed region represented by an ordered cycle of references to canonical seams and immutable boundary segments. A physical seam shared by two faces is stored once; both faces reference its same Seam ID in opposite traversal directions. Nodes are explicit topological vertices. Junction degree is computed from unique incident seam IDs. Four-way/cross junctions are rejected.
+Region rings are oriented and validated for closure/self-intersection. A region contains one outer ring and zero or more holes/obstacles. Each StoneFace is a planar closed region represented by an ordered cycle of references to canonical seams and immutable boundary segments. The persisted face record includes its computed genuine_effective_edge_count; this is not inferred from arbitrary tessellation vertices and must use the versioned semantic-edge policy bound to the run. A physical seam shared by two faces is stored once; both faces reference its same Seam ID in opposite traversal directions. Nodes are explicit topological vertices. Junction degree is computed from unique incident seam IDs. Four-way/cross junctions are rejected.
 
 The canonical model stores geometry once. It may cache a derived face polygon for display or spatial indexing, but the cache is never authoritative and must be rebuildable from boundary references. No face may own a private copy of a shared seam.
 
