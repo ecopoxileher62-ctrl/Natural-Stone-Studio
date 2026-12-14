@@ -59,3 +59,50 @@ Every progress event includes job_id, request_id, timestamp, stage, fraction (0.
 
 ## 10. Compatibility and security
 Capabilities negotiation precedes generation. Required unsupported capabilities fail before work begins. API major versions change only for breaking changes; additive optional fields are minor-compatible. Unknown required enums are rejected; unknown optional metadata is preserved. File URIs are restricted to managed project assets; no arbitrary shell command or network fetch may be requested by engine payload. Every request/result is persisted with its hash for replay/audit.
+
+## 11. Wire envelope examples
+A request line is one JSON object:
+{
+  "protocol_version": "1.0",
+  "request_id": "UUID",
+  "operation": "generate",
+  "payload": { "schema_version": "1.0", "...": "operation-specific payload" }
+}
+A long-running operation first responds:
+{
+  "protocol_version": "1.0",
+  "request_id": "UUID",
+  "accepted": true,
+  "job_id": "UUID",
+  "state": "queued"
+}
+Then emits zero or more job events and exactly one terminal job event/result. A synchronous operation such as capabilities may return its result immediately. A cancel request identifies job_id and request_id; it does not erase already persisted diagnostics.
+
+## 12. Operation contract summary
+| Operation | Input | Output | Notes |
+|---|---|---|---|
+| capabilities | protocol version | supported operations, schema versions, feature flags, build SHA | mandatory handshake |
+| analyze_reference | managed asset ID/URI, SHA, media type, analysis version | StyleProfile + confidence/issues | never changes source image |
+| validate_boundary | normalized regions, source refs, tolerance policy | region validity + diagnostics | original CAD remains untouched |
+| generate | generation-request schema | generation-result schema | stock constraints are generation inputs |
+| edit | expected revision/hash, atomic command | new geometry + changed IDs + invalidation set | stale revision rejected |
+| validate_design | geometry/run ID, rule set | design gate report | includes geometric invariants |
+| evaluate_piece_fit | face ID, candidate stock specs, process rules | per-stock 2D fit report | true polygon containment |
+| evaluate_3d_cut | face/stock/thickness/process | 3D cut feasibility report | independent from 2D fit |
+| nest_batch | face set, stock inventory, kerf/allowance policy | placements, quantities, waste/utilization, exceptions | batch-level optimization |
+| validate_fabrication | piece/3D/batch results | fabrication gate report | missing data = NOT VERIFIED |
+| replay | stored request and requested engine build | replayed result + reproducibility comparison | no seed cherry-picking |
+
+## 13. Geometry payload notes
+- Region outer_ring and holes are ordered XY coordinate sequences in mm. Ring closure is implicit; do not duplicate the first point as a final coordinate unless an adapter specifically requires it.
+- Source CAD entity handles/layers and source-to-project transform remain attached as source_entity_refs.
+- A generated Seam contains one canonical coordinate sequence and exactly two adjacent face IDs. Faces contain ordered boundary_uses referencing Seam IDs or external boundary segment IDs, not duplicate seam geometry.
+- The result schema is the interchange representation. Internal engine classes may differ, but conversion must preserve all IDs, references and invariants.
+- P/M/S area targets default to 0.35/0.50/0.15; target values are constrained to V2.0 accepted ranges and must sum to 1.0. The schema validates per-grade bounds; semantic validation enforces the sum.
+- The request schema fixes hard constraints such as minimum 5 genuine edges and prohibited triangles/four-way junctions. A client cannot disable them through request flags.
+
+## 14. Schema files and validation status
+- schemas/generation-request.schema.json
+- schemas/generation-result.schema.json
+
+The JSON files have been parsed on remote readback. Full JSON Schema meta-validation and positive/negative fixture validation are still NOT RUN. Do not claim schema conformance until a validator and fixture suite are added to the repository CI or run in a documented development environment.
