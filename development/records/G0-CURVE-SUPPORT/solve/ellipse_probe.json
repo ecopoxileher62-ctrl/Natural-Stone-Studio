@@ -1,0 +1,75 @@
+[
+  {
+    "name": "e_full_a1500",
+    "spec": {
+      "a": 1500.0,
+      "ratio": 0.17333333333333334,
+      "mode": "full"
+    },
+    "partition_s": 0.297,
+    "optimize_s": 0.453,
+    "bind": "fail",
+    "status": "fail",
+    "error": "ValueError('Unmapped or collapsed boundary edge')"
+  },
+  {
+    "name": "e_out_a1500",
+    "spec": {
+      "a": 1500.0,
+      "ratio": 0.17333333333333334,
+      "mode": "out"
+    },
+    "partition_s": 0.297,
+    "optimize_s": 0.468,
+    "bind": "ok",
+    "segments": 21,
+    "span_samples": [
+      2,
+      2,
+      2,
+      19
+    ],
+    "status": "pass"
+  },
+  {
+    "name": "e_out_a3000",
+    "spec": {
+      "a": 3000.0,
+      "ratio": 0.04733333333333333,
+      "mode": "out"
+    },
+    "bind": "fail",
+    "status": "fail",
+    "error": "ValueError('Open or branched contour')"
+  },
+  {
+    "name": "e_out_a6000",
+    "spec": {
+      "a": 6000.0,
+      "ratio": 0.011833333333333333,
+      "mode": "out"
+    },
+    "bind": "fail",
+    "status": "fail",
+    "error": "ValueError('Open or branched contour')"
+  },
+  {
+    "name": "e_out_a1500_wide",
+    "spec": {
+      "a": 1500.0,
+      "ratio": 0.26666666666666666,
+      "mode": "out"
+    },
+    "partition_s": 0.281,
+    "optimize_s": 0.453,
+    "bind": "ok",
+    "segments": 21,
+    "span_samples": [
+      2,
+      2,
+      2,
+      19
+    ],
+    "status": "pass"
+  }
+]
