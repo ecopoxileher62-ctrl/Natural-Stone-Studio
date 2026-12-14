@@ -9,7 +9,7 @@ from shapely.affinity import translate
 from shapely.geometry import LineString,Polygon,Point
 from shapely.ops import polygonize_full
 from shapely import union_all
-from native import collect,outline,FINE,JOIN
+from native import collect,outline,source_entities,FINE,JOIN
 from joint_select import solve_joint
 from regions import (LOCKED,source,partition,optimize,allocate,ALIGNED,OUTER,JOINT,
                      check,save,preview,readback,EPS)
@@ -191,6 +191,13 @@ def generate(src,key,seed,n,net,out):
     # stone at the expense of the other.
     edges=[dict(nodes=e,owners=adj[e],source_interval=refs.get(e),points=list(l.coords))
            for e,l in zip(adj,lines)]
+    for e in edges:
+        ref=e.get('source_interval')
+        if ref:
+            # The parameter range is directed: the two numbers give the
+            # start and end of the span in the order the edge traverses it.
+            e['source_interval']=[ref[0],ref[1],ref[2]]
+            e['source_direction']=1 if ref[2]>=ref[1] else -1
     selection=joint_selection(edges,adj,curves,origin,profile,seed,unit,net,n,start+80)
     edges=selection['edges']
     lines=[LineString(e['points']) for e in edges]
@@ -226,7 +233,9 @@ def generate(src,key,seed,n,net,out):
         lines=[LineString(e['points']) for e in edges]
     data=dict(width=w,height=h,origin_mm=origin.tolist(),seed=seed,style=key,style_sha=profile['sha256'],
         input_sha256=sha256(src.read_bytes()).hexdigest(),net_mm=net,stones=n,route=route,
-        spans=[dict(handle=c.handle,part=c.part,interval=[c.lo,c.hi]) for c in curves],
+        spans=[dict(handle=c.handle,part=c.part,kind=c.kind,
+                    interval=[c.lo,c.hi]) for c in curves],
+        source_entities=source_entities(doc.modelspace()),
         joint_selection=selection['summary'],
         edges=edges)
     save(out/'geometry.json',data)
