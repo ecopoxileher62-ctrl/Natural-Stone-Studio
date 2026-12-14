@@ -12,17 +12,17 @@
   "properties": {
     "operation": {
       "enum": [
-        "capabilitiesRequest",
-        "analyze_referenceRequest",
-        "validate_boundaryRequest",
-        "editRequest",
-        "validate_designRequest",
-        "evaluate_piece_fitRequest",
-        "evaluate_3d_cutRequest",
-        "nest_batchRequest",
-        "validate_fabricationRequest",
-        "replayRequest",
-        "cancelRequest"
+        "capabilities",
+        "analyze_reference",
+        "validate_boundary",
+        "edit",
+        "validate_design",
+        "evaluate_piece_fit",
+        "evaluate_3d_cut",
+        "nest_batch",
+        "validate_fabrication",
+        "replay",
+        "cancel"
       ]
     },
     "direction": {
