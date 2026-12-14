@@ -10,7 +10,7 @@
 | D07 | Fabrication checks | 2D piece fit, thickness/3D cut, whole-batch nesting separate | Fixed by V2.0 |
 | D08 | QA | Design, fabrication and construction delivery gates independent | Fixed |
 | D09 | Style binding | One immutable original image SHA/profile version per run by default | Fixed |
-| D10 | P/M/S | 35/50/15 area targets and V2.0 ranges; size bands overlap | Fixed target; classification policy open |
+| D10 | P/M/S | V2.0 retains 35/50/15 target and accepted ranges; current visual iteration uses style_priority (ratios reported/advisory) until owner reactivates enforce_targets; preserve selected-reference size/adjacency rhythm and do not distort shapes to force ratios | Product capability fixed; current iteration mode owner-directed 2026-12-09/14 |
 | D11 | W semantics | W special numbering class; interaction with P/M/S and area denominator unresolved | Open; must not exclude area silently |
 | D12 | Effective edges | ≥5 genuine edges; exact angle/merge/curve policy unresolved | Codex G2 evidence + technical review |
 | D13 | Other shape thresholds | acute angle, neck, aspect ratio, curvature, long-seam thresholds | Open; evidence-backed G2/G3 |
@@ -22,6 +22,10 @@
 | D19 | Numbering | P/M/S/W, unique stable IDs; separate detail IDs; reduced display digits | V2.0; exact digit/overflow rule requires controlled policy |
 | D20 | Phase ownership | Codex is primary lead for G0/G2/G3 and later core integration; ChatGPT owns G1 architecture/contracts; WorkBuddy is Codex's supporting execution endpoint for bounded non-overlapping tasks | Owner-directed allocation, 2026-12-14 |
 | D21 | Codex quota protection | Reserve scarce Codex quota for visual-critical computation, core algorithm/geometry implementation and decisive technical review; delegate routine docs, fixtures, mechanical checks, regression execution, adapters, packaging and evidence gathering to WorkBuddy/scripts | Owner-directed allocation; no paid upgrade without consent |
+| D22 | API envelope/payload separation | Common transport envelopes are separate from operation payload schemas; accepted, non-terminal event, completed-result and failed/cancelled error messages have distinct schemas. Generate payload is separately validated. | G1 contract decision; Codex review pending |
+| D23 | Tolerance policy provenance | Every request carries policy ID/version/status and all effective numeric values; result echoes them. Production requires approved policy; candidate/fixture-only is diagnostic-only. | Contract fixed; numeric values Codex G2 must derive |
+| D24 | Result semantic validation | Result must resolve endpoint nodes, close every face cycle, traverse shared seams oppositely, map exactly one adjacency per seam, conserve per-face/region area and reconcile P/M/S summaries. | G1 contract; runtime engine proof pending |
+| D25 | Non-generation operation payload schemas | Generic transport envelopes exist, but analyze/edit/QA/fabrication/nesting payload schemas remain described at API level and must be formalized before each operation is implemented. | NOT VERIFIED; staged before implementation |
 
 ## Risks and controls
 - 0.8.6-dev is recovered audit material, not an approved active source baseline.
@@ -31,7 +35,6 @@
 - No vendor stock specification is approved; fabrication PASS cannot be assumed.
 - Current visual target discrepancy must be handled through a controlled V2.0 update, not by quietly changing machine metrics.
 
-| D22 | API envelope/payload separation | Common transport envelopes are separate from operation payload schemas; accepted, non-terminal event, completed-result and failed/cancelled error messages have distinct schemas. Generate payload is separately validated. | G1 contract decision; Codex review pending |
-| D23 | Tolerance policy provenance | Every request carries policy ID/version/status and all effective numeric values; result echoes them. Production requires approved policy; candidate/fixture-only is diagnostic-only. | Contract fixed; numeric values Codex G2 must derive |
-| D24 | Result semantic validation | Result must resolve endpoint nodes, close every face cycle, traverse shared seams oppositely, map exactly one adjacency per seam, conserve per-face/region area and reconcile P/M/S summaries. | G1 contract; runtime engine proof pending |
-| D25 | Non-generation operation payload schemas | Generic transport envelopes exist, but analyze/edit/QA/fabrication/nesting payload schemas remain described at API level and must be formalized before each operation is implemented. | NOT VERIFIED; staged before implementation |
+
+| D26 | Reusable style library | User-level library stores immutable original image assets and versioned reusable StyleProfiles; project runs pin an exact profile/image snapshot. In-use profile versions are not destructively deleted. | G1 design; implementation G6 |
+| D27 | Current grade-control mode | style_priority reports P/M/S ratios but does not enforce quotas in the current visual iteration; enforce_targets activates V2.0 targets. | Owner-directed current iteration policy; future mode remains available |
