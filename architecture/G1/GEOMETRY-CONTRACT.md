@@ -6,7 +6,7 @@
 - Source units are read from CAD metadata where reliable; if absent or ambiguous, require explicit user selection. No silent unit guessing.
 - Convert input into mm once at the CAD adapter boundary. Every downstream request/result declares units and coordinate-frame ID.
 - Use IEEE-754 binary64 for computation. Serialize decimal coordinates with round-trip-safe precision. Do not round geometry globally for display or export.
-- Precision/tolerances are named, versioned policies. Each run records the policy ID and all effective numeric values.
+- Precision/tolerances are named, versioned policies. Each request carries policy ID, version, status and all effective numeric values; each result echoes the exact same values in its immutable input binding. Production generation requires status=approved. Candidate/fixture-only policies may be used only with diagnostic_only=true and must remain non-production. No numeric production defaults are approved by this G1 document.
 
 ## 2. Geometry representation
 Normalized boundary rings are ordered, oriented sequences of points/curve samples, with source entity references retained. Supported source CAD primitives include line, arc, polyline and supported curve entities; unsupported entities are reported. Any approximation of curves records its chord-error tolerance and source mapping.
@@ -35,9 +35,9 @@ An internal shared seam is referenced by exactly two adjacent faces. A boundary 
 - Outer project boundary is immutable during generation; interior seams may be optimized. Any explicit user boundary edit creates a new boundary revision and is undoable.
 
 ## 5. Precision policy
-The engine must expose named values for: coordinate snap grid, endpoint join tolerance, curve approximation chord error, closure tolerance, intersection tolerance, area conservation tolerance, semantic edge angle threshold, semantic edge merge window and minimum seam length. V2.0 does not lock all these numeric values. G2 must derive and test them; G1 defines the required fields, not guessed values.
+The engine must expose named values for: coordinate_snap_grid_mm, endpoint_join_tolerance_mm, curve_approximation_chord_error_mm, closure_tolerance_mm, intersection_tolerance_mm, area_conservation_tolerance_mm2, semantic_edge_angle_threshold_deg, semantic_edge_merge_window_mm and minimum_seam_length_mm. The request schema requires every effective value and the result must echo them. V2.0 does not lock all numeric values. Codex G2 must derive and test them; G1 defines the required fields, not guessed production defaults.
 
-Do not inherit historical 0.15-degree/140-mm edge-counting settings as accepted constants without current evidence. They may be a candidate policy only. Record actual values and test sensitivity.
+Do not inherit historical 0.15-degree/140-mm edge-counting settings as accepted constants without current evidence. They may be evaluated as candidate policies only. Record actual values and test sensitivity. Numeric values in the current JSON fixtures are explicitly fixture-only placeholders, not recommended or approved software defaults.
 
 ## 6. CAD export contract
 - Outer outline layer: 0A-景观主线, ACI 4.
