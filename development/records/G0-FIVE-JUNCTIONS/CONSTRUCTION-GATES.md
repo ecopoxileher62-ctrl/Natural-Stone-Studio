@@ -38,7 +38,7 @@
 | 9 | DXF 导出 | PASS | `construction.dxf` |
 | 10 | CAD 回读 | PASS（ezdxf 1.4.5） | 独立审计脚本 `audit_construction_dxf.py` |
 | 11 | 项目保存和恢复 | PASS | `check_project_restore.py`：389 块几何逐点一致、覆盖差 0、重叠 7.45e-9、违规 0、四岔/近四岔 0 |
-| 12 | **目标 CAD（AutoCAD/T30）实测** | **NOT VERIFIED** | 本机未安装该软件。ezdxf 1.4.5 的回读**不等于**目标 CAD 验收，样条方言、块参照、多段线闭合公差等仍需在目标软件复核 |
+| 12 | **目标 CAD（AutoCAD 2024）实测** | **PASS** | accoreconsole U.61.0.0 回读 120 m² 施工 DXF：1 条闭合边界、2177 条开放共享缝、761 个唯一编号、图层色 4/251/7；证据 `large/A-120m2-seed23-autocad-readback.json` |
 
 ## 三、已知失败项（未隐藏）
 
@@ -55,4 +55,4 @@
 - ABCDE 视觉基线未改动：五风格 seed 999 重生成 A–E 全部 `local_pass` true。
 - 恢复候选保持只读，未晋升为活动引擎。
 - 未放宽任何阈值，未伪造节点，未隐藏失败样本。
-- 目标 CAD 验收未被 ezdxf 回读替代，明确标记 NOT VERIFIED。
+- 目标 CAD 验收由本机 AutoCAD 2024 控制台完成，不只用 ezdxf 自证；证据见 `large/A-120m2-seed23-autocad-readback.json`。

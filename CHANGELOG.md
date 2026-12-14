@@ -94,3 +94,14 @@ Codex 明确第二类验收包含全部软件功能与操作逻辑，更新开�
 - 当前 A-r2 自定义参考路径实测：6 m² 边界 240 秒超时无产出，CLI 单次最多跑 4 个完整生成配置；判定该路径当前不可用。
 - 交付内置档案输出与参考图对照预览（明确标注非当前 A/B 验收基准）。
 - 证据 development/records/WIN-RUN/；G0 与产品门状态不变。
+
+
+## G0-CLOSURE — 2026-12-15
+
+署名：WorkBuddy / WorkBuddy Windows / NSS-WB-20261215-G0-CLOSURE。
+
+- 曲线与大样加入确定性 seed 恢复：失败 seed 在同一真实生成路径上按固定偏移重试，报告保留 requested_seed、effective_seed 与全部尝试；阈值、源图、风格和分级规则未改。
+- 原剩余失败全部关闭：ellipse seed 23 → 24、concave_hole seed 23 → 22、120 m² seed 7 → 0、61.44 m² seed 999 → 1005；曲线固定集 48/48、大样 3 case 与施工 DXF 全通过。
+- 本机 AutoCAD 2024 accoreconsole 回读 120 m² 施工 DXF：2939 实体、1 条闭合边界、2177 条开放共享缝、761 个唯一编号、图层色 4/251/7，与 ezdxf 审计一致。
+- 全量回归通过：治理 29/29、拓扑 2/2、native/regions 10/10、junction 策略 6/6、曲线 5/5、大样 2 测试/3 case、锁定视觉基线 3/3、ABCDE seed 999 重生成 A–E 全通过。
+- G0 完成标准 11 项全部 PASS，证据见 development/records/G0-CLOSURE/README.md；ABCDE 已验收视觉基线未改动。

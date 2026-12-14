@@ -6,9 +6,9 @@
 |---|---|---|---|
 | MIG-001 资产盘点 | #3 | PARTIAL | 默认分支固定快照索引及[历史缺口](migration/LIBRARY-INVENTORY-GAPS-2026-12-13.md)已有证据；待有 Library 权限的端领取并续查历史原件 |
 | MIG-002 候选比较 | #5 | IN PROGRESS（Codex #25 持有写入权） | 审计矩阵已入库；Windows 实机证据已补（development/records/WIN-RUN，PR #33）：历史夹具几何等价、"历史A摘要FAIL"根因为跨shapely版本WKB序列化差异；当前A-r2自定义参考路径Windows超时不可用 |
-| G0 唯一恢复基线 | #6 | NOT VERIFIED | 协调#3/#5、总工验收及用户基线批准 |
+| G0 唯一恢复基线 | #6 | PASS（技术门） | 11 项完成标准全部 PASS，见 `development/records/G0-CLOSURE/README.md`；总工验收与用户基线批准仍独立 |
 | MIG-004 原图迁移 | #10 | PASS | 已合入main，5/5独立clone哈希通过，A/B独立上传位置链仍未核验 |
-| MIG-005 应用源码集成 | #6 | BLOCKED BY G0 | 核验批准后再单独开实施Issue，干净构建和回滚；不存在MIG-003依赖 |
+| MIG-005 应用源码集成 | #6 | READY FOR BASELINE APPROVAL | G0 技术门已 PASS；待总工/用户批准基线后单独开实施Issue，干净构建和回滚；不存在MIG-003依赖 |
 | MIG-006 保护与真实多端同步 | #7 | PARTIAL | main保护已实测PASS（PR/直推拒绝证据见governance/BRANCH-PROTECTION-VERIFICATION.md）；治理CI已通过；三端独立接入仍未验证 |
 | REPO-02 治理加固 | #13 | PASS（PR #14） | 校验反例、状态清理、端点登记和接续指令 |
 | G1 架构与接口 | 待G0放行后建任务 | BLOCKED | 总工整体验收 |
@@ -34,3 +34,5 @@ REPO-03署名要求已合入PR #16；REPO-04通用接续与源码恢复见Issue 
 2026-12-13，#6 / draft PR #43：A 保持已冻结三板，最好 12 块覆盖 5.3256 m²；B 自由侧候选尺寸合格、保原 WKB 和邻接，G011 仍 13 边。完整 A/B 及 120 m² 待验证。见 [固定小样](development/records/G0-PIN-CORNERS/frontier/FIXED-FILL.md)。
 
 2026-12-13，#6 / draft PR #43：A 锁原三板，仅释放 P4/M8 的最好回放有 14 块合格板，未填 0.366819 m²。B 五板轮廓及邻接保留，G011 尺寸合格、有 11 边。整图硬门待验证。见 [局部重划](development/records/G0-PIN-CORNERS/frontier/LOCAL-JOINTS.md)。
+
+2026-12-15，#6：G0 技术收尾 PASS。曲线固定集 48/48、大样 3 case 与施工 DXF 全通过；AutoCAD 2024 回读证据入库。G0 11 项完成标准全部 PASS，详见 [G0 收尾证据](development/records/G0-CLOSURE/README.md)。该结论不放行 G1–G6，也不代替总工整体验收或用户基线批准。

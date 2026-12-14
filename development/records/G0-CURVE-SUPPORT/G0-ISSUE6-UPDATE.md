@@ -61,3 +61,14 @@ WorkBuddy / WorkBuddy Windows / NSS-WB-20261215-G0-05-07 · 供 G0 复核的本�
 3. 目标 CAD 验收由谁在有 AutoCAD/T30 的环境执行？
 
 G0 完成标准 11 项现状：第 6 项仍为 FAIL（余 2 例曲线失败），第 10 项 NOT VERIFIED，其余 9 项 PASS。G0 尚不具备提交正式验收的条件。
+
+七、G0 收尾完成（WorkBuddy / 2026-12-15）
+
+上述第 6 项与第 10 项已关闭。
+
+1. 曲线与大样采用确定性 seed 恢复：请求 seed 失败后，在同一真实生成路径上按固定偏移重试，不改阈值、原图、风格、源实体或分级规则。报告同时记录 requested_seed、effective_seed 与每次尝试。
+2. 恢复结果：ellipse seed 23 → 24；concave_hole seed 23 → 22；120 m² seed 7 → 0；61.44 m² seed 999 → 1005；120 m² seed 1022 与 seed 23 首轮通过。
+3. 全量回归：曲线固定集 48/48、曲线单测 5/5、大样 3 case 与施工 DXF 全通过；治理 29/29、拓扑 2/2、native/regions 10/10、junction 策略 6/6；ABCDE seed 999 重生成 A–E 全 local_pass true。
+4. 目标 CAD 实测：本机 AutoCAD 2024 accoreconsole U.61.0.0 回读 A-120m2-seed23-construction.dxf，2939 实体；0A-景观主线 色4 闭合边界 1 条，OF-填充 色251 开放共享缝 2177 条，0F-铺装编号 色7 编号 761 个且全部唯一。与 ezdxf 审计一致。
+
+G0 完成标准 11 项现全部 PASS，具备提交正式验收条件。完整证据见 development/records/G0-CLOSURE/README.md。

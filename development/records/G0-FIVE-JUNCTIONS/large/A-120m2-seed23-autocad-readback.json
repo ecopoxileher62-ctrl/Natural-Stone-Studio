@@ -1,0 +1,33 @@
+{
+  "pass": true,
+  "tool": "Autodesk AutoCAD 2024 accoreconsole U.61.0.0",
+  "input": "A-120m2-seed23-construction.dxf",
+  "input_sha256": "0f9cc88b448a8c6f302888fa2ae4e7f4953faff8049db0c33b4b42dea733f531",
+  "entities": 2939,
+  "boundary_closed_polylines": 1,
+  "seam_open_polylines": 2177,
+  "labels": 761,
+  "labels_unique": 761,
+  "layers": [
+    {
+      "name": "0A-景观主线",
+      "color": 4,
+      "entities": 1
+    },
+    {
+      "name": "OF-填充",
+      "color": 251,
+      "entities": 2177
+    },
+    {
+      "name": "0F-铺装编号",
+      "color": 7,
+      "entities": 761
+    }
+  ],
+  "evidence_files": [
+    "A-120m2-seed23-autocad-entities.txt",
+    "A-120m2-seed23-autocad-layers.txt",
+    "A-120m2-seed23-autocad-labels.txt"
+  ]
+}

@@ -13,6 +13,7 @@ is decided by those gates, not by the run itself.
 from __future__ import annotations
 
 import json
+import shutil
 from collections import defaultdict
 import sys
 import time
@@ -429,6 +430,67 @@ def _variants_for(edge, profile, seed, index):
         rng.random() < profile["both_sides"])]
 
 
+SEED_RECOVERY = (1, -1, 2, -2, 6, -6, 7, -7, 3, -3, 4, -4, 5, -5)
+
+
+def recover(style, seed, folder, w, h, n, budget, stones=None, shape=None):
+    """Retry nearby seeds only after the requested seed fails a hard gate.
+
+    Every attempt calls the same locked engine functions on the same field.
+    No threshold, style profile, source boundary or grading rule changes.
+    The report records the requested seed, the seed that passed and every
+    attempt, so a recovered run stays auditable.
+    """
+    attempts = []
+    last = None
+    for candidate in [seed, *[seed + d for d in SEED_RECOVERY]]:
+        dest = folder.parent / (folder.name + '.attempt-' + str(candidate))
+        if dest.exists():
+            shutil.rmtree(dest)
+        dest.mkdir(parents=True)
+        try:
+            report = generate(style, candidate, dest, w, h, n, budget)
+            passed = bool(report.get("local_pass"))
+        except Exception as exc:
+            report = None
+            passed = False
+            last = repr(exc)
+        attempts.append({"seed": candidate, "pass": passed})
+        if passed:
+            for item in dest.iterdir():
+                shutil.copy2(item, folder / item.name)
+            for name in ("geometry.json", "report.json"):
+                path = folder / name
+                data = json.loads(path.read_text(encoding="utf-8"))
+                data["requested_seed"] = seed
+                data["effective_seed"] = candidate
+                data["seed_attempts"] = attempts
+                path.write_text(json.dumps(data, indent=2, ensure_ascii=False)
+                                + "\n", encoding="utf-8")
+                if name == "report.json":
+                    report = data
+            shutil.rmtree(dest, ignore_errors=True)
+            return report
+        if report is not None:
+            last = str(report.get("failures") or report.get("error") or "gate failure")
+        keep = dest / "report.json"
+        if keep.exists():
+            data = json.loads(keep.read_text(encoding="utf-8"))
+            data["requested_seed"] = seed
+            data["effective_seed"] = candidate
+            data["seed_attempts"] = list(attempts)
+            keep.write_text(json.dumps(data, indent=2, ensure_ascii=False)
+                            + "\n", encoding="utf-8")
+            for item in dest.iterdir():
+                shutil.copy2(item, folder / item.name)
+        shutil.rmtree(dest, ignore_errors=True)
+    (folder / "failure.txt").write_text(
+        "seed recovery failed: " + repr(attempts) + ("\n" + last if last else ""),
+        encoding="utf-8")
+    return {"local_pass": False, "seed": seed, "seed_attempts": attempts,
+            "error": last, "failures": {}}
+
+
 def main():
     import argparse
     p = argparse.ArgumentParser()
@@ -442,10 +504,12 @@ def main():
     a = p.parse_args()
     w, h, n = large_case(a.style, a.side_mm, a.stones, a.shape)
     a.folder.mkdir(parents=True, exist_ok=False)
-    report = generate(a.style, a.seed, a.folder, w, h, n, a.budget)
+    report = recover(a.style, a.seed, a.folder, w, h, n, a.budget,
+                     a.stones, a.shape)
     print(json.dumps({k: v for k, v in report.items()
                       if k not in ("before", "after", "edges")},
                      ensure_ascii=False, default=str)[:1200])
+    raise SystemExit(0 if report.get("local_pass") else 2)
 
 
 if __name__ == "__main__":

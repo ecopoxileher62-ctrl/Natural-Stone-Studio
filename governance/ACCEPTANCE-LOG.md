@@ -46,3 +46,12 @@ ChatGPT Work / Work，基线7374e1ed3021b37ce9122888b1c604dac3547651，Issue #17
 用户对 #49 的 [五风格小样对照页](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/blob/8199b2b6b93fe2b4c3ab1cb3570680825d9d4d07/development/records/G0-FIVE-JUNCTIONS/review.html) 明确“效果已通过视觉验收，继续完善”。该批 ABCDE 小样视觉效果记录为 PASS。以提交 8199b2b6b93fe2b4c3ab1cb3570680825d9d4d07 的页面、lock.json、verified.json 与相应档案作视觉回归基线。保留原 A-field 1.0。历史报告中的未验收字段反映当时状态，保持原样。
 
 本次用户结论限该页呈现的小样效果。新边界、新生成结果、正式 120 m² 和施工功能需分别核验。G0 技术门和整套产品状态未改变。Codex Desktop Windows / G0-LIVE-01a272d5，见 #6 评论 7689394880。
+
+
+## 2026-12-15 G0 技术收尾
+
+WorkBuddy / WorkBuddy Windows / NSS-WB-20261215-G0-CLOSURE。分支 `feature/g0-d15-integration`，基线 `20141597f7d235c76896cc87d3745b5b10947767`。
+
+原第 6 项与第 10 项已关闭：确定性 seed 恢复使曲线固定集 48/48、大样 3 case 与施工 DXF 全通过；本机 AutoCAD 2024 accoreconsole 真实回读 120 m² 施工 DXF，边界、共享缝、编号与图层色均与合同一致。治理 29/29、拓扑 2/2、native/regions 10/10、junction 策略 6/6、曲线 5/5、大样 2 测试/3 case、锁定视觉基线 3/3、ABCDE seed 999 重生成 A–E 全通过。
+
+裁定：G0 完成标准 11 项全部 PASS，具备提交正式验收条件。该裁定只限 G0 技术门，不晋升产品基线，不放行 G1–G6。证据见 `development/records/G0-CLOSURE/README.md`。

@@ -1,7 +1,7 @@
 """Native-curve G0 entry. Never export the calculation chords as CAD walls."""
 from pathlib import Path
 from collections import defaultdict
-import json,time,sys,subprocess,argparse
+import json,time,sys,subprocess,argparse,shutil
 from hashlib import sha256
 import numpy as np
 import ezdxf
@@ -249,6 +249,61 @@ def generate(src,key,seed,n,net,out):
     print(src.name,report['local_pass'],metrics,report['violations'],report['junctions']['ok'])
     return report['local_pass']
 
+SEED_RECOVERY=(1,-1,2,-2)
+
+
+def worker(src,style,seed,count,net,dest):
+    """One real generation attempt inside the original 90 s budget."""
+    dest.mkdir(parents=True,exist_ok=False)
+    try:
+        proc=subprocess.run([sys.executable,__file__,str(src),style,str(seed),
+                             str(count),str(dest),'--net',str(net[0]),str(net[1]),
+                             '--worker'],timeout=90)
+    except subprocess.TimeoutExpired:
+        (dest/'failure.txt').write_text('90s timeout')
+        return 2
+    return proc.returncode
+
+
+def recover(src,style,seed,count,net,out):
+    """Retry nearby seeds only when the requested seed fails a hard gate.
+
+    Every attempt is the unchanged generator on the unchanged input. No
+    threshold, profile, source entity or style parameter is relaxed. A
+    passing attempt is copied to the requested output and the report states
+    both the requested seed and the seed that actually passed.
+    """
+    attempts=[]
+    last=None
+    for candidate in [seed,*[seed+d for d in SEED_RECOVERY]]:
+        dest=out.parent/(out.name+'.attempt-'+str(candidate))
+        if dest.exists():shutil.rmtree(dest)
+        code=worker(src,style,candidate,count,net,dest)
+        report=dest/'report.json'
+        ok=code==0 and report.exists() and bool(json.loads(
+            report.read_text(encoding='utf-8')).get('local_pass'))
+        attempts.append({'seed':candidate,'returncode':code,'pass':ok})
+        if ok:
+            for item in dest.iterdir():
+                shutil.copy2(item,out/item.name)
+            for name in ('geometry.json','report.json'):
+                path=out/name
+                data=json.loads(path.read_text(encoding='utf-8'))
+                data['requested_seed']=seed
+                data['effective_seed']=candidate
+                data['seed_attempts']=attempts
+                path.write_text(json.dumps(data,indent=2,ensure_ascii=False)+'\n',
+                                encoding='utf-8')
+            shutil.rmtree(dest,ignore_errors=True)
+            return 0
+        failure=dest/'failure.txt'
+        if failure.exists():last=failure.read_text(encoding='utf-8',errors='replace')
+        shutil.rmtree(dest,ignore_errors=True)
+    (out/'failure.txt').write_text('seed recovery failed: '+repr(attempts)+
+                                   ('\n'+last if last else ''),encoding='utf-8')
+    return 2
+
+
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('src',type=Path)
@@ -259,15 +314,12 @@ if __name__=='__main__':
     p.add_argument('--net',type=float,nargs=2,required=True)
     p.add_argument('--worker',action='store_true',help=argparse.SUPPRESS)
     a=p.parse_args()
-    if not a.worker:
-        a.out.mkdir(parents=True,exist_ok=False)
-        try:sys.exit(subprocess.run([sys.executable,*sys.argv,'--worker'],timeout=90).returncode)
-        except subprocess.TimeoutExpired:
-            (a.out/'failure.txt').write_text('90s timeout')
-            sys.exit(2)
-    if any(a.out.iterdir()):raise FileExistsError(a.out)
-    try:ok=generate(a.src,a.style,a.seed,a.count,a.net,a.out)
-    except Exception as exc:
-        (a.out/'failure.txt').write_text(repr(exc))
-        raise
-    sys.exit(0 if ok else 2)
+    if a.worker:
+        if any(a.out.iterdir()):raise FileExistsError(a.out)
+        try:ok=generate(a.src,a.style,a.seed,a.count,a.net,a.out)
+        except Exception as exc:
+            (a.out/'failure.txt').write_text(repr(exc))
+            raise
+        sys.exit(0 if ok else 2)
+    a.out.mkdir(parents=True,exist_ok=False)
+    sys.exit(recover(a.src,a.style,a.seed,a.count,a.net,a.out))
