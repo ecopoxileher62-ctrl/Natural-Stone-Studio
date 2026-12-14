@@ -1,0 +1,26 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT conversation / GitHub connector",
+  "session_id": "G1-ChatGPT-20261214-18",
+  "task": "G1-RECORD-LATEST-STYLE-PRIORITY-VALIDATION",
+  "issue": 44,
+  "pull_request": 45,
+  "branch": "architecture/g1-contracts",
+  "base_sha": "ae55448d3b9b62516a35b4a336c1e72f2ba959b4",
+  "timestamp": "2026-12-14T13:26:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "summary": "Recorded the latest passing CI for the refined grade-control mode semantic fixture and aligned all G1 checklist references to the current passing run.",
+  "files": [
+    "architecture/G1/G1-REVIEW-CHECKLIST.md",
+    "development/updates/G1-ChatGPT-20261214-18.json"
+  ],
+  "validation": [
+    "Governance CI 49213726912 (pull_request) and 49213721007 (push): PASS on commit 6b005711a70e3b75ed4d1138f1f9fbf72955834d.",
+    "style_priority accepts advisory grade ratios outside V2.0 ranges; enforce_targets rejects the same ratios. The fixture uses a plausible 50/35/15 distribution.",
+    "Draft 2020-12 payload/envelope validation, topology/area semantics, governance/recovery verification and 29/29 governance tests passed.",
+    "Attribution: 14 named update logs / 59 changed paths covered.",
+    "The formal G1 gate remains NOT VERIFIED pending Codex review and G0 dependency release."
+  ],
+  "model": "GPT-6.2",
+  "cost": "No paid upgrades, subscriptions or external compute initiated."
+}
