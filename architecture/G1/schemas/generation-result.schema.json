@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NSS generation result v1.0",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "request_id",
+    "run_id",
+    "status",
+    "engine",
+    "input_binding",
+    "geometry",
+    "qa"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "request_id": {
+      "type": "string"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "queued",
+        "running",
+        "completed",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "engine": {
+      "type": "object",
+      "required": [
+        "name",
+        "version",
+        "build_sha"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "build_sha": {
+          "type": "string"
+        }
+      }
+    },
+    "input_binding": {
+      "type": "object",
+      "required": [
+        "project_revision",
+        "request_sha256",
+        "source_image_sha256",
+        "style_profile_version",
+        "seed"
+      ],
+      "properties": {
+        "project_revision": {
+          "type": "integer"
+        },
+        "request_sha256": {
+          "type": "string"
+        },
+        "source_image_sha256": {
+          "type": "string"
+        },
+        "style_profile_version": {
+          "type": "string"
+        },
+        "seed": {
+          "type": "integer"
+        }
+      }
+    },
+    "geometry": {
+      "type": "object",
+      "required": [
+        "units",
+        "coordinate_frame",
+        "nodes",
+        "seams",
+        "faces",
+        "adjacency"
+      ],
+      "properties": {
+        "units": {
+          "const": "mm"
+        },
+        "coordinate_frame": {
+          "const": "project-local-xy"
+        },
+        "nodes": {
+          "type": "array"
+        },
+        "seams": {
+          "type": "array"
+        },
+        "faces": {
+          "type": "array"
+        },
+        "adjacency": {
+          "type": "array"
+        }
+      }
+    },
+    "qa": {
+      "type": "object",
+      "required": [
+        "design",
+        "fabrication",
+        "delivery"
+      ],
+      "properties": {
+        "design": {
+          "$ref": "#/$defs/gate"
+        },
+        "fabrication": {
+          "$ref": "#/$defs/gate"
+        },
+        "delivery": {
+          "$ref": "#/$defs/gate"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "gate": {
+      "type": "object",
+      "required": [
+        "result",
+        "issues"
+      ],
+      "properties": {
+        "result": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "NOT VERIFIED"
+          ]
+        },
+        "issues": {
+          "type": "array"
+        }
+      }
+    }
+  }
+}
