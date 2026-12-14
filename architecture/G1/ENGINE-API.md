@@ -1,7 +1,7 @@
 # G1 Engine Port API — Draft v1.0
 
 ## 1. Purpose and boundary
-This API is the only supported boundary between the desktop application and the geometry engine. Codex G2 experiments and WorkBuddy G3 implementation share it. The application owns user interaction, project persistence, CAD presentation, command history, numbering registry, detail-sheet layout, statistics presentation and export orchestration. The engine owns canonical geometry/topology, style-conditioned synthesis, generation-stage constraints and machine diagnostics. It must not import UI, CAD canvas, project database or sheet-layout code.
+This API is the only supported boundary between the desktop application and the geometry engine. Codex-led G2 experiments and Codex-led G3 implementation share it; WorkBuddy uses the contract only for Codex-delegated support components. The application owns user interaction, project persistence, CAD presentation, command history, numbering registry, detail-sheet layout, statistics presentation and export orchestration. The engine owns canonical geometry/topology, style-conditioned synthesis, generation-stage constraints and machine diagnostics. It must not import UI, CAD canvas, project database or sheet-layout code.
 
 Default runtime is a local worker process, not a network service. Use versioned JSON messages over a replaceable adapter; newline-delimited JSON over standard input/output is the initial transport proposal. Standard output is protocol-only; diagnostic logs go to standard error. An in-process adapter may be used for unit tests but must implement the same contract.
 
