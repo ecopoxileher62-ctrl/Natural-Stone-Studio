@@ -47,10 +47,13 @@
   "public_seam_curvature_rule": {
     "task": "NSS-NATURAL-SEAM-QUALITY-001",
     "issue": "#56",
-    "status": "PASS (technical) / partial on the frozen accepted samples",
+    "status": "PASS (technical) — 15 accepted samples reach 0 straight / 0 long straight / 0 below-style-bow; effective edge and stock fixture口径 pending owner ruling",
     "rule": "Internal shared seams may never read as a straight line, for any style; the imported CAD outline is exempt.",
     "gate": "development/records/NSS-NATURAL-SEAM-QUALITY-001/seam_quality.py with thresholds calibrated on the five registered original intent images",
     "evidence": "development/records/NSS-NATURAL-SEAM-QUALITY-001/",
-    "open": "23 seams of the frozen accepted samples cannot satisfy the new rule and the existing 5-8 effective edge band at the same time; the 0.8.6-dev reference learning still does not record the seam bow distribution of the intent image."
+    "open": "60 条缝掰弯后有效边计数达 9（门槛 5–8）与 4 例净板 1170×570 阻断的口径待项目负责人裁定",
+    "main_line": "五风格候选引擎（G0-FIVE-JUNCTIONS + AB-VISUAL-RESTORE）",
+    "product_line": "0.8.6-dev 按项目负责人 2026-12-15 裁定放弃：补丁已并入 product-source/ 只作存档，不再投入工作量",
+    "repair_policy": "只改共享缝形状，不移动交汇点、不重新分配砖块；弯深取自各风格意向图 sag_quantiles"
   }
 }

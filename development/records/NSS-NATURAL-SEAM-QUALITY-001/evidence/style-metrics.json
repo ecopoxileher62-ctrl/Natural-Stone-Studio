@@ -8,9 +8,9 @@
       "angle": 0.7041811934709861
     },
     "after": {
-      "ratio": 1.6401450900001129,
-      "spread": 2.6936623186423825,
-      "sag": 0.053299324186124555,
+      "ratio": 1.633541699765982,
+      "spread": 2.7394906552251372,
+      "sag": 0.05348576376885067,
       "opposing": 0.16666666666666666,
       "angle": 0.7041811934709861
     },
@@ -19,6 +19,26 @@
       "spread": 3.910234591820705,
       "sag": 0.05690037097333795,
       "opposing": 0.2
+    },
+    "edge_band": [
+      {
+        "action": "EDGE_BAND_EXCEEDED",
+        "edges": [
+          16,
+          58,
+          66,
+          77
+        ]
+      }
+    ],
+    "graded": {
+      "local_pass": false,
+      "failures": {
+        "OUTSIDE_5_TO_8": 4,
+        "CIRCULAR_EDGES": 4
+      },
+      "net_blocked": 0,
+      "faces": 38
     }
   },
   "A44": {
@@ -33,7 +53,7 @@
       "ratio": 1.4223898408550362,
       "spread": 2.706516327454478,
       "sag": 0.05392178912131736,
-      "opposing": 0.16304347826086957,
+      "opposing": 0.17391304347826086,
       "angle": 0.7704549868145486
     },
     "original": {
@@ -41,6 +61,23 @@
       "spread": 3.910234591820705,
       "sag": 0.05690037097333795,
       "opposing": 0.2
+    },
+    "edge_band": [
+      {
+        "action": "EDGE_BAND_EXCEEDED",
+        "edges": [
+          56
+        ]
+      }
+    ],
+    "graded": {
+      "local_pass": false,
+      "failures": {
+        "OUTSIDE_5_TO_8": 2,
+        "CIRCULAR_EDGES": 2
+      },
+      "net_blocked": 0,
+      "faces": 38
     }
   },
   "A45": {
@@ -52,8 +89,8 @@
       "angle": 0.7124718862257098
     },
     "after": {
-      "ratio": 1.5482528944234688,
-      "spread": 2.8875976985191225,
+      "ratio": 1.5611296118236093,
+      "spread": 2.922650479317274,
       "sag": 0.05231134924211748,
       "opposing": 0.18604651162790697,
       "angle": 0.7124718862257098
@@ -63,6 +100,27 @@
       "spread": 3.910234591820705,
       "sag": 0.05690037097333795,
       "opposing": 0.2
+    },
+    "edge_band": [
+      {
+        "action": "EDGE_BAND_EXCEEDED",
+        "edges": [
+          19,
+          32,
+          66,
+          67,
+          87
+        ]
+      }
+    ],
+    "graded": {
+      "local_pass": false,
+      "failures": {
+        "OUTSIDE_5_TO_8": 1,
+        "CIRCULAR_EDGES": 1
+      },
+      "net_blocked": 0,
+      "faces": 38
     }
   },
   "B43": {
@@ -75,16 +133,38 @@
     },
     "after": {
       "ratio": 1.7264592451319574,
-      "spread": 5.521005821186959,
-      "sag": 0.035015776702649735,
+      "spread": 5.74204583264551,
+      "sag": 0.03664238383150635,
       "opposing": 0.06557377049180328,
-      "angle": 0.6018450740516954
+      "angle": 0.6040729654040068
     },
     "original": {
       "ratio": 1.9772809020104463,
       "spread": 9.915845579580994,
       "sag": 0.03132932047284067,
       "opposing": 0.12280701754385964
+    },
+    "edge_band": [
+      {
+        "action": "EDGE_BAND_EXCEEDED",
+        "edges": [
+          1,
+          3,
+          16,
+          20,
+          32,
+          34
+        ]
+      }
+    ],
+    "graded": {
+      "local_pass": false,
+      "failures": {
+        "OUTSIDE_5_TO_8": 5,
+        "CIRCULAR_EDGES": 5
+      },
+      "net_blocked": 0,
+      "faces": 26
     }
   },
   "B44": {
@@ -97,8 +177,8 @@
     },
     "after": {
       "ratio": 1.5685554958759738,
-      "spread": 4.171650420888551,
-      "sag": 0.03862514729506967,
+      "spread": 4.175205027270603,
+      "sag": 0.038896781251345054,
       "opposing": 0.11864406779661017,
       "angle": 0.7078754346497221
     },
@@ -107,6 +187,29 @@
       "spread": 9.915845579580994,
       "sag": 0.03132932047284067,
       "opposing": 0.12280701754385964
+    },
+    "edge_band": [
+      {
+        "action": "EDGE_BAND_EXCEEDED",
+        "edges": [
+          6,
+          12,
+          20,
+          35,
+          50,
+          51,
+          60
+        ]
+      }
+    ],
+    "graded": {
+      "local_pass": false,
+      "failures": {
+        "OUTSIDE_5_TO_8": 5,
+        "CIRCULAR_EDGES": 5
+      },
+      "net_blocked": 1,
+      "faces": 26
     }
   },
   "B45": {
@@ -118,17 +221,44 @@
       "angle": 0.7747465570581076
     },
     "after": {
-      "ratio": 1.8335014651338888,
-      "spread": 4.059431166572455,
-      "sag": 0.02729409310047309,
+      "ratio": 1.844220686169921,
+      "spread": 3.968067954967262,
+      "sag": 0.028172900048114853,
       "opposing": 0.06779661016949153,
-      "angle": 0.752207083938936
+      "angle": 0.7747465570581076
     },
     "original": {
       "ratio": 1.9772809020104463,
       "spread": 9.915845579580994,
       "sag": 0.03132932047284067,
       "opposing": 0.12280701754385964
+    },
+    "edge_band": [
+      {
+        "action": "EDGE_BAND_EXCEEDED",
+        "edges": [
+          5,
+          9,
+          11,
+          16,
+          17,
+          23,
+          28,
+          32,
+          40,
+          44,
+          54
+        ]
+      }
+    ],
+    "graded": {
+      "local_pass": false,
+      "failures": {
+        "OUTSIDE_5_TO_8": 7,
+        "CIRCULAR_EDGES": 6
+      },
+      "net_blocked": 2,
+      "faces": 26
     }
   },
   "C43": {
@@ -151,6 +281,23 @@
       "spread": 3.5395468148781535,
       "sag": 0.06732301930130838,
       "opposing": 0.23563218390804597
+    },
+    "edge_band": [
+      {
+        "action": "EDGE_BAND_EXCEEDED",
+        "edges": [
+          124
+        ]
+      }
+    ],
+    "graded": {
+      "local_pass": false,
+      "failures": {
+        "OUTSIDE_5_TO_8": 1,
+        "CIRCULAR_EDGES": 1
+      },
+      "net_blocked": 0,
+      "faces": 43
     }
   },
   "C44": {
@@ -162,17 +309,37 @@
       "angle": 0.6911195166060631
     },
     "after": {
-      "ratio": 1.3901747442198058,
-      "spread": 2.4661016208377697,
-      "sag": 0.06704728302211796,
+      "ratio": 1.4098344357421815,
+      "spread": 2.328411753811867,
+      "sag": 0.06615359658952072,
       "opposing": 0.23076923076923078,
-      "angle": 0.6769968272729852
+      "angle": 0.6911195166060631
     },
     "original": {
       "ratio": 1.5187103594080338,
       "spread": 3.5395468148781535,
       "sag": 0.06732301930130838,
       "opposing": 0.23563218390804597
+    },
+    "edge_band": [
+      {
+        "action": "EDGE_BAND_EXCEEDED",
+        "edges": [
+          2,
+          57,
+          82,
+          122
+        ]
+      }
+    ],
+    "graded": {
+      "local_pass": false,
+      "failures": {
+        "OUTSIDE_5_TO_8": 2,
+        "CIRCULAR_EDGES": 2
+      },
+      "net_blocked": 0,
+      "faces": 43
     }
   },
   "C45": {
@@ -195,6 +362,23 @@
       "spread": 3.5395468148781535,
       "sag": 0.06732301930130838,
       "opposing": 0.23563218390804597
+    },
+    "edge_band": [
+      {
+        "action": "EDGE_BAND_EXCEEDED",
+        "edges": [
+          94
+        ]
+      }
+    ],
+    "graded": {
+      "local_pass": false,
+      "failures": {
+        "OUTSIDE_5_TO_8": 1,
+        "CIRCULAR_EDGES": 1
+      },
+      "net_blocked": 0,
+      "faces": 43
     }
   },
   "D43": {
@@ -206,17 +390,38 @@
       "angle": 0.6386249666574442
     },
     "after": {
-      "ratio": 1.361649901414468,
-      "spread": 2.2961219729566213,
-      "sag": 0.06365096756515395,
-      "opposing": 0.13043478260869565,
-      "angle": 0.6346666297332811
+      "ratio": 1.3407056227666476,
+      "spread": 2.462919097736285,
+      "sag": 0.06830898407231716,
+      "opposing": 0.14492753623188406,
+      "angle": 0.6386249666574442
     },
     "original": {
       "ratio": 1.6327501738081784,
       "spread": 3.027493870897774,
       "sag": 0.06814801827680274,
       "opposing": 0.25
+    },
+    "edge_band": [
+      {
+        "action": "EDGE_BAND_EXCEEDED",
+        "edges": [
+          0,
+          41,
+          43,
+          56,
+          65
+        ]
+      }
+    ],
+    "graded": {
+      "local_pass": false,
+      "failures": {
+        "OUTSIDE_5_TO_8": 6,
+        "CIRCULAR_EDGES": 5
+      },
+      "net_blocked": 1,
+      "faces": 30
     }
   },
   "D44": {
@@ -228,10 +433,10 @@
       "angle": 0.5877657011513593
     },
     "after": {
-      "ratio": 1.2491888636809199,
-      "spread": 2.4557993021876903,
-      "sag": 0.07235357039047667,
-      "opposing": 0.2028985507246377,
+      "ratio": 1.2382310372464502,
+      "spread": 2.5331474544892343,
+      "sag": 0.07085211648538542,
+      "opposing": 0.21739130434782608,
       "angle": 0.5877657011513593
     },
     "original": {
@@ -239,6 +444,25 @@
       "spread": 3.027493870897774,
       "sag": 0.06814801827680274,
       "opposing": 0.25
+    },
+    "edge_band": [
+      {
+        "action": "EDGE_BAND_EXCEEDED",
+        "edges": [
+          21,
+          27,
+          30
+        ]
+      }
+    ],
+    "graded": {
+      "local_pass": false,
+      "failures": {
+        "OUTSIDE_5_TO_8": 4,
+        "CIRCULAR_EDGES": 4
+      },
+      "net_blocked": 0,
+      "faces": 30
     }
   },
   "D45": {
@@ -250,17 +474,39 @@
       "angle": 0.5717928031065656
     },
     "after": {
-      "ratio": 1.3792815289864349,
-      "spread": 2.2196029255975516,
-      "sag": 0.06593411304492018,
-      "opposing": 0.17647058823529413,
-      "angle": 0.5608024689358979
+      "ratio": 1.4129469257750273,
+      "spread": 2.2697735743265186,
+      "sag": 0.06735136851239429,
+      "opposing": 0.19117647058823528,
+      "angle": 0.5717928031065656
     },
     "original": {
       "ratio": 1.6327501738081784,
       "spread": 3.027493870897774,
       "sag": 0.06814801827680274,
       "opposing": 0.25
+    },
+    "edge_band": [
+      {
+        "action": "EDGE_BAND_EXCEEDED",
+        "edges": [
+          0,
+          36,
+          48,
+          56,
+          61,
+          69
+        ]
+      }
+    ],
+    "graded": {
+      "local_pass": false,
+      "failures": {
+        "OUTSIDE_5_TO_8": 9,
+        "CIRCULAR_EDGES": 9
+      },
+      "net_blocked": 0,
+      "faces": 30
     }
   },
   "E43": {
@@ -272,10 +518,10 @@
       "angle": 0.7802878341490025
     },
     "after": {
-      "ratio": 1.5814538630045525,
-      "spread": 2.8536553776392832,
-      "sag": 0.09440991659514245,
-      "opposing": 0.18292682926829268,
+      "ratio": 1.5979771817366064,
+      "spread": 2.8422620261330938,
+      "sag": 0.09472338947225722,
+      "opposing": 0.1951219512195122,
       "angle": 0.7802878341490025
     },
     "original": {
@@ -283,6 +529,23 @@
       "spread": 3.791698176623813,
       "sag": 0.09603505890689185,
       "opposing": 0.125
+    },
+    "edge_band": [
+      {
+        "action": "EDGE_BAND_EXCEEDED",
+        "edges": [
+          79
+        ]
+      }
+    ],
+    "graded": {
+      "local_pass": false,
+      "failures": {
+        "OUTSIDE_5_TO_8": 2,
+        "CIRCULAR_EDGES": 2
+      },
+      "net_blocked": 0,
+      "faces": 35
     }
   },
   "E44": {
@@ -294,7 +557,7 @@
       "angle": 0.8150804272655681
     },
     "after": {
-      "ratio": 1.5672366307352468,
+      "ratio": 1.564301543608598,
       "spread": 2.8493011922080567,
       "sag": 0.09400879734189527,
       "opposing": 0.15853658536585366,
@@ -305,6 +568,23 @@
       "spread": 3.791698176623813,
       "sag": 0.09603505890689185,
       "opposing": 0.125
+    },
+    "edge_band": [
+      {
+        "action": "EDGE_BAND_EXCEEDED",
+        "edges": [
+          76
+        ]
+      }
+    ],
+    "graded": {
+      "local_pass": false,
+      "failures": {
+        "OUTSIDE_5_TO_8": 2,
+        "CIRCULAR_EDGES": 2
+      },
+      "net_blocked": 0,
+      "faces": 35
     }
   },
   "E45": {
@@ -316,10 +596,10 @@
       "angle": 0.7604238369949254
     },
     "after": {
-      "ratio": 1.521281060012722,
-      "spread": 2.976032641533053,
-      "sag": 0.09350858249895805,
-      "opposing": 0.21951219512195122,
+      "ratio": 1.5221210612649587,
+      "spread": 2.9799522601956974,
+      "sag": 0.09413514600449577,
+      "opposing": 0.23170731707317074,
       "angle": 0.7604238369949254
     },
     "original": {
@@ -327,6 +607,26 @@
       "spread": 3.791698176623813,
       "sag": 0.09603505890689185,
       "opposing": 0.125
+    },
+    "edge_band": [
+      {
+        "action": "EDGE_BAND_EXCEEDED",
+        "edges": [
+          4,
+          30,
+          40,
+          63
+        ]
+      }
+    ],
+    "graded": {
+      "local_pass": false,
+      "failures": {
+        "OUTSIDE_5_TO_8": 5,
+        "CIRCULAR_EDGES": 5
+      },
+      "net_blocked": 0,
+      "faces": 35
     }
   }
 }

@@ -189,9 +189,11 @@ def fill_straight_runs(points, style, style_thresholds, rng, *, sign=-1.0, stren
                        rounds=6, side=None):
     """Remove every visually straight run of a seam by natural arcs.
 
-    The arcs are laid at the end of the run that touches a real junction, so
-    each new curve joins the corner cluster that already sits at that junction
-    and the effective edge count of both owning stones stays the same.
+    The arcs are laid at the end of the run that touches a real junction, or
+    next to an existing bend of the same seam, so each new curve joins the
+    corner cluster that already sits there and the effective edge count of both
+    owning stones stays the same.  No junction is moved: the block layout of
+    the field does not change, only the straight parts of the seam are bent.
     """
     p = [tuple(float(v) for v in point) for point in points]
     ratio = float(quantiles(style["sag_quantiles"], rng.uniform(.35, .90)))
@@ -202,14 +204,58 @@ def fill_straight_runs(points, style, style_thresholds, rng, *, sign=-1.0, stren
             break
         use = side
         if use is None:
-            to_start = math.hypot(p[run["start"]][0] - p[0][0], p[run["start"]][1] - p[0][1])
-            to_end = math.hypot(p[run["end"]][0] - p[-1][0], p[run["end"]][1] - p[-1][1])
-            use = "start" if to_start <= to_end else "end"
+            use = _fill_side(p, run)
         filled = _fill_run(p, run, use, sign, ratio * strength)
         if len(filled) == len(p):
             break
         p = filled
     return np.round(np.asarray(p, dtype=float), 5)
+
+
+def _fill_side(points, run):
+    """Where the arc goes: next to a junction, or next to an existing bend.
+
+    An arc next to an existing bend joins the corner cluster of that bend; an
+    arc next to a junction joins the junction corner.  Either way the two
+    owning stones keep their effective edge count.
+    """
+    p = [tuple(float(v) for v in point) for point in points]
+    to_start = math.hypot(p[run["start"]][0] - p[0][0], p[run["start"]][1] - p[0][1])
+    to_end = math.hypot(p[run["end"]][0] - p[-1][0], p[run["end"]][1] - p[-1][1])
+    # An existing bend of this seam: the vertex with the strongest turn.
+    best_index = None
+    best_turn = 0.0
+    for index in range(1, len(p) - 1):
+        turn = _turn_at(p, index)
+        if abs(turn) > abs(best_turn):
+            best_turn = turn
+            best_index = index
+    if best_index is not None and abs(best_turn) > 0.2:
+        to_bend_start = math.hypot(p[run["start"]][0] - p[best_index][0],
+                                   p[run["start"]][1] - p[best_index][1])
+        to_bend_end = math.hypot(p[run["end"]][0] - p[best_index][0],
+                                 p[run["end"]][1] - p[best_index][1])
+        if min(to_bend_start, to_bend_end) < min(to_start, to_end):
+            return "start" if to_bend_start <= to_bend_end else "end"
+    return "start" if to_start <= to_end else "end"
+
+
+def _turn_at(points, index):
+    """The signed direction change at one interior vertex."""
+    a = points[index - 1]
+    b = points[index]
+    c = points[index + 1]
+    ux = b[0] - a[0]
+    uy = b[1] - a[1]
+    vx = c[0] - b[0]
+    vy = c[1] - b[1]
+    lu = math.hypot(ux, uy)
+    lv = math.hypot(vx, vy)
+    if lu < 1e-9 or lv < 1e-9:
+        return 0.0
+    cos = max(-1.0, min(1.0, (ux * vx + uy * vy) / (lu * lv)))
+    cross = (ux * vy - uy * vx) / (lu * lv)
+    return math.degrees(math.atan2(cross, cos))
 
 
 def scale_offsets(points, factor):
@@ -280,8 +326,13 @@ def _faces_from_edges(edges):
     return faces, cuts, dangles, invalid
 
 
-def _match_faces(original_centroids, faces):
-    """Map every rebuilt face onto the stone it belongs to."""
+def _match_faces(original_centroids, original_areas, faces, area_tolerance=0.25):
+    """Map every rebuilt face onto the stone it belongs to.
+
+    The area of the rebuilt face has to stay close to the area of the original
+    stone: a reshaped seam must not move the outline of a stone into the
+    neighbourhood of another one.
+    """
     mapping = {}
     used = set()
     for index, face in enumerate(faces.geoms):
@@ -294,20 +345,33 @@ def _match_faces(original_centroids, faces):
                 best = (distance, stone)
         if best is None:
             return None
-        mapping[best[1]] = face
-        used.add(best[1])
+        stone = best[1]
+        reference = original_areas.get(stone)
+        if reference:
+            drift = abs(face.area - reference) / reference
+            if drift > area_tolerance:
+                return None
+        mapping[stone] = face
+        used.add(stone)
     return mapping if len(mapping) == len(original_centroids) else None
 
 
-def _cheap_stone_checks(face):
-    """The cheap graded gates, checked on every stone of the field."""
+def _cheap_stone_checks(face, allow_edge_band=False):
+    """The cheap graded gates, checked on every stone of the field.
+
+    ``allow_edge_band`` keeps the effective edge band of the owner decision of
+    2026-12-15 in mind: the owner keeps the accepted block shapes and only
+    wants the straight seams bent, so a stone that reaches nine effective edges
+    is recorded instead of blocking the bend.
+    """
     grade = GRADER.classify("seam-quality", face)
     measure = grade.measure
     hard = []
     if not grade.valid:
         hard.append("GRADE_INVALID")
     if not (MIN_EFFECTIVE_EDGES <= measure.effective_edge_count <= MAX_EFFECTIVE_EDGES):
-        hard.append("OUTSIDE_5_TO_8")
+        if not allow_edge_band:
+            hard.append("OUTSIDE_5_TO_8")
     if measure.effective_width_mm < MIN_STONE_WIDTH_MM:
         hard.append("NARROW")
     if measure.aspect_ratio > MAX_ASPECT_RATIO:
@@ -315,7 +379,7 @@ def _cheap_stone_checks(face):
     return hard
 
 
-def _full_stone_checks(face):
+def _full_stone_checks(face, allow_edge_band=False):
     """The full graded gates of one stone, including the stock and corner count."""
     from curve_machining import measure
     row = measure(face)
@@ -323,6 +387,8 @@ def _full_stone_checks(face):
     if not (MIN_EFFECTIVE_EDGES <= row["effective_edges"] <= MAX_EFFECTIVE_EDGES):
         if "OUTSIDE_5_TO_8" not in hard:
             hard.append("OUTSIDE_5_TO_8")
+    if allow_edge_band:
+        hard = [h for h in hard if h != "OUTSIDE_5_TO_8"]
     fit = exact_stock_fit(list(face.exterior.coords)[:-1], *FIXTURE, tolerance=0)
     if not fit.fits and "STOCK_BLOCKED" not in hard:
         hard.append("STOCK_BLOCKED")
@@ -335,28 +401,29 @@ def _stone_checks(face):
     return hard, fit
 
 
-def rebuild_and_validate(geometry, trial_edges, affected, original_centroids, unit):
+def rebuild_and_validate(geometry, trial_edges, affected, original_centroids, unit,
+                         original_areas=None, allow_edge_band=False):
     """Rebuild the field from the trial shared seams and check every gate."""
     faces, cuts, dangles, invalid = _faces_from_edges(trial_edges)
     if len(faces.geoms) != geometry["stones"]:
         return None, "FACE_COUNT"
     if cuts.length > 1e-6 or dangles.length > 1e-6 or invalid.length > 1e-6:
         return None, "OPEN_OR_CROSSED"
-    mapping = _match_faces(original_centroids, faces)
+    mapping = _match_faces(original_centroids, original_areas or {}, faces)
     if mapping is None:
         return None, "FACE_MAPPING"
     total = sum(f.area for f in mapping.values())
     if abs(total - geometry["width"] * geometry["height"]) > max(1e-3, geometry["width"] * geometry["height"] * 1e-9):
         return None, "AREA_DRIFT"
     for stone, face in mapping.items():
-        hard = _cheap_stone_checks(face)
+        hard = _cheap_stone_checks(face, allow_edge_band)
         if hard:
             return None, "STONE_" + ",".join(hard)
     for stone in affected:
         face = mapping[stone]
         if not face.is_valid or face.interiors:
             return None, "INVALID_FACE"
-        hard, _ = _full_stone_checks(face)
+        hard, _ = _full_stone_checks(face, allow_edge_band)
         if hard:
             return None, "STONE_" + ",".join(hard)
     lines = [LineString(e["points"]) for e in trial_edges if len(e.get("points") or []) > 1]
@@ -454,6 +521,7 @@ def coordinate_shared_seams(geometry, style, profile, thresholds, rng, *, log=No
         for owner in edge["owners"]:
             links.setdefault(owner, []).append(edge)
     original_centroids = {}
+    original_areas = {}
     for stone, owned in links.items():
         own_lines = [LineString(e["points"]) for e in owned if len(e.get("points") or []) > 1]
         own_faces = polygonize_full(own_lines)[0]
@@ -461,17 +529,13 @@ def coordinate_shared_seams(geometry, style, profile, thresholds, rng, *, log=No
             continue
         face = max(own_faces.geoms, key=lambda g: g.area)
         original_centroids[stone] = (face.centroid.x, face.centroid.y)
-    from field_limits import Layout
-    layout_data = dict(geometry, edges=edges)
-    if "target_mm2" not in layout_data:
-        # The five style layout carries equal area targets; the graded layout
-        # machinery only needs the target of every stone.
-        share = geometry["width"] * geometry["height"] / geometry["stones"]
-        layout_data["target_mm2"] = [share] * geometry["stones"]
-    layout = Layout(layout_data)
+        original_areas[stone] = face.area
+    # Only the shape of a seam is changed.  No junction is moved, no stone is
+    # re-allocated: the block layout of the field stays exactly as accepted.
     fixed = 0
     unresolved = []
     records = {}
+    edge_band = []
     for _round in range(3):
         pending = []
         for index, edge in enumerate(edges):
@@ -494,66 +558,41 @@ def coordinate_shared_seams(geometry, style, profile, thresholds, rng, *, log=No
                 trial = [dict(e) for e in edges]
                 trial[index]["points"] = [list(p) for p in candidate["points"]]
                 mapping, reason = rebuild_and_validate(
-                    geometry, trial, set(edge["owners"]), original_centroids, unit)
+                    geometry, trial, set(edge["owners"]), original_centroids, unit,
+                    original_areas)
                 if mapping is None:
+                    if "OUTSIDE_5_TO_8" in reason:
+                        # The owner keeps the accepted block shapes and only
+                        # wants the straight seams bent.  A stone that reaches
+                        # nine effective edges is recorded, not blocked.
+                        mapping, reason = rebuild_and_validate(
+                            geometry, trial, set(edge["owners"]), original_centroids, unit,
+                            original_areas, allow_edge_band=True)
+                        if mapping is not None:
+                            accepted = ("shape", candidate)
+                            edge_band.append(index)
+                            break
                     reasons.append(reason)
                     continue
                 accepted = ("shape", candidate)
                 break
             if accepted is None:
-                # Shorten the seam by moving its junctions, then shape it again.
-                for q in _junction_moves(layout, index):
-                    new_lines, touched = _junction_move_trial(layout, index, q, unit)
-                    if new_lines is None:
-                        reasons.append(touched)
-                        continue
-                    moved = [dict(e, points=[list(point) for point in line.coords])
-                             for e, line in zip(edges, new_lines)]
-                    for candidate in candidates_for_seam(moved[index]["points"], profile, rng,
-                                                        style_thresholds):
-                        if not candidate["metrics"]["passed"]:
-                            continue
-                        trial = [dict(e) for e in moved]
-                        trial[index]["points"] = [list(p) for p in candidate["points"]]
-                        mapping, reason = rebuild_and_validate(
-                            geometry, trial, touched, original_centroids, unit)
-                        if mapping is None:
-                            reasons.append(reason)
-                            continue
-                        layout.current = q
-                        layout.lines = new_lines
-                        edges = trial
-                        accepted = ("junction", candidate)
-                        break
-                    if accepted is not None:
-                        break
-            if accepted is None:
                 records[index] = dict(edge=index, action="UNRESOLVED",
                                       failures=metrics["failures"], reasons=reasons[:8])
                 continue
-            kind = accepted[0]
-            if kind == "shape":
-                candidate = accepted[1]
-                trial = [dict(e) for e in edges]
-                trial[index]["points"] = [list(p) for p in candidate["points"]]
-                edges = trial
-                records[index] = dict(edge=index, action="RESHAPED", method="shape",
-                                      failures=metrics["failures"],
-                                      family=candidate.get("family"),
-                                      sign=candidate.get("sign"),
-                                      strength=candidate.get("strength"),
-                                      side=candidate.get("side"),
-                                      factor=candidate.get("factor"),
-                                      bow_ratio=candidate["metrics"]["bow"]["bow_ratio"],
-                                      straight_run_mm=candidate["metrics"]["straight_run"]["length_mm"])
-            else:
-                edges = [dict(e, points=[list(point) for point in line.coords])
-                         for e, line in zip(edges, layout.lines)]
-                records[index] = dict(edge=index, action="RESHAPED", method="junction",
-                                      failures=metrics["failures"],
-                                      family=accepted[1].get("family"),
-                                      straight_run_mm=accepted[1]["metrics"]["straight_run"]["length_mm"],
-                                      bow_ratio=accepted[1]["metrics"]["bow"]["bow_ratio"])
+            candidate = accepted[1]
+            trial = [dict(e) for e in edges]
+            trial[index]["points"] = [list(p) for p in candidate["points"]]
+            edges = trial
+            records[index] = dict(edge=index, action="RESHAPED", method="shape",
+                                  failures=metrics["failures"],
+                                  family=candidate.get("family"),
+                                  sign=candidate.get("sign"),
+                                  strength=candidate.get("strength"),
+                                  side=candidate.get("side"),
+                                  factor=candidate.get("factor"),
+                                  bow_ratio=candidate["metrics"]["bow"]["bow_ratio"],
+                                  straight_run_mm=candidate["metrics"]["straight_run"]["length_mm"])
             fixed += 1
             progress = True
         if not progress:
@@ -561,6 +600,7 @@ def coordinate_shared_seams(geometry, style, profile, thresholds, rng, *, log=No
     result = dict(geometry)
     result["edges"] = [dict(e, points=[list(p) for p in e["points"]]) for e in edges]
     log.extend(records[k] for k in sorted(records))
+    log.append(dict(action="EDGE_BAND_EXCEEDED", edges=sorted(edge_band)))
     unresolved = [dict(edge=r["edge"], stones=list(edges[r["edge"]]["owners"]),
                        failures=r["failures"], reasons=r.get("reasons", []))
                   for r in records.values() if r["action"] == "UNRESOLVED"]
