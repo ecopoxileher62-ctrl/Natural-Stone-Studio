@@ -9,7 +9,7 @@ This checklist distinguishes document completeness from formal gate release. G1 
 | Canonical project/domain model | DOMAIN-MODEL | PASS — documented |
 | Coordinate/unit/source preservation contract | GEOMETRY-CONTRACT | PASS — documented |
 | Unique shared seam and closed face topology | DOMAIN-MODEL, GEOMETRY-CONTRACT, result schema | PASS — documented |
-| Versioned engine request/result contract | ENGINE-API and JSON schemas | PASS — draft contract documented |
+| Versioned engine request/result contract including explicit boundary_segments | ENGINE-API and JSON schemas | PASS — draft contract documented |
 | Schema syntax and local reference checks | Remote readback + custom smoke checker | PASS — limited structural checks only |
 | Full JSON Schema meta-validation and full fixture validation | No standards-compliant validator run yet | NOT VERIFIED |
 | Application workflow and visible state model | APPLICATION-WORKFLOW | PASS — documented |
