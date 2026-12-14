@@ -109,4 +109,4 @@ Then emits zero or more job events and exactly one terminal job event/result. A 
 - examples/generation-request.valid.json and generation-result.valid.json
 - examples/generation-request.invalid-min-edges.json and generation-result.invalid-gate.json
 
-The JSON files have been parsed on remote readback. Full JSON Schema meta-validation and positive/negative fixture validation are still NOT RUN. Do not claim schema conformance until a validator and fixture suite are added to the repository CI or run in a documented development environment.
+A standards-based validator is now wired into `.github/workflows/governance.yml` through `tools/validate_g1_schemas.py`. It performs Draft 2020-12 meta-schema checks, validates positive/negative request and result fixtures, checks P/M/S target semantics, and verifies face boundary cycles, canonical seam references, adjacency and node incidence. The script is intended to run in CI; its first result for the current branch is pending. This contract validation does not execute the geometry engine or prove visual/fabrication correctness.
