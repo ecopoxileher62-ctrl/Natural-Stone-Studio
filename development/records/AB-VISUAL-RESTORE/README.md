@@ -109,3 +109,5 @@ python development/records/AB-VISUAL-RESTORE/stock_export_gate.py final-stones.g
 [P09 错位咬合小样](P09-BRIDGE.md)已生成，等待用户视觉确认后再推进。
 
 [当前 A 整片生成小样](A-FIELD.md)上批 P09 视觉被否决，三张独立生成小样待确认，未放行施工。
+
+[A-field-1.0 已锁定](A-FIELD-LOCK.md)用户确认前三张接近意向。五张可回放，保留原三张，级配与施工未放行。

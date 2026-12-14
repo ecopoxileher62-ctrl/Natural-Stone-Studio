@@ -1,0 +1,39 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A · 1.0 铺装小样</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f3ed;color:#213e34;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1160px;margin:auto;padding:12px 18px 36px}
+header,nav,section{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px}h1{font-size:22px;margin:4px 0}small,footer{color:#4c6158;font-size:13px}
+button,a{font:inherit;color:inherit;padding:7px 13px;border:1px solid #bfd0c6;background:white;border-radius:6px;text-decoration:none;cursor:pointer}
+button[aria-pressed=true]{background:#1a4337;color:white;border-color:#1a4337}button:hover,a:hover{border-color:#386755}
+nav{justify-content:start;position:sticky;top:0;background:#f3f3ed;padding:10px 0}section{padding-bottom:12px}
+img{width:100%;display:block}summary{cursor:pointer;padding:9px 0;font-weight:600}#stats{padding:9px 0}
+footer{border-top:1px solid #bcc6bf;margin-top:14px;padding-top:10px}
+@media(max-width:630px){main{padding:9px}nav{gap:4px}button,a{padding:7px;font-size:13px}#stats{font-size:13px}}
+</style>
+<main><header><h1>原始 A · 生成算法 1.0</h1><small>每张 6 m²　38 块　实测 CAD 回读</small></header>
+<nav id="samples" aria-label="切换铺装小样"></nav>
+<section><strong id="name"></strong><div><button id="now">锁定版</button> <button id="prev">已确认版</button> <a id="cad">下载锁定版 DXF</a></div></section>
+<img id="art" alt="铺装回读图"><div id="stats"></div>
+<details open><summary>查看原始意向图 A</summary><img src="__REF__" alt="完整原始 A"></details>
+<footer>前 3 张可原位切换已确认版，后 2 张用于独立验证。全部通过本轮几何及净板试算。大板占比不足，部分小板仍聚集。仅供比对，不能用于施工下单。</footer></main>
+<script>
+const rows=__DATA__,el=id=>document.getElementById(id);
+let active=0;
+function show(i,before=false){
+ active=i;
+ const r=rows[i], prev=before&&!!r.prev;
+ el('art').src=prev?r.prev:r.art;
+ el('prev').hidden=!r.prev;
+ el('now').setAttribute('aria-pressed',String(!prev));
+ el('prev').setAttribute('aria-pressed',String(prev));
+ el('name').textContent=(prev?'已确认版':'锁定版')+' · '+r.w+' × '+r.h+' mm';
+ el('stats').textContent='锁定版小板面积占比 '+r.share+'%　触发小板聚集检查的砖从 '+r.old+' 块降至 '+r.new+' 块';
+ el('cad').href=r.dxf;
+ el('cad').download='A-1.0-'+r.seed+'-check.dxf';
+ Array.from(el('samples').children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+}
+rows.forEach((r,i)=>{const b=document.createElement('button');b.textContent=i<3?'小样 '+(i+1):'验证 '+(i-2);b.onclick=()=>show(i);el('samples').append(b)});
+el('now').onclick=()=>show(active);
+el('prev').onclick=()=>show(active,true);
+show(0);
+</script></html>
