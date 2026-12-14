@@ -1,25 +1,61 @@
-# G1 Architecture Contract (Draft)
-Issue #44 | Base ae55448d3b9b62516a35b4a336c1e72f2ba959b4
+# G1 Architecture Contract — Natural Stone Studio
+Status: DRAFT / G1 IN PROGRESS. Tracking Issue #44 and PR #45.
+Product authority: V2.0 Master Specification. Current main/base: ae55448d3b9b62516a35b4a336c1e72f2ba959b4.
 
-## Direction
-Natural Stone Studio is a desktop application around a replaceable, versioned local geometry engine. The application owns user workflow, projects, CAD adapters, reference/material libraries, editing orchestration, QA presentation, numbering/details/statistics and exports. The engine owns geometric synthesis, topology, shared seams and geometry/fabrication diagnostics. No UI imports engine internals.
+## 1. Product architecture
+Natural Stone Studio is a desktop-first engineering application built around a replaceable, versioned geometry engine. The application layer owns project lifecycle, CAD adapters, reference/style library, material inputs, user workflow, editing commands, QA presentation, numbering/details/statistics and drawing/export orchestration. The engine owns geometry normalization, layout/shape synthesis, canonical topology/shared seams, generation-stage constraints and machine-verifiable geometry diagnostics. Fabrication and delivery services consume the same canonical domain model and engine port.
 
-## Layers
-Desktop UI/workflow → application services → versioned ports/adapters → domain model → geometry engine. Persistence stores project manifests, immutable source assets, normalized boundaries, versioned results, command history, QA reports and export manifests.
+Logical layers:
+1. Presentation: desktop shell, project navigator, CAD canvas, style/material dialogs, generation workspace, QA panels, edit tools, drawing sheets and reports.
+2. Application services: project controller, CAD import, reference library, material catalog, generation jobs, edit command coordinator, QA orchestrator, numbering/detail registry, statistics and export.
+3. Ports/adapters: versioned engine API, CAD readers/writers, optional DWG converter, storage, report/export formats.
+4. Canonical domain: project, source assets, regions, boundaries, nodes, seams, faces, adjacency, style profiles, fabrication specs, runs, edits, QA, numbering, details, nesting and exports.
+5. Engine: geometry kernel, boundary model, layout, shape synthesis, seam coordination, generation-stage grade/fabrication constraints and design QA.
 
-## M1-M6
-- M1 Project/CAD: new/open/save, DXF import, DWG converter adapter, unit/scale checks, holes, multiple regions, boundary preview; preserve original CAD.
-- M2 Reference/Style: user image import, SHA-256/provenance, independent A-E profiles, custom profiles, one selected style per run.
-- M3 Material/Fabrication: vendor stock library, block L/W/H, thickness, kerf, allowance, usable dimensions, process/orientation and minimum width. Unknown vendor values stay unset.
-- M4 Generation: request builder, capabilities handshake, job progress/cancel, preview, run history and replay.
-- M5 QA/Edit: three independent gates, stone selection, atomic local edit/reflow, shared seam coordination, undo/redo and invalidation.
-- M6 Delivery: P/M/S/W IDs, detail IDs/grouping, detailed dimensions, statistics, nesting sheets, DXF/CSV/XLSX/PDF exports.
+No UI module imports engine internals. No engine module depends on UI, Qt, CAD display, project database or drawing sheet layout.
 
-## Hard contracts
-Geometry uses millimetres and project-local XY; source CAD transform/entities and original bytes are preserved. A physical shared seam is one canonical entity with one stable ID referenced by both adjacent faces. One original image/style profile per run by default, bound to source SHA and profile version. Fabrication constraints are generation inputs, not only post-checks. Design, fabrication and construction-delivery QA are separate PASS/FAIL/NOT VERIFIED gates. Project revisions, undo/redo, cancellation, replay provenance and stale-data invalidation are explicit.
+## 2. M1–M6 module responsibility
+- M1 Project/CAD: new/open/save, DXF, DWG adapter, unit/scale confirmation, closed rings, holes, obstacles, multiple independent regions, boundary preview and source preservation.
+- M2 Reference/Style: exact user image import, immutable bytes/SHA/provenance, independent A–E and custom profiles, feature extraction, one main style per generation.
+- M3 Material/Fabrication: multi-vendor stock library, L/W/H, usable dimensions, finished thickness, process, cut direction, kerf, allowance, max area/length/width, minimum effective width and neck constraints.
+- M4 Generation: request assembly, capabilities handshake, job queue/progress/cancel, full-area layout, style-conditioned shapes, shared seams, generation-stage P/M/S and fabrication constraints.
+- M5 QA/Edit: independent design/fabrication/delivery gates; stone selection; local shape/size/seam/adjacency edits; local reflow; undo/redo and dependency invalidation.
+- M6 Delivery: P/M/S/W numbering; separate detail IDs; exact-outline grouping subject to fabrication signature; detailed dimensions; bill of quantities; stock nesting; DXF/CSV/XLSX/PDF exports.
 
-## Work split
-Codex owns G0 now and G2 mathematical models/prototypes after G1 contract freeze and G0 release. WorkBuddy receives application implementation after G1; it must use this engine port, not recreate geometry algorithms. Current roadmap defines G3 as the general core generation engine, not desktop application; track WorkBuddy as APP-DEV unless owner explicitly renames phases.
+## 3. Confirmed work allocation
+- Codex: G0 source/baseline audit and G2 mathematical models/minimum feasibility prototypes.
+- ChatGPT: G1 architecture, domain model, coordinate/topology contracts, API, project workflow/persistence and QA/function matrix.
+- WorkBuddy: G3 general core generation engine after G0, G1 and G2 gates are released. G3 is the engine stage in the repository roadmap; it is not redefined as UI development.
+- Complete desktop application integration and release remain later roadmap work. This G1 architecture defines those boundaries now so later integration does not need to redesign the engine.
 
-## Open decisions
-Effective-edge counting/tolerances; P/M/S overlapping size-band classification; W area-denominator semantics; angle/neck/curvature/aspect thresholds; vendor stock/process parameters; DWG conversion choice; visual goal discrepancy (recent owner direction 80–90%, while V2.0/DECISIONS state 70–80%). Do not silently guess or change product authority. G1 is DRAFT, not PASS. G0 remains NOT VERIFIED. No product source or recovery archive modified.
+G1 documents may be designed while G0 runs, but G1 cannot be recorded PASS until G0 dependency and internal technical review are satisfied. G2/G3 implementation cannot bypass the roadmap gates.
+
+## 4. Geometry and data invariants
+- Internal coordinates are millimetres in an explicit project-local XY frame. Source CAD bytes, entity handles/layers and source-to-project transform are retained.
+- Topological identity is explicit ID/reference based, never inferred solely from floating point equality.
+- One physical shared seam is one canonical Seam entity and one geometry. Both adjacent faces reference the same seam ID in opposite traversal directions.
+- A face boundary is a closed ordered cycle of shared seams and source-boundary segments. Do not duplicate shared seam coordinates inside each face as independent geometry.
+- Each stone has at least five genuine effective edges; no artificial vertices to inflate edge count.
+- Default joint width is 0 mm. Non-zero only when explicitly set.
+- P/M/S defaults 35/50/15 by stone area, with V2.0 accepted ranges. Classification policy must handle overlapping size bands without guessed exclusive cutoffs.
+- Stock/process constraints must enter the generation request. Single-stone 2D fit, thickness/3D feasibility and whole-batch nesting are separate checks.
+- Original reference images are immutable. Each run binds one selected original image SHA and one profile version.
+- Design, fabrication and construction-delivery QA are independent PASS/FAIL/NOT VERIFIED gates.
+
+## 5. Application workflow and persistence
+Detailed user workflow is in APPLICATION-WORKFLOW.md; project package, revision, undo/redo, autosave and invalidation are in PROJECT-PACKAGE.md. Geometry/topology and precision rules are in GEOMETRY-CONTRACT.md. User-facing functions and developer tests are in QA-AND-USER-ACCEPTANCE.md.
+
+## 6. Engine contract
+ENGINE-API.md and schemas define the versioned engine boundary. Codex G2 prototypes and WorkBuddy G3 implementation must use the same contract. Any breaking change requires a versioned proposal, migration/compatibility note and regression evidence; no parallel API forks.
+
+## 7. Open decisions — must not be guessed
+- Canonical effective-edge counting, curve treatment, angle tolerance and merge window.
+- P/M/S overlapping size-band classification and W interaction with P/M/S area denominator.
+- Numeric acute-angle, neck-width, aspect-ratio, curvature and seam-continuity thresholds not fixed by V2.0.
+- Vendor-specific stock dimensions, process, kerf, allowance and cutting orientation.
+- DWG converter choice/licensing/deployment.
+- DXF seam polyline representation and closure-bit semantics where earlier drawing instructions and shared-seam topology need reconciliation.
+- Visual goal discrepancy: recent owner direction is 80–90%; V2.0 currently states 70–80%. Preserve the higher owner target in test planning, but controlled V2.0 revision is required before treating it as the formal numeric spec.
+
+## 8. G1 completion definition
+G1 documentation is complete when V2.0 M1–M6 and §§8–14 are fully traced to modules/data/API/workflow/tests; domain and topology contracts are internally consistent; request/result schemas and examples are machine-valid; persistence, failure/recovery and invalidation are explicit; G2 and G3 can implement against one engine port; and risks are recorded. Gate status remains NOT VERIFIED until G0 and internal review pass. No source code or 0.8.6 recovery archive is modified by G1.
