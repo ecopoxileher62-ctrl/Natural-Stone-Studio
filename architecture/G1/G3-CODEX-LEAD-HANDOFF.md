@@ -34,11 +34,13 @@ After G0/G1/G2 dependencies are released, Codex leads:
 WorkBuddy can implement delegated non-core components or prepare tests/adapters under separate Issues/branches. Codex must review all changes affecting generated contours, adjacency, junctions, seam topology, visual metrics or algorithm route.
 
 ## 5. Visual-critical requirements
-- Use one owner-approved original reference image per run; do not mix styles or substitute generated/network images.
+- Use one owner-approved original reference image or its exact pinned Style Library profile per run; do not mix styles or substitute generated/network images.
+- Learn and preserve the selected reference's size distribution, adjacency/interlock, seam direction, spatial rhythm and boundary style. Do not force grade quotas at the expense of the selected style.
 - Match the selected image's overall stone contour character, convex/concave interlock, adjacency, seam direction/line type, scale distribution and spatial rhythm. Target visual similarity is owner-judged; do not claim machine-score equivalence.
 - Avoid pebble/bubble forms, mechanical honeycomb/Voronoi, regular grids, excessive short segments, random zigzags, long continuous seams, crosses/four-way junctions, triangles, regular quadrilaterals, wedges and slivers.
 - Each stone has at least five genuine effective edges; no artificial vertices.
 - Default joint 0 mm; one canonical shared seam object.
+- P/M/S capability remains available: current visual-first mode is style_priority (area ratios reported, not enforced); enforce_targets applies V2.0 35/50/15 and accepted ranges only when explicitly selected/reactivated. Never distort natural stone contours or create artificial size clusters to force ratios.
 - Every face records genuine_effective_edge_count (minimum 5; no fake vertices); the count uses the versioned semantic-edge policy.
 - Every run binds the exact tolerance policy ID/version/status and all effective values; no undocumented defaults.
 - Formal evaluation area 120 m², across multiple boundary classes and multiple deterministic seeds. Retain failures and failure coordinates.
