@@ -17,9 +17,11 @@ Developer tests:
 - Import current exact A-r2/B-r2/C/D/E originals; compare source SHA to reference register.
 - Reject corrupted, unsupported or duplicate-byte images; no network retrieval or generated substitute.
 - Confirm each profile stores source SHA, version and feature summary.
+- Add, rename/tag, reuse, re-version and archive user style-library entries; protect profile versions referenced by saved projects/runs.
+- Reopen a project on another machine and verify its pinned original asset/profile snapshot resolves independently of later library edits.
 - Run A, B, C, D and E independently; prove no implicit cross-style leakage.
 - Repeated analysis of same image/config returns stable versioned profile or documented deterministic tolerance.
-Owner-visible acceptance: select one original image, see its unchanged preview and understandable extracted style summary; choose a different style per region without accidental blending.
+Owner-visible acceptance: select an original image or a saved style-library entry, see its unchanged preview and understandable extracted style summary; reuse it in another project, and choose a different style per region without accidental blending.
 
 ## 4. M3 — Material and fabrication inputs
 Developer tests:
@@ -36,7 +38,7 @@ Developer tests:
 - Formal 120 m² sample plus rectangular, curved, L/U, narrow, concave, tree-pit/hole and multi-region scenarios.
 - Coverage, overlap, void, area conservation, face closure, unique shared seam, adjacency and junction-degree checks.
 - ≥5 genuine effective edges per stone; no triangles, regular quadrilaterals, sharp wedges, slivers, four-way/cross junctions or long continuous seams.
-- P/M/S area targets and allowed ranges, measured by area; generation-stage assignment; no post-hoc relabel-only fix.
+- Test both grade_control_mode values. style_priority reports P/M/S areas but does not enforce area quotas during the current visual iteration; enforce_targets applies V2.0 ranges during generation. In both modes, preserve the selected reference's size distribution, adjacency and spatial rhythm; never distort shape quality to force ratios or create artificial small-stone clusters/boundary concentration.
 - Joint default 0 mm; nonzero joint only when explicitly requested.
 - Seed replay and input-hash replay; changed input revisions make old result stale.
 - Performance and memory under documented machine conditions.
