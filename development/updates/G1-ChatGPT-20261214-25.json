@@ -1,0 +1,24 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT conversation / GitHub connector",
+  "session_id": "G1-ChatGPT-20261214-25",
+  "task": "G1-RECORD-OPERATION-SELECTOR-LOG-METADATA-FIX",
+  "issue": 44,
+  "pull_request": 45,
+  "branch": "architecture/g1-contracts",
+  "base_sha": "ae55448d3b9b62516a35b4a336c1e72f2ba959b4",
+  "timestamp": "2026-12-14T14:33:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "summary": "Recorded the correction to the operation-selector update log metadata. The corrected log now includes the repository base SHA required by the attribution verifier.",
+  "files": [
+    "development/updates/G1-ChatGPT-20261214-23.json",
+    "development/updates/G1-ChatGPT-20261214-25.json"
+  ],
+  "validation": [
+    "The 11-operation selector schema, local refs and 22 positive/22 negative fixtures passed the latest schema execution.",
+    "The attribution failure from the preceding run was caused by the missing base_sha in log23; it has been corrected.",
+    "A fresh PR governance run is pending; no current-commit PASS is claimed."
+  ],
+  "model": "GPT-6.2",
+  "cost": "No paid upgrades, subscriptions or external compute initiated."
+}
