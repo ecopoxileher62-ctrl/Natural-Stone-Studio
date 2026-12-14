@@ -417,13 +417,15 @@ def main() -> int:
     style_priority_request = copy.deepcopy(valid_request)
     style_priority_request["parameters"]["grade_control_mode"] = "style_priority"
     ratio_outside_targets = copy.deepcopy(valid_result)
-    for face in ratio_outside_targets["geometry"]["faces"]:
-        face["area_grade"] = "P"
-        face["number_class"] = "P"
+    for face, grade in zip(
+        ratio_outside_targets["geometry"]["faces"], ("M", "P", "S")
+    ):
+        face["area_grade"] = grade
+        face["number_class"] = grade
     ratio_outside_targets["grade_summary"] = {
-        "P": {"area_mm2": 1800000, "ratio": 1.0},
-        "M": {"area_mm2": 0, "ratio": 0.0},
-        "S": {"area_mm2": 0, "ratio": 0.0},
+        "P": {"area_mm2": 900000, "ratio": 0.5},
+        "M": {"area_mm2": 630000, "ratio": 0.35},
+        "S": {"area_mm2": 270000, "ratio": 0.15},
     }
     ratio_outside_targets["qa"]["design"]["result"] = "PASS"
     ratio_outside_targets["input_binding"]["grade_control_mode"] = "style_priority"
