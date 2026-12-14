@@ -40,7 +40,7 @@
       "if": {
         "properties": {
           "operation": {
-            "const": "capabilitiesRequest"
+            "const": "capabilities"
           },
           "direction": {
             "const": "request"
@@ -54,7 +54,7 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "#/$defs/capabilitiesRequestRequest"
+            "$ref": "#/$defs/capabilitiesRequest"
           }
         }
       }
@@ -63,7 +63,7 @@
       "if": {
         "properties": {
           "operation": {
-            "const": "capabilitiesRequest"
+            "const": "capabilities"
           },
           "direction": {
             "const": "result"
@@ -77,7 +77,7 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "#/$defs/capabilitiesRequestResult"
+            "$ref": "#/$defs/capabilitiesResult"
           }
         }
       }
@@ -86,7 +86,7 @@
       "if": {
         "properties": {
           "operation": {
-            "const": "analyze_referenceRequest"
+            "const": "analyze_reference"
           },
           "direction": {
             "const": "request"
@@ -100,7 +100,7 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "#/$defs/analyze_referenceRequestRequest"
+            "$ref": "#/$defs/analyze_referenceRequest"
           }
         }
       }
@@ -109,7 +109,7 @@
       "if": {
         "properties": {
           "operation": {
-            "const": "analyze_referenceRequest"
+            "const": "analyze_reference"
           },
           "direction": {
             "const": "result"
@@ -123,7 +123,7 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "#/$defs/analyze_referenceRequestResult"
+            "$ref": "#/$defs/analyze_referenceResult"
           }
         }
       }
@@ -132,7 +132,7 @@
       "if": {
         "properties": {
           "operation": {
-            "const": "validate_boundaryRequest"
+            "const": "validate_boundary"
           },
           "direction": {
             "const": "request"
@@ -146,7 +146,7 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "#/$defs/validate_boundaryRequestRequest"
+            "$ref": "#/$defs/validate_boundaryRequest"
           }
         }
       }
@@ -155,7 +155,7 @@
       "if": {
         "properties": {
           "operation": {
-            "const": "validate_boundaryRequest"
+            "const": "validate_boundary"
           },
           "direction": {
             "const": "result"
@@ -169,7 +169,7 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "#/$defs/validate_boundaryRequestResult"
+            "$ref": "#/$defs/validate_boundaryResult"
           }
         }
       }
@@ -178,7 +178,7 @@
       "if": {
         "properties": {
           "operation": {
-            "const": "editRequest"
+            "const": "edit"
           },
           "direction": {
             "const": "request"
@@ -192,7 +192,7 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "#/$defs/editRequestRequest"
+            "$ref": "#/$defs/editRequest"
           }
         }
       }
@@ -201,7 +201,7 @@
       "if": {
         "properties": {
           "operation": {
-            "const": "editRequest"
+            "const": "edit"
           },
           "direction": {
             "const": "result"
@@ -215,7 +215,7 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "#/$defs/editRequestResult"
+            "$ref": "#/$defs/editResult"
           }
         }
       }
@@ -224,7 +224,7 @@
       "if": {
         "properties": {
           "operation": {
-            "const": "validate_designRequest"
+            "const": "validate_design"
           },
           "direction": {
             "const": "request"
@@ -238,7 +238,7 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "#/$defs/validate_designRequestRequest"
+            "$ref": "#/$defs/validate_designRequest"
           }
         }
       }
@@ -247,7 +247,7 @@
       "if": {
         "properties": {
           "operation": {
-            "const": "validate_designRequest"
+            "const": "validate_design"
           },
           "direction": {
             "const": "result"
@@ -261,7 +261,7 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "#/$defs/validate_designRequestResult"
+            "$ref": "#/$defs/validate_designResult"
           }
         }
       }
@@ -270,7 +270,7 @@
       "if": {
         "properties": {
           "operation": {
-            "const": "evaluate_piece_fitRequest"
+            "const": "evaluate_piece_fit"
           },
           "direction": {
             "const": "request"
@@ -284,7 +284,7 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "#/$defs/evaluate_piece_fitRequestRequest"
+            "$ref": "#/$defs/evaluate_piece_fitRequest"
           }
         }
       }
@@ -293,7 +293,7 @@
       "if": {
         "properties": {
           "operation": {
-            "const": "evaluate_piece_fitRequest"
+            "const": "evaluate_piece_fit"
           },
           "direction": {
             "const": "result"
@@ -307,7 +307,7 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "#/$defs/evaluate_piece_fitRequestResult"
+            "$ref": "#/$defs/evaluate_piece_fitResult"
           }
         }
       }
@@ -316,7 +316,7 @@
       "if": {
         "properties": {
           "operation": {
-            "const": "evaluate_3d_cutRequest"
+            "const": "evaluate_3d_cut"
           },
           "direction": {
             "const": "request"
@@ -330,7 +330,7 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "#/$defs/evaluate_3d_cutRequestRequest"
+            "$ref": "#/$defs/evaluate_3d_cutRequest"
           }
         }
       }
@@ -339,7 +339,7 @@
       "if": {
         "properties": {
           "operation": {
-            "const": "evaluate_3d_cutRequest"
+            "const": "evaluate_3d_cut"
           },
           "direction": {
             "const": "result"
@@ -353,7 +353,7 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "#/$defs/evaluate_3d_cutRequestResult"
+            "$ref": "#/$defs/evaluate_3d_cutResult"
           }
         }
       }
@@ -362,7 +362,7 @@
       "if": {
         "properties": {
           "operation": {
-            "const": "nest_batchRequest"
+            "const": "nest_batch"
           },
           "direction": {
             "const": "request"
@@ -376,7 +376,7 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "#/$defs/nest_batchRequestRequest"
+            "$ref": "#/$defs/nest_batchRequest"
           }
         }
       }
@@ -385,7 +385,7 @@
       "if": {
         "properties": {
           "operation": {
-            "const": "nest_batchRequest"
+            "const": "nest_batch"
           },
           "direction": {
             "const": "result"
@@ -399,7 +399,7 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "#/$defs/nest_batchRequestResult"
+            "$ref": "#/$defs/nest_batchResult"
           }
         }
       }
@@ -408,7 +408,7 @@
       "if": {
         "properties": {
           "operation": {
-            "const": "validate_fabricationRequest"
+            "const": "validate_fabrication"
           },
           "direction": {
             "const": "request"
@@ -422,7 +422,7 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "#/$defs/validate_fabricationRequestRequest"
+            "$ref": "#/$defs/validate_fabricationRequest"
           }
         }
       }
@@ -431,7 +431,7 @@
       "if": {
         "properties": {
           "operation": {
-            "const": "validate_fabricationRequest"
+            "const": "validate_fabrication"
           },
           "direction": {
             "const": "result"
@@ -445,7 +445,7 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "#/$defs/validate_fabricationRequestResult"
+            "$ref": "#/$defs/validate_fabricationResult"
           }
         }
       }
@@ -454,7 +454,7 @@
       "if": {
         "properties": {
           "operation": {
-            "const": "replayRequest"
+            "const": "replay"
           },
           "direction": {
             "const": "request"
@@ -468,7 +468,7 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "#/$defs/replayRequestRequest"
+            "$ref": "#/$defs/replayRequest"
           }
         }
       }
@@ -477,7 +477,7 @@
       "if": {
         "properties": {
           "operation": {
-            "const": "replayRequest"
+            "const": "replay"
           },
           "direction": {
             "const": "result"
@@ -491,7 +491,7 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "#/$defs/replayRequestResult"
+            "$ref": "#/$defs/replayResult"
           }
         }
       }
@@ -500,7 +500,7 @@
       "if": {
         "properties": {
           "operation": {
-            "const": "cancelRequest"
+            "const": "cancel"
           },
           "direction": {
             "const": "request"
@@ -514,7 +514,7 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "#/$defs/cancelRequestRequest"
+            "$ref": "#/$defs/cancelRequest"
           }
         }
       }
@@ -523,7 +523,7 @@
       "if": {
         "properties": {
           "operation": {
-            "const": "cancelRequest"
+            "const": "cancel"
           },
           "direction": {
             "const": "result"
@@ -537,7 +537,7 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "#/$defs/cancelRequestResult"
+            "$ref": "#/$defs/cancelResult"
           }
         }
       }
