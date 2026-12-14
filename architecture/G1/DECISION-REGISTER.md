@@ -1,21 +1,31 @@
 # G1 Decision and Risk Register
-| ID | Decision | Current contract | Status |
+| ID | Topic | Current contract | Status / owner |
 |---|---|---|---|
-| D01 | App/engine separation | versioned engine port; no UI imports of engine internals | proposed |
-| D02 | Transport | local worker/in-process adapter behind same JSON port | proposed; benchmark later |
-| D03 | Units | mm, project-local XY, explicit source transform | fixed |
-| D04 | Shared seams | one canonical seam ID shared by adjacent faces | fixed hard invariant |
-| D05 | Fabrication | multi-stock/process constraints in generation request | fixed by V2.0 |
-| D06 | QA | design/fabrication/delivery gates independent | fixed |
-| D07 | Style binding | one immutable original image SHA/profile version per run | fixed |
-| D08 | P/M/S/W | P/M/S 35/50/15 by area; W denominator unresolved | open |
-| D09 | Edge count | ≥5 genuine edges; exact angle/merge policy open | Codex G2 evidence |
-| D10 | Size bands | overlap retained; no guessed exclusive thresholds | open |
-| D11 | Visual target | recent owner direction 80–90%; V2.0/DECISIONS still 70–80% | controlled spec amendment |
-| D12 | DWG | converter adapter only; product/licensing choice open | owner approval if paid |
-| D13 | Detail grouping | same geometry and fabrication signature | fixed |
-| D14 | Persistence | revisioned project package, immutable originals, command journal | proposed |
-| D15 | Export | app maps layers/layout; canonical seams serialized once as PL | proposed |
-| D16 | G3 meaning | roadmap G3 = core generation engine | current naming |
+| D01 | App/engine separation | Versioned engine port; no UI imports engine internals | G1 architectural decision |
+| D02 | Engine runtime | Local worker process behind replaceable adapter; NDJSON stdio proposal | Proposed; verify G6 stability |
+| D03 | Units/frame | mm, project-local XY, explicit source transform | Fixed |
+| D04 | Topology | One canonical shared Seam ID referenced by both adjacent faces | Fixed hard invariant |
+| D05 | Geometry precision | IEEE-754 double compute; decimal round-trip serialization; versioned tolerance policy | Proposed; G2/G3 test |
+| D06 | Fabrication input | Multi-stock/process constraints enter generation request | Fixed by V2.0 |
+| D07 | Fabrication checks | 2D piece fit, thickness/3D cut, whole-batch nesting separate | Fixed by V2.0 |
+| D08 | QA | Design, fabrication and construction delivery gates independent | Fixed |
+| D09 | Style binding | One immutable original image SHA/profile version per run by default | Fixed |
+| D10 | P/M/S | 35/50/15 area targets and V2.0 ranges; size bands overlap | Fixed target; classification policy open |
+| D11 | W semantics | W special numbering class; interaction with P/M/S and area denominator unresolved | Open; must not exclude area silently |
+| D12 | Effective edges | ≥5 genuine edges; exact angle/merge/curve policy unresolved | Codex G2 evidence + technical review |
+| D13 | Other shape thresholds | acute angle, neck, aspect ratio, curvature, long-seam thresholds | Open; evidence-backed G2/G3 |
+| D14 | Visual target | Recent owner direction 80–90%; V2.0 text says 70–80% | Controlled spec amendment required |
+| D15 | DWG | Adapter boundary only; converter product/licensing/deployment undecided | No paid choice without owner approval |
+| D16 | DXF seam entity | One independent PL per shared seam; closed stone regions; arc-to-PL tolerance and closure-bit details need exact fixture agreement | Export contract must preserve single-object topology |
+| D17 | Detail grouping | Same contour within approved tolerance AND same fabrication signature | Fixed by V2.0 |
+| D18 | Project persistence | Versioned project folder/package, immutable assets, command journal, atomic snapshots | G1 design; implementation later |
+| D19 | Numbering | P/M/S/W, unique stable IDs; separate detail IDs; reduced display digits | V2.0; exact digit/overflow rule requires controlled policy |
+| D20 | Phase ownership | Codex G0/G2; ChatGPT G1; WorkBuddy G3 core engine | Owner-directed allocation |
 
-Risks: 0.8.6 is recovered audit material, not approved active baseline; historical reports use superseded A/B; G0/G1 remain NOT VERIFIED; G2 must consume this contract; no vendor spec is approved.
+## Risks and controls
+- 0.8.6-dev is recovered audit material, not an approved active source baseline.
+- Historical reports using superseded A/B cannot prove current A-r2/B-r2 style acceptance.
+- G0 is NOT VERIFIED; G1 design can proceed in parallel but cannot be recorded PASS until dependency/review is met.
+- G2 must deliver mathematical evidence and candidate route decision; G3 must implement that approved route rather than reopen unbounded algorithm search.
+- No vendor stock specification is approved; fabrication PASS cannot be assumed.
+- Current visual target discrepancy must be handled through a controlled V2.0 update, not by quietly changing machine metrics.
