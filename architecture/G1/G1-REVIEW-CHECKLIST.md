@@ -25,16 +25,15 @@ This checklist distinguishes document completeness from formal gate release. G1 
 
 ## Governance evidence
 - PR #45 contains architecture documentation and schemas only.
-- Governance integrity CI: PASS (recorded successful runs 49202322777, 49203163360, 49203314959 and 49206619799).
-- Governance verifier, recovery verifier and 29/29 governance tests: PASS; attribution check: 8 named logs / 39 changed paths covered.
+- Governance integrity CI: PASS (recorded successful runs 49202322777, 49203163360, 49203314959, 49206619799, 49206744144, 49206750467, 49206974352 and 49206979761).
+- Governance verifier, recovery verifier and 29/29 governance tests: PASS; latest recorded attribution check: 10 named update logs / 41 changed paths covered.
 - Named update-log coverage: PASS.
 - No product source or 0.8.6 recovery archive changed.
 
 ## Remaining blockers before formal G1 PASS
 1. Codex G0 must establish and internally review the recoverable source baseline.
 2. Review any G2 interface feedback and freeze the v1.0 engine contract; runtime engine integration remains a separate NOT VERIFIED item.
-3. Review any G2 interface feedback and freeze the v1.0 engine contract.
-4. Resolve or explicitly carry forward the listed open decisions without inventing product requirements.
-5. Complete internal technical review and record G1 PASS in the acceptance log only when all dependencies are satisfied.
+3. Resolve or explicitly carry forward the listed open decisions without inventing product requirements.
+4. Complete internal technical review and record G1 PASS in the acceptance log only when all dependencies are satisfied.
 
-G1 document set is prepared for review; the formal G1 gate is NOT VERIFIED. WorkBuddy G3 must not start until G0, G1 and G2 are released.
+G1 document set is prepared for review; the formal G1 gate is NOT VERIFIED. Codex-led G3 core implementation must not start until G0, G1 and G2 are released; WorkBuddy support begins only under Codex delegation.
