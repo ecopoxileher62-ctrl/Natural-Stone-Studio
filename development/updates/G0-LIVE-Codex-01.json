@@ -1,0 +1,33 @@
+{
+  "author_name": "Codex",
+  "endpoint": "Codex Desktop Windows",
+  "session_id": "G0-LIVE-01a272d5",
+  "timestamp": "2026-12-14T14:15:46.394751+08:00",
+  "task": "G0-LIVE",
+  "issue": 6,
+  "branch": "codex/g0-live-region-01a272d5",
+  "base_sha": "8199b2b6b93fe2b4c3ab1cb3570680825d9d4d07",
+  "summary": "Record owner approval for #49 visual samples. Generate directly from metric DXF or JSON polygons with angled contacts, hole support, contact noding and CAD reconstruction.",
+  "files": [
+    "development/records/G0-LIVE-REGION/evidence.py",
+    "development/records/G0-LIVE-REGION/fixtures.py",
+    "development/records/G0-LIVE-REGION/initial.zip",
+    "development/records/G0-LIVE-REGION/members.json",
+    "development/records/G0-LIVE-REGION/preview.html",
+    "development/records/G0-LIVE-REGION/README.md",
+    "development/records/G0-LIVE-REGION/regions.py",
+    "development/records/G0-LIVE-REGION/samples.zip",
+    "development/records/G0-LIVE-REGION/slide.py",
+    "development/records/G0-LIVE-REGION/summary.json",
+    "development/records/G0-LIVE-REGION/test_regions.py",
+    "development/records/G0-LIVE-REGION/trial.py",
+    "development/updates/G0-LIVE-Codex-01.json",
+    "governance/ACCEPTANCE-LOG.md"
+  ],
+  "validation": [
+    "Five input/CAD tests, governance verifier and 29 governance tests PASS. #49 lock hashes unchanged.",
+    "10 final samples and 344 CAD faces reconstructed. No fragments, detected crossings, four-way or near junctions. Original B/E closure errors and C44/D44 failures preserved. B43 replay geometry exact.",
+    "Two ZIP archives verified against all 87 members. Diagnostic pressure fixture only. Visual approval limited to #49. Production and 120 square metres NOT VERIFIED."
+  ],
+  "next_step": "Codex to extend curved and disconnected domains under the same visual and junction regression constraints. WorkBuddy scope remains support only."
+}
