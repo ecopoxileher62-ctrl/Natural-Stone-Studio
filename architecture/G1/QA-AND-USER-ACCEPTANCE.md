@@ -74,3 +74,13 @@ Before asking owner to trial, development team supplies:
 - Expected visible result for each step and function checklist.
 - Known limitations and recovery instructions.
 The owner checks visual result and practical use only. Developer retains responsibility for all technical PASS claims.
+
+## 10. Engine contract fixture tests
+The G1 API examples directory contains positive and negative request/result fixtures. Before G2/G3 release, a standards-compliant JSON Schema validator must confirm:
+- valid request accepted;
+- request with min_genuine_edges below 5 rejected;
+- production request with no stock specs rejected;
+- valid result accepted;
+- result with an unknown QA gate state rejected;
+- every face boundary reference resolves to a seam or boundary segment;
+- every seam references exactly two adjacent faces and every face closes.
