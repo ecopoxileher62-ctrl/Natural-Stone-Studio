@@ -105,3 +105,5 @@ python development/records/AB-VISUAL-RESTORE/stock_export_gate.py final-stones.g
 [P09 余量复核与离线试算](P09-LOSS.md)保留五件和 P05。新 R05 每侧可扣约 16 mm，示例损耗下 P05-02 超限。工厂参数和完整 A/B 仍待核实。
 
 [P09 完整邻区与分离三岔预算](P09-OFFSET.md)视觉拒绝，保留失败对照，不进入正式样板。
+
+[P09 错位咬合小样](P09-BRIDGE.md)已生成，等待用户视觉确认后再推进。

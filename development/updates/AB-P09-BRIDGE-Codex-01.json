@@ -1,0 +1,41 @@
+{
+  "author_name": "Codex",
+  "endpoint": "Codex Desktop Windows",
+  "session_id": "AB-P09-BRIDGE-01a26cea",
+  "timestamp": "2026-12-14T08:53:50+08:00",
+  "task": "AB-P09-BRIDGE",
+  "issue": 6,
+  "pull_request": 43,
+  "branch": "codex/g0-pin-corners",
+  "base_sha": "b0cef0f45a9ee63af2b46259447ea14b443e09e6",
+  "summary": "Build fixed P09 staggered through-stone sample with shared tangent budget, retain original P05, pause for user visual review.",
+  "files": [
+    "development/records/AB-VISUAL-RESTORE/P09-BRIDGE.md",
+    "development/records/AB-VISUAL-RESTORE/README.md",
+    "development/records/AB-VISUAL-RESTORE/p09-bridge/.gitattributes",
+    "development/records/AB-VISUAL-RESTORE/p09-bridge/A-pair-check.dxf",
+    "development/records/AB-VISUAL-RESTORE/p09-bridge/P09-blank-check.dxf",
+    "development/records/AB-VISUAL-RESTORE/p09-bridge/P09-cuts-only.dxf",
+    "development/records/AB-VISUAL-RESTORE/p09-bridge/bridge.json",
+    "development/records/AB-VISUAL-RESTORE/p09-bridge/close.png",
+    "development/records/AB-VISUAL-RESTORE/p09-bridge/compare.html",
+    "development/records/AB-VISUAL-RESTORE/p09-bridge/detail.png",
+    "development/records/AB-VISUAL-RESTORE/p09-bridge/fan.png",
+    "development/records/AB-VISUAL-RESTORE/p09-bridge/flow.json",
+    "development/records/AB-VISUAL-RESTORE/p09-bridge/frozen.png",
+    "development/records/AB-VISUAL-RESTORE/p09-bridge/joined.json",
+    "development/records/AB-VISUAL-RESTORE/p09-bridge/rejected-scaled.json",
+    "development/records/AB-VISUAL-RESTORE/p09-bridge/sample.png",
+    "development/records/AB-VISUAL-RESTORE/p09-bridge/verified.json",
+    "development/records/AB-VISUAL-RESTORE/p09_bridge.py",
+    "development/records/AB-VISUAL-RESTORE/p09_flow.py",
+    "development/records/AB-VISUAL-RESTORE/p09_tangent_flow.py",
+    "development/records/AB-VISUAL-RESTORE/plot_p09_bridge.py",
+    "development/records/AB-VISUAL-RESTORE/test_p09_bridge.py",
+    "development/updates/AB-P09-BRIDGE-Codex-01.json"
+  ],
+  "validation": [
+    "2 tests passed: full DXF overlay, net blank inverse registration, 11 adjacent labels and 132 A faces, five embedded images checked.",
+    "Long near-straight span 569 mm, P05-02 blocked at test deduction. No visual or fabrication release, no formal run."
+  ]
+}
