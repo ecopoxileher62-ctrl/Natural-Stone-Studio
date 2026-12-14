@@ -31,7 +31,7 @@ Input: normalized regions in mm/project-local XY, outer rings, hole rings, sourc
 Output: per-region validity, closure/self-intersection/duplicate/overlap/orientation diagnostics, hole containment, tiny-space warnings and source mapping. A severe invalid boundary blocks production generation; no silent source mutation. Normalization is a derivative and the original CAD remains immutable.
 
 ## 5. generate
-Input: project/revision, boundary revision, one style profile and source image SHA, explicit fabrication specification(s), generation parameters, hard constraints, seed and tolerance policy. Stock constraints must be part of the generation request and influence layout/synthesis. A geometry-only diagnostic mode may exist for internal experiments, but its result is clearly non-production and fabrication remains NOT VERIFIED.
+Input: project/revision, boundary revision, one style profile and source image SHA, explicit fabrication specification(s), generation parameters including grade_control_mode, hard constraints, seed and tolerance policy. Stock constraints must be part of the generation request and influence layout/synthesis. A geometry-only diagnostic mode may exist for internal experiments, but its result is clearly non-production and fabrication remains NOT VERIFIED.
 
 Output: canonical nodes, unique seams, closed faces, adjacency, classifications, design diagnostics, fabrication diagnostics where inputs suffice, provenance, metrics and artifact references. The result must identify unresolved constraints; never silently drop a failed stone.
 
@@ -101,9 +101,9 @@ Then emits zero or more non-terminal job events and exactly one terminal envelop
 - The result geometry envelope includes a boundary_segments array. Face boundary_uses must resolve to either a seam ID in seams or a boundary-segment ID in boundary_segments. This preserves imported outer/hole/obstacle edges without duplicating them into each face.
 
 - The result schema is the interchange representation. Internal engine classes may differ, but conversion must preserve all IDs, references and invariants.
-- P/M/S area targets default to 0.35/0.50/0.15; target values are constrained to V2.0 accepted ranges and must sum to 1.0. The schema validates per-grade bounds; semantic validation enforces the sum.
+- V2.0 P/M/S area targets are 0.35/0.50/0.15 with accepted ranges and must sum to 1.0. The request carries grade_control_mode: style_priority (current visual-iteration default; ratios reported/advisory) or enforce_targets (apply accepted ranges during generation). The result echoes the mode and reports actual grade areas in both modes. Shape/adjacency/rhythm from the selected reference must not be distorted to force ratios in style_priority mode.
 - The request payload schema fixes hard constraints such as minimum 5 genuine edges and prohibited triangles/four-way junctions. A client cannot disable them through request flags.
-- The result payload records genuine_effective_edge_count per face, canonical endpoint references, exact area and grade summaries. A schema-valid payload is not a design PASS; semantic validation must reconcile it with the request boundary.
+- The result payload records genuine_effective_edge_count per face, canonical endpoint references, exact area and grade summaries, and echoes grade_control_mode. A schema-valid payload is not a design PASS; semantic validation must reconcile it with the request boundary.
 
 ## 14. Schema files and validation status
 Transport envelopes:
