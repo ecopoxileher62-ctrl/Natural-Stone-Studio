@@ -22,13 +22,16 @@ No UI module imports engine internals. No engine module depends on UI, Qt, CAD d
 - M5 QA/Edit: independent design/fabrication/delivery gates; stone selection; local shape/size/seam/adjacency edits; local reflow; undo/redo and dependency invalidation.
 - M6 Delivery: P/M/S/W numbering; separate detail IDs; exact-outline grouping subject to fabrication signature; detailed dimensions; bill of quantities; stock nesting; DXF/CSV/XLSX/PDF exports.
 
-## 3. Confirmed work allocation
-- Codex: G0 source/baseline audit and G2 mathematical models/minimum feasibility prototypes.
-- ChatGPT: G1 architecture, domain model, coordinate/topology contracts, API, project workflow/persistence and QA/function matrix.
-- WorkBuddy: G3 general core generation engine after G0, G1 and G2 gates are released. G3 is the engine stage in the repository roadmap; it is not redefined as UI development.
-- Complete desktop application integration and release remain later roadmap work. This G1 architecture defines those boundaries now so later integration does not need to redesign the engine.
+## 3. Confirmed work allocation (owner instruction, 2026-12-14)
 
-G1 documents may be designed while G0 runs, but G1 cannot be recorded PASS until G0 dependency and internal technical review are satisfied. G2/G3 implementation cannot bypass the roadmap gates.
+- **Codex — primary development/core technical lead:** G0 source/baseline audit; G2 mathematical models and feasibility prototypes; G3 general core generation engine; visual-critical calculations, natural-stone shape synthesis, core geometry/topology and subsequent core integration. Codex owns final technical direction for the core generation algorithm.
+- **WorkBuddy — Codex supporting execution endpoint:** delegated test harnesses/fixtures, regression and performance runs, adapters, scaffolding, routine non-core implementation, documentation, packaging and evidence collection. WorkBuddy is not an independent G3 primary owner and cannot unilaterally change the core algorithm, visual shape strategy or engine contract. Core-impacting patches require Codex review/acceptance.
+- **ChatGPT — G1 architecture owner:** application architecture, domain model, geometry/topology, engine API, workflow/persistence and QA matrix. Codex reviews the G1 contracts before they are frozen for G2/G3 implementation.
+- **Owner:** visual and complete software function/use acceptance; no code review or technical debugging.
+
+The owner reports Codex calculations have so far matched the required visual direction most closely. Because Codex quota is scarce, reserve it for visual-critical computation, core implementation and decisive technical review. WorkBuddy/scripts handle repetitive, low-risk and mechanically verifiable tasks. Do not purchase upgrades/services without approval. One Issue/branch has one writing owner; WorkBuddy support uses separate Issues/branches and non-overlapping paths.
+
+Complete desktop application integration and release remain later roadmap work. G1 documents may be designed while G0 runs, but G1 cannot be recorded PASS until G0 dependency and internal technical review are satisfied. G2/G3 implementation cannot bypass the roadmap gates.
 
 ## 4. Geometry and data invariants
 - Internal coordinates are millimetres in an explicit project-local XY frame. Source CAD bytes, entity handles/layers and source-to-project transform are retained.
@@ -46,7 +49,7 @@ G1 documents may be designed while G0 runs, but G1 cannot be recorded PASS until
 Detailed user workflow is in APPLICATION-WORKFLOW.md; project package, revision, undo/redo, autosave and invalidation are in PROJECT-PACKAGE.md. Geometry/topology and precision rules are in GEOMETRY-CONTRACT.md. User-facing functions and developer tests are in QA-AND-USER-ACCEPTANCE.md.
 
 ## 6. Engine contract
-ENGINE-API.md and schemas define the versioned engine boundary. Codex G2 prototypes and WorkBuddy G3 implementation must use the same contract. Any breaking change requires a versioned proposal, migration/compatibility note and regression evidence; no parallel API forks.
+ENGINE-API.md and schemas define the versioned engine boundary. Codex-led G2 prototypes and Codex-led G3 implementation must use the same contract; WorkBuddy uses it only for Codex-delegated support tasks. Any breaking change requires a versioned proposal, migration/compatibility note and regression evidence; no parallel API forks.
 
 ## 7. Open decisions — must not be guessed
 - Canonical effective-edge counting, curve treatment, angle tolerance and merge window.
@@ -61,6 +64,8 @@ ENGINE-API.md and schemas define the versioned engine boundary. Codex G2 prototy
 G1 documentation is complete when V2.0 M1–M6 and §§8–14 are fully traced to modules/data/API/workflow/tests; domain and topology contracts are internally consistent; request/result schemas and examples are machine-valid; persistence, failure/recovery and invalidation are explicit; G2 and G3 can implement against one engine port; and risks are recorded. Gate status remains NOT VERIFIED until G0 and internal review pass. No source code or 0.8.6 recovery archive is modified by G1.
 
 ## 9. G1 document index
+- [DEVELOPMENT-ROLE-ALLOCATION.md](DEVELOPMENT-ROLE-ALLOCATION.md) — Codex primary / WorkBuddy support / ChatGPT G1 role and quota policy.
+- [G3-CODEX-LEAD-HANDOFF.md](G3-CODEX-LEAD-HANDOFF.md) — Codex primary-owner G3 implementation handoff.
 - [APPLICATION-WORKFLOW.md](APPLICATION-WORKFLOW.md) — complete user workflow and visible states.
 - [MODULE-DEPENDENCY-MAP.md](MODULE-DEPENDENCY-MAP.md) — module dependencies, data flow and forbidden dependency patterns.
 - [G1-REVIEW-CHECKLIST.md](G1-REVIEW-CHECKLIST.md) — formal gate checklist and current evidence status.
@@ -71,7 +76,7 @@ G1 documentation is complete when V2.0 M1–M6 and §§8–14 are fully traced t
 - [QA-AND-USER-ACCEPTANCE.md](QA-AND-USER-ACCEPTANCE.md) — full technical test matrix and owner use acceptance.
 - [TRACEABILITY.md](TRACEABILITY.md) — detailed V2.0 traceability.
 - [DECISION-REGISTER.md](DECISION-REGISTER.md) — fixed decisions, unresolved issues and risks.
-- [G3-WORKBUDDY-HANDOFF.md](G3-WORKBUDDY-HANDOFF.md) — WorkBuddy G3 core generation engine assignment.
+- [G3-WORKBUDDY-HANDOFF.md](G3-WORKBUDDY-HANDOFF.md) — WorkBuddy supporting-execution assignment under Codex.
 - [schemas/](schemas/) — machine-readable generation request/result contracts.
 - [examples/](examples/) — positive and negative API request/result fixtures.
 
