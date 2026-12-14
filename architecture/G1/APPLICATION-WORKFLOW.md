@@ -28,7 +28,7 @@ For each region independently, allow generation enable/disable, style, stock spe
 Visible outcome: per-region status showing mandatory inputs complete or missing.
 
 ### Step 4 — Select or learn a style
-Import the exact user image. Preserve original bytes and SHA-256. Create a new versioned profile by extracting shape, size, orientation, curvature/line type, adjacency, density/rhythm and boundary descriptors. Show the original image unchanged beside a feature summary. A/B/C/D/E profiles remain independent; one main image/profile is bound to each run. If learning confidence is weak, mark profile incomplete and explain why.
+Import the exact user image. Preserve original bytes and SHA-256. Add it to the reusable Style Library with a user-editable display name/tags, then create a versioned profile by extracting shape, size, orientation, curvature/line type, adjacency, density/rhythm and boundary descriptors. Allow the user to reuse a saved profile in later projects, create a new profile version when re-learning, and archive an entry without destroying versions already referenced by a project/run. The project pins an immutable profile/image snapshot. Show the original image unchanged beside a feature summary. A/B/C/D/E profiles remain independent; one main image/profile is bound to each run. If learning confidence is weak, mark profile incomplete and explain why.
 
 Visible outcome: style card with original preview, source hash, profile version and extracted descriptors. Never substitute AI-generated or network images.
 
@@ -43,7 +43,7 @@ Visible outcome: fabrication readiness summary with known/missing parameters and
 Basic: selected style, stock spec, thickness, max area/length/width, min effective width, grade target and joint width.
 Professional: kerf, allowance, neck-width policy, line/shape controls and annotation profile.
 Advanced: seed, algorithm diagnostics and tolerance policy; hidden by default.
-Default joint width is 0 mm. Default P/M/S area target is 35/50/15 with V2.0 accepted ranges. The application must not expose a control that disables hard geometry constraints.
+Default joint width is 0 mm. V2.0 P/M/S targets remain available with 35/50/15 and accepted ranges. Current visual-first mode is style_priority: report grade areas but do not force the percentages; preserve the selected reference's size distribution, adjacency/interlock and spatial rhythm. enforce_targets is available when the owner/user explicitly reactivates ratio enforcement. The application must not expose a control that disables hard geometry constraints.
 
 ### Step 7 — Generate
 Application snapshots all input revisions and builds a versioned request. Engine returns job ID and progress. User may cancel. A cancelled or failed run is not promoted as current result. When generation completes, verify input revision still matches; if not, retain output as history and mark stale.
