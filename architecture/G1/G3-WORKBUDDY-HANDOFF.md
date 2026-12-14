@@ -45,8 +45,9 @@ WorkBuddy must not independently select a new algorithm, replace Codex's approve
 - Each stone ≥5 genuine effective edges; no fake vertices.
 - No triangles, regular quadrilaterals, sharp wedges, narrow slivers, dumbbells, severe necks, four-way/cross junctions or long continuous seams.
 - Natural organic contours: moderate angular character, local straight sections, curves and natural bends; avoid pebble/bubble, regular honeycomb/grid and repetitive wave patterns.
+- Use a reusable Style Library profile only when the project pins its exact source-image SHA and profile version; never silently follow later library edits.
 - Default joint 0 mm.
-- P/M/S 35/50/15 area target and V2.0 accepted ranges; allocation participates during generation.
+- Preserve the selected reference's size distribution, adjacency/interlock and spatial rhythm. Current visual iteration uses style_priority (P/M/S ratios reported/advisory); enforce_targets applies V2.0 35/50/15 only when explicitly selected/reactivated. Do not force ratios by distorting shapes or creating artificial clusters.
 - Formal geometry evaluation area 120 m². Small fixtures are for unit/algorithm diagnostics only.
 - Boundary edge stones are not exempt from the ≥5 effective-edge rule.
 - No visual PASS claimed before G4 owner review; no fabrication/delivery PASS claimed before G5.
