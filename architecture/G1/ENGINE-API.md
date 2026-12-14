@@ -76,7 +76,7 @@ A long-running operation first responds:
   "job_id": "UUID",
   "state": "queued"
 }
-Then emits zero or more non-terminal job events and exactly one terminal envelope: a result envelope with status=completed, or an error envelope with status=failed/cancelled. Do not send a second terminal job event. A synchronous operation such as capabilities may return its result immediately. A cancel request identifies job_id and request_id; it does not erase already persisted diagnostics.
+Then emits zero or more non-terminal job events and exactly one terminal envelope: a result envelope with status=completed, or an error envelope with status=failed/cancelled. Do not send a second terminal job event. A synchronous operation such as capabilities may return its result immediately. Correlate the terminal message by its original request_id. After an accepted acknowledgement, the receiver retains that request_id-to-job_id binding and rejects a mismatched job_id if the error envelope includes one. A cancel command uses its own request envelope ID and names the target job_id in its payload. The cancel response acknowledges the control request. The original job still emits exactly one terminal message using its original request_id. Cancellation preserves persisted diagnostics.
 
 ## 12. Operation contract summary
 | Operation | Input | Output | Notes |
