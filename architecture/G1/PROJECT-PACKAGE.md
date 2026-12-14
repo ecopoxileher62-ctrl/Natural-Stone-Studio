@@ -6,6 +6,7 @@ Proposed native extension: .nssproj. A project is a versioned package with a rea
 - manifest.json: project ID, schema version, revision, units, coordinate frame, created/updated timestamps, application version.
 - source/cad/: original CAD files, immutable and SHA-256 indexed.
 - source/references/: original user images, immutable and SHA-256 indexed.
+- config/styles/: immutable StyleProfile snapshots pinned by the project, including source image SHA, feature-model version and descriptor payload. The reusable user-level Style Library is managed outside individual project packages; each project retains a self-contained snapshot/reference so later library edits or archive operations cannot silently change an existing run.
 - config/regions/: per-region style, stock, parameters and boundary revision.
 - model/: normalized regions, canonical nodes/seams/faces/adjacency and edit revisions.
 - runs/<run-id>/: exact request, response, engine build, seed, dependency/tolerance versions, diagnostics and result hashes.
