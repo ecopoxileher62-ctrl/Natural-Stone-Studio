@@ -1,15 +1,47 @@
-# G1 V2.0 Traceability
-| V2.0 area | Architecture | Primary implementation |
-|---|---|---|
-| M1 CAD/boundaries/holes/multiple regions | CAD adapter, Region/Boundary, validate_boundary | WorkBuddy app + engine geometry |
-| M2 reference learning/style binding | SourceAsset/StyleProfile, analyze_reference | WorkBuddy app + Codex engine |
-| M3 stock/process/3D fit/batch nesting | FabricationSpec, generate/validate_fabrication/nest_stock | WorkBuddy app + Codex engine |
-| M4 full-area paving/grades/shared seams | GenerationRun/StoneFace/Seam/Node, generate | Codex engine |
-| M5 three QA gates/manual edit | QAReport, edit, invalidation | shared versioned port |
-| M6 numbering/details/stats/DXF | NumberAssignment/DetailGroup/ExportArtifact | WorkBuddy app |
-| §12 persistence/version/recovery | Project repository/revision/command journal | WorkBuddy app |
-| §13 user flow/parameter tiers | workflow controller/UI | WorkBuddy app |
-| §14 acceptance | QA harness and 120m² regression | both; user visual/use acceptance |
-| §15-17 governance/final delivery | gate records/release manifest | integration lead |
+# G1 V2.0 Traceability Matrix — Expanded
 
-Excluded: seamless base-unit generation; generated/network reference images; silent style blending; guessed vendor stock dimensions; machine score presented as human visual acceptance.
+| V2.0 requirement | G1 design artifact | Required implementation/test phase |
+|---|---|---|
+| §2 six modules M1–M6 and common project data | README, domain model, workflow | G1/G6 |
+| M1 §3.1 DXF/DWG, polylines, lines/arcs/curves, multi-region, holes, obstacles | workflow, geometry contract, project package | G3/G6 |
+| M1 §3.2 closure, self-intersection, duplicate/overlap, tiny errors, nesting, units, original preservation | geometry contract, QA matrix | G3/G6 |
+| M1 §3.3 per-region generation/style/parameters/numbering/statistics | workflow, domain model | G6 |
+| M2 §4.1 user image import/library management | workflow, domain model | G6 |
+| M2 §4.2 contour, size, orientation, seam, adjacency, density/rhythm, boundary analysis | engine API, domain model | G2/G4 |
+| M2 §4.3 one primary image per run; no implicit style blending | README, API, QA matrix | G4 |
+| M2 §4.4 visual similarity and human review | decision register, QA matrix | G4 owner visual acceptance |
+| M3 §5.1 vendor stock L/W/H, thickness, kerf, allowance, usable size, process | domain model, request schema | G2/G5 |
+| M3 §5.2 stock constraints participate during generation | engine API, request schema, G3 handoff | G2/G3 |
+| M3 §5.3 max area/length/width, min width, neck and actual contour fit | API, request schema, QA matrix | G2/G5 |
+| M3 §5.4 2D fit, 3D thickness/cut direction | API, QA matrix | G2/G5 |
+| M3 §5.5 multi-stock batch nesting, quantity, waste/utilization | API, domain model, QA matrix | G2/G5 |
+| M3 §5.6 failure identification, local reflow, no false PASS | workflow, API, QA matrix | G5 |
+| M4 §6.1 arbitrary legal boundary + style + stock | API, G3 handoff | G3/G4 |
+| M4 §6.2 genuine edges, forbidden forms, organic shape | geometry contract, G3 handoff | G2/G3/G4 |
+| M4 §6.3 0 mm default, one shared seam, no four-way/long seams | geometry contract, API | G3 |
+| M4 §6.4 P/M/S area target and ranges during generation | request schema, domain model | G2/G3 |
+| M4 §6.5 overlapping dimension bands; no guessed exclusive classes | decision register | G2/G3 |
+| M4 §6.6 rectangular/curved/L/U/narrow/concave/obstacle/multi-region boundaries | QA matrix, G3 handoff | G3 |
+| M5 §7.1 design/fabrication/delivery gates | API, QA matrix | G3/G5 |
+| M5 §7.2 select/edit/resize/reshape/adjacency/local regenerate | workflow, API | G5 |
+| M5 §7.3 shared-seam edits, undo/redo and consistency | geometry contract, project package | G5/G6 |
+| §8 numbering P/M/S/W, unique IDs, region config, stable local updates | domain model, workflow | G5 |
+| M6 §9.1–9.4 detail IDs, detailed dimensions, contour+fabrication grouping, batch sheets | workflow, QA matrix | G5 |
+| §10.1–10.4 DXF layers/colors, one PL per seam, hatchable closed faces, drawing layout | geometry contract, QA matrix | G5 |
+| §11 quantities, grades, W, details, stock, utilization, export | domain model, QA matrix | G5 |
+| §12 project data, versions, undo/redo, autosave, recovery, consistency | project package | G6 |
+| §13 operation sequence, parameter tiers and defaults | workflow | G6 owner use acceptance |
+| §14 geometry, visual, fabrication, drawing and test scenarios | QA matrix | G3–G6 |
+| §15 independent architecture, technical autonomy and cost control | README, decision register | all gates |
+| §16 G0→G1→G2→G3→G4→G5→G6 dependencies | G3 handoff | roadmap |
+| §17 final usable product and user acceptance | workflow, QA matrix | G6 |
+
+## Excluded by V2.0
+- Seamless base-unit generation, repetition and base-unit export.
+- AI-generated or network images used as user references or acceptance baselines.
+- Implicit style blending.
+- Guessed vendor stock dimensions or undocumented processing assumptions.
+- Treating machine visual scores as owner visual acceptance.
+
+## Responsibility boundary
+Codex owns G0 and G2. ChatGPT owns G1. WorkBuddy owns G3 general core generation engine after dependencies pass. Later complete application integration remains in subsequent roadmap work. This allocation is owner-directed and does not change the meanings of G0–G6 in the repository roadmap.
