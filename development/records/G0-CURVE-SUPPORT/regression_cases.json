@@ -24,7 +24,17 @@
       "covers": "凹边界+L形转角",
       "expect_faces": 38,
       "expect_holes": 0,
-      "status": "锁定样本，PR #53 已验证"
+      "status": "锁定样本，PR #53 已验证",
+      "seeds": {
+        "3": "PASS",
+        "7": "PASS",
+        "11": "PASS",
+        "23": "PASS",
+        "31": "PASS",
+        "43": "PASS",
+        "47": "PASS",
+        "59": "PASS"
+      }
     },
     {
       "id": "R2",
@@ -33,7 +43,17 @@
       "covers": "内孔闭合与孔边缝端",
       "expect_faces": 38,
       "expect_holes": 1,
-      "status": "锁定样本，PR #53 已验证"
+      "status": "锁定样本，PR #53 已验证",
+      "seeds": {
+        "3": "PASS",
+        "7": "PASS",
+        "11": "PASS（此前崩溃，修复后通过）",
+        "23": "PASS（此前 junction 未通过，修复后通过）",
+        "31": "PASS",
+        "43": "PASS",
+        "47": "PASS",
+        "59": "PASS（此前崩溃，修复后通过）"
+      }
     },
     {
       "id": "R3",
@@ -42,7 +62,17 @@
       "covers": "LINE+SPLINE 混合原生曲线",
       "expect_faces": 38,
       "expect_holes": 0,
-      "status": "锁定样本，PR #53 已验证"
+      "status": "锁定样本，PR #53 已验证",
+      "seeds": {
+        "3": "PASS（此前 1 块库存不适配，修复后通过）",
+        "7": "PASS",
+        "11": "PASS",
+        "23": "PASS",
+        "31": "PASS",
+        "43": "PASS",
+        "47": "PASS",
+        "59": "PASS"
+      }
     },
     {
       "id": "R4",
@@ -52,7 +82,17 @@
       "expect_faces": 38,
       "expect_holes": 0,
       "status": "PR #54 已解为 d15：10号砖 8/8，failures 空",
-      "solution": "solve/d15"
+      "solution": "solve/d15",
+      "seeds": {
+        "3": "PASS",
+        "7": "PASS",
+        "11": "PASS",
+        "23": "PASS",
+        "31": "PASS",
+        "43": "PASS",
+        "47": "PASS（此前 9 边，修复后通过）",
+        "59": "PASS"
+      }
     },
     {
       "id": "R5",
@@ -66,10 +106,13 @@
       "design_note": "native.collect 对椭圆按 radius=max(|major|,|minor|) 采样，扁平椭圆会产生大量粗弦且端点大转角。已验收的 arc.dxf 是 5 段等 4.34deg；本 fixture 复现该区间：12 段等 15deg。",
       "seeds": {
         "43": "PASS（联合选形接入后）",
+        "3": "PASS",
         "7": "PASS",
         "11": "PASS",
+        "31": "PASS",
+        "47": "PASS（此前崩溃，边界接触点顺序约束后修复）",
         "59": "PASS",
-        "23": "违规：2 块 aspect>2.6"
+        "23": "FAIL：1 块 9 边且 aspect 2.77。该砖真实拥有 9 条边界段（每段 157.1mm，超过 140mm 语义角簇窗口），全范围接触点滑动与全部缝形变体组合搜索均无解"
       },
       "audit": "solve/fixture_audit.json",
       "independent_audit": {
@@ -94,15 +137,17 @@
       "covers": "L 形凹边界 + 圆形孔洞复合",
       "expect_faces": 38,
       "expect_holes": 1,
-      "status": "fixture 已生成；seed 3 PASS（独立审计 PASS）；seed 43 FAIL（凹角窄砖，已定位未修复）",
+      "status": "fixture 已生成；六例固定回归集扩到 22 例；崩溃全部清零；seed 43 凹角窄砖已修复",
       "geometry": "L 形 3000x2200 外轮廓，孔中心 (700,550) 直径 600mm",
       "seeds": {
         "3": "PASS（联合选形接入后）",
-        "43": "FAIL：24 号凹角砖有效宽 190.2mm < 200mm 分级下限",
-        "13": "FAIL",
-        "31": "FAIL",
-        "41": "FAIL",
-        "47": "FAIL：生成器崩溃 Unmapped or collapsed boundary edge"
+        "7": "PASS（此前窄砖，分区中心点 Lloyd 松弛后修复）",
+        "11": "PASS（此前窄砖，修复后通过）",
+        "23": "FAIL：1 块宽 189.7mm < 200mm。该 seed 在 Lloyd 松弛后仍有 4 块过窄，多起点松弛无改善",
+        "31": "PASS（此前窄砖，修复后通过）",
+        "43": "PASS（此前 24 号凹角砖宽 190.2mm，分区中心点 Lloyd 松弛后修复）",
+        "47": "PASS（此前生成器崩溃 Unmapped or collapsed boundary edge，边界接触点顺序约束后修复）",
+        "59": "PASS（此前生成器崩溃，修复后通过）"
       },
       "audit": "solve/fixture_audit.json",
       "independent_audit": {
@@ -119,7 +164,7 @@
         "intersections": 0,
         "minimum_spacing": 0.4605974277858067
       },
-      "known_issue": "development/records/G0-CURVE-SUPPORT/R6-NARROW-STONE.md"
+      "known_issue": "development/records/G0-CURVE-SUPPORT/G0-FAILURE-ROOTCAUSE-REVIEW.md"
     }
   ],
   "acceptance": [
@@ -133,6 +178,6 @@
     "dual edge count within target",
     "holes preserved",
     "junction unit = sqrt(真实域面积/块数)，非包围盒",
-    "R6 seed 43 concave-corner narrow stone: located, documented, open (see R6-NARROW-STONE.md)"
+    "no generator crash: 边界接触点不得滑过同源边上的邻居"
   ]
 }
