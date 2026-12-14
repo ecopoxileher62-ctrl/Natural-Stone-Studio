@@ -40,3 +40,9 @@ ChatGPT Work / Work，基线7374e1ed3021b37ce9122888b1c604dac3547651，Issue #17
 ## 2026-12-12 REF-B-02 用户明确替换B参考图
 
 用户指定B-r2-20261212为当前B，SHA256 b0d1d9787763bc02966dd958c4c178f46a91b864f63fcd876a5af6bdaad20416，1254×1254，31690字节。ChatGPT Work / Work按上传原字节替换；A/C–E、总纲和恢复原包未改。仅图像基准批准，不代表新B学习/profile/生成视觉通过或G0放行。实际校验及候选SHA见Issue #21和关联PR。
+
+## 2026-12-14 用户验收五风格小样
+
+用户对 #49 的 [五风格小样对照页](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/blob/8199b2b6b93fe2b4c3ab1cb3570680825d9d4d07/development/records/G0-FIVE-JUNCTIONS/review.html) 明确“效果已通过视觉验收，继续完善”。该批 ABCDE 小样视觉效果记录为 PASS。以提交 8199b2b6b93fe2b4c3ab1cb3570680825d9d4d07 的页面、lock.json、verified.json 与相应档案作视觉回归基线。保留原 A-field 1.0。历史报告中的未验收字段反映当时状态，保持原样。
+
+本次用户结论限该页呈现的小样效果。新边界、新生成结果、正式 120 m² 和施工功能需分别核验。G0 技术门和整套产品状态未改变。Codex Desktop Windows / G0-LIVE-01a272d5，见 #6 评论 7689394880。
