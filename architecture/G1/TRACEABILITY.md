@@ -44,4 +44,4 @@
 - Treating machine visual scores as owner visual acceptance.
 
 ## Responsibility boundary
-Codex owns G0 and G2. ChatGPT owns G1. WorkBuddy owns G3 general core generation engine after dependencies pass. Later complete application integration remains in subsequent roadmap work. This allocation is owner-directed and does not change the meanings of G0–G6 in the repository roadmap.
+Codex is the primary development and core technical lead for G0, G2, G3 and subsequent core integration. ChatGPT owns G1 architecture and contracts. WorkBuddy supports Codex through bounded, non-overlapping test, adapter, scaffolding, routine non-core implementation, documentation, packaging and evidence tasks; WorkBuddy is not an independent G3 primary owner and cannot change the core algorithm/visual geometry strategy without Codex acceptance. Codex quota is reserved for visual-critical computation, core implementation and decisive technical review. Later complete application integration remains in subsequent roadmap work. This allocation is owner-directed and does not change the meanings of G0–G6 in the repository roadmap.
