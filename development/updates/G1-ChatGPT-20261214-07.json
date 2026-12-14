@@ -1,0 +1,35 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT conversation / GitHub connector",
+  "session_id": "G1-ChatGPT-20261214-07",
+  "task": "G1-REVIEW-CHECKLIST-AND-HANDOFF-UPDATE",
+  "branch": "architecture/g1-contracts",
+  "summary": "Updated G1 review checklist with schema fixture smoke evidence, clarified WorkBuddy G3 result model includes external boundary segments, and indexed the example fixtures.",
+  "issue": 44,
+  "base_sha": "ae55448d3b9b62516a35b4a336c1e72f2ba959b4",
+  "timestamp": "2026-12-14T11:07:43+08:00",
+  "timezone": "Asia/Shanghai",
+  "files": [
+    "architecture/G1/G1-REVIEW-CHECKLIST.md",
+    "architecture/G1/G3-WORKBUDDY-HANDOFF.md",
+    "architecture/G1/README.md",
+    "development/updates/G1-ChatGPT-20261214-07.json"
+  ],
+  "validation": [
+    "Request schema JSON parse PASS; 9/9 local references resolve.",
+    "Result schema JSON parse PASS; 18/18 local references resolve.",
+    "Required-property consistency PASS.",
+    "Valid request and result fixtures accepted by custom contract checker.",
+    "Invalid minimum-edge, missing-stock and invalid-gate fixtures rejected by custom contract checker.",
+    "Full JSON Schema meta-validation NOT RUN.",
+    "No product source or recovery archive changed."
+  ],
+  "model": "GPT-6.2",
+  "gate_status": {
+    "G0": "NOT VERIFIED",
+    "G1": "IN PROGRESS",
+    "G2": "NOT STARTED HERE",
+    "G3": "NOT STARTED"
+  },
+  "cost": "No paid services or additional spending initiated."
+}
