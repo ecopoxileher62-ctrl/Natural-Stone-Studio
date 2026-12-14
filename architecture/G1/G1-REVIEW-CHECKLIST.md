@@ -1,0 +1,38 @@
+# G1 Review Checklist and Evidence Status
+
+This checklist distinguishes document completeness from formal gate release. G1 architecture can be prepared in parallel with Codex G0, but the roadmap does not permit G1 PASS before G0 dependency and internal technical review.
+
+| G1 acceptance item | Evidence | Status |
+|---|---|---|
+| M1-M6 module map and responsibility boundaries | README, MODULE-DEPENDENCY-MAP, TRACEABILITY | PASS — documented |
+| V2.0 §§8-14 function traceability | TRACEABILITY, QA-AND-USER-ACCEPTANCE | PASS — documented |
+| Canonical project/domain model | DOMAIN-MODEL | PASS — documented |
+| Coordinate/unit/source preservation contract | GEOMETRY-CONTRACT | PASS — documented |
+| Unique shared seam and closed face topology | DOMAIN-MODEL, GEOMETRY-CONTRACT, result schema | PASS — documented |
+| Versioned engine request/result contract | ENGINE-API and JSON schemas | PASS — draft contract documented |
+| Schema syntax and local reference checks | Remote readback + custom smoke checker | PASS — limited structural checks only |
+| Full JSON Schema meta-validation and full fixture validation | No standards-compliant validator run yet | NOT VERIFIED |
+| Application workflow and visible state model | APPLICATION-WORKFLOW | PASS — documented |
+| Project package, revisions, undo/redo, autosave, recovery and invalidation | PROJECT-PACKAGE | PASS — documented |
+| Three independent QA gates and user-facing full function trial | QA-AND-USER-ACCEPTANCE | PASS — documented |
+| WorkBuddy G3 engine handoff aligned with roadmap | G3-WORKBUDDY-HANDOFF | PASS — documented |
+| G2 prototypes consume same API | Codex G2 work has not yet been integrated against this branch | NOT VERIFIED |
+| Runtime integration against actual engine | No engine runtime available on this documentation branch | NOT VERIFIED |
+| G0 baseline/dependency gate | Codex G0 remains open / NOT VERIFIED | NOT VERIFIED |
+| Internal technical review and formal G1 release | Pending G0 and complete review | NOT VERIFIED |
+
+## Governance evidence
+- PR #45 contains architecture documentation and schemas only.
+- Governance integrity CI: PASS (latest recorded run 49202322777).
+- Governance verifier, recovery verifier and 29 governance tests: PASS.
+- Named update-log coverage: PASS.
+- No product source or 0.8.6 recovery archive changed.
+
+## Remaining blockers before formal G1 PASS
+1. Codex G0 must establish and internally review the recoverable source baseline.
+2. Run a standards-compliant JSON Schema meta-validator and validate positive/negative fixtures.
+3. Review any G2 interface feedback and freeze the v1.0 engine contract.
+4. Resolve or explicitly carry forward the listed open decisions without inventing product requirements.
+5. Complete internal technical review and record G1 PASS in the acceptance log only when all dependencies are satisfied.
+
+G1 document set is prepared for review; the formal G1 gate is NOT VERIFIED. WorkBuddy G3 must not start until G0, G1 and G2 are released.
