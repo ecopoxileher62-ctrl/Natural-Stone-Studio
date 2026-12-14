@@ -27,8 +27,10 @@ def selected():
     return row
 
 
-def export(folder):
-    row=selected()
+def export(folder,*,candidate=None):
+    row=selected() if candidate is None else candidate
+    if row.get('errors'):
+        raise ValueError('Rejected machining candidate')
     lines=list(map(from_wkb,row['seams']))
     doc=ezdxf.readfile(BASE/PAIR)
     model=doc.modelspace()

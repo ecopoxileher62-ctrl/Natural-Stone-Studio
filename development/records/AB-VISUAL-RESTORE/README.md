@@ -103,3 +103,5 @@ python development/records/AB-VISUAL-RESTORE/stock_export_gate.py final-stones.g
 [A P09 五件分区与实际 CAD](P09-FIVE-PIECES.md)替代局部六件方案，最长近直段从 781 降至 541 mm，保留 P05 与冻结共缝。R05 短向总余量 2.36 mm，加工损耗及整图门未放行。
 
 [P09 余量复核与离线试算](P09-LOSS.md)保留五件和 P05。新 R05 每侧可扣约 16 mm，示例损耗下 P05-02 超限。工厂参数和完整 A/B 仍待核实。
+
+[P09 完整邻区与分离三岔预算](P09-OFFSET.md)视觉拒绝，保留失败对照，不进入正式样板。
