@@ -25,15 +25,18 @@ Do not spend Codex quota on repetitive documentation, mechanical repository scan
 
 ## 3. WorkBuddy supporting role
 
-WorkBuddy works under Codex's technical direction. Suitable delegated tasks include:
+WorkBuddy is Codex's supporting implementation endpoint. In addition to bounded test/engineering support, WorkBuddy may own separate, non-core application-layer modules after G0 and G1 are released and the G1 Engine Port contract is frozen. This preserves the owner's original intent for WorkBuddy to build the software application while Codex leads the core algorithm and remains the overall technical lead. WorkBuddy may implement against the public Engine Port and mocked adapters where the runtime engine is not yet available; it must not invent engine behavior or change the contract.
+
+Suitable delegated tasks include:
 - Test harnesses, fixtures, property-based test scaffolding and test data preparation.
 - Running regression, performance and compatibility suites; collecting full outputs.
 - CAD/file adapters, serializers and other bounded components whose behavior is already specified.
+- Desktop shell and UI modules, project workflow/persistence UI, CAD import/export adapters and preview, reusable Style Library UI, material/stock forms, generation progress/cancel, QA panels, editing commands, numbering/details/statistics/report/export presentation — only after G0/G1 release and against the frozen G1 contracts.
 - Non-core application/engine scaffolding, packaging and developer tooling.
 - Routine non-core implementation where Codex has fixed the algorithm and API.
 - Documentation, issue/PR preparation, logs, evidence bundles and handoff snapshots.
 
-WorkBuddy may identify and propose algorithm improvements with a minimal reproducible fixture, metrics, failure cases and cost/complexity comparison. It must not independently replace the selected route, alter visual shape synthesis, tune core geometry to chase metrics, change shared-seam topology or freeze a competing API. Codex must explicitly accept core-impacting proposals and patches before integration.
+WorkBuddy may be the writing owner of a bounded app-layer task on its own Issue/branch, but remains a supporting endpoint within Codex's overall technical direction. It may not independently replace the selected route, alter visual shape synthesis, tune core geometry to chase metrics, change shared-seam topology or freeze a competing API. Codex must explicitly accept core-impacting proposals and patches before integration. Final app integration/release remains G6.
 
 If Codex quota is temporarily unavailable, WorkBuddy may continue only already-scoped low-risk support work. It must preserve the approved algorithm and hard constraints; it cannot treat Codex unavailability as authority to choose a new route.
 

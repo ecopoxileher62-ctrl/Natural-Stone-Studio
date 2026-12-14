@@ -1,0 +1,32 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT conversation / GitHub connector",
+  "session_id": "G1-ChatGPT-20261214-27",
+  "task": "G1-NEXT-STEPS-ROLE-ALIGNMENT-AND-REVIEW-PLAN",
+  "issue": 44,
+  "pull_request": 45,
+  "branch": "architecture/g1-contracts",
+  "base_sha": "0b0a4cbaf3b792db522f9ece66649fbe20a7d608",
+  "timestamp": "2026-12-14T13:42:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "summary": "Published the G1 next-step/review plan, corrected WorkBuddy's role to include bounded application-layer implementation after G0/G1 release (while Codex remains primary core technical lead), refreshed current CI evidence, and recorded the consolidated Codex review questions and downstream stage sequence.",
+  "files": [
+    "architecture/G1/DEVELOPMENT-ROLE-ALLOCATION.md",
+    "architecture/G1/WORKBUDDY-APP-HANDOFF.md",
+    "architecture/G1/README.md",
+    "architecture/G1/G1-REVIEW-CHECKLIST.md",
+    "DECISIONS.md",
+    "governance/DEVELOPMENT-ROADMAP-AND-ACCEPTANCE-GATES.md",
+    "architecture/G1/G1-NEXT-STEPS-AND-REVIEW-PLAN.md",
+    "development/updates/G1-ChatGPT-20261214-27.json"
+  ],
+  "validation": [
+    "Latest pre-batch PR CI 49216901664 passed all G1 schemas/fixtures, semantic geometry checks, governance/recovery checks and 29/29 governance tests.",
+    "Latest pre-batch push CI 49216895338 failed only because its preceding documentation commit did not include a new named update log; this atomic batch includes a new log covering every changed path. Fresh CI is pending.",
+    "G0 remains OPEN / NOT VERIFIED. Latest boundary prototype PR #48 at 4207f23921efd160cff789e1be4d800628ca4877 has unresolved width/aspect-ratio and hole-edge risks; no G0 release is claimed.",
+    "G1 remains NOT VERIFIED pending G0 dependency and Codex contract review. No product source, generator runtime, production DXF or original reference image changed.",
+    "WorkBuddy application-layer implementation is gated until G0/G1 release and frozen Engine Port; no current source-code authorization is created."
+  ],
+  "model": "GPT-6.2",
+  "cost": "No paid upgrade, subscription or external compute initiated."
+}

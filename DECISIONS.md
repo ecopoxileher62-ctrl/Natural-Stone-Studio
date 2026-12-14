@@ -95,3 +95,14 @@ The owner previously paused enforced large/medium/small area-ratio targeting for
 - The style learner must still extract and preserve size distribution, local scale rhythm and adjacency from the single selected reference image. Do not create artificial small-stone clusters or boundary concentration to meet a numeric ratio.
 - This temporary iteration priority does not delete P/M/S functionality or amend the controlling V2.0 text. Any permanent product-default change requires a controlled specification revision.
 
+
+## 2026-12-14 OWNER CLARIFICATION — WORKBUDDY APPLICATION-LAYER IMPLEMENTATION
+
+The owner's original intent was Codex-led generation-algorithm development with WorkBuddy helping build the software application. The subsequent instruction that Codex is the primary developer and WorkBuddy supports Codex does not remove the application-layer role.
+
+- Codex remains the overall primary technical lead and owns G0/G2/G3, the core generator, visual-critical geometry and core integration.
+- WorkBuddy may own bounded application-layer modules on separate Issues/branches after G0/G1 release and G1 Engine Port freeze: desktop shell/UI, project workflow/persistence, CAD adapters/preview, reusable Style Library UI, material/stock forms, QA/edit/report/export presentation and packaging.
+- WorkBuddy may build against the public Engine Port and mocks while runtime engine components are pending, but may not invent engine behavior or change the API/core geometry. Codex reviews cross-boundary compatibility and core-impacting integration.
+- Full end-to-end application integration and release remain G6. This does not authorize source implementation while G0 is still open.
+
+This clarification supplements the 2026-12-14 endpoint allocation and does not transfer core algorithm ownership away from Codex.
