@@ -1,40 +1,26 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://natural-stone-studio.local/schema/generation-result-1.0.json",
-  "title": "Natural Stone Studio Generation Result v1.0",
+  "title": "Natural Stone Studio Generate Result Payload v1.0",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "schema_version",
-    "request_id",
     "run_id",
-    "status",
     "engine",
     "input_binding",
     "geometry",
     "qa",
-    "diagnostics"
+    "diagnostics",
+    "grade_summary"
   ],
   "properties": {
     "schema_version": {
       "const": "1.0"
     },
-    "request_id": {
-      "type": "string",
-      "format": "uuid"
-    },
     "run_id": {
       "type": "string",
       "format": "uuid"
-    },
-    "status": {
-      "enum": [
-        "queued",
-        "running",
-        "completed",
-        "failed",
-        "cancelled"
-      ]
     },
     "engine": {
       "type": "object",
@@ -63,7 +49,11 @@
         "request_sha256",
         "source_image_sha256",
         "style_profile_version",
-        "seed"
+        "seed",
+        "tolerance_policy_id",
+        "tolerance_policy_version",
+        "tolerance_policy_status",
+        "tolerance_values"
       ],
       "properties": {
         "project_revision": {
@@ -91,6 +81,70 @@
         },
         "dependency_versions": {
           "type": "object"
+        },
+        "tolerance_policy_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tolerance_policy_status": {
+          "enum": [
+            "fixture-only",
+            "candidate",
+            "approved"
+          ]
+        },
+        "tolerance_values": {
+          "type": "object",
+          "required": [
+            "coordinate_snap_grid_mm",
+            "endpoint_join_tolerance_mm",
+            "curve_approximation_chord_error_mm",
+            "closure_tolerance_mm",
+            "intersection_tolerance_mm",
+            "area_conservation_tolerance_mm2",
+            "semantic_edge_angle_threshold_deg",
+            "semantic_edge_merge_window_mm",
+            "minimum_seam_length_mm"
+          ],
+          "properties": {
+            "coordinate_snap_grid_mm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "endpoint_join_tolerance_mm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "curve_approximation_chord_error_mm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "closure_tolerance_mm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "intersection_tolerance_mm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "area_conservation_tolerance_mm2": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "semantic_edge_angle_threshold_deg": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 180
+            },
+            "semantic_edge_merge_window_mm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "minimum_seam_length_mm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
         }
       }
     },
@@ -159,7 +213,12 @@
         "W": {
           "$ref": "#/$defs/gradeMetric"
         }
-      }
+      },
+      "required": [
+        "P",
+        "M",
+        "S"
+      ]
     },
     "qa": {
       "type": "object",
@@ -261,7 +320,8 @@
           "items": {
             "type": "string",
             "format": "uuid"
-          }
+          },
+          "uniqueItems": true
         }
       }
     },
@@ -301,7 +361,8 @@
           "items": {
             "type": "string",
             "format": "uuid"
-          }
+          },
+          "uniqueItems": true
         },
         "curve_kind": {
           "enum": [
@@ -347,7 +408,8 @@
         "boundary_uses",
         "area_mm2",
         "area_grade",
-        "number_class"
+        "number_class",
+        "genuine_effective_edge_count"
       ],
       "properties": {
         "id": {
@@ -389,6 +451,11 @@
         },
         "boundary_cut": {
           "type": "boolean"
+        },
+        "genuine_effective_edge_count": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 8
         }
       }
     },
@@ -545,5 +612,6 @@
         }
       }
     }
-  }
+  },
+  "description": "Operation-specific successful generate result payload. Correlation, protocol version and terminal status are defined by engine-result-envelope.schema.json."
 }
