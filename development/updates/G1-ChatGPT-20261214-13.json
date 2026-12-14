@@ -1,0 +1,24 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT conversation / GitHub connector",
+  "session_id": "G1-ChatGPT-20261214-13",
+  "task": "G1-CORRECT-LEGACY-WORKBUDDY-HANDOFF",
+  "issue": 44,
+  "pull_request": 45,
+  "branch": "architecture/g1-contracts",
+  "base_sha": "ae55448d3b9b62516a35b4a336c1e72f2ba959b4",
+  "timestamp": "2026-12-14T11:24:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "summary": "Corrected the retained legacy WORKBUDDY-APP-HANDOFF pointer so it no longer contradicts the new owner-directed allocation: Codex leads G3; WorkBuddy supports Codex under delegated, non-overlapping tasks.",
+  "files": [
+    "architecture/G1/WORKBUDDY-APP-HANDOFF.md",
+    "development/updates/G1-ChatGPT-20261214-13.json"
+  ],
+  "validation": [
+    "Remote readback confirms the legacy file now points to the Codex primary-owner handoff and WorkBuddy support-only handoff.",
+    "The change is documentation-only; no product source or recovery artifacts changed.",
+    "Prior latest CI runs 49206744144 and 49206750467 passed the new schema validator, governance/recovery checks, 29/29 tests and attribution checks. CI for this corrective commit is pending."
+  ],
+  "model": "GPT-6.2",
+  "cost": "No paid services or upgrades initiated."
+}
