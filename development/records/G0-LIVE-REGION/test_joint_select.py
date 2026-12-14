@@ -113,3 +113,61 @@ def time_budget():
 
 if __name__ == "__main__":
     unittest.main()
+
+class CurveFixtureTests(unittest.TestCase):
+    """The fixed native-curve regression set.
+
+    Every case runs the real generator entry and checks the written result.
+    The cases marked expected failure carry a known open issue; they are
+    here so the failure stays visible and does not silently disappear.
+    """
+
+    # name, input file, seed, expected pass
+    CASES = [
+        ("arc", "arc.dxf", 43, True),
+        ("bulge", "bulge.dxf", 43, True),
+        ("hole", "hole.dxf", 43, True),
+        ("spline", "spline.dxf", 43, True),
+        ("ellipse", "ellipse.dxf", 43, True),
+        ("concave_hole_seed3", "concave_hole.dxf", 3, True),
+        ("concave_hole_seed43", "concave_hole.dxf", 43, False),
+    ]
+
+    def _run(self, name, source, seed):
+        out = Path(tempfile.mkdtemp(prefix="nss-curve-"))
+        try:
+            result = subprocess.run(
+                [sys.executable, str(HERE / "curve_trial.py"),
+                 str(FIXTURES / source), "A", str(seed), "38",
+                 str(out / "case"), "--net", "1170", "570"],
+                capture_output=True, text=True, timeout=180)
+            report_path = out / "case" / "report.json"
+            if not report_path.exists():
+                self.fail("generator failed for %s (rc=%s):\n%s"
+                          % (name, result.returncode, result.stderr[-1500:]))
+            # The generator exits with 2 when the layout does not pass the
+            # gates. That is a result, not a crash, so the report decides.
+            report = json.loads(report_path.read_bytes())
+            return report
+        finally:
+            shutil.rmtree(out, ignore_errors=True)
+
+    def test_fixed_curve_set(self):
+        for name, source, seed, expected in self.CASES:
+            with self.subTest(case=name):
+                report = self._run(name, source, seed)
+                if expected:
+                    self.assertTrue(report["local_pass"],
+                                    "%s: %s" % (name, report.get("violations")))
+                    self.assertEqual(report["violations"], [])
+                    self.assertTrue(report["junctions"]["ok"])
+                    self.assertEqual(report["cad_faces"], 38)
+                    self.assertTrue(report["native_unchanged"])
+                    self.assertLessEqual(report["max_contact_mm"], 1e-6)
+                    self.assertLessEqual(report["chord_limit_mm"], 0.01)
+                else:
+                    # Known open issue: the concave corner stone is below the
+                    # grade floor. The failure must stay visible.
+                    self.assertFalse(report["local_pass"])
+                    self.assertTrue(report["violations"])
+
