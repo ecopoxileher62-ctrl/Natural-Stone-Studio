@@ -40,14 +40,16 @@ The engine must expose named values for: coordinate_snap_grid_mm, endpoint_join_
 Do not inherit historical 0.15-degree/140-mm edge-counting settings as accepted constants without current evidence. They may be evaluated as candidate policies only. Record actual values and test sensitivity. Numeric values in the current JSON fixtures are explicitly fixture-only placeholders, not recommended or approved software defaults.
 
 ## 6. CAD export contract
-- Outer outline layer: 0A-景观主线, ACI 4.
+- Outer outline layer: 0A-景观主线, ACI 4; export the immutable external boundary as a closed polyline per boundary ring.
 - Internal seam layer: OF-填充, ACI 251.
 - Number layer: 0F-铺装编号, ACI 7.
-- Every physical shared seam is exported once as one independent polyline entity. Do not emit one copy per adjacent face.
+- Every physical shared seam is exported once as one independent PL/LWPOLYLINE entity. Do not emit one copy per adjacent face.
 - The set of seam entities plus immutable boundary segments must form each stone's closed CAD region; all faces must be hatchable.
-- Curved seams are serialized as polyline geometry with a documented chord-error tolerance; do not leave duplicate ARC/SPLINE objects on the seam layer if the export profile requires PL-only output.
+- Curved seams are serialized as polyline geometry (bulge or tessellated vertices) with the run's documented chord-error tolerance; no standalone ARC/SPLINE object remains on the final seam layer.
 - Do not mark an individual open shared seam as a closed loop merely to satisfy a “closed PL” phrase: the closure invariant belongs to each complete stone boundary. If a project-specific CAD template requires closed flags on a different entity grouping, it must be tested without duplicating shared edges.
-- Export must validate unique seam IDs, entity counts, no duplicates/overlaps, closure, layer names/colors and hatchability by re-importing the generated DXF.
+- All seam entities use one consistent lineweight policy (normally BYLAYER or the selected project lineweight); do not hardcode an unapproved numeric width.
+- No POINT entities, zero-length segments, duplicate consecutive vertices, degenerate polyline fragments, isolated black dots, narrow double-strokes or coincident duplicate seams are permitted.
+- Export must validate unique seam IDs, entity counts, no duplicates/overlaps, zero-length/degenerate entities, consistent lineweight, closure, layer names/colors and hatchability by re-importing the generated DXF.
 
 ## 7. Open technical questions
 - Exact semantic-edge count policy and curve-to-edge mapping.
