@@ -1,0 +1,193 @@
+"""Native-curve G0 entry. Never export the calculation chords as CAD walls."""
+from pathlib import Path
+import json,time,sys,subprocess,argparse
+from hashlib import sha256
+import numpy as np
+import ezdxf
+from shapely.affinity import translate
+from shapely.geometry import LineString,Polygon,Point
+from shapely.ops import polygonize_full
+from shapely import union_all
+from native import collect,outline,FINE,JOIN
+from regions import (LOCKED,source,partition,optimize,allocate,ALIGNED,OUTER,JOINT,
+                     check,save,preview,readback,EPS)
+
+def signature(entity):
+    from ezdxf.lldxf.tagwriter import TagCollector
+    writer=TagCollector(dxfversion=entity.doc.dxfversion,optional=True)
+    entity.export_dxf(writer)
+    return [(t.code,t.value) for t in writer.tags if t.code not in (5,8,330)]
+
+def bind(points,adj,segments,origin):
+    refs={}
+    for edge,owners in adj.items():
+        if len(owners)!=1:continue
+        pair=points[list(edge)]+origin
+        options=[]
+        for x,y,i,a,b in segments:
+            d=y-x
+            f=np.clip((pair-x)@d/(d@d),0,1)
+            err=np.linalg.norm(pair-x-np.outer(f,d),axis=1).max()
+            options.append((err,i,*(a+(b-a)*f)))
+        error,i,t0,t1=min(options)
+        if error>EPS or abs(t0-t1)<1.e-13:raise ValueError('Unmapped or collapsed boundary edge')
+        refs[edge]=(i,float(t0),float(t1))
+    return refs
+
+def project(points,curves,refs,origin):
+    contacts={}
+    walls={}
+    intervals={i:[] for i in range(len(curves))}
+    for edge,(i,a,b) in refs.items():
+        span=curves[i]
+        intervals[i].append(sorted([a,b]))
+        xy=np.array([span.at(t)-origin for t in span.samples(a,b,FINE)])
+        for k,node in enumerate(edge):
+            point=xy[-k]
+            match=contacts.setdefault(node,point.copy())
+            if np.linalg.norm(point-match)>JOIN:raise ValueError('Source curve gap')
+            xy[-k]=match
+            points[node]=match
+        walls[edge]=LineString(xy)
+    for i,ranges in intervals.items():
+        end=curves[i].lo
+        for a,b in sorted(ranges):
+            if abs(a-end)>1e-9:raise ValueError('Source interval gap or duplicate')
+            end=b
+        if abs(end-curves[i].hi)>1e-9:raise ValueError('Uncovered curve')
+    return walls,contacts
+
+def separate(pts,adj,curves,refs,origin,unit):
+    """Move only seam contacts within their two adjacent source intervals."""
+    nodes=sorted({k for e,v in adj.items() if len(v)==2 for k in e})
+    target=(ALIGNED+.012)*unit
+    for k in nodes:
+        others=pts[[j for j in nodes if j!=k]]
+        if not len(others) or np.linalg.norm(others-pts[k],axis=1).min()>=target:continue
+        touching=[e for e in refs if k in e]
+        if len(touching)!=2 or len({refs[e][0] for e in touching})!=1:continue
+        span=curves[refs[touching[0]][0]]
+        left,right=sorted(refs[e][2-e.index(k)] for e in touching)
+        t=refs[touching[0]][1+touching[0].index(k)]
+        if not left<t<right:continue
+        def cost(x):
+            q=span.at(x)-origin
+            gaps=np.minimum(0,np.linalg.norm(others-q,axis=1)-target)
+            return gaps@gaps+.0001*np.sum((q-pts[k])**2)
+        best=min([t,*np.linspace(left+.05*(t-left),right-.05*(right-t),101)],key=cost)
+        pts[k]=span.at(best)-origin
+        for e in touching:
+            value=list(refs[e])
+            value[1+e.index(k)]=float(best)
+            refs[e]=tuple(value)
+
+def region(walls):
+    rings,cut,dangle,invalid=polygonize_full(list(walls.values()))
+    if not cut.is_empty or not dangle.is_empty or not invalid.is_empty:raise ValueError('Open wall')
+    polys=list(rings.geoms)
+    if not polys:raise ValueError('No bounded region')
+    p=max(polys,key=lambda f:Polygon(f.exterior).area)
+    if not p.is_valid or len(polys)!=len(p.interiors)+1:raise ValueError('Invalid wall nesting')
+    return p
+
+def write_read(doc,curves,origin,pts,adj,refs,lines,out):
+    originals=list(doc.modelspace())
+    before=[signature(e) for e in originals]
+    for layer,color in [(OUTER,4),(JOINT,251)]:
+        if layer not in doc.layers:doc.layers.new(layer)
+        doc.layers.get(layer).color=color
+    for e in originals:e.dxf.layer=OUTER
+    for edge,line in zip(adj,lines):
+        if edge not in refs:
+            doc.modelspace().add_lwpolyline(np.array(line.coords)+origin,dxfattribs={'layer':JOINT})
+    doc.saveas(out/'network.dxf')
+    restored=ezdxf.readfile(out/'network.dxf')
+    boundary=[e for e in restored.modelspace() if e.dxf.layer==OUTER]
+    seams=[e for e in restored.modelspace() if e.dxf.layer==JOINT]
+    if restored.units!=4 or before!=[signature(e) for e in boundary]:
+        raise ValueError('Native DXF geometry changed')
+    if len(seams)!=len(adj)-len(refs):raise ValueError('Missing or extra seam')
+    decoded=collect(boundary)
+    if len(decoded)!=len(curves):raise ValueError('Changed curve span count')
+    wall,contacts=project(pts.copy(),decoded,refs,origin)
+    paths=[];errors=[]
+    internal=iter(seams)
+    for edge,l in zip(adj,lines):
+        if edge in wall:
+            paths.append(wall[edge]);continue
+        e=next(internal)
+        xy=np.asarray(e.get_points('xy'))
+        if e.closed or e.has_arc or not np.array_equal(xy,np.array(l.coords)+origin):
+            raise ValueError('Seam serialization drift')
+        for k,node in enumerate(edge):
+            if node in contacts:
+                errors.append(float(np.linalg.norm(xy[-k]-(contacts[node]+origin))))
+        paths.append(LineString(xy))
+    # Reconstruct in world coordinates, using only read-back native entities
+    # and stored source intervals. Preserve actual CAD endpoint precision.
+    world=[LineString(np.asarray(p.coords)+origin) if e in wall else p for e,p in zip(adj,paths)]
+    error=max(errors,default=0.)
+    if error>1e-6:raise ValueError('Seam contact drift')
+    return world,translate(region(wall),*origin),dict(native_entities=len(boundary),native_unchanged=True,
+        contacts=len(errors),max_contact_mm=error,chord_limit_mm=FINE)
+
+def generate(src,key,seed,n,net,out):
+    start=time.monotonic()
+    if not 3<=n or seed<0 or not all(np.isfinite(net)) or not net[0]>=net[1]>0:
+        raise ValueError('Invalid constraints')
+    doc=ezdxf.readfile(src)
+    if doc.units!=4:raise ValueError('Expected millimetres')
+    curves=collect(doc.modelspace())
+    original,segments=outline(curves)
+    origin=np.array(original.bounds[:2])
+    domain=translate(original,*-origin)
+    w,h=domain.bounds[2:]
+    raw=(LOCKED/'profiles.json').read_bytes()
+    expected=json.loads((LOCKED/'lock.json').read_bytes())['files']['development/records/G0-FIVE-JUNCTIONS/profiles.json']
+    if sha256(raw.replace(b'\r\n',b'\n')).hexdigest()!=expected:raise ValueError('Profile drift')
+    profile=json.loads(raw)[key]
+    if profile['sha256']!=source(key)[1]:raise ValueError('Original drift')
+    pts,adj,areas,unit,route=partition(domain,n,seed,profile,start+38)
+    pts=optimize(pts,adj,w,h,n,unit,areas/unit**2,ALIGNED,net,domain)
+    refs=bind(pts,adj,segments,origin)
+    project(pts,curves,refs,origin)
+    separate(pts,adj,curves,refs,origin,unit)
+    walls,_=project(pts,curves,refs,origin)
+    lines=allocate(pts,adj,key,seed,profile,unit,net,start+80,walls)
+    data=dict(width=w,height=h,origin_mm=origin.tolist(),seed=seed,style=key,style_sha=profile['sha256'],
+        input_sha256=sha256(src.read_bytes()).hexdigest(),net_mm=net,stones=n,route=route,
+        spans=[dict(handle=c.handle,part=c.part,interval=[c.lo,c.hi]) for c in curves],
+        edges=[dict(nodes=e,owners=adj[e],source_interval=refs.get(e),points=list(l.coords)) for e,l in zip(adj,lines)])
+    save(out/'geometry.json',data)
+    preview(out,data,lines)
+    world,region_read,metrics=write_read(doc,curves,origin,pts,adj,refs,lines,out)
+    report=check(region_read,world,adj,n,net)
+    report.update(metrics)
+    report.update(readback(world,region_read,(0,0),n))
+    report.update(seconds=time.monotonic()-start,diagnostic_only=True,production_released=False)
+    save(out/'report.json',report)
+    print(src.name,report['local_pass'],metrics,report['violations'],report['junctions']['ok'])
+    return report['local_pass']
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser()
+    p.add_argument('src',type=Path)
+    p.add_argument('style',choices=list('ABCDE'))
+    p.add_argument('seed',type=int)
+    p.add_argument('count',type=int)
+    p.add_argument('out',type=Path)
+    p.add_argument('--net',type=float,nargs=2,required=True)
+    p.add_argument('--worker',action='store_true',help=argparse.SUPPRESS)
+    a=p.parse_args()
+    if not a.worker:
+        a.out.mkdir(parents=True,exist_ok=False)
+        try:sys.exit(subprocess.run([sys.executable,*sys.argv,'--worker'],timeout=90).returncode)
+        except subprocess.TimeoutExpired:
+            (a.out/'failure.txt').write_text('90s timeout')
+            sys.exit(2)
+    if any(a.out.iterdir()):raise FileExistsError(a.out)
+    try:ok=generate(a.src,a.style,a.seed,a.count,a.net,a.out)
+    except Exception as exc:
+        (a.out/'failure.txt').write_text(repr(exc))
+        raise
+    sys.exit(0 if ok else 2)
