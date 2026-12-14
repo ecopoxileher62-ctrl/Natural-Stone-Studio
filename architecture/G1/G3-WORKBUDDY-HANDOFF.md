@@ -17,7 +17,7 @@ Do not begin from a guessed old source tree. Do not copy a historical failed gen
 ## 3. G3 implementation modules
 Implement behind the versioned Engine Port:
 1. CAD boundary normalization/validation adapter.
-2. Canonical region/face/node/seam domain and topology validator.
+2. Canonical region/face/node/seam/boundary-segment domain and topology validator.
 3. Global continuous layout engine.
 4. Natural stone shape synthesis layer selected by G2.
 5. Shared-seam coordinator guaranteeing one canonical seam object.
@@ -25,7 +25,7 @@ Implement behind the versioned Engine Port:
 7. Generation-stage fabrication constraint hooks using G2 model; full manufacturer/batch integration may be completed in G5 but the contract must not be bypassed.
 8. Design quality validator and machine-readable diagnostics.
 9. Deterministic run/provenance and replay support.
-10. Canonical result serializer and engine API compatibility tests.
+10. Canonical result serializer (nodes, seams, boundary segments, faces, adjacency) and engine API compatibility tests.
 
 G3 does not select a new algorithm independently of G2. Any material change to the selected model is documented as a technical decision and tested against G2 evidence before implementation diverges.
 
