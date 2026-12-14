@@ -106,5 +106,7 @@ Then emits zero or more job events and exactly one terminal job event/result. A 
 ## 14. Schema files and validation status
 - schemas/generation-request.schema.json
 - schemas/generation-result.schema.json
+- examples/generation-request.valid.json and generation-result.valid.json
+- examples/generation-request.invalid-min-edges.json and generation-result.invalid-gate.json
 
 The JSON files have been parsed on remote readback. Full JSON Schema meta-validation and positive/negative fixture validation are still NOT RUN. Do not claim schema conformance until a validator and fixture suite are added to the repository CI or run in a documented development environment.
