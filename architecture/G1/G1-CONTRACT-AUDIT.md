@@ -56,7 +56,7 @@ The architecture previously treated V2.0 P/M/S 35/50/15 targets as always-enforc
 Correction:
 - Added grade_control_mode: style_priority (current visual-iteration default; ratios reported/advisory) and enforce_targets (V2.0 ranges enforced when explicitly reactivated).
 - Request/result payloads bind and echo the selected mode.
-- Validator tests that a PASS result outside target ranges is accepted in style_priority but rejected in enforce_targets.
+- Validator tests that a PASS result outside target ranges is accepted in style_priority but rejected in enforce_targets. The latest CI runs 49214198192/49214192995 pass these mode-specific checks.
 - Added a reusable user-level Style Library with immutable original assets, versioned profiles, archive/reuse and project-pinned snapshots. Existing projects/runs cannot be changed by later library edits.
 
 ### F. Semantic validator was too shallow
