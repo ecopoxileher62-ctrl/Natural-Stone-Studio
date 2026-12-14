@@ -11,12 +11,12 @@ This checklist distinguishes document completeness from formal gate release. G1 
 | Unique shared seam and closed face topology | DOMAIN-MODEL, GEOMETRY-CONTRACT, result schema | PASS — documented |
 | Versioned transport envelope and generate payload contract, including explicit boundary_segments and tolerance binding | ENGINE-API and transport/payload schemas | PASS — draft contract documented |
 | Full Draft 2020-12 payload/envelope schema validation | tools/validate_g1_schemas.py; CI 49211989248 | PASS — 2 payload + 5 transport schemas |
-| Transport accepted/event/result/error envelope semantics | five engine envelope schemas + positive fixtures; CI 49211708646 | PASS — correlation and terminal envelope checks |
+| Transport accepted/event/result/error envelope semantics | five engine envelope schemas + positive fixtures; CI 49213424796 | PASS — correlation and terminal envelope checks |
 | Semantic result validation: endpoint nodes, opposite seam traversal, area/region conservation, grade summary | validator + positive/negative topology/area fixtures; CI 49211708646 | PASS — fixture-level semantics |
 | Production tolerance-policy approval gate and exact result echo | request/result schemas + validator; CI 49211708646 | PASS — diagnostic fixture/candidate cannot be production |
 | Non-generation operation-specific payload schemas | ENGINE-API operation descriptions | NOT VERIFIED — must be formalized before each such operation is implemented |
 | Reusable Style Library and project-pinned immutable profile snapshots | DOMAIN-MODEL, APPLICATION-WORKFLOW, PROJECT-PACKAGE | PASS — documented |
-| Visual-first style_priority and optional enforce_targets grade modes | request/result schemas, ENGINE-API, decision register, validator | NOT VERIFIED — expanded CI pending |
+| Visual-first style_priority and optional enforce_targets grade modes | request/result schemas, ENGINE-API, decision register, validator; CI 49213424796 | PASS — style_priority advisory and enforce_targets ratio gate verified |
 | Application workflow and visible state model | APPLICATION-WORKFLOW | PASS — documented |
 | Project package, revisions, undo/redo, autosave, recovery and invalidation | PROJECT-PACKAGE | PASS — documented |
 | Three independent QA gates and user-facing full function trial | QA-AND-USER-ACCEPTANCE | PASS — documented |
@@ -30,8 +30,8 @@ This checklist distinguishes document completeness from formal gate release. G1 
 
 ## Governance evidence
 - PR #45 contains architecture documentation and schemas only.
-- Governance integrity CI runs 49211989248 (pull_request) and 49211984428 (push): PASS on current expanded contract commit; earlier runs 49202322777, 49203163360, 49203314959, 49206619799, 49206744144, 49206750467, 49206974352 and 49206979761 also passed their then-current scopes.
-- Governance verifier and recovery verifier: PASS; 29/29 governance tests: PASS; attribution: 12 named update logs / 56 changed paths covered.
+- Governance integrity CI runs 49213424796 (pull_request) and 49213420687 (push): PASS on current expanded contract commit; earlier runs 49202322777, 49203163360, 49203314959, 49206619799, 49206744144, 49206750467, 49206974352 and 49206979761 also passed their then-current scopes.
+- Governance verifier and recovery verifier: PASS; 29/29 governance tests: PASS; attribution: 13 named update logs / 58 changed paths covered.
 - Named update-log coverage: PASS.
 - No product source or 0.8.6 recovery archive changed.
 
