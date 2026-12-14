@@ -107,3 +107,5 @@ python development/records/AB-VISUAL-RESTORE/stock_export_gate.py final-stones.g
 [P09 完整邻区与分离三岔预算](P09-OFFSET.md)视觉拒绝，保留失败对照，不进入正式样板。
 
 [P09 错位咬合小样](P09-BRIDGE.md)已生成，等待用户视觉确认后再推进。
+
+[当前 A 整片生成小样](A-FIELD.md)上批 P09 视觉被否决，三张独立生成小样待确认，未放行施工。
