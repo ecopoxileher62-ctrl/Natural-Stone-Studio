@@ -6,7 +6,7 @@
 | M1 §3.1 DXF/DWG, polylines, lines/arcs/curves, multi-region, holes, obstacles | workflow, geometry contract, project package | G3/G6 |
 | M1 §3.2 closure, self-intersection, duplicate/overlap, tiny errors, nesting, units, original preservation | geometry contract, QA matrix | G3/G6 |
 | M1 §3.3 per-region generation/style/parameters/numbering/statistics | workflow, domain model | G6 |
-| M2 §4.1 user image import/library management | workflow, domain model | G6 |
+| M2 §4.1 user image import/library management | workflow, domain model, reusable StyleLibraryEntry and project-pinned profile snapshot | G6 |
 | M2 §4.2 contour, size, orientation, seam, adjacency, density/rhythm, boundary analysis | engine API, domain model | G2/G4 |
 | M2 §4.3 one primary image per run; no implicit style blending | README, API, QA matrix | G4 |
 | M2 §4.4 visual similarity and human review | decision register, QA matrix | G4 owner visual acceptance |
@@ -21,6 +21,7 @@
 | M4 §6.3 0 mm default, one shared seam, no four-way/long seams | geometry contract, API | G3 |
 | M4 §6.4 P/M/S area target and ranges during generation | request schema, domain model | G2/G3 |
 | M4 generation request/result provenance and tolerance policy | ENGINE-API, generate payload schemas, transport envelopes, geometry contract | G2/G3 |
+| M4 §6.4 P/M/S grade-control modes and style-first current iteration | request schema, domain model, decision register, QA matrix | G2/G3; visual mode owner-directed |
 | M4 §6.5 overlapping dimension bands; no guessed exclusive classes | decision register | G2/G3 |
 | M4 §6.6 rectangular/curved/L/U/narrow/concave/obstacle/multi-region boundaries | QA matrix, G3 handoff | G3 |
 | M5 §7.1 design/fabrication/delivery gates | API, QA matrix | G3/G5 |
