@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://natural-stone-studio/schemas/engine-job-accepted.schema.json",
+  "title": "NSS Engine Job Accepted v1.0",
+  "type": "object",
+  "required": [
+    "protocol_version",
+    "request_id",
+    "accepted",
+    "job_id",
+    "state"
+  ],
+  "properties": {
+    "protocol_version": {
+      "const": "1.0"
+    },
+    "request_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "accepted": {
+      "const": true
+    },
+    "job_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "state": {
+      "const": "queued"
+    }
+  }
+}
