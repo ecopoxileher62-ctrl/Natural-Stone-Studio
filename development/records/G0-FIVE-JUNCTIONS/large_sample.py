@@ -25,6 +25,7 @@ HERE = Path(__file__).resolve().parent
 LOCKED = HERE.parent / "G0-FIVE-JUNCTIONS"
 sys.path.insert(0, str(LOCKED))
 sys.path.insert(0, str(HERE.parent / "AB-VISUAL-RESTORE"))
+sys.path.insert(0, str(HERE.parent / "G0-LIVE-REGION"))
 
 # Importing five bootstraps the locked source and brings the locked engine
 # modules in with it. The bootstrap must run in a fresh interpreter, so it is
@@ -211,10 +212,10 @@ def export_construction_dxf(folder, data, paths, label_height=80.0):
                            key=lambda kv: (kv[1].centroid.y, kv[1].centroid.x))
     for owner, face in ordered_faces:
         grade = _grade_of(face)
-        counts[grade] += 1
         # The construction number is the grade letter and a two digit
         # counter, matching the numbering the recovered candidate writes.
         letter = grade.split(".")[-1] if "." in grade else grade
+        counts[letter] += 1
         label = f"{letter}{counts[letter]:02d}"
         msp.add_text(label, height=label_height,
                      dxfattribs={"layer": LAYER_LABEL}
@@ -257,15 +258,23 @@ def repair_edge_overflow(edges, profile, seed, budget=60.0, sweeps=3):
                 for k in range(len(edges)) if stone_id in owners_of(k)]
 
     def offending():
+        """Stones above the edge ceiling, measured on the whole layout.
+
+        A single stone cannot be polygonised on its own: its edges only close
+        when the neighbours are present. The faces are therefore built from
+        the whole layout and then grouped by owner.
+        """
+        from shapely.ops import polygonize_full
+        from shapely import union_all
+        all_lines = [LineString(e["points"]) for e in edges]
+        polys, _, _, _ = polygonize_full(union_all(all_lines))
         bad = set()
-        for i in range(len(edges)):
-            pass
-        stones = {o for e in edges for o in e["owners"]}
-        for sid in stones:
+        for sid in {o for e in edges for o in e["owners"]}:
+            own = [LineString(e["points"]) for e in edges if sid in e["owners"]]
             try:
-                face = _face_of(lines_for(sid))
+                face = _face_of(own)
             except Exception:
-                continue
+                face = None
             if face is None:
                 continue
             edges_n = count(face)
@@ -275,9 +284,14 @@ def repair_edge_overflow(edges, profile, seed, budget=60.0, sweeps=3):
         return bad
 
     def _face_of(lines):
+        """Rebuild one stone face from its own edges.
+
+        The edges are polygonised directly: unioning them first would weld
+        the open seam network into one body and the single stone would no
+        longer polygonise on its own.
+        """
         from shapely.ops import polygonize_full
-        from shapely import union_all
-        polys, _, _, _ = polygonize_full(union_all(lines))
+        polys, _, _, _ = polygonize_full(lines)
         if len(polys.geoms) != 1:
             return None
         return polys.geoms[0]
@@ -296,15 +310,22 @@ def repair_edge_overflow(edges, profile, seed, budget=60.0, sweeps=3):
                 continue
             if time.monotonic() - start > budget:
                 return repaired
-            current = _face_of(lines_for(e["owners"][0]))
-            if current is None:
-                continue
+            # Both stones that share the seam are scored: the offending one
+            # may be either side, and a shape that only helps the other side
+            # must not be taken.
+            owners = e["owners"]
             best_pts = e["points"]
-            best_value = _score_of(lines_for(e["owners"][0], (j, best_pts)))
+            best_value = sum(_score_of(lines_for(o, (j, best_pts))) for o in owners)
+            best_over = _overflow(lines_for(o, (j, best_pts)) for o in owners)
             for candidate in _variants_for(e, profile, seed, j):
-                value = _score_of(lines_for(e["owners"][0], (j, candidate)))
-                if value < best_value - 1e-9:
-                    best_value, best_pts = value, candidate
+                value = sum(_score_of(lines_for(o, (j, candidate))) for o in owners)
+                over = _overflow(lines_for(o, (j, candidate)) for o in owners)
+                # A candidate that brings the offending stone back inside the
+                # edge band always wins; among equals the engine's own score
+                # decides.
+                if (over < best_over or (over == best_over
+                                         and value < best_value - 1e-9)):
+                    best_value, best_pts, best_over = value, candidate, over
             if best_pts is not e["points"]:
                 edges[j] = dict(e, points=best_pts)
                 repaired.append({"sweep": sweep, "seam": j,
@@ -315,9 +336,35 @@ def repair_edge_overflow(edges, profile, seed, budget=60.0, sweeps=3):
     return repaired
 
 
+def _overflow(line_groups):
+    """Total number of edges above the ceiling across the given stone edges.
+
+    Each group is the edge list of one stone. The stone is rebuilt from its
+    own edges and measured; a group that cannot be rebuilt counts as fully
+    over the ceiling so a broken candidate is never preferred.
+    """
+    from shapely.ops import polygonize_full
+    from ring_edges import count
+    from field_sample import GRADER
+    total = 0
+    for lines in line_groups:
+        try:
+            polys, _, _, _ = polygonize_full(lines)
+        except Exception:
+            total += 99
+            continue
+        if len(polys.geoms) != 1:
+            total += 99
+            continue
+        face = polys.geoms[0]
+        edges_n = count(face)
+        graded = GRADER.classify("x", face).measure.effective_edge_count
+        total += max(0, edges_n - 8) + max(0, graded - 8)
+    return total
+
+
 def _score_of(lines, override=None):
     from pair import score
-    from field_sample import NET
     return score(lines, NET)
 
 

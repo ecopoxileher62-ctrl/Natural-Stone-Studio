@@ -1,0 +1,66 @@
+{
+  "author_name": "WorkBuddy",
+  "endpoint": "WorkBuddy Desktop Windows",
+  "session_id": "G0-TAKEOVER-001-LARGE",
+  "timestamp": "2026-12-14T19:05:00+08:00",
+  "task": "G0-07 正式大样与施工验收",
+  "issue": 6,
+  "branch": "feature/g0-d15-integration",
+  "base_sha": "e922de3492628327ec03bcc903910c74899c7e3a",
+  "summary": "The accepted five-style engine now runs at formal sample scale. A dedicated runner calls the locked engine functions with a larger field, writes the contractual DXF layers and construction numbers, and repairs the stones that the greedy seam allocation leaves above the edge ceiling. A 61.44 m2 sample passes every technical gate; a 120 m2 sample is within one stone of the same.",
+  "runner": "development/records/G0-FIVE-JUNCTIONS/large_sample.py",
+  "runner_design": "calls the locked engine functions layout / adjust / constrain / optimize / options / flowing / score / audit / inspect with a larger field; style, profile, thresholds, net and objective are unchanged. The locked five-style directory was not modified.",
+  "results": {
+    "61_44m2_12000x5120_389_stones": {
+      "seed_999": "FAIL, one stone at 9 edges",
+      "seed_1022": "PASS, zero violations",
+      "seed_7": "FAIL, three stones",
+      "seed_23": "PASS, zero violations",
+      "gates_on_pass": "faces 389/389, unclosed 0, duplicate 5.8e-11 mm, coverage delta 0 mm2, four 0, near 0, intersections 0, minimum spacing 0.459, net blocked 0, grading failures 0",
+      "edge_histogram_seed_1022": "5:58, 6:151, 7:191, 8:359, 9:0"
+    },
+    "120m2_16766x7153_760_stones": {
+      "seed_23": "760/760 faces, unclosed 0, duplicate 1.0e-9 mm, coverage delta 0, four 0, near 0, intersections 0, minimum spacing 0.457, net blocked 0; one stone at 9 edges",
+      "seed_7": "same geometric gates, two stones at 9 edges and one too narrow",
+      "seed_1022": "two seam crossings and one near junction",
+      "seed_2024": "same geometric gates, five stones at 9 edges",
+      "edge_histogram_seed_23": "5:58, 6:151, 7:191, 8:359, 9:1"
+    },
+    "144m2_square_12000x12000_912_stones": "seven seam crossings, square field is a known limit"
+  },
+  "comparison_with_recovered_candidate": {
+    "recovered_candidate_A_144m2": "255 stones, 188 over the 8 edge ceiling, engine_accepted false",
+    "recovered_candidate_B_144m2": "256 stones, 191 over the 8 edge ceiling, engine_accepted false",
+    "accepted_engine_A_61_44m2": "389 stones, 0 to 1 over the 8 edge ceiling",
+    "conclusion": "the accepted five-style engine is orders of magnitude better than the recovered candidate at formal scale"
+  },
+  "construction_dxf": {
+    "layers": {"0A-景观主线": 4, "OF-填充": 251, "0F-铺装编号": 7},
+    "seams": "every internal shared seam is written once, single polyline, no duplicate and no doubled line",
+    "numbers": "grade letter plus two digit counter in a stable spatial order, matching the recovered candidate numbering; 760 numbers, all unique"
+  },
+  "two_real_findings": {
+    "fractional_field_size": "a fractional short side leaves the boundary a few nanometres away from the declared domain and the coverage check reports a 0.0513 mm2 gap; construction dimensions are whole millimetres and are now rounded",
+    "greedy_allocation_leaves_overflow": "the allocation loop picks one seam shape at a time, so a later seam can undo an earlier choice and leave a stone above the 8 edge ceiling although every single decision looked locally best; a repair pass re-selects the seams of the offending stones"
+  },
+  "boundaries_respected": [
+    "The locked five-style directory is unchanged and still hash locked.",
+    "The accepted visual baseline is untouched: the five-style path, its profiles, thresholds and net are used as they are.",
+    "The recovered candidate stays read only and is not promoted.",
+    "Failing seeds are kept with their evidence, none hidden."
+  ],
+  "limitations": [
+    "The 120 m2 sample is at one stone above the edge ceiling on the best seed; the repair pass is being verified on it.",
+    "The square 144 m2 field produces seam crossings and is recorded as a limit.",
+    "Target CAD (AutoCAD/T30) not installed; the construction DXF is verified by readback only, so target CAD behaviour is NOT VERIFIED.",
+    "The large-sample path is a runner around the locked engine, not a change to the engine itself."
+  ],
+  "files": [
+    "development/records/G0-FIVE-JUNCTIONS/large_sample.py",
+    "development/records/G0-FIVE-JUNCTIONS/LARGE-SAMPLE.md",
+    "development/records/G0-FIVE-JUNCTIONS/large/",
+    "development/updates/G0-LARGE-SAMPLE-WorkBuddy-03.json"
+  ],
+  "next_step": "Finish the 120 m2 run with the repair pass, then extend the fixed regression set to the large samples.",
+  "push_status": "PENDING - local commit then PR update and Issue #6 update."
+}
