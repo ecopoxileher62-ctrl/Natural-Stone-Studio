@@ -1,0 +1,46 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT conversation / GitHub connector",
+  "session_id": "G1-ChatGPT-20261214-06",
+  "task": "G1-ARCH-DEPENDENCY-AND-API-FIXTURES",
+  "branch": "architecture/g1-contracts",
+  "summary": "Added module dependency map, G1 gate checklist, positive/negative engine API fixtures, and completed the result schema's explicit boundary-segment collection so face boundary references resolve to canonical seam or boundary-segment entities.",
+  "issue": 44,
+  "base_sha": "ae55448d3b9b62516a35b4a336c1e72f2ba959b4",
+  "timestamp": "2026-12-14T11:06:14+08:00",
+  "timezone": "Asia/Shanghai",
+  "files": [
+    "architecture/G1/schemas/generation-result.schema.json",
+    "architecture/G1/ENGINE-API.md",
+    "architecture/G1/MODULE-DEPENDENCY-MAP.md",
+    "architecture/G1/G1-REVIEW-CHECKLIST.md",
+    "architecture/G1/examples/generation-request.valid.json",
+    "architecture/G1/examples/generation-request.invalid-min-edges.json",
+    "architecture/G1/examples/generation-result.valid.json",
+    "architecture/G1/examples/generation-result.invalid-gate.json",
+    "architecture/G1/README.md",
+    "architecture/G1/QA-AND-USER-ACCEPTANCE.md",
+    "development/updates/G1-ChatGPT-20261214-06.json"
+  ],
+  "validation": [
+    "All four fixture JSON files and both schemas parse on remote readback.",
+    "Result schema now includes boundary_segments; face boundary_uses can resolve external boundary segment IDs.",
+    "Local $ref resolution and required-property consistency checks to be rerun after this schema update.",
+    "Full JSON Schema meta-validation remains NOT RUN.",
+    "No product source, generator code or 0.8.6 recovery archive changed."
+  ],
+  "model": "GPT-6.2",
+  "gate_status": {
+    "G0": "NOT VERIFIED",
+    "G1": "IN PROGRESS",
+    "G2": "NOT STARTED HERE",
+    "G3": "NOT STARTED"
+  },
+  "limitations": [
+    "G0 baseline approval remains pending.",
+    "G2 mathematical model/route evidence remains pending.",
+    "Full standards-compliant JSON Schema validation and engine runtime integration remain pending.",
+    "DXF seam polyline closure semantics, visual target discrepancy, W area denominator and size-band classification remain open."
+  ],
+  "cost": "No paid services or additional spending initiated."
+}
