@@ -9,7 +9,7 @@ This is an internal technical consistency audit of the G1 architecture documents
 - Tracking: Issue #44, Draft PR #45
 - Branch: `architecture/g1-contracts`
 - Current formal G1 gate: **NOT VERIFIED**
-- Current contract-level CI: **PASS** (runs 49213726912 and 49213721007)
+- Current contract-level CI: **PASS** (runs 49213977830 and 49213973379)
 
 ## 2. Material inconsistencies found and corrected
 
@@ -86,7 +86,7 @@ Verified in the successful run:
 - Reusable Style Library and immutable project-pinned style profile snapshots are documented; destructive deletion of in-use versions is prohibited.
 - Governance verifier and recovery verifier PASS.
 - 29/29 governance tests PASS.
-- Attribution check PASS: 14 named update logs cover 59 changed paths.
+- Attribution check PASS: 15 named update logs cover 60 changed paths.
 
 ## 4. Explicit limits — not proven by this audit
 - No production geometry engine was run.
