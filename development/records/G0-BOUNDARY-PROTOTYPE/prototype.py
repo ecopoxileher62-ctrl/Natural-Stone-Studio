@@ -59,6 +59,37 @@ def power_cells(centres, weights, domain):
     return result
 
 
+def relax_centres(centres, weights, region, deadline, rounds=12):
+    """Move each centre towards the centroid of its own cell.
+
+    The grading limit is a width, not an area: a cell can carry the target
+    area and still fail, because it is long and thin. Plain Voronoi centres
+    produce exactly that at a concave boundary, where a cell is squeezed
+    against the corner. Relaxing the centres towards their own centroids
+    makes the cells rounder, which is what the width limit asks for. The
+    original centres are kept when the relaxation would break a cell.
+    """
+    original = np.array(centres, copy=True)
+    for _ in range(rounds):
+        if monotonic() > deadline:
+            break
+        cells = power_cells(centres, weights, region)
+        broken = False
+        for i, cell in enumerate(cells):
+            if cell.is_empty or cell.geom_type != 'Polygon' or cell.interiors:
+                broken = True
+                break
+            centroid = np.array(cell.centroid.coords[0])
+            if region.contains(Point(centroid)):
+                centres[i] = centroid
+        if broken:
+            return original
+    cells = power_cells(centres, weights, region)
+    if any(cell.is_empty or cell.geom_type != 'Polygon' or cell.interiors for cell in cells):
+        return original
+    return centres
+
+
 def scaffold(domain, n, seed, style, deadline):
     unit = sqrt(domain.area/n)
     x0, y0, _, _ = domain.bounds
@@ -77,6 +108,7 @@ def scaffold(domain, n, seed, style, deadline):
         else:
             centres.append(pool[0])
     centres = np.array(centres)
+    centres = relax_centres(centres,weights=np.zeros(n),region=normalized,deadline=deadline)
     weights = np.zeros(n)
     target = np.interp(np.linspace(.065,.955,n), np.linspace(0,1,len(style['area_quantiles'])),
                        style['area_quantiles'])

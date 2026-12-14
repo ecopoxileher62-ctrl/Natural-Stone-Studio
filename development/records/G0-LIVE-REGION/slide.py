@@ -13,6 +13,8 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None):
     hi=np.array([w,h])/unit-base
     if domain is None:raise ValueError('Source outline required')
     corners=set()
+    contacts=[]
+    owner={}
     for ring in [domain.exterior,*domain.interiors]:
         coords=np.array(ring.coords)
         for x,y in zip(coords,coords[1:]):
@@ -22,6 +24,7 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None):
             t=(pts-x)@axis
             distance=abs((pts-x)@np.array([-axis[1],axis[0]]))
             hit=(distance<2.e-5)&(t>=-2.e-5)&(t<=length+2.e-5)
+            found=[]
             for k in np.flatnonzero(hit):
                 if min(abs(t[k]),abs(t[k]-length))<2.e-5:
                     free[k]=False
@@ -31,6 +34,24 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None):
                     free[k,1]=False
                     lo[k,0]=-t[k]/unit
                     hi[k,0]=(length-t[k])/unit
+                    owner[int(k)]=id(axis)
+                found.append((float(t[k]),int(k)))
+            contacts.append((axis,length,found))
+    # A boundary contact may only slide inside its own source edge. Two
+    # contacts on the same edge must also keep their order and stay apart:
+    # without this a contact can slide onto its neighbour, which collapses
+    # the boundary edge to zero length and leaves nothing to bind back to
+    # the source curve.
+    for axis,length,found in contacts:
+        if not found:continue
+        found.sort()
+        for j,(tk,k) in enumerate(found):
+            if not free[k,0] or owner.get(k)!=id(axis):continue
+            tp=found[j-1][0] if j>0 else 0.
+            tn=found[j+1][0] if j+1<len(found) else length
+            margin=max(min(.25*(tk-tp),.25*(tn-tk)),1e-3)
+            lo[k,0]=max(lo[k,0],(tp+margin-tk)/unit)
+            hi[k,0]=min(hi[k,0],(tn-margin-tk)/unit)
     def unpack(x):
         displacement=np.zeros_like(base)
         displacement[free]=x

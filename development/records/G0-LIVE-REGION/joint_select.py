@@ -30,6 +30,7 @@ from __future__ import annotations
 import json
 import math
 import time
+from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
@@ -75,9 +76,18 @@ def plan_slides(edges, curves):
     """Source-bound edges whose arc exceeds the merge window.
 
     For each of them the contact that may move and the parameter range it
-    may travel in are recorded.
+    may travel in are recorded. A contact qualifies when it is shared with
+    another source-bound edge as well: a stone that lies against the
+    boundary only still owns several boundary edges in a row, and moving the
+    contact between two of them shortens one and lengthens the other. The
+    earlier rule only accepted a contact that also carried an interior
+    seam, which left such a stone with no candidate at all.
     """
     offenders = []
+    by_node = defaultdict(list)
+    for e in edges:
+        for node in e["nodes"]:
+            by_node[node].append(e)
     for e in edges:
         ref = e.get("source_interval")
         if not ref:
@@ -89,16 +99,68 @@ def plan_slides(edges, curves):
             continue
         movable = []
         for side, node in enumerate(e["nodes"]):
-            for other in edges:
-                if node in other["nodes"] and not other.get("source_interval"):
-                    movable.append((side, node))
-                    break
+            for other in by_node[node]:
+                if other is e:
+                    continue
+                movable.append((side, node))
+                break
         offenders.append({
             "nodes": list(e["nodes"]), "owners": e["owners"],
             "span": span_index, "interval": [min(a, b), max(a, b)],
             "arc_mm": arc_mm, "movable": movable,
         })
     return offenders
+
+
+def slide_targets(edges, offender, curves):
+    """The source span and travel range of every contact that may move.
+
+    A contact between two boundary edges belongs to both of them, and each
+    of them may live on a different source span. The contact can travel
+    along the span of either edge, so both are offered and the caller tries
+    each of them.
+    """
+    targets = []
+    for side, node in offender["movable"]:
+        for e in edges:
+            ref = e.get("source_interval")
+            if not ref or node not in e["nodes"]:
+                continue
+            span_index, a, b = ref
+            idx = e["nodes"].index(node)
+            targets.append({
+                "node": node,
+                "span": span_index,
+                "interval": [min(a, b), max(a, b)],
+                "current": float(ref[1 + idx]),
+                "edge": e,
+            })
+    return targets
+
+
+def slide_range(edges, node, curves):
+    """The travel range of a contact over every source span it touches.
+
+    A contact that sits between two boundary edges may move along either
+    of them. Taking only the interval of the offending edge would forbid
+    exactly the move that shortens it: the contact has to leave the edge
+    it currently bounds and enter the neighbouring one.
+    """
+    spans = []
+    for e in edges:
+        ref = e.get("source_interval")
+        if not ref or node not in e["nodes"]:
+            continue
+        span_index, a, b = ref
+        idx = e["nodes"].index(node)
+        spans.append((span_index, float(ref[1 + idx]), min(a, b), max(a, b)))
+    if not spans:
+        return []
+    out = []
+    for span_index, current, lo, hi in spans:
+        out.append({"node": node, "span": span_index,
+                    "interval": [lo, hi], "current": current})
+    return out
 
 
 def candidate_params(span, lo, hi, current, travel_mm=MAX_TRAVEL_MM):
@@ -349,47 +411,40 @@ def solve_joint(edges, adj, curves, origin, profile, seed, unit, net, n,
         if time.monotonic() - start > budget:
             break
         for side, node in off["movable"]:
-            span_index = off["span"]
-            lo, hi = off["interval"]
-            span = curves[span_index]
-            current = None
-            for e in edges:
-                if node in e["nodes"] and e.get("source_interval") \
-                        and e["source_interval"][0] == span_index:
-                    idx = e["nodes"].index(node)
-                    current = e["source_interval"][1 + idx]
-                    break
-            if current is None:
-                continue
-            for param in candidate_params(span, lo, hi, current):
-                if time.monotonic() - start > budget:
-                    break
-                moved = apply_move(edges, curves, origin, node, param,
-                                   span_index)
-                focus = {v["id"] for v in
-                         layout_report(moved, adj, unit, net, n)["violations"]}
-                focus |= set(off["owners"]) & failing
-                if not focus:
-                    focus = set(off["owners"])
-                chosen, accepted, _ = reselect_seams(moved, profile, seed,
-                                                      focus=focus)
-                candidate = [dict(e, points=chosen[i]) for i, e in enumerate(moved)]
-                cand_report = layout_report(candidate, adj, unit, net, n)
-                trials.append({"stage": "slide+reselect", "node": node,
-                               "span": span_index, "from": float(current),
-                               "to": float(param),
-                               "seams_accepted": len(accepted),
-                               "violations": len(cand_report["violations"]),
-                               "near": cand_report["near"],
-                               "ok": (not cand_report["violations"]
-                                      and cand_report["junctions_ok"])})
-                if not cand_report["violations"] and cand_report["junctions_ok"]:
-                    return {"edges": candidate, "report": cand_report,
-                            "trials": trials, "offenders": offenders,
-                            "accepted": trials[-1],
-                            "slides": [{"node": node, "span": span_index,
-                                         "from": float(current),
-                                         "to": float(param)}]}
+            for target in slide_range(edges, node, curves):
+                span_index = target["span"]
+                lo, hi = target["interval"]
+                span = curves[span_index]
+                current = target["current"]
+                for param in candidate_params(span, lo, hi, current):
+                    if time.monotonic() - start > budget:
+                        break
+                    moved = apply_move(edges, curves, origin, node, param,
+                                       span_index)
+                    focus = {v["id"] for v in
+                             layout_report(moved, adj, unit, net, n)["violations"]}
+                    focus |= set(off["owners"]) & failing
+                    if not focus:
+                        focus = set(off["owners"])
+                    chosen, accepted, _ = reselect_seams(moved, profile, seed,
+                                                          focus=focus)
+                    candidate = [dict(e, points=chosen[i]) for i, e in enumerate(moved)]
+                    cand_report = layout_report(candidate, adj, unit, net, n)
+                    trials.append({"stage": "slide+reselect", "node": node,
+                                   "span": span_index, "from": float(current),
+                                   "to": float(param),
+                                   "seams_accepted": len(accepted),
+                                   "violations": len(cand_report["violations"]),
+                                   "near": cand_report["near"],
+                                   "ok": (not cand_report["violations"]
+                                          and cand_report["junctions_ok"])})
+                    if not cand_report["violations"] and cand_report["junctions_ok"]:
+                        return {"edges": candidate, "report": cand_report,
+                                "trials": trials, "offenders": offenders,
+                                "accepted": trials[-1],
+                                "slides": [{"node": node, "span": span_index,
+                                             "from": float(current),
+                                             "to": float(param)}]}
     return {"edges": edges, "report": layout_report(edges, adj, unit, net, n),
             "trials": trials, "offenders": offenders, "accepted": None,
             "slides": []}

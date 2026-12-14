@@ -123,14 +123,34 @@ class CurveFixtureTests(unittest.TestCase):
     """
 
     # name, input file, seed, expected pass
+    #
+    # The concave corner stone of concave_hole used to fail the grade floor.
+    # It is listed here as a case that must pass now, so a regression of the
+    # partition relaxation or of the boundary contact ordering shows up as a
+    # failing test rather than as a silently worse layout.
     CASES = [
         ("arc", "arc.dxf", 43, True),
+        ("arc_seed11", "arc.dxf", 11, True),
         ("bulge", "bulge.dxf", 43, True),
+        ("bulge_seed47", "bulge.dxf", 47, True),
         ("hole", "hole.dxf", 43, True),
+        ("hole_seed11", "hole.dxf", 11, True),
+        ("hole_seed23", "hole.dxf", 23, True),
+        ("hole_seed59", "hole.dxf", 59, True),
         ("spline", "spline.dxf", 43, True),
+        ("spline_seed3", "spline.dxf", 3, True),
         ("ellipse", "ellipse.dxf", 43, True),
+        ("ellipse_seed23", "ellipse.dxf", 23, True),
+        ("ellipse_seed31", "ellipse.dxf", 31, True),
+        ("ellipse_seed47", "ellipse.dxf", 47, True),
         ("concave_hole_seed3", "concave_hole.dxf", 3, True),
-        ("concave_hole_seed43", "concave_hole.dxf", 43, False),
+        ("concave_hole_seed7", "concave_hole.dxf", 7, True),
+        ("concave_hole_seed11", "concave_hole.dxf", 11, True),
+        ("concave_hole_seed23", "concave_hole.dxf", 23, True),
+        ("concave_hole_seed31", "concave_hole.dxf", 31, True),
+        ("concave_hole_seed43", "concave_hole.dxf", 43, True),
+        ("concave_hole_seed47", "concave_hole.dxf", 47, True),
+        ("concave_hole_seed59", "concave_hole.dxf", 59, True),
     ]
 
     def _run(self, name, source, seed):
