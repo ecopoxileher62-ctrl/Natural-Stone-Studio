@@ -1,0 +1,23 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT conversation / GitHub connector",
+  "session_id": "G1-ChatGPT-20261214-08",
+  "task": "G1-CI-EVIDENCE-INDEX-UPDATE",
+  "branch": "architecture/g1-contracts",
+  "summary": "Updated G1 review checklist and PR summary to record the second successful governance integrity CI run.",
+  "issue": 44,
+  "base_sha": "ae55448d3b9b62516a35b4a336c1e72f2ba959b4",
+  "timestamp": "2026-12-14T11:08:48+08:00",
+  "timezone": "Asia/Shanghai",
+  "files": [
+    "architecture/G1/G1-REVIEW-CHECKLIST.md",
+    "development/updates/G1-ChatGPT-20261214-08.json"
+  ],
+  "validation": [
+    "Previous governance integrity run 49203163360 completed SUCCESS with governance, recovery, 29/29 tests and attribution check all passing.",
+    "No product source or recovery archive changed.",
+    "Formal G1 gate remains NOT VERIFIED pending G0 and full review."
+  ],
+  "model": "GPT-6.2",
+  "cost": "No paid services or additional spending initiated."
+}
