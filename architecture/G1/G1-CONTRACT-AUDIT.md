@@ -9,7 +9,7 @@ This is an internal technical consistency audit of the G1 architecture documents
 - Tracking: Issue #44, Draft PR #45
 - Branch: `architecture/g1-contracts`
 - Current formal G1 gate: **NOT VERIFIED**
-- Current contract-level CI: **PASS** (runs 49211989248 and 49211984428)
+- Current contract-level CI: **PASS** (runs 49213424796 and 49213420687)
 
 ## 2. Material inconsistencies found and corrected
 
@@ -69,8 +69,8 @@ Correction:
 
 ## 3. Current automated evidence
 Latest successful governance runs:
-- `49211989248` — pull_request, PASS
-- `49211984428` — push, PASS
+- `49213424796` — pull_request, PASS
+- `49213420687` — push, PASS
 
 Verified in the successful run:
 - Draft 2020-12 validation: 2 payload schemas + 5 transport schemas.
@@ -82,9 +82,11 @@ Verified in the successful run:
 - One adjacency record per seam and exact node incidence.
 - Per-face area, region area conservation and P/M/S summary consistency.
 - Schema-valid broken-topology and area-mismatch fixtures rejected semantically.
+- Current grade-control mode test: style_priority permits advisory ratios while enforce_targets rejects ratios outside accepted ranges.
+- Reusable Style Library and immutable project-pinned style profile snapshots are documented; destructive deletion of in-use versions is prohibited.
 - Governance verifier and recovery verifier PASS.
 - 29/29 governance tests PASS.
-- Attribution check PASS: 12 named update logs cover 56 changed paths.
+- Attribution check PASS: 13 named update logs cover 58 changed paths.
 
 ## 4. Explicit limits — not proven by this audit
 - No production geometry engine was run.
