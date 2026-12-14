@@ -38,10 +38,11 @@ Complete desktop application integration and release remain later roadmap work. 
 - Topological identity is explicit ID/reference based, never inferred solely from floating point equality.
 - One physical shared seam is one canonical Seam entity and one geometry. Both adjacent faces reference the same seam ID in opposite traversal directions.
 - A face boundary is a closed ordered cycle of shared seams and source-boundary segments. Do not duplicate shared seam coordinates inside each face as independent geometry.
-- Each stone has at least five genuine effective edges; no artificial vertices to inflate edge count.
+- Each stone records at least five genuine effective edges under the run-bound semantic-edge policy; no artificial vertices to inflate edge count.
 - Default joint width is 0 mm. Non-zero only when explicitly set.
 - P/M/S defaults 35/50/15 by stone area, with V2.0 accepted ranges. Classification policy must handle overlapping size bands without guessed exclusive cutoffs.
 - Stock/process constraints must enter the generation request. Single-stone 2D fit, thickness/3D feasibility and whole-batch nesting are separate checks.
+- Every generation request binds a named tolerance policy with all effective numeric values; results echo them. Production requires an approved policy; fixture/candidate policies are diagnostic-only.
 - Original reference images are immutable. Each run binds one selected original image SHA and one profile version.
 - Design, fabrication and construction-delivery QA are independent PASS/FAIL/NOT VERIFIED gates.
 
