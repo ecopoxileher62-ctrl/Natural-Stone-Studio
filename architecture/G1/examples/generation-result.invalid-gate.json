@@ -1,0 +1,218 @@
+{
+  "schema_version": "1.0",
+  "request_id": "11111111-1111-4111-8111-111111111111",
+  "run_id": "99999999-9999-4999-8999-999999999999",
+  "status": "completed",
+  "engine": {
+    "name": "natural-stone-engine",
+    "version": "0.1.0",
+    "build_sha": "test-fixture-build"
+  },
+  "input_binding": {
+    "project_revision": 1,
+    "boundary_revision": 1,
+    "request_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "source_image_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "style_profile_version": "1.0",
+    "seed": 43,
+    "tolerance_policy_id": "fixture-v1",
+    "dependency_versions": {}
+  },
+  "geometry": {
+    "units": "mm",
+    "coordinate_frame": "project-local-xy",
+    "nodes": [
+      {
+        "id": "66666666-6666-4666-8666-666666666661",
+        "x_mm": 0,
+        "y_mm": 0,
+        "incident_seam_ids": []
+      },
+      {
+        "id": "66666666-6666-4666-8666-666666666662",
+        "x_mm": 100,
+        "y_mm": 0,
+        "incident_seam_ids": []
+      },
+      {
+        "id": "66666666-6666-4666-8666-666666666663",
+        "x_mm": 150,
+        "y_mm": 80,
+        "incident_seam_ids": []
+      },
+      {
+        "id": "66666666-6666-4666-8666-666666666664",
+        "x_mm": 80,
+        "y_mm": 150,
+        "incident_seam_ids": []
+      },
+      {
+        "id": "66666666-6666-4666-8666-666666666665",
+        "x_mm": 0,
+        "y_mm": 100,
+        "incident_seam_ids": []
+      }
+    ],
+    "seams": [],
+    "boundary_segments": [
+      {
+        "id": "77777777-7777-4777-8777-777777777771",
+        "start_node_id": "66666666-6666-4666-8666-666666666661",
+        "end_node_id": "66666666-6666-4666-8666-666666666662",
+        "coordinates": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ]
+        ],
+        "incident_face_id": "88888888-8888-4888-8888-888888888888",
+        "source_entity_refs": []
+      },
+      {
+        "id": "77777777-7777-4777-8777-777777777772",
+        "start_node_id": "66666666-6666-4666-8666-666666666662",
+        "end_node_id": "66666666-6666-4666-8666-666666666663",
+        "coordinates": [
+          [
+            100,
+            0
+          ],
+          [
+            150,
+            80
+          ]
+        ],
+        "incident_face_id": "88888888-8888-4888-8888-888888888888",
+        "source_entity_refs": []
+      },
+      {
+        "id": "77777777-7777-4777-8777-777777777773",
+        "start_node_id": "66666666-6666-4666-8666-666666666663",
+        "end_node_id": "66666666-6666-4666-8666-666666666664",
+        "coordinates": [
+          [
+            150,
+            80
+          ],
+          [
+            80,
+            150
+          ]
+        ],
+        "incident_face_id": "88888888-8888-4888-8888-888888888888",
+        "source_entity_refs": []
+      },
+      {
+        "id": "77777777-7777-4777-8777-777777777774",
+        "start_node_id": "66666666-6666-4666-8666-666666666664",
+        "end_node_id": "66666666-6666-4666-8666-666666666665",
+        "coordinates": [
+          [
+            80,
+            150
+          ],
+          [
+            0,
+            100
+          ]
+        ],
+        "incident_face_id": "88888888-8888-4888-8888-888888888888",
+        "source_entity_refs": []
+      },
+      {
+        "id": "77777777-7777-4777-8777-777777777775",
+        "start_node_id": "66666666-6666-4666-8666-666666666665",
+        "end_node_id": "66666666-6666-4666-8666-666666666661",
+        "coordinates": [
+          [
+            0,
+            100
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "incident_face_id": "88888888-8888-4888-8888-888888888888",
+        "source_entity_refs": []
+      }
+    ],
+    "faces": [
+      {
+        "id": "88888888-8888-4888-8888-888888888888",
+        "region_id": "33333333-3333-4333-8333-333333333333",
+        "boundary_uses": [
+          {
+            "reference_kind": "boundary_segment",
+            "reference_id": "77777777-7777-4777-8777-777777777771",
+            "direction": 1
+          },
+          {
+            "reference_kind": "boundary_segment",
+            "reference_id": "77777777-7777-4777-8777-777777777772",
+            "direction": 1
+          },
+          {
+            "reference_kind": "boundary_segment",
+            "reference_id": "77777777-7777-4777-8777-777777777773",
+            "direction": 1
+          },
+          {
+            "reference_kind": "boundary_segment",
+            "reference_id": "77777777-7777-4777-8777-777777777774",
+            "direction": 1
+          },
+          {
+            "reference_kind": "boundary_segment",
+            "reference_id": "77777777-7777-4777-8777-777777777775",
+            "direction": 1
+          }
+        ],
+        "area_mm2": 10000,
+        "area_grade": "P",
+        "number_class": "P",
+        "special_processing": false,
+        "boundary_cut": true
+      }
+    ],
+    "adjacency": []
+  },
+  "grade_summary": {
+    "P": {
+      "area_mm2": 10000,
+      "ratio": 1
+    },
+    "M": {
+      "area_mm2": 0,
+      "ratio": 0
+    },
+    "S": {
+      "area_mm2": 0,
+      "ratio": 0
+    }
+  },
+  "qa": {
+    "design": {
+      "result": "GREEN",
+      "issues": []
+    },
+    "fabrication": {
+      "result": "NOT VERIFIED",
+      "issues": []
+    },
+    "delivery": {
+      "result": "NOT VERIFIED",
+      "issues": []
+    }
+  },
+  "diagnostics": {
+    "warnings": [],
+    "failures": [],
+    "metrics": {}
+  },
+  "artifacts": []
+}
