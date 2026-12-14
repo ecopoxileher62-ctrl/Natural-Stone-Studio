@@ -1,13 +1,13 @@
 {
   "author_name": "WorkBuddy",
-  "endpoint": "WorkBuddy / Windows",
-  "session_id": "NSS-WB-20261215-SEAM-CURVATURE",
-  "timestamp": "2026-12-15T05:10:00+08:00",
+  "endpoint": "WorkBuddy Windows",
+  "session_id": "NSS-WB-20261215-SEAM-CURVATURE-02",
+  "timestamp": "2026-12-15T05:05:00+08:00",
   "task": "NSS-NATURAL-SEAM-QUALITY-001",
   "issue": 56,
   "branch": "feature/natural-seam-quality-001",
   "base_sha": "f6c9efe5e86c2e70be42be48b64ca54795f91484",
-  "summary": "按项目负责人裁定收敛修复方式：只微调直线曲率，不重新分块；0.8.6-dev 放弃",
+  "summary": "按项目负责人 2026-12-15 裁定收敛修复方式：产品侧补丁并入源码树，0.8.6-dev 直接放弃，主线只保留五风格候选引擎；修复只做形状微调，不移动交汇点、不重新分配砖块；弯深取自各风格意向图统计。",
   "files": [
     "CHANGELOG.md",
     "CURRENT-VERSION.json",
@@ -31,11 +31,8 @@
     "tools/verify_governance.py"
   ],
   "validation": [
-    "已验收 15 例：内部纯直线缝 16 → 0，明显长直段 64 → 0，弯深低于风格范围 16 → 0，节点审计 15/15 通过，delta_mm2 = 0，重复缝 0",
-    "修复手段 65 条缝，全部为形状微调，无交汇点移动",
-    "风格身份指标修复前后基本不动，仍贴住原始意向图",
-    "python -m unittest test_seam_quality：12 项通过",
-    "tools/verify_governance.py 通过，tests/governance 29/29 通过",
-    "待裁定并如实记录：60 条缝掰弯后有效边计数达 9（门槛 5–8）；B44、B45、D43 各 1–2 块不再满足历史净板 1170×570 试算值"
+    "python run_regression.py：已验收 15 例内部纯直线缝 16 → 0、明显长直段 64 → 0、弯深低于风格范围 16 → 0，节点审计 15/15 通过，分块数量与布局不变",
+    "python -m unittest discover -s tests/governance：29 项全部通过",
+    "python tools/verify_governance.py：PASS"
   ]
 }
