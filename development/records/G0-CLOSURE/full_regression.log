@@ -1,0 +1,70 @@
+=== governance ===
+test_alias_keys_accepted (test_attribution.AttributionTests.test_alias_keys_accepted) ... ok
+test_missing_name (test_attribution.AttributionTests.test_missing_name) ... ok
+test_named (test_attribution.AttributionTests.test_named) ... ok
+test_no_new_log (test_attribution.AttributionTests.test_no_new_log) ... ok
+test_old_log_edited (test_attribution.AttributionTests.test_old_log_edited) ... ok
+test_placeholder_alias_rejected (test_attribution.AttributionTests.test_placeholder_alias_rejected) ... ok
+test_timezone_required (test_attribution.AttributionTests.test_timezone_required) ... ok
+test_uncovered_file (test_attribution.AttributionTests.test_uncovered_file) ... ok
+test_broken_entry_link (test_integrity.IntegrityTests.test_broken_entry_link) ... ok
+test_clean (test_integrity.IntegrityTests.test_clean) ... ok
+test_crlf_does_not_hide_lock_change (test_integrity.IntegrityTests.test_crlf_does_not_hide_lock_change) ... ok
+test_early_parallel_writes (test_integrity.IntegrityTests.test_early_parallel_writes) ... ok
+test_inconsistent_gate (test_integrity.IntegrityTests.test_inconsistent_gate) ... ok
+test_lock_replaced_with_manifest (test_integrity.IntegrityTests.test_lock_replaced_with_manifest) ... ok
+test_manifest_path_escape (test_integrity.IntegrityTests.test_manifest_path_escape) ... ok
+test_manifest_relabelled (test_integrity.IntegrityTests.test_manifest_relabelled) ... ok
+test_original_changed (test_integrity.IntegrityTests.test_original_changed) ... ok
+test_pass_without_evidence (test_integrity.IntegrityTests.test_pass_without_evidence) ... ok
+test_spec_changed (test_integrity.IntegrityTests.test_spec_changed) ... ok
+test_windows_crlf_checkout (test_integrity.IntegrityTests.test_windows_crlf_checkout) ... ok
+test_blocked_and_owned_tasks_are_not_suggested (test_onboarding.OnboardingTests.test_blocked_and_owned_tasks_are_not_suggested) ... ok
+test_corrupt_artifact_rejected (test_onboarding.OnboardingTests.test_corrupt_artifact_rejected) ... ok
+test_extraction_refuses_existing_workspace (test_onboarding.OnboardingTests.test_extraction_refuses_existing_workspace) ... ok
+test_prompt_has_no_frozen_gate_or_version (test_onboarding.OnboardingTests.test_prompt_has_no_frozen_gate_or_version) ... ok
+test_recovered_artifact_identity (test_onboarding.OnboardingTests.test_recovered_artifact_identity) ... ok
+test_task_selection_uses_current_gate (test_onboarding.OnboardingTests.test_task_selection_uses_current_gate) ... ok
+test_alias_keys_are_accepted (test_startup.StartupLogTests.test_alias_keys_are_accepted) ... ok
+test_incomplete_log_is_reported (test_startup.StartupLogTests.test_incomplete_log_is_reported) ... ok
+test_unreadable_log_is_reported_not_fatal (test_startup.StartupLogTests.test_unreadable_log_is_reported_not_fatal) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 77.763s
+
+OK
+=== topology ===
+test_corruptions (tests.test_field_topology.TopologyTests.test_corruptions) ... ok
+test_five_archived_networks (tests.test_field_topology.TopologyTests.test_five_archived_networks) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.043s
+
+OK
+=== native/regions/policy ===
+test_closed_ellipse (test_native.NativeTests.test_closed_ellipse) ... ok
+test_incomplete_span (test_native.NativeTests.test_incomplete_span) ... ok
+test_loops (test_native.NativeTests.test_loops) ... ok
+test_rational (test_native.NativeTests.test_rational) ... ok
+test_reject_invalid (test_native.NativeTests.test_reject_invalid) ... ok
+test_dxf_rejection (test_regions.RegionTests.test_dxf_rejection) ... ok
+test_hole_and_offset (test_regions.RegionTests.test_hole_and_offset) ... ok
+test_invalid_hole (test_regions.RegionTests.test_invalid_hole) ... ok
+test_open_ring_and_bowtie (test_regions.RegionTests.test_open_ring_and_bowtie) ... ok
+test_unjoined_contact (test_regions.RegionTests.test_unjoined_contact) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.254s
+
+OK
+test_crossing_inside_curve (test_policy.JunctionTests.test_crossing_inside_curve) ... ok
+test_interior_crossing (test_policy.JunctionTests.test_interior_crossing) ... ok
+test_near (test_policy.JunctionTests.test_near) ... ok
+test_node (test_policy.JunctionTests.test_node) ... ok
+test_overlap (test_policy.JunctionTests.test_overlap) ... ok
+test_short_nonparallel (test_policy.JunctionTests.test_short_nonparallel) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.013s
+
+OK

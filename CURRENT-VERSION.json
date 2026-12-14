@@ -2,7 +2,7 @@
   "project": "Natural Stone Studio",
   "repository": "ecopoxileher62-ctrl/Natural-Stone-Studio",
   "default_branch": "main",
-  "record_updated": "2026-12-12",
+  "record_updated": "2026-12-15",
   "repository_visibility": "public",
   "integrated_source_version": null,
   "integrated_source_status": "RECOVERED AUDIT ARTIFACTS in recovery/0.8.6; exact source/wheel SHA, CRC, 223 manifest and 64 wheel package matches independently verified. No active application baseline promoted.",
@@ -13,7 +13,7 @@
     "source_manifest": "223/223 independently matched; source and wheel CRC PASS",
     "wheel": "natural_stone_studio-0.8.6.dev0-py3-none-any.whl",
     "wheel_sha256": "6b6748fbd28edf5f9fb272350eb8c68c0ae324ce7b8fbba00761105a193bb762",
-    "evidence_status": "INDEPENDENTLY VERIFIED RECOVERY BYTES — see recovery/0.8.6/VERIFICATION.json; runtime/P0 functionality and G0 baseline acceptance remain pending.",
+    "evidence_status": "INDEPENDENTLY VERIFIED RECOVERY BYTES — see recovery/0.8.6/VERIFICATION.json. G0 technical gates are PASS as of 2026-12-15; see development/records/G0-CLOSURE/README.md. Product baseline acceptance remains separate.",
     "inspected_source_branch": {
       "branch": "codex/0.8.6-source-import-p0-shared-seam",
       "sha": "6d280abe2999eca51bc5c19a525b4d4b17300282",
@@ -28,7 +28,7 @@
   "candidate_status": "NOT ACCEPTED — 120 m² A/B machine diagnostics below target; A concavity/compactness and adjacency remain unresolved; human visual acceptance not granted. Historical A diagnostics refer to superseded A, not current A-r2; do not reuse as current-A evaluation. Historical B diagnostics refer to superseded B, not current B-r2; do not reuse as current-B evaluation.",
   "formal_release": null,
   "active_gate": "G0",
-  "next_gate": "G0 source/P0 audit, reuse matrix and baseline recommendation; artifacts already recovered. G1 waits for chief PASS and owner baseline approval.",
+  "next_gate": "Chief G0 acceptance and owner baseline approval. G1 waits for both; no active application baseline has been promoted by this technical PASS.",
   "do_not_infer": [
     "Recovery archives are available; do not confuse restored bytes with an approved active application baseline.",
     "Do not treat 0.8.6-dev as visually accepted or production-ready.",
@@ -43,5 +43,17 @@
     "D": "ORIGINAL USER-UPLOAD BYTES RECOVERED AND SHA-256 VERIFIED in NSS_CDE_original_reference_assets.zip",
     "E": "ORIGINAL USER-UPLOAD BYTES RECOVERED AND SHA-256 VERIFIED in NSS_CDE_original_reference_assets.zip",
     "github_binary_migration": "Current five references included; A/B changed by explicit owner instructions, C–E unchanged. Verify checked-out manifest/lock."
+  },
+  "public_seam_curvature_rule": {
+    "task": "NSS-NATURAL-SEAM-QUALITY-001",
+    "issue": "#56",
+    "status": "PASS (technical) — accepted 15 samples reach 0 curvature violations with a 15/15 junction audit; new generation 15 samples reach 0 straight / 0 long / 0 below-style-bow with a 15/15 audit",
+    "rule": "Internal shared seams may never read as a straight line, for any style; the imported CAD outline is exempt.",
+    "gate": "development/records/NSS-NATURAL-SEAM-QUALITY-001/seam_quality.py with thresholds calibrated on the five registered original intent images",
+    "evidence": "development/records/NSS-NATURAL-SEAM-QUALITY-001/",
+    "open": "60 条缝掰弯后有效边计数达 9（分级带 5–8，总纲硬性下限 5 条全部满足）与已验收样本净板阻断 1→4 的口径待项目负责人裁定",
+    "main_line": "五风格候选引擎（G0-FIVE-JUNCTIONS + AB-VISUAL-RESTORE）",
+    "product_line": "0.8.6-dev 按项目负责人 2026-12-15 裁定放弃：补丁已并入 product-source/ 只作存档，不再投入工作量",
+    "repair_policy": "只改共享缝形状，不移动交汇点、不重新分配砖块；曲率规则落到选形层：候选集合删除裸弦，肩形两节点之间改为切线连续曲线，候选评分计入有效边数、节点间距与原料验算"
   }
 }

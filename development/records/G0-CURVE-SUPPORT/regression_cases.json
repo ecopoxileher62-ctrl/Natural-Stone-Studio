@@ -1,0 +1,183 @@
+{
+  "note": "WorkBuddy 独立回归用例登记。固定输入与判据；R5/R6 fixture 已生成并完成独立审计。",
+  "common": {
+    "seed": 43,
+    "stones": 38,
+    "net_mm": [
+      1170,
+      570
+    ],
+    "chord_mm": 0.01,
+    "contact_mm": 1e-06,
+    "forbid": [
+      "four-junction",
+      "near-four-junction",
+      "fake nodes",
+      "threshold changes"
+    ]
+  },
+  "cases": [
+    {
+      "id": "R1",
+      "name": "concave-L",
+      "input": "curve-inputs/arc.dxf",
+      "covers": "凹边界+L形转角",
+      "expect_faces": 38,
+      "expect_holes": 0,
+      "status": "锁定样本，PR #53 已验证",
+      "seeds": {
+        "3": "PASS",
+        "7": "PASS",
+        "11": "PASS",
+        "23": "PASS",
+        "31": "PASS",
+        "43": "PASS",
+        "47": "PASS",
+        "59": "PASS"
+      }
+    },
+    {
+      "id": "R2",
+      "name": "inner-hole",
+      "input": "curve-inputs/hole.dxf",
+      "covers": "内孔闭合与孔边缝端",
+      "expect_faces": 38,
+      "expect_holes": 1,
+      "status": "锁定样本，PR #53 已验证",
+      "seeds": {
+        "3": "PASS",
+        "7": "PASS",
+        "11": "PASS（此前崩溃，修复后通过）",
+        "23": "PASS（此前 junction 未通过，修复后通过）",
+        "31": "PASS",
+        "43": "PASS",
+        "47": "PASS",
+        "59": "PASS（此前崩溃，修复后通过）"
+      }
+    },
+    {
+      "id": "R3",
+      "name": "mixed-line-arc-spline",
+      "input": "curve-inputs/spline.dxf",
+      "covers": "LINE+SPLINE 混合原生曲线",
+      "expect_faces": 38,
+      "expect_holes": 0,
+      "status": "锁定样本，PR #53 已验证",
+      "seeds": {
+        "3": "PASS（此前 1 块库存不适配，修复后通过）",
+        "7": "PASS",
+        "11": "PASS",
+        "23": "PASS",
+        "31": "PASS",
+        "43": "PASS",
+        "47": "PASS",
+        "59": "PASS"
+      }
+    },
+    {
+      "id": "R4",
+      "name": "bulge-shallow-turn",
+      "input": "curve-inputs/bulge.dxf",
+      "covers": "凸度多段线浅弯语义角（10号砖9/9）",
+      "expect_faces": 38,
+      "expect_holes": 0,
+      "status": "PR #54 已解为 d15：10号砖 8/8，failures 空",
+      "solution": "solve/d15",
+      "seeds": {
+        "3": "PASS",
+        "7": "PASS",
+        "11": "PASS",
+        "23": "PASS",
+        "31": "PASS",
+        "43": "PASS",
+        "47": "PASS（此前 9 边，修复后通过）",
+        "59": "PASS"
+      }
+    },
+    {
+      "id": "R5",
+      "name": "ellipse-arc",
+      "input": "curve-inputs/ellipse.dxf",
+      "covers": "原生 ELLIPSE 弧嵌入直线边界",
+      "expect_faces": 38,
+      "expect_holes": 0,
+      "status": "fixture 已生成，seed 43 在联合选形接入后 PASS，独立审计 PASS",
+      "geometry": "1200mm 宽 600mm 高的椭圆弧替换顶边中段，两端与相邻直线精确相接",
+      "design_note": "native.collect 对椭圆按 radius=max(|major|,|minor|) 采样，扁平椭圆会产生大量粗弦且端点大转角。已验收的 arc.dxf 是 5 段等 4.34deg；本 fixture 复现该区间：12 段等 15deg。",
+      "seeds": {
+        "43": "PASS（联合选形接入后）",
+        "3": "PASS",
+        "7": "PASS",
+        "11": "PASS",
+        "31": "PASS",
+        "47": "PASS（此前崩溃，边界接触点顺序约束后修复）",
+        "59": "PASS",
+        "23": "FAIL：1 块 9 边且 aspect 2.77。该砖真实拥有 9 条边界段（每段 157.1mm，超过 140mm 语义角簇窗口），全范围接触点滑动与全部缝形变体组合搜索均无解"
+      },
+      "audit": "solve/fixture_audit.json",
+      "independent_audit": {
+        "native_entity_identical": true,
+        "boundary_cover_delta_mm2": 0.0,
+        "cad_faces": 38,
+        "overlap_mm2": 9.313225746154785e-10,
+        "holes": 0,
+        "seam_contact_mm": 0.0,
+        "chord_mm": 0.0,
+        "dual_count_over8": [],
+        "four": 0,
+        "near": 0,
+        "intersections": 0,
+        "minimum_spacing": 0.457266289339184
+      }
+    },
+    {
+      "id": "R6",
+      "name": "hole-plus-concave",
+      "input": "curve-inputs/concave_hole.dxf",
+      "covers": "L 形凹边界 + 圆形孔洞复合",
+      "expect_faces": 38,
+      "expect_holes": 1,
+      "status": "fixture 已生成；六例固定回归集扩到 22 例；崩溃全部清零；seed 43 凹角窄砖已修复",
+      "geometry": "L 形 3000x2200 外轮廓，孔中心 (700,550) 直径 600mm",
+      "seeds": {
+        "3": "PASS（联合选形接入后）",
+        "7": "PASS（此前窄砖，分区中心点 Lloyd 松弛后修复）",
+        "11": "PASS（此前窄砖，修复后通过）",
+        "23": "FAIL：1 块宽 189.7mm < 200mm。该 seed 在 Lloyd 松弛后仍有 4 块过窄，多起点松弛无改善",
+        "31": "PASS（此前窄砖，修复后通过）",
+        "43": "PASS（此前 24 号凹角砖宽 190.2mm，分区中心点 Lloyd 松弛后修复）",
+        "47": "PASS（此前生成器崩溃 Unmapped or collapsed boundary edge，边界接触点顺序约束后修复）",
+        "59": "PASS（此前生成器崩溃，修复后通过）"
+      },
+      "audit": "solve/fixture_audit.json",
+      "independent_audit": {
+        "native_entity_identical": true,
+        "boundary_cover_delta_mm2": 0.0,
+        "cad_faces": 38,
+        "overlap_mm2": 9.313225746154785e-10,
+        "holes": 0,
+        "seam_contact_mm": 0.0,
+        "chord_mm": 1.1368683772161603e-13,
+        "dual_count_over8": [],
+        "four": 0,
+        "near": 0,
+        "intersections": 0,
+        "minimum_spacing": 0.4605974277858067
+      },
+      "known_issue": "development/records/G0-CURVE-SUPPORT/G0-FAILURE-ROOTCAUSE-REVIEW.md"
+    }
+  ],
+  "acceptance": [
+    "native entity byte-identical",
+    "boundary coverage delta 0",
+    "faces=38",
+    "no dangling/cut/overlap",
+    "contacts<=1e-6mm",
+    "chord<=0.01mm",
+    "four/near junction=0",
+    "dual edge count within target",
+    "holes preserved",
+    "junction unit = sqrt(真实域面积/块数)，非包围盒",
+    "no generator crash: 边界接触点不得滑过同源边上的邻居"
+  ]
+}

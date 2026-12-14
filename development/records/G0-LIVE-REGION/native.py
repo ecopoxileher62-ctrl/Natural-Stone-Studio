@@ -27,10 +27,14 @@ def bound(control):
     return np.linalg.norm(pts-a-np.outer(u,d),axis=1).max()
 
 class Span:
-    def __init__(self,handle,part,func,lo,hi,radius=None,control=None):
+    def __init__(self,handle,part,func,lo,hi,radius=None,control=None,kind=None,entity=None):
         self.handle,self.part=handle,part
         self.at,self.lo,self.hi=func,float(lo),float(hi)
         self.radius,self.control=radius,control
+        # Source provenance: the DXF entity type this span came from and the
+        # entity itself, so a span can be traced back to the original CAD
+        # object without re-reading the drawing.
+        self.kind,self.entity=kind,entity
 
     def samples(self,a,b,tol):
         if b<a:return self.samples(b,a,tol)[::-1]
@@ -67,7 +71,7 @@ def spans(entity,handle,part=0):
     elif kind=='LINE':
         x,y=xy(entity.dxf.start),xy(entity.dxf.end)
         if np.linalg.norm(y-x)<JOIN:raise ValueError('Degenerate line')
-        yield Span(handle,part,lambda t:x+t*(y-x),0,1)
+        yield Span(handle,part,lambda t:x+t*(y-x),0,1,kind=kind,entity=entity)
     elif kind in ('ARC','CIRCLE','ELLIPSE'):
         center=xy(entity.dxf.center)
         if kind=='ELLIPSE':
@@ -82,7 +86,8 @@ def spans(entity,handle,part=0):
         if b<a:b+=2*math.pi
         if b<=a or b-a>2*math.pi+1e-10:raise ValueError('Invalid sweep')
         yield Span(handle,part,lambda t:center+major*math.cos(t)+minor*math.sin(t),a,b,
-                   max(np.linalg.norm(major),np.linalg.norm(minor)))
+                   max(np.linalg.norm(major),np.linalg.norm(minor)),
+                   kind=kind,entity=entity)
     elif kind=='SPLINE':
         spline=entity.construction_tool()
         knots=np.asarray(spline.knots())
@@ -103,7 +108,8 @@ def spans(entity,handle,part=0):
                 control=curve.c[j-degree:j+1]
                 if not np.allclose(control[-1,:2]/control[-1,2],evaluate(b),rtol=0,atol=JOIN):
                     raise ValueError('Discontinuous spline knot')
-                yield Span(handle,part,evaluate,a,b,control=control)
+                yield Span(handle,part,evaluate,a,b,control=control,
+                           kind=kind,entity=entity)
     else:raise ValueError('Unsupported contour entity '+kind)
 
 def collect(entities):
@@ -112,6 +118,20 @@ def collect(entities):
         result.extend(spans(e,e.dxf.handle))
     if not result:raise ValueError('Empty drawing')
     return result
+
+
+def source_entities(entities):
+    """Provenance of the drawing: handle, type and layer of every entity.
+
+    The records keep the original CAD objects traceable after the paving
+    has been generated, so a stone edge can be tied back to the entity and
+    the parameter range it came from.
+    """
+    records=[]
+    for e in entities:
+        records.append(dict(handle=e.dxf.handle,type=e.dxftype(),
+                            layer=e.dxf.get('layer',None)))
+    return records
 
 def outline(curves):
     points=[];segments=[];neighbors={}

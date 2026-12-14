@@ -1,0 +1,39 @@
+{
+  "author_name": "WorkBuddy",
+  "endpoint": "WorkBuddy Desktop Windows",
+  "session_id": "G0-CURVE-SUPPORT-01a272d5",
+  "timestamp": "2026-12-14T14:45:00+08:00",
+  "task": "G0-CURVE-SUPPORT",
+  "issue": 6,
+  "branch": "support/curve-support-20261214",
+  "base_sha": "82998d2dceb34db73847952c036f9545bf1467c3",
+  "summary": "Independent verification and failure localization on PR #52 native-curve samples. Read-only: no generator, threshold, sample or release changes.",
+  "files": [
+    "development/records/G0-CURVE-SUPPORT/README.md",
+    "development/records/G0-CURVE-SUPPORT/audit_curves.py",
+    "development/records/G0-CURVE-SUPPORT/diagnose_stone10.py",
+    "development/records/G0-CURVE-SUPPORT/audit_manifest.json",
+    "development/records/G0-CURVE-SUPPORT/audit_result.json",
+    "development/records/G0-CURVE-SUPPORT/stone10_diagnosis.json",
+    "development/records/G0-CURVE-SUPPORT/contacts_result.json",
+    "development/records/G0-CURVE-SUPPORT/unittest_result.txt",
+    "development/records/G0-CURVE-SUPPORT/regression_cases.json",
+    "development/updates/G0-CURVE-SUPPORT-WorkBuddy-01.json"
+  ],
+  "validation": [
+    "45/45 curve-members SHA256 matched, 0 missing, 0 mismatch.",
+    "python -m unittest test_native test_regions: 10/10 PASS on Python 3.12 with locked ezdxf 1.4.5 / numpy 2.2.6.",
+    "verify_curve_contacts.py corrected: contacts arc22/bulge21/hole27/spline22; max contact 3.183e-12mm; max sampled chord 0.009968mm.",
+    "Independent readback: native boundary entities byte-identical in all 4 cases; faces 38/38; coverage delta boundary 0; no dangling/cut; overlap<=1e-9mm2; hole case keeps 1 hole; four/near/intersection=0; min spacing 0.4388-0.4613mm.",
+    "Dual-count observation: arc 3 faces 7/8, bulge 1 face 5/6, hole/spline none. Count-method口径差 only, not a gate change.",
+    "Stone 10 root cause localized: 7 real edges (2 source 2F boundary + 5 internal seams), but two shallow turns on boundary seam 15 at (593.810161,32.772182) and (655.731269,28.441555), each 0.141749deg and 62.07mm apart, are split into separate semantic-angle clusters under WINDOW=140mm/TURN=0.15deg, so both counts report 9."
+  ],
+  "limitations": [
+    "Bulge stone 10 remains 9/9 FAIL. This endpoint only localized, did not fix geometry, thresholds or samples.",
+    "Target CAD (AutoCAD/T30) not installed. Native arc/spline/ellipse/polyline behaviour in target CAD NOT VERIFIED; ezdxf 1.4.5 readback is not a CAD vendor acceptance.",
+    "No formal 120m2 run, no integration, no construction release. No paid API/cloud/subscription used.",
+    "Ellipse-arc and hole-plus-concave regression fixtures are registered only, not generated."
+  ],
+  "next_step": "Codex to evaluate merging/suppressing adjacent shallow-turn clusters within the same source curve interval during joint seam shape selection, keeping A-field 1.0 and five-style algorithms unchanged.",
+  "push_status": "LOCAL COMMIT ONLY. No GitHub write credential available in this endpoint (no gh CLI, no token, Windows Credential Manager has no GitHub entry, no connector installed). PR creation and Issue #6 update BLOCKED until a write-capable GitHub access is granted."
+}

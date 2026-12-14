@@ -1,0 +1,955 @@
+{
+  "generated_at": "2026-12-14T21:17:49",
+  "net_mm": [
+    1170.0,
+    570.0
+  ],
+  "seeds": [
+    3,
+    7,
+    11,
+    23,
+    31,
+    43,
+    47,
+    59
+  ],
+  "records": [
+    {
+      "fixture": "arc.dxf",
+      "seed": 3,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.41,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.M": 0.7227751908352753,
+        "Grade.S": 0.2772248091647248
+      },
+      "route": null
+    },
+    {
+      "fixture": "arc.dxf",
+      "seed": 7,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.39,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.M": 0.6604799802545244,
+        "Grade.S": 0.339520019745476
+      },
+      "route": null
+    },
+    {
+      "fixture": "arc.dxf",
+      "seed": 11,
+      "style": "A",
+      "returncode": 2,
+      "seconds": 85.03,
+      "local_pass": false,
+      "junctions_ok": true,
+      "violation_count": 1,
+      "violations": [
+        {
+          "id": 2,
+          "edges": [
+            9,
+            9
+          ],
+          "width": 336.421,
+          "aspect": 2.313,
+          "stock": true
+        }
+      ],
+      "grade_area": {
+        "Grade.M": 0.6911990392682466,
+        "Grade.S": 0.30880096073175356
+      },
+      "route": null
+    },
+    {
+      "fixture": "arc.dxf",
+      "seed": 23,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 8.8,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.S": 0.3890721027689012,
+        "Grade.M": 0.6109278972310989
+      },
+      "route": null
+    },
+    {
+      "fixture": "arc.dxf",
+      "seed": 31,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 75.53,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.M": 0.6535376530275949,
+        "Grade.S": 0.3464623469724061
+      },
+      "route": null
+    },
+    {
+      "fixture": "arc.dxf",
+      "seed": 43,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.33,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.M": 0.7318762087473465,
+        "Grade.S": 0.26812379125265395
+      },
+      "route": null
+    },
+    {
+      "fixture": "arc.dxf",
+      "seed": 47,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.38,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.S": 0.31301983935321215,
+        "Grade.M": 0.6869801606467877
+      },
+      "route": null
+    },
+    {
+      "fixture": "arc.dxf",
+      "seed": 59,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.5,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.M": 0.7142076961946578,
+        "Grade.S": 0.28579230380534193
+      },
+      "route": null
+    },
+    {
+      "fixture": "bulge.dxf",
+      "seed": 3,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.55,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.M": 0.7116969381459943,
+        "Grade.S": 0.28830306185400567
+      },
+      "route": null
+    },
+    {
+      "fixture": "bulge.dxf",
+      "seed": 7,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.56,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.S": 0.3560673931821173,
+        "Grade.M": 0.6439326068178837
+      },
+      "route": null
+    },
+    {
+      "fixture": "bulge.dxf",
+      "seed": 11,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.53,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.M": 0.6804986974240305,
+        "Grade.S": 0.3195013025759692
+      },
+      "route": null
+    },
+    {
+      "fixture": "bulge.dxf",
+      "seed": 23,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.55,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.S": 0.2855787161416453,
+        "Grade.M": 0.7144212838583546
+      },
+      "route": null
+    },
+    {
+      "fixture": "bulge.dxf",
+      "seed": 31,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.7,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.M": 0.7212060949643883,
+        "Grade.S": 0.27879390503561224
+      },
+      "route": null
+    },
+    {
+      "fixture": "bulge.dxf",
+      "seed": 43,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 68.72,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.M": 0.7036158524827624,
+        "Grade.S": 0.29638414751723774
+      },
+      "route": null
+    },
+    {
+      "fixture": "bulge.dxf",
+      "seed": 47,
+      "style": "A",
+      "returncode": 2,
+      "seconds": 84.97,
+      "local_pass": false,
+      "junctions_ok": true,
+      "violation_count": 1,
+      "violations": [
+        {
+          "id": 9,
+          "edges": [
+            9,
+            9
+          ],
+          "width": 306.701,
+          "aspect": 2.319,
+          "stock": true
+        }
+      ],
+      "grade_area": {
+        "Grade.S": 0.32589988385199997,
+        "Grade.M": 0.6741001161480001
+      },
+      "route": null
+    },
+    {
+      "fixture": "bulge.dxf",
+      "seed": 59,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.61,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.M": 0.7045883736886988,
+        "Grade.S": 0.2954116263113016
+      },
+      "route": null
+    },
+    {
+      "fixture": "hole.dxf",
+      "seed": 3,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.67,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.M": 0.7593810246369119,
+        "Grade.S": 0.2406189753630878
+      },
+      "route": null
+    },
+    {
+      "fixture": "hole.dxf",
+      "seed": 7,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.44,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.M": 0.6742346682790812,
+        "Grade.S": 0.32576533172091926
+      },
+      "route": null
+    },
+    {
+      "fixture": "hole.dxf",
+      "seed": 11,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.55,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.M": 0.7201905913437971,
+        "Grade.S": 0.2798094086562031
+      },
+      "route": null
+    },
+    {
+      "fixture": "hole.dxf",
+      "seed": 23,
+      "style": "A",
+      "returncode": 2,
+      "seconds": 6.33,
+      "local_pass": false,
+      "junctions_ok": false,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.M": 0.8144560551465809,
+        "Grade.S": 0.18554394485341905
+      },
+      "route": null
+    },
+    {
+      "fixture": "hole.dxf",
+      "seed": 31,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.5,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.M": 0.7803128237617231,
+        "Grade.S": 0.21968717623827713
+      },
+      "route": null
+    },
+    {
+      "fixture": "hole.dxf",
+      "seed": 43,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.5,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.M": 0.7142106395752934,
+        "Grade.S": 0.28578936042470643
+      },
+      "route": null
+    },
+    {
+      "fixture": "hole.dxf",
+      "seed": 47,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.49,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.S": 0.3141992996151603,
+        "Grade.M": 0.6858007003848401
+      },
+      "route": null
+    },
+    {
+      "fixture": "hole.dxf",
+      "seed": 59,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.26,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.S": 0.2533822483546282,
+        "Grade.M": 0.7466177516453718
+      },
+      "route": null
+    },
+    {
+      "fixture": "spline.dxf",
+      "seed": 3,
+      "style": "A",
+      "returncode": 2,
+      "seconds": 85.42,
+      "local_pass": false,
+      "junctions_ok": true,
+      "violation_count": 1,
+      "violations": [
+        {
+          "id": 13,
+          "edges": [
+            8,
+            8
+          ],
+          "width": 453.459,
+          "aspect": 1.41,
+          "stock": false
+        }
+      ],
+      "grade_area": {
+        "Grade.M": 0.5348308333500904,
+        "Grade.S": 0.46516916664990954
+      },
+      "route": null
+    },
+    {
+      "fixture": "spline.dxf",
+      "seed": 7,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.91,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.M": 0.6711645604891319,
+        "Grade.S": 0.32883543951086713
+      },
+      "route": null
+    },
+    {
+      "fixture": "spline.dxf",
+      "seed": 11,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 7.34,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.S": 0.3096568381033193,
+        "Grade.M": 0.6903431618966814
+      },
+      "route": null
+    },
+    {
+      "fixture": "spline.dxf",
+      "seed": 23,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.86,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.S": 0.3940974686899147,
+        "Grade.M": 0.6059025313100854
+      },
+      "route": null
+    },
+    {
+      "fixture": "spline.dxf",
+      "seed": 31,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.86,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.S": 0.30849178504354263,
+        "Grade.M": 0.6915082149564583
+      },
+      "route": null
+    },
+    {
+      "fixture": "spline.dxf",
+      "seed": 43,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.73,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.S": 0.3449066082779104,
+        "Grade.M": 0.6550933917220902
+      },
+      "route": null
+    },
+    {
+      "fixture": "spline.dxf",
+      "seed": 47,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.67,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.S": 0.2918997271711821,
+        "Grade.M": 0.7081002728288176
+      },
+      "route": null
+    },
+    {
+      "fixture": "spline.dxf",
+      "seed": 59,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.49,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.M": 0.5303104941514455,
+        "Grade.S": 0.4696895058485557
+      },
+      "route": null
+    },
+    {
+      "fixture": "ellipse.dxf",
+      "seed": 3,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.72,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.M": 0.8493243285905293,
+        "Grade.S": 0.15067567140947064
+      },
+      "route": null
+    },
+    {
+      "fixture": "ellipse.dxf",
+      "seed": 7,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 7.78,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.M": 0.7540586990073103,
+        "Grade.S": 0.24594130099268996
+      },
+      "route": null
+    },
+    {
+      "fixture": "ellipse.dxf",
+      "seed": 11,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.64,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.S": 0.27841216439740846,
+        "Grade.M": 0.721587835602592
+      },
+      "route": null
+    },
+    {
+      "fixture": "ellipse.dxf",
+      "seed": 23,
+      "style": "A",
+      "returncode": 2,
+      "seconds": 84.64,
+      "local_pass": false,
+      "junctions_ok": true,
+      "violation_count": 1,
+      "violations": [
+        {
+          "id": 14,
+          "edges": [
+            9,
+            9
+          ],
+          "width": 300.835,
+          "aspect": 1.871,
+          "stock": true
+        }
+      ],
+      "grade_area": {
+        "Grade.M": 0.6658218638068083,
+        "Grade.S": 0.3341781361931915
+      },
+      "route": null
+    },
+    {
+      "fixture": "ellipse.dxf",
+      "seed": 31,
+      "style": "A",
+      "returncode": 2,
+      "seconds": 85.55,
+      "local_pass": false,
+      "junctions_ok": true,
+      "violation_count": 1,
+      "violations": [
+        {
+          "id": 11,
+          "edges": [
+            9,
+            9
+          ],
+          "width": 298.405,
+          "aspect": 2.222,
+          "stock": true
+        }
+      ],
+      "grade_area": {
+        "Grade.M": 0.7989907331394904,
+        "Grade.S": 0.2010092668605102
+      },
+      "route": null
+    },
+    {
+      "fixture": "ellipse.dxf",
+      "seed": 43,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.41,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.M": 0.7120845079162844,
+        "Grade.S": 0.2879154920837161
+      },
+      "route": null
+    },
+    {
+      "fixture": "ellipse.dxf",
+      "seed": 47,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.44,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.M": 0.7404870951569001,
+        "Grade.S": 0.25951290484309975
+      },
+      "route": null
+    },
+    {
+      "fixture": "ellipse.dxf",
+      "seed": 59,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.3,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.M": 0.7538000451631128,
+        "Grade.S": 0.24619995483688623
+      },
+      "route": null
+    },
+    {
+      "fixture": "concave_hole.dxf",
+      "seed": 3,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.31,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.S": 0.4810616133437696,
+        "Grade.M": 0.5189383866562305
+      },
+      "route": null
+    },
+    {
+      "fixture": "concave_hole.dxf",
+      "seed": 7,
+      "style": "A",
+      "returncode": 2,
+      "seconds": 84.36,
+      "local_pass": false,
+      "junctions_ok": true,
+      "violation_count": 2,
+      "violations": [
+        {
+          "id": 4,
+          "edges": [
+            5,
+            5
+          ],
+          "width": 146.32,
+          "aspect": 1.66,
+          "stock": true
+        },
+        {
+          "id": 25,
+          "edges": [
+            7,
+            7
+          ],
+          "width": 179.883,
+          "aspect": 2.607,
+          "stock": true
+        }
+      ],
+      "grade_area": {
+        "Grade.S": 0.47713188628279923,
+        "Grade.M": 0.5228681137172
+      },
+      "route": null
+    },
+    {
+      "fixture": "concave_hole.dxf",
+      "seed": 11,
+      "style": "A",
+      "returncode": 2,
+      "seconds": 84.14,
+      "local_pass": false,
+      "junctions_ok": false,
+      "violation_count": 3,
+      "violations": [
+        {
+          "id": 11,
+          "edges": [
+            5,
+            5
+          ],
+          "width": 206.84,
+          "aspect": 2.782,
+          "stock": true
+        },
+        {
+          "id": 22,
+          "edges": [
+            5,
+            5
+          ],
+          "width": 196.311,
+          "aspect": 1.146,
+          "stock": true
+        },
+        {
+          "id": 23,
+          "edges": [
+            7,
+            7
+          ],
+          "width": 225.548,
+          "aspect": 2.878,
+          "stock": true
+        }
+      ],
+      "grade_area": {
+        "Grade.M": 0.5603874314093242,
+        "Grade.S": 0.43961256859067604
+      },
+      "route": null
+    },
+    {
+      "fixture": "concave_hole.dxf",
+      "seed": 23,
+      "style": "A",
+      "returncode": 2,
+      "seconds": 84.31,
+      "local_pass": false,
+      "junctions_ok": true,
+      "violation_count": 4,
+      "violations": [
+        {
+          "id": 18,
+          "edges": [
+            6,
+            6
+          ],
+          "width": 189.104,
+          "aspect": 1.839,
+          "stock": true
+        },
+        {
+          "id": 21,
+          "edges": [
+            5,
+            5
+          ],
+          "width": 185.53,
+          "aspect": 1.433,
+          "stock": true
+        },
+        {
+          "id": 25,
+          "edges": [
+            4,
+            4
+          ],
+          "width": 184.488,
+          "aspect": 1.231,
+          "stock": true
+        },
+        {
+          "id": 26,
+          "edges": [
+            7,
+            7
+          ],
+          "width": 204.206,
+          "aspect": 2.877,
+          "stock": true
+        }
+      ],
+      "grade_area": {
+        "Grade.S": 0.4596232373734652,
+        "Grade.M": 0.5403767626265349
+      },
+      "route": null
+    },
+    {
+      "fixture": "concave_hole.dxf",
+      "seed": 31,
+      "style": "A",
+      "returncode": 2,
+      "seconds": 84.28,
+      "local_pass": false,
+      "junctions_ok": true,
+      "violation_count": 1,
+      "violations": [
+        {
+          "id": 23,
+          "edges": [
+            4,
+            4
+          ],
+          "width": 171.913,
+          "aspect": 1.224,
+          "stock": true
+        }
+      ],
+      "grade_area": {
+        "Grade.M": 0.44987535273062806,
+        "Grade.S": 0.5501246472693722
+      },
+      "route": null
+    },
+    {
+      "fixture": "concave_hole.dxf",
+      "seed": 43,
+      "style": "A",
+      "returncode": 0,
+      "seconds": 6.19,
+      "local_pass": true,
+      "junctions_ok": true,
+      "violation_count": 0,
+      "violations": [],
+      "grade_area": {
+        "Grade.S": 0.5958514196433093,
+        "Grade.M": 0.4041485803566905
+      },
+      "route": null
+    },
+    {
+      "fixture": "concave_hole.dxf",
+      "seed": 47,
+      "style": "A",
+      "returncode": 1,
+      "seconds": 83.91,
+      "error": "ValueError('Open or intersecting stone')"
+    },
+    {
+      "fixture": "concave_hole.dxf",
+      "seed": 59,
+      "style": "A",
+      "returncode": 2,
+      "seconds": 85.02,
+      "local_pass": false,
+      "junctions_ok": true,
+      "violation_count": 1,
+      "violations": [
+        {
+          "id": 22,
+          "edges": [
+            5,
+            5
+          ],
+          "width": 195.003,
+          "aspect": 2.384,
+          "stock": true
+        }
+      ],
+      "grade_area": {
+        "Grade.S": 0.643735332576887,
+        "Grade.M": 0.3562646674231133
+      },
+      "route": null
+    }
+  ],
+  "totals": {
+    "cases": 48,
+    "pass": 36,
+    "fail": 11,
+    "crash": 1
+  }
+}

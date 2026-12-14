@@ -1,0 +1,368 @@
+{
+  "case": "bulge / corrected round 2 / stone 10",
+  "counts": [
+    9,
+    9
+  ],
+  "semantic_corner_count": 9,
+  "semantic_corners": [
+    [
+      978.000835,
+      215.732296
+    ],
+    [
+      755.542828,
+      370.074672
+    ],
+    [
+      490.719237,
+      355.517659
+    ],
+    [
+      325.20793,
+      272.246332
+    ],
+    [
+      315.461599,
+      56.049132
+    ],
+    [
+      593.810161,
+      32.772182
+    ],
+    [
+      655.731269,
+      28.441555
+    ],
+    [
+      859.761291,
+      16.348062
+    ],
+    [
+      970.921747,
+      11.161753
+    ]
+  ],
+  "corner_groups": [
+    {
+      "corner_xy": [
+        978.000834901,
+        215.732296144
+      ],
+      "turn_deg": 72.109727,
+      "arclen_mm": 147.456925,
+      "members": 1
+    },
+    {
+      "corner_xy": [
+        755.542827829,
+        370.074671763
+      ],
+      "turn_deg": 28.767846,
+      "arclen_mm": 423.109803,
+      "members": 12
+    },
+    {
+      "corner_xy": [
+        490.719236986,
+        355.517658864
+      ],
+      "turn_deg": 13.57215,
+      "arclen_mm": 689.332934,
+      "members": 19
+    },
+    {
+      "corner_xy": [
+        325.207930359,
+        272.246332049
+      ],
+      "turn_deg": 65.393556,
+      "arclen_mm": 876.699879,
+      "members": 5
+    },
+    {
+      "corner_xy": [
+        315.461598689,
+        56.0491323
+      ],
+      "turn_deg": 103.922497,
+      "arclen_mm": 1096.944525,
+      "members": 5
+    },
+    {
+      "corner_xy": [
+        593.81016129,
+        32.772181733
+      ],
+      "turn_deg": 0.141749,
+      "arclen_mm": 1376.270361,
+      "members": 5
+    },
+    {
+      "corner_xy": [
+        655.731269118,
+        28.441554882
+      ],
+      "turn_deg": 0.141749,
+      "arclen_mm": 1438.342768,
+      "members": 5
+    },
+    {
+      "corner_xy": [
+        859.761290717,
+        16.348061538
+      ],
+      "turn_deg": 0.127062,
+      "arclen_mm": 1642.733099,
+      "members": 6
+    },
+    {
+      "corner_xy": [
+        970.921747156,
+        11.161752984
+      ],
+      "turn_deg": 109.042705,
+      "arclen_mm": 1754.014818,
+      "members": 2
+    }
+  ],
+  "shared_seams": [
+    {
+      "edge_index": 14,
+      "nodes": [
+        23,
+        24
+      ],
+      "other_owners": [],
+      "source_handle": "2F",
+      "is_boundary": true,
+      "start_xy": [
+        970.921747,
+        11.161753
+      ],
+      "end_xy": [
+        748.651213,
+        22.520214
+      ],
+      "n_points": 9
+    },
+    {
+      "edge_index": 15,
+      "nodes": [
+        24,
+        8
+      ],
+      "other_owners": [],
+      "source_handle": "2F",
+      "is_boundary": true,
+      "start_xy": [
+        748.651213,
+        22.520214
+      ],
+      "end_xy": [
+        315.461599,
+        56.049132
+      ],
+      "n_points": 15
+    },
+    {
+      "edge_index": 46,
+      "nodes": [
+        32,
+        8
+      ],
+      "other_owners": [
+        3
+      ],
+      "source_handle": "internal",
+      "is_boundary": false,
+      "start_xy": [
+        325.20793,
+        272.246332
+      ],
+      "end_xy": [
+        315.461599,
+        56.049132
+      ],
+      "n_points": 24
+    },
+    {
+      "edge_index": 48,
+      "nodes": [
+        32,
+        42
+      ],
+      "other_owners": [
+        17
+      ],
+      "source_handle": "internal",
+      "is_boundary": false,
+      "start_xy": [
+        325.20793,
+        272.246332
+      ],
+      "end_xy": [
+        490.719237,
+        355.517659
+      ],
+      "n_points": 24
+    },
+    {
+      "edge_index": 50,
+      "nodes": [
+        42,
+        45
+      ],
+      "other_owners": [
+        24
+      ],
+      "source_handle": "internal",
+      "is_boundary": false,
+      "start_xy": [
+        490.719237,
+        355.517659
+      ],
+      "end_xy": [
+        755.542828,
+        370.074672
+      ],
+      "n_points": 24
+    },
+    {
+      "edge_index": 59,
+      "nodes": [
+        50,
+        45
+      ],
+      "other_owners": [
+        27
+      ],
+      "source_handle": "internal",
+      "is_boundary": false,
+      "start_xy": [
+        978.000835,
+        215.732296
+      ],
+      "end_xy": [
+        755.542828,
+        370.074672
+      ],
+      "n_points": 24
+    },
+    {
+      "edge_index": 66,
+      "nodes": [
+        50,
+        23
+      ],
+      "other_owners": [
+        11
+      ],
+      "source_handle": "internal",
+      "is_boundary": false,
+      "start_xy": [
+        978.000835,
+        215.732296
+      ],
+      "end_xy": [
+        970.921747,
+        11.161753
+      ],
+      "n_points": 24
+    }
+  ],
+  "corner_to_seam": [
+    {
+      "corner_xy": [
+        978.000835,
+        215.732296
+      ],
+      "nearest_seam_mm": 0.0,
+      "seam_edge": 59,
+      "seam_source": "internal",
+      "seam_boundary": false
+    },
+    {
+      "corner_xy": [
+        755.542828,
+        370.074672
+      ],
+      "nearest_seam_mm": 0.0,
+      "seam_edge": 50,
+      "seam_source": "internal",
+      "seam_boundary": false
+    },
+    {
+      "corner_xy": [
+        490.719237,
+        355.517659
+      ],
+      "nearest_seam_mm": 0.0,
+      "seam_edge": 48,
+      "seam_source": "internal",
+      "seam_boundary": false
+    },
+    {
+      "corner_xy": [
+        325.20793,
+        272.246332
+      ],
+      "nearest_seam_mm": 0.0,
+      "seam_edge": 46,
+      "seam_source": "internal",
+      "seam_boundary": false
+    },
+    {
+      "corner_xy": [
+        315.461599,
+        56.049132
+      ],
+      "nearest_seam_mm": 0.0,
+      "seam_edge": 15,
+      "seam_source": "2F",
+      "seam_boundary": true
+    },
+    {
+      "corner_xy": [
+        593.810161,
+        32.772182
+      ],
+      "nearest_seam_mm": 0.0,
+      "seam_edge": 15,
+      "seam_source": "2F",
+      "seam_boundary": true
+    },
+    {
+      "corner_xy": [
+        655.731269,
+        28.441555
+      ],
+      "nearest_seam_mm": 0.0,
+      "seam_edge": 15,
+      "seam_source": "2F",
+      "seam_boundary": true
+    },
+    {
+      "corner_xy": [
+        859.761291,
+        16.348062
+      ],
+      "nearest_seam_mm": 0.0,
+      "seam_edge": 14,
+      "seam_source": "2F",
+      "seam_boundary": true
+    },
+    {
+      "corner_xy": [
+        970.921747,
+        11.161753
+      ],
+      "nearest_seam_mm": 0.0,
+      "seam_edge": 14,
+      "seam_source": "2F",
+      "seam_boundary": true
+    }
+  ],
+  "width_mm": 288.84890610619055,
+  "aspect": 2.2795622949724628
+}

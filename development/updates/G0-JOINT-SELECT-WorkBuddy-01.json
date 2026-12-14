@@ -1,0 +1,45 @@
+{
+  "author_name": "WorkBuddy",
+  "endpoint": "WorkBuddy Desktop Windows",
+  "session_id": "G0-TAKEOVER-001-JOINT",
+  "timestamp": "2026-12-14T17:40:00+08:00",
+  "task": "G0-03 d15 联合选形正式接入",
+  "issue": 6,
+  "branch": "feature/g0-d15-integration",
+  "base_sha": "e922de3492628327ec03bcc903910c74899c7e3a (integration stack of PR #43/#46/#48/#49/#51/#52/#53/#54)",
+  "summary": "The joint selection result that PR #54 held in memory now runs inside the real curve generator. The generator entry writes the solved layout to geometry.json and network.dxf, and the fixed bulge case passes every gate instead of reporting 9/9 on stone 10.",
+  "what_changed": [
+    "development/records/G0-LIVE-REGION/joint_select.py: new module with the joint selection stage",
+    "development/records/G0-LIVE-REGION/curve_trial.py: the generator now runs the joint selection stage and writes the solved result",
+    "development/records/G0-LIVE-REGION/test_joint_select.py: fixed regression on the bulge sample"
+  ],
+  "root_cause_measured": {
+    "counter_rule": "ring_groups breaks a corner cluster when the distance from the first turn of the cluster exceeds 140 mm, so a source-bound edge longer than that window contributes two corner clusters instead of one",
+    "bulge_stone_10": "7 real edges (2 source-bound edges of 222.6 mm and 434.5 mm plus 5 internal seams) counted as 9/9",
+    "why_two_ingredients": "on the fixed sample the contact slide alone leaves stone 10 at 9/9 and the seam re-selection alone leaves it at 9/9; only the combination clears it",
+    "score_function": "the seam re-selection must use field_joint.cost, the function the generator itself uses to rank seam shapes; re-scoring with five.score does not reproduce the result"
+  },
+  "validation": {
+    "bulge": "generator local_pass true, zero violations, junctions ok, four 0, near 0, native entities unchanged, max contact 0.0 mm, chord limit 0.01 mm, 38/38 faces",
+    "arc": "generator local_pass true, zero violations",
+    "hole": "generator local_pass true, zero violations",
+    "spline": "generator local_pass true, zero violations",
+    "five_style_visual_baseline": "ABCDE all five styles re-generated with seed 999: A/B/C/D/E all local_pass true, near 0 after, no new violations; the locked five-style path is not touched by this change",
+    "unit_tests": "test_native + test_regions 10/10 PASS; test_policy 6/6 PASS; governance 29/29 PASS; new test_joint_select 4/4 PASS"
+  },
+  "boundaries_respected": [
+    "The locked five-style directory is unchanged; its 26 files remain hash-locked.",
+    "The source DXF, the grading thresholds, the A-field 1.0 configuration and the locked samples are untouched.",
+    "Only the curve path changed; the ABCDE rectangular path is not affected.",
+    "No fake nodes were added: the repair moves an existing contact along its own immutable source curve.",
+    "No threshold was relaxed and no failing case was hidden."
+  ],
+  "limitations": [
+    "The joint selection stage is enabled on the native-curve path only. The five-style rectangular path keeps its original allocation.",
+    "The bulge fix is verified on the fixed sample at 38 stones with net 1170x570. Other stone counts and net sizes are not covered yet.",
+    "Target CAD (AutoCAD/T30) not installed; native curve behaviour in target CAD NOT VERIFIED.",
+    "The R6 concave-corner narrow stones and the seed 47 generator crash are still open and are not addressed by this change."
+  ],
+  "next_step": "Extend the joint selection stage to the R5/R6 fixtures, then cover the remaining known failures and run the full fixed regression set.",
+  "push_status": "PENDING - local commit then PR and Issue #6 update."
+}
