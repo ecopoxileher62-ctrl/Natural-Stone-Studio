@@ -1,0 +1,56 @@
+# G1 Geometry, Coordinate and Topology Contract
+
+## 1. Coordinate frame and units
+- Canonical project geometry is planar XY in millimetres.
+- Each project stores a project-local origin and an explicit affine transform between source CAD coordinates and project coordinates.
+- Source units are read from CAD metadata where reliable; if absent or ambiguous, require explicit user selection. No silent unit guessing.
+- Convert input into mm once at the CAD adapter boundary. Every downstream request/result declares units and coordinate-frame ID.
+- Use IEEE-754 binary64 for computation. Serialize decimal coordinates with round-trip-safe precision. Do not round geometry globally for display or export.
+- Precision/tolerances are named, versioned policies. Each run records the policy ID and all effective numeric values.
+
+## 2. Geometry representation
+Normalized boundary rings are ordered, oriented sequences of points/curve samples, with source entity references retained. Supported source CAD primitives include line, arc, polyline and supported curve entities; unsupported entities are reported. Any approximation of curves records its chord-error tolerance and source mapping.
+
+A topological seam stores one canonical geometry sequence and endpoint node IDs. A seam is not copied into each adjacent face. Faces reference seam IDs plus external boundary-segment IDs in ordered cycles. Each face must resolve to one closed ring.
+
+## 3. Canonical entities
+- Node: stable ID and one XY coordinate.
+- Seam: stable ID, start/end node IDs, one canonical geometry, adjacent face IDs and provenance.
+- BoundarySegment: stable ID, source CAD references and immutable normalized geometry.
+- StoneFace: stable ID, region ID, ordered boundary uses, area and classifications.
+- FaceBoundaryUse: reference kind (seam/boundary segment), reference ID and direction (+1/-1).
+- Adjacency: two face IDs and exactly one shared seam ID.
+
+An internal shared seam is referenced by exactly two adjacent faces. A boundary segment is referenced by one face and belongs to the imported region boundary. A face cannot contain duplicate references to the same physical edge. Adjacent faces traverse a shared seam in opposite directions.
+
+## 4. Topology hard invariants
+- Every face is closed; no open rings or unassigned edge fragments.
+- Every internal seam has one geometry object and one stable ID.
+- No duplicate or overlapping shared seam geometry.
+- Junction degree is calculated from unique incident seam IDs, not duplicated per-face edge references.
+- Four-way/cross junctions are forbidden.
+- Every stone has at least five genuine effective edges; fake vertices cannot increase the count.
+- No triangle, regular quadrilateral, sharp wedge, narrow sliver, dumbbell form or prohibited severe neck.
+- Coverage, overlap, void and area conservation are independently measured.
+- Outer project boundary is immutable during generation; interior seams may be optimized. Any explicit user boundary edit creates a new boundary revision and is undoable.
+
+## 5. Precision policy
+The engine must expose named values for: coordinate snap grid, endpoint join tolerance, curve approximation chord error, closure tolerance, intersection tolerance, area conservation tolerance, semantic edge angle threshold, semantic edge merge window and minimum seam length. V2.0 does not lock all these numeric values. G2 must derive and test them; G1 defines the required fields, not guessed values.
+
+Do not inherit historical 0.15-degree/140-mm edge-counting settings as accepted constants without current evidence. They may be a candidate policy only. Record actual values and test sensitivity.
+
+## 6. CAD export contract
+- Outer outline layer: 0A-景观主线, ACI 4.
+- Internal seam layer: OF-填充, ACI 251.
+- Number layer: 0F-铺装编号, ACI 7.
+- Every physical shared seam is exported once as one independent polyline entity. Do not emit one copy per adjacent face.
+- The set of seam entities plus immutable boundary segments must form each stone's closed CAD region; all faces must be hatchable.
+- Curved seams are serialized as polyline geometry with a documented chord-error tolerance; do not leave duplicate ARC/SPLINE objects on the seam layer if the export profile requires PL-only output.
+- Do not mark an individual open shared seam as a closed loop merely to satisfy a “closed PL” phrase: the closure invariant belongs to each complete stone boundary. If a project-specific CAD template requires closed flags on a different entity grouping, it must be tested without duplicating shared edges.
+- Export must validate unique seam IDs, entity counts, no duplicates/overlaps, closure, layer names/colors and hatchability by re-importing the generated DXF.
+
+## 7. Open technical questions
+- Exact semantic-edge count policy and curve-to-edge mapping.
+- Tolerance values and how they vary with drawing scale/stock size.
+- DXF bulge representation versus tessellated vertices and the required chord error.
+- Exact closure-bit interpretation for independent seam polylines versus closed stone face loops. Use V2.0 and real CAD round-trip tests; do not guess.
