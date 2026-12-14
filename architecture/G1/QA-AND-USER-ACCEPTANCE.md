@@ -1,0 +1,76 @@
+# G1 QA Matrix and Owner Use Acceptance
+
+## 1. Separate responsibilities
+Developers own all technical verification: unit/integration/regression, geometry/topology, data consistency, file integrity, stability, performance, compatibility, error handling, recovery and security. The owner does not inspect source code, run scripts or diagnose logs. The owner evaluates visual quality and whether every user-facing function and the complete workflow are practical for real design/construction use.
+
+## 2. M1 — Project and CAD
+Developer tests:
+- DXF with closed polyline, line/arc boundary, multiple independent regions, holes, tree pits and columns.
+- Ambiguous/missing units; verify explicit prompt and exact mm conversion.
+- Open boundary, self-intersection, duplicate/overlapping entities, invalid hole containment, tiny sliver region and unsupported entity.
+- Verify original CAD bytes/hash unchanged after import, cleanup, edit, save and export.
+- Round-trip normalized geometry and source entity mapping.
+Owner-visible acceptance: import a representative project, inspect each region/obstacle, understand warnings, approve boundary cleanup without losing original CAD.
+
+## 3. M2 — Reference learning
+Developer tests:
+- Import current exact A-r2/B-r2/C/D/E originals; compare source SHA to reference register.
+- Reject corrupted, unsupported or duplicate-byte images; no network retrieval or generated substitute.
+- Confirm each profile stores source SHA, version and feature summary.
+- Run A, B, C, D and E independently; prove no implicit cross-style leakage.
+- Repeated analysis of same image/config returns stable versioned profile or documented deterministic tolerance.
+Owner-visible acceptance: select one original image, see its unchanged preview and understandable extracted style summary; choose a different style per region without accidental blending.
+
+## 4. M3 — Material and fabrication inputs
+Developer tests:
+- Multiple vendor stock sizes in one project; missing dimensions/process/kerf/allowance remain unknown.
+- Validate max area, max length/width, minimum effective width, local neck width and thickness.
+- Single-stone 2D polygon fit with permitted rotation/mirroring and actual contour, not bounding box only.
+- 3D thickness/cutting-direction feasibility.
+- Batch nesting with stock quantities, kerf, spacing, waste and utilization.
+- Negative cases: impossible piece, insufficient stock quantity, unknown vendor data; must be FAIL or NOT VERIFIED, never false PASS.
+Owner-visible acceptance: choose a real stock specification, enter required processing limits, see missing inputs and readable reasons for any stone that cannot be made.
+
+## 5. M4 — Generation engine
+Developer tests:
+- Formal 120 m² sample plus rectangular, curved, L/U, narrow, concave, tree-pit/hole and multi-region scenarios.
+- Coverage, overlap, void, area conservation, face closure, unique shared seam, adjacency and junction-degree checks.
+- ≥5 genuine effective edges per stone; no triangles, regular quadrilaterals, sharp wedges, slivers, four-way/cross junctions or long continuous seams.
+- P/M/S area targets and allowed ranges, measured by area; generation-stage assignment; no post-hoc relabel-only fix.
+- Joint default 0 mm; nonzero joint only when explicitly requested.
+- Seed replay and input-hash replay; changed input revisions make old result stale.
+- Performance and memory under documented machine conditions.
+Owner-visible acceptance: compare the generated 120 m² output to the selected exact original reference image. This is a human visual decision, not a machine PASS.
+
+## 6. M5 — Quality review and editing
+Developer tests:
+- All three QA gates shown independently; incomplete vendor data never shows fabrication PASS.
+- Select/move/reshape/resize stone, edit seam, change adjacency, replace local group, local regenerate and boundary close-out.
+- Each edit updates both sides of every shared seam atomically.
+- Undo/redo, crash recovery and revision conflicts.
+- Verify all dependent QA, numbering, details, nesting, stats and exports become stale/recomputed as required.
+Owner-visible acceptance: complete real edits and local regeneration; confirm controls, feedback, undo and resulting design remain usable.
+
+## 7. M6 — Numbering, details, drawings and statistics
+Developer tests:
+- Unique P/M/S/W IDs; numbering and detail references remain consistent after local edit.
+- Detail grouping only for matching contour within approved tolerance and matching fabrication signature.
+- Detailed dimensions: max L/W, critical edges, turning points/angles, local min width, thickness, area and curve information.
+- DXF layers/colors exactly: 0A-景观主线 ACI 4; OF-填充 ACI 251; 0F-铺装编号 ACI 7.
+- Each shared seam emitted once as independent PL; no duplicate/overlap/disconnected line; closed stone loops are hatchable.
+- Re-import DXF in target CAD; compare geometry, layers, colors, labels and hatch closure.
+- Reconcile all quantity/area/grade/W/detail/stock/nesting statistics to canonical geometry.
+Owner-visible acceptance: open drawings, inspect total plan, labels, individual details, dimensions, stock lists and reports; use them as actual construction guidance.
+
+## 8. Project/software lifecycle
+Developer tests: create/save/open/save-as; autosave; crash recovery; undo/redo; revision rollback; schema migration; missing asset; corrupted manifest; interrupted write; cancelled job; stale job result; large multi-region project; memory/performance; install/upgrade/uninstall on supported Windows environment.
+
+## 9. Owner full-workflow trial pack
+Before asking owner to trial, development team supplies:
+- Runnable build/install package and exact version/commit.
+- A representative CAD project and original reference image(s).
+- A real stock specification or a clearly marked sample specification.
+- Step-by-step scenarios for every M1-M6 user-facing function.
+- Expected visible result for each step and function checklist.
+- Known limitations and recovery instructions.
+The owner checks visual result and practical use only. Developer retains responsibility for all technical PASS claims.
