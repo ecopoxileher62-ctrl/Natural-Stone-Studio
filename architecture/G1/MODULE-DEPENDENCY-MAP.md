@@ -5,7 +5,7 @@
 | Module/service | Reads | Writes/produces | Must not depend on |
 |---|---|---|---|
 | M1 Project/CAD | source CAD, project settings, units | immutable source asset, normalized boundary, region records, source entity map | generation internals, style-learning internals |
-| M2 Reference/Style | original user image, analysis settings | immutable asset, versioned style profile and confidence | CAD writer, fabrication optimizer |
+| M2 Reference/Style | original user image, user style library, analysis settings | immutable asset, reusable StyleLibraryEntry, versioned style profile and confidence | CAD writer, fabrication optimizer |
 | M3 Material/Fabrication | vendor stock catalog, process inputs, project limits | versioned FabricationSpec and readiness report | UI canvas, drawing layout |
 | M4 Generation workspace | M1 boundary, M2 style, M3 fabrication, user parameters | Engine Port request, job state, canonical result snapshot | engine private implementation |
 | Geometry engine | versioned request and immutable assets | nodes, seams, boundary segments, faces, adjacency, metrics | UI, project persistence, export layout |
@@ -19,7 +19,7 @@ Dependencies are directional. The engine returns data through the public contrac
 ## 2. Required data flow
 
 1. CAD adapter stores original source asset and produces normalized regions with source mappings.
-2. Reference service stores original image, verifies hash and creates a versioned StyleProfile.
+2. Reference service stores the immutable original image in the reusable Style Library, verifies hash, creates a versioned StyleProfile and pins a profile snapshot into the project/run.
 3. Material service creates a versioned FabricationSpec from explicit vendor/user data.
 4. Generation controller snapshots exact revisions, the single selected style, stock/process inputs and an approved tolerance policy, then sends one engine request for each configured region/run. The transport envelope carries protocol/request IDs; the generate payload carries all generation parameters.
 5. Engine validates inputs, performs layout/shape/topology synthesis, applies generation-stage constraints and returns canonical result plus an immutable echo of all input revisions and effective tolerance values.
