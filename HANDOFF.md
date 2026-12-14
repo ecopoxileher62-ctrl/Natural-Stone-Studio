@@ -116,3 +116,24 @@ PR #43 已收到 A/B 历史源码原包，三张验收图严格同源，包内�
 PR #43 已按交付分卷恢复 2026-12-08 原包并校验，排除其中 STYLE_DENSE/STYLE_LARGE 为三张确认图的输出；见 [大型交接包取证](development/records/AB-VISUAL-RESTORE/README.md)。
 
 跨端续接从 [PR #43 A/B 取证入口](development/records/AB-VISUAL-RESTORE/README.md) 获取已验收图、平衡版历史源码及 59 项 12 月 8 日早期 CAD/代码/运行记录。原始后期运行参数和 CAD 仍待追溯。
+
+## 2026-12-15 换号交接（G0 成果已全部同步 GitHub）
+
+当前位置一句话：**G0 的 11 项完成标准全部 PASS，项目负责人视觉验收已通过，全部成果已推送到
+`ecopoxileher62-ctrl/Natural-Stone-Studio`；唯一未完成的动作是把 G0 集成栈合入 main。**
+
+| 分支 | 提交 | 用途 |
+|---|---|---|
+| `feature/g0-attribution-fix` | `46301e3` | G0 全部成果 + 署名修正，PR #58 的 head |
+| `feature/g0-d15-integration` | `b39cade` | G0 集成栈（已含 PR #57 曲率规则） |
+| `main` | `ae55448` | 尚未包含 G0 |
+
+PR #58 在 pull_request 事件下 CI 全绿（Governance integrity 与 Frozen stock geometry
+regression 均 success），但 main 的分支保护要求 `governance` context 全部成功，而该 workflow
+在 push 事件下那一遍以 `github.event.before` 为基准，会把「已存在的署名日志被修改」判为失败。
+接续端的处理路线、根因与复现命令见 `HANDOVER-20261215.md`。
+
+待项目负责人裁定两项（非技术阻塞）：60 条缝掰弯后有效边计数达 9（分级带 5–8，总纲 6.3.1
+口径「不得为保住计数而放弃掰弯」）、已验收样本净板阻断 1 → 4。
+
+签名：WorkBuddy / WorkBuddy Windows / NSS-WB-20261215-HANDOVER / 分支 feature/g0-handover-20261215。

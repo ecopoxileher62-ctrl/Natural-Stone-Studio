@@ -94,3 +94,15 @@ WorkBuddy / WorkBuddy Windows / NSS-WB-20261215-SEAM-CURVATURE-03。Issue #56，
 待项目负责人裁定（按总纲"不得为保住计数而放弃掰弯，也不得擅自放宽既有门槛"如实记录，未擅自放宽）：60 条缝掰弯后有效边计数达 9（分级带 5–8；总纲 6.2 与 14.1 的硬性要求"至少 5 条"全部满足）；已验收样本净板阻断 1 → 4。
 
 本修订只限本任务技术门，不改变 G1–G6 状态，不晋升产品基线。
+
+
+## 2026-12-15 G0 换号交接（WorkBuddy）
+
+WorkBuddy / WorkBuddy Windows / NSS-WB-20261215-HANDOVER。分支 `feature/g0-handover-20261215`，基线 `46301e3`。
+
+G0 的 11 项完成标准全部 PASS，项目负责人视觉验收已通过。全部成果已推送到 `ecopoxileher62-ctrl/Natural-Stone-Studio`：
+`feature/g0-attribution-fix`（`46301e3`，G0 全部成果 + 署名修正）、`feature/g0-d15-integration`（`b39cade`，集成栈，已含 PR #57 曲率规则）、`feature/natural-seam-quality-001`（`fc19884`，PR #57 已合并）。
+
+唯一未完成动作：把 G0 集成栈合入 main。PR #58 在 pull_request 事件下 CI 全绿，但 main 的分支保护要求 `governance` context 全部成功，而该 workflow 在 push 事件下以 `github.event.before` 为基准，会把「已存在的署名日志被修改」判为失败。根因、两条处理路线与复现命令见 `HANDOVER-20261215.md`。
+
+本裁定只限本任务交接，不晋升产品基线，不改变 G1–G6 状态，不代替总工整体验收。

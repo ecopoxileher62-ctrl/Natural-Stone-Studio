@@ -2,6 +2,18 @@
 
 All notable repository changes are recorded here. This log distinguishes repository governance changes from software releases.
 
+## 2026-12-15 — G0 换号交接：全部成果已同步 GitHub
+- G0 的 11 项完成标准全部 PASS，项目负责人视觉验收通过；全部成果已推送到
+  `ecopoxileher62-ctrl/Natural-Stone-Studio`。
+- 唯一未完成动作：把 G0 集成栈合入 main。PR #58（`feature/g0-attribution-fix` → `main`）
+  在 pull_request 事件下 CI 全绿（Governance integrity、Frozen stock geometry regression
+  均 success）；main 的分支保护要求 `governance` context 全部成功，而该 workflow 在 push
+  事件下以 `github.event.before` 为基准，会把「已存在的署名日志被修改」判为失败。
+  根因与两条处理路线见 `HANDOVER-20261215.md`。
+- 本次新增 `HANDOVER-20261215.md`：当前状态、待办、纪律边界、复现命令与署名格式要求。
+- 待项目负责人裁定两项（按总纲 6.3.1「不得为保住计数而放弃掰弯，也不得擅自放宽既有门槛」
+  如实记录）：60 条缝掰弯后有效边计数达 9；已验收样本净板阻断 1 → 4。
+
 ## 2026-12-15 — NSS-NATURAL-SEAM-QUALITY-001 修订：曲率规则落到选形层，交汇点不再移动
 - 生成路径删除"移动交汇点"与"分级交汇点修复"两段（总纲 6.3.1 禁止移动交汇点）。
 - 候选集合删除裸弦（两点直线）候选；肩形变体的两节点之间由直段改为切线连续曲线。

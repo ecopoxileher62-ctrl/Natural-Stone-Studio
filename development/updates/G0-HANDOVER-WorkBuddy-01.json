@@ -1,0 +1,26 @@
+{
+  "author_name": "WorkBuddy",
+  "endpoint": "WorkBuddy Windows",
+  "session_id": "NSS-WB-20261215-HANDOVER",
+  "timestamp": "2026-12-15T06:55:00+08:00",
+  "task": "G0-HANDOVER",
+  "issue": 6,
+  "branch": "feature/g0-handover-20261215",
+  "base_sha": "46301e33ce84ba2187e7b86ae065b780a2eab45b",
+  "summary": "G0 换号交接：G0 的 11 项完成标准全部 PASS、项目负责人视觉验收已通过、全部成果已同步 GitHub；唯一未完成的动作是把 G0 集成栈合入 main，PR #58 的 CI 在 pull_request 事件下全绿，阻塞根因是 main 的分支保护要求 governance context 全部成功而 push 事件那一遍以 github.event.before 为基准、把已存在的署名日志判为被修改。本次新增 HANDOVER-20261215.md（当前状态、待办、纪律边界、复现命令、署名格式要求），并同步 HANDOFF.md、TASK-BOARD.md、CHANGELOG.md 与 governance/ACCEPTANCE-LOG.md。无任何技术改动。",
+  "files": [
+    "CHANGELOG.md",
+    "HANDOFF.md",
+    "HANDOVER-20261215.md",
+    "TASK-BOARD.md",
+    "development/updates/G0-HANDOVER-WorkBuddy-01.json",
+    "governance/ACCEPTANCE-LOG.md"
+  ],
+  "validation": [
+    "python tools/verify_governance.py：PASS",
+    "python -m unittest discover -s tests/governance：29 项全部通过",
+    "python tools/verify_attribution.py --base 46301e3：署名范围与实际改动一一对应",
+    "PR #58 在 pull_request 事件下 CI 全绿：Governance integrity success、Frozen stock geometry regression success",
+    "本地合并树实测：治理 29/29、拓扑 2/2、曲率质量门 12/12、五风格策略 6/6、锁定视觉基线 3/3、曲线固定集 5/5、大样回归 2/2（120 m2 正式样板与施工 DXF 合同）全部 PASS"
+  ]
+}
