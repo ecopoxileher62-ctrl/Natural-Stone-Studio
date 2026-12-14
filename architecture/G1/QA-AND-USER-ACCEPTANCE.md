@@ -59,8 +59,10 @@ Developer tests:
 - Detail grouping only for matching contour within approved tolerance and matching fabrication signature.
 - Detailed dimensions: max L/W, critical edges, turning points/angles, local min width, thickness, area and curve information.
 - DXF layers/colors exactly: 0A-景观主线 ACI 4; OF-填充 ACI 251; 0F-铺装编号 ACI 7.
-- Each shared seam emitted once as independent PL; no duplicate/overlap/disconnected line; closed stone loops are hatchable.
-- Re-import DXF in target CAD; compare geometry, layers, colors, labels and hatch closure.
+- Each shared seam emitted once as independent PL/LWPOLYLINE; no duplicate/overlap/disconnected line; complete stone loops are hatchable.
+- All seam entities use one consistent lineweight policy; reject POINTs, zero-length segments, duplicate vertices, isolated black dots, degenerate fragments and narrow double-strokes.
+- Curved seams have no stray ARC/SPLINE entities on the final seam layer and meet the recorded chord-error tolerance.
+- Re-import DXF in target CAD; compare geometry, layers, colors, lineweight, labels and hatch closure. An individual shared seam may remain an open PL; each complete face boundary must close.
 - Reconcile all quantity/area/grade/W/detail/stock/nesting statistics to canonical geometry.
 Owner-visible acceptance: open drawings, inspect total plan, labels, individual details, dimensions, stock lists and reports; use them as actual construction guidance.
 
