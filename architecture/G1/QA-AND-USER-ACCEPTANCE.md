@@ -76,14 +76,21 @@ Before asking owner to trial, development team supplies:
 The owner checks visual result and practical use only. Developer retains responsibility for all technical PASS claims.
 
 ## 10. Engine contract fixture tests
-The G1 API examples directory contains positive and negative request/result fixtures. Before G2/G3 release, a standards-compliant JSON Schema validator must confirm:
-- valid request accepted;
+The G1 API examples directory contains positive and negative payload and transport-envelope fixtures. The standards-based validator must confirm:
+- valid generate payload and request envelope accepted;
 - request with min_genuine_edges below 5 rejected;
-- production request with no stock specs rejected;
-- valid result accepted;
+- production request with a candidate/fixture-only tolerance policy rejected;
+- accepted acknowledgement, progress event, completed result envelope and failed/cancelled error envelope accepted;
+- valid multi-face result payload accepted;
 - result with an unknown QA gate state rejected;
-- every face boundary reference resolves to a seam or boundary segment;
-- every seam references exactly two adjacent faces and every face closes.
+- schema-valid result with a missing endpoint node rejected semantically;
+- schema-valid result with a face-area mismatch rejected semantically;
+- every seam endpoint resolves to a node and its endpoint coordinate agrees within the request tolerance;
+- every face boundary cycle is closed, shared seams are referenced exactly twice in opposite directions, and each seam has exactly one adjacency record;
+- boundary segments are referenced once, node incidence matches the seam graph, and all nodes are used;
+- face areas match their reconstructed polygons, per-region face area conserves the requested boundary area, and P/M/S summaries reconcile to canonical faces.
+
+The positive geometry fixture is intentionally diagnostic-only, uses a fixture-only tolerance profile, and leaves all QA gates NOT VERIFIED. It demonstrates contract consistency only; its numeric tolerance values are not product defaults and it is not a visual/fabrication acceptance sample.
 
 ### 10.1 Automated contract validation
 Run from repository root in Python 3.12:
@@ -91,4 +98,4 @@ Run from repository root in Python 3.12:
 python -m pip install "jsonschema==4.24.0"
 python3 tools/validate_g1_schemas.py
 ```
-The same command is part of the GitHub governance workflow. It validates both schemas against Draft 2020-12, runs positive/negative fixtures, checks P/M/S target semantics and verifies result face-boundary reference cycles. It does not replace runtime geometry, fabrication, CAD interoperability or owner visual/use acceptance.
+The same command is part of the GitHub governance workflow. It validates Draft 2020-12 payload/envelope schemas, positive/negative fixtures, request/result correlation, approved tolerance-policy gating, endpoint identity, face cycles, shared seam topology, area conservation and P/M/S summary semantics. It does not replace runtime engine execution, full geometric quality checks, fabrication tests, CAD interoperability or owner visual/use acceptance.
