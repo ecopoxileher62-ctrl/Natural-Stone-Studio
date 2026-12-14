@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NSS generation request v1.0",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "operation",
+    "request_id",
+    "project",
+    "boundary",
+    "style",
+    "fabrication",
+    "parameters",
+    "constraints"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "operation": {
+      "const": "generate"
+    },
+    "request_id": {
+      "type": "string"
+    },
+    "project": {
+      "type": "object",
+      "required": [
+        "id",
+        "revision",
+        "units",
+        "coordinate_frame"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "units": {
+          "const": "mm"
+        },
+        "coordinate_frame": {
+          "const": "project-local-xy"
+        }
+      }
+    },
+    "boundary": {
+      "type": "object",
+      "required": [
+        "regions",
+        "source_asset_sha256"
+      ],
+      "properties": {
+        "regions": {
+          "type": "array",
+          "minItems": 1
+        },
+        "source_asset_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
+      }
+    },
+    "style": {
+      "type": "object",
+      "required": [
+        "profile_id",
+        "profile_version",
+        "source_image_sha256"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string"
+        },
+        "profile_version": {
+          "type": "string"
+        },
+        "source_image_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
+      }
+    },
+    "fabrication": {
+      "type": "object",
+      "required": [
+        "spec_id",
+        "stock_specs"
+      ],
+      "properties": {
+        "spec_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stock_specs": {
+          "type": "array"
+        },
+        "finished_thickness_mm": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "kerf_mm": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "allowance_mm": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "minimum_effective_width_mm": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "required": [
+        "joint_width_mm",
+        "grade_area_targets",
+        "seed"
+      ],
+      "properties": {
+        "joint_width_mm": {
+          "type": "number",
+          "minimum": 0
+        },
+        "grade_area_targets": {
+          "type": "object",
+          "required": [
+            "P",
+            "M",
+            "S"
+          ],
+          "properties": {
+            "P": {
+              "const": 0.35
+            },
+            "M": {
+              "const": 0.5
+            },
+            "S": {
+              "const": 0.15
+            }
+          }
+        },
+        "seed": {
+          "type": "integer"
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "required": [
+        "min_genuine_edges",
+        "forbid_four_way_junctions"
+      ],
+      "properties": {
+        "min_genuine_edges": {
+          "const": 5
+        },
+        "forbid_four_way_junctions": {
+          "const": true
+        },
+        "forbid_triangles": {
+          "type": "boolean"
+        },
+        "forbid_regular_quadrilaterals": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}
