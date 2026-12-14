@@ -97,6 +97,8 @@ Then emits zero or more job events and exactly one terminal job event/result. A 
 - Region outer_ring and holes are ordered XY coordinate sequences in mm. Ring closure is implicit; do not duplicate the first point as a final coordinate unless an adapter specifically requires it.
 - Source CAD entity handles/layers and source-to-project transform remain attached as source_entity_refs.
 - A generated Seam contains one canonical coordinate sequence and exactly two adjacent face IDs. Faces contain ordered boundary_uses referencing Seam IDs or external boundary segment IDs, not duplicate seam geometry.
+- The result geometry envelope includes a boundary_segments array. Face boundary_uses must resolve to either a seam ID in seams or a boundary-segment ID in boundary_segments. This preserves imported outer/hole/obstacle edges without duplicating them into each face.
+
 - The result schema is the interchange representation. Internal engine classes may differ, but conversion must preserve all IDs, references and invariants.
 - P/M/S area targets default to 0.35/0.50/0.15; target values are constrained to V2.0 accepted ranges and must sum to 1.0. The schema validates per-grade bounds; semantic validation enforces the sum.
 - The request schema fixes hard constraints such as minimum 5 genuine edges and prohibited triangles/four-way junctions. A client cannot disable them through request flags.
