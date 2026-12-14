@@ -7,7 +7,7 @@ Codex is the primary development endpoint and core technical lead. It owns G0, G
 - Latest main SHA and active G0 Issue/PR evidence; no source baseline is assumed approved until G0 records PASS.
 - Full V2.0 and current DECISIONS.md.
 - Current original A/B/C/D/E image register and original SHA-256 assets. Use only owner-supplied originals or explicitly approved references.
-- G1 contract files: README, DOMAIN-MODEL, GEOMETRY-CONTRACT, ENGINE-API, schemas, PROJECT-PACKAGE, QA-AND-USER-ACCEPTANCE, TRACEABILITY and decision register.
+- G1 contract files: README, DOMAIN-MODEL, GEOMETRY-CONTRACT, ENGINE-API, all transport/payload schemas and fixtures, PROJECT-PACKAGE, QA-AND-USER-ACCEPTANCE, TRACEABILITY, validator and decision register.
 - This role allocation and WorkBuddy support handoff.
 - Existing G2/G3 task Issues, current branch owners and latest WorkBuddy support evidence.
 
@@ -17,7 +17,8 @@ Codex leads:
 2. Candidate-route comparison with explicit visual expressiveness, topology guarantees, boundary robustness, fabrication compatibility, complexity and failure modes.
 3. Minimum feasibility prototypes and negative fixtures.
 4. Route selection based on reproducible evidence, not preference or isolated best seed.
-5. G2 technical review and written release evidence.
+5. Derive, sensitivity-test and approve the named precision/tolerance policy values; production requests may use only an approved policy. Fixture-only/candidate policies remain diagnostic-only.
+6. G2 technical review and written release evidence.
 
 WorkBuddy may prepare experiment runners, test fixtures, batch execution and structured reports only within Codex-defined hypotheses, inputs, limits and stop conditions. ChatGPT supplies G1 interface/architecture clarifications.
 
@@ -38,6 +39,8 @@ WorkBuddy can implement delegated non-core components or prepare tests/adapters 
 - Avoid pebble/bubble forms, mechanical honeycomb/Voronoi, regular grids, excessive short segments, random zigzags, long continuous seams, crosses/four-way junctions, triangles, regular quadrilaterals, wedges and slivers.
 - Each stone has at least five genuine effective edges; no artificial vertices.
 - Default joint 0 mm; one canonical shared seam object.
+- Every face records genuine_effective_edge_count (minimum 5; no fake vertices); the count uses the versioned semantic-edge policy.
+- Every run binds the exact tolerance policy ID/version/status and all effective values; no undocumented defaults.
 - Formal evaluation area 120 m², across multiple boundary classes and multiple deterministic seeds. Retain failures and failure coordinates.
 
 ## 6. Quota-aware execution
@@ -53,7 +56,7 @@ Every WorkBuddy task must state:
 - Which results require Codex review before merge.
 
 ## 8. Required G2/G3 evidence
-Include environment and dependencies, input and reference hashes, exact commands, seeds, full metrics, positive/negative cases, failures/coordinates, performance, deterministic replay and comparison with prior trusted baseline. Never hide failed seeds or choose a visually attractive output while omitting failures.
+Include environment and dependencies, input and reference hashes, exact commands, seeds, full metrics, positive/negative cases, failures/coordinates, performance, deterministic replay and comparison with prior trusted baseline. Verify request/result envelope correlation, schema conformance, endpoint-node agreement, per-face area, region area conservation, opposite shared-seam traversal and exact tolerance-policy echo. Never hide failed seeds or choose a visually attractive output while omitting failures.
 
 ## 9. Gate discipline
 G0, G1 and G2 dependencies remain mandatory. G3 must not begin before all are released. G3 technical PASS does not imply G4 visual acceptance. The owner must still review the real software output against the original image at 120 m², then later perform complete user-facing function/use acceptance. No stage is passed by a handoff document alone.
