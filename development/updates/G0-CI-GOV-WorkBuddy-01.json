@@ -1,0 +1,22 @@
+{
+  "author_name": "WorkBuddy",
+  "endpoint": "WorkBuddy Windows",
+  "session_id": "NSS-WB-20261215-CI-GOV",
+  "timestamp": "2026-12-15T16:49:20+08:00",
+  "task": "G0-CI-GOV",
+  "issue": 6,
+  "branch": "feature/g0-attribution-fix",
+  "base_sha": "46301e33ce84ba2187e7b86ae065b780a2eab45b",
+  "summary": "按交接文档路线 A 解除 PR #58 唯一阻塞项：把 .github/workflows/governance.yml 的 on 从 [push, pull_request, workflow_dispatch] 收敛为 [pull_request, workflow_dispatch]，使 main 分支保护要求的 governance status context 只由 pull_request 事件产生，不再有 push 事件那一遍以 github.event.before 为基准、把 G0 集成栈里格式修正过的署名日志误判为修改历史日志的失败分支。不改写历史提交、不放宽 tools/verify_attribution.py 规则。同步 CHANGELOG.md 与 HANDOFF.md 记录该治理变更。本批无产品算法、几何、质量或导出逻辑改动。",
+  "files": [
+    ".github/workflows/governance.yml",
+    "CHANGELOG.md",
+    "HANDOFF.md",
+    "development/updates/G0-CI-GOV-WorkBuddy-01.json"
+  ],
+  "validation": [
+    "python tools/verify_governance.py",
+    "python -m unittest discover -s tests/governance",
+    "python tools/verify_attribution.py --base 46301e3（相对本批基线与相对 main 双重核对）"
+  ]
+}

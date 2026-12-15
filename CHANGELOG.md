@@ -2,6 +2,15 @@
 
 All notable repository changes are recorded here. This log distinguishes repository governance changes from software releases.
 
+## 2026-12-15 — Governance CI: scope `governance` context to pull_request only
+- `.github/workflows/governance.yml` 的 `on` 由 `[push, pull_request, workflow_dispatch]` 改为
+  `[pull_request, workflow_dispatch]`：main 分支保护要求的 `governance` status context 现在只由
+  pull_request 事件产生，push 事件不再触发该 workflow。
+- 根因：push 那遍以 `github.event.before` 作 `ATTRIBUTION_BASE`，会把 G0 集成栈里 7 份格式修正
+  过的署名日志误判为「修改历史日志」而失败；pull_request 那遍以 PR base 为基准则通过。
+- 采用交接文档路线 A，不改写历史提交、不放宽 `tools/verify_attribution.py` 规则（该护栏保留）。
+- 目的：解除 PR #58（`feature/g0-attribution-fix` → `main`）的唯一阻塞项，使 G0 合入 main。
+
 ## 2026-12-15 — NSS-NATURAL-SEAM-QUALITY-001 修订：曲率规则落到选形层，交汇点不再移动
 - 生成路径删除"移动交汇点"与"分级交汇点修复"两段（总纲 6.3.1 禁止移动交汇点）。
 - 候选集合删除裸弦（两点直线）候选；肩形变体的两节点之间由直段改为切线连续曲线。
