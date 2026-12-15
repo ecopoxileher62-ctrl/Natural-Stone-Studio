@@ -504,7 +504,18 @@
         "fixture_area_mm2": 1800000
       }
     },
-    "artifacts": []
+    "artifacts": [],
+    "seed_execution": {
+      "requested_seed": 43,
+      "effective_seed": 43,
+      "seed_attempts": [
+        {
+          "seed": 43,
+          "returncode": 0,
+          "pass": true
+        }
+      ]
+    }
   },
   "request_sha256": "15ff9eeadaa0931611ef2fda04d8a5dc0fc90a7cb7dd404816776e6968ba3652",
   "job_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"

@@ -62,3 +62,7 @@ Do not inherit historical 0.15-degree/140-mm edge-counting settings as accepted 
 - Tolerance values and how they vary with drawing scale/stock size.
 - DXF bulge representation versus tessellated vertices and the required chord error.
 - Exact closure-bit interpretation for independent seam polylines versus closed stone face loops. Use V2.0 and real CAD round-trip tests; do not guess.
+
+
+## 8. Fixture and runtime boundary
+Contract CI checks region identity, exact line-parameter endpoint/geometry mapping, simple valid face polygons, union overlap, uncovered area and outside area separately (including holes), in addition to node/face identity and area. CAD native ARC/ELLIPSE/SPLINE evaluation, curve chord-error verification, effective-edge recomputation, junction/shape/curvature gates and real target-CAD hatchability are runtime evidence requirements. Preserve the owner-disposed archived nine-edge exceptions, without changing the current production classification gate. The V2.0 §6.3.1 seam-curvature rule applies across all styles; imported outline is exempt.

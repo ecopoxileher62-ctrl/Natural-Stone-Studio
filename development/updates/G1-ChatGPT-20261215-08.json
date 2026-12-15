@@ -1,0 +1,32 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT conversation / GitHub connector",
+  "session_id": "G1-ChatGPT-20261215-08",
+  "task": "G1-G0-RECOVERY-AND-TRANSPORT-COMPATIBILITY",
+  "issue": 44,
+  "pull_request": 60,
+  "branch": "architecture/g1-finalize-20261215",
+  "base_sha": "155ef9a2c18600e3aeb554156633aa365a13f2d6",
+  "timestamp": "2026-12-15T18:16:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "summary": "Align seed execution provenance with G0 deterministic recovery; test boundary-validation provenance, clarify async terminals, coverage, preserved owner exceptions and current curvature rule. G1 contract only.",
+  "files": [
+    "architecture/G1/schemas/generation-result.schema.json",
+    "architecture/G1/examples/generation-result.valid.json",
+    "architecture/G1/examples/generation-result.invalid-gate.json",
+    "architecture/G1/examples/generation-result.invalid-topology.json",
+    "architecture/G1/examples/generation-result.invalid-area.json",
+    "architecture/G1/examples/engine-result-envelope.valid.json",
+    "tools/validate_g1_schemas.py",
+    "architecture/G1/ENGINE-API.md",
+    "architecture/G1/GEOMETRY-CONTRACT.md",
+    "architecture/G1/DOMAIN-MODEL.md",
+    "development/updates/G1-ChatGPT-20261215-08.json"
+  ],
+  "validation": [
+    "Previous semantic hardening head CI 49514994728 PASS.",
+    "New CI pending."
+  ],
+  "model": "GPT-6.2",
+  "cost": "No additional paid services initiated."
+}

@@ -12,7 +12,8 @@
     "geometry",
     "qa",
     "diagnostics",
-    "grade_summary"
+    "grade_summary",
+    "seed_execution"
   ],
   "properties": {
     "schema_version": {
@@ -306,6 +307,67 @@
           }
         }
       }
+    },
+    "seed_execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requested_seed",
+        "effective_seed",
+        "seed_attempts"
+      ],
+      "properties": {
+        "requested_seed": {
+          "type": "integer"
+        },
+        "effective_seed": {
+          "type": "integer"
+        },
+        "recovery_policy_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "seed_attempts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "seed",
+              "returncode",
+              "pass"
+            ],
+            "properties": {
+              "seed": {
+                "type": "integer"
+              },
+              "returncode": {
+                "type": "integer"
+              },
+              "pass": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "seed_attempts": {
+                "minItems": 2
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "recovery_policy_id"
+            ]
+          }
+        }
+      ]
     }
   },
   "$defs": {

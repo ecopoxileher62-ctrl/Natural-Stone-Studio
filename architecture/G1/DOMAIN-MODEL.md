@@ -55,3 +55,7 @@ All persisted payloads have schema_version. Additive optional fields are backwar
 
 ## Native CAD provenance
 A BoundarySegment is traceable through the immutable request: source asset SHA → entity handle/type/layer → source span/part/parameter domain → normalized ring-edge mapping → result parameter sub-interval. Entity handles or sampled display polylines alone are not sufficient provenance.
+
+
+## Seed execution identity
+GenerationRun binds the requested seed in the immutable request; seed_execution stores requested_seed, effective_seed and every ordered attempt (seed, returncode, pass). A bounded deterministic retry uses a versioned recovery policy and terminates at its first passing attempt; failed/cancelled history is retained. Replay uses the recorded effective seed and policy. No seed selection by visual preference or hidden failures.

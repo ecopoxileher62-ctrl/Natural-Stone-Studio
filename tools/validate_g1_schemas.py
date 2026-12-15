@@ -149,6 +149,20 @@ def check_result_source_mapping(result: dict[str, Any], request: dict[str, Any])
         if cursor<hi-1e-12: raise AssertionError("result source interval incomplete")
 
 
+def check_seed_execution(result, request):
+    run=result["seed_execution"]
+    attempts=run["seed_attempts"]
+    requested=request["parameters"]["seed"]
+    if run["requested_seed"]!=requested or attempts[0]["seed"]!=requested:
+        raise AssertionError("requested seed not preserved")
+    if attempts[-1]["seed"]!=run["effective_seed"] or not attempts[-1]["pass"] or attempts[-1]["returncode"]!=0:
+        raise AssertionError("effective seed is not the successful final attempt")
+    if any(a["pass"] for a in attempts[:-1]) or len({a["seed"] for a in attempts})!=len(attempts):
+        raise AssertionError("seed recovery continued after success or repeated an attempt")
+    if len(attempts)>1 and not run.get("recovery_policy_id"):
+        raise AssertionError("seed recovery lacks a versioned policy")
+
+
 def check_result_request_binding(result: dict[str, Any], request: dict[str, Any], envelope: dict[str, Any]) -> None:
     if envelope["payload"]!=request: raise AssertionError("registered payload mismatch")
     check_request_digest(envelope)
@@ -236,6 +250,7 @@ def check_request_semantics(request: dict[str, Any]) -> None:
 def check_result_semantics(
     result: dict[str, Any], request: dict[str, Any]
 ) -> None:
+    check_seed_execution(result,request)
     geometry = result["geometry"]
     nodes = {item["id"]: item for item in geometry["nodes"]}
     seams = {item["id"]: item for item in geometry["seams"]}
@@ -573,6 +588,8 @@ def main() -> int:
             case["payload"],
             f"invalid {case['operation']} {case['direction']} payload",
         )
+    boundary_case=next(c["payload"] for c in valid_operation_cases if c["operation"]=="validate_boundary" and c["direction"]=="request")
+    source_mapping_index({"boundary":boundary_case,"tolerance_policy":boundary_case["tolerance_policy"]})
     expected_operation_cases = {
         (operation, direction)
         for operation in (
@@ -619,6 +636,14 @@ def main() -> int:
     check_result_semantics(valid_result, valid_request)
     check_result_request_binding(valid_result, valid_request, request_envelope)
     check_job_sequence(request_envelope,accepted,[event],result_envelope)
+    recovered=copy.deepcopy(valid_result); requested=valid_request["parameters"]["seed"]
+    recovered["seed_execution"]={"requested_seed":requested,"effective_seed":requested+1,"recovery_policy_id":"fixture-deterministic-recovery-v1","seed_attempts":[{"seed":requested,"returncode":2,"pass":False},{"seed":requested+1,"returncode":0,"pass":True}]}
+    require_valid(result_schema,recovered,"recorded recovery")
+    check_seed_execution(recovered,valid_request)
+    bad_recovery=copy.deepcopy(recovered);bad_recovery["seed_execution"]["seed_attempts"][0]["pass"]=True
+    require_semantically_invalid(lambda:check_seed_execution(bad_recovery,valid_request),"seed retry after a passing attempt")
+    wrong_seed=copy.deepcopy(recovered);wrong_seed["seed_execution"]["effective_seed"]=requested+2
+    require_semantically_invalid(lambda:check_seed_execution(wrong_seed,valid_request),"unrecorded effective seed")
     check_job_sequence(request_envelope,accepted,[event],error_envelope)
     wrong_job=copy.deepcopy(result_envelope);wrong_job["job_id"]="99999999-9999-4999-8999-999999999999"
     require_semantically_invalid(lambda:check_job_sequence(request_envelope,accepted,[event],wrong_job),"wrong terminal job ID")
