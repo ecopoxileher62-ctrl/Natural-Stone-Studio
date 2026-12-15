@@ -30,7 +30,7 @@
 ## Risks and controls
 - 0.8.6-dev is recovered audit material, not an approved active source baseline.
 - Historical reports using superseded A/B cannot prove current A-r2/B-r2 style acceptance.
-- G0 is NOT VERIFIED; G1 design can proceed in parallel but cannot be recorded PASS until dependency/review is met.
+- G0 is PASS (PR #58/#59); G1 architecture accepted upon PR #60 integration. Actual product baseline and runtime remain separate.
 - G2 must deliver mathematical evidence and candidate route decision; G3 must implement that approved route rather than reopen unbounded algorithm search.
 - No vendor stock specification is approved; fabrication PASS cannot be assumed.
 - Current visual target discrepancy must be handled through a controlled V2.0 update, not by quietly changing machine metrics.
@@ -42,7 +42,12 @@
 | D28 | DXF clean-line serialization | One independent shared-seam PL/LWPOLYLINE per physical seam; no duplicate, zero-length, isolated POINT/dot, degenerate fragment or narrow double-stroke; uniform lineweight policy; closed face loops must hatch after re-import. | G1 export contract; target-CAD round-trip pending |
 
 
-| D13 | Native CAD provenance | Every normalized ring edge maps to immutable source asset/entity/span/part, directed native parameter interval and transform; result BoundarySegments retain mapping ID and sub-interval | G1 contract decision |
-| D14 | Request digest | RFC 8785 JCS over full request envelope excluding only request_sha256; SHA-256; digest includes request ID, operation and payload | G1 transport decision |
-| D15 | Receiver binding | Recompute against immutable registered request; compare project/revisions/boundary SHA/transform/style/seed/tolerance fields | G1 transport decision |
-| D16 | G0 dependency | G0 PASS per merged PR #58 and closure evidence 11/11 | 2026-12-15 status update |
+| D29 | Native CAD provenance | Every normalized ring edge maps to immutable source asset/entity/span/part, directed native parameter interval and transform; result BoundarySegments retain mapping ID and sub-interval | G1 contract decision |
+| D30 | Request digest | RFC 8785 JCS over full request envelope excluding only request_sha256; SHA-256; digest includes request ID, operation and payload | G1 transport decision |
+| D31 | Receiver binding | Recompute against immutable registered request; compare project/revisions/boundary SHA/transform/style/seed/tolerance fields | G1 transport decision |
+| D32 | G0 dependency | G0 PASS per merged PR #58 and closure evidence 11/11 | 2026-12-15 status update |
+
+
+| D33 | Async terminal and CAD validation | Same native mapping for validate_boundary and generate; registered job_id required after ack; independent overlap/void/outside checks | G1 contract |
+| D34 | Seed recovery | Requested/effective seeds, ordered attempts and versioned recovery policy; first passing attempt only | G0-aligned contract |
+| D35 | Review and release | Authorized same-endpoint review, CI 49515298081, formal gate record; #61 G2 and #62 APP-01 | G1 final acceptance |

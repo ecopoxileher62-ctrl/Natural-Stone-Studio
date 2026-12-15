@@ -6,9 +6,9 @@
       "issue": 5,
       "priority": 1,
       "gate": "G0",
-      "status": "IN PROGRESS",
+      "status": "DONE",
       "title": "复核已恢复精确源码的P0实现与复用/替换矩阵",
-      "owner_note": "Codex #25 与 #38 的诊断证据已合入 main（39f138d）。WorkBuddy 已交付 G0-EDGE：A/B 6 m² 超8边 A 6->4、B 11->4，级配/闭合/小板/DXF 全过，B 五块合格小板保住；各仍剩 4 块超8边。#42 核实旧大样为 144 m² 失败档案。#43 通用生成实验按用户裁定停止。优先恢复用户验收的 A/B 对应源码、参数和 CAD，见 development/records/AB-VISUAL-RESTORE/README.md。正式 120 m² 待完整 A/B 技术门通过。",
+      "owner_note": "Active G0 scope closed by user confirmation, PR #58/#59 and Issue #6. Legacy 0.8.6 route archived, no renewed investigation. Historical residual issue evidence is retained; this does not assert the rejected candidate was accepted.",
       "inputs": [
         "recovery/README.md",
         "recovery/0.8.6/VERIFICATION.json",
@@ -25,7 +25,7 @@
       "gate": "G0",
       "status": "IN PROGRESS",
       "title": "新端独立接入、署名分支及合并后拉取验证",
-      "owner_note": "main 保护已配置并实测拒绝（PR #32，governance/BRANCH-PROTECTION-VERIFICATION.md）；剩余为第二端点独立接入证据，本端点不得自证。",
+      "owner_note": "Actual independent multi-endpoint read/write and handoff evidence remains required before ordinary parallel product source writes. Main protection PASS; no same-endpoint self-proof.",
       "inputs": [
         "governance/ENDPOINT-REGISTER.md",
         "governance/BRANCH-PROTECTION-VERIFICATION.md"
@@ -37,9 +37,9 @@
       "issue": 3,
       "priority": 2,
       "gate": "G0",
-      "status": "OPEN",
+      "status": "BLOCKED",
       "title": "资产盘点与来源核对（仓库内全量索引 + 历史原件缺口清单）",
-      "owner_note": "仓库快照盘点完成，#3 仍开放；续查历史原件需要可列举并下载项目 Library 的端点。",
+      "owner_note": "Historical inventory gaps retained; no active G0 dependency or automatic restart.",
       "inputs": [
         "migration/LIBRARY-INVENTORY-GAPS-2026-12-13.md",
         "migration/LIBRARY-INVENTORY-PRELIMINARY-2026-12-12.md",
@@ -53,14 +53,49 @@
       "issue": 6,
       "priority": 3,
       "gate": "G0",
-      "status": "BLOCKED",
+      "status": "DONE",
       "title": "汇总G0基线建议并提交整体验收",
       "notes": "依赖 #5 审计收尾与 #25 集成。新证据：历史夹具几何等价（跨版本仅WKB摘要不同）；当前A-r2自定义参考路径Windows超时不可用；内置档案输出尺度与密度不符参考图。据此基线建议倾向于保留恢复包只读、不晋升为活动引擎，待开发/集成端按证据裁定并写入 ACCEPTANCE-LOG。 G0-EDGE 已提供当前 A/B 6 m² 的完整技术门结果与预览；生成主流程在 36 m² 有 55-56/64-66 块超8边，说明候选不可直接晋升为活动引擎。",
       "inputs": [
         "TASK-BOARD.md",
         "governance/ACCEPTANCE-LOG.md"
       ],
-      "done_when": "G0前提、源码复用边界、总工及用户基线批准均有证据"
+      "done_when": "G0前提、源码复用边界、总工及用户基线批准均有证据",
+      "owner_note": "Active G0 scope closed by user confirmation, PR #58/#59 and Issue #6. Legacy 0.8.6 route archived, no renewed investigation. Historical residual issue evidence is retained; this does not assert the rejected candidate was accepted."
+    },
+    {
+      "id": "G2-CODEX-MODEL",
+      "issue": 61,
+      "priority": 1,
+      "gate": "G2",
+      "status": "OPEN",
+      "title": "Codex：五风格核心数学模型与最小可行性验证",
+      "owner_note": "G1 release evidence; claim isolated research branch from latest main, no G3 large-scale implementation yet.",
+      "inputs": [
+        "development/records/G1-FINAL-ACCEPTANCE-20261215.md",
+        "architecture/G1/ENGINE-API.md",
+        "architecture/G1/GEOMETRY-CONTRACT.md",
+        "architecture/G1/G3-CODEX-LEAD-HANDOFF.md",
+        "development/records/G0-CLOSURE/README.md"
+      ],
+      "done_when": "数学模型、固定原型、失败证据、容差与原料三层约束、可复现回归和 G2 技术验收。"
+    },
+    {
+      "id": "APP-01-WORKBUDDY",
+      "issue": 62,
+      "priority": 2,
+      "gate": "G2",
+      "status": "OPEN",
+      "title": "WorkBuddy：冻结契约驱动的应用层原型与完整使用工作流",
+      "owner_note": "Independent application prototype/mock/fixture work, not production parallel writes or G3 core implementation. Claim paths and coordinate with Codex; see handoff.",
+      "inputs": [
+        "development/records/G1-FINAL-ACCEPTANCE-20261215.md",
+        "architecture/G1/WORKBUDDY-APP-HANDOFF.md",
+        "architecture/G1/APPLICATION-WORKFLOW.md",
+        "architecture/G1/PROJECT-PACKAGE.md",
+        "architecture/G1/QA-AND-USER-ACCEPTANCE.md"
+      ],
+      "done_when": "可运行独立应用原型、真实操作及持久化/契约测试；Mock 和真实运行证据区分；核心联调、生产发布和用户验收后续。"
     }
   ]
 }

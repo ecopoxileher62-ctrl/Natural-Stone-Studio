@@ -1,3 +1,5 @@
+> 当前版本说明 2026-12-15：本文件以下是 0.8.6-dev 历史检查点，已按用户裁定归档，不是当前开发入口。G0 五风格候选技术线完成（#58/#59），G1 架构验收见 development/records/G1-FINAL-ACCEPTANCE-20261215.md，G2 #61、APP-01 #62 接续。正式应用尚未发布。
+
 # Development checkpoint — 0.8.6-dev
 
 ## User image-source rule

@@ -1,45 +1,21 @@
-# WorkBuddy Application-Layer Development Handoff — Future G6 Track
+# WorkBuddy APP-01 正式接手任务（Issue #62）
 
-## 1. Assignment and authority
-The owner's original intent was Codex-led generation-algorithm development with WorkBuddy helping build the software application. The confirmed hierarchy is:
-- **Codex:** primary development endpoint and overall core technical lead; owns G0, G2, G3 core generation, visual-critical geometry, core algorithm decisions and core integration.
-- **WorkBuddy:** may own bounded application-layer modules on separate Issues/branches after G0/G1 are formally released and the G1 Engine Port contract is frozen. This is application implementation under Codex's technical leadership, not independent generator ownership.
-- **ChatGPT:** G1 architecture and contracts; Codex reviews cross-boundary compatibility and core-impacting integration.
-- **Owner:** visual output and complete user-facing function/operation/construction-use acceptance; no code review or debugging.
+## 入口和职责
+从最新 main 的 START-HERE.md 进入，核对 PR #60 已合并、G0/G1 PASS、G2/G3 当前门与 Issue #61/#62。G1 正式放行证据：../../development/records/G1-FINAL-ACCEPTANCE-20261215.md。完整阅读 V2.0、DECISIONS、AGENTS、G1 ENGINE-API、GEOMETRY-CONTRACT、APPLICATION-WORKFLOW、PROJECT-PACKAGE、QA-AND-USER-ACCEPTANCE。不要重新审 G0/G1、不要恢复已放弃 0.8.6-dev。Codex 是主要开发及核心技术负责人，负责 G2 数学模型/G3 核心与视觉算法；WorkBuddy 负责应用层和辅助，常规技术工作自主解决。G1 无新独立 WorkBuddy 审查任务。
 
-This is a future work package. It does **not** authorize application source changes while G0 remains open.
+## 实施范围和权限
+在 #62 记录执行者/实例、最新 main SHA、独立分支、路径和依赖。先建独立应用原型，建议 application/、tests/application/、development/records/APP-01/，依赖与构建文件放本任务目录，不抢写 Codex 路径。确认真实跨端同步与正式源码基线权限；parallel_product_writes_allowed=false 时仅做独立原型/模拟适配/夹具及文档，正式产品源码并行写入不得越权。应用源码接入采用单写入者或已验证的路径隔离与放行；不得将 G2 数学验证跳成 G3。正式 G3 核心由 Codex 负责。
 
-## 2. Entry conditions
-1. G0 baseline/dependency gate PASS.
-2. G1 architecture PASS and Engine Port v1.0 frozen after Codex review.
-3. Codex approves a bounded WorkBuddy application Issue with base SHA, allowed paths, acceptance criteria and integration owner.
-4. Separate branch; no overlap with Codex core-engine paths.
-5. Use a mock Engine Port where G3 runtime is not ready; do not invent engine behavior.
+## 按完整可运行功能块推进
+A1 Windows 桌面壳、项目新建/打开/保存、.nssproj、原子保存、自动保存、崩溃恢复、版本和撤销重做；提供可启动项目。
+A2 CAD 导入预览、单位和原始边界保护、外环/孔洞/多区域/障碍；风格库原图上传、单图选择、不可变 SHA 与版本、复用和归档；材料/厂家荒料 L/W/H、厚度、切割方向、锯缝、余量、净料和尺寸限制，缺参提示。
+A3 Engine Port v1.0 适配、capabilities、请求摘要/注册、原生边界映射、生成任务、进度/取消/失败/过期结果、requested/effective seed/attempts；使用独立且明确标记的 Mock，不能伪造真实算法、风格分析或生成结果。Mock QA 一律 NOT VERIFIED/演示态；真实生成器由 Codex 接入。
+A4 三类 QA 独立显示；石材选择、编辑请求、共享缝原子联动、局部重排、失败定位、撤销恢复、派生物失效；不自行实现核心算法。
+A5 编号 P/M/S/W、独立大样 ID、轮廓及加工签名合并、详细标注、材料/工程统计、二维/三维/整批排样结果展示、DXF/CSV/XLSX/PDF 导出服务；使用真实夹具验证 DXF 单线共享缝/闭合填充及 0A-景观主线(4)、OF-填充(251)、0F-铺装编号(7)。不把 Mock 导出当生产施工图。
+A6 真引擎联调、Windows 安装和升级/卸载、稳定性、实际性能、安全与兼容性、完整回归及所有用户功能试用矩阵；受 G2/G3/G4/G5/G6 对应门约束。
 
-## 3. Permitted application-layer scope
-- Desktop shell, navigation, project workspace and user-facing state model.
-- New/open/save, project revisions, autosave/recovery and readable error handling.
-- CAD import preview, region/holes/obstacles display, unit confirmation, source preservation and CAD adapter integration.
-- Reusable Style Library: original image import/preview, name/tag, profile version, reuse/archive, source hash and pinned snapshot display.
-- Material/vendor stock forms, missing-input warnings and processing settings.
-- Basic/professional/advanced parameter panels; hard geometry constraints cannot be disabled.
-- Engine Port request assembly, progress/cancel, run history and stale-result warnings.
-- Separate design/fabrication/construction-delivery QA panels with PASS/FAIL/NOT VERIFIED and affected stone IDs.
-- User-facing edit commands, undo/redo and local-regeneration workflow, without implementing geometry algorithms.
-- P/M/S/W numbering, detail sheets, dimensions, quantity/statistics reports and export orchestration.
-- Packaging, installation workflow, user documentation and application-level regression tests.
+## 硬门与成本
+原图只用登记的用户 ABCDE 或用户新导入原图；不替图/混图。默认接缝 0mm，内部共享缝唯一、天然曲率（外边界豁免）；不移动交汇点/重分块去满足曲率。每块至少5真实有效边，现生产分级5–8，保留 #59 锁定 9 边历史样本，不擅自改阈值；原料由用户/厂家确定，1170×570非默认。style_priority 默认、级配报告；可选 enforce_targets。不得恢复 V2.0 已取消的无缝基础单元功能。技术问题自己解决；不要消耗 Codex 在常规文档/测试/包装。Codex 只处理核心计算和跨接口重大问题；低成本现有工具、脚本执行，额外付费须同意。用户只看真实视觉与完整功能操作/使用/施工交付，不读代码、跑脚本或审日志。
 
-## 4. Non-negotiable boundaries
-- Use only the versioned public Engine Port; never import engine internals.
-- Do not implement or alter shape synthesis, layout algorithms, shared-seam topology, geometry tolerances or visual metrics.
-- Do not weaken hard constraints, alter reference images, or substitute generated/network images for owner originals.
-- Do not invent stock defaults, vendor data, semantic-edge thresholds or unresolved numbering rules.
-- Do not claim QA PASS from UI state alone; display engine evidence and gate state.
-- Any Engine Port/schema change requires a separate proposal and Codex acceptance.
-- WorkBuddy may own a bounded application branch, but Codex remains overall technical lead and reviews compatibility/integration.
-
-## 5. Test and evidence
-UI state transitions; project persistence/reopen/revision/undo/redo/autosave/recovery; CAD import/source immutability/units/holes/multi-region; Style Library lifecycle and pinned snapshots; Engine Port contract tests with mocks then real-engine integration; DXF layer/color/lineweight/hatch round-trip; performance/memory/install/upgrade/uninstall; exact commits, dependencies, commands, hashes, PASS/FAIL/NOT VERIFIED and rollback.
-
-## 6. Parallelism and release
-After G0/G1 release, bounded application modules may proceed in parallel with Codex G2/G3 only when they consume frozen contracts and do not assume unfinished engine behavior. Use mocks for unavailable operations. Full integration, stability, installation and release remain G6; app work cannot bypass G2/G3/G4/G5 or owner visual/use acceptance.
+## 交付
+每批可运行功能块在 GitHub 推送独立分支与 PR，新增真实姓名/开发端/实例/起始SHA/范围/测试/结果署名日志；保存源码、依赖、夹具、真实截图、运行日志、失败、安装包与操作步骤，不只留聊天或本地。用真实 PASS/FAIL/NOT VERIFIED 分开报告 Mock、真实运行、视觉和加工；不改冻结 G1 API、核心几何、原图、硬门。必要接口修改提交独立提案，由 Codex/技术集成端审查。只在重大决策或用户视觉/完整使用验收时提交用户，按大功能块快速推进。第一批交付 A1+A2 的可启动独立原型、测试和下一批明确任务，而非只写新计划。

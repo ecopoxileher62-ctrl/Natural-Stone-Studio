@@ -1,3 +1,5 @@
+> Current release: G0/G1 complete on PR #60 integration. See development/records/G1-FINAL-ACCEPTANCE-20261215.md. Codex leads G2 #61 and G3 core; WorkBuddy owns bounded app track #62 and supports Codex. G1 same-endpoint review is complete, not pending a repeated independent review. Ordinary concurrent product writes remain disallowed until governance prerequisites pass.
+
 # Development Role Allocation and Codex Quota Policy
 
 Owner instruction recorded: 2026-12-14.

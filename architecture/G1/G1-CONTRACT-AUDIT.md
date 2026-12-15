@@ -1,3 +1,5 @@
+> Current controlling record (2026-12-15): G1 architecture PASS on PR #60 integration per [formal acceptance](../../development/records/G1-FINAL-ACCEPTANCE-20261215.md). The earlier G0/PR #45/Codex/WorkBuddy pending-review statements below are historical snapshots, not active work instructions. Same-endpoint technical review performed by ChatGPT; no new independent reviewer is claimed. Runtime, final visual, fabrication, delivery and ordinary parallel product writes remain separate.
+
 # G1 Architecture Contract Audit — 2026-12-14
 
 ## 1. Purpose and status
@@ -120,3 +122,7 @@ Fresh governance CI and one targeted semantic review remain required before form
 
 ## CI evidence update — 2026-12-15
 PR governance run `49508963110` on head `800cca0708919029d9480569d9e0a66582f37b3a` completed PASS. It executed the G1 schema/semantic validator, governance verifier, recovery verifier, 29 governance tests and named update-log attribution. The source-provenance and RFC 8785 request-binding contract fixtures passed. The remaining gate is WorkBuddy's focused read-only review and ChatGPT's formal acceptance; native CAD runtime evaluation remains a separate runtime obligation.
+
+
+## Final disposition
+See development/records/G1-FINAL-ACCEPTANCE-20261215.md. All G1 contract-level acceptance items closed; runtime native CAD curved evaluation and production engine conformance remain downstream NOT VERIFIED. Candidate 8f2042a69ea79778ce1625993577fe9bb18850ad; CI 49515298081 PASS; PR #60 integration required for release.

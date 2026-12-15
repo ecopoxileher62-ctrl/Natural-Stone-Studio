@@ -1,3 +1,5 @@
+> Current controlling record (2026-12-15): G1 architecture PASS on PR #60 integration per [formal acceptance](../../development/records/G1-FINAL-ACCEPTANCE-20261215.md). The earlier G0/PR #45/Codex/WorkBuddy pending-review statements below are historical snapshots, not active work instructions. Same-endpoint technical review performed by ChatGPT; no new independent reviewer is claimed. Runtime, final visual, fabrication, delivery and ordinary parallel product writes remain separate.
+
 # G1 Review Checklist and Evidence Status
 
 This checklist distinguishes document completeness from formal gate release. G1 architecture can be prepared in parallel with Codex G0, but the roadmap does not permit G1 PASS before G0 dependency and internal technical review.
@@ -60,3 +62,7 @@ G1 document set is prepared for review; the formal G1 gate is NOT VERIFIED. Cont
 | Formal G1 gate | depends on CI and focused review | NOT VERIFIED |
 
 Schema PASS does not claim runtime CAD native-curve evaluation or production engine conformance.
+
+
+## Final disposition
+See development/records/G1-FINAL-ACCEPTANCE-20261215.md. All G1 contract-level acceptance items closed; runtime native CAD curved evaluation and production engine conformance remain downstream NOT VERIFIED. Candidate 8f2042a69ea79778ce1625993577fe9bb18850ad; CI 49515298081 PASS; PR #60 integration required for release.

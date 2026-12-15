@@ -1,5 +1,5 @@
 # G1 Architecture Contract — Natural Stone Studio
-Status: DRAFT / CONTRACT REMEDIATION IMPLEMENTED; TARGETED REVIEW AND FORMAL GATE PENDING. Tracking Issue #44 and PR #45.
+Status: G1 TECHNICAL ARCHITECTURE PASS on integration of PR #60; Engine Port v1.0 frozen. Tracking Issue #44 / PR #60.
 Product authority: V2.0 Master Specification. Current main/base: 4660d185e5ed457528ab3c73864002ec75e90b8e.
 
 ## 1. Product architecture
@@ -50,7 +50,7 @@ Application-layer implementation may be delegated to WorkBuddy after G0/G1 relea
 Detailed user workflow is in APPLICATION-WORKFLOW.md; project package, revision, undo/redo, autosave and invalidation are in PROJECT-PACKAGE.md. Geometry/topology and precision rules are in GEOMETRY-CONTRACT.md. User-facing functions and developer tests are in QA-AND-USER-ACCEPTANCE.md.
 
 ## 6. Engine contract
-ENGINE-API.md and schemas define the versioned engine boundary. Codex-led G2 prototypes and Codex-led G3 implementation must use the same contract; WorkBuddy uses it only for Codex-delegated support tasks. Any breaking change requires a versioned proposal, migration/compatibility note and regression evidence; no parallel API forks.
+ENGINE-API.md and schemas define the versioned engine boundary. Codex-led G2 prototypes and Codex-led G3 implementation must use the same contract; WorkBuddy consumes it for the bounded application track and Codex-delegated support tasks. Any breaking change requires a versioned proposal, migration/compatibility note and regression evidence; no parallel API forks.
 
 ## 7. Open decisions — must not be guessed
 - Canonical effective-edge counting, curve treatment, angle tolerance and merge window.
@@ -82,8 +82,11 @@ G1 documentation is complete when V2.0 M1–M6 and §§8–14 are fully traced t
 - [schemas/](schemas/) — machine-readable generation request/result contracts.
 - [examples/](examples/) — positive and negative API request/result fixtures.
 
-The former WORKBUDDY-APP-HANDOFF.md is retained as a superseded pointer. Current ownership is Codex-led G3 core engine with WorkBuddy as delegated support; WorkBuddy is not the independent G3 owner or UI implementation owner.
+WORKBUDDY-APP-HANDOFF.md is the active bounded application-layer handoff, Issue #62. Codex retains core G2/G3 and integration authority.
 
 
-## 2026-12-15 stage update
+## Historical 2026-12-15 intermediate stage update
 G0 is complete and merged to main by PR #58; the G0 closure record reports all 11 completion criteria PASS. The ABCDE visual baseline remains frozen. The final G1 amendment is based on current main SHA `4660d185e5ed457528ab3c73864002ec75e90b8e` and adds complete native CAD source-span provenance plus RFC 8785 request-digest/receiver-binding rules. PR CI run 49508963110 on head 800cca0708919029d9480569d9e0a66582f37b3a is PASS. G1 remains NOT VERIFIED pending WorkBuddy's focused read-only semantic review and formal gate acceptance. Runtime CAD evaluation and production engine conformance remain downstream checks.
+
+
+> Current controlling record (2026-12-15): G1 architecture PASS on PR #60 integration per [formal acceptance](../../development/records/G1-FINAL-ACCEPTANCE-20261215.md). The earlier G0/PR #45/Codex/WorkBuddy pending-review statements below are historical snapshots, not active work instructions. Same-endpoint technical review performed by ChatGPT; no new independent reviewer is claimed. Runtime, final visual, fabrication, delivery and ordinary parallel product writes remain separate.
