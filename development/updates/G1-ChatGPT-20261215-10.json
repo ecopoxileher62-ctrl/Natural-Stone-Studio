@@ -1,0 +1,23 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT conversation / GitHub connector",
+  "session_id": "G1-ChatGPT-20261215-10",
+  "task": "G1-FIX-GATE-TRANSITION-REGRESSION-FIXTURE",
+  "issue": 44,
+  "pull_request": 60,
+  "branch": "architecture/g1-finalize-20261215",
+  "base_sha": "687974b3ce481638ed777b6a54e1cfd7fd1939f7",
+  "timestamp": "2026-12-15T18:23:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "summary": "Final G1 release CI exposed a stale hardcoded test mutation: setting active_gate to G2 is no longer inconsistent once the project legitimately enters G2. Generate a genuinely mismatched gate dynamically and add an independent premature-advance negative fixture. Governance verifier unchanged.",
+  "files": [
+    "tests/governance/test_integrity.py",
+    "development/updates/G1-ChatGPT-20261215-10.json"
+  ],
+  "validation": [
+    "CI 49515801285: G1 validator, governance verifier and recovery PASS, test_inconsistent_gate FAIL because old fixture no longer mutates state; 28/29 other tests passed.",
+    "New tests preserve the guard and add an explicit same-version premature-gate rejection; new CI pending."
+  ],
+  "model": "GPT-6.2",
+  "cost": "No additional paid services initiated."
+}
