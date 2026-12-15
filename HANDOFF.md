@@ -1,3 +1,5 @@
+> **当前唯一接续（2026-12-15）**：G0 已关闭 PASS；G1 架构/契约在 PR #60 集成后 PASS。正式证据 [G1 验收]( development/records/G1-FINAL-ACCEPTANCE-20261215.md )。Codex #61 继续 G2 数学与最小原型；WorkBuddy #62 按 architecture/G1/WORKBUDDY-APP-HANDOFF.md 完成独立应用原型/契约适配；普通并行产品写入未放行。0.8.6-dev 已放弃，仅归档；下列历史接续内容不再作为当前任务。最新状态以 PROJECT-STATE 与 NEXT-ACTIONS 为准。
+
 # 当前交接入口
 
 日期2026-12-12；当前Gate和权限以governance/PROJECT-STATE.json及ACCEPTANCE-LOG为准。固定流程START-HERE.md，下一任务development/NEXT-ACTIONS.json，并核查对应Issue所有评论和开放PR。

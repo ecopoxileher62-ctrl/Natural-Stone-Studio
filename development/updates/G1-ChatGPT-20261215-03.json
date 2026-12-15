@@ -1,0 +1,25 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT conversation / GitHub connector",
+  "session_id": "G1-ChatGPT-20261215-03",
+  "task": "G1-REPAIR-NEGATIVE-FIXTURE-CAUSE-SPECIFICITY",
+  "issue": 44,
+  "pull_request": 60,
+  "branch": "architecture/g1-finalize-20261215",
+  "base_sha": "2600614b4b8faceec25e6b19237df36e7e52ce2f",
+  "timestamp": "2026-12-15T17:40:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "summary": "Corrected two negative fixtures so they remain schema-valid except for their intended failure condition after the new provenance fields became mandatory.",
+  "files": [
+    "architecture/G1/examples/generation-request.invalid-min-edges.json",
+    "architecture/G1/examples/generation-result.invalid-gate.json",
+    "development/updates/G1-ChatGPT-20261215-03.json"
+  ],
+  "validation": [
+    "invalid-min-edges now includes complete CAD source provenance and fails specifically on the min_genuine_edges contract.",
+    "invalid-gate now includes the new result binding and BoundarySegment provenance fields and retains UNKNOWN_GATE as the intended schema failure.",
+    "Fresh CI on this fixture-correction commit is pending."
+  ],
+  "model": "GPT-6.2",
+  "cost": "No paid upgrades, subscriptions or external compute initiated."
+}

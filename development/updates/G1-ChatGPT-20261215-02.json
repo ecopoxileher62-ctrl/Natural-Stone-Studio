@@ -1,0 +1,24 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT conversation / GitHub connector",
+  "session_id": "G1-ChatGPT-20261215-02",
+  "task": "G1-FIX-CI-INSTALL-PINNED-SCHEMA-AND-JCS-DEPENDENCIES",
+  "issue": 44,
+  "pull_request": 60,
+  "branch": "architecture/g1-finalize-20261215",
+  "base_sha": "19d57e26d35e730c65377d64e7a90e7f948de026",
+  "timestamp": "2026-12-15T17:32:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "summary": "Corrected the current-main governance workflow so the G1 validator's pinned jsonschema and RFC 8785 dependencies are installed before execution; first PR CI exposed the missing install step.",
+  "files": [
+    ".github/workflows/governance.yml",
+    "development/updates/G1-ChatGPT-20261215-02.json"
+  ],
+  "validation": [
+    "First PR run 49507872396 failed before validator execution because jsonschema was not installed.",
+    "Workflow now explicitly installs jsonschema==4.24.0 and rfc8785==0.1.4 before running tools/validate_g1_schemas.py.",
+    "Fresh CI for the correction commit is pending; no pass is pre-claimed."
+  ],
+  "model": "GPT-6.2",
+  "cost": "No paid upgrades, subscriptions or external compute initiated."
+}

@@ -76,7 +76,20 @@ class IntegrityTests(unittest.TestCase):
         self.fails()
 
     def test_inconsistent_gate(self):
-        self.change_json('CURRENT-VERSION.json', lambda d: d.update(active_gate='G2'))
+        # Always introduce a mismatch, including after the actual project advances to G2.
+        state=json.loads((self.root/'governance/PROJECT-STATE.json').read_text(encoding='utf-8'))
+        different=next(g for g in ('G0','G1','G2','G3','G4','G5','G6') if g!=state['active_gate'])
+        self.change_json('CURRENT-VERSION.json', lambda d: d.update(active_gate=different))
+        self.fails()
+
+    def test_premature_gate_with_matching_version(self):
+        # Even matching metadata cannot advance past a missing predecessor.
+        def mutate(d):
+            d['active_gate']='G6'
+            d['gate_results']['G5']='NOT VERIFIED'
+            d['gate_results']['G6']='NOT VERIFIED'
+        self.change_json('governance/PROJECT-STATE.json', mutate)
+        self.change_json('CURRENT-VERSION.json', lambda d: d.update(active_gate='G6'))
         self.fails()
 
     def test_pass_without_evidence(self):

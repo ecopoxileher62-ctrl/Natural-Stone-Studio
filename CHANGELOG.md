@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-15 — G1 技术架构收口与 APP-01 交接
+- PR #60：CAD 来源映射、RFC 8785 摘要、异步 job 关联、真实覆盖/重叠/漏铺/越界、G0 seed 恢复追溯及共用 API。合同 CI 49515298081 PASS；同端自审及阶段放行记录 `development/records/G1-FINAL-ACCEPTANCE-20261215.md`；无核心、冻结原图或产品总纲改动。
+- G2 #61 由 Codex 主责；APP-01 #62 由 WorkBuddy 承担独立应用原型/适配，普通并行产品写入仍 HOLD。尚未正式安装/视觉/施工交付。
+
+
 All notable repository changes are recorded here. This log distinguishes repository governance changes from software releases.
 
 ## 2026-12-15 — Governance CI: scope `governance` context to pull_request only

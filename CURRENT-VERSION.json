@@ -5,7 +5,7 @@
   "record_updated": "2026-12-15",
   "repository_visibility": "public",
   "integrated_source_version": null,
-  "integrated_source_status": "RECOVERED AUDIT ARTIFACTS in recovery/0.8.6; exact source/wheel SHA, CRC, 223 manifest and 64 wheel package matches independently verified. No active application baseline promoted.",
+  "integrated_source_status": "G0 five-style candidate engine is the current technical research line (PR #58/#59); 0.8.6-dev retained as audit archive only. No formal installed application baseline promoted.",
   "latest_documented_candidate": "0.8.6-dev",
   "candidate_evidence": {
     "source_archive": "NSS-0.8.6-dev-reference-routing-fix.zip",
@@ -25,16 +25,16 @@
       "recovery/0.8.6/natural_stone_studio-0.8.6.dev0-py3-none-any.whl"
     ]
   },
-  "candidate_status": "NOT ACCEPTED — 120 m² A/B machine diagnostics below target; A concavity/compactness and adjacency remain unresolved; human visual acceptance not granted. Historical A diagnostics refer to superseded A, not current A-r2; do not reuse as current-A evaluation. Historical B diagnostics refer to superseded B, not current B-r2; do not reuse as current-B evaluation.",
+  "candidate_status": "Historical 0.8.6-dev rejected/archived by owner 2026-12-15; do not resume P0 old route. G0 PASS; G1 architecture PASS on PR #60 integration; G2-G6 NOT VERIFIED.",
   "formal_release": null,
-  "active_gate": "G0",
-  "next_gate": "Chief G0 acceptance and owner baseline approval. G1 waits for both; no active application baseline has been promoted by this technical PASS.",
+  "active_gate": "G2",
+  "next_gate": "G2 Codex mathematical model and minimum feasibility; APP-01 bounded mock application work per Issue #62; G3 blocked until G2 PASS. G1 release evidence: development/records/G1-FINAL-ACCEPTANCE-20261215.md",
   "do_not_infer": [
     "Recovery archives are available; do not confuse restored bytes with an approved active application baseline.",
     "Do not treat 0.8.6-dev as visually accepted or production-ready.",
     "Do not choose a baseline by version number alone.",
     "Do not reintroduce seamless base-unit generation; V2.0 explicitly cancels it.",
-    "Do not start large-scale generator rewrite before G0 approval."
+    "Do not start large-scale G3 generator implementation before G2 PASS."
   ],
   "reference_assets": {
     "A": "USER-APPROVED REPLACEMENT A-r2-20261212; image(10).webp, SHA256 be5fdd0e020b0efdae0ac217a2d3fe7cf11ced568c83d04f2cf8da9cd729cc52; exact upload bytes. Old A retired; current-A profile/routing/generation not verified.",
@@ -51,7 +51,7 @@
     "rule": "Internal shared seams may never read as a straight line, for any style; the imported CAD outline is exempt.",
     "gate": "development/records/NSS-NATURAL-SEAM-QUALITY-001/seam_quality.py with thresholds calibrated on the five registered original intent images",
     "evidence": "development/records/NSS-NATURAL-SEAM-QUALITY-001/",
-    "open": "60 条缝掰弯后有效边计数达 9（分级带 5–8，总纲硬性下限 5 条全部满足）与已验收样本净板阻断 1→4 的口径待项目负责人裁定",
+    "open": "Owner disposition PR #59: preserve curvature-adjusted archived nine-edge samples without widening the new production gate; historical 1170×570 pressure-fit exceptions are not vendor defaults.",
     "main_line": "五风格候选引擎（G0-FIVE-JUNCTIONS + AB-VISUAL-RESTORE）",
     "product_line": "0.8.6-dev 按项目负责人 2026-12-15 裁定放弃：补丁已并入 product-source/ 只作存档，不再投入工作量",
     "repair_policy": "只改共享缝形状，不移动交汇点、不重新分配砖块；曲率规则落到选形层：候选集合删除裸弦，肩形两节点之间改为切线连续曲线，候选评分计入有效边数、节点间距与原料验算"

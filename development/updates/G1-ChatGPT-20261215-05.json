@@ -1,0 +1,24 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT conversation / GitHub connector",
+  "session_id": "G1-ChatGPT-20261215-05",
+  "task": "G1-REASSIGN-TARGETED-REVIEW-TO-WORKBUDDY-TO-PROTECT-CODEX-CREDITS",
+  "issue": 44,
+  "pull_request": 60,
+  "branch": "architecture/g1-finalize-20261215",
+  "base_sha": "a701857d311613becab19068c714ea2834746eea",
+  "timestamp": "2026-12-15T17:52:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "summary": "Moved the final read-only semantic review of the two G1 contract amendments from Codex to WorkBuddy, preserving Codex quota for G2/G3 core work.",
+  "files": [
+    "architecture/G1/G1-NEXT-STEPS-AND-REVIEW-PLAN.md",
+    "development/updates/G1-ChatGPT-20261215-05.json"
+  ],
+  "validation": [
+    "G1 PR CI run 49508796892 PASS on head a701857d311613becab19068c714ea2834746eea.",
+    "No schema, validator or product code changed in this role-allocation update.",
+    "WorkBuddy review remains pending; it is read-only and limited to the two amended contract semantics."
+  ],
+  "model": "GPT-6.2",
+  "cost": "No paid upgrades, subscriptions or external compute initiated."
+}

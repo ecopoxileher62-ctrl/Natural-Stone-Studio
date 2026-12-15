@@ -1,0 +1,728 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://natural-stone-studio.local/schema/generation-result-1.0.json",
+  "title": "Natural Stone Studio Generate Result Payload v1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "engine",
+    "input_binding",
+    "geometry",
+    "qa",
+    "diagnostics",
+    "grade_summary",
+    "seed_execution"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "run_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "engine": {
+      "type": "object",
+      "required": [
+        "name",
+        "version",
+        "build_sha"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "build_sha": {
+          "type": "string"
+        }
+      }
+    },
+    "input_binding": {
+      "type": "object",
+      "required": [
+        "project_revision",
+        "boundary_revision",
+        "request_sha256",
+        "source_image_sha256",
+        "style_profile_version",
+        "seed",
+        "tolerance_policy_id",
+        "tolerance_policy_version",
+        "tolerance_policy_status",
+        "tolerance_values",
+        "grade_control_mode",
+        "project_id",
+        "boundary_source_asset_sha256",
+        "project_transform_id",
+        "style_profile_id"
+      ],
+      "properties": {
+        "project_revision": {
+          "type": "integer"
+        },
+        "boundary_revision": {
+          "type": "integer"
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "source_image_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "style_profile_version": {
+          "type": "string"
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "tolerance_policy_id": {
+          "type": "string"
+        },
+        "dependency_versions": {
+          "type": "object"
+        },
+        "tolerance_policy_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tolerance_policy_status": {
+          "enum": [
+            "fixture-only",
+            "candidate",
+            "approved"
+          ]
+        },
+        "tolerance_values": {
+          "type": "object",
+          "required": [
+            "coordinate_snap_grid_mm",
+            "endpoint_join_tolerance_mm",
+            "curve_approximation_chord_error_mm",
+            "closure_tolerance_mm",
+            "intersection_tolerance_mm",
+            "area_conservation_tolerance_mm2",
+            "semantic_edge_angle_threshold_deg",
+            "semantic_edge_merge_window_mm",
+            "minimum_seam_length_mm"
+          ],
+          "properties": {
+            "coordinate_snap_grid_mm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "endpoint_join_tolerance_mm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "curve_approximation_chord_error_mm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "closure_tolerance_mm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "intersection_tolerance_mm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "area_conservation_tolerance_mm2": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "semantic_edge_angle_threshold_deg": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 180
+            },
+            "semantic_edge_merge_window_mm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "minimum_seam_length_mm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "grade_control_mode": {
+          "enum": [
+            "style_priority",
+            "enforce_targets"
+          ]
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "boundary_source_asset_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "project_transform_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "style_profile_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "geometry": {
+      "type": "object",
+      "required": [
+        "units",
+        "coordinate_frame",
+        "nodes",
+        "seams",
+        "faces",
+        "adjacency",
+        "boundary_segments"
+      ],
+      "properties": {
+        "units": {
+          "const": "mm"
+        },
+        "coordinate_frame": {
+          "const": "project-local-xy"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        },
+        "seams": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/seam"
+          }
+        },
+        "faces": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/face"
+          }
+        },
+        "adjacency": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/adjacency"
+          }
+        },
+        "boundary_segments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/boundarySegment"
+          }
+        }
+      }
+    },
+    "grade_summary": {
+      "type": "object",
+      "properties": {
+        "P": {
+          "$ref": "#/$defs/gradeMetric"
+        },
+        "M": {
+          "$ref": "#/$defs/gradeMetric"
+        },
+        "S": {
+          "$ref": "#/$defs/gradeMetric"
+        },
+        "W": {
+          "$ref": "#/$defs/gradeMetric"
+        }
+      },
+      "required": [
+        "P",
+        "M",
+        "S"
+      ]
+    },
+    "qa": {
+      "type": "object",
+      "required": [
+        "design",
+        "fabrication",
+        "delivery"
+      ],
+      "properties": {
+        "design": {
+          "$ref": "#/$defs/gate"
+        },
+        "fabrication": {
+          "$ref": "#/$defs/gate"
+        },
+        "delivery": {
+          "$ref": "#/$defs/gate"
+        }
+      }
+    },
+    "diagnostics": {
+      "type": "object",
+      "required": [
+        "warnings",
+        "failures"
+      ],
+      "properties": {
+        "warnings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          }
+        },
+        "failures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          }
+        },
+        "metrics": {
+          "type": "object"
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "seed_execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requested_seed",
+        "effective_seed",
+        "seed_attempts"
+      ],
+      "properties": {
+        "requested_seed": {
+          "type": "integer"
+        },
+        "effective_seed": {
+          "type": "integer"
+        },
+        "recovery_policy_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "seed_attempts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "seed",
+              "returncode",
+              "pass"
+            ],
+            "properties": {
+              "seed": {
+                "type": "integer"
+              },
+              "returncode": {
+                "type": "integer"
+              },
+              "pass": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "seed_attempts": {
+                "minItems": 2
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "recovery_policy_id"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "point": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "node": {
+      "type": "object",
+      "required": [
+        "id",
+        "x_mm",
+        "y_mm",
+        "incident_seam_ids"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "x_mm": {
+          "type": "number"
+        },
+        "y_mm": {
+          "type": "number"
+        },
+        "incident_seam_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "seam": {
+      "type": "object",
+      "required": [
+        "id",
+        "start_node_id",
+        "end_node_id",
+        "coordinates",
+        "adjacent_face_ids"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "start_node_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "end_node_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "coordinates": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/point"
+          }
+        },
+        "adjacent_face_ids": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "uniqueItems": true
+        },
+        "curve_kind": {
+          "enum": [
+            "line",
+            "polyline",
+            "arc_approximated_polyline",
+            "other"
+          ]
+        }
+      }
+    },
+    "faceUse": {
+      "type": "object",
+      "required": [
+        "reference_kind",
+        "reference_id",
+        "direction"
+      ],
+      "properties": {
+        "reference_kind": {
+          "enum": [
+            "seam",
+            "boundary_segment"
+          ]
+        },
+        "reference_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "direction": {
+          "enum": [
+            1,
+            -1
+          ]
+        }
+      }
+    },
+    "face": {
+      "type": "object",
+      "required": [
+        "id",
+        "region_id",
+        "boundary_uses",
+        "area_mm2",
+        "area_grade",
+        "number_class",
+        "genuine_effective_edge_count"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "region_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "boundary_uses": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "$ref": "#/$defs/faceUse"
+          }
+        },
+        "area_mm2": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "area_grade": {
+          "enum": [
+            "P",
+            "M",
+            "S"
+          ]
+        },
+        "number_class": {
+          "enum": [
+            "P",
+            "M",
+            "S",
+            "W"
+          ]
+        },
+        "special_processing": {
+          "type": "boolean"
+        },
+        "boundary_cut": {
+          "type": "boolean"
+        },
+        "genuine_effective_edge_count": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 8
+        }
+      }
+    },
+    "adjacency": {
+      "type": "object",
+      "required": [
+        "face_a_id",
+        "face_b_id",
+        "shared_seam_id"
+      ],
+      "properties": {
+        "face_a_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "face_b_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "shared_seam_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "gradeMetric": {
+      "type": "object",
+      "required": [
+        "area_mm2",
+        "ratio"
+      ],
+      "properties": {
+        "area_mm2": {
+          "type": "number",
+          "minimum": 0
+        },
+        "ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "required": [
+        "result",
+        "issues"
+      ],
+      "properties": {
+        "result": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "NOT VERIFIED"
+          ]
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          }
+        },
+        "evidence_uri": {
+          "type": "string"
+        },
+        "ruleset_version": {
+          "type": "string"
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "required": [
+        "code",
+        "severity",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "info",
+            "warning",
+            "error",
+            "critical"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "entity_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence_uri": {
+          "type": "string"
+        },
+        "remediation_hint": {
+          "type": "string"
+        }
+      }
+    },
+    "boundarySegment": {
+      "type": "object",
+      "required": [
+        "id",
+        "start_node_id",
+        "end_node_id",
+        "coordinates",
+        "incident_face_id",
+        "source_mapping_id",
+        "source_span_index",
+        "source_parameter_start",
+        "source_parameter_end",
+        "source_direction",
+        "project_transform_id",
+        "curve_approximation_chord_error_mm"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "start_node_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "end_node_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "coordinates": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/point"
+          }
+        },
+        "incident_face_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "source_mapping_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "source_span_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_parameter_start": {
+          "type": "number"
+        },
+        "source_parameter_end": {
+          "type": "number"
+        },
+        "source_direction": {
+          "type": "integer",
+          "enum": [
+            -1,
+            1
+          ]
+        },
+        "project_transform_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "curve_approximation_chord_error_mm": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "description": "Operation-specific successful generate result payload. Correlation, protocol version and terminal status are defined by engine-result-envelope.schema.json."
+}

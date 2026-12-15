@@ -1,0 +1,230 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "id": "22222222-2222-4222-8222-222222222222",
+    "revision": 1,
+    "units": "mm",
+    "coordinate_frame": "project-local-xy"
+  },
+  "boundary": {
+    "revision": 1,
+    "source_asset_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "preserve_external_boundary": true,
+    "regions": [
+      {
+        "id": "33333333-3333-4333-8333-333333333333",
+        "outer_ring": [
+          [
+            0,
+            0
+          ],
+          [
+            1500,
+            0
+          ],
+          [
+            1500,
+            1200
+          ],
+          [
+            0,
+            1200
+          ]
+        ],
+        "holes": [],
+        "source_segment_mappings": [
+          {
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+            "ring_role": "outer",
+            "ring_index": 0,
+            "segment_index": 0,
+            "source_span_index": 0,
+            "source_parameter_start": 0,
+            "source_parameter_end": 1,
+            "source_direction": 1,
+            "curve_approximation_chord_error_mm": 0
+          },
+          {
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2",
+            "ring_role": "outer",
+            "ring_index": 0,
+            "segment_index": 1,
+            "source_span_index": 1,
+            "source_parameter_start": 0,
+            "source_parameter_end": 1,
+            "source_direction": 1,
+            "curve_approximation_chord_error_mm": 0
+          },
+          {
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3",
+            "ring_role": "outer",
+            "ring_index": 0,
+            "segment_index": 2,
+            "source_span_index": 2,
+            "source_parameter_start": 0,
+            "source_parameter_end": 1,
+            "source_direction": 1,
+            "curve_approximation_chord_error_mm": 0
+          },
+          {
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4",
+            "ring_role": "outer",
+            "ring_index": 0,
+            "segment_index": 3,
+            "source_span_index": 3,
+            "source_parameter_start": 0,
+            "source_parameter_end": 1,
+            "source_direction": 1,
+            "curve_approximation_chord_error_mm": 0
+          }
+        ]
+      }
+    ],
+    "source_units": "mm",
+    "source_to_project_transform": {
+      "transform_id": "fixture-transform-001",
+      "matrix_3x3": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    "source_entities": [
+      {
+        "handle": "10",
+        "entity_type": "LWPOLYLINE",
+        "layer": "0"
+      }
+    ],
+    "source_spans": [
+      {
+        "span_index": 0,
+        "source_handle": "10",
+        "part_index": 0,
+        "curve_kind": "LINE",
+        "parameter_domain": [
+          0,
+          1
+        ]
+      },
+      {
+        "span_index": 1,
+        "source_handle": "10",
+        "part_index": 1,
+        "curve_kind": "LINE",
+        "parameter_domain": [
+          0,
+          1
+        ]
+      },
+      {
+        "span_index": 2,
+        "source_handle": "10",
+        "part_index": 2,
+        "curve_kind": "LINE",
+        "parameter_domain": [
+          0,
+          1
+        ]
+      },
+      {
+        "span_index": 3,
+        "source_handle": "10",
+        "part_index": 3,
+        "curve_kind": "LINE",
+        "parameter_domain": [
+          0,
+          1
+        ]
+      }
+    ]
+  },
+  "style": {
+    "profile_id": "44444444-4444-4444-8444-444444444444",
+    "profile_version": "1.0",
+    "source_image_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "fabrication": {
+    "spec_revision": 1,
+    "stock_specs": [],
+    "stone_limits": {
+      "maximum_area_mm2": 1500000,
+      "maximum_length_mm": 1800,
+      "maximum_width_mm": 1200,
+      "minimum_effective_width_mm": 200,
+      "minimum_neck_width_mm": 180
+    }
+  },
+  "parameters": {
+    "joint_width_mm": 0,
+    "grade_area_targets": {
+      "target": {
+        "P": 0.35,
+        "M": 0.5,
+        "S": 0.15
+      },
+      "accepted_ranges": {
+        "P": [
+          0.3,
+          0.4
+        ],
+        "M": [
+          0.45,
+          0.55
+        ],
+        "S": [
+          0.1,
+          0.2
+        ]
+      }
+    },
+    "seed": 43,
+    "diagnostic_only": true,
+    "boundary_reorganization": "balanced"
+  },
+  "constraints": {
+    "min_genuine_edges": 4,
+    "preferred_genuine_edges": [
+      5,
+      7
+    ],
+    "max_genuine_edges": 8,
+    "forbid_triangles": true,
+    "forbid_regular_quadrilaterals": true,
+    "forbid_four_way_junctions": true,
+    "forbid_long_continuous_seams": true
+  },
+  "execution": {
+    "deadline_seconds": 600,
+    "diagnostic_level": "standard",
+    "keep_partial_diagnostics": true
+  },
+  "tolerance_policy": {
+    "policy_id": "fixture-only-not-production",
+    "version": "fixture-1",
+    "status": "fixture-only",
+    "values": {
+      "coordinate_snap_grid_mm": 0.01,
+      "endpoint_join_tolerance_mm": 0.01,
+      "curve_approximation_chord_error_mm": 0.01,
+      "closure_tolerance_mm": 0.01,
+      "intersection_tolerance_mm": 0.01,
+      "area_conservation_tolerance_mm2": 1,
+      "semantic_edge_angle_threshold_deg": 0.01,
+      "semantic_edge_merge_window_mm": 0.01,
+      "minimum_seam_length_mm": 0.01
+    }
+  }
+}

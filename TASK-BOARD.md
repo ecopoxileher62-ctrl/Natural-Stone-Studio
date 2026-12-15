@@ -1,3 +1,5 @@
+> 2026-12-15 当前任务板（覆盖下方历史快照）：G0 #6 已关闭 PASS；G1 #44 / PR #60 架构 PASS（合并后生效）；G2 #61 OPEN，Codex 主责数学模型/最小原型；APP-01 #62 OPEN，WorkBuddy 独立应用原型/Mock 及适配，正式并行产品写入仍 HOLD；G3–G6 依赖未通过。历史旧 P0/0.8.6 任务不重新领取。Issue #7 独立端点同步仍需证据。详见 development/NEXT-ACTIONS.json 与 development/records/G1-FINAL-ACCEPTANCE-20261215.md。
+
 # 当前开发任务板
 
 日期2026-12-12。GitHub Issue为领取与交接记录，表中角色不是已领取证明。仅G0开放；普通源码并行写入仍未放行。

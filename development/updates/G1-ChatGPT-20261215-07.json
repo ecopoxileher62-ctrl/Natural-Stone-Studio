@@ -1,0 +1,29 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT conversation / GitHub connector",
+  "session_id": "G1-ChatGPT-20261215-07",
+  "task": "G1-FINAL-SELF-REVIEW-SEMANTIC-HARDENING",
+  "issue": 44,
+  "pull_request": 60,
+  "branch": "architecture/g1-finalize-20261215",
+  "base_sha": "dd143d6028ef9d0412b5abc119d5eb0f3cc8e27f",
+  "timestamp": "2026-12-15T18:10:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "summary": "Align validate_boundary and generate source provenance; check async terminal job binding, source region and native straight-span geometry, and actual polygon overlap/void/outside area rather than only summed area. Add cause-specific semantic regression fixtures. No core or frozen assets changed.",
+  "files": [
+    "tools/validate_g1_schemas.py",
+    ".github/workflows/governance.yml",
+    "architecture/G1/schemas/engine-result-envelope.schema.json",
+    "architecture/G1/examples/engine-result-envelope.valid.json",
+    "architecture/G1/examples/engine-error-envelope.valid.json",
+    "architecture/G1/schemas/operation-payloads.schema.json",
+    "architecture/G1/examples/operation-payloads.valid.json",
+    "architecture/G1/examples/operation-payloads.invalid.json",
+    "development/updates/G1-ChatGPT-20261215-07.json"
+  ],
+  "validation": [
+    "CI pending; native curved-span runtime evaluation remains downstream."
+  ],
+  "model": "GPT-6.2",
+  "cost": "No additional paid services initiated."
+}

@@ -106,3 +106,7 @@ WorkBuddy / WorkBuddy Windows / NSS-WB-20261215-SEAM-DECISION。Issue #6 / #56�
 2. 已验收样本净板阻断 1 → 4（B45 +2、D43 +1）：无异议。1170×570 为历史压力试算值，非厂家实参；荒料规格由用户或厂家模板另行确定，不作为本轮门槛。
 
 本次为裁定登记，不含产品代码、几何、曲率阈值、分级门槛、源 DXF、锁定五风格目录或任何冻结资产的改动。不改变 G1–G6 状态，不晋升产品基线，不替代用户尚未进行的视觉与施工功能使用验收。
+
+
+## 2026-12-15 G1 正式技术验收（同端自审）
+ChatGPT / ChatGPT conversation。G0 按用户确认及 PR #58/#59 完成，Issue #6 关闭。G1 候选 8f2042a69ea79778ce1625993577fe9bb18850ad，PR CI 49515298081 PASS；此前两项 Codex FAIL 已在契约层修复，另补终态 job_id、同一 CAD 来源结构、独立覆盖/重叠/漏铺/越界和 seed 执行追溯。根据技术自治规则，本端完成定点整改和同端技术复核，不冒充独立 WorkBuddy 审查。正式裁定 G1 架构及 Engine Port v1.0 PASS，PR #60 最新提交通过 CI 并合并 main 后生效。G2 #61 放行研究，APP-01 #62 有界独立原型/Mock；G3 核心实施待 G2 PASS，普通产品并行写入仍 HOLD。运行、最终视觉、加工、施工和产品发布均不随 G1 通过。详见 development/records/G1-FINAL-ACCEPTANCE-20261215.md。

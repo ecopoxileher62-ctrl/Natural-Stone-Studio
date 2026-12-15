@@ -1,3 +1,5 @@
+> 2026-12-15 G1 接续：当前技术研究线为 main 中 PR #58/#59 的五风格候选引擎，0.8.6-dev 仅归档，不再恢复安装。G1 契约检查使用隔离 Python 环境：python -m pip install jsonschema==4.24.0 rfc8785==0.1.4 shapely==2.1.2；python tools/validate_g1_schemas.py。G2 #61 / APP-01 #62 按各自新分支和契约运行，正式应用依赖锁、安装与真实运行后续验证。
+
 # 环境与材料起步
 
 ## 治理、恢复核验

@@ -1,0 +1,24 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT conversation / GitHub connector",
+  "session_id": "G1-ChatGPT-20261215-04",
+  "task": "G1-CLARIFY-SOURCE-PARAMETER-DOMAIN-AND-TRANSFORM-CONVENTION",
+  "issue": 44,
+  "pull_request": 60,
+  "branch": "architecture/g1-finalize-20261215",
+  "base_sha": "1fd9bb1d213a8ac22e3fdec646b3232be279c7a0",
+  "timestamp": "2026-12-15T17:48:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "summary": "Clarified that source span parameter domains represent the selected boundary-use interval, ring segmentation preserves span boundaries, native parameterization is retained, and the source-to-project matrix convention is row-major homogeneous column-vector form.",
+  "files": [
+    "architecture/G1/ENGINE-API.md",
+    "architecture/G1/GEOMETRY-CONTRACT.md",
+    "development/updates/G1-ChatGPT-20261215-04.json"
+  ],
+  "validation": [
+    "Documentation clarification only; no schema or validator behavior changed.",
+    "Fresh PR CI for this documentation commit is pending."
+  ],
+  "model": "GPT-6.2",
+  "cost": "No paid upgrades, subscriptions or external compute initiated."
+}
