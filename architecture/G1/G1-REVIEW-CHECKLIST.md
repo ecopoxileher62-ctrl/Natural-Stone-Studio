@@ -55,7 +55,7 @@ G1 document set is prepared for review; the formal G1 gate is NOT VERIFIED. Cont
 | CAD source provenance | source entities/spans, affine transform, per-ring directed mappings, result sub-interval references | PASS — contract/fixture level |
 | Request/result digest | RFC 8785 JCS SHA-256; request/ack/event/result/error echo | PASS — contract/fixture level |
 | Receiver project/revision/style/boundary/tolerance comparison | semantic validator and mismatch cases | PASS — contract/fixture level |
-| Candidate CI | current-main branch run pending | NOT VERIFIED until observed |
+| Candidate CI | PR run 49508963110 on head 800cca0708919029d9480569d9e0a66582f37b3a: validator, governance/recovery, 29 tests, attribution PASS | PASS |
 | Targeted semantic review | only the two amended contracts | NOT VERIFIED |
 | Formal G1 gate | depends on CI and focused review | NOT VERIFIED |
 

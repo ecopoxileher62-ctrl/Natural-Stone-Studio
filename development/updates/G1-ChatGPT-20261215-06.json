@@ -1,0 +1,28 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT conversation / GitHub connector",
+  "session_id": "G1-ChatGPT-20261215-06",
+  "task": "G1-SYNC-CHECKLIST-AND-AUDIT-TO-PASSING-CI-EVIDENCE",
+  "issue": 44,
+  "pull_request": 60,
+  "branch": "architecture/g1-finalize-20261215",
+  "base_sha": "800cca0708919029d9480569d9e0a66582f37b3a",
+  "timestamp": "2026-12-15T17:58:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "summary": "Updated G1 README, audit, checklist, plan and historical review addendum to record the latest passing CI run and leave only the focused WorkBuddy review/formal gate pending.",
+  "files": [
+    "architecture/G1/README.md",
+    "architecture/G1/G1-CONTRACT-AUDIT.md",
+    "architecture/G1/G1-REVIEW-CHECKLIST.md",
+    "architecture/G1/G1-NEXT-STEPS-AND-REVIEW-PLAN.md",
+    "architecture/G1/G1-CODEX-FINAL-REVIEW-001.md",
+    "development/updates/G1-ChatGPT-20261215-06.json"
+  ],
+  "validation": [
+    "PR CI run 49508963110 on head 800cca0708919029d9480569d9e0a66582f37b3a PASS.",
+    "G1 schema/semantic validator, governance/recovery checks, 29 governance tests and attribution passed.",
+    "G1 remains NOT VERIFIED pending WorkBuddy's focused read-only review and ChatGPT's formal acceptance."
+  ],
+  "model": "GPT-6.2",
+  "cost": "No paid upgrades, subscriptions or external compute initiated."
+}

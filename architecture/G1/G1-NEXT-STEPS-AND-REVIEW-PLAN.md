@@ -74,4 +74,4 @@ The owner is not asked to inspect code, schemas, logs or algorithm reports. Deve
 
 
 ## 2026-12-15 current G1 finalization checkpoint
-The owner has confirmed G0 completion. The two Codex review FAIL findings are remediated in the current-main-based G1 candidate: native CAD source mapping and RFC 8785 request/result binding. Remaining G1 work is fresh CI, one targeted semantic review, final consistency and formal acceptance. Runtime CAD curve evaluation and production engine conformance remain downstream tests.
+The owner has confirmed G0 completion. The two Codex review FAIL findings are remediated in the current-main-based G1 candidate: native CAD source mapping and RFC 8785 request/result binding. Fresh PR CI is PASS (run 49508963110 on head 800cca0708919029d9480569d9e0a66582f37b3a). Remaining G1 work is one WorkBuddy read-only targeted semantic review, final consistency and formal acceptance. Runtime CAD curve evaluation and production engine conformance remain downstream tests.

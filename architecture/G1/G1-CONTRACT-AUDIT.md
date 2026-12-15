@@ -116,3 +116,7 @@ G0 is now PASS: PR #58 merged the G0 integration stack to main and the closure r
 **B1 — request/result binding: implemented in this G1 candidate.** All request envelopes use RFC 8785 JCS UTF-8 canonicalization and SHA-256 over the full envelope excluding only the digest member. The digest covers request ID, operation and complete payload and is echoed by accepted/event/result/error envelopes. The receiver recomputes it against the immutable registered request and compares project/revision/boundary/source SHA/transform/style/seed/tolerance fields.
 
 Fresh governance CI and one targeted semantic review remain required before formal G1 PASS. Contract fixtures do not assert production runtime, visual or fabrication acceptance.
+
+
+## CI evidence update — 2026-12-15
+PR governance run `49508963110` on head `800cca0708919029d9480569d9e0a66582f37b3a` completed PASS. It executed the G1 schema/semantic validator, governance verifier, recovery verifier, 29 governance tests and named update-log attribution. The source-provenance and RFC 8785 request-binding contract fixtures passed. The remaining gate is WorkBuddy's focused read-only review and ChatGPT's formal acceptance; native CAD runtime evaluation remains a separate runtime obligation.
