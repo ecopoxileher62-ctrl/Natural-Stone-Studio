@@ -1,6 +1,6 @@
 # G1 Architecture Contract — Natural Stone Studio
-Status: DRAFT / G1 IN PROGRESS. Tracking Issue #44 and PR #45.
-Product authority: V2.0 Master Specification. Current main/base: ae55448d3b9b62516a35b4a336c1e72f2ba959b4.
+Status: DRAFT / CONTRACT REMEDIATION IMPLEMENTED; TARGETED REVIEW AND FORMAL GATE PENDING. Tracking Issue #44 and PR #45.
+Product authority: V2.0 Master Specification. Current main/base: 4660d185e5ed457528ab3c73864002ec75e90b8e.
 
 ## 1. Product architecture
 Natural Stone Studio is a desktop-first engineering application built around a replaceable, versioned geometry engine. The application layer owns project lifecycle, CAD adapters, reference/style library, material inputs, user workflow, editing commands, QA presentation, numbering/details/statistics and drawing/export orchestration. The engine owns geometry normalization, layout/shape synthesis, canonical topology/shared seams, generation-stage constraints and machine-verifiable geometry diagnostics. Fabrication and delivery services consume the same canonical domain model and engine port.
@@ -83,3 +83,7 @@ G1 documentation is complete when V2.0 M1–M6 and §§8–14 are fully traced t
 - [examples/](examples/) — positive and negative API request/result fixtures.
 
 The former WORKBUDDY-APP-HANDOFF.md is retained as a superseded pointer. Current ownership is Codex-led G3 core engine with WorkBuddy as delegated support; WorkBuddy is not the independent G3 owner or UI implementation owner.
+
+
+## 2026-12-15 stage update
+G0 is complete and merged to main by PR #58; the G0 closure record reports all 11 completion criteria PASS. The ABCDE visual baseline remains frozen. The final G1 amendment is based on current main SHA `4660d185e5ed457528ab3c73864002ec75e90b8e` and adds complete native CAD source-span provenance plus RFC 8785 request-digest/receiver-binding rules. G1 remains NOT VERIFIED until fresh CI, focused semantic review and formal gate acceptance. Runtime CAD evaluation and production engine conformance remain downstream checks.

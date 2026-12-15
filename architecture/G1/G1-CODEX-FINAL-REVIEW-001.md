@@ -26,3 +26,7 @@
 - **G2/G3 — NOT VERIFIED。** 可继续 Codex 主导的 G2 隔离诊断、固定样本与数学验证。正式 G3 契约接入待修订和 G0/G1 门完成，再按路线图进入。
 - **WorkBuddy 应用层 — NOT VERIFIED。** 可授权独立分支的夹具、CAD 回读和模拟适配验证。正式应用层并行开发待 G0/G1 门完成并冻结 Engine Port，按路径划分授权。
 - **最少后续工作。** G1 收口来源映射与请求绑定，Codex 用固定件给出几何、容差和原料证据，再核对 G0/G1 后决定正式推进。正式 120 m² 仍按既定前置门执行。
+
+
+## 2026-12-15 remediation addendum
+The original Codex review remains the historical finding record. After G0 closure (PR #58, 11/11 criteria PASS), the G1 candidate based on current main addresses the two FAIL items: (1) complete source entity/span/part and per-ring directed parameter provenance with transform/chord-error identity and result segment mapping; (2) RFC 8785 JCS SHA-256 request digest echoed across the asynchronous lifecycle and verified against the immutable registered request plus project/boundary/style/tolerance fields. This is a remediation candidate; fresh CI and a focused review remain prerequisites to formal G1 PASS. No full G1 re-review is requested.

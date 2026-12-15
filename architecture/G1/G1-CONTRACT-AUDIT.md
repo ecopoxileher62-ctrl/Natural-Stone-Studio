@@ -105,3 +105,14 @@ Verified in the successful run:
 2. Have Codex review the transport/payload separation and tolerance-policy binding before G2 prototypes treat the generate contract as frozen.
 3. Record Codex feedback as explicit change requests; do not create a competing API or algorithm branch.
 4. Keep G1 gate NOT VERIFIED until G0 and internal review conditions are met.
+
+
+## 2026-12-15 final contract remediation (supersedes the two prior FAIL findings)
+
+G0 is now PASS: PR #58 merged the G0 integration stack to main and the closure record reports all 11 criteria PASS. The ABCDE visual baseline remains frozen.
+
+**C1 — native CAD source provenance: implemented in this G1 candidate.** Generation requests include source entity catalogue, source span/part catalogue aligned to G0, source-to-project affine transform and exactly one directed source mapping per normalized ring edge. Result BoundarySegments retain source mapping ID and exact parameter sub-interval. Semantic validation rejects missing/duplicate mappings, unknown entity/span references, out-of-range intervals, direction mismatch, transform mismatch and gaps/overlaps. Runtime evaluation of the original CAD curve remains an adapter-level test and is not claimed by this contract fixture.
+
+**B1 — request/result binding: implemented in this G1 candidate.** All request envelopes use RFC 8785 JCS UTF-8 canonicalization and SHA-256 over the full envelope excluding only the digest member. The digest covers request ID, operation and complete payload and is echoed by accepted/event/result/error envelopes. The receiver recomputes it against the immutable registered request and compares project/revision/boundary/source SHA/transform/style/seed/tolerance fields.
+
+Fresh governance CI and one targeted semantic review remain required before formal G1 PASS. Contract fixtures do not assert production runtime, visual or fabrication acceptance.

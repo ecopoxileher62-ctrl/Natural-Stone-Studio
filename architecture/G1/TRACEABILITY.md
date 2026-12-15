@@ -47,3 +47,8 @@
 
 ## Responsibility boundary
 Codex is the primary development and core technical lead for G0, G2, G3 and subsequent core integration. ChatGPT owns G1 architecture and contracts. WorkBuddy supports Codex through bounded, non-overlapping test, adapter, scaffolding, routine non-core implementation, documentation, packaging and evidence tasks; WorkBuddy is not an independent G3 primary owner and cannot change the core algorithm/visual geometry strategy without Codex acceptance. Codex quota is reserved for visual-critical computation, core implementation and decisive technical review. Later complete application integration remains in subsequent roadmap work. This allocation is owner-directed and does not change the meanings of G0–G6 in the repository roadmap.
+
+
+| CAD source provenance | Geometry contract §2.1, Engine API §4.1, generation request/result schemas | G1 contract + G3/G6 native CAD evaluation |
+| Request/result integrity | Engine API §2.1, transport envelopes, semantic validator | G1 contract + runtime worker receiver |
+| Project/boundary/style revision binding | Engine API §2.1 and generation-result input_binding | G1 contract + G3/G6 runtime integration |

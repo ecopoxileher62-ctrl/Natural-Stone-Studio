@@ -13,10 +13,16 @@ Normalized boundary rings are ordered, oriented sequences of points/curve sample
 
 A topological seam stores one canonical geometry sequence and endpoint node IDs. A seam is not copied into each adjacent face. Faces reference seam IDs plus external boundary-segment IDs in ordered cycles. Each face must resolve to one closed ring.
 
+## 2.1 Native CAD provenance and exact source intervals
+
+A normalized ring is not source-traceable merely because it stores entity handles. The request carries an immutable source entity catalogue (handle/type/layer), source span catalogue (span index, handle, part, curve kind and increasing native parameter domain), source-to-project affine transform ID and 3×3 matrix including unit conversion, and exactly one directed mapping for every normalized outer-ring/hole-ring edge. Each mapping identifies ring role/index, segment index, source span, parameter start/end, direction and measured chord error.
+
+Missing/duplicate mappings, unknown source entities/spans, collapsed/out-of-domain intervals, direction mismatch, or parameter gaps/overlaps are rejected. Each result BoundarySegment retains source_mapping_id, source span index, exact directed parameter sub-interval, transform ID and chord-error evidence. Split result segments must partition the request mapping interval exactly once. Runtime CAD adapter must reopen the immutable source asset by SHA, evaluate the original native curve and verify transformed endpoints/chord error; schema fixtures cannot prove native CAD evaluation.
+
 ## 3. Canonical entities
 - Node: stable ID and one XY coordinate.
 - Seam: stable ID, start/end node IDs, one canonical geometry, adjacent face IDs and provenance.
-- BoundarySegment: stable ID, source CAD references and immutable normalized geometry.
+- BoundarySegment: stable ID, immutable normalized geometry, source_mapping_id, source span index, directed native parameter sub-interval, direction, transform ID and chord-error evidence.
 - StoneFace: stable ID, region ID, ordered boundary uses, area and classifications.
 - FaceBoundaryUse: reference kind (seam/boundary segment), reference ID and direction (+1/-1).
 - Adjacency: two face IDs and exactly one shared seam ID.

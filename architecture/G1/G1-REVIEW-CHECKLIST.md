@@ -46,3 +46,17 @@ This checklist distinguishes document completeness from formal gate release. G1 
 6. Complete internal technical review and record G1 PASS in the acceptance log only when all dependencies are satisfied.
 
 G1 document set is prepared for review; the formal G1 gate is NOT VERIFIED. Contract-level CI is PASS, but this does not replace Codex interface review, G0 dependency release or runtime engine integration. Codex-led G3 core implementation must not start until G0, G1 and G2 are released; WorkBuddy support begins only under Codex delegation.
+
+
+## 2026-12-15 amendment status
+| Item | Candidate evidence | Status |
+|---|---|---|
+| G0 dependency | PR #58 merged; closure record 11/11 PASS | PASS |
+| CAD source provenance | source entities/spans, affine transform, per-ring directed mappings, result sub-interval references | PASS — contract/fixture level |
+| Request/result digest | RFC 8785 JCS SHA-256; request/ack/event/result/error echo | PASS — contract/fixture level |
+| Receiver project/revision/style/boundary/tolerance comparison | semantic validator and mismatch cases | PASS — contract/fixture level |
+| Candidate CI | current-main branch run pending | NOT VERIFIED until observed |
+| Targeted semantic review | only the two amended contracts | NOT VERIFIED |
+| Formal G1 gate | depends on CI and focused review | NOT VERIFIED |
+
+Schema PASS does not claim runtime CAD native-curve evaluation or production engine conformance.

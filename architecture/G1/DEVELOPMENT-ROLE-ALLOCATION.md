@@ -5,7 +5,7 @@ Owner instruction recorded: 2026-12-14.
 ## 1. Primary development ownership
 
 **Codex is the primary development endpoint and core technical lead** for Natural Stone Studio. Codex leads:
-- G0 source recovery, historical comparison and baseline recommendation.
+- G0 is complete; no further G0 execution is assigned.
 - G2 mathematical models, algorithm route evaluation and minimum feasibility prototypes.
 - G3 general core generation engine and visual-critical geometry.
 - Subsequent core algorithm integration and technical decisions.
@@ -65,3 +65,7 @@ Codex reviews the G1 contract for compatibility with the selected G2 model befor
 ## 6. Acceptance boundary
 
 Codex and WorkBuddy remain responsible for all technical verification. The owner continues to judge only the visual output and the complete user-facing software functions, operation sequence and practical design/construction use. Machine metrics and internal technical PASS cannot replace owner visual/use acceptance.
+
+
+## 2026-12-15 current stage correction
+G0 execution is complete and merged to main (PR #58; closure record 11/11 PASS). The active split is now: ChatGPT closes G1; Codex leads G2/G3 core generation; WorkBuddy moves to application-layer implementation after G1 formal release and Engine Port freeze.

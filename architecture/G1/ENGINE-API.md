@@ -6,7 +6,7 @@ This API is the only supported boundary between the desktop application and the 
 Default runtime is a local worker process, not a network service. Use versioned JSON messages over a replaceable adapter; newline-delimited JSON over standard input/output is the initial transport proposal. Standard output is protocol-only; diagnostic logs go to standard error. An in-process adapter may be used for unit tests but must implement the same contract.
 
 ## 2. Common request envelope
-Every request includes protocol_version, request_id, operation and payload. request_id is unique. Long operations return job_id and emit progress events. The application may cancel a job; cancellation must stop at a safe checkpoint and preserve diagnostic state.
+Every request includes protocol_version, request_id, operation, request_sha256 and payload. request_id is unique; the digest is defined in §2.1. Long operations return job_id and emit progress events. The application may cancel a job; cancellation must stop at a safe checkpoint and preserve diagnostic state.
 
 Supported operations:
 - capabilities
@@ -21,6 +21,20 @@ Supported operations:
 - nest_batch
 - replay
 - cancel (control request; payload identifies job_id and cancellation intent)
+
+## 2.1 Immutable request digest and receiver-side binding
+
+Every request envelope carries `request_sha256`. It is SHA-256 over UTF-8 bytes of the RFC 8785 JSON Canonicalization Scheme (JCS) serialization of the complete request envelope after removing only the `request_sha256` member. The digest therefore covers protocol version, request ID, operation and complete payload. The request ID is assigned before hashing and is immutable after dispatch.
+
+The application persists the exact request envelope and digest before dispatch. Accepted acknowledgements, progress events, completed results and error/cancellation envelopes echo the same request ID, operation and digest. The receiver retrieves the immutable registered request, recomputes its digest using RFC 8785 JCS and rejects a mismatch. A valid-looking 64-character digest is not proof of correlation.
+
+For `generate`, the result additionally echoes project ID/revision, boundary revision/source asset SHA, source-to-project transform ID, style profile ID/version/source image SHA, seed, grade mode and complete tolerance-policy identity/status/effective values. The receiver compares every field to the registered request before accepting the result. Async messages must also match the stored request-ID-to-job-ID binding. A cancel command has its own digest and does not replace the original job's terminal result.
+
+## 4.1 Native CAD source mapping
+
+The generation request carries source entity handle/type/layer records, source spans (span index, handle, part, curve kind and native parameter domain), a stable source-to-project affine transform ID/3×3 matrix, and exactly one directed source mapping for every normalized outer-ring/hole-ring edge. Each mapping identifies ring role/index, segment index, source span, native parameter start/end, direction and measured chord error. This aligns with G0's `source_entities`, `spans[{handle,part,kind,interval}]` and boundary-edge `source_interval=[span_index,t0,t1]` representation.
+
+Each result BoundarySegment retains source_mapping_id, source span index, exact directed parameter sub-interval, transform ID and chord-error value. Split output segments must partition the request mapping interval exactly once. The CAD adapter must reopen the immutable source asset by SHA, resolve the original entity and part, evaluate the native curve, apply the stored transform and independently verify endpoints/chord error. Schema PASS does not equal native CAD round-trip PASS.
 
 ## 3. analyze_reference
 Input: immutable project asset ID, managed asset URI, exact source SHA-256, media type, optional analysis ROI only when explicitly supplied, and analysis/profile schema version.
@@ -50,7 +64,7 @@ validate_fabrication aggregates the three distinct sub-results but must preserve
 Job states: queued, running, completed, failed, cancelled.
 Gate states: PASS, FAIL, NOT VERIFIED.
 Each issue has stable code, severity, message, affected entity IDs, rule/tolerance version, evidence reference and remediation hint where known.
-Each run echoes request hash, engine version/build SHA, dependency versions, style-profile version and source SHA, random seed, project/boundary revisions, and the tolerance policy ID, version, status and every effective numeric value. Production generation requires an approved tolerance policy. Candidate or fixture-only policies are permitted only when diagnostic_only=true; such results are non-production and cannot claim design/fabrication PASS.
+Each run echoes RFC 8785 request hash, project ID/revision, boundary revision/source asset SHA and transform ID, engine version/build SHA, dependency versions, style-profile version and source SHA, random seed, project/boundary revisions, and the tolerance policy ID, version, status and every effective numeric value. Production generation requires an approved tolerance policy. Candidate or fixture-only policies are permitted only when diagnostic_only=true; such results are non-production and cannot claim design/fabrication PASS.
 A failed or cancelled job cannot be marked completed/accepted. Partial geometry may be retained for diagnosis only, with an explicit non-deliverable flag.
 Stale job output is stored as history but cannot become current project geometry if its source revision changed while the job was running.
 
@@ -96,7 +110,7 @@ Then emits zero or more non-terminal job events and exactly one terminal envelop
 
 ## 13. Geometry payload notes
 - Region outer_ring and holes are ordered XY coordinate sequences in mm. Ring closure is implicit; do not duplicate the first point as a final coordinate unless an adapter specifically requires it.
-- Source CAD entity handles/layers and source-to-project transform remain attached as source_entity_refs.
+- Source CAD provenance is carried by source_entities, source_spans, source_to_project_transform and per-ring source_segment_mappings (§4.1); result BoundarySegments preserve source_mapping_id and directed parameter sub-intervals.
 - A generated Seam contains one canonical coordinate sequence and exactly two adjacent face IDs. Faces contain ordered boundary_uses referencing Seam IDs or external boundary segment IDs, not duplicate seam geometry.
 - The result geometry envelope includes a boundary_segments array. Face boundary_uses must resolve to either a seam ID in seams or a boundary-segment ID in boundary_segments. This preserves imported outer/hole/obstacle edges without duplicating them into each face.
 

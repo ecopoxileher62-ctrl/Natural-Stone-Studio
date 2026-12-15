@@ -8,14 +8,14 @@ All persisted entities have stable UUIDs, schema versions and project revision p
 | SourceAsset | id, kind, name, byte_size, SHA-256, provenance, immutable URI | original bytes immutable |
 | CADDocument | source asset, source units, adapter/version, entity map | normalized derivative never overwrites source |
 | Region | id, project_id, region_code, boundary_id, active flag | per-region settings and generation |
-| Boundary | id, outer ring, holes, source refs, transform, validation | closed rings; holes inside correct outer |
+| Boundary | id, outer ring, holes, source asset SHA, source entities/spans, per-ring source mappings, source-to-project transform, validation | every normalized ring edge maps exactly once to an immutable native source span; holes inside correct outer |
 | StyleProfile | id/version, source asset SHA, feature model version, descriptors/confidence | exact original image identity; profile immutable once run-bound |
 | StyleLibraryEntry | id, display name, source asset SHA, profile ID/version, tags, status | reusable user-level item; archive safely; never destructively remove a profile version referenced by a project/run |
 | FabricationSpec | vendor, stock specs, thickness, kerf, allowance, process, min width | vendor values explicit; unknown is null |
 | GenerationRun | request hash, engine build, seed, style/fabrication/boundary revisions, tolerance policy ID/version/status/effective values, status | immutable provenance |
 | Node | id, x/y mm, incident seam IDs | topology identity explicit |
 | Seam | id, canonical geometry, endpoint node IDs, adjacent face IDs, provenance | one object per physical shared seam |
-| BoundarySegment | id, canonical geometry, source entity refs | immutable imported boundary unless explicit edit |
+| BoundarySegment | id, canonical geometry, source mapping ID, source span index, directed native parameter sub-interval, source direction, transform ID and chord error | immutable imported boundary; source entity handle/type/layer resolve through request provenance; no missing/overlapping intervals |
 | StoneFace | id, region, ordered boundary uses, area, genuine effective-edge count, area grade, number class, special flags | closed face; ≥5 genuine effective edges; no fake vertices |
 | FaceBoundaryUse | reference kind/id, direction | references one seam or boundary segment; never embeds duplicate seam geometry |
 | Adjacency | face A/B IDs, shared seam ID | both faces reference same seam ID |
@@ -51,3 +51,7 @@ Edits are atomic commands with before/after revision hashes and affected entity 
 
 ## Serialization and evolution
 All persisted payloads have schema_version. Additive optional fields are backward-compatible within a major version. Breaking changes increment major schema version and require a tested migration. Unknown required enum values are rejected; unknown optional metadata is preserved. Geometry-bearing payloads declare units and coordinate frame at the document envelope; mixed-unit payloads are invalid.
+
+
+## Native CAD provenance
+A BoundarySegment is traceable through the immutable request: source asset SHA → entity handle/type/layer → source span/part/parameter domain → normalized ring-edge mapping → result parameter sub-interval. Entity handles or sampled display polylines alone are not sufficient provenance.

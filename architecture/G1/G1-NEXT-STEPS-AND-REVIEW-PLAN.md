@@ -7,9 +7,9 @@ Latest reviewed parent head before evidence-refresh commit: `22bb2f142bd9dd4ec99
 
 ## 1. Current verified position
 
-### G0 — active dependency, not released
-- Umbrella Issue #6 remains OPEN / NOT VERIFIED.
-- Codex is actively leading G0. The latest boundary-prototype checkpoint is PR #48, branch `codex/g0-boundary-01a272d5`, SHA `4207f23921efd160cff789e1be4d800628ca4877`.
+### G0 — PASS / integrated
+- G0 integration PR #58 is merged to main; the G0 closure record reports 11/11 completion criteria PASS.
+- G0 execution is complete; do not reopen old AB recovery or repeat completed G0 work. The latest boundary-prototype checkpoint is PR #48, branch `codex/g0-boundary-01a272d5`, SHA `4207f23921efd160cff789e1be4d800628ca4877`.
 - The 12 archived boundary groups have global reconstruction subchecks passing, but independent cases 44/45 still have width/aspect-ratio risks and the hole cases retain four-edge pieces. This is not an accepted general generator or a G0 pass.
 - Codex has opened the five-style junction work package. Preserve A-field 1.0 and exact A/B/C/D/E originals; do not substitute or silently blend references.
 - WorkBuddy Issue #47 is a read-only support assignment for independent boundary/CAD/geometry verification. It cannot change Codex's core algorithm or thresholds.
@@ -71,3 +71,7 @@ Codex should not spend quota rewriting documents or repeating inventory. Concise
 
 ## 7. Owner-facing acceptance
 The owner is not asked to inspect code, schemas, logs or algorithm reports. Development endpoints resolve technical issues and present only real visual output using approved original images, working software functions/operation sequence, and practical design/processing/construction usability. Until those are ready, record PASS / FAIL / NOT VERIFIED honestly.
+
+
+## 2026-12-15 current G1 finalization checkpoint
+The owner has confirmed G0 completion. The two Codex review FAIL findings are remediated in the current-main-based G1 candidate: native CAD source mapping and RFC 8785 request/result binding. Remaining G1 work is fresh CI, one targeted semantic review, final consistency and formal acceptance. Runtime CAD curve evaluation and production engine conformance remain downstream tests.

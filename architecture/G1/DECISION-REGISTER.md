@@ -40,3 +40,9 @@
 | D27 | Current grade-control mode | style_priority reports P/M/S ratios but does not enforce quotas in the current visual iteration; enforce_targets activates V2.0 targets. | Owner-directed current iteration policy; future mode remains available |
 
 | D28 | DXF clean-line serialization | One independent shared-seam PL/LWPOLYLINE per physical seam; no duplicate, zero-length, isolated POINT/dot, degenerate fragment or narrow double-stroke; uniform lineweight policy; closed face loops must hatch after re-import. | G1 export contract; target-CAD round-trip pending |
+
+
+| D13 | Native CAD provenance | Every normalized ring edge maps to immutable source asset/entity/span/part, directed native parameter interval and transform; result BoundarySegments retain mapping ID and sub-interval | G1 contract decision |
+| D14 | Request digest | RFC 8785 JCS over full request envelope excluding only request_sha256; SHA-256; digest includes request ID, operation and payload | G1 transport decision |
+| D15 | Receiver binding | Recompute against immutable registered request; compare project/revisions/boundary SHA/transform/style/seed/tolerance fields | G1 transport decision |
+| D16 | G0 dependency | G0 PASS per merged PR #58 and closure evidence 11/11 | 2026-12-15 status update |
