@@ -31,7 +31,123 @@
             1200
           ]
         ],
-        "holes": []
+        "holes": [],
+        "source_segment_mappings": [
+          {
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+            "ring_role": "outer",
+            "ring_index": 0,
+            "segment_index": 0,
+            "source_span_index": 0,
+            "source_parameter_start": 0,
+            "source_parameter_end": 1,
+            "source_direction": 1,
+            "curve_approximation_chord_error_mm": 0
+          },
+          {
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2",
+            "ring_role": "outer",
+            "ring_index": 0,
+            "segment_index": 1,
+            "source_span_index": 1,
+            "source_parameter_start": 0,
+            "source_parameter_end": 1,
+            "source_direction": 1,
+            "curve_approximation_chord_error_mm": 0
+          },
+          {
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3",
+            "ring_role": "outer",
+            "ring_index": 0,
+            "segment_index": 2,
+            "source_span_index": 2,
+            "source_parameter_start": 0,
+            "source_parameter_end": 1,
+            "source_direction": 1,
+            "curve_approximation_chord_error_mm": 0
+          },
+          {
+            "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4",
+            "ring_role": "outer",
+            "ring_index": 0,
+            "segment_index": 3,
+            "source_span_index": 3,
+            "source_parameter_start": 0,
+            "source_parameter_end": 1,
+            "source_direction": 1,
+            "curve_approximation_chord_error_mm": 0
+          }
+        ]
+      }
+    ],
+    "source_units": "mm",
+    "source_to_project_transform": {
+      "transform_id": "fixture-transform-001",
+      "matrix_3x3": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    "source_entities": [
+      {
+        "handle": "10",
+        "entity_type": "LWPOLYLINE",
+        "layer": "0"
+      }
+    ],
+    "source_spans": [
+      {
+        "span_index": 0,
+        "source_handle": "10",
+        "part_index": 0,
+        "curve_kind": "LINE",
+        "parameter_domain": [
+          0,
+          1
+        ]
+      },
+      {
+        "span_index": 1,
+        "source_handle": "10",
+        "part_index": 1,
+        "curve_kind": "LINE",
+        "parameter_domain": [
+          0,
+          1
+        ]
+      },
+      {
+        "span_index": 2,
+        "source_handle": "10",
+        "part_index": 2,
+        "curve_kind": "LINE",
+        "parameter_domain": [
+          0,
+          1
+        ]
+      },
+      {
+        "span_index": 3,
+        "source_handle": "10",
+        "part_index": 3,
+        "curve_kind": "LINE",
+        "parameter_domain": [
+          0,
+          1
+        ]
       }
     ]
   },
