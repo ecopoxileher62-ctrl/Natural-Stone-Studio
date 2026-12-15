@@ -16,6 +16,8 @@ from typing import Any, Callable
 
 from jsonschema import Draft202012Validator, FormatChecker
 from rfc8785 import dumps as jcs_dumps
+from shapely.geometry import Polygon, LineString
+from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parents[1]
 G1 = ROOT / "architecture" / "G1"
@@ -79,6 +81,8 @@ def source_mapping_index(request: dict[str, Any]) -> dict[str, dict[str, Any]]:
     if any(abs(float(v))>1e-12 for v in m[2][:2]) or abs(float(m[2][2])-1)>1e-12: raise AssertionError("non-affine transform")
     if abs(float(m[0][0])*float(m[1][1])-float(m[0][1])*float(m[1][0]))<=1e-15: raise AssertionError("singular transform")
     result={};covered={k:[] for k in spans}
+    region_ids=[r["id"] for r in boundary["regions"]]
+    if len(region_ids)!=len(set(region_ids)): raise AssertionError("duplicate region ID")
     for region in boundary["regions"]:
         rings=[("outer",0,region["outer_ring"])]+[("hole",i,r) for i,r in enumerate(region["holes"])]
         expected={(role,ri,si) for role,ri,ring in rings for si in range(len(ring))};seen=set()
@@ -94,7 +98,9 @@ def source_mapping_index(request: dict[str, Any]) -> dict[str, dict[str, Any]]:
             if a==b or min(a,b)<lo-tol or max(a,b)>hi+tol: raise AssertionError("source interval out of range")
             if int(x["source_direction"])!=(1 if b>a else -1): raise AssertionError("source direction mismatch")
             if float(x["curve_approximation_chord_error_mm"])>float(request["tolerance_policy"]["values"]["curve_approximation_chord_error_mm"])+1e-12: raise AssertionError("source chord error exceeds policy")
-            result[sid]=dict(x,source_handle=span["source_handle"],source_entity_type=entities[span["source_handle"]]["entity_type"],source_layer=entities[span["source_handle"]]["layer"],part_index=span["part_index"])
+            if not hi>lo: raise AssertionError("source span domain must increase")
+            ring=next(r for role,ri,r in rings if (role,ri)==key[:2])
+            result[sid]=dict(x,region_id=region["id"],ring_start=ring[key[2]],ring_end=ring[(key[2]+1)%len(ring)],curve_kind=span["curve_kind"],source_handle=span["source_handle"],source_entity_type=entities[span["source_handle"]]["entity_type"],source_layer=entities[span["source_handle"]]["layer"],part_index=span["part_index"])
             covered[int(x["source_span_index"])].append((a,b))
         if seen!=expected: raise AssertionError("ring edge lacks source mapping")
     for idx,span in spans.items():
@@ -110,6 +116,8 @@ def source_mapping_index(request: dict[str, Any]) -> dict[str, dict[str, Any]]:
 
 def check_result_source_mapping(result: dict[str, Any], request: dict[str, Any]) -> None:
     maps=source_mapping_index(request);transform=request["boundary"]["source_to_project_transform"]["transform_id"];used={k:[] for k in maps}
+    faces={f["id"]:f for f in result["geometry"]["faces"]}
+    endpoint_tol=float(request["tolerance_policy"]["values"]["endpoint_join_tolerance_mm"])
     for s in result["geometry"]["boundary_segments"]:
         mid=s["source_mapping_id"];m=maps.get(mid)
         if m is None: raise AssertionError("result references unknown source mapping")
@@ -118,6 +126,18 @@ def check_result_source_mapping(result: dict[str, Any], request: dict[str, Any])
         if a==b or min(a,b)<min(x,y)-1e-12 or max(a,b)>max(x,y)+1e-12: raise AssertionError("result source interval outside request mapping")
         if int(s["source_direction"])!=(1 if b>a else -1) or int(s["source_direction"])!=int(m["source_direction"]): raise AssertionError("result source direction mismatch")
         if float(s["curve_approximation_chord_error_mm"])>float(m["curve_approximation_chord_error_mm"])+1e-12: raise AssertionError("result chord error exceeds mapping")
+        face=faces.get(s["incident_face_id"])
+        if face is None or face["region_id"]!=m["region_id"]: raise AssertionError("boundary source mapping region mismatch")
+        # For a native straight span, interpolation within the selected normalized edge is exact.
+        # Curved source endpoints are independently evaluated by the runtime CAD adapter.
+        if m["curve_kind"]=="LINE":
+            def at(t):
+                u=(t-x)/(y-x)
+                return [p+u*(q-p) for p,q in zip(m["ring_start"],m["ring_end"])]
+            if not close_point(s["coordinates"][0],at(a),endpoint_tol) or not close_point(s["coordinates"][-1],at(b),endpoint_tol):
+                raise AssertionError("line source parameter endpoint mismatch")
+            if LineString(s["coordinates"]).hausdorff_distance(LineString([at(a),at(b)]))>endpoint_tol:
+                raise AssertionError("line source geometry mismatch")
         used[mid].append((min(a,b),max(a,b)))
     for mid,m in maps.items():
         intervals=sorted(used[mid]);lo,hi=sorted((float(m["source_parameter_start"]),float(m["source_parameter_end"])));cursor=lo
@@ -130,10 +150,41 @@ def check_result_source_mapping(result: dict[str, Any], request: dict[str, Any])
 
 
 def check_result_request_binding(result: dict[str, Any], request: dict[str, Any], envelope: dict[str, Any]) -> None:
+    if envelope["payload"]!=request: raise AssertionError("registered payload mismatch")
+    check_request_digest(envelope)
     b=result["input_binding"]
     expected={"request_sha256":envelope["request_sha256"],"project_id":request["project"]["id"],"project_revision":request["project"]["revision"],"boundary_revision":request["boundary"]["revision"],"boundary_source_asset_sha256":request["boundary"]["source_asset_sha256"],"project_transform_id":request["boundary"]["source_to_project_transform"]["transform_id"],"style_profile_id":request["style"]["profile_id"],"style_profile_version":request["style"]["profile_version"],"source_image_sha256":request["style"]["source_image_sha256"],"seed":request["parameters"]["seed"],"grade_control_mode":request["parameters"]["grade_control_mode"],"tolerance_policy_id":request["tolerance_policy"]["policy_id"],"tolerance_policy_version":request["tolerance_policy"]["version"],"tolerance_policy_status":request["tolerance_policy"]["status"],"tolerance_values":request["tolerance_policy"]["values"]}
     for k,value in expected.items():
         if b.get(k)!=value: raise AssertionError("result request binding mismatch: "+k)
+
+
+def check_job_message(request, message, accepted=None, terminal=False):
+    digest=check_request_digest(request)
+    for key in ("protocol_version","request_id","operation","request_sha256"):
+        if message.get(key)!=request[key]: raise AssertionError("transport binding mismatch: "+key)
+    if accepted is not None and message.get("job_id")!=accepted["job_id"]:
+        raise AssertionError("asynchronous job_id mismatch")
+    if accepted is None and terminal and "job_id" in message:
+        raise AssertionError("synchronous terminal has unregistered job_id")
+
+
+def check_job_sequence(request, accepted, events, terminal):
+    check_job_message(request,accepted)
+    for event in events:
+        if event.get("event") not in {"job.started","job.progress","job.warning","job.failed_item"}:
+            raise AssertionError("non-progress event")
+        check_job_message(request,event,accepted)
+    check_job_message(request,terminal,accepted,terminal=True)
+
+
+def check_polygon_coverage(region, polygons, tolerance):
+    target=Polygon(region["outer_ring"],region["holes"])
+    if not target.is_valid or target.area<=0: raise AssertionError("invalid request region")
+    if any(not p.is_valid or p.area<=0 for p in polygons): raise AssertionError("invalid face polygon")
+    union=unary_union(polygons)
+    if sum(p.area for p in polygons)-union.area>tolerance: raise AssertionError("face overlap")
+    if target.difference(union).area>tolerance: raise AssertionError("uncovered region")
+    if union.difference(target).area>tolerance: raise AssertionError("face outside region")
 
 
 def ring_area(points: list[list[float]]) -> float:
@@ -278,6 +329,7 @@ def check_result_semantics(
     used_node_ids: set[str] = set()
     face_area_by_grade = {"P": 0.0, "M": 0.0, "S": 0.0}
     face_area_by_region = {key: 0.0 for key in request_regions}
+    face_polygons_by_region = {key: [] for key in request_regions}
 
     for face in faces.values():
         if face["region_id"] not in request_region_ids:
@@ -338,6 +390,7 @@ def check_result_semantics(
         if not close_point(polygon[-1], polygon[0], endpoint_tol):
             raise AssertionError(f"face {face['id']} coordinate ring is not closed")
 
+        face_polygons_by_region[face["region_id"]].append(Polygon(polygon))
         computed_area = ring_area(polygon)
         if not math.isclose(
             float(face["area_mm2"]), computed_area, rel_tol=0.0, abs_tol=area_tol
@@ -401,6 +454,7 @@ def check_result_semantics(
             raise AssertionError(f"orphan node {node_id} is not used by any face boundary")
 
     for region_id, region in request_regions.items():
+        check_polygon_coverage(region,face_polygons_by_region[region_id],area_tol)
         expected_area = ring_area(region["outer_ring"]) - sum(
             ring_area(hole) for hole in region["holes"]
         )
@@ -564,6 +618,20 @@ def main() -> int:
     if result_envelope["payload"]["input_binding"]["request_sha256"]!=digest: raise AssertionError("result payload digest mismatch")
     check_result_semantics(valid_result, valid_request)
     check_result_request_binding(valid_result, valid_request, request_envelope)
+    check_job_sequence(request_envelope,accepted,[event],result_envelope)
+    check_job_sequence(request_envelope,accepted,[event],error_envelope)
+    wrong_job=copy.deepcopy(result_envelope);wrong_job["job_id"]="99999999-9999-4999-8999-999999999999"
+    require_semantically_invalid(lambda:check_job_sequence(request_envelope,accepted,[event],wrong_job),"wrong terminal job ID")
+    no_job=copy.deepcopy(error_envelope);no_job.pop("job_id")
+    require_semantically_invalid(lambda:check_job_sequence(request_envelope,accepted,[event],no_job),"missing asynchronous terminal job ID")
+    swapped=copy.deepcopy(valid_result)
+    first,second=swapped["geometry"]["boundary_segments"][:2]
+    first["source_parameter_start"],first["source_parameter_end"],second["source_parameter_start"],second["source_parameter_end"]=second["source_parameter_start"],second["source_parameter_end"],first["source_parameter_start"],first["source_parameter_end"]
+    require_semantically_invalid(lambda:check_result_source_mapping(swapped,valid_request),"swapped intervals despite full coverage")
+    rectangle={"outer_ring":[[0,0],[10,0],[10,10],[0,10]],"holes":[]}
+    equal_area_but_wrong=[Polygon([(0,0),(5,0),(5,10),(0,10)]),Polygon([(0,0),(5,0),(5,10),(0,10)])]
+    require_semantically_invalid(lambda:check_polygon_coverage(rectangle,equal_area_but_wrong,0.01),"equal area with overlap and void")
+    check_polygon_coverage(rectangle,[Polygon([(0,0),(5,0),(5,10),(0,10)]),Polygon([(5,0),(10,0),(10,10),(5,10)])],0.01)
 
     # Owner-directed current visual iteration: style_priority reports grade
     # ratios without enforcing them. The same geometry/grades must fail when
