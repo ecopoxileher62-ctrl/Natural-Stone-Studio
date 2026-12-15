@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://natural-stone-studio/schemas/engine-job-event.schema.json",
+  "title": "NSS Engine Job Event v1.0",
+  "type": "object",
+  "required": [
+    "protocol_version",
+    "request_id",
+    "job_id",
+    "event",
+    "timestamp",
+    "stage",
+    "message",
+    "request_sha256",
+    "operation"
+  ],
+  "properties": {
+    "protocol_version": {
+      "const": "1.0"
+    },
+    "request_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "job_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "event": {
+      "enum": [
+        "job.started",
+        "job.progress",
+        "job.warning",
+        "job.failed_item"
+      ]
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "stage": {
+      "type": "string",
+      "minLength": 1
+    },
+    "fraction": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "message": {
+      "type": "string"
+    },
+    "entity_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "diagnostics": {
+      "type": "object"
+    },
+    "request_sha256": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{64}$"
+    },
+    "operation": {
+      "enum": [
+        "capabilities",
+        "analyze_reference",
+        "validate_boundary",
+        "generate",
+        "edit",
+        "validate_design",
+        "validate_fabrication",
+        "evaluate_piece_fit",
+        "evaluate_3d_cut",
+        "nest_batch",
+        "replay",
+        "cancel"
+      ]
+    }
+  }
+}
