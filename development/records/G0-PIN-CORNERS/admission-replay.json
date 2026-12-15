@@ -1,0 +1,1765 @@
+{
+  "A-area": {
+    "candidates": 19,
+    "local_valid": 7,
+    "geometry_reasons": {
+      "EFFECTIVE_EDGES_OVER_8": 6,
+      "EFFECTIVE_EDGE_COUNT_LT_5": 5,
+      "EFFECTIVE_WIDTH_TOO_SMALL": 5,
+      "ASPECT_RATIO_TOO_HIGH": 7,
+      "OUTSIDE_GRADE_LENGTH_BANDS": 1
+    },
+    "first_impossible_frozen_prefix": 3,
+    "qualified_ratios": {
+      "P": 0.0,
+      "M": 0.15936925258822895,
+      "S": 0.0815066852778345
+    },
+    "rows": [
+      {
+        "index": 1,
+        "requested": "S",
+        "candidate_grade": "S",
+        "center_mm": [
+          1809.579177386034,
+          1061.0204831920946
+        ],
+        "geometry_rejections": [],
+        "still_attainable": true,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2700000.0,
+          "S": 509936.8018440085
+        },
+        "free_mm2": 5909936.801844008,
+        "failures": []
+      },
+      {
+        "index": 2,
+        "requested": "M",
+        "candidate_grade": "M",
+        "center_mm": [
+          1104.7303455196422,
+          887.8937673092862
+        ],
+        "geometry_rejections": [],
+        "still_attainable": true,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2224474.108993056,
+          "S": 509936.8018440085
+        },
+        "free_mm2": 5434410.9108370645,
+        "failures": []
+      },
+      {
+        "index": 3,
+        "requested": "P",
+        "candidate_grade": null,
+        "center_mm": [
+          1895.9804274582775,
+          622.4073115959951
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGES_OVER_8"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2224474.108993056,
+          "S": 509936.8018440085
+        },
+        "free_mm2": 4338013.36527408,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 4,
+        "requested": "S",
+        "candidate_grade": null,
+        "center_mm": [
+          1591.264050469379,
+          1162.7453741308577
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGE_COUNT_LT_5",
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2224474.108993056,
+          "S": 509936.8018440085
+        },
+        "free_mm2": 4327312.075163151,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 5,
+        "requested": "S",
+        "candidate_grade": "S",
+        "center_mm": [
+          880.7878004860609,
+          1319.135294070993
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2224474.108993056,
+          "S": 427157.26466596476
+        },
+        "free_mm2": 4244532.537985108,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 6,
+        "requested": "M",
+        "candidate_grade": null,
+        "center_mm": [
+          304.02446641276055,
+          1234.3386567785988
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGES_OVER_8"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2224474.108993056,
+          "S": 427157.26466596476
+        },
+        "free_mm2": 3825943.1268416843,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 7,
+        "requested": "S",
+        "candidate_grade": "S",
+        "center_mm": [
+          1195.846360576295,
+          1379.3600231715895
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2224474.108993056,
+          "S": 322572.4710730224
+        },
+        "free_mm2": 3721358.333248742,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 8,
+        "requested": "M",
+        "candidate_grade": null,
+        "center_mm": [
+          1020.5297508715928,
+          1243.4374488299245
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGE_COUNT_LT_5",
+          "OUTSIDE_GRADE_LENGTH_BANDS"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2224474.108993056,
+          "S": 322572.4710730224
+        },
+        "free_mm2": 3716168.8756644153,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 9,
+        "requested": "M",
+        "candidate_grade": null,
+        "center_mm": [
+          1636.552628730681,
+          1602.7053969180274
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGES_OVER_8"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2224474.108993056,
+          "S": 322572.4710730224
+        },
+        "free_mm2": 3130626.794273087,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 10,
+        "requested": "S",
+        "candidate_grade": "S",
+        "center_mm": [
+          656.2243398972543,
+          751.7038857885873
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2224474.108993056,
+          "S": 215139.27699967218
+        },
+        "free_mm2": 3023193.6001997367,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 11,
+        "requested": "S",
+        "candidate_grade": "S",
+        "center_mm": [
+          2177.0634234015156,
+          1266.7990272180195
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2224474.108993056,
+          "S": 110959.88833299302
+        },
+        "free_mm2": 2919014.2115330575,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 12,
+        "requested": "M",
+        "candidate_grade": "M",
+        "center_mm": [
+          302.2463822895053,
+          438.7893176400787
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 1743784.4844706263,
+          "S": 110959.88833299302
+        },
+        "free_mm2": 2438324.5870106276,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 13,
+        "requested": "P",
+        "candidate_grade": null,
+        "center_mm": [
+          2676.714276825276,
+          1118.003649477745
+        ],
+        "geometry_rejections": [
+          "ASPECT_RATIO_TOO_HIGH",
+          "EFFECTIVE_EDGES_OVER_8"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 1743784.4844706263,
+          "S": 110959.88833299302
+        },
+        "free_mm2": 1279010.1952385781,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 14,
+        "requested": "P",
+        "candidate_grade": null,
+        "center_mm": [
+          274.68778910682073,
+          1643.6400003391204
+        ],
+        "geometry_rejections": [
+          "ASPECT_RATIO_TOO_HIGH",
+          "EFFECTIVE_EDGES_OVER_8"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 1743784.4844706263,
+          "S": 110959.88833299302
+        },
+        "free_mm2": 671113.72217324,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 15,
+        "requested": "P",
+        "candidate_grade": null,
+        "center_mm": [
+          835.2083483747701,
+          356.4927114019842
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGES_OVER_8"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 1743784.4844706263,
+          "S": 110959.88833299302
+        },
+        "free_mm2": 358015.1992496727,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 16,
+        "requested": "P",
+        "candidate_grade": null,
+        "center_mm": [
+          2645.4143986587205,
+          184.18028678532647
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 1743784.4844706263,
+          "S": 110959.88833299302
+        },
+        "free_mm2": 133759.58235232253,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 17,
+        "requested": "P",
+        "candidate_grade": null,
+        "center_mm": [
+          87.82873791061334,
+          1097.2146755321237
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGE_COUNT_LT_5",
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 1743784.4844706263,
+          "S": 110959.88833299302
+        },
+        "free_mm2": 73009.6632050369,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 18,
+        "requested": "P",
+        "candidate_grade": null,
+        "center_mm": [
+          1659.0895039284565,
+          109.54435847606938
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGE_COUNT_LT_5",
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 1743784.4844706263,
+          "S": 110959.88833299302
+        },
+        "free_mm2": 23582.98656474147,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 19,
+        "requested": "P",
+        "candidate_grade": null,
+        "center_mm": [
+          1913.5365564442454,
+          1897.7473603237177
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGE_COUNT_LT_5",
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 1743784.4844706263,
+          "S": 110959.88833299302
+        },
+        "free_mm2": 0.0,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      }
+    ]
+  },
+  "A-area-plan": {
+    "candidates": 21,
+    "local_valid": 7,
+    "geometry_reasons": {
+      "EFFECTIVE_EDGES_OVER_8": 9,
+      "EFFECTIVE_EDGE_COUNT_LT_5": 4,
+      "OUTSIDE_GRADE_LENGTH_BANDS": 2,
+      "ASPECT_RATIO_TOO_HIGH": 5,
+      "EFFECTIVE_WIDTH_TOO_SMALL": 2
+    },
+    "first_impossible_frozen_prefix": 1,
+    "qualified_ratios": {
+      "P": 0.0,
+      "M": 0.0,
+      "S": 0.11229050695181808
+    },
+    "rows": [
+      {
+        "index": 1,
+        "requested": "P",
+        "candidate_grade": null,
+        "center_mm": [
+          1393.0440753106382,
+          1277.216240819012
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGES_OVER_8"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2700000.0,
+          "S": 600000.0
+        },
+        "free_mm2": 4823241.028956928,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 2,
+        "requested": "M",
+        "candidate_grade": null,
+        "center_mm": [
+          2149.480965300465,
+          834.0295456198257
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGES_OVER_8"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2700000.0,
+          "S": 600000.0
+        },
+        "free_mm2": 4364465.081339899,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 3,
+        "requested": "S",
+        "candidate_grade": "S",
+        "center_mm": [
+          892.2344726668985,
+          888.4703569708527
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2700000.0,
+          "S": 518414.8238622725
+        },
+        "free_mm2": 4282879.905202172,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 4,
+        "requested": "S",
+        "candidate_grade": "S",
+        "center_mm": [
+          691.3863004788731,
+          1082.7123140592353
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2700000.0,
+          "S": 415165.9446654183
+        },
+        "free_mm2": 4179631.0260053175,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 5,
+        "requested": "M",
+        "candidate_grade": null,
+        "center_mm": [
+          2417.2082679390123,
+          1277.6277779895302
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGES_OVER_8"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2700000.0,
+          "S": 415165.9446654183
+        },
+        "free_mm2": 3804732.753006629,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 6,
+        "requested": "S",
+        "candidate_grade": "S",
+        "center_mm": [
+          1191.9262141085937,
+          664.7213675063217
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2700000.0,
+          "S": 310255.82434129337
+        },
+        "free_mm2": 3699822.632682504,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 7,
+        "requested": "M",
+        "candidate_grade": null,
+        "center_mm": [
+          407.4970952453103,
+          750.0
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGES_OVER_8"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2700000.0,
+          "S": 310255.82434129337
+        },
+        "free_mm2": 3188838.2306715,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 8,
+        "requested": "S",
+        "candidate_grade": "S",
+        "center_mm": [
+          732.7615029911019,
+          1401.3645933972336
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2700000.0,
+          "S": 215680.39278606302
+        },
+        "free_mm2": 3094262.7991162697,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 9,
+        "requested": "M",
+        "candidate_grade": null,
+        "center_mm": [
+          939.9729774218499,
+          638.827588308653
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGE_COUNT_LT_5",
+          "OUTSIDE_GRADE_LENGTH_BANDS"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2700000.0,
+          "S": 215680.39278606302
+        },
+        "free_mm2": 3088305.18104001,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 10,
+        "requested": "P",
+        "candidate_grade": null,
+        "center_mm": [
+          1203.6900350179012,
+          385.3706055621901
+        ],
+        "geometry_rejections": [
+          "ASPECT_RATIO_TOO_HIGH",
+          "EFFECTIVE_EDGES_OVER_8"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2700000.0,
+          "S": 215680.39278606302
+        },
+        "free_mm2": 2199443.284043987,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 11,
+        "requested": "S",
+        "candidate_grade": "S",
+        "center_mm": [
+          2481.6569745693623,
+          356.4758779894999
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2700000.0,
+          "S": 108888.64716385317
+        },
+        "free_mm2": 2092651.538421777,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 12,
+        "requested": "M",
+        "candidate_grade": null,
+        "center_mm": [
+          310.2485455444587,
+          1502.789618911876
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGES_OVER_8"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2700000.0,
+          "S": 108888.64716385317
+        },
+        "free_mm2": 1595522.749674229,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 13,
+        "requested": "S",
+        "candidate_grade": "S",
+        "center_mm": [
+          2616.4964312088478,
+          767.7201620024745
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2700000.0,
+          "S": 23083.04402530403
+        },
+        "free_mm2": 1509717.1465356797,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 14,
+        "requested": "M",
+        "candidate_grade": null,
+        "center_mm": [
+          2383.3640923684056,
+          1639.5405114230562
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGES_OVER_8"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2700000.0,
+          "S": 23083.04402530403
+        },
+        "free_mm2": 1098037.0471464125,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 15,
+        "requested": "S",
+        "candidate_grade": null,
+        "center_mm": [
+          2542.8557097450985,
+          875.702612419439
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGE_COUNT_LT_5",
+          "OUTSIDE_GRADE_LENGTH_BANDS"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2700000.0,
+          "S": 23083.04402530403
+        },
+        "free_mm2": 1084655.4901212072,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 16,
+        "requested": "M",
+        "candidate_grade": null,
+        "center_mm": [
+          825.8973148363618,
+          1763.4065109866517
+        ],
+        "geometry_rejections": [
+          "ASPECT_RATIO_TOO_HIGH",
+          "EFFECTIVE_EDGES_OVER_8"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2700000.0,
+          "S": 23083.04402530403
+        },
+        "free_mm2": 759565.6732302187,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 17,
+        "requested": "S",
+        "candidate_grade": "S",
+        "center_mm": [
+          2201.1393496635283,
+          274.71180889806385
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2700000.0,
+          "S": 0.0
+        },
+        "free_mm2": 662739.5874940064,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 18,
+        "requested": "P",
+        "candidate_grade": null,
+        "center_mm": [
+          2889.6108214942924,
+          676.0210640299181
+        ],
+        "geometry_rejections": [
+          "ASPECT_RATIO_TOO_HIGH",
+          "EFFECTIVE_EDGES_OVER_8"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2700000.0,
+          "S": 0.0
+        },
+        "free_mm2": 163553.98995788023,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 19,
+        "requested": "P",
+        "candidate_grade": null,
+        "center_mm": [
+          159.13461411708965,
+          202.4673173215482
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGE_COUNT_LT_5"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2700000.0,
+          "S": 0.0
+        },
+        "free_mm2": 58403.60154433735,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 20,
+        "requested": "P",
+        "candidate_grade": null,
+        "center_mm": [
+          1869.8989972972665,
+          1921.1807282412383
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2700000.0,
+          "S": 0.0
+        },
+        "free_mm2": 8857.433604476042,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 21,
+        "requested": "P",
+        "candidate_grade": null,
+        "center_mm": [
+          239.46604301908573,
+          1952.8805718938142
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGE_COUNT_LT_5",
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2700000.0,
+          "S": 0.0
+        },
+        "free_mm2": 2.7939677238464355e-09,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      }
+    ]
+  },
+  "B-area": {
+    "candidates": 17,
+    "local_valid": 11,
+    "geometry_reasons": {
+      "EFFECTIVE_EDGES_OVER_8": 5,
+      "ASPECT_RATIO_TOO_HIGH": 2,
+      "EFFECTIVE_EDGE_COUNT_LT_5": 1,
+      "OUTSIDE_GRADE_LENGTH_BANDS": 1
+    },
+    "first_impossible_frozen_prefix": 3,
+    "qualified_ratios": {
+      "P": 0.0,
+      "M": 0.2977395679415433,
+      "S": 0.09638783451762996
+    },
+    "rows": [
+      {
+        "index": 1,
+        "requested": "S",
+        "candidate_grade": "S",
+        "center_mm": [
+          1728.7794483274686,
+          806.6771749047618
+        ],
+        "geometry_rejections": [],
+        "still_attainable": true,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2700000.0,
+          "S": 500173.17620418244
+        },
+        "free_mm2": 5900173.176204182,
+        "failures": []
+      },
+      {
+        "index": 2,
+        "requested": "M",
+        "candidate_grade": "M",
+        "center_mm": [
+          1565.3766031098107,
+          1395.2837477491612
+        ],
+        "geometry_rejections": [],
+        "still_attainable": true,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2304123.7304385058,
+          "S": 500173.17620418244
+        },
+        "free_mm2": 5504296.906642688,
+        "failures": []
+      },
+      {
+        "index": 3,
+        "requested": "P",
+        "candidate_grade": null,
+        "center_mm": [
+          1151.6639409552868,
+          760.8180631722043
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGES_OVER_8"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2304123.7304385058,
+          "S": 500173.17620418244
+        },
+        "free_mm2": 4277297.898959642,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 4,
+        "requested": "S",
+        "candidate_grade": "S",
+        "center_mm": [
+          1877.4683347630084,
+          1107.0108545525538
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2304123.7304385058,
+          "S": 398474.2053460962
+        },
+        "free_mm2": 4175598.928101556,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 5,
+        "requested": "M",
+        "candidate_grade": "M",
+        "center_mm": [
+          2253.337758879701,
+          968.575570355333
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 1962756.6917515234,
+          "S": 398474.2053460962
+        },
+        "free_mm2": 3834231.889414573,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 6,
+        "requested": "S",
+        "candidate_grade": "S",
+        "center_mm": [
+          648.3963100759856,
+          877.265254300386
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 1962756.6917515234,
+          "S": 297441.53760647937
+        },
+        "free_mm2": 3733199.2216749564,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 7,
+        "requested": "M",
+        "candidate_grade": null,
+        "center_mm": [
+          602.5115786649706,
+          1374.6002191734997
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGES_OVER_8"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 1962756.6917515234,
+          "S": 297441.53760647937
+        },
+        "free_mm2": 3269586.5620810874,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 8,
+        "requested": "S",
+        "candidate_grade": "S",
+        "center_mm": [
+          2006.007252356494,
+          533.19271019347
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 1962756.6917515234,
+          "S": 195956.4294912913
+        },
+        "free_mm2": 3168101.4539658995,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 9,
+        "requested": "M",
+        "candidate_grade": null,
+        "center_mm": [
+          2306.1846486677073,
+          1619.632850713347
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGES_OVER_8"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 1962756.6917515234,
+          "S": 195956.4294912913
+        },
+        "free_mm2": 2688593.262042702,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 10,
+        "requested": "S",
+        "candidate_grade": "S",
+        "center_mm": [
+          2606.3016414716526,
+          648.7233117103185
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 1962756.6917515234,
+          "S": 110507.17014987301
+        },
+        "free_mm2": 2603144.002701284,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 11,
+        "requested": "S",
+        "candidate_grade": "S",
+        "center_mm": [
+          2158.1252711919524,
+          376.8509571463625
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 1962756.6917515234,
+          "S": 21672.992894220282
+        },
+        "free_mm2": 2514309.825445631,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 12,
+        "requested": "M",
+        "candidate_grade": "M",
+        "center_mm": [
+          271.84331877777873,
+          740.3519229610505
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 1553006.6307279964,
+          "S": 21672.992894220282
+        },
+        "free_mm2": 2104559.7644221038,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 13,
+        "requested": "P",
+        "candidate_grade": null,
+        "center_mm": [
+          1175.44365736003,
+          1611.8699840140353
+        ],
+        "geometry_rejections": [
+          "ASPECT_RATIO_TOO_HIGH",
+          "EFFECTIVE_EDGES_OVER_8"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 1553006.6307279964,
+          "S": 21672.992894220282
+        },
+        "free_mm2": 1418113.8651865767,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 14,
+        "requested": "P",
+        "candidate_grade": null,
+        "center_mm": [
+          2898.567406355064,
+          592.0762539999669
+        ],
+        "geometry_rejections": [
+          "ASPECT_RATIO_TOO_HIGH",
+          "EFFECTIVE_EDGES_OVER_8"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 1553006.6307279964,
+          "S": 21672.992894220282
+        },
+        "free_mm2": 655467.5168880792,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 15,
+        "requested": "P",
+        "candidate_grade": "M",
+        "center_mm": [
+          2762.4800054826146,
+          1515.7762553430086
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 1162572.4470753246,
+          "S": 21672.992894220282
+        },
+        "free_mm2": 265033.33323540725,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 16,
+        "requested": "P",
+        "candidate_grade": "M",
+        "center_mm": [
+          389.4778027738833,
+          145.98966076349177
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 913562.59235074,
+          "S": 21672.992894220282
+        },
+        "free_mm2": 16023.4785108231,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 17,
+        "requested": "P",
+        "candidate_grade": null,
+        "center_mm": [
+          1772.0688843329995,
+          1902.6751598643232
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGE_COUNT_LT_5",
+          "OUTSIDE_GRADE_LENGTH_BANDS"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 913562.59235074,
+          "S": 21672.992894220282
+        },
+        "free_mm2": 9.313225746154785e-10,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      }
+    ]
+  },
+  "B-area-plan": {
+    "candidates": 22,
+    "local_valid": 11,
+    "geometry_reasons": {
+      "EFFECTIVE_EDGES_OVER_8": 8,
+      "ASPECT_RATIO_TOO_HIGH": 4,
+      "EFFECTIVE_EDGE_COUNT_LT_5": 3,
+      "OUTSIDE_GRADE_LENGTH_BANDS": 2,
+      "EFFECTIVE_WIDTH_TOO_SMALL": 1
+    },
+    "first_impossible_frozen_prefix": 1,
+    "qualified_ratios": {
+      "P": 0.0,
+      "M": 0.15396375365476647,
+      "S": 0.12845395393511033
+    },
+    "rows": [
+      {
+        "index": 1,
+        "requested": "P",
+        "candidate_grade": null,
+        "center_mm": [
+          2010.3958361648154,
+          801.3331616244196
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGES_OVER_8"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2700000.0,
+          "S": 600000.0
+        },
+        "free_mm2": 4756889.925018614,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 2,
+        "requested": "M",
+        "candidate_grade": null,
+        "center_mm": [
+          987.6077998768221,
+          1021.4393642674733
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGES_OVER_8"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2700000.0,
+          "S": 600000.0
+        },
+        "free_mm2": 4372659.294129832,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 3,
+        "requested": "S",
+        "candidate_grade": "S",
+        "center_mm": [
+          1478.7695669291102,
+          641.3366476826862
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2700000.0,
+          "S": 500044.820140718
+        },
+        "free_mm2": 4272704.114270549,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 4,
+        "requested": "S",
+        "candidate_grade": "S",
+        "center_mm": [
+          1261.7652943618732,
+          1522.977724655057
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2700000.0,
+          "S": 389477.1974693009
+        },
+        "free_mm2": 4162136.4915991323,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 5,
+        "requested": "M",
+        "candidate_grade": "M",
+        "center_mm": [
+          1067.222217836458,
+          384.1002608855064
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2371777.477724575,
+          "S": 389477.1974693009
+        },
+        "free_mm2": 3833913.9693237073,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 6,
+        "requested": "S",
+        "candidate_grade": "S",
+        "center_mm": [
+          785.3960760627776,
+          1344.5542850528745
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2371777.477724575,
+          "S": 294526.9098175976
+        },
+        "free_mm2": 3738963.681672004,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 7,
+        "requested": "M",
+        "candidate_grade": null,
+        "center_mm": [
+          2337.128923962782,
+          1480.4861222792995
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGES_OVER_8"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2371777.477724575,
+          "S": 294526.9098175976
+        },
+        "free_mm2": 3287491.8979192777,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 8,
+        "requested": "S",
+        "candidate_grade": "S",
+        "center_mm": [
+          561.1722337596282,
+          538.9606488292143
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2371777.477724575,
+          "S": 186311.37539449055
+        },
+        "free_mm2": 3179276.3634961704,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 9,
+        "requested": "M",
+        "candidate_grade": null,
+        "center_mm": [
+          317.0623838674155,
+          1196.2253254687716
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGES_OVER_8"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2371777.477724575,
+          "S": 186311.37539449055
+        },
+        "free_mm2": 2705655.1733575645,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 10,
+        "requested": "P",
+        "candidate_grade": null,
+        "center_mm": [
+          1628.4882918900353,
+          277.7811424270635
+        ],
+        "geometry_rejections": [
+          "ASPECT_RATIO_TOO_HIGH",
+          "EFFECTIVE_EDGES_OVER_8"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2371777.477724575,
+          "S": 186311.37539449055
+        },
+        "free_mm2": 2200851.0911615416,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 11,
+        "requested": "S",
+        "candidate_grade": "S",
+        "center_mm": [
+          900.8813603969222,
+          1642.070750561488
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2371777.477724575,
+          "S": 97458.53520492843
+        },
+        "free_mm2": 2111998.2509719795,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 12,
+        "requested": "M",
+        "candidate_grade": null,
+        "center_mm": [
+          2768.443003095379,
+          847.2482384394362
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGES_OVER_8"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2371777.477724575,
+          "S": 97458.53520492843
+        },
+        "free_mm2": 1736963.5707433596,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 13,
+        "requested": "S",
+        "candidate_grade": "S",
+        "center_mm": [
+          1481.3863771865251,
+          1722.8408382961507
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2371777.477724575,
+          "S": 8680.391603207216
+        },
+        "free_mm2": 1648185.4271416385,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 14,
+        "requested": "M",
+        "candidate_grade": "M",
+        "center_mm": [
+          227.63070431709784,
+          432.8367201130641
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2024569.1369840559,
+          "S": 8680.391603207216
+        },
+        "free_mm2": 1300977.0864011198,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 15,
+        "requested": "S",
+        "candidate_grade": "S",
+        "center_mm": [
+          329.55786137903516,
+          1675.0776056654508
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2024569.1369840559,
+          "S": 0.0
+        },
+        "free_mm2": 1213504.5714724176,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 16,
+        "requested": "M",
+        "candidate_grade": null,
+        "center_mm": [
+          2585.036711950821,
+          521.7370310406252
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGE_COUNT_LT_5",
+          "OUTSIDE_GRADE_LENGTH_BANDS"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2024569.1369840559,
+          "S": 0.0
+        },
+        "free_mm2": 1206191.6573994942,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 17,
+        "requested": "S",
+        "candidate_grade": "S",
+        "center_mm": [
+          1754.756436237249,
+          1747.4360583997225
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 2024569.1369840559,
+          "S": 0.0
+        },
+        "free_mm2": 1114260.0571143273,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 18,
+        "requested": "P",
+        "candidate_grade": "M",
+        "center_mm": [
+          2743.404904539918,
+          248.52357765677317
+        ],
+        "geometry_rejections": [],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 1776217.4780714011,
+          "S": 0.0
+        },
+        "free_mm2": 865908.3982016724,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 19,
+        "requested": "P",
+        "candidate_grade": null,
+        "center_mm": [
+          2840.5152395796817,
+          1544.1176470588234
+        ],
+        "geometry_rejections": [
+          "ASPECT_RATIO_TOO_HIGH",
+          "EFFECTIVE_EDGES_OVER_8"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 1776217.4780714011,
+          "S": 0.0
+        },
+        "free_mm2": 492087.68065238465,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 20,
+        "requested": "P",
+        "candidate_grade": null,
+        "center_mm": [
+          105.5262993383777,
+          1688.5860841428796
+        ],
+        "geometry_rejections": [
+          "ASPECT_RATIO_TOO_HIGH",
+          "EFFECTIVE_EDGES_OVER_8"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 1776217.4780714011,
+          "S": 0.0
+        },
+        "free_mm2": 33244.25364202168,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 21,
+        "requested": "P",
+        "candidate_grade": null,
+        "center_mm": [
+          68.14475679074363,
+          886.1297970049535
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGE_COUNT_LT_5",
+          "OUTSIDE_GRADE_LENGTH_BANDS"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 1776217.4780714011,
+          "S": 0.0
+        },
+        "free_mm2": 15189.834018440917,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      },
+      {
+        "index": 22,
+        "requested": "P",
+        "candidate_grade": null,
+        "center_mm": [
+          60.62193465614692,
+          54.84087489183974
+        ],
+        "geometry_rejections": [
+          "EFFECTIVE_EDGE_COUNT_LT_5",
+          "EFFECTIVE_WIDTH_TOO_SMALL",
+          "ASPECT_RATIO_TOO_HIGH"
+        ],
+        "still_attainable": false,
+        "required_mm2": {
+          "P": 1800000.0,
+          "M": 1776217.4780714011,
+          "S": 0.0
+        },
+        "free_mm2": 0.0,
+        "failures": [
+          "REMAINING_AREA_CANNOT_MEET_GRADE_MINIMUMS"
+        ]
+      }
+    ]
+  }
+}

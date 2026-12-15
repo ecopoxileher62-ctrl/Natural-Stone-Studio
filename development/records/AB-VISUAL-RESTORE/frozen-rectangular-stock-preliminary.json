@@ -1,0 +1,45 @@
+{
+  "stage": "PRELIMINARY_SOURCE_GEOMETRY_STOCK_AUDIT",
+  "author": "ChatGPT / Chat 2026-12-13",
+  "source_archive": "stone-visual-baseline-and-irregular.zip",
+  "source_sha256": "8e435b7ba5f056f2da994a7d1c1d0b8056136b08f42253645e4e06fd2d74130a",
+  "source_mode": "read-only frozen/A-seams.npz and frozen/B-seams.npz; original frozen/detail_stone_review.py face reconstruction; no generation",
+  "stock_mm": [
+    1200,
+    600
+  ],
+  "stock_area_mm2": 720000,
+  "method": "convex hull horizontal and vertical span sampled at 0.5-degree rotation increments; sampled misses near-angle fits so fail counts are preliminary, not exact",
+  "results": {
+    "A": {
+      "original_faces": 120,
+      "domain_area_m2": 120,
+      "above_stock_area": 76,
+      "fit_sampled_0_5_deg": 1,
+      "fail_sampled_0_5_deg": 119,
+      "minimum_total_parts_by_each_original_face_area": 221,
+      "minimum_additional_parts_if_original_seams_retained": 101,
+      "maximum_original_face_m2": 2.501476074090231,
+      "historical_screen_under5": 2,
+      "historical_screen_over8": 7,
+      "invalid_polygon_count": 0
+    },
+    "B": {
+      "original_faces": 103,
+      "domain_area_m2": 120,
+      "above_stock_area": 90,
+      "fit_sampled_0_5_deg": 0,
+      "fail_sampled_0_5_deg": 103,
+      "minimum_total_parts_by_each_original_face_area": 225,
+      "minimum_additional_parts_if_original_seams_retained": 122,
+      "maximum_original_face_m2": 2.1095768814599962,
+      "historical_screen_under5": 1,
+      "historical_screen_over8": 1,
+      "invalid_polygon_count": 0
+    }
+  },
+  "conclusion": "A/B frozen geometry is visual baseline only; impossible to satisfy 1200x600 per-stone processing without additional partitions. Do NOT reshape or replace approved original seams; develop separate construction split plan and visual delta regression.",
+  "formal_construction_check": "NOT_RUN",
+  "formal_120sqm_generator_test": "NOT_RUN",
+  "binary_data_in_github": false
+}

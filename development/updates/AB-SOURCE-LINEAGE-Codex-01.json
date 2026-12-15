@@ -1,0 +1,20 @@
+{
+  "author_name": "Codex",
+  "endpoint": "Codex Desktop Windows",
+  "session_id": "AB-SOURCE-LINEAGE-01a26cea",
+  "timestamp": "2026-12-13T20:20:08+08:00",
+  "task": "AB-SOURCE-LINEAGE",
+  "issue": 6,
+  "pull_request": 43,
+  "branch": "codex/g0-pin-corners",
+  "base_sha": "11a169ff5030363b1203e7f90dbf6ffdb4edafc5",
+  "summary": "Compare the supplied historical generator against the repository version manifests and actual same-named sources.",
+  "files": [
+    "development/records/AB-VISUAL-RESTORE/README.md",
+    "development/records/AB-VISUAL-RESTORE/source-lineage.json",
+    "development/updates/AB-SOURCE-LINEAGE-Codex-01.json"
+  ],
+  "validation": [
+    "25 manifests checked, 0 matches. Both same-named source pairs differ after newline normalization and in AST. No generation or trial seeds."
+  ]
+}

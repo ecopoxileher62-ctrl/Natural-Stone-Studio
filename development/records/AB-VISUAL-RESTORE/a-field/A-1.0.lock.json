@@ -1,0 +1,141 @@
+{
+  "release": "A-field-1.0",
+  "scope": "A rectangular visual samples only",
+  "source_commit": "d64bce57957ae0a5a899c018199ae44408957a84",
+  "accepted_visual_inputs": [
+    43,
+    44,
+    45
+  ],
+  "holdout": [
+    46,
+    47
+  ],
+  "construction_released": false,
+  "python": [
+    3,
+    12
+  ],
+  "packages": {
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "shapely": "2.1.2",
+    "Pillow": "13.0.0",
+    "ezdxf": "1.4.5"
+  },
+  "cases": [
+    {
+      "params": [
+        3750,
+        1600,
+        38,
+        43
+      ],
+      "base_edges": "9a717ec05c6d2f101830c90ba02c07ead073f850d4c6dfc4ecdd258d718f3ab7",
+      "output_edges": "744229493dad054c1e5a873e8fa605712b6a9ef074173f7c33991a474f9ec6d6"
+    },
+    {
+      "params": [
+        3750,
+        1600,
+        38,
+        44
+      ],
+      "base_edges": "e4f1f54740276129cdb2f7da18f0173e0038277b9dce2c2ef2a0e2e7b8562a1d",
+      "output_edges": "55d6b4505919d09d01653e723e630038c9ff315469f036dd128075861d8496fe"
+    },
+    {
+      "params": [
+        3000,
+        2000,
+        38,
+        45
+      ],
+      "base_edges": "13669e28d853ccdc40b733e49b647ef191da34fabaa7c043731532ace0aaca8c",
+      "output_edges": "554b22baa422af5714fe2d1087ab6887cea58432c11b2eff87f2395963ccfa5f"
+    },
+    {
+      "params": [
+        3200,
+        1875,
+        38,
+        46
+      ],
+      "base_edges": "99e661da61c361fa9ab561cd666fc9415406c938633d56cef52fe5d5c965515b",
+      "output_edges": "71a7406001c6cbbfef1d88d19b4173aaacb4ce37934a3442139148803b5e99bb"
+    },
+    {
+      "params": [
+        3000,
+        2000,
+        38,
+        47
+      ],
+      "base_edges": "abea8717d6c78f8d5e7ca70e36408b21a5598b5c09c014bf10f222c270c55cdf",
+      "output_edges": "da35f316cfe26b7d090a961f1fb9fa2dbe1a64dc1591929f73d0ad86fc34a407"
+    }
+  ],
+  "files": {
+    "development/records/AB-VISUAL-RESTORE/a-field/joint/43/audit.json": "564a9c2790af965b47df7e6e92d191c1a8824d5a955574d23ad0d4b0dbe2a980",
+    "development/records/AB-VISUAL-RESTORE/a-field/joint/43/geometry.json": "0c61654f8e0111d2aaa2de7df256c48021c947ca4a0696d78d1a52888a609e43",
+    "development/records/AB-VISUAL-RESTORE/a-field/joint/43/network.dxf": "f3e668823a91d0b0fb3ed55b4ba35087a9df37aca38ca6043407ccda763e58e8",
+    "development/records/AB-VISUAL-RESTORE/a-field/joint/43/sample.png": "5b2a55d200b4ea76bad0c71bcefea24e2897154fa7bd73f1ee50658f4dc71d27",
+    "development/records/AB-VISUAL-RESTORE/a-field/joint/44/audit.json": "d46d1d9c369aaad04547d282cfc9b957e13b81c8c40f7d77076fcbb7e9cfff03",
+    "development/records/AB-VISUAL-RESTORE/a-field/joint/44/geometry.json": "cee0774be0e654e23e82953992dec7cdbdb11c5da92ca802bc74af8169b0bbc5",
+    "development/records/AB-VISUAL-RESTORE/a-field/joint/44/network.dxf": "dde557690ef228607e311396d0791f14489e83d51c31a2ddb804aa9af51937e4",
+    "development/records/AB-VISUAL-RESTORE/a-field/joint/44/sample.png": "8fa4c3dca0b31b4b4e7303dd0f68889f084f42bf0d2e1f3a88f221acfae2eb60",
+    "development/records/AB-VISUAL-RESTORE/a-field/joint/45/audit.json": "6affd9f8474a90e3236c5da372ab162af23e82dcc50813fbb3eb22dc0dcceedc",
+    "development/records/AB-VISUAL-RESTORE/a-field/joint/45/geometry.json": "7ae3b083d3fccaa44177e790448738a2e6d7e714fdb31c2ff345259bd09b8aca",
+    "development/records/AB-VISUAL-RESTORE/a-field/joint/45/network.dxf": "64bf351157d6cb9a39db18ff223c6bad24ff6a39809019622ee37ade434aa991",
+    "development/records/AB-VISUAL-RESTORE/a-field/joint/45/sample.png": "251004cd56a70e13933329941b4f1ede93ee342ecda595ce7029a259c8b1f70b",
+    "development/records/AB-VISUAL-RESTORE/a-field/locked/43/audit.json": "1c68c63623af01fe01ca0e0b9cd462fb8110b3c8bbdf4ba3216e80250e9d57dd",
+    "development/records/AB-VISUAL-RESTORE/a-field/locked/43/geometry.json": "71e11e7269d91e330439a3a27b1dd679a369e7f017b2450cddf23e8f1d37b098",
+    "development/records/AB-VISUAL-RESTORE/a-field/locked/43/network.dxf": "8840946ad9325493a080bd93f327d6ddb83f96c25499b77040981f347e6d830e",
+    "development/records/AB-VISUAL-RESTORE/a-field/locked/43/result.json": "aa2577e690139044a4570d11d20105645e1d86dada60f0f0cb3983448b4d688d",
+    "development/records/AB-VISUAL-RESTORE/a-field/locked/43/sample.png": "9df377cd198f022a1180fa978614be5c2a843a414a831d5b78b3e2f8681eda3e",
+    "development/records/AB-VISUAL-RESTORE/a-field/locked/44/audit.json": "4f6c5e06d4bdc742b1e9f4b0f032e4af717840674875a8c85a9887845b3bbdf5",
+    "development/records/AB-VISUAL-RESTORE/a-field/locked/44/geometry.json": "1d3610f32a745da42ff042c73b6351cd70d22b89cb307c5d96d8fa5dff2445d7",
+    "development/records/AB-VISUAL-RESTORE/a-field/locked/44/network.dxf": "844e625f5ce2531575b221f053769a0877c16008c191b59a57d1d89bc3c16d0f",
+    "development/records/AB-VISUAL-RESTORE/a-field/locked/44/result.json": "8006632d42f1ac60c0bfc193b369ca863ac04c7ef3b3fbd80bc646a234579d5c",
+    "development/records/AB-VISUAL-RESTORE/a-field/locked/44/sample.png": "6051b2a7279e8a2109e1a8b30d6bf484b080802eae4dafa16c6c5678b5617be7",
+    "development/records/AB-VISUAL-RESTORE/a-field/locked/45/audit.json": "19150573d74e9b15ced302570f086c047bf8926b8d505268917468b8123f2d82",
+    "development/records/AB-VISUAL-RESTORE/a-field/locked/45/geometry.json": "283c1add1f6f065cc61afcfcadf4d6b9dec5251e2be77f8f27f60e66bf4ca1ec",
+    "development/records/AB-VISUAL-RESTORE/a-field/locked/45/network.dxf": "18d0a75226b607be3811208d8f34983a90c588cb8f78937fa86d8f1a31e50e1a",
+    "development/records/AB-VISUAL-RESTORE/a-field/locked/45/result.json": "cef6afd508dbbedc9e569d866006853ea0c0f55a83a6f858a262e042d0fc4833",
+    "development/records/AB-VISUAL-RESTORE/a-field/locked/45/sample.png": "995bae50815304cec9974c9e80c9fbe142e4157aaa24813a0c9ee0cfeb1f4cde",
+    "development/records/AB-VISUAL-RESTORE/a-field/locked/46/audit.json": "85f01461a0f718183f81ba4ac1a47eeae4fc9ad81ccfbd943e70b67777a918cd",
+    "development/records/AB-VISUAL-RESTORE/a-field/locked/46/geometry.json": "4357a61d614018bdf00505d0774c0d79ff5fab2b5b94e1b99a45aa6541d3ad38",
+    "development/records/AB-VISUAL-RESTORE/a-field/locked/46/network.dxf": "0b7842a72192a5b1bc7ef150e57ce996feed439e39f01d2f00b4ea15d08f1938",
+    "development/records/AB-VISUAL-RESTORE/a-field/locked/46/original.json": "60971623d703f5fbc351852d07ea93d7d3deacbeb8a8bf70579b07d5e3a6537b",
+    "development/records/AB-VISUAL-RESTORE/a-field/locked/46/result.json": "d197b18860364dc2ecb41e126c72827bd7aa3dd08e9348297370ce34659b2585",
+    "development/records/AB-VISUAL-RESTORE/a-field/locked/46/sample.png": "1ae7343e805be09bcdaadead485f81942167283d7665def7f44cc7b0b16bf637",
+    "development/records/AB-VISUAL-RESTORE/a-field/locked/47/audit.json": "a64d14e117b89963767c77223e71c8c588564e27ac2049d5006cd6932a9d0333",
+    "development/records/AB-VISUAL-RESTORE/a-field/locked/47/geometry.json": "5dfa1d3ab6ba78c93d80dbac76cb6fc09bd9db668081a0d57eb7e1019f6d2afd",
+    "development/records/AB-VISUAL-RESTORE/a-field/locked/47/network.dxf": "5d441fd0697629a26178cedc02eaa88d94556fa1e8a955c63bbaf52d2bd9374d",
+    "development/records/AB-VISUAL-RESTORE/a-field/locked/47/original.json": "910e43dcc607774a16e0bf1da0217adece02febaa95e9d68f41ba1e9b6b2a80a",
+    "development/records/AB-VISUAL-RESTORE/a-field/locked/47/result.json": "05413c16159a02ff051743d086db2b90b2433746d2cf412a35cb45c762b6cd04",
+    "development/records/AB-VISUAL-RESTORE/a-field/locked/47/sample.png": "593f173d8534296504a84f3e0c4bbf230ef865eb9dc2200b161b3a12b3c38b9a",
+    "development/records/AB-VISUAL-RESTORE/a-field/style.json": "096102e50ca30e9529fd561c3f4105d842b213923a4237e818fd53d8373310d8",
+    "development/records/AB-VISUAL-RESTORE/audit_fixed_rings.py": "d6e51b47745c740b647e2062deace35bd72d1a19387f265ee2970f9a96aead6c",
+    "development/records/AB-VISUAL-RESTORE/check_machining_overlay.py": "360c2a78c3f89e96c1e41cfd9d52a9b0b371043609f51781e6ea0443379c6b75",
+    "development/records/AB-VISUAL-RESTORE/check_neighbours.py": "ec631e790c6fd8d9c24266bebf8de3fb0178b17ff4f0af9e2971e98c591fd538",
+    "development/records/AB-VISUAL-RESTORE/curve_machining.py": "b94a29632f879edaad2b845876cbb13d8d25d2b497e28c80371fa91574966659",
+    "development/records/AB-VISUAL-RESTORE/dxf_output_gate.py": "5f6f3ef00d81c91287bba63ad4f7592c7e482bb552a3023316d184d694f4c445",
+    "development/records/AB-VISUAL-RESTORE/field_balance.py": "e256748e6c4785cb61eea5666faac0c4db1e26f100b5e5f631c5941274fbfce0",
+    "development/records/AB-VISUAL-RESTORE/field_coupled.py": "5dab176fbe58f1259c8e4b9e06ba519133241ce82fa411f9d11fad3bf2c75903",
+    "development/records/AB-VISUAL-RESTORE/field_generator.py": "c17c19bc5d8fd1bad226712a1a7949efb3bfb02b5a67eaeb28a08951cc4acdf4",
+    "development/records/AB-VISUAL-RESTORE/field_joint.py": "2c0f5c2388f3efa8faf871f75db36306b50fefab00d3d98397c90ce66f0ef141",
+    "development/records/AB-VISUAL-RESTORE/field_limits.py": "228feebc6c6e7a7bd633c74f5cdc23503c9725d57a328d5499eaf1cfa10312a8",
+    "development/records/AB-VISUAL-RESTORE/field_locked.py": "f1dc339a31f9b55078917d58e2403c7c6e9771f1df3c1edcdeec279c1350d771",
+    "development/records/AB-VISUAL-RESTORE/field_pipeline.py": "1a67de45e818256696e2d6fedb4c876a85db620d79e7fa182f83e461ea87f6c0",
+    "development/records/AB-VISUAL-RESTORE/field_sample.py": "a0fec73f70c4af49804c8804c77bc297e814cbdf1772bc08c528efc7cf883f46",
+    "development/records/AB-VISUAL-RESTORE/field_style.py": "b2f9edbf78b29a743d34a1d66491d582e200af0768c018af39910eebe2fe29f6",
+    "development/records/AB-VISUAL-RESTORE/probe_frozen_machining.py": "acf8c0bb818772c7b7d1ce5db56b9e4a3b3b8a42eaed659d078669c7403768c7",
+    "development/records/AB-VISUAL-RESTORE/resolve_p05.py": "edf4af436f64c1cb53660163023810175fa51f110834c6d67527931c2f868051",
+    "development/records/AB-VISUAL-RESTORE/ring_edges.py": "ac9663c8cbe54f4f21cbe637343f1c8d9e3d014f6efda2e989309d76e6d88b2d",
+    "development/records/AB-VISUAL-RESTORE/stock_fit_continuous.py": "8e2c5d7e90084cfb8393783813b20b62befa33f74f849ec91763e53430ce8c1a",
+    "development/records/G0-REF-PROBE/diagnostics/A-regions.json": "a269ab03e551afa336268525e9d8961a707c13c2582254eef0c0ce1770b2d1fb",
+    "recovery/0.8.6/NSS-0.8.6-dev-reference-routing-fix.zip": "c1eceddf83c66579d54ba569480834c3542652e19a7ae68ea16c31da8ff677c6",
+    "references/originals/A/REF-A-original.webp": "be5fdd0e020b0efdae0ac217a2d3fe7cf11ced568c83d04f2cf8da9cd729cc52"
+  }
+}

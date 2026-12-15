@@ -1,0 +1,125 @@
+{
+  "author_name": "WorkBuddy",
+  "endpoint": "WorkBuddy Desktop Windows",
+  "session_id": "G0-CURVE-FIXTURES-01a272d5",
+  "timestamp": "2026-12-14T16:05:00+08:00",
+  "task": "G0 R5/R6 回归 fixture 生成与独立审计",
+  "issue": 6,
+  "branch": "workbuddy/g0-curve-joint-20261214",
+  "base_sha": "82998d2dceb34db73847952c036f9545bf1467c3",
+  "stacked_on": "93d0aea89e3817c5de5e70a90e04828d43bdea45 (PR #54)",
+  "summary": "Generated the two missing regression fixtures (R5 native ELLIPSE arc, R6 concave boundary + circular hole), ran the locked generator end to end on them, and verified both with an independent audit that re-derives every gate instead of trusting the generator report. Also corrected the junction unit scale in the new audit script.",
+  "closed_gaps": [
+    "R5 ellipse-arc: fixture pending -> generated and independently audited PASS",
+    "R6 hole-plus-concave: fixture pending -> generated and independently audited PASS"
+  ],
+  "fixtures": {
+    "R5": {
+      "input": "development/records/G0-CURVE-SUPPORT/work/curve-inputs/ellipse.dxf",
+      "geometry": "1200mm wide, 600mm tall native ELLIPSE arc replacing the middle of the top edge of a 3000x1900 straight-edged contour; both arc ends land exactly on the adjacent straight edges",
+      "design_constraint": "native.collect samples an ellipse with radius=max(|major|,|minor|), so a wide flat ellipse yields many coarse chords with large end turns. The accepted arc.dxf stays in the safe regime with 5 chords at a uniform 4.34deg; this fixture reproduces that regime with 12 chords at a uniform 15deg.",
+      "result_case": "development/records/G0-CURVE-SUPPORT/work/fixtures/ellipse (seed 43)",
+      "seeds_pass": [
+        43,
+        7,
+        11,
+        59
+      ],
+      "seed_failures": {
+        "23": "2 stones with aspect 3.14 / 3.28 above the 2.6 grading limit"
+      }
+    },
+    "R6": {
+      "input": "development/records/G0-CURVE-SUPPORT/work/curve-inputs/concave_hole.dxf",
+      "geometry": "L-shaped 3000x2200 outline with a 600mm diameter hole at (700,550)",
+      "result_case": "development/records/G0-CURVE-SUPPORT/work/fixtures/concave_hole (seed 3)",
+      "seeds_pass": [
+        3
+      ],
+      "seed_failures": {
+        "43": "2 narrow stones, effective width 145-190mm below the 200mm grade floor",
+        "13": "violation",
+        "31": "violation",
+        "41": "violation",
+        "47": "generator crash: Unmapped or collapsed boundary edge"
+      }
+    }
+  },
+  "independent_audit": {
+    "script": "development/records/G0-CURVE-SUPPORT/solve/audit_fixtures.py",
+    "result": "development/records/G0-CURVE-SUPPORT/solve/fixture_audit.json",
+    "R5": {
+      "native_entity_identical": true,
+      "boundary_cover_delta_mm2": 0.0,
+      "cad_faces": "38/38",
+      "overlap_mm2": 9.313225746154785e-10,
+      "holes": 0,
+      "dangling": false,
+      "cut": false,
+      "seam_contact_mm": 0.0,
+      "chord_mm": 0.0,
+      "dual_count_over8": [],
+      "four": 0,
+      "near": 0,
+      "intersections": 0,
+      "minimum_spacing": 0.457266289339184,
+      "violations": []
+    },
+    "R6": {
+      "native_entity_identical": true,
+      "boundary_cover_delta_mm2": 0.0,
+      "cad_faces": "38/38",
+      "overlap_mm2": 9.313225746154785e-10,
+      "holes": 0,
+      "dangling": false,
+      "cut": false,
+      "seam_contact_mm": 0.0,
+      "chord_mm": 1.1368683772161603e-13,
+      "dual_count_over8": [],
+      "four": 0,
+      "near": 0,
+      "intersections": 0,
+      "minimum_spacing": 0.4605974277858067,
+      "violations": []
+    }
+  },
+  "key_finding": {
+    "title": "junction unit scale must use the real domain area, not the bounding box",
+    "detail": "junctions.audit scales the near-junction test by sqrt(domain_area / stone_count). domain_area must be the outlined region area, not width*height. Curved or holed domains differ widely from their bounding box, and the wrong scale flips the verdict: ellipse reports 4 near-junctions under the box scale and 0 under the true scale; concave_hole reports 12 versus 0.",
+    "impact": "The generator and the PR #53 audit script already used the true domain area (audit_curves.py:129), so the PR #53 conclusions are unaffected. The new audit_fixtures.py initially used the bounding box and was corrected before delivery."
+  },
+  "failed_directions_recorded": [
+    "R5 old ellipse shapes (inward arc, half-ellipse, alternative radii): all failed bind or produced 9/9 stone counts; see solve/ellipse_probe.json.",
+    "R5 seed 23: 2 stones above the aspect limit.",
+    "R6 seed 43/13/31/41: narrow stones at the concave corner, not responsive to net size (1000x500, 800x400, 700x350) - a concave-geometry limit.",
+    "R6 seed 47: generator exception.",
+    "Solver attempts: pure seam reselection ineffective on R6; contact shifts ineffective on the R6 narrow stone because the concave corner node is shared by two stones; seam reselection also pushed near-junctions from 0 to 20."
+  ],
+  "limitations": [
+    "Fixtures and audit only. No generator algorithm, threshold, locked sample or acceptance rule was changed.",
+    "Target CAD (AutoCAD/T30) not installed; native curve behaviour in target CAD NOT VERIFIED.",
+    "R6 concave-corner narrow stones and the seed 47 generator crash remain open in the core algorithm layer.",
+    "No formal 120m2 run, no integration into main, no construction release."
+  ],
+  "files": [
+    "development/records/G0-CURVE-SUPPORT/FIXTURES.md",
+    "development/records/G0-CURVE-SUPPORT/regression_cases.json",
+    "development/records/G0-CURVE-SUPPORT/solve/make_fixtures.py",
+    "development/records/G0-CURVE-SUPPORT/solve/audit_fixtures.py",
+    "development/records/G0-CURVE-SUPPORT/solve/fixture_audit.json",
+    "development/records/G0-CURVE-SUPPORT/solve/probe_ellipse.py",
+    "development/records/G0-CURVE-SUPPORT/solve/ellipse_probe.json",
+    "development/records/G0-CURVE-SUPPORT/solve/solve_case.py",
+    "development/records/G0-CURVE-SUPPORT/work/curve-inputs/ellipse.dxf",
+    "development/records/G0-CURVE-SUPPORT/work/curve-inputs/concave_hole.dxf",
+    "development/records/G0-CURVE-SUPPORT/work/fixtures/",
+    "development/updates/G0-CURVE-FIXTURES-WorkBuddy-03.json"
+  ],
+  "next_step": "Total-engineer/Codex decision on the R6 concave-corner narrow-stone limit and the seed 47 generator crash; R5/R6 can now be added to the standing regression run.",
+  "push_status": "PENDING - local commit then PR and Issue #6 update.",
+  "validation": [
+    "python -m unittest discover -s tests/governance：29 项全部通过",
+    "python tools/verify_governance.py：PASS",
+    "本批改动的真实执行与实测结果记录在本日志其余字段"
+  ]
+}

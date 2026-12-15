@@ -1,0 +1,62 @@
+{
+  "provenance": "Original 2026-12-08 stone-visual-baseline-and-irregular.zip / frozen/",
+  "author": "ChatGPT / Chat / 2026-12-13",
+  "review_status": "Historical archive asserts owner visual approval for later frozen A/B. Separate from earlier A-balanced/B-balanced.",
+  "method": "Read original archived seam NPZ, import original archived frozen/adjust_seam_amplitude.py, execute render() only, no generation or seed search. Exact image per pixel.",
+  "archive": {
+    "name": "stone-visual-baseline-and-irregular.zip",
+    "sha256": "8e435b7ba5f056f2da994a7d1c1d0b8056136b08f42253645e4e06fd2d74130a",
+    "size_bytes": 4139482
+  },
+  "samples": [
+    {
+      "style": "A",
+      "reference": "frozen/A-contact-fit.png",
+      "seed_from_README": 1022,
+      "inner_points": 101,
+      "fit_weight": 0.5,
+      "roughness": 0.68,
+      "gain": 1,
+      "domain_mm": [
+        12000,
+        10000
+      ],
+      "snapshot": "frozen/A-seams.npz",
+      "snapshot_sha256": "e61d81f0cb3b806e8f3189d9f69ea0ec8d67d1152e5445af3d12b521fa12e7d6",
+      "reference_png_sha256": "e79cf63994c5e57c5c841d9a0fe1d1a37d399ba320da170225b3bf64363b9d79",
+      "shared_seam_count": 351,
+      "pixel_mismatch": 0,
+      "derived_dxf_sha256": "3db63027b450545930a87780885ce01fb333feb2f1baa4e9ac5e8c482d6bccdd"
+    },
+    {
+      "style": "B",
+      "reference": "frozen/B-staggered.png",
+      "seed_from_README": 1020,
+      "inner_points": 80,
+      "fit_weight": 1,
+      "roughness": 0.68,
+      "gain": 1,
+      "domain_mm": [
+        12000,
+        10000
+      ],
+      "snapshot": "frozen/B-seams.npz",
+      "snapshot_sha256": "3b5bc6d800b6e43b66677416c5249cbcb39ebef17e8fc2c1278a4b6d1038f78e",
+      "reference_png_sha256": "1d6a2150b49e6ce2f73bb6413abf1224b8035fe16022b5bde6379907ebd26d9e",
+      "shared_seam_count": 294,
+      "pixel_mismatch": 0,
+      "derived_dxf_sha256": "93ce1ea9cf4c18269ac6de8ecfc46297a72f07ad339b80666a6608a96542da18"
+    }
+  ],
+  "artifacts": {
+    "raster": "pixel-identical to each archived frozen image",
+    "cad": "derived in current turn from archived NPZ; NOT historical CAD; only boundary and shared seam layers, numbering layer empty"
+  },
+  "gates": {
+    "visual_legacy": "owner archived approval, do not repeat",
+    "construction": "NOT_APPROVED",
+    "formal_120m2": "NOT_RUN",
+    "actual_A_balanced_winning_seed": "UNRECOVERED",
+    "actual_B_balanced_winning_seed": "UNRECOVERED"
+  }
+}

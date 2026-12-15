@@ -2,12 +2,18 @@
 
 日期2026-12-12；当前Gate和权限以governance/PROJECT-STATE.json及ACCEPTANCE-LOG为准。固定流程START-HERE.md，下一任务development/NEXT-ACTIONS.json，并核查对应Issue所有评论和开放PR。
 
+2026-12-15 接续：已按路线 A 把 `governance` CI 触发范围收敛为 `[pull_request, workflow_dispatch]`，
+push 事件不再触发该 workflow，解除 PR #58 的唯一阻塞项。`tools/verify_attribution.py` 规则未改。
+若本 PR 合并成功，G0 集成栈进入 main；G1 放行另按 roadmap 与授权执行。
+
+
+2026-12-15，#56 / branch feature/natural-seam-quality-001（补充裁定后）：内部共享分缝自然曲率公共规则已落地。内部共享分缝自然曲率公共规则已落地。根因是共享缝候选集合含裸弦候选且整形失败会静默退回直线脚手架；修复在共享缝生成与协调层，五风格共用同一检测门，阈值由五张登记原始意向图标定。产品真实生产路径落盘 DXF 纯直线缝 270 → 0、长直段 42 → 0，AutoCAD 2024 实测可读；五风格已验收锁定样本违规 89 → 54，节点审计与分级硬门 15/15 通过，按项目负责人 2026-12-15 裁定：修复只做形状微调（不移动交汇点、不重新分块）。最新一轮把曲率规则落到选形层（删除裸弦候选、肩形两节点间改为切线连续曲线、候选评分计入边数/节点间距/原料验算），生成路径不再移动交汇点：已验收 15 例曲率违规 89→0、节点审计 15/15、分块未变；新建 15 例纯直线/长直段/低于风格弯深全 0、节点审计 15/15、净板 3 块（基线 2 块）。如实记录待裁定：60 条缝掰弯后有效边计数达 9（分级带 5–8，总纲硬性下限 5 条全部满足）、净板阻断 1→4。0.8.6-dev 按裁定放弃，补丁已并入源码树只作存档。证据见 `development/records/NSS-NATURAL-SEAM-QUALITY-001/`。
 ## 当前材料与已完成项
 
 - 原始A–E、完整总纲、视觉规程、控制手册、署名日志及治理CI已在main。
 - 精确0.8.6源码ZIP和wheel已找回并纳入recovery/0.8.6只读恢复区；两包SHA/CRC、223/223源码清单、64/64包文件一致性通过。不依赖其他端私有存储。
 - 原先source-import分支只有文档的结论仍成立，但实际恢复包现在已可取得，不能再让下一端重复找包。
-- 当前G0未通过，恢复候选不是V2.0正式基线。正式源码集成、依赖锁、完整构建、GUI及五图视觉等尚未完成。
+- 当前G0技术门已PASS（2026-12-15，见 development/records/G0-CLOSURE/README.md），但恢复候选仍不是V2.0正式基线；正式源码集成、依赖锁、完整构建、GUI及五图最终用户视觉批准尚未完成。
 
 ## 新端第一项工作
 
@@ -88,3 +94,29 @@ WorkBuddy / WorkBuddy Windows / NSS-WB-20261213-0047。证据 development/record
 用户明确：施工功能验收不是只看施工图或加工文件，而是用户对软件作为实际工作工具的完整试用验收。应覆盖V2.0定义的所有用户可见功能、各功能试验、模块间衔接、操作顺序与使用逻辑，以及完整设计/施工工作流；施工图、编号、大样、统计、加工资料和导出只是其中一部分。
 
 开发端必须先完成全部技术自测与内部放行，再提供可运行版本、代表性CAD/项目样例、简明试用步骤、预期可见结果和覆盖全部功能的验收清单。用户只判断视觉效果、功能是否符合实际工作、操作逻辑是否顺手、施工交付是否可用。用户不承担技术测试、代码/日志检查、程序排错或技术正确性认证。开发端对实现、自动化/人工技术测试、缺陷定位修复、数据正确性、稳定性、兼容性和回归测试负全责。
+
+## 2026-12-13，PR #43 前沿诊断
+
+Codex / Codex Desktop Windows / G0-FRONTIER-01a26cea。最新结果和接续命令见 [前沿诊断与交接](development/records/G0-PIN-CORNERS/frontier/README.md)。旧记录所称运行中样板经 #42 核对为 144 m² 失败档案。正式 120 m² 尚未启动。
+
+## 2026-12-13，PR #43 连续共缝与 B 原位锁板
+
+Codex / Codex Desktop Windows / G0-SEAM-FRONT-01a26cea。最新实际结果、命令及下一步见 [连续共缝与 B 原位锁板](development/records/G0-PIN-CORNERS/frontier/SEAM-CONSTRUCTION.md)，远端 SHA 和写入权见 #6。
+
+## 2026-12-13，PR #43 固定余区与锁板逐段验证
+
+Codex / Codex Desktop Windows / G0-FIXED-FILL-01a26cea。A 最好覆盖 5.3256 m²，B 已量测两块锁板与 G011。下一操作和失败几何见 [固定余区与锁板](development/records/G0-PIN-CORNERS/frontier/FIXED-FILL.md)。远端与写入权见 #6。
+
+## 2026-12-13，PR #43 局部重划与自由缝
+
+Codex / Codex Desktop Windows / G0-LOCAL-JOINT-01a26cea。A 仅回退 P4/M8 时最小未填 0.366819 m²；B G011 降到 11 边，达到尺寸并保持锁板邻接。复现、当前阻塞及接续见 [局部重划与自由缝](development/records/G0-PIN-CORNERS/frontier/LOCAL-JOINTS.md)。写入权和远端头见 #6。
+
+## A/B 已验收视觉路线优先恢复
+
+按用户裁定停通用生成试验。见 [已验收输出、历史入口和取证交接](development/records/AB-VISUAL-RESTORE/README.md)。
+
+PR #43 已收到 A/B 历史源码原包，三张验收图严格同源，包内默认回放尚未精确匹配。参见 [原包与接续证据](development/records/AB-VISUAL-RESTORE/README.md)。
+
+PR #43 已按交付分卷恢复 2026-12-08 原包并校验，排除其中 STYLE_DENSE/STYLE_LARGE 为三张确认图的输出；见 [大型交接包取证](development/records/AB-VISUAL-RESTORE/README.md)。
+
+跨端续接从 [PR #43 A/B 取证入口](development/records/AB-VISUAL-RESTORE/README.md) 获取已验收图、平衡版历史源码及 59 项 12 月 8 日早期 CAD/代码/运行记录。原始后期运行参数和 CAD 仍待追溯。

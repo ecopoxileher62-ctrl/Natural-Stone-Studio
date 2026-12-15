@@ -1,0 +1,1009 @@
+{
+  "reference_offsets": [
+    15.013807068338753,
+    11.203676297067313,
+    42.67080579772487,
+    57.233034852804245,
+    29.078581386887098
+  ],
+  "cases": [
+    {
+      "path": [
+        443,
+        555,
+        24,
+        147,
+        301
+      ],
+      "seams": [
+        "01020000002200000074266DAAA6F3B94053E751F15F029340284B1FBB9CECB94042BF113652079340BD9A14A29AE5B94082D93626850B934033154D5FA0DEB9401336C1C1F80E934088BAC8F2ADD7B940F4D4B008AD119340BE8A875CC3D0B94027B605FBA1139340D585899CE0C9B940AAD9BF98D7149340CBABCEB205C3B9407D3FDFE14D159340A2FC569F32BCB940A2E763D6041593405978226267B5B94017D24D76FC139340F01E31FBA3AEB940DEFE9CC13412934068F0826AE8A7B940F56D51B8AD0F9340C0EC17B034A1B9405C1F6B5A670C9340F713F0CB889AB9401513EAA76108934010660BBEE493B9401E49CEA09C03934009E36986488DB94078C1174518FE9240E28A0B25B486B940237CC694D4F79240B66234A9B230B840097C53CDFA9D9140F36FC2C18729B84097D2344A229791401C2EBCBF5422B8409850929F0F919140309D21A3191BB8400CF66BCDC28B914030BDF26BD613B840F4C2C1D33B8791401C8E2F1A8B0CB8404FB793B27A839140F30FD8AD3705B8401ED3E1697F809140B642EC26DCFDB7406116ACF9497E914065266C8578F6B7401781F261DA7C914000BB57C90CEFB7404013B5A2307C91408600AFF298E7B740DDCCF3BB4C7C9140F8F671011DE0B740EEADAEAD2E7D9140559EA0F598D8B74072B6E577D67E91409EF63ACF0CD1B74069E6981A44819140D3FF408E78C9B740D33DC89577849140F4B9B232DCC1B740B2BC73E970889140002590BC37BAB74004639B15308D9140",
+        "0102000000020000003E5DDDB1F0B1B7402766BD185A159840002590BC37BAB74004639B15308D9140",
+        "010200000002000000C98E8D40D0D3B5405D37A5BCA66190409F3B336A2EE0B740EF589AC8493C8E40",
+        "0102000000020000002446CF2DC0B5B6407E6FD39FBD897A40AFEA1C5E3976B740F6557258E5FA8940",
+        "01020000002200000054FF209211C9B9404CA60A4605E1824060C3B6C2F3C3B94085AB818A0BFF82409B23DE4ACCBEB940CD052C8D471C83400620972A9BB9B94021B5094EB9388340A1B8E16160B4B94084B91ACD605483406BEDBDF01BAFB940F4125F0A3E6F834065BE2BD7CDA9B94072C1D605518983408E2B2B1576A4B940FCC481BF99A28340E634BCAA149FB940951D603718BB83406EDADE97A999B9403CCB716DCCD28340261C93DC3494B940F0CDB661B6E983400DFAD878B68EB940B2252F14D6FF83402474B06C2E89B94082D2DA842B158440698A19B89C83B9405FD4B9B3B6298440E03C145B017EB940492BCCA0773D8440858BA0555C78B94042D7114C6E5084405976BEA7AD72B94048D88AB59A6284402BC88A972AEAB7409D69C8DD992A8940123D4E0F4BE3B74028C1A67A6F3F8940BE73D2C95EDCB74010004B4E3A5389402D6C17C765D5B7405626B558FA65894062261D0760CEB740F833E599AF7789405AA2E3894DC7B740F728DB115A88894018E06A4F2EC0B740540597C0F99789409ADFB25702B9B7400EC918A68EA68940DFA0BBA2C9B1B740247460C218B48940EA23853084AAB74099066E1598C08940B9680F0132A3B7406A80419F0CCC89404C6F5A14D39BB74098E1DA5F76D68940A437666A6794B740242A3A57D5DF8940C0C13203EF8CB7400D5A5F8529E88940A00DC0DE6985B74053714AEA72EF8940451B0EFDD77DB740F66FFB85B1F58940AFEA1C5E3976B740F6557258E5FA8940",
+        "010200000002000000002590BC37BAB74004639B15308D91409F3B336A2EE0B740EF589AC8493C8E40",
+        "0102000000020000009F3B336A2EE0B740EF589AC8493C8E40AFEA1C5E3976B740F6557258E5FA8940"
+      ],
+      "stats": {
+        "added_length_mm": 2953.3456521159956,
+        "max_internal_turn_deg": 1.6079302213211546,
+        "longest_run_mm": {
+          "1": 530.5682527816144,
+          "5": 530.5682527816144,
+          "10": 530.5682527816144
+        }
+      },
+      "min_junction_deg": 56.68420575913419,
+      "accepted": [
+        0,
+        4
+      ],
+      "rejected": [
+        {
+          "branch": 2,
+          "errors": [
+            "angle"
+          ],
+          "wkb": "010200000022000000C98E8D40D0D3B5405D37A5BCA6619040D966B28B0BDAB540C5910B117B539040E446650F4FE0B540B0324A9924469040ED2EA6CB9AE6B5401C1A6155A3399040F11E75C0EEECB5400C485045F72D9040F216D2ED4AF3B5407EBC176920239040EF16BD53AFF9B5407277B7C01E199040E91E36F21B00B640E9782F4CF20F9040DE2E3DC99006B640E2C07F0B9B079040D146D2D80D0DB6405E4FA8FE18009040BF66F5209313B640B848524BD8F28F40AB8EA6A1201AB640B97F040129E78F4092BEE55AB620B640BF43671E24DD8F4075F6B24C5427B640C9947AA3C9D48F4056360E77FA2DB640D8723E9019CE8F40337EF7D9A834B640EDDDB2E413C98F400BCE6E755F3BB64006D6D7A0B8C58F40727A65108E6EB74093A0B82B85528F4040DE8ABCEB75B740345D7C60D64E8F40C2FC8C63407DB740C06A30BA53498F40F7D56B058C84B74038C9D438FD418F40E06927A2CE8BB7409B7869DCD2388F407EB8BF390893B740E978EEA4D42D8F40CFC134CC389AB74022CA639202218F40D485865960A1B740476CC9A45C128F408D04B5E17EA8B740575F1FDCE2018F40F93DC06494AFB74053A3653895EF8E401A32A8E2A0B6B7403A389CB973DB8E40EFE06C5BA4BDB7400C1EC35F7EC58E40774A0ECF9EC4B740C954DA2AB5AD8E40B36E8C3D90CBB74072DCE11A18948E40A34DE7A678D2B74006B5D92FA7788E4047E71E0B58D9B74085DEC169625B8E409F3B336A2EE0B740EF589AC8493C8E40"
+        },
+        {
+          "branch": 3,
+          "errors": [
+            [
+              "OUTSIDE_5_TO_8",
+              "CIRCULAR_EDGES"
+            ],
+            [
+              "OUTSIDE_5_TO_8",
+              "CIRCULAR_EDGES"
+            ]
+          ],
+          "wkb": "0102000000220000002446CF2DC0B5B6407E6FD39FBD897A40A176FBD8F7B6B6409052F9644EF97A40DAF0210E4BB8B640FC08F2A90E687B40D1B442CDB9B9B640C292BD6EFED57B4085C25D1644BBB640E3EF5BB31D437C40F71973E9E9BCB6405D20CD776CAF7C4025BB8246ABBEB640322411BCEA1A7D4011A68C2D88C0B64060FB278098857D40BADA909E80C2B640E9A511C475EF7D401F598F9994C4B640CC23CE8782587E404321881EC4C6B64009755DCBBEC07E4023337B2D0FC9B640A099BF8E2A287F40C18E68C675CBB6409191F4D1C58E7F401C3450E9F7CDB640DD5CFC9490F47F403423329695D0B640C27DEB6BC52C8040095C0ECD4ED3B640C136424DDA5E80409CDEE48D23D6B6406E5982EE869080401F20539C8234B740D82FEAC7D8E2864097204C1BAE37B740DA8922D2E51787400458C197F93AB7401CC798C2794C874067C6B211653EB7409CE74C9994808740BF6B2089F041B7405EEB3E5636B487400D480AFE9B45B74060D26EF95EE78740505B70706749B740A29CDC820E1A884089A552E0524DB740244A88F2444C8840B826B14D5E51B740E6DA7148027E8840DBDE8BB88955B740E74E998446AF8840F4CDE220D559B74029A6FEA611E0884003F4B586405EB740ABE0A1AF63108940075105EACB62B7406EFE829E3C40894001E5D04A7767B74070FFA1739C6F8940F0AF18A9426CB740B2E3FE2E839E8940D5B1DC042E71B74034AB99D0F0CC8940AFEA1C5E3976B740F6557258E5FA8940"
+        },
+        {
+          "branch": 1,
+          "errors": [
+            [
+              "OUTSIDE_5_TO_8",
+              "CIRCULAR_EDGES"
+            ],
+            [
+              "OUTSIDE_5_TO_8",
+              "CIRCULAR_EDGES"
+            ]
+          ],
+          "wkb": "0102000000220000003E5DDDB1F0B1B7402766BD185A1598402B3D7EC620B4B740E14BC3E54DFB974044CBF48022B6B74026C1F3063EE19740860741E1F5B7B740F8C54E7C2AC79740F0F162E79AB9B740545AD44513AD9740858A5A9311BBB7403B7E8463F892974044D127E559BCB740AE315FD5D97897402DC6CADC73BDB740AC74649BB75E97404069437A5FBEB740364794B5914497407CBA91BD1CBFB7404BA9EE23682A9740E2B9B5A6ABBFB740EC9A73E63A1097407267AF350CC0B740181C23FD09F696402BC37E6A3EC0B740CF2CFD67D5DB96400ECD234542C0B74011CD01279DC196401C859EC517C0B740E0FC303A61A7964053EBEEEBBEBFB74039BC8AA1218D9640B4FF14B837BFB7401E0B0F5DDE729640408569D3B2ACB740D2F1FEAF81609340C4EE1A931AACB74048AF7D652F4393405658EA76B3ABB7407FE55DFFE0259340F9C1D77E7DABB74074949F7D96089340AD2BE3AA78ABB74029BC42E04FEB924071950CFBA4ABB7409E5C47270DCE924044FF536F02ACB740D275AD52CEB092402869B90791ACB740C6077562939392401CD33CC450ADB74079129E565C769240203DDEA441AEB740EC95282F2959924034A79DA963AFB7401E9214ECF93B924059117BD2B6B0B7401007628DCE1E92408D7B761F3BB2B740C2F41013A7019240D1E58F90F0B3B740345B217D83E491402650C725D7B5B740643A93CB63C791408CBA1CDFEEB7B740549266FE47AA9140002590BC37BAB74004639B15308D9140"
+        }
+      ],
+      "local": [
+        {
+          "area_mm2": 173038.14266447566,
+          "effective_edges": 8,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -189.18618110036186,
+            "best_rotation_degrees": 170.4054838119667,
+            "bounding_width": 623.7563535441323,
+            "bounding_height": 410.81381889963814,
+            "evaluated_angles": 94
+          },
+          "effective_width_mm": 302.9545254563863,
+          "aspect_ratio": 1.8853281686456462,
+          "hard_failures": [],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 219157.7797555487,
+          "effective_edges": 8,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -77.15780734984583,
+            "best_rotation_degrees": 94.60734990876644,
+            "bounding_width": 628.0121963407495,
+            "bounding_height": 522.8421926501542,
+            "evaluated_angles": 94
+          },
+          "effective_width_mm": 348.97057896706343,
+          "aspect_ratio": 1.7996135897760723,
+          "hard_failures": [],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 161596.4663361392,
+          "effective_edges": 8,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -101.5184116858727,
+            "best_rotation_degrees": 61.20374110558007,
+            "bounding_width": 619.5408039753866,
+            "bounding_height": 498.4815883141273,
+            "evaluated_angles": 124
+          },
+          "effective_width_mm": 277.6221303977229,
+          "aspect_ratio": 2.0966391674658627,
+          "hard_failures": [],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 219507.11220755393,
+          "effective_edges": 8,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -115.7217561668599,
+            "best_rotation_degrees": 22.574543506889825,
+            "bounding_width": 795.9089055708337,
+            "bounding_height": 484.2782438331401,
+            "evaluated_angles": 214
+          },
+          "effective_width_mm": 345.74630135454004,
+          "aspect_ratio": 1.836257194919389,
+          "hard_failures": [],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 281499.89647149196,
+          "effective_edges": 7,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -12.663036853769427,
+            "best_rotation_degrees": 159.09282416942935,
+            "bounding_width": 705.5146539478583,
+            "bounding_height": 587.3369631462306,
+            "evaluated_angles": 184
+          },
+          "effective_width_mm": 398.99936152460816,
+          "aspect_ratio": 1.7682099822218644,
+          "hard_failures": [],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 144978.459472889,
+          "effective_edges": 6,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -185.53447760137715,
+            "best_rotation_degrees": 133.36118949362807,
+            "bounding_width": 585.690765278764,
+            "bounding_height": 414.46552239862285,
+            "evaluated_angles": 208
+          },
+          "effective_width_mm": 275.9984495271484,
+          "aspect_ratio": 1.9032252725875014,
+          "hard_failures": [],
+          "circular_edges": 7
+        },
+        {
+          "area_mm2": 297138.26378118084,
+          "effective_edges": 8,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -5.420751385763197,
+            "best_rotation_degrees": 141.59395623276293,
+            "bounding_width": 999.4865393171203,
+            "bounding_height": 594.5792486142368,
+            "evaluated_angles": 32
+          },
+          "effective_width_mm": 358.6899126794166,
+          "aspect_ratio": 2.3095121680306487,
+          "hard_failures": [],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 139868.0721965496,
+          "effective_edges": 8,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -165.20926276343198,
+            "best_rotation_degrees": 84.49901531186909,
+            "bounding_width": 716.3431502551668,
+            "bounding_height": 434.790737236568,
+            "evaluated_angles": 112
+          },
+          "effective_width_mm": 253.64109728239552,
+          "aspect_ratio": 2.174099130636916,
+          "hard_failures": [],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 119089.12147591567,
+          "effective_edges": 8,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -255.76673655561126,
+            "best_rotation_degrees": 153.4809762692182,
+            "bounding_width": 525.6075366275018,
+            "bounding_height": 344.23326344438874,
+            "evaluated_angles": 66
+          },
+          "effective_width_mm": 233.69473482031523,
+          "aspect_ratio": 2.1805911035858934,
+          "hard_failures": [],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 86470.53283089964,
+          "effective_edges": 7,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -294.7108514290112,
+            "best_rotation_degrees": 59.98228285877278,
+            "bounding_width": 403.27859748612855,
+            "bounding_height": 305.2891485709888,
+            "evaluated_angles": 126
+          },
+          "effective_width_mm": 220.27117620135462,
+          "aspect_ratio": 1.782185038448424,
+          "hard_failures": [],
+          "circular_edges": 7
+        },
+        {
+          "area_mm2": 112502.43455844944,
+          "effective_edges": 8,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -141.08438830719115,
+            "best_rotation_degrees": 145.31361773795007,
+            "bounding_width": 498.5143456391006,
+            "bounding_height": 458.91561169280885,
+            "evaluated_angles": 176
+          },
+          "effective_width_mm": 225.675420462043,
+          "aspect_ratio": 2.2089882213064556,
+          "hard_failures": [],
+          "circular_edges": 8
+        }
+      ],
+      "full": [
+        {
+          "area_mm2": 173038.14258235932,
+          "effective_edges": 9,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -189.18618068320347,
+            "best_rotation_degrees": 170.4054838119667,
+            "bounding_width": 623.7563535441323,
+            "bounding_height": 410.8138193167965,
+            "evaluated_angles": 94
+          },
+          "effective_width_mm": 302.954525311723,
+          "aspect_ratio": 1.8853281695514716,
+          "hard_failures": [
+            "OUTSIDE_5_TO_8"
+          ],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 219157.77978471777,
+          "effective_edges": 8,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -77.15780734853979,
+            "best_rotation_degrees": 94.60734990901209,
+            "bounding_width": 628.0121964930311,
+            "bounding_height": 522.8421926514602,
+            "evaluated_angles": 94
+          },
+          "effective_width_mm": 348.97057892887443,
+          "aspect_ratio": 1.7996135904094694,
+          "hard_failures": [],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 161596.46624142159,
+          "effective_edges": 8,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -101.5184116254186,
+            "best_rotation_degrees": 61.20374109766881,
+            "bounding_width": 619.5408038501519,
+            "bounding_height": 498.4815883745814,
+            "evaluated_angles": 124
+          },
+          "effective_width_mm": 260.8326444960065,
+          "aspect_ratio": 2.375242581492348,
+          "hard_failures": [],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 219507.11234719426,
+          "effective_edges": 8,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -115.7217561485611,
+            "best_rotation_degrees": 22.574543506889825,
+            "bounding_width": 795.9089055708337,
+            "bounding_height": 484.2782438514389,
+            "evaluated_angles": 214
+          },
+          "effective_width_mm": 345.7463014379556,
+          "aspect_ratio": 1.836257195201492,
+          "hard_failures": [],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 281499.8964787366,
+          "effective_edges": 7,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -12.663036796251163,
+            "best_rotation_degrees": 159.09282418786262,
+            "bounding_width": 705.5146537986157,
+            "bounding_height": 587.3369632037488,
+            "evaluated_angles": 184
+          },
+          "effective_width_mm": 398.99936161932317,
+          "aspect_ratio": 1.7682099814278907,
+          "hard_failures": [],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 144978.45937180132,
+          "effective_edges": 7,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -185.53447826576485,
+            "best_rotation_degrees": 133.3611892936557,
+            "bounding_width": 585.6907646482036,
+            "bounding_height": 414.46552173423515,
+            "evaluated_angles": 208
+          },
+          "effective_width_mm": 275.998449176939,
+          "aspect_ratio": 1.9032252760903947,
+          "hard_failures": [],
+          "circular_edges": 7
+        },
+        {
+          "area_mm2": 297138.2637229897,
+          "effective_edges": 8,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -5.420751416751045,
+            "best_rotation_degrees": 141.59395623580224,
+            "bounding_width": 999.486539313175,
+            "bounding_height": 594.579248583249,
+            "evaluated_angles": 28
+          },
+          "effective_width_mm": 358.68991260917124,
+          "aspect_ratio": 2.3095121684829407,
+          "hard_failures": [],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 139868.07241596462,
+          "effective_edges": 8,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -165.20926238515494,
+            "best_rotation_degrees": 84.4990177835094,
+            "bounding_width": 716.3431482974441,
+            "bounding_height": 434.79073761484506,
+            "evaluated_angles": 112
+          },
+          "effective_width_mm": 253.64109768028953,
+          "aspect_ratio": 2.1740991272263446,
+          "hard_failures": [],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 119089.12139510717,
+          "effective_edges": 8,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -255.76673670053742,
+            "best_rotation_degrees": 153.4809762692182,
+            "bounding_width": 525.6075366275018,
+            "bounding_height": 344.2332632994626,
+            "evaluated_angles": 66
+          },
+          "effective_width_mm": 233.69473471290647,
+          "aspect_ratio": 2.180591104110692,
+          "hard_failures": [],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 86470.53279552866,
+          "effective_edges": 7,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -294.7108512794457,
+            "best_rotation_degrees": 59.98228285877278,
+            "bounding_width": 403.27859748612855,
+            "bounding_height": 305.2891487205543,
+            "evaluated_angles": 126
+          },
+          "effective_width_mm": 220.2711761112522,
+          "aspect_ratio": 1.7821850391774303,
+          "hard_failures": [],
+          "circular_edges": 7
+        },
+        {
+          "area_mm2": 112502.43461553585,
+          "effective_edges": 8,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -141.08438843028034,
+            "best_rotation_degrees": 145.3136177051688,
+            "bounding_width": 498.51434605589475,
+            "bounding_height": 458.91561156971966,
+            "evaluated_angles": 176
+          },
+          "effective_width_mm": 225.6754203878357,
+          "aspect_ratio": 2.208988223880082,
+          "hard_failures": [],
+          "circular_edges": 8
+        }
+      ],
+      "errors": [
+        [
+          "overlay",
+          1,
+          [
+            "OUTSIDE_5_TO_8"
+          ]
+        ]
+      ],
+      "anchors": [
+        [
+          6341.091288064784,
+          1334.917877
+        ],
+        [
+          5856.740756366255,
+          1272.787836
+        ],
+        [
+          5814.172877324143,
+          737.457834
+        ],
+        [
+          6217.177080278606,
+          565.8752495
+        ],
+        [
+          6405.475883344739,
+          909.8221475
+        ],
+        [
+          6218.127603262013,
+          211.74304170552222
+        ],
+        [
+          6856.011665326387,
+          340.41714146032757
+        ],
+        [
+          6470.251730076235,
+          351.7125360682104
+        ],
+        [
+          6957.967540712947,
+          634.4948661258206
+        ],
+        [
+          7392.493003592007,
+          386.487734358954
+        ],
+        [
+          7119.309273169116,
+          386.1958041488941
+        ]
+      ]
+    },
+    {
+      "path": [
+        147,
+        301,
+        473,
+        569,
+        34
+      ],
+      "seams": [
+        "0102000000220000002446CF2DC0B5B6407E6FD39FBD897A4015F9461C5DB9B6403CF25D61D1EA7A40E9ED37040FBDB64081E2AC548D4A7B40A024A2E5D5C0B6405040C079F1A87B403A9D85C0B1C4B640A70B98D0FD057C40B557E294A2C8B64087443459B2617C401454B862A8CCB640F0EA94130FBC7C405692072AC3D0B640E0FEB9FF13157D407A12D0EAF2D4B6405A80A31DC16C7D4082D411A537D9B6405C6F516D16C37D406CD8CC5891DDB640E6CBC3EE13187E40391E010600E2B640FA95FAA1B96B7E40E9A5AEAC83E6B64096CDF58607BE7E407B6FD54C1CEBB640BA72B59DFD0E7F40F07A75E6C9EFB640678539E69B5E7F4048C88E798CF4B6409C058260E2AC7F408357210664F9B6405AF38E0CD1F97F40195F551F563BB840010AFF9BF1CE89401AD49316A340B840B1C2E625AEF78940FD8A4B070546B84024B2B0C8BE1F8A40C3837CF17B4BB8405CD85C8423478A406DBE26D50751B8405935EB58DC6D8A40F83A4AB2A856B84019C95B46E9938A4067F9E6885E5CB8409E93AE4C4AB98A40B9F9FC582962B840E794E36BFFDD8A40EC3B8C220968B840F4CCFAA308028B4003C094E5FD6DB840C63BF4F465258B40FD8516A20774B8405DE1CF5E17488B40DA8D1158267AB840B7BD8DE11C6A8B4099D785075A80B840D5D02D7D768B8B403B6373B0A286B840B81AB03124AC8B40BF30DA52008DB8405F9B14FF25CC8B402740BAEE7293B840CA525BE57BEB8B4071911384FA99B840FA4084E4250A8C40",
+        "01020000000200000054FF209211C9B9404CA60A4605E1824071911384FA99B840FA4084E4250A8C40",
+        "01020000002200000052B9895A76D6B94099D53BDC5E8E95408F24D7104BD2B940EF4FC1AAC974954026684F4F09CEB94037F3C2199B5B95401784F215B1C9B94070BF4029D34295406178C06442C5B94099B43AD9712A95400445B93BBDC0B940B4D2B0297712954002EADC9A21BCB940C019A31AE3FA944058672B826FB7B940BD8911ACB5E3944008BDA4F1A6B2B940AC22FCDDEECC944012EB48E9C7ADB9408BE462B08EB6944076F11769D2A8B9405CCF452395A0944033D01171C6A3B9401DE3A436028B944049873601A49EB940D01F80EAD5759440BA1686196B99B9407485D73E10619440847E00BA1B94B9400914AB33B14C9440A7BEA5E2B58EB94090CBFAC8B838944024D775933989B94007ACC6FE262594404E1D87E6CD73B840BAE2DBB361599040250E821F3B6EB84023EC238A3646904055D7A7E09168B8407C1EE80072339040DF78F829D262B840C779281814219040C2F273FBFB5CB84003FEE4CF1C0F9040FE441A550F57B84060563B5018FB8F40946FEB360C51B8409D02A541C4D88F408572E7A0F24AB840BC0007743DB78F40CE4D0E93C244B840BD5061E783968F407101600D7C3EB840A0F2B39B97768F406E8DDC0F1F38B84066E6FE9078578F40C4F1839AAB31B8400E2C42C726398F40732E56AD212BB84098C37D3EA21B8F407D4353488124B84004ADB1F6EAFE8E40DF307B6BCA1DB84053E8DDEF00E38E409CF6CD16FD16B8408475022AE4C78E40B2944B4A1910B84097541FA594AD8E40",
+        "010200000002000000809C3061284BB740D9CF622982709840CE2E442091F3B74081B3C2DA1FFA9140",
+        "0102000000220000006A183E226200B640BC3FDEAB36FF8E40A659CE3D9D07B640B4411DFD51018F406DF030C1CE0EB6402AD43BD85E048F40BFDC65ACF615B6401BF7393D5D088F409C1E6DFF141DB64088AA172C4D0D8F4004B646BA2924B64072EED4A42E138F40F7A2F2DC342BB640D8C271A7011A8F4074E570673632B640BA27EE33C6218F407C7DC1592E39B640181D4A4A7C2A8F40106BE4B31C40B640F3A285EA23348F402EAED9750147B6404BB9A014BD3E8F40D846A19FDC4DB6401E609BC8474A8F400C353B31AE54B6406D977506C4568F40CC78A72A765BB640385F2FCE31648F401612E68B3462B64080B7C81F91728F40EB00F754E968B64045A041FBE1818F404B45DA85946FB64085199A6024928F40B8686F6DA788B740D98E5C3EA82A91409E5D7517A58FB7406EDF6095BC339140D908F8369896B7407043B29B553D9140686AF7CB809DB740E0BA5051734791404C8273D65EA4B740BE453CB61552914085506C5632ABB7400AE474CA3C5D914012D5E14BFBB1B740C295FA8DE8689140F40FD4B6B9B8B740E85ACD00197591402C0143976DBFB7407C33ED22CE819140B8A82EED16C6B7407D1F5AF4078F9140980697B8B5CCB740EC1E1475C69C9140CD1A7CF949D3B740C8311BA509AB914057E5DDAFD3D9B74012586F84D1B991403666BCDB52E0B740CA9110131EC99140699D177DC7E6B740EEDEFE50EFD89140F18AEF9331EDB740813F3A3E45E99140CE2E442091F3B74081B3C2DA1FFA9140",
+        "01020000000200000071911384FA99B840FA4084E4250A8C40B2944B4A1910B84097541FA594AD8E40",
+        "010200000002000000B2944B4A1910B84097541FA594AD8E40CE2E442091F3B74081B3C2DA1FFA9140"
+      ],
+      "stats": {
+        "added_length_mm": 3014.591103862056,
+        "max_internal_turn_deg": 1.0595702803822888,
+        "longest_run_mm": {
+          "1": 464.06834003445243,
+          "5": 493.5066773260788,
+          "10": 531.1567996400001
+        }
+      },
+      "min_junction_deg": 41.3853055642437,
+      "accepted": [
+        0,
+        2,
+        4
+      ],
+      "rejected": [
+        {
+          "branch": 3,
+          "errors": [
+            [
+              "OUTSIDE_5_TO_8",
+              "CIRCULAR_EDGES"
+            ],
+            [
+              "OUTSIDE_5_TO_8",
+              "CIRCULAR_EDGES"
+            ]
+          ],
+          "wkb": "010200000022000000809C3061284BB740D9CF622982709840CF4B7B041B4BB740198E3D562354984056DB40B8454BB74095D06CD31F389840154B817CA84BB7404C97F0A0771C98400B9B3C51434CB74040E2C8BE2A0198403ACB7236164DB74070B1F52C39E69740A0DB232C214EB740DA0477EBA2CB97403ECC4F32644FB74081DC4CFA67B19740149DF648DF50B7406438775988979740224E18709252B7408218F608047E974068DFB4A77D54B740DC7CC908DB649740E650CCEFA056B7407265F1580D4C97409BA25E48FC58B74043D26DF99A33974089D46BB18F5BB74050C33EEA831B9740AEE6F32A5B5EB7409938642BC80397400BD9F6B45E61B7401F32DEBC67EC9640A0AB744F9A64B740DFAFAC9E62D59640870494BF02D7B7407EA778D483C79340EAD39D8AA3DAB7404FD4B62BAEAD9340F076526A05DEB7401C9971087293934097EDB15E28E1B740E8F5A86ACF789340E237BC670CE4B740B2EA5C52C65D9340CE557185B1E6B7407A778DBF564293405D47D1B717E9B740409C3AB2802693408D0CDCFE3EEBB7400359642A440A934060A5915A27EDB740C4AD0A28A1ED9240D611F2CAD0EEB740839A2DAB97D09240EE51FD4F3BF0B740401FCDB327B39240A965B3E966F1B740FC3BE94151959240054D149853F2B740B4F08155147792400408205B01F3B7406A3D97EE70589240A596D63270F3B7401F22290D67399240E9F8371FA0F3B740D19E37B1F6199240CE2E442091F3B74081B3C2DA1FFA9140"
+        },
+        {
+          "branch": 1,
+          "errors": [
+            [
+              "OUTSIDE_5_TO_8",
+              "CIRCULAR_EDGES"
+            ]
+          ],
+          "wkb": "01020000002200000054FF209211C9B9404CA60A4605E1824062A8F2109DC5B940378F3D7DDA0A83403D8BD7FB18C2B940B8223FDA2E348340E3A7CF5285BEB940CE600F5D025D834054FEDA15E2BAB9407A49AE0555858340928EF9442FB7B940BDDC1BD426AD83409B582BE06CB3B940951A58C877D48340705C70E79AAFB940030363E247FB8340119AC85AB9ABB94007963C22972184407E11343AC8A7B940A0D3E48765478440B6C2B285C7A3B940D0BB5B13B36C8440BAAD443DB79FB940954EA1C47F9184408AD2E960979BB940F08BB59BCBB584402631A2F06797B940E273989896D984408DC96DEC2893B94068064ABBE0FC8440C09B4C54DA8EB9408543CA03AA1F8540BFA73E287C8AB940382B1972F24185409E136E904CF6B840E67C691A85BC8940043A1845FCF0B840C3297D8B25E58940349AD5659CEBB84036815F22450D8A403134A6F22CE6B840408310DFE3348A40F8078AEBADE0B840DE2F90C1015C8A408D1581501FDBB8401387DEC99E828A40ED5C8B2181D5B840DE88FBF7BAA88A4018DEA85ED3CFB8403E35E74B56CE8A401099D90716CAB840358CA1C570F38A40D38D1D1D49C4B840C18D2A650A188B4062BC749E6CBEB840E339822A233C8B40BC24DF8B80B8B8409B90A815BB5F8B40E3C65CE584B2B840E8919D26D2828B40D4A2EDAA79ACB840CC3D615D68A58B4092B891DC5EA6B8404694F3B97DC78B401B08497A34A0B8405595543C12E98B4071911384FA99B840FA4084E4250A8C40"
+        }
+      ],
+      "local": [
+        {
+          "area_mm2": 219438.54779419332,
+          "effective_edges": 8,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -174.48290200451538,
+            "best_rotation_degrees": 38.38521845123639,
+            "bounding_width": 728.6134539958684,
+            "bounding_height": 425.5170979954846,
+            "evaluated_angles": 218
+          },
+          "effective_width_mm": 318.5799063704176,
+          "aspect_ratio": 2.162101907519618,
+          "hard_failures": [],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 202494.13350201232,
+          "effective_edges": 7,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -54.72837171957781,
+            "best_rotation_degrees": 105.74167192060354,
+            "bounding_width": 742.7472837394113,
+            "bounding_height": 545.2716282804222,
+            "evaluated_angles": 112
+          },
+          "effective_width_mm": 335.2778462852444,
+          "aspect_ratio": 1.8013691863245245,
+          "hard_failures": [],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 186373.3019087601,
+          "effective_edges": 8,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -62.70935796362755,
+            "best_rotation_degrees": 169.5963964473973,
+            "bounding_width": 673.9206345802122,
+            "bounding_height": 537.2906420363724,
+            "evaluated_angles": 174
+          },
+          "effective_width_mm": 303.13221349076923,
+          "aspect_ratio": 2.0282408152850957,
+          "hard_failures": [],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 193661.33265656003,
+          "effective_edges": 8,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -141.0486952176634,
+            "best_rotation_degrees": 47.79493254991898,
+            "bounding_width": 646.082865890352,
+            "bounding_height": 458.9513047823366,
+            "evaluated_angles": 256
+          },
+          "effective_width_mm": 357.23221835315337,
+          "aspect_ratio": 1.5175453387667341,
+          "hard_failures": [],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 252832.08157368368,
+          "effective_edges": 8,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -67.3570967803771,
+            "best_rotation_degrees": 44.30736365579408,
+            "bounding_width": 743.7780312758914,
+            "bounding_height": 532.6429032196229,
+            "evaluated_angles": 126
+          },
+          "effective_width_mm": 339.92948291306016,
+          "aspect_ratio": 2.1880362506421616,
+          "hard_failures": [],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 144978.459472889,
+          "effective_edges": 6,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -185.53447760137715,
+            "best_rotation_degrees": 133.36118949362807,
+            "bounding_width": 585.690765278764,
+            "bounding_height": 414.46552239862285,
+            "evaluated_angles": 208
+          },
+          "effective_width_mm": 275.9984495271484,
+          "aspect_ratio": 1.9032252725875014,
+          "hard_failures": [],
+          "circular_edges": 7
+        },
+        {
+          "area_mm2": 297138.26378118084,
+          "effective_edges": 8,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -5.420751385763197,
+            "best_rotation_degrees": 141.59395623276293,
+            "bounding_width": 999.4865393171203,
+            "bounding_height": 594.5792486142368,
+            "evaluated_angles": 32
+          },
+          "effective_width_mm": 358.6899126794166,
+          "aspect_ratio": 2.3095121680306487,
+          "hard_failures": [],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 139868.0721965496,
+          "effective_edges": 8,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -165.20926276343198,
+            "best_rotation_degrees": 84.49901531186909,
+            "bounding_width": 716.3431502551668,
+            "bounding_height": 434.790737236568,
+            "evaluated_angles": 112
+          },
+          "effective_width_mm": 253.64109728239552,
+          "aspect_ratio": 2.174099130636916,
+          "hard_failures": [],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 119089.12147591567,
+          "effective_edges": 8,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -255.76673655561126,
+            "best_rotation_degrees": 153.4809762692182,
+            "bounding_width": 525.6075366275018,
+            "bounding_height": 344.23326344438874,
+            "evaluated_angles": 66
+          },
+          "effective_width_mm": 233.69473482031523,
+          "aspect_ratio": 2.1805911035858934,
+          "hard_failures": [],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 86470.53283089964,
+          "effective_edges": 7,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -294.7108514290112,
+            "best_rotation_degrees": 59.98228285877278,
+            "bounding_width": 403.27859748612855,
+            "bounding_height": 305.2891485709888,
+            "evaluated_angles": 126
+          },
+          "effective_width_mm": 220.27117620135462,
+          "aspect_ratio": 1.782185038448424,
+          "hard_failures": [],
+          "circular_edges": 7
+        },
+        {
+          "area_mm2": 112502.43455844944,
+          "effective_edges": 8,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -141.08438830719115,
+            "best_rotation_degrees": 145.31361773795007,
+            "bounding_width": 498.5143456391006,
+            "bounding_height": 458.91561169280885,
+            "evaluated_angles": 176
+          },
+          "effective_width_mm": 225.675420462043,
+          "aspect_ratio": 2.2089882213064556,
+          "hard_failures": [],
+          "circular_edges": 8
+        }
+      ],
+      "full": [
+        {
+          "area_mm2": 219438.5475365802,
+          "effective_edges": 8,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -174.48290162635158,
+            "best_rotation_degrees": 38.38522018613286,
+            "bounding_width": 728.613443453547,
+            "bounding_height": 425.5170983736484,
+            "evaluated_angles": 218
+          },
+          "effective_width_mm": 318.5799060323958,
+          "aspect_ratio": 2.162101909569482,
+          "hard_failures": [],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 202494.13350478845,
+          "effective_edges": 7,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -54.72837192706902,
+            "best_rotation_degrees": 105.74167192060354,
+            "bounding_width": 742.7472837394113,
+            "bounding_height": 545.271628072931,
+            "evaluated_angles": 112
+          },
+          "effective_width_mm": 335.27784648627966,
+          "aspect_ratio": 1.8013691841889898,
+          "hard_failures": [],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 186373.3017602554,
+          "effective_edges": 9,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -62.70935840271022,
+            "best_rotation_degrees": 169.5963964473973,
+            "bounding_width": 673.9206345802122,
+            "bounding_height": 537.2906415972898,
+            "evaluated_angles": 174
+          },
+          "effective_width_mm": 303.13221343467075,
+          "aspect_ratio": 2.02824081441967,
+          "hard_failures": [
+            "OUTSIDE_5_TO_8"
+          ],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 193661.33284203784,
+          "effective_edges": 8,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -141.04869495629782,
+            "best_rotation_degrees": 47.79493254991898,
+            "bounding_width": 646.082865890352,
+            "bounding_height": 458.9513050437022,
+            "evaluated_angles": 256
+          },
+          "effective_width_mm": 357.23221849869765,
+          "aspect_ratio": 1.51754533898359,
+          "hard_failures": [],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 252832.0817907677,
+          "effective_edges": 8,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -67.35709665738386,
+            "best_rotation_degrees": 44.307363629348366,
+            "bounding_width": 743.7780315315304,
+            "bounding_height": 532.6429033426161,
+            "evaluated_angles": 126
+          },
+          "effective_width_mm": 339.92948308809696,
+          "aspect_ratio": 2.188036250267499,
+          "hard_failures": [],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 144978.45937180132,
+          "effective_edges": 7,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -185.53447826576485,
+            "best_rotation_degrees": 133.3611892936557,
+            "bounding_width": 585.6907646482036,
+            "bounding_height": 414.46552173423515,
+            "evaluated_angles": 208
+          },
+          "effective_width_mm": 275.998449176939,
+          "aspect_ratio": 1.9032252760903947,
+          "hard_failures": [],
+          "circular_edges": 7
+        },
+        {
+          "area_mm2": 297138.2637229897,
+          "effective_edges": 8,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -5.420751416751045,
+            "best_rotation_degrees": 141.59395623580224,
+            "bounding_width": 999.486539313175,
+            "bounding_height": 594.579248583249,
+            "evaluated_angles": 28
+          },
+          "effective_width_mm": 358.68991260917124,
+          "aspect_ratio": 2.3095121684829407,
+          "hard_failures": [],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 139868.07241596462,
+          "effective_edges": 8,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -165.20926238515494,
+            "best_rotation_degrees": 84.4990177835094,
+            "bounding_width": 716.3431482974441,
+            "bounding_height": 434.79073761484506,
+            "evaluated_angles": 112
+          },
+          "effective_width_mm": 253.64109768028953,
+          "aspect_ratio": 2.1740991272263446,
+          "hard_failures": [],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 119089.12139510717,
+          "effective_edges": 8,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -255.76673670053742,
+            "best_rotation_degrees": 153.4809762692182,
+            "bounding_width": 525.6075366275018,
+            "bounding_height": 344.2332632994626,
+            "evaluated_angles": 66
+          },
+          "effective_width_mm": 233.69473471290647,
+          "aspect_ratio": 2.180591104110692,
+          "hard_failures": [],
+          "circular_edges": 8
+        },
+        {
+          "area_mm2": 86470.53279552866,
+          "effective_edges": 7,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -294.7108512794457,
+            "best_rotation_degrees": 59.98228285877278,
+            "bounding_width": 403.27859748612855,
+            "bounding_height": 305.2891487205543,
+            "evaluated_angles": 126
+          },
+          "effective_width_mm": 220.2711761112522,
+          "aspect_ratio": 1.7821850391774303,
+          "hard_failures": [],
+          "circular_edges": 7
+        },
+        {
+          "area_mm2": 112502.43461553585,
+          "effective_edges": 8,
+          "stock_fits": true,
+          "stock_fit": {
+            "fits": true,
+            "best_violation": -141.08438843028034,
+            "best_rotation_degrees": 145.3136177051688,
+            "bounding_width": 498.51434605589475,
+            "bounding_height": 458.91561156971966,
+            "evaluated_angles": 176
+          },
+          "effective_width_mm": 225.6754203878357,
+          "aspect_ratio": 2.208988223880082,
+          "hard_failures": [],
+          "circular_edges": 8
+        }
+      ],
+      "errors": [
+        [
+          "overlay",
+          3,
+          [
+            "OUTSIDE_5_TO_8"
+          ]
+        ]
+      ],
+      "anchors": [
+        [
+          6294.512232969435,
+          599.5049180000001
+        ],
+        [
+          6444.018999225862,
+          990.8352345000001
+        ],
+        [
+          6284.3047608247625,
+          1265.0618724713888
+        ],
+        [
+          5863.585662986486,
+          1286.7609459999999
+        ],
+        [
+          5933.669639907941,
+          789.167901
+        ],
+        [
+          6218.127603262013,
+          211.74304170552222
+        ],
+        [
+          6856.011665326387,
+          340.41714146032757
+        ],
+        [
+          6470.251730076235,
+          351.7125360682104
+        ],
+        [
+          6957.967540712947,
+          634.4948661258206
+        ],
+        [
+          7392.493003592007,
+          386.487734358954
+        ],
+        [
+          7119.309273169116,
+          386.1958041488941
+        ]
+      ]
+    }
+  ]
+}

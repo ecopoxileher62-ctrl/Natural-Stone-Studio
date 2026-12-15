@@ -1,0 +1,13 @@
+test_fixed_curve_set (test_joint_select.CurveFixtureTests.test_fixed_curve_set) ... ok
+test_bulge_fixture_present (test_joint_select.JointSelectionTests.test_bulge_fixture_present) ... ok
+test_bulge_generation_passes_every_gate (test_joint_select.JointSelectionTests.test_bulge_generation_passes_every_gate)
+The real generator entry produces a passing layout for bulge. ... ok
+test_plan_slides_finds_the_two_long_boundary_edges (test_joint_select.JointSelectionTests.test_plan_slides_finds_the_two_long_boundary_edges)
+The bulge layout has source-bound edges past the merge window. ... ok
+test_source_bound_edge_arc_is_measured_on_the_curve (test_joint_select.JointSelectionTests.test_source_bound_edge_arc_is_measured_on_the_curve)
+The arc of a source-bound edge is the curve arc, not the chord. ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 480.139s
+
+OK

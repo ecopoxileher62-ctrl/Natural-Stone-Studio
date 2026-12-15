@@ -1,0 +1,25 @@
+{
+  "author_name": "Codex",
+  "endpoint": "Codex Desktop Windows",
+  "session_id": "AB-HANDOFF-AUDIT-01a26cea",
+  "timestamp": "2026-12-13T20:10:21+08:00",
+  "task": "AB-HANDOFF-AUDIT",
+  "issue": 6,
+  "pull_request": 43,
+  "branch": "codex/g0-pin-corners",
+  "base_sha": "11ba51f3350b4dd4c97112fc3b6ccba6484a5a53",
+  "summary": "Recover historical handoff splits and check nested output provenance.",
+  "files": [
+    "HANDOFF.md",
+    "development/records/AB-VISUAL-RESTORE/NSS-Handoff-manifest.json",
+    "development/records/AB-VISUAL-RESTORE/README.md",
+    "development/records/AB-VISUAL-RESTORE/handoff-provenance.json",
+    "development/records/AB-VISUAL-RESTORE/handoff-recovery.txt",
+    "development/records/AB-VISUAL-RESTORE/inspect_handoff.py",
+    "development/records/AB-VISUAL-RESTORE/recover_handoff.py",
+    "development/updates/AB-HANDOFF-AUDIT-Codex-01.json"
+  ],
+  "validation": [
+    "14/14 split checks, whole hash and all 337 ZIP CRC checks passed. 43 containers and 2460 file entries searched with no known exact matches. Historical A/B CAD and seed belong to the earlier STYLE_DENSE/STYLE_LARGE runs. No generation run."
+  ]
+}

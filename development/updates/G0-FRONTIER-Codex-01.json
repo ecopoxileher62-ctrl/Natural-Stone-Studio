@@ -1,0 +1,45 @@
+{
+  "author_name": "Codex",
+  "endpoint": "Codex Desktop Windows",
+  "session_id": "G0-FRONTIER-01a26cea",
+  "timestamp": "2026-12-13T16:38:16+08:00",
+  "task": "G0-FRONTIER",
+  "issue": 6,
+  "pull_request": 43,
+  "branch": "codex/g0-pin-corners",
+  "base_sha": "ebae9ca05968d8b2b758a74f8765fd58da4955c6",
+  "summary": "Run bounded pre-freeze admission and rollback on recovered growth, verify the exact five archived B stones, and test the reversible representation of three observed gradual bends.",
+  "files": [
+    "HANDOFF.md",
+    "TASK-BOARD.md",
+    "development/NEXT-ACTIONS.json",
+    "development/records/G0-PIN-CORNERS/frontier/A-prefix.json",
+    "development/records/G0-PIN-CORNERS/frontier/A-prefix.txt",
+    "development/records/G0-PIN-CORNERS/frontier/A.json",
+    "development/records/G0-PIN-CORNERS/frontier/A.txt",
+    "development/records/G0-PIN-CORNERS/frontier/B-prefix.json",
+    "development/records/G0-PIN-CORNERS/frontier/B-prefix.txt",
+    "development/records/G0-PIN-CORNERS/frontier/B.json",
+    "development/records/G0-PIN-CORNERS/frontier/B.txt",
+    "development/records/G0-PIN-CORNERS/frontier/README.md",
+    "development/records/G0-PIN-CORNERS/frontier/curvature.json",
+    "development/records/G0-PIN-CORNERS/frontier/curvature.py",
+    "development/records/G0-PIN-CORNERS/frontier/curvature.txt",
+    "development/records/G0-PIN-CORNERS/frontier/run.py",
+    "development/records/G0-PIN-CORNERS/frontier/shared-curve.json",
+    "development/records/G0-PIN-CORNERS/frontier/shared-curve.txt",
+    "development/records/G0-PIN-CORNERS/frontier/shared_curve.py",
+    "development/updates/G0-FRONTIER-Codex-01.json"
+  ],
+  "validation": [
+    "Verified five exact archived B WKB hashes and current A/B reference SHA-256 in each growth trial.",
+    "Four fixed 6 m² runs (A 1022 and B 1020, each with two rollback policies), eight rejects per failing frontier, 28.67 to 30.64 seconds each. Each committed one S and one M then stopped at P. Exact face set restored on all 32 rejects. No earlier admissible prefix found. Four complete layouts FAIL.",
+    "Measured the G008 and G012 archived turns. Three shared cubic representations pass endpoint, reversal and direction checks. Sampled Hausdorff distance 0.1391 to 0.2189 mm. Original geometry stays unchanged.",
+    "Full A/B geometry, CAD round trip, visual and exact 120 m² remain NOT VERIFIED; no large generation or product source edit."
+  ],
+  "bug_origin": "Issue #6 and PRs #38/#42/#43. Reproduced excessive real effective edges before the recovered growth freezes its first P candidate. Introducing commit not located. Diagnostic only.",
+  "cost_record": {
+    "extra_paid_resources_started": false,
+    "usage_tokens_credits_cost": "Platform did not provide"
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "gate": "DXF_CAD_PREFLIGHT_V1",
+  "source": "/mnt/data/pr43_evidence/rectangular_verified/A-frozen-DERIVED-NOT-ORIGINAL.dxf",
+  "units": "mm",
+  "stock_mm": [
+    1200,
+    600
+  ],
+  "boundary_area_mm2": 120000000.0,
+  "seam_entities": 351,
+  "duplicate_seam_entities": 0,
+  "enclosed_faces": 78,
+  "outside_polygonized_area_mm2": 0.0,
+  "uncovered_area_mm2": 0.0,
+  "excess_area_mm2": 0.0,
+  "nodes_degree_four_plus": 21,
+  "sample_four_way_nodes": [
+    [
+      11168.089595,
+      8486.043522
+    ],
+    [
+      10147.612959,
+      236.741822
+    ],
+    [
+      11631.810719,
+      8146.019667
+    ],
+    [
+      10470.093457,
+      5553.630965
+    ],
+    [
+      2310.542101,
+      3326.256443
+    ],
+    [
+      8538.913572,
+      742.840251
+    ],
+    [
+      8588.018947,
+      9437.1185
+    ],
+    [
+      10725.096216,
+      7429.708765
+    ],
+    [
+      9429.288757,
+      7893.025412
+    ],
+    [
+      5499.106848,
+      3506.255796
+    ],
+    [
+      816.607748,
+      3805.054882
+    ],
+    [
+      5485.1451,
+      6190.466651
+    ],
+    [
+      2613.874921,
+      4848.079962
+    ],
+    [
+      2032.660827,
+      6141.580762
+    ],
+    [
+      1492.050557,
+      7173.375632
+    ],
+    [
+      6711.177993,
+      8882.87604
+    ],
+    [
+      8745.793335,
+      4935.803161
+    ],
+    [
+      4941.434366,
+      1785.285849
+    ],
+    [
+      9321.530588,
+      5597.064639
+    ],
+    [
+      4696.155925,
+      4918.053587
+    ]
+  ],
+  "number_entities": 0,
+  "text_number_entities": 0,
+  "stock_fit_pass": 1,
+  "stock_fit_fail": 77,
+  "problems": [
+    "FOUR_OR_MORE_WAY_NODES",
+    "FACE_COUNT_DIFFERS_FROM_SOURCE_GEOMETRY",
+    "STOCK_FIT_FAILED",
+    "NUMBERING_MISSING_OR_INCOMPLETE"
+  ],
+  "preflight_passed": false,
+  "full_construction_approved": false,
+  "not_yet_checked": [
+    "true-effective-edge-count",
+    "minimum-effective-neck-width",
+    "shared-seam-owner-uniqueness",
+    "numbering-prefix-semantics",
+    "joint-style-visual-regression",
+    "full-software-user-workflow"
+  ]
+}

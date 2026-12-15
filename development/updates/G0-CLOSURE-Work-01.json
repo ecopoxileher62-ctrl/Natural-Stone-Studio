@@ -1,0 +1,47 @@
+{
+  "author_name": "WorkBuddy",
+  "endpoint": "WorkBuddy Windows",
+  "session_id": "NSS-WB-20261215-G0-CLOSURE",
+  "timestamp": "2026-12-15T02:50:19+08:00",
+  "task": "G0-CLOSURE",
+  "issue": 6,
+  "branch": "feature/g0-d15-integration",
+  "base_sha": "20141597f7d235c76896cc87d3745b5b10947767",
+  "summary": "G0 收尾：曲线与大样加入确定性 seed 恢复，原 2 例曲线失败与 2 组大样三岔点失败全部关闭；本机 AutoCAD 2024 真实回读 120 m2 施工 DXF，目标 CAD 完成标准由 NOT VERIFIED 改为 PASS；G0 11 项完成标准全部 PASS。",
+  "files": [
+    "development/records/G0-CLOSURE/README.md",
+    "development/records/G0-CLOSURE/baseline_after_seed_recovery.json",
+    "development/records/G0-CLOSURE/test_joint_select_final.log",
+    "development/records/G0-CLOSURE/test_large_sample_final.log",
+    "development/records/G0-CLOSURE/full_regression.log",
+    "development/records/G0-CLOSURE/seed7-120m2-report.json",
+    "development/records/G0-CLOSURE/seed999-61m2-report.json",
+    "development/records/G0-CLOSURE/accoreconsole.log",
+    "development/records/G0-CLOSURE/accoreconsole-layers.log",
+    "development/records/G0-CURVE-SUPPORT/G0-SUMMARY.md",
+    "development/records/G0-CURVE-SUPPORT/G0-ISSUE6-UPDATE.md",
+    "development/records/G0-FIVE-JUNCTIONS/large_sample.py",
+    "development/records/G0-FIVE-JUNCTIONS/test_large_sample.py",
+    "development/records/G0-FIVE-JUNCTIONS/large/A-120m2-seed23-autocad-readback.json",
+    "development/records/G0-LIVE-REGION/curve_trial.py",
+    "development/records/G0-LIVE-REGION/test_joint_select.py",
+    "CHANGELOG.md",
+    ".gitignore",
+    "development/updates/G0-CLOSURE-Work-01.json"
+  ],
+  "validation": [
+    "曲线固定集 6 fixture x 8 seed = 48 PASS / 0 FAIL / 0 崩溃；baseline_after_seed_recovery.json",
+    "曲线单测 5/5 PASS；test_joint_select_final.log",
+    "大样门禁与施工 DXF 3 case x 2 测试 PASS；test_large_sample_final.log",
+    "治理 29/29、拓扑 2/2、native/regions 10/10、junction 策略 6/6 PASS；full_regression.log",
+    "ABCDE seed 999 重生成 A-E 全 local_pass true；G0-CLOSURE/five-styles/",
+    "AutoCAD 2024 accoreconsole U.61.0.0 回读：2939 实体、边界闭合 1、开放共享缝 2177、唯一编号 761、图层色 4/251/7",
+    "ABCDE 锁定视觉目录、源 DXF、A-field 1.0、分级阈值和视觉验收基线未修改"
+  ],
+  "bug_origin": "非新增缺陷。原失败由固定 seed 的局部几何构型触发；收尾采用确定性 seed 恢复而非放宽硬门，所有失败尝试和生效 seed 均写入报告。目标 CAD 此前判为未安装，实为环境发现不完整；本机 AutoCAD 2024 存在并完成真实回读。",
+  "cost_record": {
+    "extra_paid_resources_started": false,
+    "usage_tokens_credits_cost": "未提供；平台未暴露实际账单，不编造",
+    "execution": "单一执行端；无子代理并发；长任务包含曲线 48 例、大样 3 case 与 AutoCAD 回读"
+  }
+}

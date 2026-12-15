@@ -1,0 +1,38 @@
+{
+  "author_name": "Codex",
+  "endpoint": "Codex Desktop Windows",
+  "session_id": "G0-SEAM-FRONT-01a26cea",
+  "timestamp": "2026-12-13T17:17:39+08:00",
+  "task": "G0-SEAM-FRONT",
+  "issue": 6,
+  "pull_request": 43,
+  "branch": "codex/g0-pin-corners",
+  "base_sha": "2b18ca1b4307cbcad52e82177f2a5eb00312772b",
+  "summary": "Construct a shared cut at each archived first-large failure frontier and exercise exact B pins in place.",
+  "files": [
+    "HANDOFF.md",
+    "TASK-BOARD.md",
+    "development/NEXT-ACTIONS.json",
+    "development/records/G0-PIN-CORNERS/frontier/SEAM-CONSTRUCTION.md",
+    "development/records/G0-PIN-CORNERS/frontier/construct-seam.json",
+    "development/records/G0-PIN-CORNERS/frontier/construct_seam.py",
+    "development/records/G0-PIN-CORNERS/frontier/construct_seam.txt",
+    "development/records/G0-PIN-CORNERS/frontier/place-pins-rim.json",
+    "development/records/G0-PIN-CORNERS/frontier/place-pins-rim.txt",
+    "development/records/G0-PIN-CORNERS/frontier/place-pins.json",
+    "development/records/G0-PIN-CORNERS/frontier/place_pins.py",
+    "development/records/G0-PIN-CORNERS/frontier/place_pins.txt",
+    "development/updates/G0-SEAM-FRONT-Codex-01.json"
+  ],
+  "validation": [
+    "Direct construction replays fixed A/B first-P scenes at 6 m². B P1 has seven effective edges and passes local grading, connected remainder and area reserve. A P1 has seven edges and passes the same conditions after an existing 10701.290 mm² sealed pocket is assigned to the still-qualified small stone before freeze.",
+    "B in-place fixed-pins trials preserve all five exact WKB hashes and have no differential pin contact loss or gain. Per-pin stock-grade small neighbour counts unchanged. Archived G009/G004 interface already misses G004 for 1.626 mm and still needs closure repair.",
+    "B pinned G011 measured 25 and 12 effective edges in the two constructions. The second G011 is also 1813.240 mm long. Locked G008 and G012 remain at 10 and 9 edges. Full new A/B layouts and CAD remain NOT VERIFIED. No 120 m² run.",
+    "29 governance unit tests, governance verifier, attribution verifier, staged diff check and independent JSON evidence checks passed."
+  ],
+  "bug_origin": "Issue #6 and PRs #38/#43. Local early large-stone rejection reproduced and bypassed on the archived unpinned snapshots. Locked outline conflicts and incomplete B archive seam mapping remain open.",
+  "cost_record": {
+    "extra_paid_resources_started": false,
+    "usage_tokens_credits_cost": "Platform did not provide"
+  }
+}

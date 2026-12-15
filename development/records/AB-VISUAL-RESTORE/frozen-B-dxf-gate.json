@@ -1,0 +1,115 @@
+{
+  "gate": "DXF_CAD_PREFLIGHT_V1",
+  "source": "/mnt/data/pr43_evidence/rectangular_verified/B-frozen-DERIVED-NOT-ORIGINAL.dxf",
+  "units": "mm",
+  "stock_mm": [
+    1200,
+    600
+  ],
+  "boundary_area_mm2": 120000000.0,
+  "seam_entities": 294,
+  "duplicate_seam_entities": 0,
+  "enclosed_faces": 75,
+  "outside_polygonized_area_mm2": 0.0,
+  "uncovered_area_mm2": 0.0,
+  "excess_area_mm2": 0.0,
+  "nodes_degree_four_plus": 19,
+  "sample_four_way_nodes": [
+    [
+      319.800556,
+      4281.510307
+    ],
+    [
+      571.627041,
+      4850.207192
+    ],
+    [
+      4274.410576,
+      1365.572548
+    ],
+    [
+      3401.163691,
+      1091.036725
+    ],
+    [
+      9172.963587,
+      7541.676967
+    ],
+    [
+      8116.181377,
+      7008.828554
+    ],
+    [
+      10556.50219,
+      4811.03216
+    ],
+    [
+      10693.263372,
+      4127.947321
+    ],
+    [
+      1607.148677,
+      2746.567989
+    ],
+    [
+      9814.234199,
+      9827.15247
+    ],
+    [
+      9640.647973,
+      8824.973509
+    ],
+    [
+      7003.285015,
+      4056.258668
+    ],
+    [
+      6382.780358,
+      2985.184628
+    ],
+    [
+      279.646255,
+      1608.293695
+    ],
+    [
+      1470.343615,
+      2124.279059
+    ],
+    [
+      3125.838011,
+      9252.782329
+    ],
+    [
+      5417.142015,
+      7728.23469
+    ],
+    [
+      5737.21015,
+      9230.048989
+    ],
+    [
+      2645.933647,
+      1915.698027
+    ]
+  ],
+  "number_entities": 0,
+  "text_number_entities": 0,
+  "stock_fit_pass": 0,
+  "stock_fit_fail": 75,
+  "problems": [
+    "FOUR_OR_MORE_WAY_NODES",
+    "FACE_COUNT_DIFFERS_FROM_SOURCE_GEOMETRY",
+    "STOCK_FIT_FAILED",
+    "NUMBERING_MISSING_OR_INCOMPLETE"
+  ],
+  "preflight_passed": false,
+  "full_construction_approved": false,
+  "not_yet_checked": [
+    "true-effective-edge-count",
+    "minimum-effective-neck-width",
+    "shared-seam-owner-uniqueness",
+    "numbering-prefix-semantics",
+    "joint-style-visual-regression",
+    "full-software-user-workflow"
+  ]
+}

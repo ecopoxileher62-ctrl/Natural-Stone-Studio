@@ -1,0 +1,285 @@
+--- a/natural_stone_studio/core/seam_shaper.py
++++ b/natural_stone_studio/core/seam_shaper.py
+@@ -69,7 +69,7 @@
+         a, b = coords[0], coords[-1]
+         dx, dy = b[0] - a[0], b[1] - a[1]
+         chord = hypot(dx, dy)
+-        if chord < 160:
++        if chord < 160 and len(coords) > 2:
+             return line
+         nx, ny = -dy / chord, dx / chord
+         offsets = []
+@@ -81,7 +81,11 @@
+         height = (sum(off * basis for off, basis in offsets) / denom) if denom else 0.0
+         # Add a restrained low-frequency irregularity when the source is nearly
+         # straight; retain the source's bend direction when it is already clear.
+-        natural = min(44.0, chord * .075) * rng.uniform(.35, .72)
++        # The amplitude follows the chord, so a long seam keeps the same bow
++        # ratio as a short one and never flattens into a straight line.
++        # The factor is set so that the measured bow of the shaped seam stays
++        # inside the natural range of the reference image it was learned from.
++        natural = chord * .115 * rng.uniform(.45, .85)
+         if abs(height) < 5.0:
+             height = natural * rng.choice((-1.0, 1.0))
+         else:
+@@ -134,6 +138,107 @@
+     return LineString(out)
+ 
+ 
++def _rebuild(boundary, source_ids, source_geometries, source_index, source_points, shaped):
++    """Rebuild the stone faces from one set of shared seams."""
++    faces, dangles, cuts, invalid = polygonize_paving(boundary, shaped.values())
++    if dangles.length > 1e-4 or cuts.length > 1e-4 or invalid.length > 1e-4:
++        return None
++    regions = [p for p in faces.geoms if p.area > 1e-2 and boundary.covers(p.representative_point())]
++    if len(regions) != len(source_ids):
++        return None
++    regions.sort(key=lambda p: (p.centroid.x, p.centroid.y))
++    remaining = set(source_ids)
++    rebuilt = {}
++    for region in regions:
++        hits = [int(i) for i in source_points.query(region, predicate="covers")
++                if source_ids[int(i)] in remaining]
++        if len(hits) == 1:
++            chosen = hits[0]
++        else:
++            nearby = source_index.query(region, predicate="intersects")
++            scored = [(region.intersection(source_geometries[int(i)]).area, int(i))
++                      for i in nearby if source_ids[int(i)] in remaining]
++            if not scored:
++                return None
++            _, chosen = max(scored, key=lambda item: (item[0], -item[1]))
++        sid = source_ids[chosen]
++        rebuilt[sid] = region
++        remaining.remove(sid)
++    if len(rebuilt) != len(source_ids) or remaining:
++        return None
++    return rebuilt
++
++
++def _hard_failures(rebuilt, *, max_aspect_ratio=2.6, max_stock_length_mm=1800.0,
++                   max_stock_width_mm=1200.0, min_stock_width_mm=200.0,
++                   min_effective_edges=5):
++    """The stone gates that the shared seam shaping may not break."""
++    from .semantic_geometry import semantic_edge_count
++    from math import hypot
++    failures = {}
++    for sid, stone in rebuilt.items():
++        reasons = []
++        if semantic_edge_count(stone) < min_effective_edges:
++            reasons.append("UNDER_EFFECTIVE_EDGES")
++        rect = list(stone.minimum_rotated_rectangle.exterior.coords)
++        sides = [hypot(rect[i + 1][0] - rect[i][0], rect[i + 1][1] - rect[i][1]) for i in range(4)]
++        major, minor = max(sides), min(sides)
++        if minor <= 1e-9 or major / minor > max_aspect_ratio + 1e-9:
++            reasons.append("ASPECT_RATIO")
++        if major > max_stock_length_mm + 1e-6 or minor > max_stock_width_mm + 1e-6:
++            reasons.append("STOCK_OVERSIZE")
++        if minor < min_stock_width_mm - 1e-6:
++            reasons.append("STOCK_UNDERSIZE")
++        if reasons:
++            failures[sid] = reasons
++    return failures
++
++
++def _give_back_failing_stones(boundary, source_ids, source_geometries, source_index,
++                               source_points, shaped, topology, failures, limits):
++    """Give the stones that cannot take the curvature their straight seams back.
++
++    A single bad stone must not throw away the natural curvature of the whole
++    field.  Every other seam keeps its shaped geometry, and the seams that had
++    to be given back are reported.
++    """
++    rebuilt = _rebuild(boundary, source_ids, source_geometries, source_index,
++                       source_points, shaped)
++    for _ in range(len(topology.seams)):
++        if not failures:
++            break
++        progress = False
++        for stone in sorted(failures):
++            owned = [sid for sid, seam in topology.seams.items()
++                     if not seam.is_boundary
++                     and stone in {use.stone_id for use in seam.uses}]
++            for sid in owned:
++                source = topology.seams[sid].geometry
++                if shaped.get(sid) is source:
++                    continue
++                trial = dict(shaped)
++                trial[sid] = source
++                trial_rebuilt = _rebuild(boundary, source_ids, source_geometries, source_index,
++                                         source_points, trial)
++                if trial_rebuilt is None:
++                    continue
++                trial_failures = _hard_failures(trial_rebuilt, **limits)
++                if len(trial_failures.get(stone, [])) >= len(failures[stone]):
++                    continue
++                if set(trial_failures) - set(failures):
++                    continue
++                shaped = trial
++                rebuilt = trial_rebuilt
++                failures = trial_failures
++                progress = True
++                break
++            if progress:
++                break
++        if not progress:
++            break
++    return shaped, rebuilt, failures
++
++
+ def shape_shared_seams(boundary, stones, topology, seed=20261208,
+                         amplitude_scales=(1.0,.7,.45,.25,.12,0.0), *, restrained=False,
+                         max_aspect_ratio=2.6, max_stock_length_mm=1800.0,
+@@ -146,43 +251,42 @@
+     source_geometries = list(stones.values())
+     source_index = STRtree(source_geometries)
+     source_points = STRtree([stone.representative_point() for stone in source_geometries])
++    limits = dict(max_aspect_ratio=max_aspect_ratio, max_stock_length_mm=max_stock_length_mm,
++                  max_stock_width_mm=max_stock_width_mm, min_stock_width_mm=min_stock_width_mm,
++                  min_effective_edges=min_effective_edges)
+     for scale in amplitude_scales:
+         shaped={sid:_shape_line(seam.geometry,f"{seed}:{sid}",scale,restrained)
+                 for sid,seam in topology.seams.items() if not seam.is_boundary}
+-        faces,dangles,cuts,invalid=polygonize_paving(boundary, shaped.values())
+-        regions=[p for p in faces.geoms if p.area>1e-2 and boundary.covers(p.representative_point())]
+-        if dangles.length>1e-4 or cuts.length>1e-4 or invalid.length>1e-4:
+-            continue
+-        if len(regions)!=original_count:
+-            continue
+-        regions.sort(key=lambda p:(p.centroid.x,p.centroid.y))
+-        remaining = set(source_ids)
+-        rebuilt = {}
+-        for region in regions:
+-            hits = [int(i) for i in source_points.query(region, predicate="covers")
+-                    if source_ids[int(i)] in remaining]
+-            if len(hits) == 1:
+-                chosen = hits[0]
+-            else:
+-                nearby=source_index.query(region,predicate="intersects")
+-                scored=[(region.intersection(source_geometries[int(i)]).area,int(i))
+-                        for i in nearby if source_ids[int(i)] in remaining]
+-                if not scored: break
+-                _,chosen=max(scored,key=lambda item:(item[0], -item[1]))
+-            sid=source_ids[chosen]
+-            rebuilt[sid]=region
+-            remaining.remove(sid)
+-        if len(rebuilt)!=original_count or remaining:
++        rebuilt=_rebuild(boundary, source_ids, source_geometries, source_index, source_points, shaped)
++        if rebuilt is None:
+             continue
+         union=unary_union(list(rebuilt.values()))
+         if abs(union.symmetric_difference(boundary).area)>max(1e-2,boundary.area*1e-9):
+             continue
+         if abs(sum(p.area for p in rebuilt.values())-original_area)>max(1e-2,boundary.area*1e-9):
+             continue
+-        # Curvature must not collapse a stone's semantic boundary into fewer
+-        # than five effective shared edge chains.
+-        # Keep the original semantic edge ownership. Re-inferring edges from
+-        # sampled curves would count tessellation vertices as extra stone edges.
++        failures=_hard_failures(rebuilt, **limits)
++        if failures:
++            # The stones that cannot take the curvature keep their straight
++            # source seams; every other seam stays curved.
++            shaped,rebuilt,failures=_give_back_failing_stones(
++                boundary, source_ids, source_geometries, source_index, source_points,
++                shaped, topology, failures, limits)
++            if rebuilt is None:
++                continue
++            union=unary_union(list(rebuilt.values()))
++            if abs(union.symmetric_difference(boundary).area)>max(1e-2,boundary.area*1e-9):
++                continue
++            if abs(sum(p.area for p in rebuilt.values())-original_area)>max(1e-2,boundary.area*1e-9):
++                continue
++            failures=_hard_failures(rebuilt, **limits)
++            if failures:
++                # The stones that still break a gate keep their straight source
++                # seams and are reported.  The rest of the field keeps its
++                # natural curvature: a shaping step must never throw the whole
++                # field back to the straight scaffold.
++                warnings.append(f"SCALE_{scale:g}_PARTIAL:"+",".join(
++                    f"{sid}:{','.join(reasons)}" for sid, reasons in list(failures.items())[:8]))
+         from .topology import SharedSeamTopology, validate_closed_regions
+         candidate_seams=dict(topology.seams)
+         for seam_id,geometry in shaped.items():
+@@ -190,26 +294,12 @@
+             candidate_seams[seam_id]=replace(old,geometry=geometry,kind="natural_curve")
+         candidate_topology=SharedSeamTopology(candidate_seams,topology.stone_uses,
+                                                topology.boundary_geometry,inferred=topology.inferred)
+-        from .semantic_geometry import semantic_edge_count
+-        from math import hypot
+-        hard_failures = []
+-        for sid, stone in rebuilt.items():
+-            if semantic_edge_count(stone) < min_effective_edges:
+-                hard_failures.append(f"{sid}:UNDER_EFFECTIVE_EDGES")
+-            rect = list(stone.minimum_rotated_rectangle.exterior.coords)
+-            sides = [hypot(rect[i+1][0]-rect[i][0], rect[i+1][1]-rect[i][1]) for i in range(4)]
+-            major, minor = max(sides), min(sides)
+-            if minor <= 1e-9 or major / minor > max_aspect_ratio + 1e-9:
+-                hard_failures.append(f"{sid}:ASPECT_RATIO")
+-            if major > max_stock_length_mm + 1e-6 or minor > max_stock_width_mm + 1e-6:
+-                hard_failures.append(f"{sid}:STOCK_OVERSIZE")
+-            if minor < min_stock_width_mm - 1e-6:
+-                hard_failures.append(f"{sid}:STOCK_UNDERSIZE")
+-        if hard_failures:
+-            warnings.append(f"SCALE_{scale:g}_REJECTED:" + ",".join(hard_failures[:8]))
+-            continue
+         if candidate_topology.validate(set(rebuilt)) or validate_closed_regions(boundary,rebuilt,candidate_topology):
+             continue
+-        return SeamShapeResult(rebuilt,shaped,scale,len(regions),tuple(warnings),candidate_topology)
++        straight=[sid for sid,geometry in shaped.items()
++                  if len(geometry.coords)<3 or geometry.length<=0]
++        if straight:
++            warnings.append(f"STRAIGHT_SEAMS_KEPT:{len(straight)}")
++        return SeamShapeResult(rebuilt,shaped,scale,len(rebuilt),tuple(warnings),candidate_topology)
+     warnings.append("CURVE_SHAPING_REJECTED_TO_PRESERVE_PLANAR_TOPOLOGY")
+     return SeamShapeResult(dict(stones),{sid:s.geometry for sid,s in topology.seams.items() if not s.is_boundary},0.0,original_count,tuple(warnings),topology)
+--- a/natural_stone_studio/core/reference_seams.py
++++ b/natural_stone_studio/core/reference_seams.py
+@@ -9,6 +9,11 @@
+ from shapely.strtree import STRtree
+ 
+ from .topology import SeamChain, SharedSeamTopology, StoneBoundaryUse
++
++# Minimum bow of a fitted shared span against its own chord.  A span that
++# falls back to the bare chord reads as a straight line, which the public
++# natural curvature rule forbids.
++MINIMUM_BOW_RATIO = 0.012
+ 
+ 
+ def _fit_span(line, maximum_error, maximum_bow):
+@@ -27,9 +32,13 @@
+     basis = 4 * t * (1 - t)
+     height = float(np.dot(basis, offsets @ normal) / np.dot(basis, basis))
+     height = float(np.clip(height, -length * maximum_bow, length * maximum_bow))
+-    if abs(height) < 3:
+-        height = 0
+-    samples = np.linspace(0, 1, 17 if height else 2)
++    # A shared seam may never read as a straight line.  When the source span is
++    # nearly straight the fitted span keeps a minimum bow instead of snapping
++    # back to the bare chord, which used to produce a pure straight seam.
++    minimum = MINIMUM_BOW_RATIO * length
++    if abs(height) < minimum:
++        height = minimum if height >= 0 else -minimum
++    samples = np.linspace(0, 1, 17)
+     curve = start + samples[:, None] * chord + (4 * samples * (1 - samples) * height)[:, None] * normal
+     curve[[0, -1]] = points[[0, -1]]
+     candidate = LineString(curve)
+--- a/natural_stone_studio/core/engine.py
++++ b/natural_stone_studio/core/engine.py
+@@ -132,6 +132,16 @@
+                 issues.append(QualityIssue(f"TOPOLOGY:{error}", Severity.HARD_ERROR, error))
+             for error in validate_closed_regions(boundary, valid_stones, request.topology):
+                 issues.append(QualityIssue(f"CLOSED_REGION:{error}", Severity.HARD_ERROR, error))
++            # Public natural curvature rule: no internal shared seam may read
++            # as a straight line, for any style.
++            from .seam_curvature_gate import audit_seams, seams_from_topology
++            curvature = audit_seams(seams_from_topology(request.topology))
++            for report in curvature["offenders"]:
++                issues.append(QualityIssue(
++                    f"SEAM_CURVATURE:{report.seam_id}", Severity.HARD_ERROR,
++                    f"内部共享分缝 {report.seam_id} 不符合自然曲率规则："
++                    f"{','.join(report.failures)}；连续直段 {report.straight_run_mm:.1f} mm，"
++                    f"弯深比 {report.bow_ratio:.4f}"))
+         grading_results, grade_report = self.grader.evaluate(
+             valid_stones, request.adjacency, topology=request.topology,
+         )

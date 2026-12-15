@@ -1,0 +1,30 @@
+name: Frozen stock geometry regression
+on:
+  pull_request:
+    paths:
+      - 'development/records/AB-VISUAL-RESTORE/stock_fit_continuous.py'
+      - 'development/records/AB-VISUAL-RESTORE/test_stock_fit_continuous.py'
+      - '.github/workflows/frozen-stock-fit.yml'
+      - 'development/records/AB-VISUAL-RESTORE/stock_export_gate.py'
+      - 'development/records/AB-VISUAL-RESTORE/test_stock_export_gate.py'
+      - 'development/records/AB-VISUAL-RESTORE/dxf_output_gate.py'
+      - 'development/records/AB-VISUAL-RESTORE/test_dxf_output_gate.py'
+      - 'development/records/AB-VISUAL-RESTORE/test_archived_dxf_e2e.py'
+      - 'development/records/AB-VISUAL-RESTORE/rebuild_original_archive.py'
+      - 'development/records/AB-VISUAL-RESTORE/original_archive_parts.manifest.json'
+      - 'development/records/AB-VISUAL-RESTORE/original_archive_parts/**'
+  workflow_dispatch:
+jobs:
+  continuous-stock-fit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check numpy shapely ezdxf pytest
+      - name: Rebuild and verify original Dec 8 source archive
+        run: python development/records/AB-VISUAL-RESTORE/rebuild_original_archive.py development/records/AB-VISUAL-RESTORE/original_archive_parts --output "$RUNNER_TEMP/stone-visual-baseline-and-irregular.zip"
+      - name: Test geometry, DXF preflight and real frozen A/B archive
+        run: NSS_ORIGINAL_ARCHIVE="$RUNNER_TEMP/stone-visual-baseline-and-irregular.zip" python -m pytest -q development/records/AB-VISUAL-RESTORE/test_stock_fit_continuous.py development/records/AB-VISUAL-RESTORE/test_stock_export_gate.py development/records/AB-VISUAL-RESTORE/test_dxf_output_gate.py development/records/AB-VISUAL-RESTORE/test_archived_dxf_e2e.py

@@ -1,0 +1,29 @@
+{
+  "author_name": "Codex",
+  "endpoint": "Codex Desktop Windows",
+  "session_id": "AB-STOCK-CUT-01a26cea",
+  "timestamp": "2026-12-13T21:31:32+08:00",
+  "task": "AB-STOCK-CUT",
+  "issue": 6,
+  "pull_request": 43,
+  "branch": "codex/g0-pin-corners",
+  "base_sha": "b264fb9a334160d449e9a7aaabd9ce6921dc9df0",
+  "summary": "Verify separate machining seam feasibility on four fixed frozen A/B stones.",
+  "files": [
+    "development/records/AB-VISUAL-RESTORE/FROZEN-MACHINING-PROBE.md",
+    "development/records/AB-VISUAL-RESTORE/README.md",
+    "development/records/AB-VISUAL-RESTORE/check_machining_overlay.py",
+    "development/records/AB-VISUAL-RESTORE/machining-probe/A-machining-overlay.dxf",
+    "development/records/AB-VISUAL-RESTORE/machining-probe/B-machining-overlay.dxf",
+    "development/records/AB-VISUAL-RESTORE/machining-probe/independent-overlay-check.json",
+    "development/records/AB-VISUAL-RESTORE/machining-probe/machining-probe.json",
+    "development/records/AB-VISUAL-RESTORE/machining-recut/A-P05-targeted-recut.json",
+    "development/records/AB-VISUAL-RESTORE/probe_frozen_machining.py",
+    "development/records/AB-VISUAL-RESTORE/refit_machining_sliver.py",
+    "development/updates/AB-STOCK-CUT-Codex-01.json"
+  ],
+  "validation": [
+    "Four initial tests 54/1200/288/72; M26/P41/P49 pass all local gates; P05 fails aspect and width; targeted 18-cut refit still fails edge count.",
+    "Independent CAD overlay readback, 1e-6 mm grid for derived noding only, rechecked 4/4/5 pieces in qualifying designs with zero hard failures. Underlying frozen CAD hashes unchanged. Full A/B gates and formal 120 m\u00b2 not run."
+  ]
+}

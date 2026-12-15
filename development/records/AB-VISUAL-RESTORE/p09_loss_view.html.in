@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Natural Stone Studio · P09 原料试算</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ee;color:#1d3430;font:15px/1.6 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1160px;margin:auto;padding:30px 24px}header,.row,.head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid #ccd5d0;padding-bottom:14px;letter-spacing:1px}header b{font:600 16px Georgia}
+h1{font-size:30px;margin:23px 0 3px}p{margin:6px 0 16px;color:#475e59}small{font-size:13px;color:#526962}
+.controls,.plots{display:grid;gap:16px}.controls{grid-template-columns:1fr 1fr 1fr auto;align-items:end}
+button,input,select{font:inherit;color:inherit;background:white;border:1px solid #b8c7c1;border-radius:6px;padding:8px 11px;min-height:44px}
+input,select{display:block;width:100%;margin-top:5px}button{cursor:pointer}button:hover{background:#e1ebe5}
+.actions{display:flex;gap:8px}#sample{color:white;background:#175a4e;border-color:#175a4e}#sample:hover{background:#11473d}
+#context{margin:18px 0;font-weight:600;color:#88501f}.plots{grid-template-columns:1fr 1fr}
+article,section{background:white;border-radius:10px;padding:19px 22px;border:1px solid #dde3de}
+h2{font-size:18px;margin:0}.tag{font-weight:600;padding:3px 10px;background:#e5f3eb;color:#176044;border-radius:4px}
+.bad{background:#fbe7df;color:#a63d1f}svg{display:block;width:100%;margin:14px 0 10px}
+strong{font-size:24px;line-height:1.4}.detail{margin-top:4px}
+section{margin-top:16px}section p{margin:5px 0}#tips{color:#9e4223}footer{margin-top:16px}
+@media(max-width:850px){.controls{grid-template-columns:1fr 1fr}.plots{grid-template-columns:1fr}main{padding:17px 14px}.actions{flex-wrap:wrap}article{padding:16px}h1{font-size:25px}}
+@media(max-width:460px){.actions{grid-column:1/-1}.controls label:first-child{grid-column:1/-1}}
+</style>
+<main>
+<header><b>Natural Stone Studio</b><small>固定小样　/　1200 × 600 mm　/　仅限试算</small></header>
+<h1>原料能否放下这块石材？</h1>
+<p>输入每侧的锯缝和修边。两项相加后，原料四边各扣一次。可切换五件和相邻的 P05-02。</p>
+<div class="controls">
+<label>板件编号<select id="part"></select></label>
+<label>每侧锯缝（mm）<input id="kerf" type="number" min="0" step="any" inputmode="decimal"></label>
+<label>每侧修边（mm）<input id="trim" type="number" min="0" step="any" inputmode="decimal"></label>
+<div class="actions"><button id="sample">试算 5 + 10</button><button id="clear">清空</button></div>
+</div>
+<div id="context" role="status"></div>
+<div class="plots" id="plots"></div>
+<section><h2>怎样看这张图</h2>
+<p>外框是原料，浅红色是四周扣除范围，虚线内是净尺寸。石块来自实际 CAD，按各自能容纳最大损耗的方向旋转并居中。红色轮廓表示超出净框。</p>
+<p id="tips"></p><p id="limit"></p>
+</section>
+<footer><small>每块单独使用一张毛坯，允许任意平面旋转。未校验厚度、纹向、夹持、锯路、颈宽或批量排样。尺寸显示有舍入，判断使用原始精度。尚无厂家确认值，请勿据此下料。</small></footer>
+</main>
+<script>
+const shapes=__SHAPES__;
+const el=id=>document.getElementById(id);
+const part=el('part'),kerf=el('kerf'),trim=el('trim');
+Object.keys(shapes).forEach(k=>part.add(new Option(k,k)));
+let example=true;
+function show(){
+ const a=kerf.valueAsNumber,b=trim.valueAsNumber,t=a+b;
+ const valid=Number.isFinite(t)&&a>=0&&b>=0&&t<300;
+ const pair=shapes[part.value];
+ const net=valid?(1200-2*t).toFixed(2)+' × '+(600-2*t).toFixed(2)+' mm':'';
+ el('context').textContent=valid?(example?'示例参数，未经厂家确认':'输入值试算，未核验厂家参数')+'　·　净尺寸 '+net:'请输入两个非负数，每侧合计须小于 300 mm。';
+ el('plots').innerHTML=pair.map((s,i)=>{
+  const ok=valid&&s.side>=t;
+  const label=i?(part.value==='P05-02'?'本次保持原样':'本次调整'):'上批方案';
+  const boundary=valid&&Math.abs(s.side-t)<.0005;
+  const status=boundary?'接近极限':valid?(ok?'平面可放入':'超出净框'):'待输入';
+  const v=valid?t:0;
+  const margin=boundary?'余量接近零，需复核':valid?((ok?'每侧剩余 ':'每侧超出 ')+Math.abs(s.side-t).toFixed(3)+' mm'):'—';
+  return `<article><div class="head"><h2>${label}</h2><span class="tag ${valid&&(!ok||boundary)?'bad':''}">${status}</span></div>
+  <svg viewBox="-4 -4 1208 608" role="img" aria-label="${label} ${status}">
+  <rect width="1200" height="600" fill="#f4dcd0" stroke="#7e8c85" stroke-width="3"/>
+  <rect x="${v}" y="${v}" width="${1200-2*v}" height="${600-2*v}" fill="#f7f9f5" stroke="#a65a3b" stroke-width="2.6" stroke-dasharray="11 7"/>
+  <polygon points="${s.points}" stroke="${valid&&(!ok||boundary)?'#ae401e':'#1b594d'}" stroke-width="3" fill="${valid&&(!ok||boundary)?'#f4bda7':'#bcd8ca'}" fill-opacity=".77"/>
+  </svg><strong>${margin}</strong><div class="detail">占宽 ${s.width.toFixed(3)} mm　·　每侧损耗上限 ${s.side.toFixed(4)} mm</div></article>`;
+ }).join('');
+ const discrepancy=valid&&pair[1].legacy<t&&pair[1].side>=t;
+ el('tips').textContent=discrepancy?'旧版软件的下料清单按最小面积外接框判断，仍会报超宽。这里按实际轮廓连续旋转核算，软件尚未集成此校验。':'';
+ el('limit').textContent=valid?'P09 五件中有 '+Object.entries(shapes).filter(([k,v])=>k.startsWith('P09-')&&v[1].side>=t+.0005).length+' 件可放入净框且有余量。相邻 P05-02 '+(Math.abs(shapes['P05-02'][1].side-t)<.0005?'接近极限。':shapes['P05-02'][1].side>=t?'也可放入。':'仍超出净框。'):'';
+}
+function sample(){kerf.value=5;trim.value=10;example=true;show()}
+for(const e of [kerf,trim])e.addEventListener('input',()=>{example=false;show()});
+part.onchange=show;
+el('sample').onclick=sample;
+el('clear').onclick=()=>{kerf.value='';trim.value='';example=false;show();kerf.focus()};
+sample();
+</script></html>

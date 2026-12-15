@@ -1,0 +1,43 @@
+{
+  "author_name": "Codex",
+  "endpoint": "Codex Desktop Windows",
+  "session_id": "G0-LOCAL-JOINT-01a26cea",
+  "timestamp": "2026-12-13T18:16:14+08:00",
+  "task": "G0-LOCAL-JOINT",
+  "issue": 6,
+  "pull_request": 43,
+  "branch": "codex/g0-pin-corners",
+  "base_sha": "7c52d55f775ba1deac0934e82647a5e9ae0366ff",
+  "summary": "Repartition only adjacent A pieces in a fixed 6 m² field, and reduce free-seam turning in G011 with all B pin interfaces locked.",
+  "files": [
+    "HANDOFF.md",
+    "TASK-BOARD.md",
+    "development/NEXT-ACTIONS.json",
+    "development/records/G0-PIN-CORNERS/frontier/A-local-neck-diagnostic.png",
+    "development/records/G0-PIN-CORNERS/frontier/A-local-neck.json",
+    "development/records/G0-PIN-CORNERS/frontier/A-local-rollback.json",
+    "development/records/G0-PIN-CORNERS/frontier/A-local-terminal.json",
+    "development/records/G0-PIN-CORNERS/frontier/B-local-joints.json",
+    "development/records/G0-PIN-CORNERS/frontier/LOCAL-JOINTS.md",
+    "development/records/G0-PIN-CORNERS/frontier/local_a.py",
+    "development/records/G0-PIN-CORNERS/frontier/local_a.txt",
+    "development/records/G0-PIN-CORNERS/frontier/local_a_neck.py",
+    "development/records/G0-PIN-CORNERS/frontier/local_a_neck.txt",
+    "development/records/G0-PIN-CORNERS/frontier/local_a_terminal.py",
+    "development/records/G0-PIN-CORNERS/frontier/local_a_terminal.txt",
+    "development/records/G0-PIN-CORNERS/frontier/local_b.py",
+    "development/records/G0-PIN-CORNERS/frontier/local_b.txt",
+    "development/updates/G0-LOCAL-JOINT-Codex-01.json"
+  ],
+  "validation": [
+    "Four A trials checked 120, 540, 3000 and 64 cuts. Best is a 14-piece local prefix with 0.366819 m² still open. Independently verified unchanged WKB of every unreleased original stone (only P4 and M8 released in the best sample), qualifying grade and edge count of all retained stones, and coverage without measurable overlaps.",
+    "B G011 changed from 13 to 11 measured edges at 1737.319 mm and aspect 2.457. Independent pin WKB hash and differential contact checks pass. G011 and pins G008/G012 remain above eight edges; unqualified boards excluded from the provisional grade-area totals.",
+    "A/B full layouts and CAD, original-image visual quality and exact 120 m² remain unverified. No large generation run.",
+    "29 governance unit tests, governance and attribution verifiers, and staged diff check passed."
+  ],
+  "bug_origin": "Issue #6 and PR #43. Partial A repair leaves a narrow trunk; B residual turns are now located on fixed spans, physical boundary and the fixed/free joins.",
+  "cost_record": {
+    "extra_paid_resources_started": false,
+    "usage_tokens_credits_cost": "Platform did not provide"
+  }
+}

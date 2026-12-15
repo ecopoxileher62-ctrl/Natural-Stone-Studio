@@ -1,0 +1,62 @@
+{
+  "status": "OWNER_CONFIRMED_VISUAL_OUTPUT",
+  "source_zip": {
+    "path": "AB_visual_images.zip",
+    "bytes": 625994,
+    "sha256": "3e8462cbd8dfd1edf55d7a51e904a8cc321011604b20d9f76828281b0d796588"
+  },
+  "approved_png": [
+    {
+      "path": "A-balanced.png",
+      "bytes": 202114,
+      "sha256": "49a18a1d49cbe669dd9b7d6663df8f64d8f192f7397e590660202549edca5325"
+    },
+    {
+      "path": "B-balanced.png",
+      "bytes": 185056,
+      "sha256": "586ed56b4a1bf625eaa511c3608cbc0a391b2108aa3e0f0bb7b5dca5fb6ccbac"
+    },
+    {
+      "path": "stone-irregular-review.png",
+      "bytes": 239894,
+      "sha256": "20658cd017650c9f5f98f2f3c7d9cc6e6a174ad91887a91033c2d55056389367"
+    }
+  ],
+  "candidate_source": {
+    "path": "recovery\\0.8.6\\NSS-0.8.6-dev-reference-routing-fix.zip",
+    "entry": "NaturalStoneStudio-0.8.6-dev/natural_stone_studio/visual_baseline/detail_stone_review.py",
+    "sha256": "42cc485fe4c2a0714aa15b9ddefff47388d974f21c9345845e5cc484fa1d3756"
+  },
+  "historical_default_probe": {
+    "trials_per_style": 12,
+    "seed_start": 999,
+    "max_seconds_per_style": 120,
+    "scipy_version": "1.15.3",
+    "results": {
+      "A": {
+        "path": "A-replay.png",
+        "bytes": 197331,
+        "sha256": "fa387525211dc797cf543185b29f884745dc62a60caa3aa8b3ed9275074a1c6f",
+        "different_pixels": 295003,
+        "pixel_count": 2799900,
+        "exact_match": false
+      },
+      "B": {
+        "path": "B-replay.png",
+        "bytes": 185093,
+        "sha256": "11ccddcfe91aebe561290256cdf224993f9d244ce919f10455202f69a2d820d5",
+        "different_pixels": 273991,
+        "pixel_count": 2799900,
+        "exact_match": false
+      }
+    }
+  },
+  "other_geometry_candidate": {
+    "name": "120sqm-stones.geojson",
+    "sha256": "f35fc35e3b67a2e4661b08fdb4b98e7ad69ef23e28e582072ee542184987c3dc",
+    "feature_count": 199,
+    "area_mm2": 120000000,
+    "matches_approved_layout": false,
+    "reason": "114 and 102 enclosed regions counted for the approved A and B images"
+  }
+}
