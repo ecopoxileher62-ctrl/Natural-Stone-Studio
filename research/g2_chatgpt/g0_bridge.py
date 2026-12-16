@@ -414,10 +414,9 @@ def build_g1_boundary(geometry: dict, report: dict) -> dict:
                 "source_parameter_end": end,
                 "source_direction": direction,
                 "curve_approximation_chord_error_mm": float(chord_bound),
-                "project_transform_id": transform_id,
             }
             mappings.append(mapping)
-            edge_to_mapping[edge_index] = {"id": mapping_id, "forward": forward, **{k: mapping[k] for k in ("source_span_index", "source_parameter_start", "source_parameter_end", "source_direction", "project_transform_id", "curve_approximation_chord_error_mm")}}
+            edge_to_mapping[edge_index] = {"id": mapping_id, "forward": forward, "project_transform_id": transform_id, **{k: mapping[k] for k in ("source_span_index", "source_parameter_start", "source_parameter_end", "source_direction", "curve_approximation_chord_error_mm")}}
 
     if len(mappings) != sum(len(r["uses"]) for r in rings):
         raise G0BridgeError("not every imported boundary edge has exactly one source mapping")
@@ -632,7 +631,7 @@ def build_g1_result(geometry: dict, report: dict, boundary: dict, request: dict,
             "source_parameter_start": mapping["source_parameter_start"],
             "source_parameter_end": mapping["source_parameter_end"],
             "source_direction": mapping["source_direction"],
-            "project_transform_id": mapping["project_transform_id"],
+            "                "project_transform_id": transform_id,
             "curve_approximation_chord_error_mm": mapping["curve_approximation_chord_error_mm"],
         })
 
