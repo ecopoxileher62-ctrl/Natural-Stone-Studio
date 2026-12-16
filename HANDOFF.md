@@ -1,4 +1,4 @@
-> **当前唯一接续（2026-12-16）**：G0 #6 / PR #58/#59 PASS；G1 / PR #60 Engine Port v1.0 PASS。G2由ChatGPT / Chat直接负责，PR #70 Draft（`chatgpt/g2-core-20261216-r2`）。G2软件侧G2-01～13F检查完成，当前代码head `db4fcc862da51616ecae8ac5b0da800c18160380` 的CI #49771765715 PASS（127项桥接/固定诊断测试126通过、1项可选artifact测试跳过；治理30/30；schema/recovery/governance/attribution通过，56日志覆盖145路径）。供应商证据现要求原始bytes与SHA一致。G2生产仍NOT VERIFIED：缺seed23原始CAD/同批manifest、真实供应商规格书和可信nss-asset解析器，九项容差未批准。G3 BLOCKED。下一步只等真实外部资料，收到后定点验证，不重跑G0/ABCDE。
+> **当前唯一接续（2026-12-16）**：G0 #6 / PR #58/#59 PASS；G1 / PR #60 Engine Port v1.0 PASS。G2由ChatGPT / Chat直接负责，PR #70 Draft（`chatgpt/g2-core-20261216-r2`）。G2-14 manifest-pinned nss-asset resolver core已实现并通过CI #49788069204（143项G2测试142通过、1项可选artifact跳过；治理30/30；schema/recovery/governance通过；署名58日志覆盖152路径）。当前仅是resolver core，真实APP资产库与供应商文件尚未接入。下一步G2-15：通用原始CAD内容寻址解析并接入G0预检。生产G2仍NOT VERIFIED：缺seed23原始CAD/同批manifest、真实供应商规格及原始字节、九项容差正式批准。G3 BLOCKED。禁止重跑G0/ABCDE。
 
 # 当前交接入口
 

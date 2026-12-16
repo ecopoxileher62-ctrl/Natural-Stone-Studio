@@ -1,0 +1,77 @@
+{
+  "task": "G2-14 manifest-pinned nss-asset resolver core",
+  "date": "2026-12-16",
+  "owner": "ChatGPT / Chat",
+  "issue": 61,
+  "pull_request": 70,
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "code_test_head_sha": "2c6db1af6d826036a4cfb52a8a893ecc0118ac28",
+  "ci": {
+    "run_id": 49788069204,
+    "status": "PASS",
+    "g2_tests": {
+      "total": 143,
+      "passed": 142,
+      "skipped": 1
+    },
+    "governance_tests": {
+      "total": 30,
+      "passed": 30
+    },
+    "g1_schema": "PASS",
+    "governance_integrity": "PASS",
+    "recovery_verification": "PASS",
+    "attribution": {
+      "named_logs": 58,
+      "changed_paths": 152,
+      "status": "PASS"
+    }
+  },
+  "implementation": {
+    "module": "research/g2_chatgpt/vendor_asset_resolver.py",
+    "integration": "research/g2_chatgpt/fabrication_binding.py",
+    "tests": {
+      "resolver_security": 13,
+      "fabrication_integration": 3
+    },
+    "trust_anchor": "expected_manifest_sha256 supplied by trusted host configuration",
+    "uri_scheme": "nss-asset://",
+    "manifest_schema_version": "1.0",
+    "required_entry_fields": [
+      "uri",
+      "relative_path",
+      "sha256",
+      "media_type",
+      "asset_kind"
+    ],
+    "vendor_asset_kind": "supplier_stock_specification",
+    "max_asset_bytes": 52428800,
+    "security": [
+      "strict manifest SHA pin",
+      "duplicate JSON key/URI/path rejection",
+      "canonical URI only",
+      "no network or arbitrary file URI",
+      "no absolute/traversal path",
+      "no symlinks",
+      "regular non-empty file only",
+      "bounded file read",
+      "recompute actual asset SHA-256",
+      "expected asset kind check",
+      "fail closed on resolver error"
+    ]
+  },
+  "limitations": [
+    "No real application asset store/root/manifest pin connected",
+    "No genuine supplier-issued document or supplier authenticity proof",
+    "Exact seed23 original CAD/same-run manifest NOT RECOVERED",
+    "Nine production tolerances remain candidate_not_approved"
+  ],
+  "gate_decision": {
+    "G0": "PASS_FROZEN",
+    "G1": "PASS_FROZEN_V1_0",
+    "G2_14": "PASS_SOFTWARE_CORE",
+    "G2_PRODUCTION": "NOT_VERIFIED_BLOCKED",
+    "G3": "BLOCKED"
+  },
+  "next_task": "G2-15 generic source_cad asset resolution by exact SHA and G0 preflight binding; preserve frozen G0/G1 and fixed diagnostic fixture allowlist."
+}

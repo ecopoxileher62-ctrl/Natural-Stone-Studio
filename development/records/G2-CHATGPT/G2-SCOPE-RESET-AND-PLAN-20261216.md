@@ -451,3 +451,16 @@ CI基线：`db4fcc862da51616ecae8ac5b0da800c18160380`，GitHub Actions Governanc
 最终裁定：G0 PASS冻结，G1 Engine Port v1.0 PASS冻结；G2软件侧来源/容差/vendor fail-closed与原始供应商文件bytes SHA校验PASS；但G2生产仍NOT VERIFIED。阻断项仅保留真实外部输入：A-120m2-seed23原始CAD/同批manifest；供应商签发的荒料/加工规格与原始文件bytes；可信`nss-asset://`解析器；九项生产容差的正式证据批准。G3 BLOCKED。
 
 后续只在收到上述资料后执行定点来源绑定、供应商原始文件校验及容差审批，不重复G0/ABCDE，不用seed1022或M9-07替代。
+
+
+## 35. G2-14 manifest-pinned nss-asset resolver core（2026-12-16）
+
+实现文件：`research/g2_chatgpt/vendor_asset_resolver.py`；fabrication preflight接入：`research/g2_chatgpt/fabrication_binding.py`。测试：`test_vendor_asset_resolver.py`（13项安全测试）及`test_fabrication_binding.py`（新增3项解析器集成测试）。
+
+Resolver要求host配置提供可信的asset-manifest SHA-256 pin；只接受manifest中精确登记的canonical `nss-asset://` URI、asset kind、相对路径与SHA。拒绝网络/file URI、credentials/port/query/fragment、百分号编码、路径穿越、symlink、重复URI/JSON key、空/非普通文件、超限文件及字节哈希不一致。文件读取后重新计算SHA-256。供应商fabrication gate直接使用resolver返回的原始bytes；解析失败保留`NOT VERIFIED`和稳定错误码。SHA证明字节身份，不证明供应商签发真实性或规格内容正确。
+
+CI #49788069204 SUCCESS（代码/测试head `2c6db1af6d826036a4cfb52a8a893ecc0118ac28`）：G2 143项测试（142通过、1项因四份历史Actions ZIP未vendor进repo而可选跳过）；治理测试30/30；G1 schema、恢复、治理完整性通过；署名58份具名更新日志覆盖152个变更路径。首轮#49787350973的代码测试143项全部通过，唯一失败为新增文件缺少署名日志；已补日志并在#49788069204复跑全套CI通过。
+
+范围边界：这是通用manifest-pinned resolver core，不代表真实APP资产库/manifest已配置，也不代表真实供应商规格已取得/验证。没有改G0、G1 v1.0 schema或四个固定CAD fixture；CI按既有工作流重跑固定G2-11/G2-12诊断生成矩阵，没有新的seed sweep、ABCDE重生成或正式120m²视觉验收。G2生产仍NOT VERIFIED；G3 BLOCKED。
+
+下一步G2-15：将同一资产注册机制扩展到`asset_kind=source_cad`，按原始source SHA解析任意用户CAD并绑定G0执行预检；保持固定fixture allowlist、G0/G1冻结资产与G1 v1.0不变。生产闭环仍需seed23原始CAD、供应商真实规格及九项容差批准。
