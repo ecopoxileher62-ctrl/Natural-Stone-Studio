@@ -80,6 +80,7 @@ G1 Engine Port v1.0 是唯一接口合同。G2 的目标是把已通过的 G0 �
 | G2-04 原生 CAD 来源映射 | DONE / PASS（四类固定原始 CAD 回读） |
 | G2-05 原料请求绑定 | DONE / PASS（请求/结果绑定诊断适配范围；真实厂家与生产 runtime 仍 NOT VERIFIED） |
 | G2-06 回归与放行 | DONE / PASS（CI #49719472091：76/76 G2测试通过；G2-06新增27项测试全通过） |
+| G2-07 原生 CAD→G1 validate_boundary 本地运行时 | DONE / PASS（CI #49725257405：83/83 G2；四类原始CAD同源映射144/311/237/482；G1 schema/治理/恢复/署名全部通过；仅诊断范围） |
 
 ## 8. 关键远端入口
 - G0 PR #58: https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/pull/58
