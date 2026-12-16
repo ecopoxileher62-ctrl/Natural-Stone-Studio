@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "dimension_function": {
+    "unit_test_suite": "See A1-A2-RUN.md (14/14 PASS)",
+    "regions": 2,
+    "originals_verified": 5,
+    "automated_recovery": "PASS in tests/application/test_project.py (checkpoint, recovery, clear)",
+    "qa_states": "design/fabrication/delivery = NOT VERIFIED",
+    "engine": "MOCK-APP-01-NONPRODUCTION / NOT VERIFIED"
+  },
+  "dimension_performance_ms": {
+    "main_window_construct_ms": 131.35,
+    "cad_import_two_regions_ms": 184.46,
+    "style_and_stock_setup_ms": 326.38,
+    "save_and_reopen_ms": 33.36,
+    "20_navigation_refresh_cycles_ms": 1049.67,
+    "5_undo_redo_pairs_ms": 509.63
+  },
+  "dimension_memory": {
+    "traced_current_kb": 2999.3,
+    "traced_peak_kb": 3118.2
+  },
+  "dimension_interaction": {
+    "navigation_switches": 20,
+    "undo_redo_pairs": 5,
+    "exceptions": 0
+  },
+  "note": "Timings measured on this Windows host; no production performance claim."
+}
