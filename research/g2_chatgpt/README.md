@@ -186,3 +186,12 @@ Production tolerance approval, original A-120m2-seed23 CAD provenance and real v
 The attribution correction was rerun through the complete workflow on commit `e6690c8f564fd48961105bf8815ac60fbdbf4487`. Result: G2 regression 119/119 PASS; all four fixed native CAD G0→G1 diagnostic cases passed; G1 schema/semantics/source mapping/JCS PASS; governance integrity and recovery integrity PASS; governance tests 30/30 PASS; attribution 49 named update logs / 120 changed paths PASS. Five artifacts (G2-11 ARC plus G2-12 ARC/SPLINE/bulge/hole) are indexed with exact ZIP hashes in `development/records/G2-CHATGPT/G2-12-PASS-RUNS/49756121762/artifact-manifest.json`.
 
 G2-12 is DONE/PASS for this bounded diagnostic matrix. Overall G2 remains NOT VERIFIED: production tolerances remain candidate/not approved, A-120m2-seed23 original CAD remains NOT RECOVERED, and real vendor stock/height evidence is missing. G3 remains BLOCKED.
+
+
+## G2-13A/B production evidence work
+
+- G2-13A cross-fixture precision audit is complete: all 153 generated faces across ARC/SPLINE/bulge/hole are within 5–8 genuine effective edges; node endpoint residuals are zero; max chord error and boundary-node displacement are each below 0.005 mm; no four-way/near-four-way junctions. All nine tolerance values remain candidate/not approved.
+- G2-13B supplier evidence search found no real vendor-issued stock specification or positive height/usable-dimension evidence. Historical 1200×600 2D checks and 1170×570 diagnostic net are not vendor specifications.
+- The 2026-12-08 handoff archive's full 32-DXF sweep found no original source matching the A-120m2-seed23 16766×7153 mm generated output. Its original CAD remains NOT RECOVERED.
+
+Reports: `G2-13A-FOUR-FIXTURE-PRECISION-AUDIT.md/.json`, `G2-13B-VENDOR-STOCK-EVIDENCE-AUDIT.md/.json`. Overall G2 remains NOT VERIFIED; G3 remains BLOCKED.

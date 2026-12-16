@@ -413,3 +413,14 @@ G2-12完成后，不再重复四夹具诊断矩阵，也不重跑 ABCDE。下一
 5. 生产 gate 需由有权方正式批准 tolerance 与供应商数据；ChatGPT可完成技术证据整理和一致性验证，但不得伪造外部批准或供应商证明。
 
 当前生产阻断：九项 tolerance candidate_not_approved；seed23 原始 CAD NOT RECOVERED；真实供应商 stock/height 证明缺失。故 G2总体 NOT VERIFIED，G3 BLOCKED。
+
+
+## 30. G2-13A/B 生产精度与外部输入审计进展
+
+G2-13A 四夹具精度交叉审计已完成，见 `G2-13A-FOUR-FIXTURE-PRECISION-AUDIT.md/.json`。四类 153 块全部满足 G1 genuine effective edge 5–8；共享缝/边界端点到 canonical node 残差0；native chord error 最大0.004946mm；boundary node movement 最大0.004928mm；最短完整共享缝183.034mm；四岔/近四岔0、G0面积误差0。该证据增强但不批准九项 candidate tolerance。
+
+G2-13B 供应商原料证据检索已完成，见 `G2-13B-VENDOR-STOCK-EVIDENCE-AUDIT.md/.json`。检索到的是用户产品要求和历史开发资料，没有找到真实供应商原始规格书/证明、供应商身份、规格编号、毛料高度、成品厚度、锯缝/余量或可用尺寸。G1 fabrication 继续 NOT VERIFIED；不得用1200×600二维验算或1170×570诊断净尺寸冒充厂家规格。
+
+A-120m2-seed23 provenance 搜索进一步扩大到 2026-12-08 handoff ZIP 内全部32个 DXF（26,925,353 bytes），程序化检查其实体范围；没有发现与16,766×7,153mm输出范围接近（±1,500mm）的原始CAD。M9-07两个矩形输入分别为12,000×10,000和15,000×8,000mm，均非seed23来源。仍标记 NOT RECOVERED；不能排除用户其他历史归档/本地工作站还有原件。
+
+生产容差仍须正式批准，供应商数据及 seed23 原始CAD仍是外部来源依赖。G2总体 NOT VERIFIED，G3 BLOCKED。

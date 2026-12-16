@@ -1,0 +1,35 @@
+{
+  "task": "G2-13B real vendor stock evidence search",
+  "date": "2026-12-16",
+  "owner": "ChatGPT / Chat",
+  "scope": "Search user Library for real supplier-issued stone stock specifications required by G1 fabrication binding.",
+  "searches": [
+    "supplier specification sheet quarry/manufacturer stock block dimensions, thickness/height, usable dimensions, kerf, trim/allowance",
+    "真实石材供应商 原料规格书 荒料 长宽高 厚度 锯缝 修边 可用尺寸 厂家证明",
+    "石材厂家 加工标准 1200x600 原料规格 厚度 锯缝 余量 供应商 文件",
+    "vendor specification code stock_specs positive height_mm supplier document SHA"
+  ],
+  "found_relevant_general_requirements": [
+    "User product specification requires each vendor stock record to include raw block length/width/height, finished thickness, kerf, processing allowance, usable dimensions, process/direction and vendor identity/specification code.",
+    "The product specification explicitly says values without a universal basis must be supplied by the user or selected from a vendor template; no fixed generic stock dimensions or thickness may be invented."
+  ],
+  "actual_vendor_evidence_found": false,
+  "verified_vendor_names": [],
+  "verified_specification_codes": [],
+  "verified_source_document_sha256": [],
+  "verified_stock_dimensions": [],
+  "verified_stock_height_mm": [],
+  "verified_finished_thickness_mm": [],
+  "verified_kerf_mm": [],
+  "verified_allowance_mm": [],
+  "verified_usable_dimensions": [],
+  "disposition": "NOT RECOVERED — no supplier-issued source specification, vendor identity, specification code, stock height, finished thickness, kerf/allowance or usable dimensions were found in the searched Library results.",
+  "safeguards": [
+    "Do not treat historical 1200x600 mm 2D cutting evidence as a complete vendor stock specification.",
+    "Do not use historical 1170x570 mm diagnostic net as a production usable net.",
+    "Do not infer positive stock height from 2D width/length or finished thickness.",
+    "Do not fabricate a vendor name, specification code, certificate, source SHA or process allowance.",
+    "Keep G1 evaluate_piece_fit and production fabrication readiness NOT VERIFIED until source documents are provided and independently checked."
+  ],
+  "conclusion": "No verified real supplier data is currently available in the searched Library. The G1 fabrication adapter correctly fails closed. This is an external input dependency, not a code defect that can be solved by guessing."
+}

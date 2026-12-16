@@ -39,3 +39,12 @@ Structured hashes and search scope: `G2-12-120M2-SOURCE-PROVENANCE-AUDIT.json`.
 ## 4. Final disposition after G2-12 full CI
 
 The final G2-12 full workflow (Run #49756121762) confirms the four diagnostic native CAD fixtures and governance checks only. It does not supply the missing A-120m2-seed23 original source. The provenance status above remains **NOT RECOVERED**; no substitute source was introduced.
+
+
+## 5. Expanded archive CAD sweep
+
+After the initial audit, the entire 2026-12-08 handoff ZIP was enumerated for CAD sources. It contains 32 DXF members (26,925,353 bytes total). Their entity extents were read programmatically; no source DXF was found with an external extent matching or close to the seed23 generated output bounds 16,766×7,153 mm (within 1,500 mm on either axis). The two M9-07 rectangle candidates are distinct:
+- `m9_07_120sqm_outline.dxf`: 12,000×10,000 mm;
+- `m9_07_120sqm_alternate_outline.dxf`: 15,000×8,000 mm.
+
+The handoff archive also contains M9-03/M9-04/M9-05 120m² candidate *outputs* and reports, but no same-run source provenance for the G0-FIVE-JUNCTIONS A seed23 record. This wider sweep strengthens the NOT RECOVERED finding; it does not prove that no copy exists in any other user archive or local CAD workstation. Do not infer the missing source from output geometry.

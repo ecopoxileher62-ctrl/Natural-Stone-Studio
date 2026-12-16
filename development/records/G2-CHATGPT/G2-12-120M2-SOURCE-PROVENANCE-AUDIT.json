@@ -86,5 +86,34 @@
   "conflicting_baseline_metadata": {
     "note": "NSS-A-120sqm-frozen-baseline.zip/frozen-baseline.json describes a frozen A visual baseline, while its report.json still says visual_approval_status=pending_manual_review and automatic_quality_passed=false. Do not use this archive as proof of final visual or production acceptance."
   },
-  "conclusion": "A separate rectangular 120sqm original CAD was recovered and its external boundary exactly matches the corresponding frozen baseline output. The original CAD for the 16766×7153 mm A-120m2-seed23 output remains missing. Keep production provenance fail-closed; do not reconstruct or relabel a generated DXF as the original CAD."
+  "conclusion": "A separate rectangular 120sqm original CAD was recovered and its external boundary exactly matches the corresponding frozen baseline output. The original CAD for the 16766×7153 mm A-120m2-seed23 output remains missing. Keep production provenance fail-closed; do not reconstruct or relabel a generated DXF as the original CAD.",
+  "expanded_archive_sweep": {
+    "archive": "Natural-Stone-Studio-Codex-Handoff-20261208.zip",
+    "dxf_member_count": 32,
+    "total_dxf_bytes": 26925353,
+    "inspection": "Programmatically inspected DXF entity extents across all 32 members.",
+    "target_generated_output_bounds_mm": [
+      16766,
+      7153
+    ],
+    "search_window_mm": 1500,
+    "matching_or_close_source_dxf_found": false,
+    "m9_07_sources": [
+      {
+        "name": "m9_07_120sqm_outline.dxf",
+        "bounds_mm": [
+          12000,
+          10000
+        ]
+      },
+      {
+        "name": "m9_07_120sqm_alternate_outline.dxf",
+        "bounds_mm": [
+          15000,
+          8000
+        ]
+      }
+    ],
+    "conclusion": "No source matching/close to A-120m2-seed23 output bounds found in this archive. Other user archives/workstations are not ruled out."
+  }
 }
