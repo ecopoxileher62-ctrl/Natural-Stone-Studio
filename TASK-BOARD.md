@@ -45,3 +45,6 @@ REPO-03署名要求已合入PR #16；REPO-04通用接续与源码恢复见Issue 
 
 
 2026-12-16 G2-17 ARC managed-source one-shot: CI #49834115522 completed 173 G2 tests OK (1 optional skip), governance 30/30 OK; final attribution failed only because two new paths lacked a signed log. Artifact ZIP #17015883819 independently hash-audited (SHA-256 49ad17002644a9167c37d93618245d5d5aace734f1e83288315b8208e297cb9f). One actual managed G0 invocation: A/seed43/38 faces/90 shared seams/four-way 0/area error0/overlap9.31e-10; G1 topology PASS; chord max0.004945567mm; boundary movement0.004927760mm. ARC sample contains no hole, so G2-17 remains IN PROGRESS; next is one distinct managed HOLE sample, one hole, A/seed43/count39/net1170×570, one G0 call/90s/no retries. Production blockers unchanged.
+
+
+2026-12-16 G2-17 DONE（仅软件诊断运行时范围）：通用managed source_cad→冻结G0单次生成→G1 v1.0实际结果转换，已通过ARC与含一个孔洞的HOLE两种独立托管SHA样例。最终CI #49835402064 SUCCESS：G2 173 tests OK（1可选跳过），G1 schema、治理、恢复完整性PASS，治理30/30，署名66日志/171路径PASS。ARC与HOLE两个Actions artifact已独立下载并核对run-manifest全部输出SHA。HOLE样例39块、87条共享缝、四岔0、650条来源映射、最大弦误差0.00473003mm、边界调整0.00472187mm；G0只调用一次。未来常规CI关闭one-shot重跑，负向fail-closed测试保留。生产仍NOT VERIFIED，G3 BLOCKED（seed23原始CAD、真实厂家荒料/厚度、九项生产容差批准仍缺）。

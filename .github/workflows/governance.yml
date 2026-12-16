@@ -19,7 +19,8 @@ jobs:
           NSS_G2_GENERATION_OUTPUT_DIR: ${{ runner.temp }}/g2-11-arc-seed43
           NSS_G2_MULTI_FIXTURE_OUTPUT_DIR: ${{ runner.temp }}/g2-12-multi-fixture
           NSS_G2_GENERIC_OUTPUT_DIR: ${{ runner.temp }}/g2-17-managed
-          NSS_G2_17_RUN_ONE_SHOT: "1"
+          # Both managed one-shot samples are archived; never replay them in routine CI.
+          NSS_G2_17_RUN_ONE_SHOT: "0"
         run: python3 -m unittest discover -s research/g2_chatgpt -v
       - name: Upload G2-11 fixed ARC diagnostic evidence
         if: always()

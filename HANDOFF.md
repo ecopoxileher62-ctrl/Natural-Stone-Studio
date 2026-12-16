@@ -290,3 +290,14 @@ Next: G2-13 production evidence closure. Build a source-backed precision evidenc
 - ARC sample has no hole. The bounded next diagnostic is one distinct managed HOLE-derived source with one contained hole, style A/seed43/count39/net1170×570, one invocation/90s/no retries. Current test has been switched to that one-shot sample; do not rerun ARC.
 - Add the missing signed attribution log for `managed_g0_generation_runtime.py` and `test_g2_managed_generation_runtime.py`; this is the sole failure in CI #49834115522.
 - Production blockers unchanged; G2 NOT VERIFIED and G3 BLOCKED.
+
+
+## 2026-12-16 G2-17 diagnostic runtime completed
+
+- G2-17 is DONE for software diagnostic scope. Generic manifest-pinned managed source_cad → frozen G0 single invocation → G1 v1.0 result conversion passed on two distinct managed source hashes: ARC-derived (no hole) and HOLE-derived (one contained hole).
+- ARC artifact #17015883819, SHA-256 `49ad17002644a9167c37d93618245d5d5aace734f1e83288315b8208e297cb9f`; HOLE artifact #17017652629, SHA-256 `dff675df6fb37393f8ffc7a668ae2e6110cb7c37e2ea47cfda6dc391952abc26`. Both artifacts were downloaded, extracted, and every run-manifest output hash independently matched.
+- HOLE: 39 faces, 87 two-sided seams, four-way0, one contained hole, 650 source mappings, max chord0.0047300295mm, max boundary displacement0.0047218684mm, one G0 call 5.259s; G1 39 faces/728 nodes/87 seams/680 boundary segments; unique face IDs and grade area conservation PASS.
+- ARC: 38 faces, 90 two-sided seams, four-way0, 173 mappings, max chord0.0049455667mm, max boundary displacement0.0049277602mm, one G0 call 3.223s; G1 38 faces/247 nodes/90 seams/194 boundary segments.
+- Final CI #49835402064 SUCCESS on `28677ef57e6e346c10d60790ce1461e3c46a2c5f`: 173 G2 tests OK (1 optional skip), G1 schema/governance/recovery PASS, governance30/30, attribution66 logs/171 paths PASS.
+- Future routine CI disables positive one-shot replay via `NSS_G2_17_RUN_ONE_SHOT=0`; negative fail-closed tests remain active. Do not rerun either ARC or HOLE managed source.
+- Production remains NOT VERIFIED: seed23 original CAD provenance, genuine supplier stock/height document and nine approved tolerances are still missing. G3 remains BLOCKED.
