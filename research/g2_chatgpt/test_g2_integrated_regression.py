@@ -32,6 +32,7 @@ from fabrication_binding import (  # noqa: E402
     assess_fabrication_request,
     make_request_envelope,
     make_result_envelope,
+    validate_fabrication_gate_binding,
     validate_generation_fabrication_binding,
     verify_envelope_pair,
 )
@@ -169,6 +170,97 @@ class G206IntegratedRegression(unittest.TestCase):
         failed["status"] = "failed"
         with self.assertRaises(FabricationBindingError):
             verify_envelope_pair(request, failed)
+
+
+    def test_generation_request_hash_binds_stock_and_stone_limits(self):
+        request_payload = json.loads(
+            (G1 / "examples/generation-request.valid.json").read_text(encoding="utf-8")
+        )
+        result_payload = json.loads(
+            (G1 / "examples/generation-result.valid.json").read_text(encoding="utf-8")
+        )
+        request = make_request_envelope(
+            "generate", request_payload, "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
+        )
+        result_payload["input_binding"]["request_sha256"] = request["request_sha256"]
+        result = make_result_envelope(request, result_payload)
+        binding = validate_generation_fabrication_binding(
+            request, result, registered_request_sha256=request["request_sha256"]
+        )
+        self.assertEqual(binding["request_sha256"], request["request_sha256"])
+        self.assertEqual(binding["fabrication_spec_revision"], request_payload["fabrication"]["spec_revision"])
+        self.assertEqual(binding["production_fabrication_status"], "NOT VERIFIED")
+        self.assertEqual(binding["assessment"]["input_completeness_status"], "NOT VERIFIED")
+
+        tampered = deepcopy(request)
+        tampered["payload"]["fabrication"]["stock_specs"][0]["length_mm"] += 1
+        with self.assertRaises(FabricationBindingError):
+            validate_generation_fabrication_binding(tampered, result)
+
+    def test_fabrication_gate_revision_and_vendor_gate_fail_closed(self):
+        geometry_ref = {
+            "project_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "project_revision": 1,
+            "geometry_revision": 2,
+            "geometry_sha256": "a" * 64,
+            "coordinate_frame": "project-local-xy",
+            "run_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+            "boundary_revision": 1,
+        }
+        face_id = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+        request_payload = {
+            "schema_version": "1.0",
+            "geometry": geometry_ref,
+            "fabrication_spec_revision": 7,
+            "piece_fit_report_ids": [face_id],
+            "three_d_cut_report_ids": [face_id],
+            "nesting_report_ids": [face_id],
+            "required_subchecks": [
+                "piece_fit_2d", "thickness_and_3d_cut", "batch_nesting",
+                "stock_quantity", "vendor_data_completeness",
+            ],
+        }
+        request = make_request_envelope(
+            "validate_fabrication", request_payload,
+            "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+        )
+        gate = {
+            "result": "NOT VERIFIED", "rule_version": "g2-06-fixture-1",
+            "issues": [], "metrics": {},
+        }
+        result_payload = {
+            "schema_version": "1.0",
+            "geometry": geometry_ref,
+            "fabrication_spec_revision": 7,
+            "piece_fit_gate": deepcopy(gate),
+            "three_d_cut_gate": deepcopy(gate),
+            "batch_nesting_gate": deepcopy(gate),
+            "overall_gate": deepcopy(gate),
+            "issues": [],
+        }
+        result = make_result_envelope(request, result_payload)
+        bound = validate_fabrication_gate_binding(
+            request, result,
+            vendor_data_status="NOT VERIFIED",
+            expected_fabrication_spec_revision=7,
+        )
+        self.assertEqual(bound["overall_gate"], "NOT VERIFIED")
+        self.assertEqual(bound["production_fabrication_status"], "NOT VERIFIED")
+        with self.assertRaises(FabricationBindingError):
+            validate_fabrication_gate_binding(
+                request, result,
+                vendor_data_status="NOT VERIFIED",
+                expected_fabrication_spec_revision=8,
+            )
+
+        false_pass = deepcopy(result)
+        for key in ("piece_fit_gate", "three_d_cut_gate", "batch_nesting_gate", "overall_gate"):
+            false_pass["payload"][key]["result"] = "PASS"
+        with self.assertRaises(FabricationBindingError):
+            validate_fabrication_gate_binding(
+                request, false_pass, vendor_data_status="NOT VERIFIED",
+                expected_fabrication_spec_revision=7,
+            )
 
     def test_candidate_or_diagnostic_fabrication_pass_cannot_be_promoted(self):
         request_payload = json.loads(
