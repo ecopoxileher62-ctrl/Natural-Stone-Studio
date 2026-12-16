@@ -54,3 +54,6 @@ REPO-03署名要求已合入PR #16；REPO-04通用接续与源码恢复见Issue 
 
 
 2026-12-16 G2-18 CI #854 失败诊断：候选容差生产拦截的 worker terminal 返回 G0_GENERATION_FAILED（期望 UNAPPROVED_TOLERANCE_POLICY），174项中1失败、4可选跳过。已增加直接 planner 断言与完整 terminal 诊断，不降低断言，不执行G0生成；等待一次修复验证 CI。报告见 development/records/G2-CHATGPT/G2-18-PRODUCTION-FAIL-CLOSED-REGRESSION.md。
+
+
+2026-12-16 G2-18根因已确认：G1冻结 generation-request schema先于 planner拦截候选容差生产请求（SCHEMA_INVALID），原 worker将 ValueError误标为G0_GENERATION_FAILED。现修复为GENERATION_REQUEST_SCHEMA_INVALID并记录G0调用0；approved-but-unregistered继续由planner返回TOLERANCE_POLICY_NOT_REGISTERED。G1 schema不改，等待CI验证。

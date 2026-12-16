@@ -320,3 +320,11 @@ Next: G2-13 production evidence closure. Build a source-backed precision evidenc
 - 不得放宽断言。新诊断提交在相同有效 resolver 上先直接调用 `plan_g0_execution` 并断言精确 G0ExecutionPlanError，再检查 transport terminal，并在断言失败时输出完整 terminal JSON，隔离 planner 与 transport 错误传播。
 - 不重跑正向G0生成，不重放 ARC/HOLE，不做种子扫描。待下一轮当前 HEAD CI。
 - G2生产仍 NOT VERIFIED，G3 BLOCKED。
+
+
+## 2026-12-16 G2-18 schema-first错误分类根因与修复
+
+- 已确认冻结 G1 `generation-request.schema.json` 的 if/then 规则：当 `parameters.diagnostic_only=false` 时，`tolerance_policy.status` 必须为 `approved`。候选容差生产请求会先被 G1 Schema 拒绝，早于 `plan_g0_execution` 的 UNAPPROVED 分支；planner直接调用应返回 `SCHEMA_INVALID`。
+- 原 worker 将 Schema validator 的普通 ValueError 映射为通用 `G0_GENERATION_FAILED`，这是本轮实际 BUG。修复为 typed `GENERATION_REQUEST_SCHEMA_INVALID` 终态，并明确 `generator_invoked=false` / invocation_count=0。
+- 另一个 approved-but-unregistered 请求通过 G1 Schema 后进入 planner，使用 G1 v1.0 `version` 字段查注册表并返回 `TOLERANCE_POLICY_NOT_REGISTERED`。
+- 不修改 G1 Schema，不批准任何容差，不运行正向 G0，不重放 G2-17 ARC/HOLE。等待新提交完整 CI。

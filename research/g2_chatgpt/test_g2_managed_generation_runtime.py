@@ -147,11 +147,14 @@ class G217ManagedSourceGenerationRuntimeTests(unittest.TestCase):
         # the exact admission gate independently of the transport adapter.
         with self.assertRaises(G0ExecutionPlanError) as caught:
             plan_g0_execution(request,source_asset_resolver=self.resolver)
-        self.assertEqual(caught.exception.code,"UNAPPROVED_TOLERANCE_POLICY")
-        # Then prove the worker preserves that fail-closed result and never
-        # invokes the frozen generator.
+        # G1's frozen if/then schema rule runs before the planner's
+        # semantic policy check, so the planner reports schema invalid first.
+        self.assertEqual(caught.exception.code,"SCHEMA_INVALID")
+        # The transport layer must preserve this schema rejection distinctly
+        # from a G0 generator failure and prove zero generator invocations.
         err=_worker(request,_env(self.root,self.resolver.manifest_sha256))[-1]["error"]
-        self.assertEqual(err["code"],"UNAPPROVED_TOLERANCE_POLICY",json.dumps(err,ensure_ascii=False,sort_keys=True))
+        self.assertEqual(err["code"],"GENERATION_REQUEST_SCHEMA_INVALID",json.dumps(err,ensure_ascii=False,sort_keys=True))
+        self.assertEqual(err["details"]["validation_stage"],"g1-generation-request-schema")
         self.assertFalse(err["details"]["generator_invoked"],json.dumps(err,ensure_ascii=False,sort_keys=True))
         self.assertEqual(err["details"]["generator_invocation_count"],0,json.dumps(err,ensure_ascii=False,sort_keys=True))
 

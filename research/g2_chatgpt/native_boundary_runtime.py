@@ -37,6 +37,13 @@ SUPPORTED_OPERATIONS = ("capabilities", "validate_boundary", "generate")
 PARAMETER_COVERAGE_EPS = 1e-8
 
 
+class NativeBoundaryRuntimeError(RuntimeError):
+    def __init__(self, code: str, message: str, details: dict | None = None):
+        super().__init__(message)
+        self.code = code
+        self.details = details or {}
+
+
 def _read_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -552,8 +559,21 @@ def handle_transport_request(request: dict, *, asset_resolver=None) -> list[dict
     try:
         if operation == "generate":
             # G1 v1.0 defines generation payloads in their dedicated frozen
-            # schemas, not in operation-payloads.schema.json.
-            _validate(_schema("generation-request.schema.json"), request["payload"], "generate request")
+            # schemas, not in operation-payloads.schema.json. Preserve a
+            # specific transport error when the frozen production conditional
+            # rejects a candidate/fixture-only tolerance before G0 preflight.
+            try:
+                _validate(_schema("generation-request.schema.json"), request["payload"], "generate request")
+            except ValueError as exc:
+                raise NativeBoundaryRuntimeError(
+                    "GENERATION_REQUEST_SCHEMA_INVALID",
+                    str(exc),
+                    {
+                        "validation_stage": "g1-generation-request-schema",
+                        "generator_invoked": False,
+                        "generator_invocation_count": 0,
+                    },
+                ) from exc
         else:
             _validate(_operation_schema(operation, "request"), request["payload"], f"{operation} request")
         if operation == "capabilities":

@@ -40,4 +40,11 @@ These tests only verify that the generic runtime rejects unsafe production admis
 
 ## Current validation status
 
-Awaiting the next full-head GitHub Actions run. This endpoint has no verified local clone/test execution; no local test pass is claimed.
+Awaiting the next full-head GitHub Actions run after typed schema-error classification. This endpoint has no verified local clone/test execution; no local test pass is claimed.
+
+
+## Schema-first error classification correction
+
+The frozen G1 `generation-request.schema.json` has an `if/then` rule requiring `tolerance_policy.status=approved` whenever `parameters.diagnostic_only=false`. Therefore candidate-tolerance production requests are rejected by schema validation before the planner's later `UNAPPROVED_TOLERANCE_POLICY` branch. The first transport test exposed a classification defect: `native_boundary_runtime._validate` raised plain `ValueError`, which the worker's generic fallback mislabeled `G0_GENERATION_FAILED`.
+
+The bounded correction introduces a typed `GENERATION_REQUEST_SCHEMA_INVALID` terminal for this schema-first rejection, with explicit `generator_invoked=false` and `generator_invocation_count=0`. Tests now assert the actual order: candidate production request → G1 schema rejection; approved-but-unregistered request → planner registry rejection. Frozen G1 schema remains unchanged.
