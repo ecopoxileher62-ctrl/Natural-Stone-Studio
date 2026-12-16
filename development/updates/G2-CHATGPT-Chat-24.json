@@ -6,7 +6,7 @@
   "branch": "chatgpt/g2-core-20261216",
   "issue": 61,
   "base_sha": "3843e577d1f578499cb5b7d0bf409ffe37a431a3",
-  "timestamp": "2026-12-16",
+  "timestamp": "2026-12-16T05:15:08.769Z",
   "summary": "First native-boundary runtime CI exposed that the four real cases were downgraded to needs_review at the region level because source mapping coverage was not complete under the new receiver validator. Added precise fail-closed mapping reason diagnostics and strengthened the test to print the exact mapping issue; no threshold or G1 schema was weakened.",
   "files": [
     "research/g2_chatgpt/native_boundary_runtime.py",
@@ -20,5 +20,5 @@
     "A targeted CI rerun is pending; no pass is claimed.",
     "No G0 generator, no ABCDE regeneration, no G0/G1 schema/source/asset changes and no production precision changes."
   ],
-  "timestamp_utc": "2026-12-16"
+  "timestamp_utc": "2026-12-16T05:15:08.769Z"
 }
