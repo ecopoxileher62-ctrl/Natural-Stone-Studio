@@ -108,9 +108,16 @@ def verify_envelope_pair(request: dict, result: dict) -> dict:
 def _validate_operation_payload(operation: str, direction: str, payload: dict) -> None:
     suffix = "Request" if direction == "request" else "Result"
     key = operation + suffix
-    schema = OPERATION_SCHEMA["$defs"].get(key)
-    if schema is None:
+    definition = OPERATION_SCHEMA["$defs"].get(key)
+    if definition is None:
         raise FabricationBindingError(f"No G1 {direction} payload schema for {operation}")
+    # Keep the selector schema's shared $defs at the root so nested #/$defs
+    # references (geometryRef, tolerancePolicy, issue, stockSpec, ...) resolve.
+    schema = {
+        "$schema": OPERATION_SCHEMA["$schema"],
+        "$defs": OPERATION_SCHEMA["$defs"],
+        **definition,
+    }
     _validate(schema, payload, f"{operation} {direction} payload")
 
 
