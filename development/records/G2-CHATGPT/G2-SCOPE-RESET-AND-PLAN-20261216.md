@@ -222,3 +222,26 @@ GitHub Actions Run #49719472091，commit `408ed0107250ebbc24d82bf373c4245a6d2760
 - 新增异步消息 guard 覆盖 accepted/event/terminal/error/cancel 绑定、唯一终态、终态后禁止事件、cancel独立request_id与目标job_id、失败实体ID/坐标保留。
 
 **G2-06 工作包 DONE/PASS。** 这不是 G2 全阶段生产放行。G2 仍 NOT VERIFIED、G3 仍 BLOCKED，原因是生产容差正式批准、120m²原始 CAD provenance、真实供应商证据、生产 worker/runtime 与真实 3D 切割/批量 nesting 证据尚未成立。不得以 fixture 或回归 PASS 代替这些生产条件。
+
+
+## 20. G2 运行时来源复核扩展（G2-07 / G2-06 后续工程闭环）
+
+G2-06 已完成并通过 76/76 CI；继续处理 Issue #61 中“G0→G1 Engine Port 真实契约验证”尚未覆盖的运行时部分。该扩展不重开 G0，不生成铺装，不改 G1 冻结合同。
+
+### 已实施
+- `research/g2_chatgpt/native_boundary_runtime.py` 的 `validate_boundary` Worker 对完整来源映射不再只信任客户端提供的 source interval / chord error。
+- Worker 按 `source_asset_sha256` 仅在冻结 `G0-LIVE-REGION/curve-members.json` 中解析原始来源；从原始 ZIP 成员重开 DXF，独立复算原生实体、source span、参数区间、变换、弦误差与每段映射。
+- 将独立重建的 source SHA、单位、transform、entities、spans、rings 和 mappings 用 RFC 8785 JCS 与请求逐字段比较；任何篡改均返回 correlated failed terminal。
+- 不完整映射仍为 `needs_review`，未知 source SHA fail-closed。
+- 新增两个 adversarial tests：请求方篡改 chord error / affine transform 后重新计算合法 request digest，Worker 仍必须拒绝。
+
+### 严格边界
+- 当前 source resolver 只支持四份归档诊断 CAD（ARC/SPLINE/bulge/hole）；不是任意用户 CAD 的 managed asset resolver。
+- 不宣称生产 generate 已实现；capabilities 仍不包含 `generate`。
+- 不批准九项生产容差；不恢复或伪造 120m² 样板缺失的原始 CAD provenance。
+- 不宣称真实供应商资料、piece-fit、3D cut、batch nesting 或生产加工已验证。
+
+### 验收
+- 新增代码与反例已推送同一 G2 分支，等待本轮 CI。
+- 必须通过完整 G2 76+ 测试、G1 schema、governance、recovery、署名检查。
+- 通过后仅关闭本次固定 CAD worker 来源复核子项；G2 总体仍按生产精度、120m²来源、通用资产解析及实际生成 runtime 证据决定，不自动放行 G3。
