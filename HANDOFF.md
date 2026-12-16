@@ -1,4 +1,4 @@
-> **当前唯一接续（2026-12-16）**：G0 #6 / PR #58/#59 已 PASS；G1 / PR #60 Engine Port v1.0 已 PASS。G2 由 ChatGPT / Chat 直接执行，范围为 G0 已通过生成基线接入 G1 Engine Port、来源映射/精度/运行时缺口闭合；**不重开形态研究、不重新测试 ABCDE、不重新生成 G0 样板**。PR #63/#65 只读保留为历史研究材料，不作为 G2 放行。详细计划：`development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md`。G2/G3 仍 NOT VERIFIED。
+> **当前唯一接续（2026-12-16）**：G0 #6 / PR #58/#59 已 PASS；G1 / PR #60 Engine Port v1.0 已 PASS。G2 由 ChatGPT / Chat 直接执行，当前唯一任务为 **G2-06 集成回归与技术放行**；G2-01～05各自限定证据门已完成。G2-06 已新增10项集成回归，等待GitHub Actions实跑；不重开形态研究、不重新测试ABCDE、不重新生成G0样板。PR #63/#65只读保留为历史研究材料，不作为G2放行。G2整体与G3仍NOT VERIFIED。详细计划：`development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md`。
 
 # 当前交接入口
 
@@ -122,3 +122,8 @@ PR #43 已收到 A/B 历史源码原包，三张验收图严格同源，包内�
 PR #43 已按交付分卷恢复 2026-12-08 原包并校验，排除其中 STYLE_DENSE/STYLE_LARGE 为三张确认图的输出；见 [大型交接包取证](development/records/AB-VISUAL-RESTORE/README.md)。
 
 跨端续接从 [PR #43 A/B 取证入口](development/records/AB-VISUAL-RESTORE/README.md) 获取已验收图、平衡版历史源码及 59 项 12 月 8 日早期 CAD/代码/运行记录。原始后期运行参数和 CAD 仍待追溯。
+
+
+## 2026-12-16，G2-06 集成回归开发中
+
+ChatGPT / Chat / 会话 `ChatGPT-Chat-G2-20261216-02`，分支 `chatgpt/g2-core-20261216`。本轮新增 `research/g2_chatgpt/test_g2_integrated_regression.py`，10项固定输入集成测试已实现，并登记于 `development/records/G2-CHATGPT/G2-06-INTEGRATED-REGRESSION-REPORT.md`。覆盖 G0 120m² 冻结拓扑、来源缺失拒绝、G1诊断拓扑语义、四类原生CAD来源、候选精度未批准、JCS请求摘要、stock/stone_limits/spec revision 和加工gate fail-closed。README、计划、任务板、NEXT-ACTIONS、PROJECT-STATE 已同步。当前 CI 尚待 PR 检查；不宣称 G2-06 或 G2 整体 PASS。真实供应商资料和生产加工runtime仍 NOT VERIFIED。下一步：打开同一分支 draft PR，读取 GitHub Actions 实际结果，若失败按根因做定点修复。
