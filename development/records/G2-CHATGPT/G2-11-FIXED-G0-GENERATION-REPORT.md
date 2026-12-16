@@ -50,3 +50,11 @@ Status: **IMPLEMENTED — WAITING FOR FIRST FULL-HEAD CI EXECUTION. No G2-11 PAS
 ## CI and evidence
 
 Pending the first full-head CI run on this implementation. The workflow is configured to upload `G2-11-ARC-seed43-<commit>` for artifact retrieval and repository archival. Update this report only after the actual run, logs and artifact hashes are verified.
+
+## First full-head CI attempt and correction
+
+GitHub Actions Run #49741107274 failed during G1 operation dispatch before the G0 generator was invoked. The runtime's generic operation-schema selector looked for `generateRequest` in `operation-payloads.schema.json`; G1 v1.0 instead defines generation payloads in the dedicated `generation-request.schema.json` and `generation-result.schema.json` files. The frozen G1 schemas were not changed. The failed request returned `generator_invoked=false`; no G0 geometry was generated in that run.
+
+Correction: `native_boundary_runtime.py` now routes `generate` requests directly to the dedicated frozen generation-request schema and validates the completed payload against the dedicated generation-result schema. Other operations continue using the operation-payload selector. The new integration test name for the capabilities response was also corrected to describe its fixed diagnostic generation capability.
+
+The CI run executed 102 G2 tests and reported one error in the new G2-11 test class setup; the remaining suite tests completed. The failure artifact was uploaded (Artifact ID `16972955300`, 997 bytes, ZIP SHA-256 `787a537f48972883bfd5976e1e6db94fc6421dd01826fde9479f92660d89241c`). It contains the pre-invocation failure evidence only. The corrected full-head CI run is pending; G2-11 remains NOT VERIFIED.

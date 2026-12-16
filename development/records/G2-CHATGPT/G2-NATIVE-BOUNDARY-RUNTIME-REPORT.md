@@ -148,3 +148,9 @@ The local G1 worker now advertises a narrowly bounded diagnostic `generate` oper
 The new G0→G1 result adapter splits each native boundary polyline into the exact per-chord G1 boundary segments referenced by the source mappings. It creates canonical boundary chord nodes, preserves face-cycle orientation, derives per-face grade and G0 `circular_edges` metrics using the archived G0 helpers, and binds `input_binding.request_sha256` to the actual RFC 8785 request-envelope digest.
 
 The first G2-11 full-head CI run is pending. No generation result, G2-11 PASS or G2 overall PASS is claimed until the fixed generator execution, G1 result schema/topology checks and uploaded evidence artifact are verified.
+
+## 11. G2-11 first CI failure — generation schema routing
+
+Run #49741107274 reached the G2 regression suite and failed only at the new G2-11 worker setup. The runtime attempted to resolve a nonexistent `generateRequest` definition from `operation-payloads.schema.json`; the frozen G1 contract stores generation request/result definitions in the dedicated `generation-request.schema.json` and `generation-result.schema.json` files. The worker failed closed before generator invocation (`generator_invoked=false`). No G0 generator execution or G1 generated result is claimed from this run.
+
+The dispatcher has been corrected to validate `generate` against those two dedicated frozen schemas. The G1 schemas themselves remain unchanged. A new full-head CI run is required before G2-11 can pass.

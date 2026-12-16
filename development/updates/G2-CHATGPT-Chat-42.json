@@ -1,0 +1,26 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-06",
+  "task": "G2-11 generation operation dedicated-schema routing correction",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "issue": 61,
+  "base_sha": "027eb30a5287ba901ec39e357ae18bc2d645e2a0",
+  "timestamp": "2026-12-16T07:11:59.688Z",
+  "timestamp_utc": "2026-12-16T07:11:59.688Z",
+  "summary": "Correct the G1 generate operation dispatcher to validate against the dedicated frozen generation-request and generation-result schemas rather than the generic operation-payload selector, which has no generateRequest/generateResult definitions. Keep all G1 schemas unchanged and record the first CI failure accurately.",
+  "files": [
+    "research/g2_chatgpt/native_boundary_runtime.py",
+    "research/g2_chatgpt/test_native_boundary_runtime.py",
+    "development/records/G2-CHATGPT/G2-11-FIXED-G0-GENERATION-REPORT.md",
+    "development/records/G2-CHATGPT/G2-NATIVE-BOUNDARY-RUNTIME-REPORT.md",
+    "development/updates/G2-CHATGPT-Chat-42.json"
+  ],
+  "validation": [
+    "CI Run #49741107274 failed in the new G2-11 test class setup with Missing frozen G1 operation schema: generateRequest. The failure occurred before G0 invocation; terminal details explicitly recorded generator_invoked=false.",
+    "The generic operation-payloads.schema.json has no generateRequest/generateResult definitions; G1 generation payloads are defined in the dedicated generation-request.schema.json and generation-result.schema.json files.",
+    "Dispatcher now routes generate request/result validation directly to those dedicated schemas. No G1 schema or G0 generator file was modified.",
+    "The first run uploaded pre-invocation failure evidence as artifact ID 16972955300 (997 bytes; ZIP SHA-256 787a537f48972883bfd5976e1e6db94fc6421dd01826fde9479f92660d89241c).",
+    "Corrected full-head CI is pending. G0 generator has not yet been invoked by G2-11; no G2-11 PASS or G2 overall PASS is claimed."
+  ]
+}

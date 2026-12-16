@@ -515,7 +515,12 @@ def handle_transport_request(request: dict) -> list[dict]:
     progress_events = []
     output_root = None
     try:
-        _validate(_operation_schema(operation, "request"), request["payload"], f"{operation} request")
+        if operation == "generate":
+            # G1 v1.0 defines generation payloads in their dedicated frozen
+            # schemas, not in operation-payloads.schema.json.
+            _validate(_schema("generation-request.schema.json"), request["payload"], "generate request")
+        else:
+            _validate(_operation_schema(operation, "request"), request["payload"], f"{operation} request")
         if operation == "capabilities":
             build_sha = sha256(Path(__file__).read_bytes()).hexdigest()
             payload = {
@@ -579,7 +584,10 @@ def handle_transport_request(request: dict) -> list[dict]:
                 _validate(_schema("engine-job-event.schema.json"), progress, f"{stage} event")
                 progress_events.append(progress)
 
-        _validate(_operation_schema(operation, "result"), payload, f"{operation} result")
+        if operation == "generate":
+            _validate(_schema("generation-result.schema.json"), payload, "generate result")
+        else:
+            _validate(_operation_schema(operation, "result"), payload, f"{operation} result")
         terminal = make_result_envelope(request, payload)
         terminal["job_id"] = job_id
         _validate(_schema("engine-result-envelope.schema.json"), terminal, "engine result envelope")

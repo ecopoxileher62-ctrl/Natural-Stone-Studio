@@ -102,7 +102,7 @@ class G2NativeBoundaryRuntimeTests(unittest.TestCase):
                 self.assertTrue(evidence["generation_request_schema_valid"])
                 self.assertEqual(len(generation_request["request_sha256"]), 64)
 
-    def test_capabilities_does_not_advertise_generation(self):
+    def test_capabilities_advertises_only_fixed_diagnostic_generation(self):
         request = make_request_envelope(
             "capabilities",
             {
