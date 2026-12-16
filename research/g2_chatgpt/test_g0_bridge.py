@@ -1,0 +1,107 @@
+from copy import deepcopy
+from pathlib import Path
+import json
+import unittest
+
+from g0_bridge import (
+    G0BridgeError, MissingProvenanceError, audit_topology,
+    build_g1_boundary, build_diagnostic_request, load_case,
+)
+
+ROOT = Path(__file__).resolve().parents[2]
+G0 = ROOT / "development/records"
+G1 = ROOT / "architecture/G1"
+
+
+class G0BaselineBridgeTests(unittest.TestCase):
+    def test_120m2_g0_output_topology_is_reused_not_regenerated(self):
+        geometry, report = load_case(
+            G0 / "G0-FIVE-JUNCTIONS/large/A-120m2-seed23-geometry.json",
+            G0 / "G0-FIVE-JUNCTIONS/large/A-120m2-seed23-report.json",
+        )
+        audit = audit_topology(geometry, report)
+        self.assertEqual(audit["faces"], 761)
+        self.assertEqual(audit["shared_seams"], 2177)
+        self.assertEqual(audit["four_way_nodes"], [])
+        self.assertEqual(audit["source_ring_count"], 1)
+        self.assertLessEqual(audit["coverage_delta_mm2"], 1e-3)
+        self.assertLessEqual(audit["overlap_mm2"], 1e-3)
+        self.assertLessEqual(audit["boundary_drift_mm"], 1e-6)
+        self.assertLessEqual(audit["max_face_area_delta_mm2"], 0.1)
+
+    def test_120m2_output_without_provenance_is_never_promoted(self):
+        geometry, report = load_case(
+            G0 / "G0-FIVE-JUNCTIONS/large/A-120m2-seed23-geometry.json",
+            G0 / "G0-FIVE-JUNCTIONS/large/A-120m2-seed23-report.json",
+        )
+        with self.assertRaises(MissingProvenanceError):
+            build_g1_boundary(geometry, report)
+
+    def test_existing_native_curve_fixtures_map_to_g1_boundary_schema(self):
+        schema = json.loads((G1 / "schemas/generation-request.schema.json").read_text(encoding="utf-8"))
+        example = json.loads((G1 / "examples/generation-request.valid.json").read_text(encoding="utf-8"))
+        for name in ("arc", "spline", "bulge", "hole"):
+            with self.subTest(native_boundary=name):
+                geometry, report = load_case(
+                    G0 / f"G0-LIVE-REGION/solved/{name}/geometry.json",
+                    G0 / f"G0-LIVE-REGION/solved/{name}/report.json",
+                )
+                boundary = build_g1_boundary(geometry, report)
+                request = build_diagnostic_request(boundary, geometry, example, schema)
+                self.assertTrue(request["parameters"]["diagnostic_only"])
+                region = request["boundary"]["regions"][0]
+                self.assertGreaterEqual(len(region["outer_ring"]), 4)
+                self.assertEqual(
+                    len(region["source_segment_mappings"]),
+                    sum(len(e["owners"]) == 1 for e in geometry["edges"]),
+                )
+                self.assertEqual(
+                    len({m["id"] for m in region["source_segment_mappings"]}),
+                    len(region["source_segment_mappings"]),
+                )
+                self.assertEqual(
+                    request["boundary"]["source_asset_sha256"],
+                    geometry["input_sha256"],
+                )
+                self.assertTrue(boundary["_diagnostic_evidence"]["chord_error_value_is_upper_bound"])
+                self.assertFalse(boundary["_diagnostic_evidence"]["native_curve_re_evaluation_performed"])
+                if name == "hole":
+                    self.assertEqual(len(region["holes"]), 1)
+                else:
+                    self.assertEqual(len(region["holes"]), 0)
+
+    def test_missing_source_mapping_is_rejected_not_inferred(self):
+        geometry, report = load_case(
+            G0 / "G0-LIVE-REGION/solved/arc/geometry.json",
+            G0 / "G0-LIVE-REGION/solved/arc/report.json",
+        )
+        changed = deepcopy(geometry)
+        index = next(i for i, e in enumerate(changed["edges"]) if len(e["owners"]) == 1)
+        changed["edges"][index].pop("source_interval")
+        with self.assertRaises(MissingProvenanceError):
+            build_g1_boundary(changed, report)
+
+    def test_source_interval_gap_is_rejected(self):
+        geometry, report = load_case(
+            G0 / "G0-LIVE-REGION/solved/spline/geometry.json",
+            G0 / "G0-LIVE-REGION/solved/spline/report.json",
+        )
+        changed = deepcopy(geometry)
+        index = next(i for i, e in enumerate(changed["edges"]) if len(e["owners"]) == 1)
+        changed["edges"][index]["source_interval"][1] += 0.001
+        with self.assertRaises(G0BridgeError):
+            build_g1_boundary(changed, report)
+
+    def test_more_than_two_owners_is_rejected(self):
+        geometry, report = load_case(
+            G0 / "G0-FIVE-JUNCTIONS/large/A-120m2-seed23-geometry.json",
+            G0 / "G0-FIVE-JUNCTIONS/large/A-120m2-seed23-report.json",
+        )
+        changed = deepcopy(geometry)
+        changed["edges"][0]["owners"] = [0, 1, 2]
+        with self.assertRaises(G0BridgeError):
+            audit_topology(changed, report)
+
+
+if __name__ == "__main__":
+    unittest.main()

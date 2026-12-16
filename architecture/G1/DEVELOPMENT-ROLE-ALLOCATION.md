@@ -1,4 +1,4 @@
-> Current release: G0/G1 complete. **G2 ownership/scope was superseded by the owner's direct instruction on 2026-12-16:** ChatGPT / Chat executes G2; no G2 work is delegated to Codex or WorkBuddy. G2 reuses G0 and G1 and does not reopen morphology or ABCDE generation. See Issue #61 and development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md.
+> Current release: G0/G1 complete on PR #60 integration. See development/records/G1-FINAL-ACCEPTANCE-20261215.md. Codex leads G2 #61 and G3 core; WorkBuddy owns bounded app track #62 and supports Codex. G1 same-endpoint review is complete, not pending a repeated independent review. Ordinary concurrent product writes remain disallowed until governance prerequisites pass.
 
 # Development Role Allocation and Codex Quota Policy
 
@@ -8,8 +8,8 @@ Owner instruction recorded: 2026-12-14.
 
 **Codex is the primary development endpoint and core technical lead** for Natural Stone Studio. Codex leads:
 - G0 is complete; no further G0 execution is assigned.
-- G3 general core generation engine and visual-critical geometry after G2 PASS.
-- G2 is no longer assigned to Codex; the owner directly assigned G2 to ChatGPT / Chat on 2026-12-16.
+- G2 mathematical models, algorithm route evaluation and minimum feasibility prototypes.
+- G3 general core generation engine and visual-critical geometry.
 - Subsequent core algorithm integration and technical decisions.
 
 The owner reports that Codex's calculation results have so far matched the required visual expectations most closely. This user-reported experience is the reason to place visual-critical computation and core algorithm ownership with Codex. It is not a claim that any current build or generated result has passed formal visual acceptance.
@@ -42,9 +42,9 @@ WorkBuddy may be the writing owner of a bounded app-layer task on its own Issue/
 
 If Codex quota is temporarily unavailable, WorkBuddy may continue only already-scoped low-risk support work. It must preserve the approved algorithm and hard constraints; it cannot treat Codex unavailability as authority to choose a new route.
 
-## 4. ChatGPT G1 architecture and G2 execution role
+## 4. ChatGPT G1 architecture role
 
-ChatGPT owns G1 architecture/contracts and, by the owner's explicit 2026-12-16 instruction, directly executes G2:
+ChatGPT owns the current G1 architecture/documentation task:
 - Application and engine separation.
 - Canonical domain model and geometry/topology contracts.
 - Versioned engine request/result/event API.
@@ -52,9 +52,7 @@ ChatGPT owns G1 architecture/contracts and, by the owner's explicit 2026-12-16 i
 - Project persistence, workflow and invalidation.
 - QA matrix, traceability and G3 handoff documents.
 
-For G2, ChatGPT reuses the G0 accepted generator and G1 Engine Port. G2 is limited to adapter/provenance/topology/tolerance/runtime-contract gaps; it must not reopen morphology or repeat ABCDE generation. No Codex or WorkBuddy delegation is permitted for G2.
-
-G1 Engine Port v1.0 is frozen by PR #60. Codex remains the G3 core owner after G2 passes. ChatGPT does not create a competing production generation algorithm.
+Codex reviews the G1 contract for compatibility with the selected G2 model before the interface is treated as frozen for G2/G3 implementation. ChatGPT does not create a competing production generation algorithm.
 
 ## 5. Single-writer and handoff rules
 

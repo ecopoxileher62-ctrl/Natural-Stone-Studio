@@ -1,0 +1,28 @@
+# G2-01 — G0 baseline adapter and provenance audit
+
+This is a **read-only bridge diagnostic**. It does not invoke the generator, mutate G0 outputs, learn a style, compare A–E, or create a new paving layout.
+
+## What it checks
+
+- Reads the already-accepted 120m² A seed-23 geometry/report and reconstructs the face cycles from the archived unique edges.
+- Verifies one physical seam object per shared edge, exactly two adjacent owners, opposite face traversal, closed simple faces, boundary closure, area coverage, overlap and per-face area readback.
+- Explicitly rejects the 120m² geometry as a full G1 source-boundary request because that geometry JSON does not contain source_entities/source_spans/source_interval. It remains usable as a topology/DXF baseline; no source provenance is invented.
+- Converts existing G0-LIVE-REGION A seed-43 ARC, SPLINE, bulge and hole fixture metadata into the G1 boundary request structure. These are existing boundary-mapping fixtures, not style/visual tests and not new generation runs.
+- Validates the diagnostic request against the frozen G1 generation-request schema. The request remains diagnostic-only; the chord-error value is a recorded upper bound from the G0 report, not a claim that this adapter has independently re-evaluated the native CAD curve.
+
+## Run
+
+From repository root:
+
+```bash
+python3 -m unittest discover -s research/g2_chatgpt -v
+```
+
+Dependencies are the existing governance CI pins: Python 3.12, Shapely 2.1.2 and jsonschema 4.24.0.
+
+## Limits
+
+- No native CAD file is reopened by this adapter yet; exact native curve evaluation and measured chord error are G2-04.
+- No production tolerance policy is approved here.
+- No per-face result is promoted to G1 production result; this package is the G2-01 boundary/topology bridge.
+- No G0 generator code or frozen asset is changed.
