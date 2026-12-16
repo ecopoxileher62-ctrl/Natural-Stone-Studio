@@ -9,7 +9,7 @@ from uuid import UUID, uuid5
 from fabrication_binding import make_request_envelope
 from job_lifecycle import EngineJobLifecycle
 from native_boundary_runtime import (
-    ROOT, build_native_case_request, handle_transport_request,
+    ROOT, build_native_case_request, build_native_generation_request, handle_transport_request,
     validate_boundary_payload,
 )
 
@@ -50,7 +50,7 @@ class G2NativeBoundaryRuntimeTests(unittest.TestCase):
     def test_four_original_native_cad_cases_run_through_real_worker_process(self):
         for name in ("arc", "spline", "bulge", "hole"):
             with self.subTest(native_cad_case=name):
-                request, evidence = build_native_case_request(name)
+                request, generation_request, evidence = build_native_generation_request(name)
                 topology = evidence["topology"]
                 native = evidence["native_curve_audit"]
                 self.assertTrue(topology["topology_valid"])
@@ -89,6 +89,16 @@ class G2NativeBoundaryRuntimeTests(unittest.TestCase):
                 self.assertEqual(region["exclusion_checks"][0]["result"], "PASS")
                 self.assertEqual(result["issues"][0]["code"], "TOLERANCE_POLICY_CANDIDATE")
                 self.assertEqual(evidence["hole_count"], 1 if name == "hole" else 0)
+
+                # The same verified native source must also form a strict,
+                # schema-valid G1 generate request (diagnostic only); this
+                # does not execute the G0 generator or a production worker.
+                self.assertEqual(generation_request["operation"], "generate")
+                self.assertEqual(generation_request["payload"]["boundary"]["source_asset_sha256"], evidence["source_sha256"])
+                self.assertEqual(generation_request["payload"]["style"]["source_image_sha256"], evidence["generation_source_image_sha256"])
+                self.assertTrue(generation_request["payload"]["parameters"]["diagnostic_only"])
+                self.assertTrue(evidence["generation_request_schema_valid"])
+                self.assertEqual(len(generation_request["request_sha256"]), 64)
 
     def test_capabilities_does_not_advertise_generation(self):
         request = make_request_envelope(
