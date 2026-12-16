@@ -40,29 +40,35 @@ def load_case(geometry_path: str | Path, report_path: str | Path) -> tuple[dict,
     return geometry, report
 
 
-def _validate_edges(geometry: dict) -> tuple[dict[int, tuple[float, float]], list[dict]]:
+def _validate_edges(geometry: dict) -> tuple[dict[int, tuple[float, float]], list[dict], list[dict]]:
+    """Canonicalize nodes by exact endpoint coordinate, not legacy node number.
+
+    G0's 120m² JSON contains two reused legacy node IDs after final edge repair.
+    The DXF endpoints themselves are exact and the independent readback passes.
+    This adapter therefore derives stable local node identities from exact XY
+    endpoint tuples; it does not snap or move coordinates.
+    """
     edges = geometry.get("edges")
     count = geometry.get("stones")
     if not isinstance(edges, list) or not isinstance(count, int) or count <= 0:
         raise G0BridgeError("Missing or invalid G0 edges/stones")
     nodes: dict[int, tuple[float, float]] = {}
+    coordinate_ids: dict[tuple[float, float], int] = {}
+    legacy_id_coordinates: dict[int, set[tuple[float, float]]] = defaultdict(set)
     pairs: set[tuple[int, int]] = set()
+    normalized_edges = []
     for index, edge in enumerate(edges):
         ids = edge.get("nodes")
         points = edge.get("points")
         owners = edge.get("owners")
         if not isinstance(ids, list) or len(ids) != 2 or ids[0] == ids[1]:
-            raise G0BridgeError(f"edge {index}: invalid endpoint node IDs")
+            raise G0BridgeError(f"edge {index}: invalid legacy endpoint node IDs")
         if not isinstance(points, list) or len(points) < 2:
             raise G0BridgeError(f"edge {index}: missing geometry")
         if not isinstance(owners, list) or len(owners) not in (1, 2):
             raise G0BridgeError(f"edge {index}: expected one boundary owner or two seam owners")
         if len(set(owners)) != len(owners) or any(not isinstance(i, int) or i < 0 or i >= count for i in owners):
             raise G0BridgeError(f"edge {index}: invalid face ownership")
-        pair = tuple(sorted((int(ids[0]), int(ids[1]))))
-        if pair in pairs:
-            raise G0BridgeError(f"duplicate physical edge between nodes {pair}")
-        pairs.add(pair)
         xy = []
         for point in points:
             if not isinstance(point, (list, tuple)) or len(point) != 2:
@@ -71,21 +77,37 @@ def _validate_edges(geometry: dict) -> tuple[dict[int, tuple[float, float]], lis
             if not all(math.isfinite(v) for v in q):
                 raise G0BridgeError(f"edge {index}: non-finite coordinate")
             xy.append(q)
-        for node_id, point in ((int(ids[0]), xy[0]), (int(ids[1]), xy[-1])):
-            prior = nodes.get(node_id)
-            if prior is not None and math.dist(prior, point) > _JOIN_EPS:
-                raise G0BridgeError(f"node {node_id}: endpoint coordinate disagreement")
-            nodes[node_id] = point
-        edge["_g2_index"] = index
-    return nodes, edges
-
+        canonical = []
+        for legacy_id, point in zip(map(int, ids), (xy[0], xy[-1])):
+            legacy_id_coordinates[legacy_id].add(point)
+            if point not in coordinate_ids:
+                node_id = len(coordinate_ids)
+                coordinate_ids[point] = node_id
+                nodes[node_id] = point
+            canonical.append(coordinate_ids[point])
+        pair = tuple(sorted(canonical))
+        if pair[0] == pair[1]:
+            raise G0BridgeError(f"edge {index}: collapsed canonical endpoints")
+        if pair in pairs:
+            raise G0BridgeError(f"duplicate physical edge between canonical nodes {pair}")
+        pairs.add(pair)
+        normalized = dict(edge)
+        normalized["_g2_index"] = index
+        normalized["_g2_nodes"] = canonical
+        normalized_edges.append(normalized)
+    collisions = [
+        {"legacy_id": legacy_id, "distinct_coordinates": len(coordinates)}
+        for legacy_id, coordinates in sorted(legacy_id_coordinates.items())
+        if len(coordinates) > 1
+    ]
+    return nodes, normalized_edges, collisions
 
 def _walk_cycle(edge_indices: list[int], edges: list[dict]) -> tuple[list[tuple[float, float]], list[tuple[int, bool]]]:
     if not edge_indices:
         raise G0BridgeError("empty boundary cycle")
     incidence: dict[int, list[int]] = defaultdict(list)
     for index in edge_indices:
-        a, b = map(int, edges[index]["nodes"])
+        a, b = map(int, edges[index].get("_g2_nodes", edges[index]["nodes"]))
         incidence[a].append(index)
         incidence[b].append(index)
     if any(len(v) != 2 for v in incidence.values()):
@@ -208,7 +230,7 @@ def _boundary_rings(edges: list[dict]) -> list[dict]:
 
 def audit_topology(geometry: dict, report: dict | None = None) -> dict:
     """Verify the archived G0 face/seam network without regenerating it."""
-    nodes, edges = _validate_edges(geometry)
+    nodes, edges, legacy_collisions = _validate_edges(geometry)
     count = int(geometry["stones"])
     by_face: dict[int, list[int]] = defaultdict(list)
     for index, edge in enumerate(edges):
@@ -274,6 +296,7 @@ def audit_topology(geometry: dict, report: dict | None = None) -> dict:
     summary = {
         "faces": count,
         "nodes": len(nodes),
+        "legacy_node_id_collisions": legacy_collisions,
         "shared_seams": sum(len(e["owners"]) == 2 for e in edges),
         "boundary_segments": sum(len(e["owners"]) == 1 for e in edges),
         "four_way_nodes": four_way,
@@ -352,7 +375,7 @@ def build_g1_boundary(geometry: dict, report: dict) -> dict:
             "parameter_domain": [lo, hi],
         })
 
-    edges = geometry.get("edges", [])
+    _, edges, _ = _validate_edges(geometry)
     rings = _boundary_rings(edges)
     mappings = []
     coverage: dict[int, list[tuple[float, float]]] = defaultdict(list)

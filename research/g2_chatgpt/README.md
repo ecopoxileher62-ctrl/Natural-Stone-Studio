@@ -6,6 +6,7 @@ This is a **read-only bridge diagnostic**. It does not invoke the generator, mut
 
 - Reads the already-accepted 120m² A seed-23 geometry/report and reconstructs the face cycles from the archived unique edges.
 - Verifies one physical seam object per shared edge, exactly two adjacent owners, opposite face traversal, closed simple faces, boundary closure, area coverage, overlap and per-face area readback.
+- Does not trust G0's legacy node numbers as globally unique: the 120m² record reuses legacy IDs 760 and 761 for distinct coordinates. The adapter derives canonical node IDs from exact endpoint coordinates (no snapping/no geometry edits) and records the collision.
 - Explicitly rejects the 120m² geometry as a full G1 source-boundary request because that geometry JSON does not contain source_entities/source_spans/source_interval. It remains usable as a topology/DXF baseline; no source provenance is invented.
 - Converts existing G0-LIVE-REGION A seed-43 ARC, SPLINE, bulge and hole fixture metadata into the G1 boundary request structure. These are existing boundary-mapping fixtures, not style/visual tests and not new generation runs.
 - Validates the diagnostic request against the frozen G1 generation-request schema. The request remains diagnostic-only; the chord-error value is a recorded upper bound from the G0 report, not a claim that this adapter has independently re-evaluated the native CAD curve.

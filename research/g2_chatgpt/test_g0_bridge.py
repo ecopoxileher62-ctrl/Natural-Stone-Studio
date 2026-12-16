@@ -21,6 +21,8 @@ class G0BaselineBridgeTests(unittest.TestCase):
         )
         audit = audit_topology(geometry, report)
         self.assertEqual(audit["faces"], 761)
+        self.assertEqual(audit["nodes"], 1524)
+        self.assertEqual([x["legacy_id"] for x in audit["legacy_node_id_collisions"]], [760, 761])
         self.assertEqual(audit["shared_seams"], 2177)
         self.assertEqual(audit["four_way_nodes"], [])
         self.assertEqual(audit["source_ring_count"], 1)

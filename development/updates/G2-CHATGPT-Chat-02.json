@@ -1,0 +1,29 @@
+{
+  "author_name": "ChatGPT",
+  "session_id": "ChatGPT-Chat-G2-20261216-01",
+  "date": "2026-12-16",
+  "task": "G2-01 read-only G0 topology/provenance adapter",
+  "files": [
+    "research/g2_chatgpt/g0_bridge.py",
+    "research/g2_chatgpt/test_g0_bridge.py",
+    "research/g2_chatgpt/README.md",
+    "development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md",
+    "development/updates/G2-CHATGPT-Chat-02.json",
+    ".github/workflows/governance.yml"
+  ],
+  "validation": {
+    "status": "IN PROGRESS",
+    "checks": [
+      "G1 schema validator passed in CI run 49707620579.",
+      "Existing ARC/SPLINE/bulge/hole boundary-to-G1 request schema tests passed in CI run 49707620579.",
+      "Negative tests for missing provenance, source interval gaps and >2 seam owners passed in CI run 49707620579."
+    ],
+    "failures": [
+      "Initial 120m² topology test found G0 legacy node IDs 760 and 761 reused at distinct endpoint coordinates; DXF readback remains valid. This is an adapter identity issue, not a morphology/generation change."
+    ],
+    "next": [
+      "Canonicalize G0 nodes by exact endpoint XY without snapping; rerun the entire PR CI before G2-01 can be marked PASS."
+    ]
+  },
+  "notes": "No G0 generator invocation, no new style generation, no ABCDE comparison. G2 remains NOT VERIFIED."
+}
