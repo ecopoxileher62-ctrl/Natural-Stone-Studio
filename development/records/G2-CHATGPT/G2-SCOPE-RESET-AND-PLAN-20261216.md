@@ -101,7 +101,7 @@ G2-01 的只读适配/溯源测试于 2026-12-16 通过 GitHub Actions Run #4970
 - 既有 A seed43 ARC/SPLINE/bulge/hole 边界样例全部通过 G1 diagnostic request schema；它们是来源映射测试，不是 A–E 风格测试或新生成。
 - G0-LIVE-REGION reports 仍标记 diagnostic_only=true、production_released=false；0.01 mm 是原报告 chord-error 上限，G2-01 未宣称已独立重算 native curve error。
 
-G2-01 PASS 不代表 G2 整体 PASS。G2-02 至 G2-06 仍待完成。
+G2-01/02/03-candidate-evidence/04 均已在各自限定范围通过；G2-05/06 仍待完成。G2 整体仍 NOT VERIFIED。
 
 
 G2-02 当前实施：使用 G0 已归档 120m² A 输出和单独标记的合成矩形来源测试夹具，验证 G1 Node/Seam/BoundarySegment/Face/Adjacency 的规范转换。合成来源仅用于接口诊断，所有 G1 QA gates 必须保持 NOT VERIFIED；不冒充原始 CAD 来源或生产运行。
