@@ -529,7 +529,7 @@ def handle_transport_request(request: dict, *, asset_resolver=None) -> list[dict
         "stage": "g2-g0-g1-generation" if is_generate else "g2-native-boundary-validation",
         "fraction": 0.0,
         "message": (
-            "Started the fixed-scope diagnostic G0 generation and G1 result conversion."
+            "Started the one-shot diagnostic G0 generation and G1 result conversion."
             if is_generate else
             "Started the local diagnostic G1 boundary operation."
         ),
@@ -569,12 +569,14 @@ def handle_transport_request(request: dict, *, asset_resolver=None) -> list[dict
                     "native_curve_re_evaluation_in_worker": True,
                     "native_source_resolver": True,
                     "diagnostic_g0_generation": True,
+                    "generic_managed_source_diagnostic_generation": True,
                     "candidate_tolerance_policy_only": True,
                     "production_generation": False,
                     "g0_generator_invoked": False,
                 },
                 "limits": {
                     "generation": "fixed ARC/SPLINE/bulge/hole source hashes / style A / seed 43 / preflight counts 38/37/39/39 / request chords refined to <=0.005 mm / boundary-node movement <=0.01 mm / one diagnostic attempt per request only",
+                    "managed_generation": "manifest-pinned source_cad only / one connected region with optional holes / millimetres / style A / seed 43 / frozen-density piece count / 1170x570 diagnostic net / one invocation / no retries / production disabled",
                     "boundary_validation": "one simple normalized region with optional holes; supported native LINE/ARC/CIRCLE/ELLIPSE/SPLINE and 2D POLYLINE/LWPOLYLINE entities",
                     "native_source_resolver_scope": "immutable_g0_live_region_fixtures_plus_manifest_pinned_managed_source_cad_assets",
                 },
@@ -606,9 +608,9 @@ def handle_transport_request(request: dict, *, asset_resolver=None) -> list[dict
         else:
             from g0_generation_runtime import execute_g0_generation
 
-            payload, evidence, output_root = execute_g0_generation(request, job_id)
+            payload, evidence, output_root = execute_g0_generation(request, job_id, asset_resolver=asset_resolver)
             for stage, fraction, message in (
-                ("g0-generator-complete", 0.82, "The single fixed-seed G0 diagnostic invocation completed and passed its local gates."),
+                ("g0-generator-complete", 0.82, "The single permitted G0 diagnostic invocation completed and passed its local gates."),
                 ("g1-result-conversion-complete", 0.97, "The actual G0 geometry/report were converted and validated against the G1 generation-result contract."),
             ):
                 progress = {
@@ -639,7 +641,10 @@ def handle_transport_request(request: dict, *, asset_resolver=None) -> list[dict
         details = dict(getattr(exc, "details", {}) or {})
         details.setdefault("generator_invoked", False)
         if is_generate:
-            output_value = os.environ.get("NSS_G2_GENERATION_OUTPUT_DIR")
+            details.setdefault("generator_invocation_count", 0)
+            source_sha = str(request.get("payload", {}).get("boundary", {}).get("source_asset_sha256", "")).lower()
+            generic_source = bool(source_sha) and source_sha not in _frozen_native_fixture_hashes()
+            output_value = os.environ.get("NSS_G2_GENERIC_OUTPUT_DIR") if generic_source else os.environ.get("NSS_G2_GENERATION_OUTPUT_DIR")
             if output_value:
                 output_root = Path(output_value).resolve()
                 details.setdefault("output_directory", str(output_root))

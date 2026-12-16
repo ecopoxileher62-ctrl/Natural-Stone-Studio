@@ -102,7 +102,7 @@ class G2NativeBoundaryRuntimeTests(unittest.TestCase):
                 self.assertTrue(evidence["generation_request_schema_valid"])
                 self.assertEqual(len(generation_request["request_sha256"]), 64)
 
-    def test_capabilities_advertises_only_fixed_diagnostic_generation(self):
+    def test_capabilities_advertises_fixed_and_managed_diagnostic_generation(self):
         request = make_request_envelope(
             "capabilities",
             {
@@ -123,6 +123,8 @@ class G2NativeBoundaryRuntimeTests(unittest.TestCase):
         self.assertTrue(payload["feature_flags"]["native_source_resolver"])
         self.assertEqual(payload["limits"]["native_source_resolver_scope"], "immutable_g0_live_region_fixtures_plus_manifest_pinned_managed_source_cad_assets")
         self.assertTrue(payload["feature_flags"]["diagnostic_g0_generation"])
+        self.assertTrue(payload["feature_flags"]["generic_managed_source_diagnostic_generation"])
+        self.assertIn("manifest-pinned source_cad", payload["limits"]["managed_generation"])
         self.assertFalse(payload["feature_flags"]["production_generation"])
         self.assertFalse(payload["feature_flags"]["g0_generator_invoked"])
         self.assertIn("fixed ARC", payload["limits"]["generation"])

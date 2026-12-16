@@ -1,0 +1,170 @@
+"""G2-17 one-shot managed source_cad -> frozen G0 -> G1 v1.0 diagnostic adapter."""
+from __future__ import annotations
+from copy import deepcopy
+from hashlib import sha256
+import os, subprocess, sys, tempfile, time
+from pathlib import Path
+from typing import Any
+import ezdxf, numpy as np, rfc8785
+from shapely.geometry import Polygon
+from fabrication_binding import make_result_envelope, verify_envelope_pair
+from g0_bridge import build_g1_result, validate_g1_result_semantics
+from g0_execution_plan import G0ExecutionPlanError, G1, plan_g0_execution, read_source_asset_bytes
+from g0_generation_runtime import (
+    FIXED_STYLE, FIXED_SEED, FIXED_NET_MM, GENERATOR, GENERATOR_TIMEOUT_SECONDS,
+    G0GenerationRuntimeError, _derive_face_metrics, _engine_identity, _read_json,
+    _schema_validate, _write_json, map_generated_boundary_to_request,
+    reconcile_geometry_to_request_boundary,
+)
+from native_curve_audit import _load_module
+from source_cad_ingestion import SourceCadIngestionError, verify_source_boundary_payload
+
+OUTPUT_ENV = "NSS_G2_GENERIC_OUTPUT_DIR"
+
+
+def _validation_payload(request):
+    p=request["payload"]; b=p["boundary"]
+    return {"schema_version":"1.0","project_id":p["project"]["id"],
+        "boundary_revision":int(b["revision"]),"source_asset_sha256":b["source_asset_sha256"],
+        "source_units":b["source_units"],"regions":b["regions"],"tolerance_policy":p["tolerance_policy"],
+        "source_to_project_transform":b["source_to_project_transform"],
+        "source_entities":b["source_entities"],"source_spans":b["source_spans"]}
+
+
+def _verify_g0_compatibility(source_path: Path, boundary: dict):
+    doc=ezdxf.readfile(source_path)
+    if doc.units!=4 or boundary.get("source_units")!="mm":
+        raise G0GenerationRuntimeError("G0_SOURCE_UNITS_UNSUPPORTED","Frozen G0 accepts only DXF declared in millimetres.",{"generator_invoked":False})
+    matrix=np.asarray(boundary["source_to_project_transform"]["matrix_3x3"],dtype=float)
+    if matrix.shape!=(3,3) or not np.isfinite(matrix).all():
+        raise G0GenerationRuntimeError("G0_SOURCE_TRANSFORM_UNSUPPORTED","Source transform is not finite 3x3.")
+    expected=np.asarray([[1.0,0.0,matrix[0,2]],[0.0,1.0,matrix[1,2]],[0.0,0.0,1.0]])
+    if not np.allclose(matrix,expected,rtol=0,atol=1e-12):
+        raise G0GenerationRuntimeError("G0_SOURCE_TRANSFORM_UNSUPPORTED","Frozen G0 supports millimetre XY with translation only.",{"generator_invoked":False})
+    entities=list(doc.modelspace())
+    native=_load_module("g2_g17_managed_native",Path(__file__).resolve().parents[2]/"development/records/G0-LIVE-REGION/native.py")
+    actual=native.source_entities(entities)
+    expected_entities=[{"handle":x["handle"],"type":x["entity_type"],"layer":x["layer"]} for x in boundary["source_entities"]]
+    if actual!=expected_entities:
+        raise G0GenerationRuntimeError("G0_SOURCE_ENTITY_SELECTION_UNSUPPORTED","G0 reads every modelspace entity; G1 must identify the complete supported boundary entity set.",{"generator_invoked":False})
+    curves=native.collect(entities); domain,_=native.outline(curves); spans=boundary["source_spans"]
+    if len(curves)!=len(spans):
+        raise G0GenerationRuntimeError("G0_SOURCE_SPAN_COUNT_MISMATCH","G0 and G1 source span counts differ.",{"generator_invoked":False})
+    for i,(span,stored) in enumerate(zip(curves,spans)):
+        if span.handle!=stored["source_handle"] or int(span.part)!=int(stored["part_index"]) or span.kind!=stored["curve_kind"] or not np.allclose([span.lo,span.hi],stored["parameter_domain"],rtol=0,atol=1e-12):
+            raise G0GenerationRuntimeError("G0_SOURCE_SPAN_MISMATCH",f"G0 source span {i} differs from G1.",{"generator_invoked":False})
+    origin=np.asarray(domain.bounds[:2],dtype=float); expected_origin=np.asarray([-matrix[0,2],-matrix[1,2]],dtype=float)
+    if not np.allclose(origin,expected_origin,rtol=0,atol=1e-9):
+        raise G0GenerationRuntimeError("G0_PROJECT_ORIGIN_MISMATCH","G0 and G1 project-local origins differ.",{"generator_invoked":False})
+    if len(boundary["regions"])!=1:
+        raise G0GenerationRuntimeError("G0_MULTI_REGION_UNSUPPORTED","G0 currently supports one connected region with optional holes.",{"generator_invoked":False})
+    region=boundary["regions"][0]; polygon=Polygon(region["outer_ring"],region["holes"])
+    if not polygon.is_valid or polygon.area<=0 or not domain.is_valid or domain.area<=0:
+        raise G0GenerationRuntimeError("G0_SOURCE_REGION_INVALID","G0/G1 source region is not a valid positive-area polygon.",{"generator_invoked":False})
+    return {"g0_native_entity_count":len(actual),"g0_native_span_count":len(curves),
+        "g0_coarse_domain_area_mm2":float(domain.area),"g1_source_region_area_mm2":float(polygon.area),
+        "source_project_origin_mm":origin.tolist(),"g0_native_reader_compatibility":"PASS","generator_invoked":False,
+        "note":"G0 outline is a coarse native-domain scaffold; source mappings are independently re-evaluated by source_cad_ingestion and the result mapper."}
+
+
+def _output_root():
+    value=os.environ.get(OUTPUT_ENV)
+    if value:
+        root=Path(value).resolve(); root.mkdir(parents=True,exist_ok=True)
+        if any(root.iterdir()):
+            raise G0GenerationRuntimeError("OUTPUT_DIRECTORY_NOT_EMPTY","G2-17 evidence directory must start empty.",{"generator_invoked":False})
+        return root
+    return Path(tempfile.mkdtemp(prefix="nss-g2-17-managed-"))
+
+
+def execute_managed_g0_generation(request:dict,job_id:str,*,asset_resolver:Any|None):
+    if asset_resolver is None:
+        raise G0GenerationRuntimeError("MANAGED_SOURCE_RESOLVER_REQUIRED","Generic generation requires a trusted manifest-pinned source_cad resolver; no archive fallback.",{"generator_invoked":False,"generator_invocation_count":0})
+    payload=request["payload"]; boundary=payload["boundary"]; source_sha=str(boundary["source_asset_sha256"]).lower()
+    try: plan=plan_g0_execution(request,source_asset_resolver=asset_resolver)
+    except G0ExecutionPlanError as exc:
+        raise G0GenerationRuntimeError(exc.code,str(exc),{"generator_invoked":False,"generator_invocation_count":0,"source_sha256":source_sha}) from exc
+    if plan["diagnostic_only"] is not True or plan["style_profile"]["style_key"]!=FIXED_STYLE or int(plan["seed"])!=FIXED_SEED or tuple(map(float,plan["net_stock_mm"]))!=tuple(FIXED_NET_MM):
+        raise G0GenerationRuntimeError("G2_17_DIAGNOSTIC_SCOPE_REJECTED","G2-17 permits diagnostic style A, seed 43, frozen-density count and 1170x570 net only; no retry.",{"generator_invoked":False,"generator_invocation_count":0})
+    try: source_meta,source_bytes=read_source_asset_bytes(source_sha,asset_resolver=asset_resolver)
+    except G0ExecutionPlanError as exc:
+        raise G0GenerationRuntimeError(exc.code,str(exc),{"generator_invoked":False,"generator_invocation_count":0}) from exc
+    if sha256(source_bytes).hexdigest()!=source_sha:
+        raise G0GenerationRuntimeError("SOURCE_ASSET_HASH_MISMATCH","Resolved managed CAD bytes differ from requested SHA.",{"generator_invoked":False,"generator_invocation_count":0})
+
+    root=_output_root(); source_path=root/"input-source.dxf"; source_path.write_bytes(source_bytes)
+    _write_json(root/"source-asset-reference.json",{"source_asset":source_meta,"manifest_sha256":getattr(asset_resolver,"manifest_sha256",None),"source_sha256":source_sha,"asset_kind":"source_cad"})
+    store_root=getattr(asset_resolver,"root",None)
+    if store_root is not None and (Path(store_root)/"asset-manifest.json").is_file():
+        (root/"asset-manifest.json").write_bytes((Path(store_root)/"asset-manifest.json").read_bytes())
+    try:
+        source_check=verify_source_boundary_payload(source_bytes,_validation_payload(request))
+        g0_check=_verify_g0_compatibility(source_path,boundary)
+        _write_json(root/"source-boundary-validation.json",{"source_cad_ingestion_revalidation":source_check,"frozen_g0_native_compatibility":g0_check})
+    except (SourceCadIngestionError,G0GenerationRuntimeError,ValueError,OSError) as exc:
+        code=exc.code if isinstance(exc,G0GenerationRuntimeError) else getattr(exc,"code","SOURCE_BOUNDARY_REVALIDATION_FAILED")
+        details=dict(exc.details) if isinstance(exc,G0GenerationRuntimeError) else {}
+        details.update({"generator_invoked":False,"generator_invocation_count":0,"source_sha256":source_sha,"output_directory":str(root)})
+        raise G0GenerationRuntimeError(code,f"Managed CAD preflight failed: {exc}",details) from exc
+
+    out=root/"g0-output"; out.mkdir()
+    command=[sys.executable,str(GENERATOR),str(source_path),FIXED_STYLE,str(FIXED_SEED),str(plan["piece_count"]),str(out),"--net",str(FIXED_NET_MM[0]),str(FIXED_NET_MM[1]),"--worker"]
+    started=time.perf_counter()
+    try:
+        completed=subprocess.run(command,cwd=Path(__file__).resolve().parents[2],capture_output=True,text=True,timeout=GENERATOR_TIMEOUT_SECONDS,check=False)
+    except subprocess.TimeoutExpired as exc:
+        (root/"generator-stdout.txt").write_text(str(exc.stdout or ""),encoding="utf-8"); (root/"generator-stderr.txt").write_text(str(exc.stderr or ""),encoding="utf-8")
+        raise G0GenerationRuntimeError("G0_GENERATOR_TIMEOUT","Single G2-17 G0 invocation exceeded 90 seconds.",{"generator_invoked":True,"generator_invocation_count":1,"output_directory":str(root)}) from exc
+    elapsed=time.perf_counter()-started
+    (root/"generator-stdout.txt").write_text(completed.stdout,encoding="utf-8"); (root/"generator-stderr.txt").write_text(completed.stderr,encoding="utf-8")
+    required=("geometry.json","report.json","network.dxf")
+    if completed.returncode!=0 or any(not (out/n).is_file() for n in required):
+        failure={"generator_invoked":True,"generator_invocation_count":1,"returncode":completed.returncode,"partial_files":sorted(x.name for x in out.iterdir()),"stdout_tail":completed.stdout[-4000:],"stderr_tail":completed.stderr[-4000:]}
+        _write_json(root/"failure.json",failure)
+        raise G0GenerationRuntimeError("G0_GENERATOR_FAILED","Single managed-source G0 invocation did not produce geometry/report/DXF.",{**failure,"output_directory":str(root)})
+    try:
+        geometry=_read_json(out/"geometry.json"); report=_read_json(out/"report.json")
+        valid=(geometry.get("input_sha256","").lower()==source_sha and geometry.get("style")==FIXED_STYLE and int(geometry.get("seed",-1))==FIXED_SEED and int(geometry.get("stones",-1))==int(plan["piece_count"]) and report.get("diagnostic_only") is True and report.get("production_released") is False and report.get("local_pass") is True and not report.get("violations") and not report.get("junctions",{}).get("four") and float(report.get("overlap_mm2",float("inf")))<=1e-3 and abs(float(report.get("area_error_mm2",float("inf"))))<=1e-3)
+    except Exception as exc:
+        raise G0GenerationRuntimeError("G0_GENERATION_OUTPUT_INVALID",f"G0 output parse/binding check failed: {exc}",{"generator_invoked":True,"generator_invocation_count":1,"output_directory":str(root)}) from exc
+    if not valid:
+        raise G0GenerationRuntimeError("G0_GENERATION_OUTPUT_BINDING_FAILED","Fresh G0 output does not match the request or fails local gates.",{"generator_invoked":True,"generator_invocation_count":1,"output_directory":str(root)})
+
+    try:
+        mapped,native_evidence=map_generated_boundary_to_request(source_path,geometry,report,boundary,payload["tolerance_policy"])
+        geometry_g1,reconciliation=reconcile_geometry_to_request_boundary(geometry,mapped,float(payload["tolerance_policy"]["values"]["curve_approximation_chord_error_mm"]))
+        result_report=deepcopy(report); result_report["stones"]=_derive_face_metrics(geometry,report)
+        example=_read_json(G1/"examples"/"generation-result.valid.json"); engine,source_manifest=_engine_identity()
+        seed_execution={"requested_seed":FIXED_SEED,"effective_seed":FIXED_SEED,"recovery_policy_id":"g2-17-managed-single-attempt-v1","seed_attempts":[{"seed":FIXED_SEED,"returncode":completed.returncode,"pass":True}]}
+        result=build_g1_result(geometry_g1,result_report,mapped,payload,example,request_sha256=request["request_sha256"],seed_execution=seed_execution,engine_identity=engine)
+        _schema_validate(G1/"schemas"/"generation-result.schema.json",result,"G1 generation result")
+        topology=validate_g1_result_semantics(result)
+        envelope=make_result_envelope(request,result); envelope["job_id"]=job_id; envelope_binding=verify_envelope_pair(request,envelope)
+        if result["input_binding"]["request_sha256"]!=request["request_sha256"]: raise ValueError("G1 result request digest mismatch")
+    except Exception as exc:
+        code=exc.code if isinstance(exc,G0GenerationRuntimeError) else "G1_GENERATION_RESULT_CONVERSION_FAILED"
+        raise G0GenerationRuntimeError(code,f"Actual G0 geometry/report failed G1 v1.0 conversion: {exc}",{"generator_invoked":True,"generator_invocation_count":1,"output_directory":str(root)}) from exc
+
+    _write_json(root/"g0-geometry.json",geometry); _write_json(root/"g1-reconciled-geometry.json",geometry_g1)
+    _write_json(root/"g0-report.json",report); (root/"g0-network.dxf").write_bytes((out/"network.dxf").read_bytes())
+    _write_json(root/"g1-generation-request.json",request); _write_json(root/"g1-generation-result.json",result); _write_json(root/"g1-result-envelope.json",envelope)
+    if (out/"sample.png").exists(): (out/"sample.png").unlink()
+    names=("asset-manifest.json","source-asset-reference.json","source-boundary-validation.json","input-source.dxf","generator-stdout.txt","generator-stderr.txt","g0-geometry.json","g1-reconciled-geometry.json","g0-report.json","g0-network.dxf","g1-generation-request.json","g1-generation-result.json","g1-result-envelope.json")
+    hashes={n:{"bytes":(root/n).stat().st_size,"sha256":sha256((root/n).read_bytes()).hexdigest()} for n in names if (root/n).is_file()}
+    evidence={"task":"G2-17","status":"PASS_DIAGNOSTIC_SCOPE","source_asset":source_meta,"source_sha256":source_sha,
+        "asset_manifest_sha256":getattr(asset_resolver,"manifest_sha256",None),"source_worker_revalidation":source_check,"g0_source_compatibility":g0_check,
+        "style":FIXED_STYLE,"style_profile_id":payload["style"]["profile_id"],"source_image_sha256":payload["style"]["source_image_sha256"],
+        "requested_seed":FIXED_SEED,"effective_seed":FIXED_SEED,"seed_attempts":[{"seed":FIXED_SEED,"returncode":completed.returncode,"pass":True}],
+        "piece_count":int(plan["piece_count"]),"piece_count_policy":plan["piece_count_policy"],"boundary_area_mm2":plan["boundary_area_mm2"],
+        "net_stock_mm":list(FIXED_NET_MM),"net_stock_source":plan["net_stock_source"],"production_ready":False,"production_blockers":plan["blockers"],
+        "generator_invoked":True,"generator_invocation_count":1,"generator_command":command,"generator_returncode":completed.returncode,"generator_elapsed_seconds":elapsed,
+        "g0_local_pass":report["local_pass"],"g0_face_count":geometry["stones"],"g0_shared_seam_count":sum(1 for e in geometry["edges"] if len(e["owners"])==2),
+        "g0_boundary_edge_count":sum(1 for e in geometry["edges"] if len(e["owners"])==1),"g0_four_way_junctions":report["junctions"]["four"],
+        "g0_near_junctions":report["junctions"]["near"],"g0_overlap_mm2":report["overlap_mm2"],"g0_area_error_mm2":report["area_error_mm2"],
+        "g0_grade_area":report["grade_area"],"native_curve_evidence":native_evidence,"g1_boundary_reconciliation":reconciliation,"g1_topology":topology,
+        "g1_boundary_mapping_count":len(boundary["regions"][0]["source_segment_mappings"]),"g1_result_segment_count":len(result["geometry"]["boundary_segments"]),
+        "g1_request_sha256":request["request_sha256"],"g1_result_payload_sha256":sha256(rfc8785.dumps(result)).hexdigest(),"g1_result_envelope_binding":envelope_binding,
+        "g1_design_qa":result["qa"]["design"]["result"],"g1_fabrication_qa":result["qa"]["fabrication"]["result"],"g1_delivery_qa":result["qa"]["delivery"]["result"],
+        "engine":engine,"source_code_manifest":source_manifest,"output_hashes":hashes,"output_directory":str(root),"production_released":False}
+    _write_json(root/"run-manifest.json",evidence)
+    return result,evidence,root

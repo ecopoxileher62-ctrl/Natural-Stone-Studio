@@ -91,6 +91,13 @@ def _schema_validate(schema_path: Path, value: dict, label: str) -> None:
 
 def _source_manifest() -> tuple[list[dict], str, dict]:
     paths = [
+        "research/g2_chatgpt/native_boundary_runtime.py",
+        "research/g2_chatgpt/g0_generation_runtime.py",
+        "research/g2_chatgpt/managed_g0_generation_runtime.py",
+        "research/g2_chatgpt/g0_execution_plan.py",
+        "research/g2_chatgpt/source_cad_ingestion.py",
+        "research/g2_chatgpt/vendor_asset_resolver.py",
+        "research/g2_chatgpt/g0_bridge.py",
         "development/records/G0-LIVE-REGION/curve_trial.py",
         "development/records/G0-LIVE-REGION/native.py",
         "development/records/G0-LIVE-REGION/regions.py",
@@ -778,8 +785,12 @@ def _engine_identity() -> tuple[dict, list[dict]]:
     }, manifest
 
 
-def execute_g0_generation(request: dict, job_id: str) -> tuple[dict, dict, Path]:
-    """Execute exactly one fixed G0 diagnostic run and return a G1 result payload."""
+def execute_g0_generation(request: dict, job_id: str, *, asset_resolver=None) -> tuple[dict, dict, Path]:
+    """Execute a fixed-fixture regression or one exact managed-source diagnostic run."""
+    source_sha = str(request["payload"]["boundary"]["source_asset_sha256"]).lower()
+    if source_sha not in FIXED_FIXTURES:
+        from managed_g0_generation_runtime import execute_managed_g0_generation
+        return execute_managed_g0_generation(request, job_id, asset_resolver=asset_resolver)
     try:
         plan = plan_g0_execution(request)
     except G0ExecutionPlanError as exc:
