@@ -1,4 +1,4 @@
-> **当前唯一接续（2026-12-16）**：G0 #6 / PR #58/#59 PASS；G1 / PR #60 Engine Port v1.0 PASS。G2 由 ChatGPT / Chat 直接执行。G2-01～08各自限定工作包已完成；G2-07 原生 CAD→G1 validate_boundary 本地 NDJSON Worker 与 G2-08 120m²归档单块二维适配复核均 DONE/PASS（CI #49725257405：G2 83/83、G1 schema、治理/恢复完整性、30/30治理测试、25份署名日志/58个变更路径全部通过）。四类原始 CAD source SHA 匹配，G1 ring segment source mapping 144/311/237/482 完整。Worker 仅支持 capabilities/validate_boundary，不实现 generate。G2总体仍 NOT VERIFIED：九项生产容差未批准、120m²原始CAD provenance缺失、真实厂家 stock 规格/厚度缺失、生产 G0→G1 generate runtime 未验证；G3继续 BLOCKED。3D切割和批量排样属于G5，不是G2门槛。不重开G0形态/ABCDE。当前唯一活动 G2 PR 为 #70（Draft）；旧 PR #67/#69 已关闭并由 #70 取代。详细计划：`development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md`。
+> **当前唯一接续（2026-12-16）**：G0 #6 / PR #58/#59 PASS；G1 / PR #60 Engine Port v1.0 PASS。G2 由 ChatGPT / Chat 直接执行。G2-01～09各自限定工作包已完成；G2-07 原生 CAD→G1 validate_boundary 本地 NDJSON Worker、G2-08 120m²归档单块二维适配复核、G2-09原生CAD→G1 generate请求契约绑定均 DONE/PASS（CI #49725257405：G2 83/83、G1 schema、治理/恢复完整性、30/30治理测试、25份署名日志/58个变更路径全部通过）。四类原始 CAD source SHA 匹配，G1 ring segment source mapping 144/311/237/482 完整。Worker 仅支持 capabilities/validate_boundary，不实现 generate。G2总体仍 NOT VERIFIED：九项生产容差未批准、120m²原始CAD provenance缺失、真实厂家 stock 规格/厚度缺失、生产 G0→G1 generate runtime 未验证；G3继续 BLOCKED。3D切割和批量排样属于G5，不是G2门槛。不重开G0形态/ABCDE。当前唯一活动 G2 PR 为 #70（Draft）；旧 PR #67/#69 已关闭并由 #70 取代。详细计划：`development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md`。
 
 # 当前交接入口
 
@@ -171,3 +171,20 @@ CI Run #49727002407，commit `ebd86087547f5d75abb5ed5368826eda9f200bc5` SUCCESS�
 761块封存面全部重建并与报告顺序匹配；原料1200×600、历史净尺寸1170×570均761/761通过；200mm有效宽度761/761通过，最小203.394023mm。原始stock fit指标761/761复现，误差≤1e-7。
 
 **边界**：此为封存几何的二维复核，不代表原始CAD来源已恢复；原始120m² CAD input SHA/entities/spans仍缺失。G1 stockSpec要求正数height_mm，归档无厂家厚度/供应商证明，故真实G1 evaluate_piece_fit仍未准备好。G2总体仍NOT VERIFIED，G3继续BLOCKED。
+
+
+## 2026-12-16，G2-09 原生 CAD → G1 generate 请求绑定
+
+报告：`development/records/G2-CHATGPT/G2-09-NATIVE-GENERATE-REQUEST-BINDING-REPORT.md`。  
+CI Run #49729069166，commit `d97af78393b188c74721a35f71ccea6215a911c8` SUCCESS：
+- G2 90/90 PASS（59.791s）。
+- G1 schema、治理完整性、恢复完整性 PASS。
+- Governance tests 30/30 PASS（2.795s）。
+- Attribution 34 logs / 72 changed paths PASS。
+
+四类原始CAD均构建完整G1 generate request envelope；source_asset_sha256、source_image_sha256和per-chord mappings（144/311/237/482）绑定正确。修复了G1 style.profile_id必须为UUID的格式问题，使用源图SHA派生稳定UUIDv5；generation-request与engine request envelope启用FormatChecker。
+
+**边界**：本轮只验证generate请求契约，不执行G0 generator。Worker仍仅支持capabilities/validate_boundary，generate明确不支持。无真实供应商stock规格/厚度，不能构造生产加工请求。
+
+### G2-10 下一步
+实现冻结G0 generator的只读执行适配器：content-addressed source asset resolver、style profile UUID/source image SHA映射、由G1请求和冻结G0参考数据确定性导出piece count与stock net尺寸、单次固定seed执行、实际G0 geometry/report转G1 generation-result。不得修改G0、不做seed扫描；无法唯一确定的参数必须拒绝，不猜。生产门槛仍包括九项容差批准、120m²原始CAD来源恢复、真实stock height/vendor规格。
