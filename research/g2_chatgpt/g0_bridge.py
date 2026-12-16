@@ -942,14 +942,17 @@ def validate_g1_result_semantics(result: dict) -> dict:
 
 def build_diagnostic_request(boundary: dict, geometry: dict, example: dict, schema: dict, style_sha256: str | None = None) -> dict:
     """Create a schema-valid diagnostic request; never production-approved."""
-    from jsonschema import Draft202012Validator
+    from jsonschema import Draft202012Validator, FormatChecker
 
     request = deepcopy(example)
     request["boundary"] = {k: v for k, v in boundary.items() if not k.startswith("_")}
-    request["style"]["profile_id"] = str(geometry.get("style", "G0-fixture"))
     resolved_style_sha = geometry.get("style_sha") or style_sha256 or example["style"]["source_image_sha256"]
     if not isinstance(resolved_style_sha, str) or len(resolved_style_sha) != 64:
         raise G0BridgeError("a verified 64-character source style SHA-256 is required")
+    # A style key such as "A" is not a G1 UUID. Derive a stable diagnostic
+    # profile identifier from the verified source-image SHA; keep the original
+    # image digest in its dedicated field.
+    request["style"]["profile_id"] = str(uuid5(_NAMESPACE, f"g0-style-profile:{resolved_style_sha.lower()}"))
     request["style"]["source_image_sha256"] = resolved_style_sha
     request["parameters"]["seed"] = int(geometry.get("seed", request["parameters"]["seed"]))
     request["parameters"]["diagnostic_only"] = True
@@ -963,5 +966,5 @@ def build_diagnostic_request(boundary: dict, geometry: dict, example: dict, sche
         "maximum_aspect_ratio": None,
     }
     request["fabrication"]["process_policy_version"] = None
-    Draft202012Validator(schema).validate(request)
+    Draft202012Validator(schema, format_checker=FormatChecker()).validate(request)
     return request
