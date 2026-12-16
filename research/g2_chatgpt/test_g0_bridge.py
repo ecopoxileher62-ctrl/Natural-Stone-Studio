@@ -15,6 +15,20 @@ G1 = ROOT / "architecture/G1"
 
 
 class G0BaselineBridgeTests(unittest.TestCase):
+    def test_generated_request_uses_uuid_profile_id_and_strict_formats(self):
+        geometry, report = load_case("arc")
+        boundary = build_g1_boundary(geometry, report)
+        request_schema = json.loads((G1 / "schemas/generation-request.schema.json").read_text(encoding="utf-8"))
+        request_example = json.loads((G1 / "examples/generation-request.valid.json").read_text(encoding="utf-8"))
+        request = build_diagnostic_request(boundary, geometry, request_example, request_schema)
+        Draft202012Validator(request_schema, format_checker=FormatChecker()).validate(request)
+        self.assertRegex(
+            request["style"]["profile_id"],
+            r"^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+        )
+        self.assertEqual(request["style"]["source_image_sha256"], geometry["style_sha"])
+        self.assertNotEqual(request["style"]["profile_id"], geometry["style"])
+
     def test_120m2_g0_output_topology_is_reused_not_regenerated(self):
         geometry, report = load_case(
             G0 / "G0-FIVE-JUNCTIONS/large/A-120m2-seed23-geometry.json",
@@ -74,7 +88,7 @@ class G0BaselineBridgeTests(unittest.TestCase):
                     self.assertEqual(len(region["holes"]), 0)
 
     def test_archived_120m2_output_converts_to_g1_diagnostic_result(self):
-        from jsonschema import Draft202012Validator
+        from jsonschema import Draft202012Validator, FormatChecker
         geometry, report = load_case(
             G0 / "G0-FIVE-JUNCTIONS/large/A-120m2-seed23-geometry.json",
             G0 / "G0-FIVE-JUNCTIONS/large/A-120m2-seed23-report.json",
