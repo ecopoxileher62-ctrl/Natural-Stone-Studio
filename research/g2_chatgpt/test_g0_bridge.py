@@ -3,6 +3,8 @@ from pathlib import Path
 import json
 import unittest
 
+from jsonschema import Draft202012Validator, FormatChecker
+
 from g0_bridge import (
     G0BridgeError, MissingProvenanceError, audit_topology,
     build_g1_boundary, build_diagnostic_request, load_case,
