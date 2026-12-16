@@ -117,10 +117,21 @@ class G206JobLifecycleTests(unittest.TestCase):
         with self.assertRaises(JobLifecycleError):
             self.lifecycle.accept(accepted(self.request, job_id="bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"))
 
-    def test_progress_event_is_correlated_to_accepted_job(self):
+    def test_progress_and_failed_item_events_preserve_entity_coordinates(self):
         summary = self.lifecycle.record_event(progress_event(self.request))
         self.assertEqual(summary["state"], "running")
         self.assertEqual(summary["event_count"], 1)
+
+        failed_item = progress_event(self.request, event="job.failed_item")
+        failed_item["entity_ids"] = ["FACE-01", "FACE-02"]
+        failed_item["diagnostics"] = {"failed_coordinates_mm": [[10.0, 20.0], [30.0, 40.0]]}
+        summary = self.lifecycle.record_event(failed_item)
+        self.assertEqual(summary["event_count"], 2)
+        self.assertEqual(self.lifecycle.events[-1]["entity_ids"], ["FACE-01", "FACE-02"])
+        self.assertEqual(
+            self.lifecycle.events[-1]["diagnostics"]["failed_coordinates_mm"],
+            [[10.0, 20.0], [30.0, 40.0]],
+        )
 
     def test_event_with_wrong_job_id_is_rejected(self):
         with self.assertRaises(JobLifecycleError):
