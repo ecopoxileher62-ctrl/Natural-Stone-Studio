@@ -89,6 +89,8 @@ G1 Engine Port v1.0 是唯一接口合同。G2 的目标是把已通过的 G0 �
 - G2 controlling Issue #61: https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/issues/61
 - Historical Codex PR #63 (not G2 release): https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/pull/63
 - Historical WorkBuddy PR #65 (not G2 release): https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/pull/65
+- Active G2 PR #70 (Draft; G2-07 native boundary runtime and current CI evidence): https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/pull/70
+- Superseded PR #67/#69 are closed; no changes from them were merged.
 
 
 ## 9. G2-01 完成报告（CI Run #49708215220）
