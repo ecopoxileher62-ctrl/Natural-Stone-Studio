@@ -124,6 +124,6 @@ PR #43 已按交付分卷恢复 2026-12-08 原包并校验，排除其中 STYLE_
 跨端续接从 [PR #43 A/B 取证入口](development/records/AB-VISUAL-RESTORE/README.md) 获取已验收图、平衡版历史源码及 59 项 12 月 8 日早期 CAD/代码/运行记录。原始后期运行参数和 CAD 仍待追溯。
 
 
-## 2026-12-16，G2-06 集成回归与异步生命周期补充
+## 2026-12-16，G2-06 集成回归与异步生命周期完成
 
-ChatGPT / Chat / 会话 `ChatGPT-Chat-G2-20261216-02`，分支 `chatgpt/g2-core-20261216`。首批 `research/g2_chatgpt/test_g2_integrated_regression.py` 10项固定输入集成测试已通过。PR #67 的 GitHub Actions Run #49718517010 SUCCESS：G2总回归59/59（其中新增10/10）、G1 schema、治理完整性、恢复完整性、治理测试30/30、署名覆盖18份日志/47路径全部通过。按Issue #61完整范围复核后，补充 `research/g2_chatgpt/job_lifecycle.py` 与 `test_g2_job_lifecycle.py`，覆盖accepted/event/terminal/error/cancel消息生命周期和16项固定正反例；第二批CI待执行，因此G2-06整体仍IN PROGRESS。未调用G0生成器、未重生成ABCDE、未修改G0/G1冻结资产。报告：`development/records/G2-CHATGPT/G2-06-INTEGRATED-REGRESSION-REPORT.md`。G2总体仍NOT VERIFIED：生产精度未批准、120m²原始CAD provenance缺失、真实供应商证明与生产G0→G1 runtime未验证；G3继续BLOCKED。下一步完成异步生命周期CI与G2-06放行复核，不重复重跑生成器或重开形态研究。
+ChatGPT / Chat / 会话 `ChatGPT-Chat-G2-20261216-02`，分支 `chatgpt/g2-core-20261216`。首批 `research/g2_chatgpt/test_g2_integrated_regression.py` 10项固定输入集成测试与 `research/g2_chatgpt/job_lifecycle.py` / `test_g2_job_lifecycle.py` 的17项异步生命周期测试均已通过。PR #67 的最终 GitHub Actions Run #49719472091 SUCCESS：G2总回归76/76（G2-06新增27/27）、G1 schema、治理完整性、恢复完整性、治理测试30/30、署名覆盖21份日志/52路径全部通过。运行时长：G2回归22.360秒、治理单测1.588秒。未调用G0生成器、未重生成ABCDE、未修改G0/G1冻结资产。报告：`development/records/G2-CHATGPT/G2-06-INTEGRATED-REGRESSION-REPORT.md`。G2-06 DONE/PASS。G2总体仍NOT VERIFIED：生产精度未批准、120m²原始CAD provenance缺失、真实供应商证明与生产G0→G1 runtime/实际加工未验证；G3继续BLOCKED。下一步应继续处理G2总体生产级缺口，不重复跑已通过的G2-06回归，不重开形态研究。
