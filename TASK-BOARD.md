@@ -15,7 +15,7 @@
 | MIG-006 保护与真实多端同步 | #7 | PARTIAL | main保护已实测PASS（PR/直推拒绝证据见governance/BRANCH-PROTECTION-VERIFICATION.md）；治理CI已通过；三端独立接入仍未验证 |
 | REPO-02 治理加固 | #13 | PASS（PR #14） | 校验反例、状态清理、端点登记和接续指令 |
 | G1 架构与接口 | 待G0放行后建任务 | BLOCKED | 总工整体验收 |
-| G2：G0→G1 Engine Port 桥接 | #61 | IN PROGRESS（G2-01～10各自限定诊断/契约/预检工作包完成；G2总体生产放行NOT VERIFIED） | G2-06 76/76；G2-07 83/83；G2-08 89/89（761/761块二维fit）；G2-09 90/90（四类原生CAD→G1 generate request严格绑定）；G2-10 100/100（9项执行预检测试）。G2-10已实现source SHA内容寻址、风格A-E/UUID绑定、G0基准面积密度派生piece count、诊断net与生产stock fail-closed。派生count与四个固定样本归档数量存在±1差异，仍是候选策略；G0 generator未调用，G1新生成结果转换未验证。下一步G2-11：固定原生CAD/seed调用冻结G0一次并转G1 generation-result。生产阻断：九项容差未批准、120m²原始CAD provenance缺失、真实厂家stock规格/厚度证明缺失。G3继续BLOCKED；3D切割/批量排样属于G5；不重开G0形态/ABCDE。 |
+| G2：G0→G1 Engine Port 桥接 | #61 | IN PROGRESS（G2-01～10完成；G2-07 Worker来源复核硬化待CI；G2-11单次固定生成执行待实施） | G2-01～10限定工作包按PR #70证据完成；G2-07 Worker现在独立重开原始CAD并复算来源映射，新增2项请求摘要重算后伪造弦误差/变换的拒绝测试，当前CI待跑。下一项G2-11：固定一个CAD fixture和seed，仅执行一次冻结G0生成器并转换真实输出为G1 generation-result；禁止seed扫描、ABCDE重生成、修改G0。生产容差未批准、120m²原始CAD provenance缺失、真实供应商stock资料缺失，G2总体NOT VERIFIED，G3 BLOCKED。
 | G3 通用生成与几何 | 待G2放行 | BLOCKED | 多边界、120m²及固定回归集 |
 | G4 五图独立视觉 | 待G3放行 | BLOCKED | 逐图用户视觉批准 |
 | G5 加工与施工图 | 待G4放行 | BLOCKED | 单块/批量加工、编号大样DXF统计一致 |
