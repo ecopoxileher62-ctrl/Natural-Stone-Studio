@@ -119,7 +119,8 @@ class G2NativeBoundaryRuntimeTests(unittest.TestCase):
         self.assertEqual(payload["supported_operations"], ["capabilities", "validate_boundary"])
         self.assertNotIn("generate", payload["supported_operations"])
         self.assertTrue(payload["feature_flags"]["native_curve_re_evaluation_in_worker"])
-        self.assertEqual(payload["feature_flags"]["native_source_resolver"], "immutable_g0_live_region_fixtures_only")
+        self.assertTrue(payload["feature_flags"]["native_source_resolver"])
+        self.assertEqual(payload["limits"]["native_source_resolver_scope"], "immutable_g0_live_region_fixtures_only")
         self.assertFalse(payload["feature_flags"]["production_generation"])
         self.assertFalse(payload["feature_flags"]["g0_generator_invoked"])
 

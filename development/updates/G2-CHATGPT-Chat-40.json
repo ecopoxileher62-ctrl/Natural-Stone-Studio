@@ -1,0 +1,24 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-04",
+  "task": "G2-07 worker-side native source re-evaluation capability schema correction",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "issue": 61,
+  "base_sha": "3843e577d1f578499cb5b7d0bf409ffe37a431a3",
+  "timestamp": "2026-12-16T06:44:00.000Z",
+  "timestamp_utc": "2026-12-16T06:44:00.000Z",
+  "summary": "Correct the G1 capabilities feature_flags type mismatch without changing frozen G1 schemas. Keep native_source_resolver as a boolean feature flag and move the fixture-only resolver scope into limits; add regression assertions and record the prior CI failure accurately.",
+  "files": [
+    "research/g2_chatgpt/native_boundary_runtime.py",
+    "research/g2_chatgpt/test_native_boundary_runtime.py",
+    "development/records/G2-CHATGPT/G2-NATIVE-BOUNDARY-RUNTIME-REPORT.md",
+    "development/updates/G2-CHATGPT-Chat-40.json"
+  ],
+  "validation": [
+    "Root cause confirmed from the frozen G1 operation-payload schema: capabilitiesResult.feature_flags.additionalProperties is boolean; the string resolver scope violated the contract.",
+    "Exact-anchor source update prepared; regression asserts boolean native_source_resolver and the explicit immutable_g0_live_region_fixtures_only scope under limits.",
+    "Prior CI Run #49732925891: G2 suite 101/102 passed; only test_capabilities_does_not_advertise_generation failed because the worker returned a failed terminal after schema validation.",
+    "New full-head CI is required; G2-07 hardening remains pending and overall G2 remains NOT VERIFIED."
+  ]
+}

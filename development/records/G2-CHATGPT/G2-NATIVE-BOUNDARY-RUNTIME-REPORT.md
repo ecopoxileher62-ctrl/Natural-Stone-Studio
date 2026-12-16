@@ -113,3 +113,15 @@ The worker has now been hardened for complete mappings:
 Two adversarial tests re-hash a modified request after changing a chord-error value or affine transform. The worker must still reject both because the payload no longer matches the immutable original CAD source. Capabilities now reports worker-side native curve re-evaluation as supported, with the resolver explicitly limited to the four archived diagnostic fixtures.
 
 **CI for this hardening is pending.** The prior G2-07 PASS remains valid for its original scope but does not retroactively validate this new worker-side trust-boundary change. G2-07's final status will be updated only after current-head CI succeeds. This does not implement general project asset resolution or production generation.
+
+
+## 8. Capabilities result schema correction (2026-12-16)
+
+The first worker-side re-evaluation hardening CI run, [#49732925891](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49732925891), ran 102 G2 tests and reported one failure in `test_capabilities_does_not_advertise_generation`. The worker placed the descriptive string `immutable_g0_live_region_fixtures_only` inside G1 `feature_flags`. The frozen G1 `capabilitiesResult` contract permits boolean feature-flag values only, so the worker returned a correlated failed terminal and the lifecycle correctly rejected the expectation of completion.
+
+Correction (G1 schema remains unchanged):
+- `feature_flags.native_source_resolver` is now the boolean `true`.
+- The resolver's exact scope is reported under `limits.native_source_resolver_scope`, where descriptive values are permitted.
+- The regression now checks both the boolean capability and the explicit fixture-only scope.
+
+The two adversarial source-re-evaluation tests and the other 101 tests passed in the failed run. This correction is awaiting a new full-head CI result. G2-07 hardening is not marked PASS until that run succeeds.

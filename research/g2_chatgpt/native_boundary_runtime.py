@@ -519,12 +519,12 @@ def handle_transport_request(request: dict) -> list[dict]:
                 "feature_flags": {
                     "native_source_mapping_validation": True,
                     "native_curve_re_evaluation_in_worker": True,
-                    "native_source_resolver": "immutable_g0_live_region_fixtures_only",
+                    "native_source_resolver": True,
                     "candidate_tolerance_policy_only": True,
                     "production_generation": False,
                     "g0_generator_invoked": False,
                 },
-                "limits": {"generation": "not implemented", "boundary_validation": "single normalized region per archived fixture"},
+                "limits": {"generation": "not implemented", "boundary_validation": "single normalized region per archived fixture", "native_source_resolver_scope": "immutable_g0_live_region_fixtures_only"},
             }
         else:
             # Incomplete mappings remain NOT VERIFIED/needs_review; complete
