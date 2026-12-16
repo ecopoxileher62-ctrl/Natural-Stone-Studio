@@ -111,6 +111,19 @@ SPLINE G0 again passed with 37 faces, four-way/near-four-way 0, area error 0, ov
 
 This proves that adding a conservative 1e-7 mm parent mapping sample-grid bound fixed the prior comparison but did not make the source-only request polyline sufficiently fine for every arbitrary G0 boundary node. The correct repair is not to raise the 0.01 mm limit: refine the source-only request ring at the original native CAD curve until each mapping chord has a maximum measured error no greater than half the policy limit (0.005 mm). Each new ring point is evaluated directly on the original native source span. The request boundary becomes a more accurate polyline approximation of the same immutable CAD boundary; the original CAD, G0 generator, project transform and tolerance policy remain unchanged.
 
-The next commit implements adaptive midpoint subdivision of any source interval whose 257-point measured chord error exceeds the 0.005 mm target, with a fixed maximum recursion depth of 12 and fail-closed behavior if the target cannot be reached. It records refinement split count, maximum depth, target error, actual maximum error and the existing capped parent-bound margin. Tests require actual source mapping error ≤0.005 mm, bound ≤0.01 mm and at least one refinement split for SPLINE. The final G1 node displacement gate remains 0.01 mm.
+The next commit uses the frozen native Span.samples adaptive algorithm at a 0.005 mm target: circular arcs use the native analytic curvature subdivision and splines use the native control-polygon Bezier bound. Its existing subdivision/segment caps fail closed if the target cannot be reached. It records refinement split count, maximum depth, target error, actual maximum error and the existing capped parent-bound margin. Tests require actual source mapping error ≤0.005 mm, bound ≤0.01 mm and at least one refinement split for SPLINE. The final G1 node displacement gate remains 0.01 mm.
 
 Second-run artifacts and hashes are archived in `G2-12-FIRST-RUNS/49752920527/`. G2-12 remains IN PROGRESS; the next full-head CI must pass all four fixtures and all governance/recovery/attribution gates.
+
+
+## 8. Sampling refinement implementation optimized to the frozen native sampler
+
+The first implementation of G2-12 source-ring refinement used a second Python recursion that sampled 257 points on every candidate interval at every recursion level. This was correct in intent but added unnecessary cost because the archived G0 native sampler already has stronger, curve-specific guarantees:
+- circular arcs: analytic curvature-based subdivision from the radius and parameter span;
+- splines/Bezier spans: control-polygon flatness bound with de Casteljau subdivision;
+- lines: exact endpoints, zero chord error;
+- built-in fail-closed limits: arc segment cap and spline subdivision depth/segment cap.
+
+The current implementation therefore calls the frozen `Span.samples(start, end, 0.005)` directly, while retaining the original `native.FINE=0.01` sample count as the comparison baseline. It records the number of additional vertices, refinement algorithm, target and independently measured 257-sample maximum. This is more efficient and uses the same native curve model as G0; it does not edit `native.py`, G0 generator source or the original CAD. The actual 0.01 mm boundary-node movement gate remains unchanged.
+
+The full-head CI run on the custom-recursion commit is superseded by this optimized native-sampler implementation. G2-12 remains NOT VERIFIED until the new commit passes all four cases and the full governance/recovery/attribution gate.
