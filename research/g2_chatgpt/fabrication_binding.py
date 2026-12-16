@@ -167,16 +167,29 @@ def _assert_stock_specs_match(
             )
 
 
-def _vendor_evidence_valid(stock: dict, evidence: dict | None) -> bool:
-    if not isinstance(evidence, dict):
+def _vendor_evidence_valid(
+    stock: dict,
+    evidence: dict | None,
+    document_bytes: bytes | bytearray | None,
+) -> bool:
+    """Validate supplier evidence metadata against the exact resolved document bytes.
+
+    A URI and syntactically valid SHA-256 string are not proof that a document
+    exists. The caller must resolve the asset through its trusted file store and
+    pass the original bytes; this function independently verifies the digest.
+    """
+    if not isinstance(evidence, dict) or not isinstance(document_bytes, (bytes, bytearray)) or not document_bytes:
         return False
     vendor = stock.get("vendor")
     specification_code = stock.get("specification_code")
+    declared_sha = str(evidence.get("source_document_sha256", "")).lower()
+    actual_sha = sha256(bytes(document_bytes)).hexdigest()
     return bool(
         isinstance(vendor, str) and vendor.strip()
         and isinstance(specification_code, str) and specification_code.strip()
         and evidence.get("verification_status") == "verified"
-        and HEX64.fullmatch(str(evidence.get("source_document_sha256", "")))
+        and HEX64.fullmatch(declared_sha)
+        and actual_sha == declared_sha
         and str(evidence.get("evidence_uri", "")).startswith("nss-asset://")
         and evidence.get("vendor") == vendor
         and evidence.get("specification_code") == specification_code
@@ -187,7 +200,11 @@ def _vendor_evidence_valid(stock: dict, evidence: dict | None) -> bool:
     )
 
 
-def _stock_completeness(stock: dict, evidence: dict | None) -> dict:
+def _stock_completeness(
+    stock: dict,
+    evidence: dict | None,
+    document_bytes: bytes | bytearray | None,
+) -> dict:
     missing: list[str] = []
     failures: list[str] = []
     gross = {
@@ -282,7 +299,17 @@ def _stock_completeness(stock: dict, evidence: dict | None) -> dict:
     if not isinstance(stock.get("specification_code"), str) or not stock["specification_code"].strip():
         missing.append("specification_code")
 
-    vendor_verified = _vendor_evidence_valid(stock, evidence)
+    actual_document_sha256 = (
+        sha256(bytes(document_bytes)).hexdigest()
+        if isinstance(document_bytes, (bytes, bytearray)) and document_bytes
+        else None
+    )
+    if actual_document_sha256 is None:
+        missing.append("vendor_source_document_bytes")
+    elif not isinstance(evidence, dict) or str(evidence.get("source_document_sha256", "")).lower() != actual_document_sha256:
+        missing.append("vendor_source_document_hash_mismatch")
+
+    vendor_verified = _vendor_evidence_valid(stock, evidence, document_bytes)
     if not vendor_verified:
         missing.append("vendor_source_evidence")
 
@@ -303,6 +330,7 @@ def _stock_completeness(stock: dict, evidence: dict | None) -> dict:
         "finished_thickness_mm": finished,
         "quantity_available": stock.get("quantity_available"),
         "stock_spec_sha256": jcs_sha256(stock),
+        "vendor_source_document_sha256": actual_document_sha256,
     }
 
 
@@ -310,10 +338,13 @@ def assess_fabrication_request(
     fabrication: dict,
     *,
     vendor_evidence_by_stock: dict[str, dict] | None = None,
+    vendor_document_bytes_by_stock: dict[str, bytes | bytearray] | None = None,
 ) -> dict:
     """Assess whether stock and stone constraints are explicit and traceable.
 
-    PASS here means input completeness only. It is not a cut-feasibility result.
+    Supplier metadata alone cannot PASS: the exact resolved source-document
+    bytes must be supplied and must match source_document_sha256. PASS here
+    means input completeness only, not supplier authenticity or cut feasibility.
     """
     if not isinstance(fabrication, dict):
         raise FabricationBindingError("fabrication object is required")
@@ -333,8 +364,13 @@ def assess_fabrication_request(
         }
     stock_map = _unique_stock_map(stocks, "fabrication.stock_specs")
     evidence = vendor_evidence_by_stock or {}
+    document_bytes = vendor_document_bytes_by_stock or {}
     stock_assessments = [
-        _stock_completeness(stock_map[stock_id], evidence.get(stock_id))
+        _stock_completeness(
+            stock_map[stock_id],
+            evidence.get(stock_id),
+            document_bytes.get(stock_id),
+        )
         for stock_id in sorted(stock_map)
     ]
 
@@ -392,6 +428,14 @@ def assess_fabrication_request(
         "vendor_evidence_sha256": (
             jcs_sha256(evidence) if evidence else None
         ),
+        "vendor_document_bytes_sha256": {
+            stock_id: (
+                sha256(bytes(document_bytes[stock_id])).hexdigest()
+                if isinstance(document_bytes.get(stock_id), (bytes, bytearray)) and document_bytes[stock_id]
+                else None
+            )
+            for stock_id in sorted(stock_map)
+        },
     }
 
 
@@ -400,6 +444,7 @@ def validate_generation_fabrication_binding(
     result: dict,
     *,
     vendor_evidence_by_stock: dict[str, dict] | None = None,
+    vendor_document_bytes_by_stock: dict[str, bytes | bytearray] | None = None,
     registered_request_sha256: str | None = None,
 ) -> dict:
     envelope = verify_envelope_pair(
@@ -437,6 +482,7 @@ def validate_generation_fabrication_binding(
     assessment = assess_fabrication_request(
         payload["fabrication"],
         vendor_evidence_by_stock=vendor_evidence_by_stock,
+        vendor_document_bytes_by_stock=vendor_document_bytes_by_stock,
     )
     diagnostic_only = bool(payload["parameters"].get("diagnostic_only", False))
     approved_tolerance = payload["tolerance_policy"]["status"] == "approved"
@@ -453,6 +499,7 @@ def validate_generation_fabrication_binding(
         "stone_limits_sha256": assessment.get("stone_limits_sha256"),
         "input_completeness_status": assessment["input_completeness_status"],
         "vendor_data_status": assessment["vendor_data_status"],
+        "vendor_document_bytes_sha256": assessment.get("vendor_document_bytes_sha256", {}),
         "stone_limits_status": assessment["stone_limits_status"],
         "production_fabrication_status": "NOT VERIFIED",
         "diagnostic_only": diagnostic_only,
