@@ -115,8 +115,6 @@ def build_native_case_request(name: str) -> tuple[dict, dict]:
     native = audit_case(name)
     if native["input_sha256"] != geometry.get("input_sha256"):
         raise ValueError(f"{name}: original CAD source hash does not bind to G0 geometry")
-    if native["original_source_sha256"] if "original_source_sha256" in native else False:
-        raise ValueError(f"{name}: invalid native source audit record")
 
     boundary = build_g1_boundary(geometry, report)
     candidate = _candidate_tolerance_policy()
