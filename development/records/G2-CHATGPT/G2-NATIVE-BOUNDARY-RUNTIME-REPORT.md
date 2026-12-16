@@ -50,10 +50,10 @@ All four inputs are original fixed CAD sources from G0-LIVE-REGION. Their source
 
 | Case | Original source SHA-256 | Source entities / spans | G0 boundary edges | G1 normalized ring segments / mappings |
 |---|---|---:|---:|---:|
-| ARC | `c70e9b6d64a2a57a1f88d8a83c87d1d17a7c71b69f9f15b8dcd22d1d5e98a1d1` | 4 / 4 | 30 | 144 |
-| SPLINE | `1bc2c8f6e6d0a2e7b8f6c19b7d5d9e0a7f2a4c3e8d1b6a9f0c2d4e6f8a1b3c5d` | 4 / 4 | 38 | 311 |
-| Bulge | `b32e0b4a1c7f6d9e5a3b8c2d4f6e1a9b7c5d3e2f0a8b6c4d2e1f9a7b5c3d1e0f` | 1 / 4 | 32 | 237 |
-| Hole | `7ed4c1a9b2f6e8d0c3a5f7b1d9e2c4a6b8f0d1e3c5a7b9d2e4f6c8a0b1d3e5f7` | 2 / 5 | 50 | 482 |
+| ARC | `c70e1f0f650975ea86ce1889e54f1e3fc47b80bfed29128f61f711940ffa8837` | 4 / 4 | 30 | 144 |
+| SPLINE | `1bc2532ddcec3a89d3d4721c19a4269d0458fa294f20b0c2f6f70e6e63b1db87` | 4 / 4 | 38 | 311 |
+| Bulge | `b32bcf447b31c89d9712c3dbb7f4492245cae195c39911d91db94163d3067b61` | 1 / 4 | 32 | 237 |
+| Hole | `7ed6b68bac0a855be42d5628d6435e1bcd0cdc748848317227728a29d100cd48` | 2 / 5 | 50 | 482 |
 
 Each case:
 - 38 archived G0 faces.
