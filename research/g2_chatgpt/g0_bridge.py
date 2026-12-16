@@ -124,7 +124,7 @@ def _walk_cycle(edge_indices: list[int], edges: list[dict]) -> tuple[list[tuple[
             raise G0BridgeError("open or prematurely repeated cycle")
         index = candidates[0]
         edge = edges[index]
-        a, b = map(int, edge["nodes"])
+        a, b = map(int, edge.get("_g2_nodes", edge["nodes"]))
         forward = current == a
         if not forward and current != b:
             raise G0BridgeError("edge endpoint does not match cycle node")
@@ -176,7 +176,7 @@ def _reverse_uses(uses: list[tuple[int, bool]]) -> list[tuple[int, bool]]:
 def _components(edge_indices: list[int], edges: list[dict]) -> list[list[int]]:
     incidence: dict[int, list[int]] = defaultdict(list)
     for index in edge_indices:
-        a, b = map(int, edges[index]["nodes"])
+        a, b = map(int, edges[index].get("_g2_nodes", edges[index]["nodes"]))
         incidence[a].append(index)
         incidence[b].append(index)
     remaining = set(edge_indices)
@@ -190,7 +190,7 @@ def _components(edge_indices: list[int], edges: list[dict]) -> list[list[int]]:
             if index in component:
                 continue
             component.add(index)
-            a, b = map(int, edges[index]["nodes"])
+            a, b = map(int, edges[index].get("_g2_nodes", edges[index]["nodes"]))
             for node in (a, b):
                 todo.extend(i for i in incidence[node] if i not in component)
         remaining.difference_update(component)
@@ -276,7 +276,7 @@ def audit_topology(geometry: dict, report: dict | None = None) -> dict:
     boundary_drift = domain.boundary.hausdorff_distance(boundary_lines)
     degree: dict[int, int] = defaultdict(int)
     for edge in edges:
-        for node in edge["nodes"]:
+        for node in edge.get("_g2_nodes", edge["nodes"]):
             degree[int(node)] += 1
     four_way = sorted(node for node, value in degree.items() if value >= 4)
     if four_way:
