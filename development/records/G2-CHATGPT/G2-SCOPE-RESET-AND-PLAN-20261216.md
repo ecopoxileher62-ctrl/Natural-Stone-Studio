@@ -76,8 +76,8 @@ G1 Engine Port v1.0 是唯一接口合同。G2 的目标是把已通过的 G0 �
 | G2-00 范围重置与证据基线 | DONE |
 | G2-01 G0 基线适配与数据溯源 | DONE / PASS（仅G2-01范围） |
 | G2-02 G1 规范拓扑转换 | DONE / PASS（诊断适配范围） |
-| G2-03 生产精度/有效边政策 | IN PROGRESS（候选审计通过；2项未决） |
-| G2-04 原生 CAD 来源映射 | PENDING |
+| G2-03 生产精度/有效边政策 | DONE / PASS（候选证据包；非生产批准） |
+| G2-04 原生 CAD 来源映射 | DONE / PASS（四类固定原始 CAD 回读） |
 | G2-05 原料请求绑定 | PENDING |
 | G2-06 回归与放行 | PENDING |
 
@@ -118,18 +118,35 @@ G2-02 的 G0→G1 规范拓扑转换于 2026-12-16 通过 GitHub Actions Run #49
 G2-02 PASS 仅表示诊断适配器的拓扑转换合同成立，不表示生产运行时、真实 CAD 来源回读、生产精度、加工或交付 PASS。G2-03 继续处理生产精度政策与有效边计数证据。
 
 
-## 11. G2-03 生产精度证据矩阵
+## 11. G2-03 生产精度与有效边政策（DONE / 候选证据包）
 
-详细材料：`development/records/G2-CHATGPT/G2-03-PRECISION-EVIDENCE-MATRIX.md`；机器可读候选：`research/g2_chatgpt/precision-candidate-evidence.json`。
+详细矩阵：`development/records/G2-CHATGPT/G2-03-PRECISION-EVIDENCE-MATRIX.md`。
+机器复算结果：`development/records/G2-CHATGPT/G2-03-EFFECTIVE-EDGE-SENSITIVITY.json`。
+机器候选政策：`research/g2_chatgpt/precision-candidate-evidence.json`。
 
-已审计 G0 现有精度常数和 6 组固定几何敏感性记录；8 份已存 CAD 样本 histogram 完全一致。0.15°/140mm 仅作为候选，不作为已批准生产默认值。coordinate snap 1e-6 仅为单样本诊断；endpoint join 1e-7、chord error 0.01、closure 1e-6、area 1e-5 仍是候选。intersection_tolerance_mm 与 minimum_seam_length_mm 缺乏独立数值依据，保持 unresolved。G1 5–8 硬门不变，九边历史例外不得 clamp 或 promote。
+- 九项 tolerance fields 均有候选值或明确操作语义；整体仍 `candidate_not_approved`，不得进入 production request。
+- 旧 G0 六组敏感性脚本未修改实际 `ring_edges.WINDOW/TURN`，原“直方图完全一致”结论已正式作废；G0 文件只读保留。
+- 新 G2 复算器对 3×4 共 12 组阈值进行全因子敏感性测试，使用 10 份已存 G0 几何；不运行生成器、不修改任何 G0 文件。
+- G0 有两套计数：GradeClassifier `effective_edges` 与凸转折 `circular_edges`。G1 `genuine_effective_edge_count` 已明确映射到 `circular_edges`，缺失即拒绝，不允许回退。
+- 0.15° / 140mm 是当前固定证据范围内唯一同时保持 61m²、120m² A 样板 5–8 边的优先候选；原始 bulge 的一块九边例外继续保留为不通过，不 clamp。
+- CI Run #49712609867：19/19 G2 regression tests、30/30 governance tests、schema/governance/recovery/attribution 全部 PASS。
 
-G2-04 已建立独立原生曲线回读审计：从 G0 原始固定 DXF 夹具重建输入，必须与归档 SHA-256 完全一致；用 ezdxf 原实体独立求值 ARC/SPLINE/bulge/CIRCLE 孔洞边界；复核 source handle/span/parameter coverage、边界顶点偏差和 257 点 chord error。该测试只读取/重建 CAD 输入，不运行铺装生成器。
+G2-03 PASS 仅表示候选证据与回归包完成，不代表生产容差已批准。G2-06 集成回归与技术负责人签署前，不得启用候选生产值。
 
-## 12. G2-04 原生 CAD 曲线独立回读报告
+## 12. G2-04 原生 CAD 曲线独立回读（DONE / PASS，固定样本范围）
 
 报告：`development/records/G2-CHATGPT/G2-04-NATIVE-CAD-READBACK-REPORT.md`；CI Run #49711005491（commit `5dcfa7af8be4f4d334bc39e508082b5b8eab0a3b`）完整成功。
 
 从 `G0-LIVE-REGION/curves.zip` 提取四份原始 CAD DXF，并分别与 `curve-members.json` 及 G0 geometry.input_sha256 完全匹配；通过 ezdxf 原实体独立求值 257 点/边界段。ARC/SPLINE/bulge/孔洞四类 source intervals 全覆盖，最大原生顶点偏差 2.96e-12 mm，最大端点偏差 2.73e-12 mm，最大弦差 0.0099684 mm，均满足既有 0.01 mm 候选界限。无铺装生成；G0 报告仍 diagnostic_only=true、production_released=false。
 
 G2-04 PASS 只覆盖这四份固定 CAD 输入，不代表任意客户 CAD 或生产软件运行时已通过。
+
+## 13. G2-03 / G2-04 组合回归与当前下一步
+
+CI Run #49712609867（commit `ad4d4e0d217818aa6bc18ce808f035f2b8ffaa79`）：
+- G2 bridge + precision + native CAD + tolerance geometry：19/19 PASS；
+- governance unit tests：30/30 PASS；
+- G1 schema validator：PASS；
+- governance integrity / recovery integrity / named attribution：PASS。
+
+下一工作包是 G2-05 原料请求绑定，然后 G2-06 对全部 G2 桥接/来源/精度/加工/失败语义做最终集成回归。G2 整体仍 NOT VERIFIED；G3 尚未放行。

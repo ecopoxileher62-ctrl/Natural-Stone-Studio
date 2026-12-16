@@ -86,3 +86,12 @@ GitHub Actions Run #49709483376：
 - 完整视觉、施工、厂家加工和交付验收：后续 G4/G5。
 
 G2-02 通过只说明 G0 归档拓扑能够转换为 G1 诊断结果。G2 整体仍 NOT VERIFIED。
+
+
+## 7. G2-03 后续计数口径修正（2026-12-16）
+
+G2-03 复核发现 G0 report 有两套不同字段：`effective_edges`（GradeClassifier 分级测量）与 `circular_edges`（按凸转折 angle/window 规则计数）。G1 `genuine_effective_edge_count` 对应后者，因为 G1 精度合同显式定义了语义转折阈值和合并窗口。
+
+诊断适配器后续版本已修正为：`genuine_effective_edge_count = G0 stones[].circular_edges`；缺少 `circular_edges` 时拒绝，不回退到 GradeClassifier `effective_edges`；适配器版本升至 0.2.1。G2 regression 验证 761 个 face 的逐块字段与 G0 `circular_edges` 一致，并验证两种 G0 计数不可互换。
+
+这项修正不改变 G2-02 的拓扑对象数量/语义结果；G2-02 仍是归档输出的 diagnostic adapter，不代表生产 runtime、视觉、加工或交付 PASS。对应完整回归：CI Run #49712609867（19/19 G2 tests，30/30 governance tests）。

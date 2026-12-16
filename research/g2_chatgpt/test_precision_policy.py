@@ -95,6 +95,11 @@ class G2PrecisionEvidenceTests(unittest.TestCase):
         self.assertIn("separate style/visual short-seam quality gate", policy["fields"]["minimum_seam_length_mm"]["limitation"])
         self.assertEqual(policy["hard_gate"]["effective_edge_count_minimum"], 5)
         self.assertEqual(policy["hard_gate"]["effective_edge_count_maximum"], 8)
+        edge = policy["semantic_edge_sensitivity"]
+        self.assertFalse(edge["legacy_six_policy_report_valid"])
+        self.assertEqual(edge["recomputed_policy_count"], 12)
+        self.assertEqual(edge["g1_field_source"], "G0 report stones[].circular_edges")
+        self.assertEqual(edge["baseline_policy"], {"merge_window_mm": 140, "min_turn_deg": 0.15})
 
     def test_native_curve_precision_sources_are_explicit(self):
         native = (G0 / "G0-LIVE-REGION/native.py").read_text(encoding="utf-8")

@@ -705,7 +705,7 @@ def build_g1_result(geometry: dict, report: dict, boundary: dict, request: dict,
         "run_id": _uid("g0-archive-adapter-run", request_sha, geometry_sha),
         "engine": {
             "name": "g0-archive-adapter",
-            "version": "0.2.0",
+            "version": "0.2.1",
             "build_sha": sha256(Path(__file__).read_bytes()).hexdigest(),
         },
         "input_binding": {
