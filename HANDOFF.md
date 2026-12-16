@@ -1,4 +1,4 @@
-> **当前唯一接续（2026-12-16）**：G0 #6 / PR #58/#59 PASS；G1 / PR #60 Engine Port v1.0 PASS。G2由ChatGPT / Chat直接负责，不委派Codex或WorkBuddy。G2-01～06已通过；G2-07原生CAD→G1 validate_boundary Worker及四类固定来源运行已PASS，但代码复核发现Worker原先未在自身进程重新打开CAD并独立核验客户端mapping，现已补上worker-side source re-evaluation与两项篡改反例，当前PR #70的CI待执行。G2-08归档120m²单块2D复核PASS；G2-09原生CAD→G1 generate请求绑定PASS；G2-10冻结G0执行预检PASS。下一项仍为G2-11：仅一个固定CAD fixture、固定seed，调用冻结G0 generator一次并将实际geometry/report转换为G1 generation-result；禁止seed扫描/ABCDE重生成/修改G0。活动PR #70 Draft，分支 `chatgpt/g2-core-20261216-r2`。G2整体仍NOT VERIFIED，G3继续BLOCKED。
+> **当前唯一接续（2026-12-16）**：G0 #6 / PR #58/#59 PASS；G1 / PR #60 Engine Port v1.0 PASS。G2由ChatGPT / Chat直接负责，PR #70 Draft（`chatgpt/g2-core-20261216-r2`）。G2-01～12限定诊断工作包DONE/PASS；G2-13A/B/C/D证据审计已完成。G2-13C四个固定G2-12 Actions artifact独立复核通过（153面、357共享缝、端点残差0、弦差与边界位移均<0.005mm）；九项容差仍candidate_not_approved。G2-13D确认A-120m2-seed23原始CAD/同批manifest仍NOT RECOVERED，真实供应商stock规格仍NOT RECOVERED；seed1022同尺寸报告和M9-07矩形不得替代，两份额外Library ZIP因平台原始字节访问受限仍UNINSPECTED。下一步G2-13E核验来源/容差/vendor缺失时的统一生产fail-closed门；不运行G0、不重测ABCDE、不改G0/G1冻结资产。G2整体NOT VERIFIED，G3继续BLOCKED。
 
 # 当前交接入口
 
