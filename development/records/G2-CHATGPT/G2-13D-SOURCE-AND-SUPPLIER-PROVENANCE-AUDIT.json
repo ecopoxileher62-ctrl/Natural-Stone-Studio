@@ -1,0 +1,161 @@
+{
+  "task": "G2-13D seed23 provenance and supplier-document inventory",
+  "date": "2026-12-16",
+  "owner": "ChatGPT / Chat",
+  "issue": 61,
+  "pull_request": 70,
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "scope": {
+    "github_recursive_tree_entries": 1374,
+    "github_tree_truncated": false,
+    "repository_filter": [
+      "seed23",
+      "120m2",
+      "original CAD/DXF",
+      "source CAD/DXF",
+      "supplier",
+      "vendor",
+      "stock spec"
+    ],
+    "library_folders": [
+      "/碎拼软件开发/05_测试与结果/测试输入与CAD样本",
+      "/碎拼软件开发/02_开发检查点",
+      "/碎拼软件开发/02_开发检查点/候选开发包",
+      "/碎拼软件开发/03_规格与验收",
+      "/碎拼软件开发/03_规格与验收/历史原始规格转录"
+    ],
+    "library_queries": [
+      "A-120m2-seed23",
+      "seed23 original input CAD",
+      "original_input_dxf",
+      "source entities/spans/manifest",
+      "supplier-issued stock L/W/H/thickness/kerf/allowance/usable dimensions/cutting directions"
+    ]
+  },
+  "seed23_repository": {
+    "generated_output_files": [
+      {
+        "path": "development/records/G0-FIVE-JUNCTIONS/large/A-120m2-seed23-geometry.json",
+        "bytes": 1355626,
+        "sha": "d21f17f559160dc706e339ff4213d6be2dbc0cd4"
+      },
+      {
+        "path": "development/records/G0-FIVE-JUNCTIONS/large/A-120m2-seed23-report.json",
+        "bytes": 361411,
+        "sha": "c50a51521635fca88e413a63cc191df4f1ea1f9b"
+      },
+      {
+        "path": "development/records/G0-FIVE-JUNCTIONS/large/A-120m2-seed23-construction.dxf",
+        "bytes": 1884307,
+        "sha": "99cd4432b8f1e195a229a9a976c15bfa45e39215"
+      },
+      {
+        "path": "development/records/G0-FIVE-JUNCTIONS/large/A-120m2-seed23-network.dxf",
+        "bytes": 1728691,
+        "sha": "2426c5f27e08d586a40df14c232ae5be5d44283d"
+      },
+      {
+        "path": "development/records/G0-FIVE-JUNCTIONS/large/A-120m2-seed23-autocad-readback.json",
+        "bytes": 757,
+        "sha": "fce7e9c6a5f3fa11765c177d372c364f35e8b2f4"
+      },
+      {
+        "path": "development/records/G0-FIVE-JUNCTIONS/large/A-120m2-seed23-dxf-audit.json",
+        "bytes": 682,
+        "sha": "92dde67668362bd58136339095c2aeca625ccfb8"
+      }
+    ],
+    "autocad_readback_input": "A-120m2-seed23-construction.dxf",
+    "autocad_readback_input_sha256": "0f9cc88b448a8c6f302888fa2ae4e7f4953faff8049db0c33b4b42dea733f531",
+    "missing": [
+      "original input DXF",
+      "original input SHA-256",
+      "native source entities",
+      "native source spans",
+      "same-run original source manifest"
+    ],
+    "status": "NOT_RECOVERED"
+  },
+  "candidates": [
+    {
+      "name": "A-120m2-seed1022-report.json",
+      "bytes": 42096,
+      "seed": 1022,
+      "bounds_mm": [
+        16766,
+        7153
+      ],
+      "disposition": "REJECTED_AS_SUBSTITUTE"
+    },
+    {
+      "name": "m9_07_120sqm_outline.dxf",
+      "sha256": "58f1e4b856f9778d9f917e8a5b12ad255ce7f325387750c1a96e8f8fe3dff2d0",
+      "bounds_mm": [
+        12000,
+        10000
+      ],
+      "area_mm2": 120000000,
+      "disposition": "RECOVERED_M9_07_ONLY_NOT_SEED23"
+    },
+    {
+      "name": "m9_07_120sqm_alternate_outline.dxf",
+      "bounds_mm": [
+        15000,
+        8000
+      ],
+      "disposition": "NOT_SEED23"
+    },
+    {
+      "name": "G0-EDGE/120/A-120m2.dxf",
+      "reported_area_m2": 144,
+      "reported_seed": 1022,
+      "side_mm": 12000,
+      "engine_accepted": false,
+      "disposition": "REJECTED_AS_SUBSTITUTE"
+    },
+    {
+      "name": "NSS-20261208-irregular-evidence-and-derived-CAD.zip",
+      "bytes": 6696613,
+      "raw_materialization": "DENIED_NO_AUTHORIZED_PATH",
+      "scoped_search_match": false,
+      "disposition": "UNINSPECTED"
+    },
+    {
+      "name": "NSS-AB-historical-source.zip",
+      "bytes": 1019000,
+      "raw_materialization": "DENIED_NO_AUTHORIZED_PATH",
+      "scoped_search_match": false,
+      "disposition": "UNINSPECTED"
+    }
+  ],
+  "handoff_archive": {
+    "name": "Natural-Stone-Studio-Codex-Handoff-20261208.zip",
+    "bytes": 279512487,
+    "sha256": "5bfc5a6512542238fbe356b0ebf293cc8803e05e3d44deb2210170b3e0628c2c",
+    "split_parts": 14,
+    "dxf_member_count": 32,
+    "dxf_bytes": 26925353,
+    "prior_extent_sweep_window_mm": 1500,
+    "matching_or_near_source_found": false,
+    "status": "PREVIOUSLY_INSPECTED_IN_G2_12_NO_SEED23_SOURCE"
+  },
+  "supplier_evidence": {
+    "supplier_identity": [],
+    "specification_codes": [],
+    "source_document_sha256": [],
+    "raw_stock_lwh": [],
+    "finished_thickness": [],
+    "kerf": [],
+    "trim_allowance": [],
+    "usable_lwh": [],
+    "cutting_process_directions": [],
+    "status": "NOT_RECOVERED"
+  },
+  "conclusions": [
+    "Do not relabel generated seed23 construction.dxf as original input CAD.",
+    "Do not substitute seed1022 same-extents report or M9-07 rectangles.",
+    "Do not infer supplier values from 1200x600 or 1170x570 historical 2D tests.",
+    "Two additional Library archives remain uninspected due platform raw-byte access denial."
+  ],
+  "next": "Continue G2 software-side fail-closed provenance/fabrication gate integration and final readiness matrix; keep G2 NOT VERIFIED and G3 BLOCKED until original seed23 source, supplier-issued specification and approved nine-value tolerance policy are available."
+}
