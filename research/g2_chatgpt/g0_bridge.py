@@ -377,6 +377,8 @@ def build_g1_boundary(geometry: dict, report: dict) -> dict:
 
     _, edges, _ = _validate_edges(geometry)
     rings = _boundary_rings(edges)
+    ox, oy = map(float, origin)
+    transform_id = _uid(source_sha, "source-to-project", ox, oy)
     mappings = []
     edge_to_mapping = {}
     coverage: dict[int, list[tuple[float, float]]] = defaultdict(list)
@@ -412,6 +414,7 @@ def build_g1_boundary(geometry: dict, report: dict) -> dict:
                 "source_parameter_end": end,
                 "source_direction": direction,
                 "curve_approximation_chord_error_mm": float(chord_bound),
+                "project_transform_id": transform_id,
             }
             mappings.append(mapping)
             edge_to_mapping[edge_index] = {"id": mapping_id, "forward": forward, **{k: mapping[k] for k in ("source_span_index", "source_parameter_start", "source_parameter_end", "source_direction", "project_transform_id", "curve_approximation_chord_error_mm")}}
@@ -430,8 +433,6 @@ def build_g1_boundary(geometry: dict, report: dict) -> dict:
         if abs(cursor - span["parameter_domain"][1]) > _INTERVAL_EPS:
             raise G0BridgeError(f"source span {span_index} is not fully mapped")
 
-    ox, oy = map(float, origin)
-    transform_id = _uid(source_sha, "source-to-project", ox, oy)
     transform = {
         "transform_id": transform_id,
         "matrix_3x3": [[1.0, 0.0, -ox], [0.0, 1.0, -oy], [0.0, 0.0, 1.0]],
@@ -528,8 +529,9 @@ def attach_synthetic_rectangle_provenance(geometry: dict, report: dict, fixture_
         span_index, t0, t1 = matches[0]
         if abs(t1 - t0) <= _INTERVAL_EPS:
             raise G0BridgeError(f"boundary edge {edge_index} has zero synthetic source interval")
-        edge["source_interval"] = [span_index, t0, t1]
-        edge["source_direction"] = 1 if t1 > t0 else -1
+        original_edge = copied["edges"][edge_index]
+        original_edge["source_interval"] = [span_index, t0, t1]
+        original_edge["source_direction"] = 1 if t1 > t0 else -1
 
     copied["input_sha256"] = sha256(fixture_bytes).hexdigest()
     copied["source_entities"] = source_entities
@@ -820,14 +822,17 @@ def validate_g1_result_semantics(result: dict) -> dict:
     }
 
 
-def build_diagnostic_request(boundary: dict, geometry: dict, example: dict, schema: dict) -> dict:
+def build_diagnostic_request(boundary: dict, geometry: dict, example: dict, schema: dict, style_sha256: str | None = None) -> dict:
     """Create a schema-valid diagnostic request; never production-approved."""
     from jsonschema import Draft202012Validator
 
     request = deepcopy(example)
     request["boundary"] = {k: v for k, v in boundary.items() if not k.startswith("_")}
     request["style"]["profile_id"] = str(geometry.get("style", "G0-fixture"))
-    request["style"]["source_image_sha256"] = str(geometry.get("style_sha", ""))
+    resolved_style_sha = geometry.get("style_sha") or style_sha256 or example["style"]["source_image_sha256"]
+    if not isinstance(resolved_style_sha, str) or len(resolved_style_sha) != 64:
+        raise G0BridgeError("a verified 64-character source style SHA-256 is required")
+    request["style"]["source_image_sha256"] = resolved_style_sha
     request["parameters"]["seed"] = int(geometry.get("seed", request["parameters"]["seed"]))
     request["parameters"]["diagnostic_only"] = True
     request["fabrication"]["stock_specs"] = []
