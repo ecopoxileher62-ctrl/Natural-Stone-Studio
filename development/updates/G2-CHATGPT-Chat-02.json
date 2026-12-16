@@ -11,19 +11,21 @@
     "development/updates/G2-CHATGPT-Chat-02.json",
     ".github/workflows/governance.yml"
   ],
-  "validation": {
-    "status": "IN PROGRESS",
-    "checks": [
-      "G1 schema validator passed in CI run 49707620579.",
-      "Existing ARC/SPLINE/bulge/hole boundary-to-G1 request schema tests passed in CI run 49707620579.",
-      "Negative tests for missing provenance, source interval gaps and >2 seam owners passed in CI run 49707620579."
-    ],
-    "failures": [
-      "Initial 120m² topology test found G0 legacy node IDs 760 and 761 reused at distinct endpoint coordinates; DXF readback remains valid. This is an adapter identity issue, not a morphology/generation change."
-    ],
-    "next": [
-      "Canonicalize G0 nodes by exact endpoint XY without snapping; rerun the entire PR CI before G2-01 can be marked PASS."
-    ]
-  },
-  "notes": "No G0 generator invocation, no new style generation, no ABCDE comparison. G2 remains NOT VERIFIED."
+  "validation": [
+    "G1 schema validation PASS in CI run 49707951462.",
+    "G2 bridge regression PASS: 6/6 tests in CI run 49707951462.",
+    "Existing G0 ARC/SPLINE/bulge/hole fixtures map into schema-valid diagnostic G1 boundary payloads.",
+    "G0 120m² topology audit PASS: 761 faces, 2177 unique shared seams, 1524 canonical endpoint nodes, zero four-way nodes, area coverage/overlap/boundary drift within audited bounds.",
+    "The audit detected two reused legacy node IDs (760, 761); adapter now canonicalizes by exact XY without snapping or modifying G0 geometry.",
+    "G0 120m² output without source_entities/source_spans is explicitly rejected as a production G1 source request; no provenance is fabricated.",
+    "Governance, recovery and 30 governance unit tests PASS; attribution check initially failed because required log metadata was incomplete and is being corrected.",
+    "G2 remains NOT VERIFIED; no generator was run and no ABCDE style comparison was performed."
+  ],
+  "notes": "No G0 generator invocation, no new style generation, no ABCDE comparison. G2 remains NOT VERIFIED.",
+  "endpoint": "ChatGPT / Chat",
+  "branch": "chatgpt/g2-core-20261216",
+  "summary": "Implement read-only G0 topology and native CAD provenance adapter for the G1 boundary contract.",
+  "issue": 61,
+  "base_sha": "260e1203e338d7c08b46dbf0266ff9d30426854b",
+  "timestamp": "2026-12-16T03:12:35Z"
 }

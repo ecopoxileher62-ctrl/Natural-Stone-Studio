@@ -1,3 +1,5 @@
+> **G2 control update 2026-12-16:** G0 and G1 are PASS. ChatGPT / Chat directly executes G2; no Codex or WorkBuddy delegation. G2 reuses the accepted G0 generator and G1 Engine Port, with no morphology re-research or ABCDE regeneration. Codex remains G3 core owner after G2 PASS. See Issue #61 and development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md.
+
 # G1 Architecture Contract — Natural Stone Studio
 Status: G1 TECHNICAL ARCHITECTURE PASS on integration of PR #60; Engine Port v1.0 frozen. Tracking Issue #44 / PR #60.
 Product authority: V2.0 Master Specification. Current main/base: 4660d185e5ed457528ab3c73864002ec75e90b8e.
@@ -24,9 +26,9 @@ No UI module imports engine internals. No engine module depends on UI, Qt, CAD d
 
 ## 3. Confirmed work allocation (owner instruction, 2026-12-14)
 
-- **Codex — primary development/core technical lead:** G0 source/baseline audit; G2 mathematical models and feasibility prototypes; G3 general core generation engine; visual-critical calculations, natural-stone shape synthesis, core geometry/topology and subsequent core integration. Codex owns final technical direction for the core generation algorithm.
+- **Codex — primary core technical lead for G3 and subsequent integration:** general core generation engine, visual-critical geometry and core integration after G2 technical release. G2 is directly executed by ChatGPT / Chat under the owner's 2026-12-16 instruction.
 - **WorkBuddy — Codex supporting implementation endpoint:** may own bounded application-layer modules (desktop shell/UI, project workflow/persistence, CAD adapters/preview, reusable Style Library UI, material/stock forms, QA/edit/report/export presentation) after G0/G1 release and G1 contract freeze. It also handles delegated test harnesses/fixtures, regression/performance, adapters, scaffolding, routine non-core implementation, documentation, packaging and evidence. WorkBuddy is not an independent G3/core-algorithm owner; core geometry, visual strategy and Engine Port changes require Codex review/acceptance.
-- **ChatGPT — G1 architecture owner:** application architecture, domain model, geometry/topology, engine API, workflow/persistence and QA matrix. Codex reviews the G1 contracts before they are frozen for G2/G3 implementation.
+- **ChatGPT — G1 architecture owner and G2 execution lead:** application architecture, domain model, geometry/topology, engine API, workflow/persistence, QA matrix and direct G2 G0→G1 bridge/technical gap closure.
 - **Owner:** visual and complete software function/use acceptance; no code review or technical debugging.
 
 The owner reports Codex calculations have so far matched the required visual direction most closely. This owner-directed endpoint allocation supersedes only the older endpoint assignment in V2.0 §15.3; V2.0 product requirements and hard quality constraints remain authoritative. Because Codex quota is scarce, reserve it for visual-critical computation, core implementation and decisive technical review. WorkBuddy/scripts handle repetitive, low-risk and mechanically verifiable tasks. Do not purchase upgrades/services without approval. One Issue/branch has one writing owner; WorkBuddy support uses separate Issues/branches and non-overlapping paths.
@@ -50,7 +52,7 @@ Application-layer implementation may be delegated to WorkBuddy after G0/G1 relea
 Detailed user workflow is in APPLICATION-WORKFLOW.md; project package, revision, undo/redo, autosave and invalidation are in PROJECT-PACKAGE.md. Geometry/topology and precision rules are in GEOMETRY-CONTRACT.md. User-facing functions and developer tests are in QA-AND-USER-ACCEPTANCE.md.
 
 ## 6. Engine contract
-ENGINE-API.md and schemas define the versioned engine boundary. Codex-led G2 prototypes and Codex-led G3 implementation must use the same contract; WorkBuddy consumes it for the bounded application track and Codex-delegated support tasks. Any breaking change requires a versioned proposal, migration/compatibility note and regression evidence; no parallel API forks.
+ENGINE-API.md and schemas define the versioned engine boundary. ChatGPT-led G2 bridge prototypes and Codex-led G3 implementation after G2 PASS must use the same contract; WorkBuddy consumes it for the bounded application track and Codex-delegated support tasks. Any breaking change requires a versioned proposal, migration/compatibility note and regression evidence; no parallel API forks.
 
 ## 7. Open decisions — must not be guessed
 - Canonical effective-edge counting, curve treatment, angle tolerance and merge window.
@@ -82,7 +84,7 @@ G1 documentation is complete when V2.0 M1–M6 and §§8–14 are fully traced t
 - [schemas/](schemas/) — machine-readable generation request/result contracts.
 - [examples/](examples/) — positive and negative API request/result fixtures.
 
-WORKBUDDY-APP-HANDOFF.md is the active bounded application-layer handoff, Issue #62. Codex retains core G2/G3 and integration authority.
+WORKBUDDY-APP-HANDOFF.md is the active bounded application-layer handoff, Issue #62. ChatGPT owns G2 directly; Codex retains G3 core and subsequent integration authority after G2 PASS.
 
 
 ## Historical 2026-12-15 intermediate stage update

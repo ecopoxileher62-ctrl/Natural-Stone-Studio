@@ -1,7 +1,9 @@
-# Codex Primary-Owner Handoff — G2 and G3
+> **Scope override 2026-12-16:** G2 is directly owned/executed by ChatGPT / Chat. The G2 ownership section below is historical only and must not be executed. No G2 work is delegated to Codex or WorkBuddy. Codex remains the G3 core owner after G2 PASS. See Issue #61 and development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md.
+
+# Codex Primary-Owner Handoff — G3 (G2 superseded)
 
 ## 1. Role
-Codex is the primary development endpoint and core technical lead. It owns G0, G2, G3 core generation and subsequent core integration. The owner has reported that Codex's calculation results have so far aligned most closely with the required natural-stone visual style. Therefore visual-critical calculations and core algorithm work must remain Codex-led.
+Codex is the primary core technical endpoint for G3 and subsequent integration after G2 PASS. G0 is complete; G2 is owned by ChatGPT / Chat under the owner's 2026-12-16 instruction. The owner has reported that Codex's calculation results have so far aligned most closely with the required natural-stone visual style. Therefore visual-critical calculations and core algorithm work must remain Codex-led.
 
 ## 2. Required starting inputs
 - Latest main SHA and active G0 Issue/PR evidence; no source baseline is assumed approved until G0 records PASS.
@@ -11,8 +13,10 @@ Codex is the primary development endpoint and core technical lead. It owns G0, G
 - This role allocation and WorkBuddy support handoff.
 - Existing G2/G3 task Issues, current branch owners and latest WorkBuddy support evidence.
 
-## 3. G2 ownership
-Codex leads:
+## 3. Historical G2 ownership (superseded 2026-12-16; do not execute)
+The following original allocation is retained only for audit history. Current G2 scope is controlled by Issue #61 and the G2-CHATGPT scope reset record; no Codex/WorkBuddy execution is authorized for G2.
+
+Historical Codex task list:
 1. Mathematical models for continuous partition/layout, organic shape synthesis, complementary convex/concave adjacency, canonical shared seams, boundary finishing and generation-stage fabrication/grade constraints.
 2. Candidate-route comparison with explicit visual expressiveness, topology guarantees, boundary robustness, fabrication compatibility, complexity and failure modes.
 3. Minimum feasibility prototypes and negative fixtures.
@@ -20,7 +24,7 @@ Codex leads:
 5. Derive, sensitivity-test and approve the named precision/tolerance policy values; production requests may use only an approved policy. Fixture-only/candidate policies remain diagnostic-only.
 6. G2 technical review and written release evidence.
 
-WorkBuddy may prepare experiment runners, test fixtures, batch execution and structured reports only within Codex-defined hypotheses, inputs, limits and stop conditions. ChatGPT supplies G1 interface/architecture clarifications.
+Historical note: WorkBuddy support described below does not apply to G2. No G2 task may be delegated. ChatGPT directly executes G2 under the current user instruction.
 
 ## 4. G3 ownership
 After G0/G1/G2 dependencies are released, Codex leads:
@@ -49,7 +53,7 @@ WorkBuddy can implement delegated non-core components or prepare tests/adapters 
 Codex quota is limited. Use it on the high-value visual/algorithm tasks above. Do not use Codex for repeated repository inventory, routine documentation, formatting, fixture boilerplate, repeated test runs or packaging if WorkBuddy/scripts can perform those reliably. Assign WorkBuddy bounded support batches, then review concise evidence and only escalate genuinely ambiguous core decisions to Codex. Avoid repeated full-context prompts; hand off using exact commit SHA, task ID, fixture paths and known findings.
 
 ## 7. WorkBuddy delegation contract
-Every WorkBuddy task must state:
+For G3/application support after G2 PASS only (never G2), every WorkBuddy task must state:
 - Codex task/parent Issue and delegated support Issue.
 - Base SHA, branch, one writing owner and exact allowed paths.
 - Fixed algorithm/API assumptions that WorkBuddy must not alter.
