@@ -1,0 +1,24 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-03",
+  "task": "G2 native boundary runtime source-mapping diagnostic hardening",
+  "branch": "chatgpt/g2-core-20261216",
+  "issue": 61,
+  "base_sha": "3843e577d1f578499cb5b7d0bf409ffe37a431a3",
+  "timestamp": "2026-12-16",
+  "summary": "First native-boundary runtime CI exposed that the four real cases were downgraded to needs_review at the region level because source mapping coverage was not complete under the new receiver validator. Added precise fail-closed mapping reason diagnostics and strengthened the test to print the exact mapping issue; no threshold or G1 schema was weakened.",
+  "files": [
+    "research/g2_chatgpt/native_boundary_runtime.py",
+    "research/g2_chatgpt/test_native_boundary_runtime.py",
+    "development/updates/G2-CHATGPT-Chat-24.json"
+  ],
+  "validation": [
+    "First CI Run #49723787843: existing G2/G1 schema tests passed; the four new native CAD process cases failed because region validity was needs_review instead of valid. The worker did not claim production PASS; the failure was in the source-mapping completeness assertion.",
+    "The receiver now reports a specific mapping failure reason and mapping count/source span metrics instead of a generic message.",
+    "The native CAD tests now assert source_mapping=complete with diagnostic metrics before asserting region validity.",
+    "A targeted CI rerun is pending; no pass is claimed.",
+    "No G0 generator, no ABCDE regeneration, no G0/G1 schema/source/asset changes and no production precision changes."
+  ],
+  "timestamp_utc": "2026-12-16"
+}
