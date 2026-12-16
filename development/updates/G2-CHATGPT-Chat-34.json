@@ -1,0 +1,25 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-03",
+  "task": "G2-09 native CAD G1 generate-request contract binding",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "issue": 61,
+  "base_sha": "3843e577d1f578499cb5b7d0bf409ffe37a431a3",
+  "timestamp": "2026-12-16T05:43:09.900Z",
+  "timestamp_utc": "2026-12-16T05:43:09.900Z",
+  "summary": "Extend the native CAD adapter to build a complete diagnostic G1 generate request envelope from the same four original G0-LIVE-REGION CAD sources, with strict generation-request and engine-envelope FormatChecker validation. This validates request binding only; the worker still does not execute generate.",
+  "files": [
+    "research/g2_chatgpt/native_boundary_runtime.py",
+    "research/g2_chatgpt/test_native_boundary_runtime.py",
+    "research/g2_chatgpt/README.md",
+    "development/updates/G2-CHATGPT-Chat-34.json"
+  ],
+  "validation": [
+    "build_native_generation_request reuses the native CAD source SHA, source entities/spans and per-chord source mappings from build_native_case_request; no parameter interpolation or synthetic provenance.",
+    "The generation request uses diagnostic_only=true, binds source_asset_sha256 to the original CAD SHA and source_image_sha256 to the G0 style image digest, and derives a deterministic UUIDv5 style profile ID.",
+    "Both generation-request.schema.json and engine-request-envelope.schema.json are validated with FormatChecker; the operation is generate.",
+    "The worker remains limited to capabilities/validate_boundary and continues to fail generate explicitly; no G0 generator invocation, no generation result fabrication, no vendor specification invention.",
+    "CI is pending for this G2-09 addition; no PASS is claimed yet."
+  ]
+}
