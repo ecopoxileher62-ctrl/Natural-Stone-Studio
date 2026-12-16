@@ -1,4 +1,4 @@
-> **当前唯一接续（2026-12-16）**：G0 #6 / PR #58/#59 PASS；G1 / PR #60 Engine Port v1.0 PASS。G2 由 ChatGPT / Chat 直接执行。G2-01～06各自限定工作包已完成；G2-07 原生 CAD→G1 validate_boundary 本地 NDJSON Worker 已 DONE/PASS（CI #49725257405：G2 83/83、G1 schema、治理/恢复完整性、30/30治理测试、25份署名日志/58个变更路径全部通过）。四类原始 CAD source SHA 匹配，G1 ring segment source mapping 144/311/237/482 完整。Worker 仅支持 capabilities/validate_boundary，不实现 generate。G2总体仍 NOT VERIFIED：九项生产容差未批准、120m²原始CAD provenance缺失、真实厂家 stock 规格/厚度缺失、生产 G0→G1 generate runtime 未验证；G3继续 BLOCKED。3D切割和批量排样属于G5，不是G2门槛。不重开G0形态/ABCDE。当前唯一活动 G2 PR 为 #70（Draft）；旧 PR #67/#69 已关闭并由 #70 取代。详细计划：`development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md`。
+> **当前唯一接续（2026-12-16）**：G0 #6 / PR #58/#59 PASS；G1 / PR #60 Engine Port v1.0 PASS。G2 由 ChatGPT / Chat 直接执行。G2-01～08各自限定工作包已完成；G2-07 原生 CAD→G1 validate_boundary 本地 NDJSON Worker 与 G2-08 120m²归档单块二维适配复核均 DONE/PASS（CI #49725257405：G2 83/83、G1 schema、治理/恢复完整性、30/30治理测试、25份署名日志/58个变更路径全部通过）。四类原始 CAD source SHA 匹配，G1 ring segment source mapping 144/311/237/482 完整。Worker 仅支持 capabilities/validate_boundary，不实现 generate。G2总体仍 NOT VERIFIED：九项生产容差未批准、120m²原始CAD provenance缺失、真实厂家 stock 规格/厚度缺失、生产 G0→G1 generate runtime 未验证；G3继续 BLOCKED。3D切割和批量排样属于G5，不是G2门槛。不重开G0形态/ABCDE。当前唯一活动 G2 PR 为 #70（Draft）；旧 PR #67/#69 已关闭并由 #70 取代。详细计划：`development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md`。
 
 # 当前交接入口
 
@@ -157,3 +157,17 @@ GitHub Actions Run #49725257405 在 commit `9310e7dc5f6e31875ab8e0a38c5a048ae857
 - 唯一活动 G2 PR：#70（Draft，CI #49725960135 当前头部全通过）。
 - 旧 PR #67 与 PR #69 已关闭，均未合并；它们的 G2 工作历史已由 PR #70 分支保留。
 - G2-01～07限定工作包均完成；整体 G2 仍 NOT VERIFIED，G3继续 BLOCKED。
+
+
+## 2026-12-16，G2-08 120m²归档单块二维原料适配复核
+
+报告：`development/records/G2-CHATGPT/G2-08-ARCHIVED-2D-PIECE-FIT-REPORT.md`。  
+CI Run #49727002407，commit `ebd86087547f5d75abb5ed5368826eda9f200bc5` SUCCESS：
+- G2 89/89 PASS（40.305s）；G2-08新增6/6 PASS。
+- G1 schema、治理完整性、恢复完整性 PASS。
+- Governance tests 30/30 PASS（2.040s）。
+- Attribution 29 logs / 66 changed paths PASS。
+
+761块封存面全部重建并与报告顺序匹配；原料1200×600、历史净尺寸1170×570均761/761通过；200mm有效宽度761/761通过，最小203.394023mm。原始stock fit指标761/761复现，误差≤1e-7。
+
+**边界**：此为封存几何的二维复核，不代表原始CAD来源已恢复；原始120m² CAD input SHA/entities/spans仍缺失。G1 stockSpec要求正数height_mm，归档无厂家厚度/供应商证明，故真实G1 evaluate_piece_fit仍未准备好。G2总体仍NOT VERIFIED，G3继续BLOCKED。
