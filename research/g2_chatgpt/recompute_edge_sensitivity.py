@@ -72,7 +72,7 @@ def load_case(name,gpath,rpath=None):
         if not face.is_valid or face.is_empty or face.interiors: raise ValueError(f"{name}: invalid face {sid}")
         faces[sid]=face
     return {"name":name,"sha256":sha256(raw).hexdigest(),"path":gpath.relative_to(ROOT).as_posix(),
-            "face_count":len(faces),"faces":faces,"stored_histogram":stored_hist(rpath)}
+            "face_count":len(faces),"faces":faces,"stored_histograms":stored_hist(rpath)}
 
 def load_cases():
     out=[]; large=REC/"G0-FIVE-JUNCTIONS/large"
