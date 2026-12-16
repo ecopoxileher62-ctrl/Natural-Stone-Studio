@@ -88,8 +88,9 @@ class G2PrecisionEvidenceTests(unittest.TestCase):
         policy = json.loads((ROOT / "research/g2_chatgpt/precision-candidate-evidence.json").read_text(encoding="utf-8"))
         self.assertEqual(policy["status"], "candidate_not_approved")
         self.assertFalse(policy["production_approved"])
-        self.assertIsNone(policy["fields"]["intersection_tolerance_mm"]["candidate"])
-        self.assertIsNone(policy["fields"]["minimum_seam_length_mm"]["candidate"])
+        self.assertEqual(policy["fields"]["intersection_tolerance_mm"]["candidate"], 0.000001)
+        self.assertEqual(policy["fields"]["minimum_seam_length_mm"]["candidate"], 0.01)
+        self.assertIn("not a visual short-seam threshold", policy["fields"]["minimum_seam_length_mm"]["limitation"])
         self.assertEqual(policy["hard_gate"]["effective_edge_count_minimum"], 5)
         self.assertEqual(policy["hard_gate"]["effective_edge_count_maximum"], 8)
 
