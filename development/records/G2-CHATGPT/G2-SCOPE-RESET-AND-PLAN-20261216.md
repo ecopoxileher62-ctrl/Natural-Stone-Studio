@@ -74,8 +74,8 @@ G1 Engine Port v1.0 是唯一接口合同。G2 的目标是把已通过的 G0 �
 | 工作包 | 状态 |
 |---|---|
 | G2-00 范围重置与证据基线 | DONE |
-| G2-01 G0 基线适配与数据溯源 | IN PROGRESS |
-| G2-02 G1 规范拓扑转换 | PENDING |
+| G2-01 G0 基线适配与数据溯源 | DONE / PASS（仅G2-01范围） |
+| G2-02 G1 规范拓扑转换 | IN PROGRESS |
 | G2-03 生产精度/有效边政策 | PENDING |
 | G2-04 原生 CAD 来源映射 | PENDING |
 | G2-05 原料请求绑定 | PENDING |
@@ -88,3 +88,17 @@ G1 Engine Port v1.0 是唯一接口合同。G2 的目标是把已通过的 G0 �
 - G2 controlling Issue #61: https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/issues/61
 - Historical Codex PR #63 (not G2 release): https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/pull/63
 - Historical WorkBuddy PR #65 (not G2 release): https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/pull/65
+
+
+## 9. G2-01 完成报告（CI Run #49708215220）
+
+G2-01 的只读适配/溯源测试于 2026-12-16 通过 GitHub Actions Run #49708215220（commit `2de615f45b4f7119202179bc832ad6cb02e3fa23`）。独立报告：`development/records/G2-CHATGPT/G2-01-READONLY-ADAPTER-REPORT.md`。
+
+- 6/6 G2 bridge tests PASS；G1 schema、governance、recovery、30 governance unit tests 和 named attribution PASS。
+- 120m²既有输出：761 faces、2177 shared seams、107 boundary segments、1524 canonical endpoint nodes；zero four-way；coverage delta ≤ 1e-3 mm²、overlap ≤ 1e-3 mm²、boundary drift ≤ 1e-6 mm、per-face area delta ≤ 0.1 mm²。
+- 发现并隔离 G0 legacy node IDs 760/761 的编号复用：同一旧编号关联两个不同坐标。G2 使用精确 XY 端点建立 canonical node IDs，不吸附、不移动、不修改 G0 几何。
+- 120m² geometry JSON 缺少 source_entities/source_spans/input_sha256，已按规则拒绝将其冒充完整 G1 生产请求。
+- 既有 A seed43 ARC/SPLINE/bulge/hole 边界样例全部通过 G1 diagnostic request schema；它们是来源映射测试，不是 A–E 风格测试或新生成。
+- G0-LIVE-REGION reports 仍标记 diagnostic_only=true、production_released=false；0.01 mm 是原报告 chord-error 上限，G2-01 未宣称已独立重算 native curve error。
+
+G2-01 PASS 不代表 G2 整体 PASS。G2-02 至 G2-06 仍待完成。
