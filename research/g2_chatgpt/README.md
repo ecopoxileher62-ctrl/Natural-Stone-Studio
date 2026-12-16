@@ -166,15 +166,13 @@ Evidence artifact: [16974357412](https://github.com/ecopoxileher62-ctrl/Natural-
 **Scope limit:** G2-11 is PASS for this fixed ARC diagnostic only. It does not establish arbitrary customer CAD generation, visual acceptance, production tolerance approval, supplier certification or production release. Production design/fabrication/delivery QA remain NOT VERIFIED. Overall G2 remains NOT VERIFIED.
 
 
-## G2-12 — four-fixture native CAD diagnostic generation (IMPLEMENTED; CI PENDING)
+## G2-12 — four-fixture native CAD diagnostic generation (FUNCTIONAL PASS; attribution correction pending)
 
 The runtime scope is extended without changing G0: hash-pinned ARC/SPLINE/bulge/hole only, style A, seed 43, G2-10 preflight counts 38/37/39/39 and historical 1170×570 mm diagnostic net. G2-11 remains ARC-only. The G2-12 harness runs all four fixtures once each, continues after an individual failure, validates source-only request reconstruction, boundary reconciliation, G1 schema/semantics/source mappings/topology/JCS, exactly-one terminal lifecycle and per-file hashes, and preserves a separate artifact for each fixture.
 
-First full-head CI Run #49751575362 ran 119 tests: ARC, bulge and hole passed G0→G1; SPLINE G0 passed with 37 faces but G1 mapping was blocked by a 1.1953e-8 mm sample-grid discrepancy. The 1e-7 mm conservative parent mapping bound resolved that comparison.
+Optimized full-head CI Run #49755082597 ran 119 tests and **119/119 passed**. ARC, SPLINE, bulge and hole all passed G0→G1. The source-only request chords all met the 0.005 mm target; maximum boundary-node movements were 0.004928/0.002331/0.004626/0.002998 mm, all below 0.01 mm. G1 schema/semantics/source mapping/JCS, governance integrity, recovery integrity and governance tests 30/30 all passed. Four artifacts and SHA records are archived under `G2-12-PASS-RUNS/49755082597/`.
 
-Second full-head CI Run #49752920527 again ran 119 tests. ARC, bulge and hole passed G0→G1. SPLINE G0 passed (37 faces, zero junctions, area error 0), and the mapping comparison passed, but boundary node 23 would move 0.0113152654 mm, exceeding the unchanged 0.01 mm reconciliation bound. The second-run artifacts and exact hashes are archived under `G2-12-FIRST-RUNS/49752920527/`.
-
-The next correction calls the frozen native `Span.samples` adaptive algorithm at a 0.005 mm target (half the 0.01 mm policy limit): circular arcs use its analytic curvature subdivision and splines use its control-polygon Bezier error bound. New ring vertices are evaluated on the original CAD span; native subdivision/segment caps fail closed. This improves the request polyline approximation without moving the source outline or raising any tolerance. G1 node reconciliation remains capped at 0.01 mm. The custom-recursion attempt was superseded by this more efficient native-sampler implementation; a new full-head CI run is required. See `development/records/G2-CHATGPT/G2-12-MULTI-FIXTURE-GENERATION-REPORT.md` and both first-run evidence directories.
+The only failing workflow step was the attribution audit: five historical evidence paths were missing from previous update-log file lists. A new named correction log is being added for those paths; historical logs remain unchanged. After that correction, the full workflow is rerun. G2-12 functional diagnostic generation is PASS; overall G2 remains NOT VERIFIED. See `development/records/G2-CHATGPT/G2-12-MULTI-FIXTURE-GENERATION-REPORT.md` and the pass-run artifact directory.
 
 ## 120m² source provenance recovery — partial, not a substitute
 

@@ -5,7 +5,7 @@ Owner: ChatGPT / Chat
 Issue: #61  
 PR: #70  
 Branch: `chatgpt/g2-core-20261216-r2`  
-Status: **IMPLEMENTED — FULL-HEAD CI PENDING. No G2-12 PASS is claimed.**
+Status: **G2-12 four-fixture diagnostic generation PASS (119/119 tests, all four G0→G1 results); full workflow awaits the historical attribution correction rerun. Overall G2 remains NOT VERIFIED.**
 
 ## 1. Fixed scope
 
@@ -127,3 +127,46 @@ The first implementation of G2-12 source-ring refinement used a second Python re
 The current implementation therefore calls the frozen `Span.samples(start, end, 0.005)` directly, while retaining the original `native.FINE=0.01` sample count as the comparison baseline. It records the number of additional vertices, refinement algorithm, target and independently measured 257-sample maximum. This is more efficient and uses the same native curve model as G0; it does not edit `native.py`, G0 generator source or the original CAD. The actual 0.01 mm boundary-node movement gate remains unchanged.
 
 The full-head CI run on the custom-recursion commit is superseded by this optimized native-sampler implementation. G2-12 remains NOT VERIFIED until the new commit passes all four cases and the full governance/recovery/attribution gate.
+
+
+## 9. Optimized native-sampler full-head CI — four-fixture functional PASS
+
+GitHub Actions [Run #49755082597](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49755082597), commit `00e8a2f788a1f9e3cd4b1a374514a9600647d08b`, validates the optimized implementation that uses the frozen G0 native `Span.samples` routine at the 0.005 mm source-mapping target.
+
+### Functional result
+
+- G2 regression: **119/119 PASS**.
+- G1 schema/semantic/source mapping/JCS: PASS.
+- G0 generator: exactly one invocation per fixture; all four returned code 0 and passed local gates.
+- Governance integrity: PASS.
+- Recovery integrity: PASS.
+- Governance unit tests: **30/30 PASS**.
+- The only failing workflow step is the attribution audit, which identified five historical evidence files missing from previous update logs. No code, G0 geometry, G1 conversion, governance integrity or recovery test failed.
+
+| Fixture | Faces | Shared seams | Boundary edges | Request mappings | Result segments | Max measured source chord error | Max boundary-node movement |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| ARC | 38 | 90 | 29 | 173 | 194 | 0.00494557 mm | 0.00492776 mm |
+| SPLINE | 37 | 87 | 37 | 393 | 414 | 0.00373551 mm | 0.00233079 mm |
+| bulge | 39 | 93 | 32 | 308 | 329 | 0.00494557 mm | 0.00462637 mm |
+| hole | 39 | 87 | 53 | 650 | 680 | 0.00473003 mm | 0.00299805 mm |
+
+All four values remain below the unchanged 0.01 mm candidate limit; actual source-only request chords also meet the stricter 0.005 mm target. Every result has unique two-sided shared seams, single-owner boundary segments, grade-area conservation, complete source-span mapping, exact request/result digest binding and request-ring reconciliation. All design/fabrication/delivery QA remain NOT VERIFIED and production_ready/production_released remain false.
+
+### Artifact index
+
+The four artifacts are indexed in `G2-12-PASS-RUNS/49755082597/artifact-manifest.json`, including ZIP SHA-256 and run-manifest SHA-256:
+- ARC artifact 16976834822
+- SPLINE artifact 16978645719
+- bulge artifact 16976884717
+- hole artifact 16976719879
+
+### Remaining governance-only correction
+
+The final attribution audit listed five historical files not present in the union of signed update-log `files` arrays:
+1. `development/records/G2-CHATGPT/G2-11-PASS-RUNS/49746629226/README.md`
+2. `development/records/G2-CHATGPT/G2-11-PASS-RUNS/49746629226/artifact-manifest.json`
+3. `development/records/G2-CHATGPT/G2-12-120M2-SOURCE-PROVENANCE-AUDIT.json`
+4. `development/records/G2-CHATGPT/G2-12-120M2-SOURCE-PROVENANCE-AUDIT.md`
+5. `development/records/G2-CHATGPT/G2-12-MULTI-FIXTURE-GENERATION-PLAN.md`
+
+A new named attribution-correction log is being added for these five paths. Historical update logs remain unchanged. After the correction, rerun the full workflow; if attribution passes, the G2-12 diagnostic work package can be closed. Overall G2 remains NOT VERIFIED due separate production evidence/tolerance/provenance gates; G3 remains BLOCKED.

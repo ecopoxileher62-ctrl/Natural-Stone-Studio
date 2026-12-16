@@ -359,7 +359,7 @@ CI Run #49746629226，commit `b01f3ce479a7c36824ff6cc10e12388df52ee45d` SUCCESS�
 
 **边界**：G2-11 仅证明固定 ARC 诊断场景的 G0→G1 转换，不等于任意 CAD、视觉、加工或生产放行。九项生产容差未批准，A-120m2-seed23原始CAD来源未恢复，真实厂家stock/height证据仍缺失。G2总体仍NOT VERIFIED，G3 BLOCKED。
 
-## 26. G2-12 四类原生 CAD 固定诊断生成覆盖（首轮3/4 G1通过；SPLINE定点修复后待复跑）
+## 26. G2-12 四类原生 CAD 固定诊断生成覆盖（功能诊断PASS；署名审计修正待复跑）
 
 首轮CI #49751575362（commit `eb3044a7c9756c8c92daf9669074cb53c67c7841`）运行119项测试，6个失败子断言全部源于SPLINE同一个mapping chord-error比较：
 - 四份原始CAD SHA均准确；style A、seed43、数量38/37/39/39；四例G0都只调用一次且local_pass=true；
@@ -379,3 +379,15 @@ CI Run #49746629226，commit `b01f3ce479a7c36824ff6cc10e12388df52ee45d` SUCCESS�
 在Library的2026-12-08 Codex handoff archive中找回 `m9_07_120sqm_outline.dxf`，SHA-256 `58f1e4b856f9778d9f917e8a5b12ad255ce7f325387750c1a96e8f8fe3dff2d0`，为12000×10000mm闭合矩形。其边界与 `NSS-A-120sqm-frozen-baseline.zip/review-candidate.dxf` 的0A外轮廓对称差为0。
 
 该文件是M9-07矩形基准输入，**不是** A-120m2-seed23（输出尺寸16766×7153mm）的原始输入，禁止替代或混称。A-120m2-seed23当前仅有生成几何、report、construction/network DXF与AutoCAD回读，缺原始CAD SHA/entities/spans/原始run manifest；继续NOT RECOVERED。详见 `G2-12-120M2-SOURCE-PROVENANCE-AUDIT.md` 与同名JSON。
+
+
+## 27. G2-12 优化版四夹具实跑结果与署名审计收尾
+
+CI #49755082597（commit `00e8a2f788a1f9e3cd4b1a374514a9600647d08b`）：
+- G2回归119/119 PASS；G1 schema/semantic/source mapping/JCS PASS；
+- ARC/SPLINE/bulge/hole四例G0均单次调用、returncode0、local_pass；四例G1结果全部通过；
+- 实际请求曲线弦差均≤0.005mm；边界节点最大位移分别0.004928/0.002331/0.004626/0.002998mm，全部低于原0.01mm门槛；
+- 治理完整性PASS、恢复完整性PASS、治理测试30/30 PASS；
+- 唯一失败为署名审计，指出5份历史证据文件没有被之前的更新日志files字段覆盖。没有修改历史日志，新增一份署名纠正日志补齐这5条路径，再完整复跑。
+
+四份优化版artifact及SHA见 `G2-12-PASS-RUNS/49755082597/`。G2-12功能诊断范围PASS；全流程署名治理待复跑。整体G2仍NOT VERIFIED，生产证据/公差/seed23原始CAD来源等其他门槛仍在，G3 BLOCKED。

@@ -255,3 +255,7 @@ CI #49752920527（119 tests，6个失败子断言均来自SPLINE）：parent/chi
 第三轮修正不提高容差：原生CAD request ring调用冻结的native Span.samples算法，目标0.005mm（圆弧解析曲率细分、样条控制多边形Bezier误差界），新点直接在原CAD曲线上求值；沿用native自身递归/段数上限失败关闭。实际边界节点协调门槛仍为0.01mm，G0不改。测试核验细分目标、实际最大误差、细分次数和最终G1边界协调。
 
 第二轮artifact IDs：ARC 16976543486、SPLINE 16976803866、bulge 16976977353、hole 16977087023；SHA及SPLINE失败证据在 `G2-12-FIRST-RUNS/49752920527/`。G2-12仍未PASS，第三轮完整CI待跑。
+
+## 2026-12-16 — G2-12优化版四夹具功能诊断通过，剩署名纠正
+
+CI #49755082597：G2 119/119 PASS；G1 schema/semantic/source mapping/JCS PASS；ARC/SPLINE/bulge/hole四类G0单次运行及G1转换全部通过；source mapping chord误差≤0.005mm；最大边界节点位移分别0.004928/0.002331/0.004626/0.002998mm，均小于0.01mm。治理完整性、恢复完整性及30/30治理测试通过。唯一失败是署名审计列出5份历史文件未被之前日志覆盖，已新增Chat-50纠正日志，不改历史日志，待完整CI复跑。四份artifact IDs：16976834822、16978645719、16976884717、16976719879；SHA在 `G2-12-PASS-RUNS/49755082597/`。G2-12功能诊断PASS，整体G2仍NOT VERIFIED，G3 BLOCKED。
