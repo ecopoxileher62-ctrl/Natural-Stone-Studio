@@ -103,7 +103,7 @@ class G0BaselineBridgeTests(unittest.TestCase):
         result_example = json.loads((G1 / "examples/generation-result.valid.json").read_text(encoding="utf-8"))
         result = build_g1_result(mapped_geometry, mapped_report, boundary, request, result_example)
         result_schema = json.loads((G1 / "schemas/generation-result.schema.json").read_text(encoding="utf-8"))
-        Draft202012Validator(result_schema).validate(result)
+        Draft202012Validator(result_schema, format_checker=FormatChecker()).validate(result)
         self.assertEqual(result['engine']['version'], '0.2.1')
         semantic = validate_g1_result_semantics(result)
         self.assertEqual(semantic["faces"], 761)
