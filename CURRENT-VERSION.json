@@ -25,10 +25,10 @@
       "recovery/0.8.6/natural_stone_studio-0.8.6.dev0-py3-none-any.whl"
     ]
   },
-  "candidate_status": "G0 PASS; G1 PASS; G2-01～07 each completed only within their stated diagnostic/contract scope. G2-06 integrated regression PASS (76/76); G2-07 native CAD→G1 validate_boundary local worker PASS (83/83 G2, four original native CAD cases, exact per-chord source mapping). Overall G2 remains NOT VERIFIED; G3-G6 NOT VERIFIED.",
+  "candidate_status": "G0 PASS; G1 PASS; G2-01～08各自限定诊断/合同/复核工作包完成。G2-06 integrated regression PASS (76/76); G2-07 native CAD→G1 validate_boundary local worker PASS (83/83, four original CAD cases with exact per-chord mappings); G2-08 archived 120m² single-piece 2D fit revalidation PASS (89/89, 761/761 faces reproduce raw 1200×600 and historical net 1170×570 fit, 200mm effective-width floor). Overall G2 remains NOT VERIFIED; G3-G6 NOT VERIFIED.",
   "formal_release": null,
   "active_gate": "G2",
-  "next_gate": "G2 production closure under ChatGPT / Chat: (1) formally approve the nine precision fields only with sufficient evidence; (2) recover original CAD provenance for the archived 120m² seed23 sample; (3) obtain real supplier stock specifications including positive stock height, usable face, kerf/allowance and vendor identity; (4) implement and verify the production G0→G1 generate runtime. G2-07 boundary worker is diagnostic-only and does not implement generate. G3 remains blocked. 3D cutting and batch nesting belong to G5, not G2.",
+  "next_gate": "G2 production closure under ChatGPT / Chat: (1) formally approve nine production precision fields only with sufficient evidence; (2) recover original CAD provenance for archived 120m² seed23 (the stored 761-face geometry is revalidated but has no input SHA/entities/spans); (3) obtain real supplier stock specification including positive stock height and verified source; (4) implement and verify production G0→G1 generate runtime. G2-07 boundary worker and G2-08 2D audit are diagnostic-only and do not implement production generate or 3D cutting. G3 remains blocked. 3D cutting and batch nesting belong to G5, not G2.",
   "do_not_infer": [
     "Recovery archives are available; do not confuse restored bytes with an approved active application baseline.",
     "Do not treat 0.8.6-dev as visually accepted or production-ready.",
