@@ -20,7 +20,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 from shapely.geometry import LineString, Polygon
 
 from fabrication_binding import make_request_envelope, make_result_envelope
-from g0_bridge import audit_topology, build_g1_boundary_with_native_chords, load_case
+from g0_bridge import audit_topology, build_diagnostic_request, build_g1_boundary_with_native_chords, load_case
 from native_curve_audit import audit_case
 
 
@@ -145,8 +145,38 @@ def build_native_case_request(name: str) -> tuple[dict, dict]:
         "requested_seed": int(geometry["seed"]),
         "style_id": str(geometry["style"]),
         "production_released": False,
+        "g1_boundary": boundary,
     }
     return request, evidence
+
+
+def build_native_generation_request(name: str) -> tuple[dict, dict, dict]:
+    """Build a strict G1 generate request from the same original native CAD evidence.
+
+    This validates the frozen G1 generation-request contract only. It does not
+    invoke the G0 generator or claim that a production generate worker exists.
+    """
+    boundary_request, evidence = build_native_case_request(name)
+    geometry, _ = load_case(
+        G0 / f"solved/{name}/geometry.json",
+        G0 / f"solved/{name}/report.json",
+    )
+    payload = build_diagnostic_request(
+        evidence["g1_boundary"],
+        geometry,
+        _read_json(G1 / "examples" / "generation-request.valid.json"),
+        _schema("generation-request.schema.json"),
+    )
+    _validate(_schema("generation-request.schema.json"), payload, f"{name} G1 generation payload")
+    request_id = str(uuid5(NAMESPACE, "generate|" + name + "|" + evidence["source_sha256"]))
+    envelope = make_request_envelope("generate", payload, request_id)
+    _validate(_schema("engine-request-envelope.schema.json"), envelope, f"{name} G1 generate request envelope")
+    evidence["generation_request_id"] = request_id
+    evidence["generation_request_sha256"] = envelope["request_sha256"]
+    evidence["generation_profile_id"] = payload["style"]["profile_id"]
+    evidence["generation_source_image_sha256"] = payload["style"]["source_image_sha256"]
+    evidence["generation_request_schema_valid"] = True
+    return boundary_request, envelope, evidence
 
 
 def _finite_ring(points: list) -> list[tuple[float, float]]:
