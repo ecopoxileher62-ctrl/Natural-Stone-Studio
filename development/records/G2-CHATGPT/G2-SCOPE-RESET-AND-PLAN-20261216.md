@@ -79,7 +79,7 @@ G1 Engine Port v1.0 是唯一接口合同。G2 的目标是把已通过的 G0 �
 | G2-03 生产精度/有效边政策 | DONE / PASS（候选证据包；非生产批准） |
 | G2-04 原生 CAD 来源映射 | DONE / PASS（四类固定原始 CAD 回读） |
 | G2-05 原料请求绑定 | DONE / PASS（请求/结果绑定诊断适配范围；真实厂家与生产 runtime 仍 NOT VERIFIED） |
-| G2-06 回归与放行 | DONE / PASS（CI #49718517010：10项新增集成测试、G2总回归59项全部通过；G2总体仍NOT VERIFIED） |
+| G2-06 回归与放行 | IN PROGRESS（首批10项集成回归/59项G2测试PASS；异步任务生命周期16项扩展待CI） |
 
 ## 8. 关键远端入口
 - G0 PR #58: https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/pull/58
@@ -197,3 +197,15 @@ GitHub Actions Run #49718517010，commit `ce3bb3a5a2c175c6ef7dc2b59ce41689da87f6
 - 本轮无失败实体/坐标，无修复重试；没有运行生成器、没有重生成 ABCDE、没有修改 G0/G1 冻结资产。
 
 **G2-06 回归工作包关闭为 DONE/PASS；G2 总体仍 NOT VERIFIED，G3 仍 BLOCKED。** 生产放行尚缺：九项精度值正式批准、120m² 原始 CAD provenance（不得用 synthetic fixture 替代）、真实供应商规格与证明，以及真实 G0→G1 生产 runtime 证据。G2-06 的 CI 通过不等于这些生产条件已满足。
+
+
+## 18. G2-06 异步任务生命周期补充（2026-12-16）
+
+对照 Issue #61 的原始 G2 范围与 G1 Engine API 后，确认 G2-06 还必须覆盖异步任务 accepted/event/terminal/error/cancel 语义。首批 CI #49718517010 已通过 10 项集成测试及 59 项原有 G2 回归，但该批尚未建立有状态的消息生命周期接收验证，因此不关闭 G2-06。
+
+新增实现：
+- `research/g2_chatgpt/job_lifecycle.py`：校验原请求 JCS digest；accepted ack 的 request_id/operation/digest/job_id 绑定；event 与 accepted job 绑定；重复 started 拒绝；terminal exactly once；terminal 后事件拒绝；异步 terminal 必须携带已登记 job_id；cancel 使用独立 request_id/digest，绑定目标 job_id，cancel ack 不代替原任务 terminal。
+- `research/g2_chatgpt/test_g2_job_lifecycle.py`：16 项固定正反例，覆盖 acceptance、request/digest/job mismatch、events、duplicate terminal、post-terminal events、failed/cancelled terminal、missing async job_id、独立 cancel control flow、cancel ack target echo 和 replay 防护。
+- `research/g2_chatgpt/README.md` 增加单独运行命令与边界声明。
+
+第二批 GitHub Actions 尚未执行。测试仍只使用固定消息 fixture，不启动生产 worker、队列或几何生成器；不重生成 ABCDE、不修改 G0/G1 冻结合同。G2-06 保持 IN PROGRESS，待第二批 CI 通过后再评估是否满足技术放行。
