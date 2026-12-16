@@ -25,7 +25,7 @@ G0 = ROOT / "development" / "records" / "G0-LIVE-REGION"
 G0_FIVE = ROOT / "development" / "records" / "G0-FIVE-JUNCTIONS"
 G1 = ROOT / "architecture" / "G1"
 DIAGNOSTIC_NET_MM = (1170.0, 570.0)
-STYLE_PROFILE_NAMESPACE = uuid.NAMESPACE_URL
+STYLE_PROFILE_NAMESPACE = uuid.UUID("e81a43ce-9021-4f10-b96b-820e0ecfbf19")
 APPROVED_TOLERANCE_POLICIES: dict[tuple[str, str], dict] = {}
 
 
