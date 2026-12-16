@@ -1,7 +1,7 @@
 # G2 范围重置、基线缺口矩阵与执行计划
 日期：2026-12-16 | 执行端：ChatGPT / Chat | 会话：ChatGPT-Chat-G2-20261216-01
-基线：main @ 260e1203e338d7c08b46dbf0266ff9d30426854b | 分支：chatgpt/g2-core-20261216
-状态：G2-00 DONE；G2 整体 NOT VERIFIED。
+基线：main @ 3843e577d1f578499cb5b7d0bf409ffe37a431a | 分支：chatgpt/g2-core-20261216-r2
+状态：G2-00 DONE；G2-01～07各自限定工作包完成；G2整体 NOT VERIFIED。
 
 ## 1. 控制裁定
 
@@ -222,3 +222,36 @@ GitHub Actions Run #49719472091，commit `408ed0107250ebbc24d82bf373c4245a6d2760
 - 新增异步消息 guard 覆盖 accepted/event/terminal/error/cancel 绑定、唯一终态、终态后禁止事件、cancel独立request_id与目标job_id、失败实体ID/坐标保留。
 
 **G2-06 工作包 DONE/PASS。** 这不是 G2 全阶段生产放行。G2 仍 NOT VERIFIED、G3 仍 BLOCKED，原因是生产容差正式批准、120m²原始 CAD provenance、真实供应商证据、生产 worker/runtime 与真实 3D 切割/批量 nesting 证据尚未成立。不得以 fixture 或回归 PASS 代替这些生产条件。
+
+
+## 20. G2-07 原生 CAD → G1 validate_boundary 本地运行时（DONE / PASS）
+
+独立报告：`development/records/G2-CHATGPT/G2-NATIVE-BOUNDARY-RUNTIME-REPORT.md`。  
+实现：`research/g2_chatgpt/native_boundary_runtime.py`；测试：`research/g2_chatgpt/test_native_boundary_runtime.py`。  
+CI Run #49725257405，commit `9310e7dc5f6e31875ab8e0a38c5a048ae857f23d`：G2 83/83、G1 schema、governance integrity、recovery integrity、governance tests 30/30、attribution 25 logs / 58 changed paths 全部 PASS。
+
+该 worker 是实际独立 Python NDJSON 进程，支持 G1 `capabilities` 与 `validate_boundary`；校验 RFC 8785 请求摘要、accepted/event/result/error 消息、闭合/自交/孔洞、source entity/span、方向与完整参数区间。它不广告/不模拟 `generate`；generate 请求明确失败 `OPERATION_NOT_SUPPORTED`。
+
+### 原生 CAD 同源验证结果
+
+四类原始 G0-LIVE-REGION CAD 输入与 G0 geometry.input_sha256 一致，原生曲线 257 点/段独立回读通过，G0 拓扑每类均为 38 faces、四岔为0。每个 G1 normalized ring segment 均有独立 native source parameter mapping：
+
+| 案例 | 原生实体 / spans | G0 边界 edge | G1 normalized segment / mapping |
+|---|---:|---:|---:|
+| ARC | 4 / 4 | 30 | 144 |
+| SPLINE | 4 / 4 | 38 | 311 |
+| Bulge | 1 / 4 | 32 | 237 |
+| Hole | 2 / 5 | 50 | 482 |
+
+根因是旧适配器每条 G0 edge 只生成一条 G1 mapping，但一条曲线 edge 可能包含多个采样点。修复后，G2 从原始 CAD Span.samples 取得真实参数序列，为每个相邻采样弦段创建一个 G1 mapping，并以每段 257 点测量 chord error；完整参数域无漏段/重段，且方向按环遍历反向处理。未做参数线性插值、未伪造来源。
+
+四个结果的 region geometry 均 valid、closed、无自交、无重复边、孔洞包含关系 valid、source_mapping complete；overall_validity 为 `needs_review`，因为生产 tolerance policy 仍为 candidate。
+
+### G2 总体仍未放行的条件
+
+1. 九项生产 tolerance 仍 `candidate_not_approved`。
+2. 120m² seed23 归档几何仍缺原始 CAD entities/spans/input SHA；四类固定 CAD 样例不能替代该样板原始来源。
+3. 没有真实厂家 stock specification / vendor proof。G1 `evaluate_piece_fit` 的 stock schema 要求正数 `height_mm`；仅有 1200×600 平面尺寸不足以构造真实厂家规格，不得填入虚构厚度。
+4. 当前本地 worker 只执行 boundary validation，不执行生产 G0→G1 generate。
+
+3D切割与整批排样属于 G5，不是 G2 放行条件。G2-07 只关闭原生 CAD boundary validation 的诊断运行时工作包；G2整体 NOT VERIFIED，G3继续 BLOCKED。
