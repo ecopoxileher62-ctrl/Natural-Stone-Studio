@@ -52,7 +52,10 @@ def stored_hist(path):
     if path is None or not path.exists(): return None
     j=json.loads(path.read_text(encoding="utf-8")); stones=j.get("stones")
     if not isinstance(stones,list) or not stones or not all("effective_edges" in x for x in stones): return None
-    return dict(sorted(Counter(int(x["effective_edges"]) for x in stones).items()))
+    return {
+        "effective_edges": dict(sorted(Counter(int(x["effective_edges"]) for x in stones).items())),
+        "circular_edges": dict(sorted(Counter(int(x["circular_edges"]) for x in stones).items())),
+    }
 
 def load_case(name,gpath,rpath=None):
     raw=gpath.read_bytes(); data=json.loads(raw); groups={}
@@ -112,8 +115,12 @@ def compute_report():
     for c in cases:
         b=base["cases"][c["name"]]
         summary[c["name"]]={"geometry_sha256":c["sha256"],"face_count":c["face_count"],
-            "baseline_histogram":b["histogram"],"stored_report_histogram":c["stored_histogram"],
-            "baseline_matches_stored_report":b["histogram"]==c["stored_histogram"] if c["stored_histogram"] is not None else None,
+            "baseline_histogram":b["histogram"],"stored_report_histograms":c["stored_histograms"],
+            "baseline_matches_stored_circular_histogram":(
+                b["histogram"]==c["stored_histograms"]["circular_edges"]
+                if c["stored_histograms"] is not None else None),
+            "stored_report_effective_histogram":(
+                c["stored_histograms"]["effective_edges"] if c["stored_histograms"] is not None else None),
             "baseline_over_eight_count":len(b["over_eight"]),"baseline_maximum_edges":b["maximum_edges"]}
     legacy=(LIVE/"edge_policy_sensitivity.py").read_text(encoding="utf-8")
     invalid=("geometry.DEFAULT_MERGE_WINDOW_MM = window" in legacy and
