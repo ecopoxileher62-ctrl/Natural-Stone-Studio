@@ -76,7 +76,7 @@ G1 Engine Port v1.0 是唯一接口合同。G2 的目标是把已通过的 G0 �
 | G2-00 范围重置与证据基线 | DONE |
 | G2-01 G0 基线适配与数据溯源 | DONE / PASS（仅G2-01范围） |
 | G2-02 G1 规范拓扑转换 | DONE / PASS（诊断适配范围） |
-| G2-03 生产精度/有效边政策 | IN PROGRESS |
+| G2-03 生产精度/有效边政策 | IN PROGRESS（候选证据；2项未决） |
 | G2-04 原生 CAD 来源映射 | PENDING |
 | G2-05 原料请求绑定 | PENDING |
 | G2-06 回归与放行 | PENDING |
@@ -116,3 +116,10 @@ G2-02 的 G0→G1 规范拓扑转换于 2026-12-16 通过 GitHub Actions Run #49
 - 7/7 G2 bridge tests PASS；G1 schema validator、governance integrity、recovery integrity、30 governance tests、6 named update logs / 20 changed paths 均 PASS。
 
 G2-02 PASS 仅表示诊断适配器的拓扑转换合同成立，不表示生产运行时、真实 CAD 来源回读、生产精度、加工或交付 PASS。G2-03 继续处理生产精度政策与有效边计数证据。
+
+
+## 11. G2-03 生产精度证据矩阵
+
+详细材料：`development/records/G2-CHATGPT/G2-03-PRECISION-EVIDENCE-MATRIX.md`；机器可读候选：`research/g2_chatgpt/precision-candidate-evidence.json`。
+
+已审计 G0 现有精度常数和 6 组固定几何敏感性记录；8 份已存 CAD 样本 histogram 完全一致。0.15°/140mm 仅作为候选，不作为已批准生产默认值。coordinate snap 1e-6 仅为单样本诊断；endpoint join 1e-7、chord error 0.01、closure 1e-6、area 1e-5 仍是候选。intersection_tolerance_mm 与 minimum_seam_length_mm 缺乏独立数值依据，保持 unresolved。G1 5–8 硬门不变，九边历史例外不得 clamp 或 promote。

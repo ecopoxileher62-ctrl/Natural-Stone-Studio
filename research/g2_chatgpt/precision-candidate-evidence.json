@@ -1,0 +1,171 @@
+{
+  "policy_id": "NSS-G2-PRECISION-CANDIDATES-20261216",
+  "version": "0.1.0",
+  "status": "candidate_not_approved",
+  "production_approved": false,
+  "policy_contract": "architecture/G1/GEOMETRY-CONTRACT.md",
+  "fields": {
+    "coordinate_snap_grid_mm": {
+      "candidate": 0.000001,
+      "status": "diagnostic_only",
+      "evidence": [
+        "development/records/G0-GROWTH/rim-fan/dxf-precision.json"
+      ],
+      "limitation": "One 6m² noding-grid diagnostic only; G2 canonical topology uses exact endpoint identity and no global snapping."
+    },
+    "endpoint_join_tolerance_mm": {
+      "candidate": 1e-7,
+      "status": "candidate",
+      "evidence": [
+        "development/records/G0-LIVE-REGION/native.py",
+        "development/records/G0-LIVE-REGION/CURVES.md"
+      ],
+      "limitation": "Native source-curve endpoint join tolerance; not yet proven as a universal G1 runtime node-join tolerance."
+    },
+    "curve_approximation_chord_error_mm": {
+      "candidate": 0.01,
+      "status": "candidate",
+      "evidence": [
+        "development/records/G0-LIVE-REGION/native.py",
+        "development/records/G0-LIVE-REGION/CURVES.md",
+        "development/records/G0-LIVE-REGION/verify_curve_contacts.py"
+      ],
+      "limitation": "Existing fixed CAD fixtures and 257-point independent curve samples; G2-04 must independently rerun native curve evaluation in the current adapter."
+    },
+    "closure_tolerance_mm": {
+      "candidate": 0.000001,
+      "status": "candidate",
+      "evidence": [
+        "development/records/G0-LIVE-REGION/regions.py",
+        "development/records/G0-LIVE-REGION/verify_curve_contacts.py"
+      ],
+      "limitation": "Existing boundary wall drift and seam contact checks; production runtime/target CAD readback still required."
+    },
+    "intersection_tolerance_mm": {
+      "candidate": null,
+      "status": "unresolved",
+      "evidence": [
+        "development/records/G0-LIVE-REGION/regions.py",
+        "development/records/G0-FIVE-JUNCTIONS/junctions.py"
+      ],
+      "limitation": "Existing predicates use geometric validity/intersection checks but no separately approved millimetre tolerance. Do not invent one."
+    },
+    "area_conservation_tolerance_mm2": {
+      "candidate": 0.00001,
+      "status": "candidate",
+      "evidence": [
+        "development/records/G0-LIVE-REGION/regions.py"
+      ],
+      "limitation": "Existing local-pass threshold on fixed CAD fixtures; requires production-scale and CAD readback evidence before approval."
+    },
+    "semantic_edge_angle_threshold_deg": {
+      "candidate": 0.15,
+      "status": "candidate",
+      "evidence": [
+        "development/records/AB-VISUAL-RESTORE/ring_edges.py",
+        "development/records/G0-LIVE-REGION/edge_policy_sensitivity.json"
+      ],
+      "limitation": "Six fixed candidate policies show identical histograms on eight stored CAD fixtures; one original bulge face remains 9 edges under all policies."
+    },
+    "semantic_edge_merge_window_mm": {
+      "candidate": 140,
+      "status": "candidate",
+      "evidence": [
+        "development/records/AB-VISUAL-RESTORE/ring_edges.py",
+        "development/records/G0-LIVE-REGION/edge_policy_sensitivity.json"
+      ],
+      "limitation": "Six fixed candidate policies show identical histograms on eight stored CAD fixtures; not a universal production default."
+    },
+    "minimum_seam_length_mm": {
+      "candidate": null,
+      "status": "unresolved",
+      "evidence": [
+        "development/records/G0-FIVE-JUNCTIONS/CONSTRUCTION-GATES.md",
+        "development/records/G0-LIVE-REGION/CURVES.md"
+      ],
+      "limitation": "No independent minimum seam-segment length is specified. Do not substitute the historical 35mm spacing rule, 8mm margin or normalized junction spacing."
+    }
+  },
+  "supporting_observations": {
+    "source_curve_projection_tolerance_mm": {
+      "value": 0.00002,
+      "status": "source_mapping_only",
+      "evidence": [
+        "development/records/G0-LIVE-REGION/regions.py"
+      ],
+      "not_a_replacement_for": "endpoint_join_tolerance_mm"
+    },
+    "source_interval_parameter_gap_tolerance": {
+      "value": 1e-9,
+      "status": "dimensionless_parameter_domain_only",
+      "evidence": [
+        "development/records/G0-LIVE-REGION/curve_trial.py"
+      ]
+    },
+    "coarse_outline_sampling_mm": {
+      "value": 6,
+      "status": "initial_partition_only",
+      "evidence": [
+        "development/records/G0-LIVE-REGION/CURVES.md"
+      ],
+      "not_a_replacement_for": "curve_approximation_chord_error_mm"
+    }
+  },
+  "semantic_edge_sensitivity": {
+    "stored_candidate_count": 6,
+    "candidate_pairs": [
+      [
+        140,
+        0.15
+      ],
+      [
+        140,
+        0.1
+      ],
+      [
+        140,
+        0.2
+      ],
+      [
+        120,
+        0.15
+      ],
+      [
+        160,
+        0.15
+      ],
+      [
+        100,
+        0.15
+      ]
+    ],
+    "stored_geometry_cases": [
+      "arc",
+      "bulge",
+      "hole",
+      "spline",
+      "arc_solved",
+      "bulge_solved",
+      "hole_solved",
+      "spline_solved"
+    ],
+    "all_histograms_identical_across_candidates": true,
+    "original_bulge": {
+      "over_eight_count": 1,
+      "max_effective_edges": 9,
+      "same_under_all_six_candidates": true
+    },
+    "solved_bulge": {
+      "over_eight_count": 0,
+      "max_effective_edges": 8,
+      "same_under_all_six_candidates": true
+    }
+  },
+  "hard_gate": {
+    "effective_edge_count_minimum": 5,
+    "effective_edge_count_maximum": 8,
+    "g1_schema_maximum": 8,
+    "action_for_archived_nine_edge_exception": "Preserve original geometry and record as not promotable under the current production gate; never clamp the count or silently change the threshold."
+  },
+  "decision": "No production tolerance policy is approved by this evidence package. Two fields remain unresolved; candidate values must not be copied into production requests. Existing G1 example tolerance values remain fixture-only."
+}
