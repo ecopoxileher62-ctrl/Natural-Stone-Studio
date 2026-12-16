@@ -2,25 +2,31 @@
   "author_name": "ChatGPT",
   "endpoint": "Chat",
   "session_id": "G2-16-CHAT-20261216",
-  "task": "G2-16 generic native DXF source boundary ingestion and managed worker verification",
+  "task": "G2-16 generic managed native DXF ingestion and source mapping audit",
   "branch": "chatgpt/g2-core-20261216-r2",
-  "summary": "Added a generic G1 v1.0 source-boundary builder and native-source verifier for managed source_cad DXF bytes. Uses the frozen G0 native curve reader to inventory original entities/spans, reconstruct one simple outer region with optional holes, create one source mapping per normalized ring edge, preserve native parameter intervals and measure chord error. G1 worker can now validate non-fixture source CAD only when a host-configured manifest-pinned resolver is supplied; it reopens exact bytes and independently re-evaluates source mappings. No G0 paving generator invocation.",
+  "summary": "Audited and closed the existing generic source CAD ingestion implementation against its committed regression suite and passing current-head CI. It reads exact SHA-pinned managed source_cad bytes, supports native LINE/ARC/CIRCLE/ELLIPSE/SPLINE and 2D POLYLINE/LWPOLYLINE bulges, reconstructs one connected closed outer ring with contained holes, maps every normalized segment to native entity/span parameter intervals, and independently reopens/rechecks original bytes in the worker. Multi-region disconnected geometry and 3D remain explicitly unsupported/fail closed. No G0 generation or G1 schema change.",
   "issue": 61,
   "pull_request": 70,
   "base_sha": "3843e577d1f578499cb5b7d0bf409ffe37a431a3",
-  "timestamp": "2026-12-16T12:06:05.105Z",
+  "timestamp": "2026-12-16T15:00:26.771Z",
   "files": [
     "research/g2_chatgpt/source_cad_ingestion.py",
     "research/g2_chatgpt/test_source_cad_ingestion.py",
     "research/g2_chatgpt/native_boundary_runtime.py",
+    "research/g2_chatgpt/test_native_boundary_runtime.py",
+    "development/NEXT-ACTIONS.json",
+    "TASK-BOARD.md",
+    "governance/PROJECT-STATE.json",
+    "HANDOFF.md",
+    "development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md",
     "development/updates/G2-16-Chat-20261216.json"
   ],
   "validation": [
-    "Added 16 tests for closed LINE boundary, LWPOLYLINE bulge ARC/LINE parts, CIRCLE hole, ELLIPSE, SPLINE, unit conversion, unitless explicit scale, entity selection, open/self-intersecting topology, unsupported entity, tampered mapping endpoint, unit-transform tampering, generic managed worker verification, missing resolver and changed managed source bytes",
-    "G1 validate_boundaryRequest JSON Schema validation is performed by the builder; worker reopens original managed source bytes and re-evaluates native parameter intervals, endpoints, chord error and full span coverage",
-    "Generic worker branch is limited to one simple outer region with optional holes and the frozen G0 native parser supported entity types",
-    "No G0 generator invocation, no ABCDE regeneration or new seed sweep; G0/G1 schemas and frozen fixture files are unchanged",
-    "CI pending; no PASS claim until full current-head workflow completes"
+    "PASS: GitHub Actions run #49793181191 on 9d0a9834431274fcba8160db1ecc009e301ff5db",
+    "PASS: G2 150 tests (149 passed, 1 optional immutable artifact test skipped)",
+    "PASS: governance 30/30, G1 schema, recovery, governance integrity and attribution",
+    "PASS: source ingestion tests cover LINE, bulge ARC, circle hole, ellipse, spline, units, unitless scale, open/self-intersecting/unsupported contours, explicit selection, exact managed bytes, missing resolver, transform and endpoint tampering",
+    "No G0 generator invocation, no G1 v1.0 changes, no ABCDE regeneration, no production tolerance approval"
   ],
-  "note": "This is source boundary ingestion and validation only. It does not invoke the paving generator, support multiple disjoint outer regions, or establish production tolerance approval. Live app asset-store environment configuration and real user CAD/supplier evidence remain external prerequisites."
+  "note": "Diagnostic ingestion/validation only. No generic G0 generate adapter yet; G2 production NOT VERIFIED and G3 BLOCKED."
 }

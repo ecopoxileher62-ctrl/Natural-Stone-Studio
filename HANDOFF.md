@@ -1,4 +1,4 @@
-> **当前唯一接续（2026-12-16）**：G0 #6 / PR #58/#59 PASS；G1 / PR #60 Engine Port v1.0 PASS。G2由ChatGPT / Chat直接负责，PR #70 Draft（`chatgpt/g2-core-20261216-r2`）。G2-14 manifest-pinned resolver core PASS；G2-15 source_cad精确SHA解析及G0 preflight接入PASS，CI #49789643718 SUCCESS（150项G2测试149通过、1项可选artifact跳过；治理30/30；schema/recovery/governance通过；署名60日志覆盖157路径）。当前仅完成原始CAD字节解析和预检，不代表通用DXF几何解析/生成。下一步G2-16：通用原生CAD读取、闭合外环/孔洞重建和来源映射。生产G2仍NOT VERIFIED：缺seed23原始CAD/同批manifest、真实供应商规格及原始字节、APP资产库接入、九项容差批准。G3 BLOCKED。禁止重跑G0/ABCDE。
+> **当前唯一接续（2026-12-16）**：G0/G1仍冻结PASS。G2由ChatGPT/Chat直接负责，唯一活动Draft PR #70，分支 `chatgpt/g2-core-20261216-r2`。G2-14 resolver、G2-15 managed source_cad精确SHA预检、G2-16通用DXF边界读取/来源映射诊断均完成；最新CI #49793181191在 `9d0a9834431274fcba8160db1ecc009e301ff5db` PASS（G2 150项149通过/1项可选artifact跳过，治理30/30，schema/recovery/governance/attribution通过）。G2-16限单一连通外环+孔洞，支持LINE/ARC/CIRCLE/ELLIPSE/SPLINE/2D POLYLINE/LWPOLYLINE bulge；不支持多不连通外环或3D。下一任务G2-17：通用managed CAD单次G0生成及真实G1结果转换。G2生产仍NOT VERIFIED：seed23原始CAD/同批manifest、真实厂家规格与可信资产配置、九项生产容差批准未齐；G3 BLOCKED。
 
 # 当前交接入口
 

@@ -205,9 +205,9 @@
       "issue": 61,
       "priority": 1,
       "gate": "G2",
-      "status": "OPEN",
+      "status": "DONE",
       "title": "通用原生 CAD 读取、G1 边界重建与来源映射",
-      "owner_note": "NEXT G2 software task. Replace the four-fixture-only source parsing branch with a general, fail-closed DXF ingestion/validation path for managed source_cad bytes. Independently parse original DXF entities (LINE/ARC/CIRCLE/LWPOLYLINE bulge/SPLINE/ELLIPSE where supported), preserve handles/layers/parameter domains, reconstruct closed outer rings and holes, create complete source span and normalized segment mappings, and reject unsupported/ambiguous/self-intersecting/open/duplicate topology. Start validation/mapping only; no generator invocation, no production tolerance promotion, no ABCDE or seed sweep. Preserve fixed four diagnostic fixtures and G1 v1.0 schemas.",
+      "owner_note": "NEXT G2 software task. Replace the four-fixture-only source parsing branch with a general, fail-closed DXF ingestion/validation path for managed source_cad bytes. Independently parse original DXF entities (LINE/ARC/CIRCLE/LWPOLYLINE bulge/SPLINE/ELLIPSE where supported), preserve handles/layers/parameter domains, reconstruct closed outer rings and holes, create complete source span and normalized segment mappings, and reject unsupported/ambiguous/self-intersecting/open/duplicate topology. Start validation/mapping only; no generator invocation, no production tolerance promotion, no ABCDE or seed sweep. Preserve fixed four diagnostic fixtures and G1 v1.0 schemas. DONE / DIAGNOSTIC INGESTION PASS (2026-12-16). Existing implementation in research/g2_chatgpt/source_cad_ingestion.py and worker integration in native_boundary_runtime.py was audited against exact source bytes. Supports native LINE/ARC/CIRCLE/ELLIPSE/SPLINE and 2D POLYLINE/LWPOLYLINE (including bulge decomposition) via frozen G0 native curve reader; builds closed outer ring + contained holes, source entity/span catalogues, normalized segment mappings and full native parameter coverage; validates unit conversion and chord error; worker independently reopens managed source_cad bytes by exact SHA and recomputes mappings. Test suite test_source_cad_ingestion.py covers line, bulge, circle hole, ellipse, spline, inches/mm, unitless scale, open/self-intersecting/unsupported contours, explicit entity selection, changed source bytes, missing resolver, transform and endpoint tampering. Existing CI #49793181191 SUCCESS on head 9d0a9834431274fcba8160db1ecc009e301ff5db; 150 G2 tests (149 pass, 1 optional immutable artifact skip), governance 30/30, G1 schema/recovery/governance/attribution pass. Scope limits: one connected outer region with optional contained holes; disjoint multi-region and 3D entities are not supported and fail closed. No G0 generator invocation, no G1 v1.0 change, no ABCDE or production tolerance promotion. This completes generic ingestion/validation only, not production generation.",
       "inputs": [
         "research/g2_chatgpt/native_boundary_runtime.py",
         "research/g2_chatgpt/native_curve_audit.py",
@@ -217,6 +217,16 @@
         "architecture/G1/GEOMETRY-CONTRACT.md"
       ],
       "done_when": "Synthetic and archived DXF positive/negative cases prove generic source entity/span/ring/hole mappings, independent re-open/hash binding and fail-closed topology validation without modifying G0/G1 frozen contracts."
+    },
+    {
+      "id": "G2-17-GENERIC-GENERATE-AND-RESULT-RUNTIME",
+      "issue": 61,
+      "priority": 1,
+      "gate": "G2",
+      "status": "OPEN",
+      "title": "通用 managed DXF → 冻结 G0 单次生成 → G1 实际结果转换",
+      "owner_note": "NEXT G2 task. Extend the existing generic source_cad ingestion into a single-request generation path without changing frozen G0 or G1 v1.0. Use exact SHA-pinned managed CAD bytes, the validated G1 source mapping, explicit style profile, deterministic piece-count policy, approved production tolerance policy and genuine supplier stock specification. Current native_boundary_runtime.generate remains limited to the four immutable ARC/SPLINE/bulge/hole diagnostic hashes; do not silently accept arbitrary CAD through that branch. First implement generic G0 input adapter and output/result conversion in isolated G2 modules; no production PASS unless actual generator invocation and G1 result schema/semantic/topology/area/source mapping checks all pass. Do not scan seeds, regenerate ABCDE, change G0 baseline, approve candidate tolerances, or start G3. Production must remain fail-closed until original seed23 provenance, real vendor stock evidence and all nine tolerance approvals are present.",
+      "done_when": "One arbitrary supported managed source_cad request resolves exact original bytes, reconstructs/validates one region with holes, maps approved style/size inputs, invokes frozen G0 exactly once, converts actual G0 geometry/report into G1 v1.0 generation result and independently verifies all provenance/topology/area/coverage/numbering constraints; otherwise emits a correlated failed terminal with zero false success."
     }
   ]
 }

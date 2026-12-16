@@ -15,7 +15,7 @@
 | MIG-006 保护与真实多端同步 | #7 | PARTIAL | main保护已实测PASS（PR/直推拒绝证据见governance/BRANCH-PROTECTION-VERIFICATION.md）；治理CI已通过；三端独立接入仍未验证 |
 | REPO-02 治理加固 | #13 | PASS（PR #14） | 校验反例、状态清理、端点登记和接续指令 |
 | G1 架构与接口 | 待G0放行后建任务 | BLOCKED | 总工整体验收 |
-| G2：G0→G1 Engine Port 桥接 | #61 | IN PROGRESS（G2-15来源字节预检PASS；通用CAD解析仍待开发） | G2-15 manifest-pinned source_cad按精确SHA解析并接入G0执行预检/原始字节读取；指定managed resolver后失败不回退固定fixture。CI #49789643718 SUCCESS：G2 150项（149通过、1项可选artifact跳过），治理30/30，G1 schema/recovery/governance通过，署名60日志覆盖157路径。该项只解决来源字节解析和preflight，不代表任意DXF几何解析或铺装生成。G2-16下一步：通用DXF实体/闭合外环/孔洞/原生span/分段来源映射及失败关闭。seed23原始CAD、真实供应商规格、APP资产库接入、九项容差批准仍缺；G2生产NOT VERIFIED，G3 BLOCKED。
+| G2：G0→G1 Engine Port 桥接 | #61 | IN PROGRESS（G2-16通用DXF边界读取/来源映射诊断PASS；生产生成运行时待G2-17） | G2-16已验证：managed source_cad按精确SHA读取，支持LINE/ARC/CIRCLE/ELLIPSE/SPLINE及2D POLYLINE/LWPOLYLINE bulge，重建单一闭合外环+孔洞，完整原生span/segment映射与来源重开复核；CI #49793181191 PASS，G2 150项149通过/1可选归档artifact跳过，治理30/30，G1 schema/recovery/governance/署名检查通过。当前限制：不支持多个不连通外环及3D实体，失败关闭。G2-17下一步：通用CAD单次G0生成和实际G1结果转换。seed23原始CAD、真实供应商规格、九项容差批准仍缺；G2生产NOT VERIFIED，G3 BLOCKED。
 | G3 通用生成与几何 | 待G2放行 | BLOCKED | 多边界、120m²及固定回归集 |
 | G4 五图独立视觉 | 待G3放行 | BLOCKED | 逐图用户视觉批准 |
 | G5 加工与施工图 | 待G4放行 | BLOCKED | 单块/批量加工、编号大样DXF统计一致 |

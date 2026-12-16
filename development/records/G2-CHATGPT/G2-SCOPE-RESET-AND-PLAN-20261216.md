@@ -477,3 +477,14 @@ G0执行预检新增可选`source_asset_resolver`，并扩展`resolve_source_ass
 范围边界：真实APP资产库/manifest pin尚未连接；原始seed23 CAD及同批manifest未找回；真实供应商规格书/原始字节缺失；九项生产容差未批准。G2生产仍NOT VERIFIED，G3 BLOCKED。
 
 下一步G2-16：通用原生DXF读取与G1来源映射。优先建立对LINE/ARC/CIRCLE/LWPOLYLINE bulge/SPLINE/ELLIPSE（按实际支持范围）的原始实体、句柄、参数域、闭合外环、孔洞和归一化分段映射；独立重开原始CAD校验SHA；不支持/歧义/开环/自交/重复拓扑必须fail-closed。保持G0生成器、四个固定诊断fixture和G1 v1.0 schema不变。
+
+
+## 35. G2-16 通用原生 DXF 读取与来源映射（2026-12-16）
+
+状态：DONE / DIAGNOSTIC PASS。基线CI #49793181191，head `9d0a9834431274fcba8160db1ecc009e301ff5db`；G2 150项（149通过、1项可选不可变归档ZIP测试跳过），治理30/30，G1 schema、recovery、governance、署名检查通过。
+
+实现位于 `research/g2_chatgpt/source_cad_ingestion.py`，worker接入 `native_boundary_runtime.py`。通过managed source_cad精确SHA解析原始字节，支持LINE/ARC/CIRCLE/ELLIPSE/SPLINE及2D POLYLINE/LWPOLYLINE bulge；重建单一连通闭合外环与可选孔洞，生成source entity/span和归一化segment完整映射，覆盖原生参数域并复核曲线弦误差；worker重新打开原始字节独立重算来源映射。测试覆盖单位转换、unitless显式比例、开口/自交/不支持实体拒绝、实体选择、来源字节篡改、缺少resolver、变换与端点篡改。
+
+明确边界：只支持一个连通外环及其包含孔洞；多个不连通外环、3D实体及未支持DXF实体均不猜测，失败关闭。本任务不调用G0生成器、不修改G0/G1 v1.0、不重跑ABCDE、不批准生产容差。G2生产仍NOT VERIFIED；G3 BLOCKED。
+
+下一步G2-17：通用managed CAD单次G0生成和实际G1结果转换，仍须保留冻结G0/G1和生产fail-closed门。
