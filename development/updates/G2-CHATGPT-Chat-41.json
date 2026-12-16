@@ -1,0 +1,32 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-05",
+  "task": "G2-11 fixed native-CAD G0 diagnostic generation and G1 generation-result runtime implementation",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "issue": 61,
+  "base_sha": "bfad61b688a6f5bdd53c806fcfc6cdd643e55fce",
+  "timestamp": "2026-12-16T07:08:59.643Z",
+  "timestamp_utc": "2026-12-16T07:08:59.647Z",
+  "summary": "Implement the one-case G2-11 G0→G1 diagnostic execution path. The G1 worker now supports only ARC/style A/seed 43/38 pieces/1170×570 diagnostic generation with one direct --worker invocation and no seed recovery; the result adapter splits native boundary chords into G1 source-mapped boundary segments and binds the actual RFC 8785 request-envelope digest. Production QA remains NOT VERIFIED; first full-head CI is pending.",
+  "files": [
+    ".github/workflows/governance.yml",
+    "research/g2_chatgpt/g0_bridge.py",
+    "research/g2_chatgpt/g0_generation_runtime.py",
+    "research/g2_chatgpt/native_boundary_runtime.py",
+    "research/g2_chatgpt/test_g0_generation_runtime.py",
+    "research/g2_chatgpt/test_native_boundary_runtime.py",
+    "research/g2_chatgpt/README.md",
+    "development/records/G2-CHATGPT/G2-NATIVE-BOUNDARY-RUNTIME-REPORT.md",
+    "development/records/G2-CHATGPT/G2-11-FIXED-G0-GENERATION-REPORT.md",
+    "development/updates/G2-CHATGPT-Chat-41.json"
+  ],
+  "validation": [
+    "Preceding worker trust-boundary correction CI Run #49738463295 passed: 102/102 G2 tests in 81.510s, G1 schema PASS, governance/recovery PASS, governance tests 30/30 and attribution 39 logs/81 paths PASS.",
+    "G2-11 implementation is committed as a fixed-scope diagnostic path only: original ARC source SHA, style A, seed 43, 38 pieces, historical diagnostic net 1170×570, one direct G0 --worker invocation, no retries.",
+    "The result adapter now supports one G1 boundary segment per native chord mapping, canonical boundary chord nodes, face-cycle orientation and native_original_cad provenance; G1 input_binding.request_sha256 accepts the actual envelope digest.",
+    "New integration test exercises the real G0 generator in a separate worker process, validates the G1 result schema/topology/JCS binding and rejects alternate seeds/production requests before generator invocation.",
+    "Workflow uploads the G2-11 generated diagnostic source/geometry/report/DXF/request/result/envelope/logs and SHA manifest as a GitHub Actions artifact.",
+    "This implementation has not yet been executed by CI. No G2-11 PASS, production readiness or G2 overall PASS is claimed; update the report after current-head CI and artifact verification."
+  ]
+}

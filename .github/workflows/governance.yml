@@ -14,8 +14,18 @@ jobs:
           python-version: '3.12'
       - run: python3 -m pip install --disable-pip-version-check "jsonschema==4.24.0" "rfc8785==0.1.4" "shapely==2.1.2" "numpy==2.2.6" "scipy==1.15.3" "Pillow==13.0.0" "ezdxf==1.4.5"
       - run: python3 tools/validate_g1_schemas.py
-      - name: G2 G0-to-G1 bridge regression (read-only fixtures)
+      - name: G2 G0-to-G1 bridge regression plus G2-11 fixed diagnostic generation
+        env:
+          NSS_G2_GENERATION_OUTPUT_DIR: ${{ runner.temp }}/g2-11-arc-seed43
         run: python3 -m unittest discover -s research/g2_chatgpt -v
+      - name: Upload G2-11 fixed native-CAD diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: G2-11-ARC-seed43-${{ github.sha }}
+          path: ${{ runner.temp }}/g2-11-arc-seed43/
+          if-no-files-found: warn
+          retention-days: 90
       - run: python3 tools/verify_governance.py
       - run: python3 tools/verify_recovery.py
       - run: python3 -m unittest discover -s tests/governance -v

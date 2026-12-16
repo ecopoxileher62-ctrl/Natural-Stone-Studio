@@ -80,7 +80,7 @@ This validates the G1 message lifecycle contract only. It does not claim that a 
 
 ## G2 native CAD → G1 boundary runtime (production-gap closure work)
 
-`native_boundary_runtime.py` is a local NDJSON worker for the frozen G1 `capabilities` and `validate_boundary` operations. For complete source mappings, the worker now reopens the exact hash-pinned original DXF from the immutable G0-LIVE-REGION ZIP catalogue, independently re-evaluates native entities/spans/parameter intervals/chord errors, rebuilds the expected G1 mapping and JCS-compares the source SHA, units, transform, entity/span catalogues and complete region mappings. Unknown source hashes or forged mappings fail closed. It then runs Shapely boundary/hole validation and returns a schema-valid result or explicit failed terminal. It deliberately does **not** advertise or mock `generate`; unsupported generation requests fail with `OPERATION_NOT_SUPPORTED`.
+`native_boundary_runtime.py` is a local NDJSON worker for the frozen G1 `capabilities` and `validate_boundary` operations. For complete source mappings, the worker now reopens the exact hash-pinned original DXF from the immutable G0-LIVE-REGION ZIP catalogue, independently re-evaluates native entities/spans/parameter intervals/chord errors, rebuilds the expected G1 mapping and JCS-compares the source SHA, units, transform, entity/span catalogues and complete region mappings. Unknown source hashes or forged mappings fail closed. It then runs Shapely boundary/hole validation and returns a schema-valid result or explicit failed terminal. G2-11 adds a narrowly scoped `generate` operation for one fixed diagnostic case only (ARC / style A / seed 43 / 38 pieces / historical 1170×570 net / one attempt). It invokes the archived `curve_trial.py --worker` entry exactly once, independently rebuilds native source mappings, and converts the actual G0 geometry/report into a G1 generation-result. Other sources, styles, seeds, counts, or production requests fail closed; no retry, style search, or generator modification is allowed.
 
 The fixed integration test loads the four original G0-LIVE-REGION CAD cases (ARC, SPLINE, bulge, hole), rechecks each original source DXF SHA and native curve at 257 samples, audits the corresponding archived G0 face/seam topology, builds a G1 validate_boundary request from the same source mapping, and executes that request through a separate Python worker process.
 
@@ -91,7 +91,7 @@ python3 -m unittest research.g2_chatgpt.test_native_boundary_runtime -v
 printf '%s\\n' '<one G1 request envelope JSON object>' | python3 research/g2_chatgpt/native_boundary_runtime.py
 ```
 
-The worker returns `needs_review` for the fixed cases because the nine G1 tolerance values remain candidates, not approved production policy. A valid geometric boundary is not a production generation PASS. The worker independently reopens and validates original CAD only for four immutable diagnostic fixtures (ARC/SPLINE/bulge/hole); it is not a general managed-asset resolver. It does not invoke the G0 generator, perform paving, certify vendor stock, or implement single-piece fabrication fit, 3D cutting or batch nesting. Those boundaries are explicit in its capabilities response.
+Boundary-validation requests return `needs_review` for the fixed cases because the nine G1 tolerance values remain candidates, not approved production policy. The generate operation is also diagnostic-only: its design, fabrication and delivery QA remain `NOT VERIFIED`, and it does not certify vendor stock or production release. The worker independently reopens and validates original CAD only for the four immutable diagnostic fixtures (ARC/SPLINE/bulge/hole); it is not a general managed-asset resolver. It does not implement single-piece fabrication fit, 3D cutting or batch nesting. Those boundaries are explicit in its capabilities response.
 
 
 G2-07 native mapping correction: a G0 edge can contain multiple sampled curve vertices, so a single mapping per G0 edge is not enough for the G1 ring-segment contract. `native_curve_audit.audit_case(..., include_chord_mappings=True)` re-evaluates the original source span and returns the exact parameter sequence for each stored vertex plus a 257-sample chord error for every adjacent point pair. `build_g1_boundary_with_native_chords` emits exactly one source mapping per normalized G1 ring segment and verifies full parameter-domain coverage without interpolating parameters.
@@ -144,3 +144,25 @@ Complete mappings are no longer trusted solely because the client supplied a val
 Two adversarial tests alter a chord-error value or affine transform and recompute the outer request digest. The worker must still reject both with a correlated failed terminal. Incomplete mappings remain `needs_review`. The source resolver is fixed to the four archived diagnostic CAD fixtures only; this is not a production managed-asset store.
 
 Run the full G2 suite in CI; no PASS is claimed for this hardening until the current PR head's checks complete.
+
+
+## G2-11 — one fixed G0 diagnostic generation and actual G1 result conversion
+
+`g0_generation_runtime.py` is called by the local G1 transport worker for one strictly bounded run:
+- Original ARC CAD bytes resolved from the immutable G0 archive by SHA-256.
+- Style A, seed 43, 38 pieces, historical diagnostic net 1170×570 mm.
+- Direct `curve_trial.py --worker` invocation exactly once; no seed recovery or alternate attempts.
+- Worker-side CAD source re-open and native source-span re-evaluation; 257-sample chord error per generated boundary chord.
+- G0 face grades and the G0 `circular_edges` counter are recomputed with the same archived G0 helpers before G1 result conversion.
+- Every native boundary chord becomes one G1 boundary segment with a source-mapping ID; G1 face cycles reference the split segments with correct orientation.
+- RFC 8785 request digest, G1 result schema, result-envelope correlation and topology semantics are checked.
+
+The CI test stores the actual source DXF, G0 geometry/report/DXF, G1 request/result/envelope, job messages, source manifest and SHA-256 output index as a workflow artifact named `G2-11-ARC-seed43-<commit>`. The DXF preview image is not used as a visual acceptance reference. All production QA gates remain `NOT VERIFIED`; the historical net is not a vendor specification, and candidate tolerances are not promoted.
+
+Run the focused integration test:
+
+```bash
+python3 -m unittest research.g2_chatgpt.test_g0_generation_runtime -v
+```
+
+The fixed-run integration is included in the full G2 CI suite. Current G2-11 status is pending the first full-head CI execution; see `development/records/G2-CHATGPT/G2-11-FIXED-G0-GENERATION-REPORT.md`.

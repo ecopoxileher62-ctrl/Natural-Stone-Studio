@@ -33,12 +33,13 @@ def run_worker(request):
 
 
 def consume_lifecycle(request, messages):
-    if len(messages) != 3:
+    if len(messages) < 3:
         raise AssertionError(f"expected accepted/event/terminal, got {len(messages)} messages")
     lifecycle = EngineJobLifecycle(request)
     lifecycle.accept(messages[0])
-    lifecycle.record_event(messages[1])
-    terminal = messages[2]
+    for event in messages[1:-1]:
+        lifecycle.record_event(event)
+    terminal = messages[-1]
     if terminal["status"] == "completed":
         lifecycle.complete(terminal)
     else:
@@ -116,23 +117,25 @@ class G2NativeBoundaryRuntimeTests(unittest.TestCase):
         lifecycle = consume_lifecycle(request, messages)
         self.assertEqual(lifecycle.state, "completed")
         payload = messages[2]["payload"]
-        self.assertEqual(payload["supported_operations"], ["capabilities", "validate_boundary"])
-        self.assertNotIn("generate", payload["supported_operations"])
+        self.assertEqual(payload["supported_operations"], ["capabilities", "validate_boundary", "generate"])
+        self.assertIn("generate", payload["supported_operations"])
         self.assertTrue(payload["feature_flags"]["native_curve_re_evaluation_in_worker"])
         self.assertTrue(payload["feature_flags"]["native_source_resolver"])
         self.assertEqual(payload["limits"]["native_source_resolver_scope"], "immutable_g0_live_region_fixtures_only")
+        self.assertTrue(payload["feature_flags"]["diagnostic_g0_generation"])
         self.assertFalse(payload["feature_flags"]["production_generation"])
         self.assertFalse(payload["feature_flags"]["g0_generator_invoked"])
+        self.assertIn("fixed ARC", payload["limits"]["generation"])
 
-    def test_generate_is_explicitly_failed_instead_of_mocked(self):
+    def test_unimplemented_replay_operation_is_explicitly_failed_without_fallback(self):
         request = make_request_envelope(
-            "generate", {"schema_version": "1.0", "diagnostic_only": True},
-            str(uuid5(NAMESPACE, "unsupported-generate-test")),
+            "replay", {"schema_version": "1.0"},
+            str(uuid5(NAMESPACE, "unsupported-replay-test")),
         )
         messages = run_worker(request)
         lifecycle = consume_lifecycle(request, messages)
         self.assertEqual(lifecycle.state, "failed")
-        error = messages[2]["error"]
+        error = messages[-1]["error"]
         self.assertEqual(error["code"], "OPERATION_NOT_SUPPORTED")
         self.assertFalse(error["details"]["generator_invoked"])
         self.assertIn("no mock", error["message"].lower())

@@ -125,3 +125,26 @@ Correction (G1 schema remains unchanged):
 - The regression now checks both the boolean capability and the explicit fixture-only scope.
 
 The two adversarial source-re-evaluation tests and the other 101 tests passed in the failed run. This correction is awaiting a new full-head CI result. G2-07 hardening is not marked PASS until that run succeeds.
+
+
+## 9. Current-head worker trust-boundary correction verified
+
+GitHub Actions Run #49738463295 on commit `bfad61b688a6f5bdd53c806fcfc6cdd643e55fce` completed **SUCCESS**:
+- G2 regression suite: **102/102 PASS** in 81.510 seconds.
+- G1 schema validation: PASS.
+- Governance integrity: PASS.
+- Recovery integrity: PASS.
+- Governance tests: **30/30 PASS** in 2.826 seconds.
+- Named attribution: **39 update logs / 81 changed paths PASS**.
+
+The only failure in the preceding Run #49732925891 was the capabilities schema mismatch: a descriptive resolver scope string had been placed in the boolean-only `feature_flags` object. The correction stores `native_source_resolver=true` in `feature_flags` and keeps the exact fixture-only resolver scope under `limits`. The two adversarial re-hashed chord-error/transform tampering tests pass on the current head.
+
+**G2-07 worker-side source re-evaluation hardening: PASS.** This closes only the fixed-fixture worker trust-boundary scope. It does not make the resolver general-purpose or promote candidate tolerances.
+
+## 10. G2-11 generation runtime implementation started
+
+The local G1 worker now advertises a narrowly bounded diagnostic `generate` operation. It is restricted to the immutable ARC CAD source, style A, seed 43, 38 pieces and the 1170×570 historical diagnostic net. It invokes the existing G0 `curve_trial.py --worker` entry directly once, without the seed-recovery wrapper, and rejects alternate sources/styles/seeds/counts or production requests before generator invocation.
+
+The new G0→G1 result adapter splits each native boundary polyline into the exact per-chord G1 boundary segments referenced by the source mappings. It creates canonical boundary chord nodes, preserves face-cycle orientation, derives per-face grade and G0 `circular_edges` metrics using the archived G0 helpers, and binds `input_binding.request_sha256` to the actual RFC 8785 request-envelope digest.
+
+The first G2-11 full-head CI run is pending. No generation result, G2-11 PASS or G2 overall PASS is claimed until the fixed generator execution, G1 result schema/topology checks and uploaded evidence artifact are verified.

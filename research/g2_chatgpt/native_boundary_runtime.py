@@ -1,8 +1,8 @@
-"""G2 local G1 validate_boundary runtime over authentic archived G0 CAD cases.
+"""G2 local G1 runtime for native CAD boundary validation and one fixed G0 diagnostic run.
 
-This is an executable diagnostic worker for the frozen G1 transport contract.
-It validates real, hash-verified G0-LIVE-REGION boundary payloads and source
-mappings. It deliberately does not implement or advertise G0 generation.
+The worker validates hash-pinned original CAD mappings and exposes a deliberately
+narrow diagnostic generate operation: ARC / style A / seed 43 / 38 pieces. It
+does not claim production readiness or modify the archived G0 generator.
 """
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from hashlib import sha256
 import json
 import math
+import os
 from pathlib import Path
 import sys
 from uuid import UUID, uuid5
@@ -30,7 +31,7 @@ G1 = ROOT / "architecture" / "G1"
 SCHEMAS = G1 / "schemas"
 CANDIDATE_POLICY_PATH = ROOT / "research" / "g2_chatgpt" / "precision-candidate-evidence.json"
 NAMESPACE = UUID("fb7a5e3a-0c9c-4c14-a85a-8b7d70c6a02a")
-SUPPORTED_OPERATIONS = ("capabilities", "validate_boundary")
+SUPPORTED_OPERATIONS = ("capabilities", "validate_boundary", "generate")
 PARAMETER_COVERAGE_EPS = 1e-8
 
 
@@ -464,7 +465,7 @@ def _error_terminal(request: dict, job_id: str, code: str, message: str, details
 
 
 def handle_transport_request(request: dict) -> list[dict]:
-    """Handle one G1 NDJSON request and return accepted/event/terminal messages."""
+    """Handle one G1 NDJSON request and return accepted/events/terminal messages."""
     _validate(_schema("engine-request-envelope.schema.json"), request, "engine request envelope")
     digest = _request_digest(request)
     if request["request_sha256"].lower() != digest:
@@ -482,21 +483,26 @@ def handle_transport_request(request: dict) -> list[dict]:
     }
     _validate(_schema("engine-job-accepted.schema.json"), accepted, "job accepted")
 
+    operation = request["operation"]
+    is_generate = operation == "generate"
     started = {
         "protocol_version": request["protocol_version"],
         "request_id": request["request_id"],
         "job_id": job_id,
         "event": "job.started",
         "timestamp": datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z"),
-        "stage": "g2-native-boundary-validation",
+        "stage": "g2-g0-g1-generation" if is_generate else "g2-native-boundary-validation",
         "fraction": 0.0,
-        "message": "Started the local diagnostic G1 boundary operation; no paving generator is invoked.",
-        "operation": request["operation"],
+        "message": (
+            "Started the fixed-scope diagnostic G0 generation and G1 result conversion."
+            if is_generate else
+            "Started the local diagnostic G1 boundary operation."
+        ),
+        "operation": operation,
         "request_sha256": digest,
     }
     _validate(_schema("engine-job-event.schema.json"), started, "job started event")
 
-    operation = request["operation"]
     if operation not in SUPPORTED_OPERATIONS:
         terminal = _error_terminal(
             request, job_id, "OPERATION_NOT_SUPPORTED",
@@ -506,29 +512,36 @@ def handle_transport_request(request: dict) -> list[dict]:
         _validate(_schema("engine-error-envelope.schema.json"), terminal, "unsupported operation error")
         return [accepted, started, terminal]
 
+    progress_events = []
+    output_root = None
     try:
         _validate(_operation_schema(operation, "request"), request["payload"], f"{operation} request")
         if operation == "capabilities":
             build_sha = sha256(Path(__file__).read_bytes()).hexdigest()
             payload = {
                 "schema_version": "1.0",
-                "engine": {"name": "nss-g2-native-boundary-diagnostic", "version": "0.1.0", "build_sha": build_sha},
+                "engine": {"name": "nss-g2-native-cad-diagnostic", "version": "0.2.0", "build_sha": build_sha},
                 "supported_protocol_versions": ["1.0"],
                 "supported_operations": list(SUPPORTED_OPERATIONS),
-                "schema_versions": {"transport": "1.0", "validate_boundary": "1.0"},
+                "schema_versions": {"transport": "1.0", "validate_boundary": "1.0", "generate": "1.0"},
                 "feature_flags": {
                     "native_source_mapping_validation": True,
                     "native_curve_re_evaluation_in_worker": True,
                     "native_source_resolver": True,
+                    "diagnostic_g0_generation": True,
                     "candidate_tolerance_policy_only": True,
                     "production_generation": False,
                     "g0_generator_invoked": False,
                 },
-                "limits": {"generation": "not implemented", "boundary_validation": "single normalized region per archived fixture", "native_source_resolver_scope": "immutable_g0_live_region_fixtures_only"},
+                "limits": {
+                    "generation": "fixed ARC source / style A / seed 43 / 38 pieces / one diagnostic attempt only",
+                    "boundary_validation": "single normalized region per archived native CAD fixture",
+                    "native_source_resolver_scope": "immutable_g0_live_region_fixtures_only",
+                },
             }
-        else:
-            # Incomplete mappings remain NOT VERIFIED/needs_review; complete
-            # mappings must be independently reproduced from the immutable CAD.
+        elif operation == "validate_boundary":
+            # Incomplete mappings remain needs_review; complete mappings must
+            # be independently reproduced from the immutable original CAD.
             region = request["payload"]["regions"][0]
             complete, _, _ = _mapping_is_complete(request["payload"], region)
             native_evidence = None
@@ -542,18 +555,74 @@ def handle_transport_request(request: dict) -> list[dict]:
                     "The worker reopened the hash-pinned native CAD source and independently reproduced source intervals, transform, mapping and chord-error evidence.",
                     rule_version="g2-native-source-runtime-1",
                 ))
+        else:
+            from g0_generation_runtime import execute_g0_generation
+
+            payload, evidence, output_root = execute_g0_generation(request, job_id)
+            for stage, fraction, message in (
+                ("g0-generator-complete", 0.82, "The single fixed-seed G0 diagnostic invocation completed and passed its local gates."),
+                ("g1-result-conversion-complete", 0.97, "The actual G0 geometry/report were converted and validated against the G1 generation-result contract."),
+            ):
+                progress = {
+                    "protocol_version": request["protocol_version"],
+                    "request_id": request["request_id"],
+                    "job_id": job_id,
+                    "event": "job.progress",
+                    "timestamp": datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+                    "stage": stage,
+                    "fraction": fraction,
+                    "message": message,
+                    "diagnostics": {"generator_invocation_count": 1},
+                    "operation": operation,
+                    "request_sha256": digest,
+                }
+                _validate(_schema("engine-job-event.schema.json"), progress, f"{stage} event")
+                progress_events.append(progress)
+
         _validate(_operation_schema(operation, "result"), payload, f"{operation} result")
         terminal = make_result_envelope(request, payload)
         terminal["job_id"] = job_id
         _validate(_schema("engine-result-envelope.schema.json"), terminal, "engine result envelope")
     except Exception as exc:
+        code = getattr(exc, "code", "G0_GENERATION_FAILED" if is_generate else "BOUNDARY_VALIDATION_FAILED")
+        details = dict(getattr(exc, "details", {}) or {})
+        details.setdefault("generator_invoked", False)
+        if is_generate:
+            output_value = os.environ.get("NSS_G2_GENERATION_OUTPUT_DIR")
+            if output_value:
+                output_root = Path(output_value).resolve()
+                details.setdefault("output_directory", str(output_root))
+                output_root.mkdir(parents=True, exist_ok=True)
+                failure = {"code": code, "message": str(exc), "details": details}
+                (output_root / "failure.json").write_text(
+                    json.dumps(failure, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
+                    encoding="utf-8",
+                )
         terminal = _error_terminal(
-            request, job_id, "BOUNDARY_VALIDATION_FAILED",
+            request, job_id, code,
             f"{operation} failed: {exc}",
-            {"generator_invoked": False},
+            details,
         )
         _validate(_schema("engine-error-envelope.schema.json"), terminal, "engine error envelope")
-    return [accepted, started, terminal]
+
+    messages = [accepted, started, *progress_events, terminal]
+    if output_root is not None and output_root.exists():
+        (output_root / "job-messages.jsonl").write_text(
+            "".join(json.dumps(message, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n" for message in messages),
+            encoding="utf-8",
+        )
+        manifest_path = output_root / "run-manifest.json"
+        if manifest_path.is_file():
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            manifest["job_id"] = job_id
+            manifest["transport_message_count"] = len(messages)
+            manifest["transport_terminal_status"] = terminal["status"]
+            manifest["transport_log_sha256"] = sha256((output_root / "job-messages.jsonl").read_bytes()).hexdigest()
+            manifest_path.write_text(
+                json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
+                encoding="utf-8",
+            )
+    return messages
 
 
 def serve() -> None:
