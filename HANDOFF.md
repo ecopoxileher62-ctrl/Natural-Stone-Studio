@@ -1,4 +1,4 @@
-> **当前唯一接续（2026-12-16）**：G0 #6 / PR #58/#59 已 PASS；G1 / PR #60 Engine Port v1.0 已 PASS。G2 由 ChatGPT / Chat 直接执行；G2-01～05各自限定证据门已完成，G2-06首批集成回归已PASS（CI #49718517010：10/10新增集成测试、59/59 G2总回归、30/30治理测试及schema/恢复/署名检查通过）；按Issue #61复核后补充异步任务生命周期状态机与16项测试，第二批CI待执行，故G2-06整体仍IN PROGRESS。G2整体仍NOT VERIFIED，因生产精度批准、120m²原始CAD来源、真实供应商资料及生产runtime未验证；G3继续BLOCKED。不重开形态研究、不重新测试ABCDE、不重新生成G0样板。当前G2草稿PR为#67；PR #63/#65只读保留为历史研究材料。详细计划：`development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md`。
+> **当前唯一接续（2026-12-16）**：G0 #6 / PR #58/#59 PASS；G1 / PR #60 Engine Port v1.0 PASS。G2 由 ChatGPT / Chat 直接执行。G2-01～06各自限定工作包已完成；G2-07 原生 CAD→G1 validate_boundary 本地 NDJSON Worker 已 DONE/PASS（CI #49725257405：G2 83/83、G1 schema、治理/恢复完整性、30/30治理测试、25份署名日志/58个变更路径全部通过）。四类原始 CAD source SHA 匹配，G1 ring segment source mapping 144/311/237/482 完整。Worker 仅支持 capabilities/validate_boundary，不实现 generate。G2总体仍 NOT VERIFIED：九项生产容差未批准、120m²原始CAD provenance缺失、真实厂家 stock 规格/厚度缺失、生产 G0→G1 generate runtime 未验证；G3继续 BLOCKED。3D切割和批量排样属于G5，不是G2门槛。不重开G0形态/ABCDE。当前 G2 PR #70 为 Draft；旧 PR #67/#69 待关闭。详细计划：`development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md`。
 
 # 当前交接入口
 
@@ -127,3 +127,26 @@ PR #43 已按交付分卷恢复 2026-12-08 原包并校验，排除其中 STYLE_
 ## 2026-12-16，G2-06 集成回归与异步生命周期完成
 
 ChatGPT / Chat / 会话 `ChatGPT-Chat-G2-20261216-02`，分支 `chatgpt/g2-core-20261216`。首批 `research/g2_chatgpt/test_g2_integrated_regression.py` 10项固定输入集成测试与 `research/g2_chatgpt/job_lifecycle.py` / `test_g2_job_lifecycle.py` 的17项异步生命周期测试均已通过。PR #67 的最终 GitHub Actions Run #49719472091 SUCCESS：G2总回归76/76（G2-06新增27/27）、G1 schema、治理完整性、恢复完整性、治理测试30/30、署名覆盖21份日志/52路径全部通过。运行时长：G2回归22.360秒、治理单测1.588秒。未调用G0生成器、未重生成ABCDE、未修改G0/G1冻结资产。报告：`development/records/G2-CHATGPT/G2-06-INTEGRATED-REGRESSION-REPORT.md`。G2-06 DONE/PASS。G2总体仍NOT VERIFIED：生产精度未批准、120m²原始CAD provenance缺失、真实供应商证明与生产G0→G1 runtime/实际加工未验证；G3继续BLOCKED。下一步应继续处理G2总体生产级缺口，不重复跑已通过的G2-06回归，不重开形态研究。
+
+
+## 2026-12-16，G2-07 原生 CAD → G1 validate_boundary 本地运行时
+
+报告：`development/records/G2-CHATGPT/G2-NATIVE-BOUNDARY-RUNTIME-REPORT.md`。PR #70（Draft）：https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/pull/70
+
+GitHub Actions Run #49725257405 在 commit `9310e7dc5f6e31875ab8e0a38c5a048ae857f23d` 成功：
+- G2 回归 83/83 PASS（26.531s）。
+- G1 schema PASS；governance integrity PASS；recovery integrity PASS（CRC、223 source-manifest entries、64 wheel package files）。
+- Governance tests 30/30 PASS（1.149s）。
+- Named attribution 25 logs / 58 changed paths PASS。
+
+原始 ARC/SPLINE/bulge/hole CAD 的 source SHA 与 G0 geometry.input_sha256 一致；G0 每类38 faces、四岔0。修复后的适配器按每个 G1 normalized ring segment 输出一条 native source mapping，四类分别144/311/237/482条，完整覆盖 source parameter intervals。每个 chord 的 257 点测量误差在原始0.01mm候选界限内。
+
+该 Worker 仅支持 G1 capabilities 与 validate_boundary；generate 明确不支持，不调用 G0 generator。四类样例仍为 diagnostic_only，不替代120m²原始CAD输入，也不代表生产生成/加工通过。
+
+### G2 后续真实生产阻断
+1. 九项生产 tolerance 尚未正式批准。
+2. 120m² seed23 原始 CAD 输入/provenance 尚未恢复。
+3. 真实厂家 stock 规格缺失；G1 evaluate_piece_fit 要求正数 height_mm，禁止虚构厚度/厂家。
+4. 生产 G0→G1 generate worker/runtime 尚未实现并验证。
+
+3D切割和批量排样属于G5，不应继续列为G2阻断。G2总体仍NOT VERIFIED，G3继续BLOCKED。
