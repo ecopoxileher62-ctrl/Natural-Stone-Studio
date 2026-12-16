@@ -1,0 +1,90 @@
+# G2 范围重置、基线缺口矩阵与执行计划
+日期：2026-12-16 | 执行端：ChatGPT / Chat | 会话：ChatGPT-Chat-G2-20261216-01
+基线：main @ 260e1203e338d7c08b46dbf0266ff9d30426854b | 分支：chatgpt/g2-core-20261216
+状态：G2-00 DONE；G2 整体 NOT VERIFIED。
+
+## 1. 控制裁定
+
+**G0 已完成并 PASS，G1 已完成并 PASS。G2 不重开 G0 生成形态研究，不重新学习/比较 A、B、C、D、E，不重新生成 ABCDE 验收样板。**
+
+G0 的生成算法、风格档案、布局/咬合、共享缝自然曲率、固定样本、120m²已有输出、DXF 和 AutoCAD 回读作为已验收阶段资产保留。G2 不重新选择生成路线、不另造形态模型、不更改 G0 原图、参数、锁定文件、几何和报告。
+
+G1 Engine Port v1.0 是唯一接口合同。G2 的目标是把已通过的 G0 生成成果接入并验证 G1 合同，补齐尚未验证的精度、来源映射、运行时桥接和失败语义；不是再开发一个生成器。
+
+## 2. 已有证据（直接复用）
+
+### G0
+- PR #58/#59 已合并；`development/records/G0-CLOSURE/README.md` 记载 G0 11/11 完成标准 PASS。
+- 固定曲线集 48/48；ABCDE seed 999 已有重生成证据；复杂边界固定回归、120m²大样和施工 DXF 有正式记录。
+- `development/records/G0-FIVE-JUNCTIONS/large/A-120m2-seed23-geometry.json`、report、DXF audit、AutoCAD 2024 readback 是现成 120m² 输出证据；不重跑。
+- `development/records/NSS-NATURAL-SEAM-QUALITY-001/` 已有五风格自然曲率规则证据；不重新研究曲率/形态。
+- `development/records/G0-LIVE-REGION/` 已有 ARC、ELLIPSE、SPLINE、bulge、hole 等原生 CAD 边界样例，供来源映射/接口转换核验，不作风格生成比较。
+
+### G1
+- PR #60 已合并，G1 架构与 Engine Port v1.0 PASS。
+- `architecture/G1/ENGINE-API.md`、`schemas/`、`examples/` 是唯一请求/结果/任务消息合同。
+- G1 定义 RFC 8785 JCS 请求摘要、source entity/span/transform provenance、节点/唯一共享缝/闭合面/邻接语义、异步 job_id 和独立 QA gates。
+- G1 schema fixture 的容差数值是 fixture-only 占位值，不是生产默认值；生产容差仍须以证据导出。
+
+## 3. 真正尚未关闭的 G2 缺口
+
+| 缺口 | 已有 | G2只补齐的部分 |
+|---|---|---|
+| G0→G1 Engine Port 运行时桥接 | G1 schema/semantic validator 与 fixtures | 用真实 G0 归档输出做适配、请求/结果绑定、语义校验；不生成新铺装 |
+| CAD 来源映射 | G0-LIVE-REGION 有 source_entities、spans、edge.source_interval/source_direction | 转成 G1 source_segment_mappings / BoundarySegments，检查参数区间、方向、transform 无漏段/重段 |
+| 120m²输出来源信息 | G0 120m²几何、DXF、AutoCAD回读齐全 | 该几何 JSON 本身没有 source_entities/spans；只能做拓扑/DXF回读，缺 provenance 时拒绝生产请求，不得伪造 |
+| 生产精度政策 | G0有历史阈值/曲线回读证据；G1列出9个精度字段 | 敏感性测试并形成版本化政策；证据不足则 candidate/NOT VERIFIED |
+| 真实有效边口径 | G0有既有统计规则和项目负责人对弯曲/9边的裁定 | 区分真实形态转折与采样点；至少5条真实有效边；不为计数回退已接受的曲率，9边冲突如实记录 |
+| 原料请求绑定 | G0有1200×600二维单块验算；G1定义多规格请求字段 | 验证 stock/stone_limits 进入请求并回显；未知厂家数据不得误报PASS |
+| 产品级能力 | G1定义3D、nesting、编辑、导出等操作合同 | G2只验证必要接口/失败语义；3D切割、整批排样留给G5 |
+
+边界说明：
+- G0 PASS 是 G0 阶段技术验收；G1 PASS 是架构/接口合同验收；二者都不等于完整软件已发布。
+- G0-LIVE-REGION 的 ARC/SPLINE 报告标记 diagnostic_only=true、production_released=false；它们是接口/来源映射诊断样例，不可升级为生产/视觉/加工 PASS。
+- `governance/PROJECT-STATE.json` 中 source_baseline、runtime、endpoint_sync、visual、fabrication、drawing 等仍有 NOT VERIFIED 项。
+- 1170×570 是历史压力试算，不是厂家规格；3D与批量排样不是 G2 的放行依据。
+
+## 4. 修订后的 G2 开发计划
+
+1. **G2-00 范围重置与证据基线（DONE）**：核验 PR #58/#59/#60；禁止重复 ABCDE；PR #63/#65 保留为历史候选实验，不合并、不作为 G2 PASS。
+2. **G2-01 G0 基线适配与数据溯源**：只读读取 G0 geometry/report/DXF；区分含 provenance 与不含 provenance 的结果；来源不全时硬拒绝生产请求或标 diagnostic-only。
+3. **G2-02 G1 规范拓扑转换**：G0 node/edge/owners 转成 G1 Node/Seam/BoundarySegment/Face/Adjacency；共享缝一个 ID、双侧反向引用；面闭合；验证端点、面积、覆盖、重叠、空洞。
+4. **G2-03 生产精度与有效边政策**：覆盖 G1 要求的9个 tolerance fields；基于 G0 常量、曲线弦误差、CAD回读和敏感性证据导出；不猜生产默认值，不改 G0 形态。
+5. **G2-04 原生 CAD 来源映射回读**：复用 ARC/ELLIPSE/SPLINE/bulge/hole fixtures；核验原生参数区间、方向、source entity、transform 和 chord-error；不生成新铺装。
+6. **G2-05 原料请求绑定**：复用 G0 已有二维验算；验证 stock_specs、usable dimensions、kerf、allowance、stone_limits 的请求/结果绑定；不把历史试算当厂家规格。
+7. **G2-06 回归与技术放行**：只运行新增适配器/语义测试和受影响 G1 测试；不重跑 G0 全套、不重生成 ABCDE、不做 seed 搜索；保存失败实体/坐标、命令、环境、耗时和回退方法。
+
+## 5. 明确不属于 G2
+- 不重新研究石材形态、凸凹咬合、方向分布、风格曲率或面积分布。
+- 不重新学习/比较 A–E，不做五风格生成矩阵。
+- 不重跑 120m²视觉样板；已有样板作为只读基线。
+- 不修改 G0 generator、profiles、原图、seed、曲率参数或冻结资产。
+- 不重开 0.8.6-dev，不提前做 G3 大规模核心重写。
+- 不声称 UI、真实厂家 3D 加工、批量排样、G4视觉、G5施工交付或G6发布通过。
+
+## 6. 执行治理与验收门
+- G2 负责人：ChatGPT / Chat；用户明确要求不交给 Codex 或 WorkBuddy。
+- 写入仅限 `research/g2_chatgpt/**`、`development/records/G2-CHATGPT/**`、本端署名日志和明确登记的控制索引。
+- G0/G1冻结资产和 PR #63/#65 只读；不写 main、不 force-push。
+- 不启用付费 API、模型升级、云算力或外部服务；真实额度读数未提供，不虚报。
+- G2 PASS 必须有真实 G0 归档数据驱动的正反例、JCS请求绑定、共享缝/面拓扑语义、来源映射、精度政策证据、失败语义和 CI；schema fixture/mock 不能冒充真实引擎运行。
+- G2 PASS 后才允许 G3 核心实现；G2 PASS 不代替 G4视觉、G5施工或G6发布验收。
+
+## 7. 当前进度
+| 工作包 | 状态 |
+|---|---|
+| G2-00 范围重置与证据基线 | DONE |
+| G2-01 G0 基线适配与数据溯源 | IN PROGRESS |
+| G2-02 G1 规范拓扑转换 | PENDING |
+| G2-03 生产精度/有效边政策 | PENDING |
+| G2-04 原生 CAD 来源映射 | PENDING |
+| G2-05 原料请求绑定 | PENDING |
+| G2-06 回归与放行 | PENDING |
+
+## 8. 关键远端入口
+- G0 PR #58: https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/pull/58
+- G0 owner adjudication PR #59: https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/pull/59
+- G1 Engine Port PR #60: https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/pull/60
+- G2 controlling Issue #61: https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/issues/61
+- Historical Codex PR #63 (not G2 release): https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/pull/63
+- Historical WorkBuddy PR #65 (not G2 release): https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/pull/65

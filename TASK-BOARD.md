@@ -1,4 +1,4 @@
-> 2026-12-15 当前任务板（覆盖下方历史快照）：G0 #6 已关闭 PASS；G1 #44 / PR #60 架构 PASS（合并后生效）；G2 #61 OPEN，Codex 主责数学模型/最小原型；APP-01 #62 OPEN，WorkBuddy 独立应用原型/Mock 及适配，正式并行产品写入仍 HOLD；G3–G6 依赖未通过。历史旧 P0/0.8.6 任务不重新领取。Issue #7 独立端点同步仍需证据。详见 development/NEXT-ACTIONS.json 与 development/records/G1-FINAL-ACCEPTANCE-20261215.md。
+> 2026-12-16 当前任务板（覆盖下方历史快照）：G0 #6 / PR #58/#59 PASS；G1 #44 / PR #60 Engine Port v1.0 PASS；G2 #61 由 ChatGPT / Chat 直接执行，范围为 G0→G1 接口桥接、来源映射/精度/运行时缺口闭合，禁止重开形态研究或重测 ABCDE；PR #63/#65 只读保留为历史材料。APP-01 #62 与本次 G2 执行无关；本端不向 Codex/WorkBuddy 委派 G2。G2/G3–G6 仍 NOT VERIFIED。
 
 # 当前开发任务板
 
@@ -15,7 +15,7 @@
 | MIG-006 保护与真实多端同步 | #7 | PARTIAL | main保护已实测PASS（PR/直推拒绝证据见governance/BRANCH-PROTECTION-VERIFICATION.md）；治理CI已通过；三端独立接入仍未验证 |
 | REPO-02 治理加固 | #13 | PASS（PR #14） | 校验反例、状态清理、端点登记和接续指令 |
 | G1 架构与接口 | 待G0放行后建任务 | BLOCKED | 总工整体验收 |
-| G2 数学模型与原型 | 待G1放行 | BLOCKED | 总工整体验收 |
+| G2：G0→G1 Engine Port 桥接 | #61 | IN PROGRESS（ChatGPT / Chat） | 不重开 G0 形态/ABCDE；完成来源映射、拓扑转换、精度政策、请求/结果语义和回归后提交 G2 技术验收 |
 | G3 通用生成与几何 | 待G2放行 | BLOCKED | 多边界、120m²及固定回归集 |
 | G4 五图独立视觉 | 待G3放行 | BLOCKED | 逐图用户视觉批准 |
 | G5 加工与施工图 | 待G4放行 | BLOCKED | 单块/批量加工、编号大样DXF统计一致 |

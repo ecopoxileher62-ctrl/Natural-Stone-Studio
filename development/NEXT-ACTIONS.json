@@ -69,16 +69,18 @@
       "priority": 1,
       "gate": "G2",
       "status": "OPEN",
-      "title": "Codex：五风格核心数学模型与最小可行性验证",
-      "owner_note": "G1 release evidence; claim isolated research branch from latest main, no G3 large-scale implementation yet.",
+      "title": "ChatGPT：G0 生成基线接入 G1 Engine Port 与技术缺口闭合（不重开形态研究）",
+      "owner_note": "User explicitly assigned G2 to ChatGPT / Chat on 2026-12-16. Do not delegate G2 to Codex or WorkBuddy. Preserve G0 PR #58/#59 and G1 PR #60; no new ABCDE generation or morphology research. Execute only G0→G1 adapter, source provenance, topology semantics, production tolerance evidence, fabrication request binding and reproducible contract regression. PR #63/#65 remain read-only historical research evidence.",
       "inputs": [
+        "development/records/G0-CLOSURE/README.md",
         "development/records/G1-FINAL-ACCEPTANCE-20261215.md",
+        "development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md",
         "architecture/G1/ENGINE-API.md",
         "architecture/G1/GEOMETRY-CONTRACT.md",
-        "architecture/G1/G3-CODEX-LEAD-HANDOFF.md",
-        "development/records/G0-CLOSURE/README.md"
+        "development/records/G0-LIVE-REGION/README.md",
+        "development/records/G0-FIVE-JUNCTIONS/README.md"
       ],
-      "done_when": "数学模型、固定原型、失败证据、容差与原料三层约束、可复现回归和 G2 技术验收。"
+      "done_when": "真实 G0 归档数据驱动的 G0→G1 适配通过：JCS 请求摘要/绑定正确；共享缝唯一且双侧反向引用；面闭合、面积/覆盖/重叠语义正确；CAD source span 区间无漏段/重段；精度政策有可复现证据；未知厂家数据不误报 PASS；受影响回归和 CI 通过。禁止重测 ABCDE 或修改 G0 形态。"
     },
     {
       "id": "APP-01-WORKBUDDY",
