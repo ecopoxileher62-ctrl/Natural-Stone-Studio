@@ -20,14 +20,14 @@ def _audit_geometry(geometry, near_radius_mm=0.001):
     lines = [LineString(e["points"]) for e in edges]
     node_pairs = [set(e["_g2_nodes"]) for e in edges]
     tree = STRtree(lines)
-    minimum_nonadjacent = float("inf")
+    minimum_nonadjacent_within_probe = None
     near_counts = {1e-6: 0, 1e-5: 0, 1e-4: 0, 1e-3: 0}
     for i, line in enumerate(lines):
-        for j in tree.query(line.buffer(near_radius_mm)).tolist():
+        for j in tree.query(line, predicate="dwithin", distance=near_radius_mm).tolist():
             if j <= i or node_pairs[i].intersection(node_pairs[j]):
                 continue
             distance = float(line.distance(lines[j]))
-            minimum_nonadjacent = min(minimum_nonadjacent, distance)
+            minimum_nonadjacent_within_probe = distance if minimum_nonadjacent_within_probe is None else min(minimum_nonadjacent_within_probe, distance)
             for tolerance in near_counts:
                 if distance <= tolerance:
                     near_counts[tolerance] += 1
@@ -42,7 +42,7 @@ def _audit_geometry(geometry, near_radius_mm=0.001):
         "faces": int(geometry["stones"]),
         "edges": len(edges),
         "shared_seams": len(seam_lengths),
-        "minimum_nonadjacent_edge_distance_mm": minimum_nonadjacent,
+        "minimum_nonadjacent_edge_distance_within_probe_mm": minimum_nonadjacent_within_probe,
         "near_nonadjacent_pairs_by_tolerance": {str(k): v for k, v in near_counts.items()},
         "minimum_complete_shared_seam_length_mm": min(seam_lengths),
         "p01_complete_shared_seam_length_mm": sorted(seam_lengths)[max(0, int(len(seam_lengths) * 0.01) - 1)],
@@ -60,7 +60,7 @@ class G2ToleranceGeometrySensitivityTests(unittest.TestCase):
         }
         results = {name: _audit_geometry(geometry) for name, geometry in cases.items()}
         for name, metrics in results.items():
-            self.assertGreater(metrics["minimum_nonadjacent_edge_distance_mm"], 1e-6, name)
+            self.assertTrue(metrics["minimum_nonadjacent_edge_distance_within_probe_mm"] is None or metrics["minimum_nonadjacent_edge_distance_within_probe_mm"] > 1e-6, name)
             self.assertEqual(metrics["near_nonadjacent_pairs_by_tolerance"]["1e-06"], 0, name)
             self.assertEqual(metrics["near_nonadjacent_pairs_by_tolerance"]["1e-05"], 0, name)
         print("G2-03 INTERSECTION TOLERANCE PROBE " + json.dumps(results, sort_keys=True))
