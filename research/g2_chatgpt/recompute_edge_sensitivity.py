@@ -7,7 +7,7 @@ from pathlib import Path
 from shapely.geometry import LineString
 from shapely.ops import polygonize_full
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 REC=ROOT/"development/records"
 AB=REC/"AB-VISUAL-RESTORE"
 LIVE=REC/"G0-LIVE-REGION"
