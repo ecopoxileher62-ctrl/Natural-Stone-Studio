@@ -92,6 +92,19 @@ class G0BaselineBridgeTests(unittest.TestCase):
         Draft202012Validator(result_schema).validate(result)
         semantic = validate_g1_result_semantics(result)
         self.assertEqual(semantic["faces"], 761)
+        self.assertTrue(all(
+            face["genuine_effective_edge_count"] == metrics["circular_edges"]
+            for face, metrics in zip(result["geometry"]["faces"], mapped_report["stones"], strict=True)
+        ))
+        self.assertTrue(any(
+            metrics["circular_edges"] != metrics["effective_edges"]
+            for metrics in mapped_report["stones"]
+        ))
+        bad_report = deepcopy(mapped_report)
+        for metrics in bad_report["stones"]:
+            metrics.pop("circular_edges")
+        with self.assertRaises(G0BridgeError):
+            build_g1_result(mapped_geometry, bad_report, boundary, request, result_example)
         self.assertEqual(semantic["seams"], 2177)
         self.assertEqual(semantic["boundary_segments"], 107)
         self.assertEqual(semantic["nodes"], 1524)
