@@ -149,6 +149,12 @@ class G211FixedG0GenerationRuntimeTests(unittest.TestCase):
         self.assertTrue(evidence["native_parameter_intervals_recomputed"])
         self.assertEqual(evidence["source_span_coverage"], "PASS")
         self.assertGreater(evidence["source_mapping_count"], 0)
+        self.assertEqual(evidence["source_mapping_error_bound_margin_limit_mm"], 1e-7)
+        self.assertLessEqual(evidence["source_mapping_error_bound_margin_max_used_mm"], 1e-7)
+        self.assertLessEqual(
+            evidence["max_source_mapping_chord_error_bound_mm"],
+            self.request["payload"]["tolerance_policy"]["values"]["curve_approximation_chord_error_mm"] + 1e-12,
+        )
         transform = self.request["payload"]["boundary"]["source_to_project_transform"]
         self.assertEqual(set(transform), {"transform_id", "matrix_3x3"})
         self.assertEqual(transform["matrix_3x3"][2], [0.0, 0.0, 1.0])
@@ -483,6 +489,11 @@ class G212MultiFixtureGenerationTests(unittest.TestCase):
                 self.assertTrue(evidence["chord_error_recomputed"])
                 self.assertEqual(evidence["source_span_coverage"], "PASS")
                 self.assertGreater(evidence["source_mapping_count"], 0)
+                self.assertEqual(evidence["source_mapping_error_bound_margin_limit_mm"], 1e-7)
+                self.assertLessEqual(evidence["source_mapping_error_bound_margin_max_used_mm"], 1e-7)
+                chord_limit = float(record["request"]["payload"]["tolerance_policy"]["values"]["curve_approximation_chord_error_mm"])
+                self.assertLessEqual(evidence["max_source_chord_error_mm"], chord_limit + 1e-9)
+                self.assertLessEqual(evidence["max_source_mapping_chord_error_bound_mm"], chord_limit + 1e-12)
                 self.assertTrue(record["manifest"]["source_worker_revalidation"]["native_source_reopened"])
                 self.assertTrue(record["manifest"]["source_worker_revalidation"]["native_parameter_intervals_recomputed"])
                 self.assertTrue(record["manifest"]["source_worker_revalidation"]["chord_error_recomputed"])

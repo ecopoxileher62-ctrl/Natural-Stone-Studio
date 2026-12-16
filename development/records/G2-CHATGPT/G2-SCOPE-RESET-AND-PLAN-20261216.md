@@ -359,18 +359,18 @@ CI Run #49746629226，commit `b01f3ce479a7c36824ff6cc10e12388df52ee45d` SUCCESS�
 
 **边界**：G2-11 仅证明固定 ARC 诊断场景的 G0→G1 转换，不等于任意 CAD、视觉、加工或生产放行。九项生产容差未批准，A-120m2-seed23原始CAD来源未恢复，真实厂家stock/height证据仍缺失。G2总体仍NOT VERIFIED，G3 BLOCKED。
 
-## 26. G2-12 四类原生 CAD 固定诊断生成覆盖（实现已提交，CI待实跑）
+## 26. G2-12 四类原生 CAD 固定诊断生成覆盖（首轮3/4 G1通过；SPLINE定点修复后待复跑）
 
-按 `G2-12-MULTI-FIXTURE-GENERATION-PLAN.md` 执行，不改变G0，不重开形态研究或ABCDE：
-- ARC/SPLINE/bulge/hole 四份固定原始 CAD，SHA 与冻结清单逐一绑定；
-- style A、seed 43、历史诊断 net 1170×570；
-- G2-10预检数量固定为38/37/39/39；每例仅一次 G0 调用，无重试/seed扫描；
-- G2-11仍严格限制ARC；G2-12由独立任务标识开启四类白名单，不扩大其他入口；
-- 每例均须通过 source-only G1 request、boundary reconciliation、G1 schema/semantic/source mapping、拓扑/面积/覆盖及RFC 8785绑定；
-- 四类均独立输出目录与 GitHub Actions artifact；失败也保留原始输入、部分G0输出、失败JSON和job transcript；
-- 完整回归新增七项多夹具测试；CI全套回归、G1 schema、治理/恢复/署名均需实跑通过。
+首轮CI #49751575362（commit `eb3044a7c9756c8c92daf9669074cb53c67c7841`）运行119项测试，6个失败子断言全部源于SPLINE同一个mapping chord-error比较：
+- 四份原始CAD SHA均准确；style A、seed43、数量38/37/39/39；四例G0都只调用一次且local_pass=true；
+- ARC、bulge、hole的G1 result schema/semantic/source mapping/topology/area/JCS全部通过；
+- SPLINE的37块G0生成通过（四岔0、面积误差0、重叠9.31e-10mm²、CAD delta 0），G1转换在一条映射上被拒；
+- SPLINE child采样弦差0.00271027210404524mm，parent映射257点采样最大值0.0027102601509304152mm，差1.1953e-8mm；二者均低于0.01mm候选限值。根因是父映射和子段各自使用不同相位的257点采样网格，父映射样本最大值不是保守上界；
+- 另修正错误失败元数据：G0已成功调用，但旧异常分支误写generator_invoked=false。修复后所有G0之后的映射错误必须保留真实一次调用、fixture、source SHA、seed/count和输出目录。
 
-预检数量与既有四份归档样本（均38块）存在计划内差异：SPLINE 37、bulge 39、hole 39。归档几何精确回放标志仅作证据，不作为门槛；不通过时必须如实阻断，不能调整数量或seed。本工作包只扩展诊断覆盖，不改变生产门槛。A-120m2-seed23原始CAD仍需独立追溯。
+定点修正：request mapping的弦差字段现在记录“实际257点样本最大值 + 最多1e-7mm保守采样上界余量”，并封顶于原0.01mm候选限值；actual child segment弦差仍独立实测并直接与原0.01mm限值比较，未放宽几何政策。回归会核对余量上限与映射上界不超原限值。四个固定数量/seed不变。
+
+首轮四份独立artifact及SHA清单见 `G2-12-FIRST-RUNS/49751575362/`；详细根因和修正见 `G2-12-MULTI-FIXTURE-GENERATION-REPORT.md`。必须重新跑完整CI，四类G1全部通过及治理/恢复/署名通过后才能关闭G2-12。G2总体仍NOT VERIFIED，G3继续BLOCKED。
 
 ## 27. 120m² 原始 CAD 来源追溯（部分找回，不得混用）
 

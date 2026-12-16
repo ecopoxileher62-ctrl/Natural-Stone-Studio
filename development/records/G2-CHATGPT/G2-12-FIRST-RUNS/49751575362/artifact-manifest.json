@@ -1,0 +1,37 @@
+{
+  "task": "G2-12",
+  "run_id": 49751575362,
+  "commit": "eb3044a7c9756c8c92daf9669074cb53c67c7841",
+  "retention_days": 90,
+  "artifacts": [
+    {
+      "fixture": "arc",
+      "artifact_id": 16977345921,
+      "bytes": 386832,
+      "sha256": "7a7c97e81d7aedc30b08d1ab93d99cbe6f65ed5450d6ee1d5b385f7eb0531936",
+      "url": "https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49751575362/artifacts/16977345921"
+    },
+    {
+      "fixture": "spline",
+      "artifact_id": 16977350851,
+      "bytes": 156030,
+      "sha256": "8f1593c126eb88cde16e50a7336d37464a7383bc3ede09ec972f976c6c1d92ed",
+      "url": "https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49751575362/artifacts/16977350851"
+    },
+    {
+      "fixture": "bulge",
+      "artifact_id": 16976093568,
+      "bytes": 469780,
+      "sha256": "01ec9556f38a4a650b193610af2145ad5b6932e392bf796d6964b946bf711e1f",
+      "url": "https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49751575362/artifacts/16976093568"
+    },
+    {
+      "fixture": "hole",
+      "artifact_id": 16977325867,
+      "bytes": 606196,
+      "sha256": "fee9ed4d20e2afd0c42c9bb09bc4a542f79722cec711a108a20e2a443033265c",
+      "url": "https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49751575362/artifacts/16977325867"
+    }
+  ],
+  "notes": "ARC, bulge and hole contain complete G0→G1 success evidence and per-file SHA-256 values in run-manifest.json. SPLINE contains original input DXF, generated G0 geometry/report/network DXF, stdout/stderr, failure.json and job-messages.jsonl; G0 passed but G1 conversion failed before run-manifest/g1 files were written. Its failure.json generator_invoked=false field is incorrect; the presence and contents of the fresh G0 outputs prove one successful generator invocation. This metadata bug is corrected in the follow-up implementation."
+}

@@ -238,3 +238,12 @@ G2-11 固定 ARC 原生 CAD 单次 G0→G1 诊断集成已完成并通过：
 从Library的2026-12-08 Codex handoff archive找回M9-07矩形12000×10000mm原始CAD（SHA-256 `58f1e4b856f9778d9f917e8a5b12ad255ce7f325387750c1a96e8f8fe3dff2d0`），其外轮廓与对应冻结基准输出完全相同。但这不是A-120m2-seed23（输出尺寸16766×7153mm）的原始输入；该文件仍NOT RECOVERED。禁止将矩形输入冒充seed23来源。完整证据见 `G2-12-120M2-SOURCE-PROVENANCE-AUDIT.md/.json`。
 
 生产容差未批准、A-120m2-seed23原始CAD仍缺、真实厂家stock/height证据仍缺。G2整体NOT VERIFIED，G3继续BLOCKED。G2仍由ChatGPT/Chat直接执行，不委派Codex或WorkBuddy。
+
+
+## 2026-12-16 — G2-12 首轮四类诊断实跑与SPLINE修正
+
+CI Run #49751575362，commit `eb3044a7c9756c8c92daf9669074cb53c67c7841`：G0四类全部单次调用且local_pass；G1 ARC/bulge/hole通过；SPLINE在一条source mapping chord-error比较上失败。SPLINE G0实跑37块，四岔/近四岔0、面积误差0、重叠9.31e-10mm²、CAD delta 0；child采样弦差0.00271027210404524mm，parent映射采样最大值0.0027102601509304152mm，差1.1953e-8mm，均低于原0.01mm候选限值。
+
+根因为父映射和子段使用不同相位的257点采样网格，parent sampled max不是保守上界。代码修正给request mapping的报告上界增加最多1e-7mm采样网格余量并封顶原0.01mm；实际child error仍无余量地受原0.01mm限值约束。同步修正G0调用后错误元数据，避免将已发生的一次生成误报为未调用。
+
+四份首轮artifact ID：ARC 16977345921、SPLINE 16977350851、bulge 16976093568、hole 16977325867；ZIP SHA、文件SHA及SPLINE失败明细在 `G2-12-FIRST-RUNS/49751575362/`。G2-12仍未PASS，需新HEAD完整CI复跑。

@@ -69,3 +69,35 @@ The full governance workflow must pass G2 regression, G1 schema validation, gove
 - G3 remains BLOCKED.
 
 **Current disposition:** implementation committed for full-head CI. G2-12 remains IN PROGRESS until all four cases and the full governance gate pass. Any fixture failure blocks completion without adjusting the fixed matrix.
+
+
+## 6. First full-head CI run — one source-mapping bound discrepancy
+
+GitHub Actions [Run #49751575362](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49751575362) on commit `eb3044a7c9756c8c92daf9669074cb53c67c7841` completed FAILURE after the G2 suite ran 119 tests (6 failed subtests, all caused by the same SPLINE fixture status). G1 schema validation passed. Governance, recovery and attribution steps were skipped because the G2 test step failed. All four separate fixture artifacts were successfully uploaded.
+
+### Real fixture results
+
+| Fixture | G0 generator | G0 local gate | G1 result conversion | Evidence |
+|---|---|---|---|---|
+| ARC | 1 call, code 0, 38 faces | PASS | PASS | 90 seams, 29 boundary edges, 123 mappings → 144 result segments |
+| SPLINE | 1 call, code 0, 37 faces | PASS | BLOCKED by one mapping chord-error comparison | 0 four-way, 0 area error, 9.31e-10 mm² overlap, 0 CAD delta |
+| bulge | 1 call, code 0, 39 faces | PASS | PASS | 93 seams, 32 boundary edges, 218 mappings → 239 result segments |
+| hole | 1 call, code 0, 39 faces | PASS | PASS | 87 seams, 53 boundary edges, 460 mappings → 490 result segments |
+
+For all three completed G1 cases, shared seams are unique/two-sided, boundary segments single-owner, grade area is conserved, and request-ring reconciliation is within the 0.01 mm candidate bound. Maximum boundary-node displacement: ARC 0.009892469947861846 mm; bulge 0.00990224560859037 mm; hole 0.003708507472642938 mm. All four G0 local runs reported zero four-way and near-four-way junctions, zero area error and local_pass=true.
+
+### SPLINE root cause
+
+The SPLINE child result segment measured `0.00271027210404524 mm` chord error. Its parent request mapping's separate 257-point sample grid reported `0.0027102601509304152 mm`. Difference: `1.19531148248e-8 mm`. Both are well below the unchanged `0.01 mm` effective chord-error policy. The two 257-point grids have different parameter phase because one is sampled over the complete parent mapping and the other over a face-contact child interval. The strict validator correctly rejected a result measurement greater than the recorded mapping bound, but the recorded parent bound was only a sampled maximum, not a conservative upper bound.
+
+The first-run failure terminal also incorrectly reported `generator_invoked=false`: the error was raised after G0 completed, but the post-generator mapping exception did not attach invocation details. The preserved artifact proves the actual G0 invocation: original input SHA matches, fresh 37-face geometry/report/network DXF exist, stdout confirms the native input was processed, return code was 0, and local_pass=true. This is a failure-attribution defect, not a G0 failure.
+
+### Correction committed for rerun
+
+The source-only request builder now stores a conservative parent mapping chord-error bound: sampled maximum plus at most `1e-7 mm`, capped at the unchanged request chord-error limit. It separately records the actual sampled maximum and the margin used. The actual child-segment error is still independently measured and checked against the original `0.01 mm` limit without any added margin. This is a numerical upper-bound allowance for sample-grid phase, not a tolerance-policy increase.
+
+Post-G0 mapping failures now retain `generator_invoked=true`, invocation count 1, fixture, source SHA, seed, count and output directory. Regression assertions verify the margin is capped at 1e-7 mm and the mapping upper bound does not exceed the unchanged 0.01 mm policy. The four fixed counts and seed remain unchanged.
+
+### First-run artifact index
+
+See `G2-12-FIRST-RUNS/49751575362/README.md`, `artifact-manifest.json` and `failure-summary.json`. Each fixture artifact is retained for 90 days. G2-12 remains IN PROGRESS until a new full-head CI run proves all four G1 conversions and the full governance/recovery/attribution gate.

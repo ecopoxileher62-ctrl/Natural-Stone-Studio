@@ -49,6 +49,7 @@ FIXED_SEED = 43
 FIXED_NET_MM = (1170.0, 570.0)
 GENERATOR_TIMEOUT_SECONDS = 90
 NUMERICAL_CHORD_ZERO_FLOOR_MM = 1e-10
+SOURCE_CHORD_ERROR_BOUND_MARGIN_MM = 1e-7
 GENERATOR = G0 / "curve_trial.py"
 OUTPUT_ENV = "NSS_G2_GENERATION_OUTPUT_DIR"
 TASK_ENV = "NSS_G2_GENERATION_TASK"
@@ -179,6 +180,8 @@ def build_source_only_g1_boundary(source_bytes: bytes, source_sha: str, template
         ring_outputs = []
         max_vertex_error = 0.0
         max_chord_error = 0.0
+        max_mapping_chord_error_bound = 0.0
+        max_mapping_error_bound_margin_used = 0.0
 
         normalized_domain = orient(domain, sign=1.0)
         rings = [("outer", 0, normalized_domain.exterior.coords)]
@@ -229,6 +232,22 @@ def build_source_only_g1_boundary(source_bytes: bytes, source_sha: str, template
                         source_point = _evaluate(span, float(parameter)) - origin
                         chord_error = max(chord_error, float(chord.distance(Point(source_point))))
                     max_chord_error = max(max_chord_error, chord_error)
+                    # The G1 mapping carries a conservative upper bound for a
+                    # 257-sample chord-error estimate. A child result segment
+                    # uses a different 257-point parameter grid, so its sampled
+                    # maximum can exceed the parent-grid sample by a few nm.
+                    # This 1e-7 mm representation margin is capped at the
+                    # unchanged effective chord-error limit; the actual measured
+                    # error is still checked against that limit without padding.
+                    mapping_margin = SOURCE_CHORD_ERROR_BOUND_MARGIN_MM
+                    if chord_error_limit_mm is not None:
+                        mapping_margin = min(
+                            mapping_margin,
+                            max(0.0, float(chord_error_limit_mm) - chord_error),
+                        )
+                    mapping_chord_error_bound = chord_error + mapping_margin
+                    max_mapping_chord_error_bound = max(max_mapping_chord_error_bound, mapping_chord_error_bound)
+                    max_mapping_error_bound_margin_used = max(max_mapping_error_bound_margin_used, mapping_margin)
                     direction = 1 if float(parameter_end) > float(parameter_start) else -1
                     mapping_id = _uid(source_sha, "source-map-input-chord", ring_role, ring_index, segment_index)
                     mappings.append({
@@ -240,7 +259,7 @@ def build_source_only_g1_boundary(source_bytes: bytes, source_sha: str, template
                         "source_parameter_start": float(parameter_start),
                         "source_parameter_end": float(parameter_end),
                         "source_direction": direction,
-                        "curve_approximation_chord_error_mm": chord_error,
+                        "curve_approximation_chord_error_mm": mapping_chord_error_bound,
                     })
                     coverage[span_index].append((min(float(parameter_start), float(parameter_end)), max(float(parameter_start), float(parameter_end))))
                     ring_points.append(points[chord_index + 1].tolist())
@@ -317,6 +336,9 @@ def build_source_only_g1_boundary(source_bytes: bytes, source_sha: str, template
             "source_ring_coarse_segment_count": len(coarse_segments),
             "max_source_vertex_error_mm": max_vertex_error,
             "max_source_chord_error_mm": max_chord_error,
+            "source_mapping_error_bound_margin_limit_mm": SOURCE_CHORD_ERROR_BOUND_MARGIN_MM,
+            "source_mapping_error_bound_margin_max_used_mm": max_mapping_error_bound_margin_used,
+            "max_source_mapping_chord_error_bound_mm": max_mapping_chord_error_bound,
         }
         return boundary, evidence
 
@@ -881,11 +903,29 @@ def execute_g0_generation(request: dict, job_id: str) -> tuple[dict, dict, Path]
         )
     except Exception as exc:
         if isinstance(exc, G0GenerationRuntimeError):
-            raise
+            details = dict(exc.details)
+            details.update({
+                "generator_invoked": True,
+                "generator_invocation_count": 1,
+                "fixture": fixture_case,
+                "source_sha256": source_sha,
+                "seed": FIXED_SEED,
+                "piece_count": expected_piece_count,
+                "output_directory": str(output_root),
+            })
+            raise G0GenerationRuntimeError(exc.code, str(exc), details) from exc
         raise G0GenerationRuntimeError(
             "G1_NATIVE_BOUNDARY_CONVERSION_FAILED",
             f"Fresh G0 geometry could not be mapped onto the immutable source-only G1 boundary request: {exc}",
-            {"generator_invoked": True, "generator_invocation_count": 1},
+            {
+                "generator_invoked": True,
+                "generator_invocation_count": 1,
+                "fixture": fixture_case,
+                "source_sha256": source_sha,
+                "seed": FIXED_SEED,
+                "piece_count": expected_piece_count,
+                "output_directory": str(output_root),
+            },
         ) from exc
 
     try:
