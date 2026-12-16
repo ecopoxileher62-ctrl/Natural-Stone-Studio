@@ -639,6 +639,8 @@ def build_g1_result(geometry: dict, report: dict, boundary: dict, request: dict,
     area_by_grade = {"P": 0.0, "M": 0.0, "S": 0.0}
     for face_index, polygon in face_polygons.items():
         metrics = report["stones"][face_index]
+        if "circular_edges" not in metrics:
+            raise G0BridgeError("G1 genuine_effective_edge_count requires the G0 convex-turn semantic counter (circular_edges); refusing to substitute GradeClassifier effective_edges")
         grade = _grade_code(metrics["grade"])
         area_by_grade[grade] += polygon.area
         uses_out = []
@@ -667,7 +669,7 @@ def build_g1_result(geometry: dict, report: dict, boundary: dict, request: dict,
             "area_grade": grade,
             "number_class": "W" if boundary_cut else grade,
             "boundary_cut": boundary_cut,
-            "genuine_effective_edge_count": int(metrics["effective_edges"]),
+            "genuine_effective_edge_count": int(metrics["circular_edges"]),
         })
 
     nodes_out = [
