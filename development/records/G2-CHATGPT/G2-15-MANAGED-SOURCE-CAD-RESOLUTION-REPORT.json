@@ -1,0 +1,70 @@
+{
+  "task": "G2-15 managed source-CAD exact-SHA resolution and G0 preflight binding",
+  "date": "2026-12-16",
+  "owner": "ChatGPT / Chat",
+  "issue": 61,
+  "pull_request": 70,
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "code_test_head_sha": "ecf935db84220eb614f418e4be511fc0d7af3109",
+  "ci": {
+    "run_id": 49789643718,
+    "status": "PASS",
+    "g2_tests": {
+      "total": 150,
+      "passed": 149,
+      "skipped": 1
+    },
+    "governance_tests": {
+      "total": 30,
+      "passed": 30
+    },
+    "g1_schema": "PASS",
+    "governance_integrity": "PASS",
+    "recovery_verification": "PASS",
+    "attribution": {
+      "named_logs": 60,
+      "changed_paths": 157,
+      "status": "PASS"
+    }
+  },
+  "implementation": {
+    "resolver_methods": [
+      "resolve_asset_by_sha256",
+      "resolve_bytes_by_sha256"
+    ],
+    "required_asset_kind": "source_cad",
+    "g0_preflight_functions": [
+      "resolve_source_asset(asset_resolver=...)",
+      "read_source_asset_bytes(asset_resolver=...)",
+      "plan_g0_execution(source_asset_resolver=...)"
+    ],
+    "resolver_authoritative_when_supplied": true,
+    "fallback_to_frozen_fixture_archive_when_managed_resolver_fails": false,
+    "tests_added": {
+      "resolver": 3,
+      "g0_preflight": 4
+    }
+  },
+  "limits": [
+    "No arbitrary DXF entity parsing",
+    "No generic G1 boundary reconstruction",
+    "No arbitrary CAD paving generation",
+    "Native worker remains fixed to four immutable diagnostic fixtures",
+    "No live application asset store or host manifest pin connected"
+  ],
+  "gates": {
+    "G0": "PASS_FROZEN",
+    "G1": "PASS_FROZEN_V1_0",
+    "G2_14": "PASS",
+    "G2_15": "PASS_SOURCE_BYTE_RESOLUTION_AND_PREFLIGHT",
+    "G2_PRODUCTION": "NOT_VERIFIED_BLOCKED",
+    "G3": "BLOCKED"
+  },
+  "blockers": [
+    "A-120m2-seed23 original CAD and same-run manifest missing",
+    "Genuine supplier-issued stock specification and original bytes missing",
+    "Live app asset store/host manifest pin not connected",
+    "Nine production tolerances remain candidate_not_approved"
+  ],
+  "next_task": "G2-16 general native DXF ingestion, G1 source mapping, closed ring/hole reconstruction and fail-closed topology validation; no generator invocation."
+}

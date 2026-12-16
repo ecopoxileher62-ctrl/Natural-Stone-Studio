@@ -1,0 +1,32 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-15-CI-RESULT-CHAT-20261216",
+  "task": "G2-15 CI result correction and next-step handoff",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "summary": "Record final passing CI for managed source-CAD exact-SHA resolution and G0 preflight binding. Software source-byte resolution passes; generic DXF parsing/generation and production evidence remain open.",
+  "issue": 61,
+  "pull_request": 70,
+  "base_sha": "3843e577d1f578499cb5b7d0bf409ffe37a431a3",
+  "timestamp": "2026-12-16T11:54:04.864Z",
+  "files": [
+    "development/records/G2-CHATGPT/G2-15-MANAGED-SOURCE-CAD-RESOLUTION-REPORT.md",
+    "development/records/G2-CHATGPT/G2-15-MANAGED-SOURCE-CAD-RESOLUTION-REPORT.json",
+    "development/records/G2-CHATGPT/G2-15-SESSION-HANDOFF-20261216.md",
+    "development/NEXT-ACTIONS.json",
+    "TASK-BOARD.md",
+    "governance/PROJECT-STATE.json",
+    "HANDOFF.md",
+    "development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md",
+    "development/updates/G2-15-CI-RESULT-Chat-20261216.json"
+  ],
+  "validation": [
+    "PASS: GitHub Actions #49789643718 SUCCESS on code/test head ecf935db84220eb614f418e4be511fc0d7af3109",
+    "PASS: 150 G2 tests (149 passed, 1 optional immutable-artifact test skipped)",
+    "PASS: governance 30/30; G1 schema, recovery and governance integrity",
+    "PASS: attribution 60 named update logs cover 157 changed paths",
+    "G2-15 source-CAD exact-SHA resolution and G0 preflight binding PASS; no generic DXF parsing/generation claim",
+    "G2 production NOT VERIFIED; G3 BLOCKED"
+  ],
+  "note": "The managed resolver is authoritative when supplied; failure does not fall back to frozen G0 fixture archives. The optional skipped test requires the four exact archived Actions ZIPs not vendored in the repository."
+}

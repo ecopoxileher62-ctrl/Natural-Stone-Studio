@@ -15,7 +15,7 @@
 | MIG-006 保护与真实多端同步 | #7 | PARTIAL | main保护已实测PASS（PR/直推拒绝证据见governance/BRANCH-PROTECTION-VERIFICATION.md）；治理CI已通过；三端独立接入仍未验证 |
 | REPO-02 治理加固 | #13 | PASS（PR #14） | 校验反例、状态清理、端点登记和接续指令 |
 | G1 架构与接口 | 待G0放行后建任务 | BLOCKED | 总工整体验收 |
-| G2：G0→G1 Engine Port 桥接 | #61 | IN PROGRESS（软件侧G2-14 resolver core PASS；生产仍BLOCKED） | G2-14 manifest-pinned nss-asset resolver core及fabrication gate接入完成；CI #49788069204 SUCCESS：G2 143项（142通过、1项可选artifact测试跳过），治理30/30，G1 schema/recovery/governance通过，署名58日志覆盖152路径。解析器要求host-pinned manifest SHA、严格URI/路径/文件类型与字节SHA校验；失败NOT VERIFIED。真实APP资产库/manifest尚未接入，供应商原件仍缺。G2-15下一步：通用原始CAD内容寻址解析接入G0预检。seed23原始CAD、真实供应商规格、九项容差批准仍缺；G2生产NOT VERIFIED，G3 BLOCKED。
+| G2：G0→G1 Engine Port 桥接 | #61 | IN PROGRESS（G2-15来源字节预检PASS；通用CAD解析仍待开发） | G2-15 manifest-pinned source_cad按精确SHA解析并接入G0执行预检/原始字节读取；指定managed resolver后失败不回退固定fixture。CI #49789643718 SUCCESS：G2 150项（149通过、1项可选artifact跳过），治理30/30，G1 schema/recovery/governance通过，署名60日志覆盖157路径。该项只解决来源字节解析和preflight，不代表任意DXF几何解析或铺装生成。G2-16下一步：通用DXF实体/闭合外环/孔洞/原生span/分段来源映射及失败关闭。seed23原始CAD、真实供应商规格、APP资产库接入、九项容差批准仍缺；G2生产NOT VERIFIED，G3 BLOCKED。
 | G3 通用生成与几何 | 待G2放行 | BLOCKED | 多边界、120m²及固定回归集 |
 | G4 五图独立视觉 | 待G3放行 | BLOCKED | 逐图用户视觉批准 |
 | G5 加工与施工图 | 待G4放行 | BLOCKED | 单块/批量加工、编号大样DXF统计一致 |

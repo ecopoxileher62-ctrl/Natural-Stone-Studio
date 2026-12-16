@@ -464,3 +464,16 @@ CI #49788069204 SUCCESS（代码/测试head `2c6db1af6d826036a4cfb52a8a893ecc011
 范围边界：这是通用manifest-pinned resolver core，不代表真实APP资产库/manifest已配置，也不代表真实供应商规格已取得/验证。没有改G0、G1 v1.0 schema或四个固定CAD fixture；CI按既有工作流重跑固定G2-11/G2-12诊断生成矩阵，没有新的seed sweep、ABCDE重生成或正式120m²视觉验收。G2生产仍NOT VERIFIED；G3 BLOCKED。
 
 下一步G2-15：将同一资产注册机制扩展到`asset_kind=source_cad`，按原始source SHA解析任意用户CAD并绑定G0执行预检；保持固定fixture allowlist、G0/G1冻结资产与G1 v1.0不变。生产闭环仍需seed23原始CAD、供应商真实规格及九项容差批准。
+
+
+## 36. G2-15 source_cad 内容寻址解析与 G0 preflight 接入（2026-12-16）
+
+新增`NSSAssetResolver.resolve_asset_by_sha256(expected_sha256, expected_asset_kind)`与`resolve_bytes_by_sha256`。只有唯一、已登记且`asset_kind=source_cad`的精确SHA匹配才可返回；未知SHA、错误类型、同一SHA多URI歧义均拒绝。资产文件仍经manifest pin、路径约束和实际字节SHA校验。
+
+G0执行预检新增可选`source_asset_resolver`，并扩展`resolve_source_asset`、`read_source_asset_bytes`与`plan_g0_execution`。调用方显式提供managed resolver时，它是权威来源：失败不回退到冻结G0归档fixture；不提供resolver时，既有冻结归档解析行为保持不变。G0预检返回托管资产URI、类型、SHA、media type和字节长度；原始字节读取再次确认SHA。**本工作包仅完成来源字节解析和preflight绑定，不实现任意DXF实体解析、不重建通用G1边界、不调用G0铺装生成器。**
+
+新增3项resolver测试、4项G0 preflight测试。CI #49789643718 SUCCESS（代码/测试head `ecf935db84220eb614f418e4be511fc0d7af3109`）：G2 150项测试（149通过、1项因四份历史Actions ZIP未vendor进repo而可选跳过）；治理30/30；G1 schema、恢复、治理完整性通过；署名60份具名日志覆盖157个变更路径。CI仍执行既有固定G2-11/G2-12诊断生成矩阵；本工作包没有新的seed sweep、ABCDE重生成或正式120m²视觉验收。
+
+范围边界：真实APP资产库/manifest pin尚未连接；原始seed23 CAD及同批manifest未找回；真实供应商规格书/原始字节缺失；九项生产容差未批准。G2生产仍NOT VERIFIED，G3 BLOCKED。
+
+下一步G2-16：通用原生DXF读取与G1来源映射。优先建立对LINE/ARC/CIRCLE/LWPOLYLINE bulge/SPLINE/ELLIPSE（按实际支持范围）的原始实体、句柄、参数域、闭合外环、孔洞和归一化分段映射；独立重开原始CAD校验SHA；不支持/歧义/开环/自交/重复拓扑必须fail-closed。保持G0生成器、四个固定诊断fixture和G1 v1.0 schema不变。
