@@ -1,0 +1,29 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-02",
+  "task": "G2-06 integrated regression result, release-boundary and handoff synchronization",
+  "branch": "chatgpt/g2-core-20261216",
+  "issue": 61,
+  "base_sha": "260e1203e338d7c08b46dbf0266ff9d30426854b",
+  "timestamp": "2026-12-16T05:30:00Z",
+  "summary": "Record G2-06 integrated regression PASS from GitHub Actions Run #49718517010; keep overall G2 and G3 blocked because production precision approval, original 120m² CAD provenance, verified vendor data and production G0→G1 runtime remain unverified.",
+  "files": [
+    "development/records/G2-CHATGPT/G2-06-INTEGRATED-REGRESSION-REPORT.md",
+    "development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md",
+    "TASK-BOARD.md",
+    "development/NEXT-ACTIONS.json",
+    "governance/PROJECT-STATE.json",
+    "HANDOFF.md",
+    "development/updates/G2-CHATGPT-Chat-19.json"
+  ],
+  "validation": [
+    "GitHub Actions Run #49718517010 completed SUCCESS on commit ce3bb3a5a2c175c6ef7dc2b59ce41689da87f6f5.",
+    "G2 regression suite 59/59 PASS, including 10/10 G2-06 integrated tests; runtime 22.930 seconds.",
+    "G1 schema validation PASS; governance integrity PASS; recovery integrity PASS (CRC, 223 source-manifest entries and 64 wheel package files matched).",
+    "Governance unit tests 30/30 PASS; named attribution 18 logs / 47 changed paths PASS.",
+    "No test failure, no repair retry, no G0 generator invocation, no ABCDE regeneration and no edits to frozen G0/G1 assets or production tolerances.",
+    "G2-06 integrated regression work package is DONE/PASS; overall G2 remains NOT VERIFIED and G3 remains BLOCKED because production tolerances are unapproved, 120m² original CAD provenance is absent, real supplier evidence is unavailable, and production G0→G1 runtime/3D cutting/batch nesting are not verified."
+  ],
+  "timestamp_utc": "2026-12-16T05:30:00Z"
+}
