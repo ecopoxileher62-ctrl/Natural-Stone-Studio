@@ -61,7 +61,18 @@ Do not substitute seed1022 same-extents report, M9-07 12,000×10,000 or 15,000×
 
 No visual acceptance or construction-use acceptance is claimed by this technical gate. Those remain user acceptance stages after a usable product build and verified real inputs are available.
 
-## 5. Exact resume condition
+## 5. 2026-12-17 supplemental archive and host-integration audit
+
+Two additional accessible Library archives were materialized and inspected:
+
+- `NSS-native-AB-CAD-recovery-checkpoint.zip`: 3,245,879 bytes; SHA-256 `fd53a40b4a1ff692ebc07ade937592f67289ee2b55fa4abe6b7974f6c2d099db`; 117 entries; zero DXF/DWG/PDF files. Its `NATIVE-CAD-RECOVERY.md` identifies only `异形铺装111.dxf` at 86.265m²; not the A-120m2-seed23 source.
+- `NSS-0.8.3-dev-generic-layout-optimizer.zip`: 1,750,085 bytes; SHA-256 `2ea821ecdcc1768e5eceb68686e0e5549a84178a97d1562242363e4ee988173d`; 207 entries. Its only DXF is the generated experimental `evidence/0.7.2/120sqm-global-optimizer-draft.dxf`; the 0.8.2 preflight references `异形铺装111.dxf`, 86.265m², unitless. Archive-wide byte scan found no seed23, supplier/vendor, thickness or kerf references.
+- The two named archives `NSS-20261208-irregular-evidence-and-derived-CAD.zip` and `NSS-AB-historical-source.zip` remain present in Library, but raw-byte materialization is denied. Their contents remain UNINSPECTED; no negative content claim is made.
+- The current GitHub tree contains no application source roots (`src/`, `app/`, `frontend/`, etc.). G2 contains the isolated research adapter/runtime only. A real application host asset-store/manifest integration cannot be implemented or verified from this repository snapshot; do not add a synthetic host registry and claim deployment integration.
+
+This audit narrows accessible archive scope but does not recover the exact seed23 input or supplier document. G2 production remains NOT VERIFIED / BLOCKED; G3 remains BLOCKED.
+
+## 6. Exact resume condition
 
 Resume production closure only after receiving:
 - exact A-120m2-seed23 original input CAD or a verifiable same-run source archive/manifest;

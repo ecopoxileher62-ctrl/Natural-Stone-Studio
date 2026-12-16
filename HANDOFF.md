@@ -348,3 +348,11 @@ Next: G2-13 production evidence closure. Build a source-backed precision evidenc
 - The two specifically named additional Library archives remain inaccessible to raw-byte materialization; do not claim their contents.
 - G2 production blockers unchanged: seed23 original CAD/same-run manifest, supplier-issued specification bytes, production host asset binding and nine approved tolerances. G3 remains BLOCKED.
 - Supplemental evidence is recorded in `development/records/G2-CHATGPT/G2-13D-SOURCE-AND-SUPPLIER-PROVENANCE-AUDIT.md/.json`.
+
+
+## 2026-12-17 G2-13D补充档案核验与宿主集成审计
+
+- 新检查两份可物化Library归档：`NSS-native-AB-CAD-recovery-checkpoint.zip`（3,245,879 bytes，SHA-256 fd53a40b4a1ff692ebc07ade937592f67289ee2b55fa4abe6b7974f6c2d099db，117 entries，0个DXF/DWG/PDF；仅提到86.265m²的异形铺装111.dxf）；`NSS-0.8.3-dev-generic-layout-optimizer.zip`（1,750,085 bytes，SHA-256 2ea821ecdcc1768e5eceb68686e0e5549a84178a97d1562242363e4ee988173d，207 entries；唯一DXF为0.7.2生成的实验性120sqm-global-optimizer-draft.dxf；0.8.2 preflight是86.265m²异形铺装111.dxf）。两包全字节扫描未发现seed23或supplier/vendor/thickness/kerf关键词；不构成seed23源文件。
+- `NSS-20261208-irregular-evidence-and-derived-CAD.zip` 与 `NSS-AB-historical-source.zip` 再次尝试raw materialization仍被拒绝，继续标记UNINSPECTED，不对内部内容作否定声明。
+- 当前GitHub分支没有应用源码目录（src/app/frontend/backend等）；G2只包含research adapter/worker。当前worker从NSS_ASSET_ROOT + NSS_ASSET_MANIFEST_SHA256读取离线resolver配置，不能据此宣称真实桌面应用资产库/host pin已连接。没有真实应用代码时不创建假host registry。
+- 新报告：`development/records/G2-CHATGPT/G2-13D-SUPPLEMENTAL-ARCHIVE-AND-HOST-AUDIT-20261217.md`。G2生产仍NOT VERIFIED/BLOCKED，G3 BLOCKED。
