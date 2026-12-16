@@ -71,6 +71,7 @@ class G2NativeBoundaryRuntimeTests(unittest.TestCase):
                 self.assertEqual(result["overall_validity"], "needs_review")
                 self.assertEqual(len(result["regions"]), 1)
                 region = result["regions"][0]
+                self.assertEqual(region["source_mapping"], "complete", json.dumps(region["exclusion_checks"][0]["metrics"], sort_keys=True))
                 self.assertEqual(region["validity"], "valid")
                 self.assertEqual(region["closure"], "closed")
                 self.assertEqual(region["self_intersection"], "none")
