@@ -48,7 +48,7 @@ def _evaluate(span, parameter: float) -> np.ndarray:
     return np.asarray(tuple(point)[:2], dtype=float)
 
 
-def audit_case(name: str) -> dict:
+def audit_case(name: str, *, include_chord_mappings: bool = False) -> dict:
     if name not in ("arc", "spline", "bulge", "hole"):
         raise ValueError(f"Unsupported fixed curve fixture: {name}")
     native = _load_module("g2_native_curve_reader_" + name, G0 / "native.py")
@@ -103,6 +103,7 @@ def audit_case(name: str) -> dict:
         max_endpoint_error = 0.0
         max_chord_error = 0.0
         boundary_edges = 0
+        edge_chord_mappings = {}
         for edge_index, edge in enumerate(geometry["edges"]):
             if len(edge["owners"]) != 1:
                 continue
@@ -134,6 +135,22 @@ def audit_case(name: str) -> dict:
                 source_point = _evaluate(span, float(t)) - origin
                 max_chord_error = max(max_chord_error, float(chord.distance(Point(source_point))))
 
+            if include_chord_mappings:
+                chord_records = []
+                for chord_index, (ta, tb) in enumerate(zip(params, params[1:])):
+                    chord_line = LineString([stored_points[chord_index], stored_points[chord_index + 1]])
+                    chord_error = 0.0
+                    for parameter in np.linspace(float(ta), float(tb), 257):
+                        source_point = _evaluate(span, float(parameter)) - origin
+                        chord_error = max(chord_error, float(chord_line.distance(Point(source_point))))
+                    chord_records.append({
+                        "source_span_index": span_index,
+                        "source_parameter_start": float(ta),
+                        "source_parameter_end": float(tb),
+                        "curve_approximation_chord_error_mm": chord_error,
+                    })
+                edge_chord_mappings[edge_index] = chord_records
+
         for index, (span, intervals) in enumerate(zip(curves, coverage)):
             if not intervals:
                 raise AssertionError(f"{name}: source span {index} is not mapped")
@@ -155,7 +172,7 @@ def audit_case(name: str) -> dict:
         if report.get("diagnostic_only") is not True or report.get("production_released") is not False:
             raise AssertionError(f"{name}: G0 fixture release status changed")
 
-        return {
+        result = {
             "case": name,
             "input_sha256": source_sha,
             "source_archive": source_archive,
@@ -172,6 +189,9 @@ def audit_case(name: str) -> dict:
             "local_pass": True,
             "production_released": False,
         }
+        if include_chord_mappings:
+            result["edge_chord_mappings"] = edge_chord_mappings
+        return result
 
 
 def audit_all() -> dict:
