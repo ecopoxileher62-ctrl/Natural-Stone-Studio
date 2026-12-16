@@ -1,0 +1,22 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-03",
+  "task": "G2 strict G1 request format test fixture correction",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "issue": 61,
+  "base_sha": "3843e577d1f578499cb5b7d0bf409ffe37a431a3",
+  "timestamp": "2026-12-16T05:41:40.694Z",
+  "timestamp_utc": "2026-12-16T05:41:40.694Z",
+  "summary": "Correct the new strict generation-request FormatChecker test to load the original ARC geometry/report by explicit repository paths; load_case requires both paths, not a case name.",
+  "files": [
+    "research/g2_chatgpt/test_g0_bridge.py",
+    "development/updates/G2-CHATGPT-Chat-33.json"
+  ],
+  "validation": [
+    "CI Run #49728284722: 89 existing G2 tests passed; the single new strict-format test failed during setup only because load_case was called with one argument instead of its required geometry_path and report_path.",
+    "Updated the test to load G0-LIVE-REGION/solved/arc/geometry.json and report.json explicitly.",
+    "The UUIDv5 style profile ID and FormatChecker implementation remain unchanged.",
+    "Follow-up CI is pending; no PASS is claimed for this test yet."
+  ]
+}
