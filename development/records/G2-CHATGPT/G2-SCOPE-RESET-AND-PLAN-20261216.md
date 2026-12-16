@@ -328,3 +328,17 @@ ARC 38（归档38）、SPLINE 37（归档38）、BULGE 39（归档38）、HOLE 3
 CI Run #49730563588，commit `eb5e5115b081eae3de937450e15a9ea2537a0049`：G2 100/100、G2-10 9/9、G1 schema、治理/恢复、治理单测30/30、署名37 logs / 78 paths 全部PASS。
 
 **G2-10 DONE/PASS（仅执行计划预检）。G0 generator仍未调用，G1 generation-result新生成结果转换仍未验证。** 下一步G2-11：固定原生CAD + 固定seed，调用冻结G0生成器一次，生成真实geometry/report，再转G1 generation-result；不做seed扫描、不修改G0。缺少原始120m² CAD provenance、approved tolerances及真实厂家stock证明的生产阻断继续保留。
+
+
+## 21. G2-07 Worker 来源信任边界修复（2026-12-16）
+
+复核 G2-07 运行时后发现：原生 CAD 独立复核此前主要在 request builder 执行，Worker 自身只校验客户端提交的 source mappings/chord-error。为满足 G1 runtime 要求，已在活动 PR #70 分支补齐 worker-side source re-evaluation：
+
+- Worker 从冻结 `curve-members.json` 按 source SHA 定位四份原始诊断 CAD，并从 ZIP 重开原始 DXF 字节。
+- Worker 独立复算 native entity/span/parameter interval/transform/per-chord chord error 与完整 G1 mappings。
+- 用 RFC 8785 JCS 比较请求 source SHA、units、transform、entities、spans 和 regions/mappings。
+- 请求方即使修改 chord error 或 affine transform 后重新计算合法 request digest，Worker 仍应返回 correlated failed terminal。
+- 不完整映射继续 `needs_review`；未知 SHA fail-closed。
+- 当前 resolver 仅支持 ARC/SPLINE/bulge/hole 四份固定诊断 CAD，不是通用 managed-asset resolver。
+
+新增两项 adversarial tests，当前 CI 待执行。先前 G2-07 Run #49725257405 只证明原有边界 worker/四类映射流程；不将其误记为本次 worker-side source integrity 改动的验证。待当前 HEAD CI 通过后更新 G2-07 报告，再按既定 G2-11 单次固定 seed 执行与 G1 generation-result 转换推进。不得扫描 seed、不得修改 G0，不重新生成 ABCDE。
