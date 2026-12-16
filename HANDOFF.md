@@ -1,4 +1,4 @@
-> **当前唯一接续（2026-12-16）**：G0 #6 / PR #58/#59 已 PASS；G1 / PR #60 Engine Port v1.0 已 PASS。G2 由 ChatGPT / Chat 直接执行，当前唯一任务为 **G2-06 集成回归与技术放行**；G2-01～05各自限定证据门已完成。G2-06 已新增10项集成回归，等待GitHub Actions实跑；不重开形态研究、不重新测试ABCDE、不重新生成G0样板。PR #63/#65只读保留为历史研究材料，不作为G2放行。G2整体与G3仍NOT VERIFIED。详细计划：`development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md`。
+> **当前唯一接续（2026-12-16）**：G0 #6 / PR #58/#59 已 PASS；G1 / PR #60 Engine Port v1.0 已 PASS。G2 由 ChatGPT / Chat 直接执行；G2-01～05各自限定证据门已完成，G2-06集成回归已DONE/PASS（CI #49718517010：10/10新增集成测试、59/59 G2总回归、30/30治理测试及schema/恢复/署名检查通过）。G2整体仍NOT VERIFIED，因生产精度批准、120m²原始CAD来源、真实供应商资料及生产runtime未验证；G3继续BLOCKED。不重开形态研究、不重新测试ABCDE、不重新生成G0样板。当前G2草稿PR为#67；PR #63/#65只读保留为历史研究材料。详细计划：`development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md`。
 
 # 当前交接入口
 
@@ -124,6 +124,6 @@ PR #43 已按交付分卷恢复 2026-12-08 原包并校验，排除其中 STYLE_
 跨端续接从 [PR #43 A/B 取证入口](development/records/AB-VISUAL-RESTORE/README.md) 获取已验收图、平衡版历史源码及 59 项 12 月 8 日早期 CAD/代码/运行记录。原始后期运行参数和 CAD 仍待追溯。
 
 
-## 2026-12-16，G2-06 集成回归开发中
+## 2026-12-16，G2-06 集成回归完成
 
-ChatGPT / Chat / 会话 `ChatGPT-Chat-G2-20261216-02`，分支 `chatgpt/g2-core-20261216`。本轮新增 `research/g2_chatgpt/test_g2_integrated_regression.py`，10项固定输入集成测试已实现，并登记于 `development/records/G2-CHATGPT/G2-06-INTEGRATED-REGRESSION-REPORT.md`。覆盖 G0 120m² 冻结拓扑、来源缺失拒绝、G1诊断拓扑语义、四类原生CAD来源、候选精度未批准、JCS请求摘要、stock/stone_limits/spec revision 和加工gate fail-closed。README、计划、任务板、NEXT-ACTIONS、PROJECT-STATE 已同步。当前 CI 尚待 PR 检查；不宣称 G2-06 或 G2 整体 PASS。真实供应商资料和生产加工runtime仍 NOT VERIFIED。下一步：打开同一分支 draft PR，读取 GitHub Actions 实际结果，若失败按根因做定点修复。
+ChatGPT / Chat / 会话 `ChatGPT-Chat-G2-20261216-02`，分支 `chatgpt/g2-core-20261216`。本轮新增 `research/g2_chatgpt/test_g2_integrated_regression.py`，10项固定输入集成测试已实现。PR #67 的 GitHub Actions Run #49718517010 已 SUCCESS：G2总回归59/59（其中新增10/10）、G1 schema、治理完整性、恢复完整性、治理测试30/30、署名覆盖18份日志/47路径全部通过。未调用G0生成器、未重生成ABCDE、未修改G0/G1冻结资产。报告：`development/records/G2-CHATGPT/G2-06-INTEGRATED-REGRESSION-REPORT.md`。G2-06回归任务DONE/PASS，但G2总体仍NOT VERIFIED：生产精度未批准、120m²原始CAD provenance缺失、真实供应商证明与生产G0→G1 runtime未验证；G3继续BLOCKED。下一步在现有PR #67内继续闭合G2生产级阻断，不重复跑同一套回归或重开形态研究。
