@@ -20,6 +20,7 @@
     "Run #49714996518 executed 42 G2 tests successfully after fixing shared $defs resolution, but overall workflow failed only because the new files had not yet been added to a signed update log. Cross-operation binding additions in this commit require a fresh CI run; no PASS is claimed yet.",
     "No real vendor document or production engine was available; all positive vendor examples are synthetic unit-test fixtures. Production fabrication status remains NOT VERIFIED.",
     "Additional fail-closed checks added for nonfinite/negative dimensions and allowances, missing process policy version, vendor evidence without vendor identity, and no double-subtraction of explicit usable dimensions.",
-    "Follow-up CI Run #49715234035 passed: 45/45 G2 regression tests, 30/30 governance tests, G1 schema validation, governance/recovery integrity, and 17 named update logs covering 43 changed paths. This run predates the small fail-closed edge-case additions in the current commit."
+    "Follow-up CI Run #49715234035 passed: 45/45 G2 regression tests, 30/30 governance tests, G1 schema validation, governance/recovery integrity, and 17 named update logs covering 43 changed paths. This run predates the small fail-closed edge-case additions in the current commit.",
+    "Follow-up edge-case hardening: verified vendor evidence now requires a nonempty vendor identity and specification code; explicit usable dimensions are not double-reduced; nonfinite/negative dimensions and allowances fail closed; missing process-policy version remains NOT VERIFIED; nonpositive core stone limits fail."
   ]
 }

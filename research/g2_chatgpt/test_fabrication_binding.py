@@ -146,6 +146,14 @@ class G205FabricationInputTests(unittest.TestCase):
         self.assertEqual(result["stone_limits_status"], "NOT VERIFIED")
         self.assertIn("minimum_effective_width_mm", result["missing_fields"])
 
+    def test_nonpositive_core_stone_limit_is_fail(self):
+        fabrication = complete_fabrication()
+        fabrication["stone_limits"]["maximum_area_mm2"] = 0
+        result = assess_fabrication_request(fabrication)
+        self.assertEqual(result["stone_limits_status"], "FAIL")
+        self.assertEqual(result["input_completeness_status"], "FAIL")
+        self.assertIn("stone_limits:maximum_area_mm2", result["failures"])
+
     def test_usable_dimensions_must_not_exceed_gross_dimensions(self):
         fabrication = complete_fabrication()
         fabrication["stock_specs"][0]["usable_length_mm"] = 1201

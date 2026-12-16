@@ -216,15 +216,16 @@ def _stock_completeness(stock: dict, evidence: dict | None) -> dict:
     usable_2d = None
 
     if usable_length is not None and usable_width is not None:
-        usable_2d = [float(usable_length), float(usable_width)]
         if (
             not isinstance(usable_length, (int, float)) or not isfinite(usable_length)
             or not isinstance(usable_width, (int, float)) or not isfinite(usable_width)
             or usable_length <= 0 or usable_width <= 0
         ):
             failures.append("usable_dimensions_nonpositive_or_nonfinite")
-        elif usable_length > gross["length_mm"] or usable_width > gross["width_mm"]:
-            failures.append("usable_dimensions_exceed_gross_stock")
+        else:
+            usable_2d = [float(usable_length), float(usable_width)]
+            if usable_length > gross["length_mm"] or usable_width > gross["width_mm"]:
+                failures.append("usable_dimensions_exceed_gross_stock")
     elif usable_length is None and usable_width is None:
         # Historical 0.8.6 Stock.usable() used per-side (kerf + trim):
         # gross - 2 * (kerf + trim). Keep this only as a labelled candidate;
@@ -352,7 +353,7 @@ def assess_fabrication_request(
     failures = [
         f"{row['stock_id']}:{item}"
         for row in stock_assessments for item in row["failures"]
-    ]
+    ] + [f"stone_limits:{key}" for key in limit_failures]
     missing = [
         f"{row['stock_id']}:{item}"
         for row in stock_assessments for item in row["missing_fields"]
