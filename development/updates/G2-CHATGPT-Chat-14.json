@@ -1,0 +1,25 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-01",
+  "task": "G2-03 correct effective-edge sensitivity evidence",
+  "branch": "chatgpt/g2-core-20261216",
+  "summary": "Replace static reliance on the legacy sensitivity JSON with a read-only recomputation that patches the actual ring_edges module globals and checks archived 61m²/120m² outputs against their stored effective-edge reports.",
+  "issue": 61,
+  "base_sha": "260e1203e338d7c08b46dbf0266ff9d30426854b",
+  "timestamp": "2026-12-16T03:39:00Z",
+  "files": [
+    "research/g2_chatgpt/recompute_edge_sensitivity.py",
+    "research/g2_chatgpt/test_precision_policy.py",
+    ".github/workflows/governance.yml",
+    "development/updates/G2-CHATGPT-Chat-14.json"
+  ],
+  "validation": [
+    "Identified that G0 edge_policy_sensitivity.py changes semantic_geometry defaults but not ring_edges.WINDOW/TURN captured at module import; its identical histograms are invalid as parameter-sensitivity evidence.",
+    "Added a G2-only read-only recomputation; no G0 files or stored geometry are modified and no generator is invoked.",
+    "Expanded sensitivity to a full 3x4 factorial grid (0.10/0.15/0.20 degrees × 100/120/140/160 mm).",
+    "Added archived A seed23 61.44m² and 120m² layouts as baseline checks, plus eight existing CAD curve cases.",
+    "Governance CI installs the complete pinned G0 dependency set; test expectations now reflect the two separately audited candidate values (intersection 1e-6mm; complete shared-seam numerical floor 0.01mm).",
+    "CI validation pending."
+  ]
+}
