@@ -204,6 +204,7 @@ def _stock_completeness(
     stock: dict,
     evidence: dict | None,
     document_bytes: bytes | bytearray | None,
+    vendor_resolution_error: str | None = None,
 ) -> dict:
     missing: list[str] = []
     failures: list[str] = []
@@ -308,6 +309,8 @@ def _stock_completeness(
         missing.append("vendor_source_document_bytes")
     elif not isinstance(evidence, dict) or str(evidence.get("source_document_sha256", "")).lower() != actual_document_sha256:
         missing.append("vendor_source_document_hash_mismatch")
+    if vendor_resolution_error:
+        missing.append("vendor_source_asset_resolution_failed")
 
     vendor_verified = _vendor_evidence_valid(stock, evidence, document_bytes)
     if not vendor_verified:
@@ -331,6 +334,7 @@ def _stock_completeness(
         "quantity_available": stock.get("quantity_available"),
         "stock_spec_sha256": jcs_sha256(stock),
         "vendor_source_document_sha256": actual_document_sha256,
+        "vendor_asset_resolution_error": vendor_resolution_error,
     }
 
 
@@ -339,6 +343,7 @@ def assess_fabrication_request(
     *,
     vendor_evidence_by_stock: dict[str, dict] | None = None,
     vendor_document_bytes_by_stock: dict[str, bytes | bytearray] | None = None,
+    vendor_asset_resolver: Any | None = None,
 ) -> dict:
     """Assess whether stock and stone constraints are explicit and traceable.
 
@@ -364,12 +369,38 @@ def assess_fabrication_request(
         }
     stock_map = _unique_stock_map(stocks, "fabrication.stock_specs")
     evidence = vendor_evidence_by_stock or {}
-    document_bytes = vendor_document_bytes_by_stock or {}
+    document_bytes = dict(vendor_document_bytes_by_stock or {})
+    resolution_errors: dict[str, str] = {}
+    if vendor_asset_resolver is not None:
+        if vendor_document_bytes_by_stock:
+            raise FabricationBindingError(
+                "Provide either vendor_asset_resolver or vendor_document_bytes_by_stock, not both"
+            )
+        resolve_bytes = getattr(vendor_asset_resolver, "resolve_bytes", None)
+        if not callable(resolve_bytes):
+            raise FabricationBindingError("vendor_asset_resolver must expose resolve_bytes(uri, expected_sha256, expected_asset_kind)")
+        for stock_id in sorted(stock_map):
+            item = evidence.get(stock_id)
+            if not isinstance(item, dict):
+                continue
+            try:
+                resolved = resolve_bytes(
+                    item.get("evidence_uri"),
+                    expected_sha256=item.get("source_document_sha256"),
+                    expected_asset_kind="supplier_stock_specification",
+                )
+                if not isinstance(resolved, (bytes, bytearray)) or not resolved:
+                    raise FabricationBindingError("asset resolver returned no original document bytes")
+                document_bytes[stock_id] = resolved
+            except (OSError, ValueError) as exc:
+                resolution_errors[stock_id] = str(getattr(exc, "code", "ASSET_RESOLUTION_FAILED"))
+
     stock_assessments = [
         _stock_completeness(
             stock_map[stock_id],
             evidence.get(stock_id),
             document_bytes.get(stock_id),
+            resolution_errors.get(stock_id),
         )
         for stock_id in sorted(stock_map)
     ]

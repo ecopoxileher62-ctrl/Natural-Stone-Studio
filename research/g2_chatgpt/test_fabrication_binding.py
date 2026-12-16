@@ -2,8 +2,10 @@ from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
 import json
+import tempfile
 import unittest
 
+from vendor_asset_resolver import NSSAssetResolver
 from fabrication_binding import (
     FabricationBindingError,
     assess_fabrication_request,
@@ -115,6 +117,92 @@ class G205FabricationInputTests(unittest.TestCase):
         self.assertEqual(result["stone_limits"]["maximum_width_mm"], 550)
         self.assertEqual(result["stone_limits"]["minimum_effective_width_mm"], 180)
         self.assertEqual(result["stone_limits"]["minimum_neck_width_mm"], 150)
+
+    def test_manifest_pinned_asset_resolver_supplies_exact_vendor_document_bytes(self):
+        fabrication = complete_fabrication()
+        stock = fabrication["stock_specs"][0]
+        evidence = {"STOCK-01": complete_vendor_evidence(stock)}
+        with tempfile.TemporaryDirectory(prefix="nss-vendor-assets-") as temporary:
+            root = Path(temporary)
+            asset_path = root / "vendor" / "spec.pdf"
+            asset_path.parent.mkdir(parents=True)
+            asset_path.write_bytes(SYNTHETIC_VENDOR_DOCUMENT)
+            manifest = {
+                "schema_version": "1.0",
+                "assets": [{
+                    "uri": evidence["STOCK-01"]["evidence_uri"],
+                    "relative_path": "vendor/spec.pdf",
+                    "sha256": sha256(SYNTHETIC_VENDOR_DOCUMENT).hexdigest(),
+                    "media_type": "application/pdf",
+                    "asset_kind": "supplier_stock_specification",
+                }],
+            }
+            manifest_bytes = json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode("utf-8")
+            (root / "asset-manifest.json").write_bytes(manifest_bytes)
+            resolver = NSSAssetResolver(
+                root,
+                expected_manifest_sha256=sha256(manifest_bytes).hexdigest(),
+            )
+            result = assess_fabrication_request(
+                fabrication,
+                vendor_evidence_by_stock=evidence,
+                vendor_asset_resolver=resolver,
+            )
+        self.assertEqual(result["vendor_data_status"], "PASS")
+        self.assertEqual(result["input_completeness_status"], "PASS")
+        self.assertEqual(
+            result["stock_assessments"][0]["vendor_source_document_sha256"],
+            evidence["STOCK-01"]["source_document_sha256"],
+        )
+
+    def test_manifest_resolver_failure_is_visible_and_never_promoted(self):
+        fabrication = complete_fabrication()
+        stock = fabrication["stock_specs"][0]
+        evidence = {"STOCK-01": complete_vendor_evidence(stock)}
+        with tempfile.TemporaryDirectory(prefix="nss-vendor-assets-") as temporary:
+            root = Path(temporary)
+            asset_path = root / "vendor" / "spec.pdf"
+            asset_path.parent.mkdir(parents=True)
+            asset_path.write_bytes(SYNTHETIC_VENDOR_DOCUMENT + b"changed")
+            manifest = {
+                "schema_version": "1.0",
+                "assets": [{
+                    "uri": evidence["STOCK-01"]["evidence_uri"],
+                    "relative_path": "vendor/spec.pdf",
+                    "sha256": sha256(SYNTHETIC_VENDOR_DOCUMENT).hexdigest(),
+                    "media_type": "application/pdf",
+                    "asset_kind": "supplier_stock_specification",
+                }],
+            }
+            manifest_bytes = json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode("utf-8")
+            (root / "asset-manifest.json").write_bytes(manifest_bytes)
+            resolver = NSSAssetResolver(
+                root,
+                expected_manifest_sha256=sha256(manifest_bytes).hexdigest(),
+            )
+            result = assess_fabrication_request(
+                fabrication,
+                vendor_evidence_by_stock=evidence,
+                vendor_asset_resolver=resolver,
+            )
+        self.assertEqual(result["vendor_data_status"], "NOT VERIFIED")
+        self.assertEqual(result["input_completeness_status"], "NOT VERIFIED")
+        self.assertIn("STOCK-01:vendor_source_asset_resolution_failed", result["missing_fields"])
+        self.assertEqual(
+            result["stock_assessments"][0]["vendor_asset_resolution_error"],
+            "ASSET_HASH_MISMATCH",
+        )
+
+    def test_raw_bytes_and_asset_resolver_cannot_be_mixed(self):
+        fabrication = complete_fabrication()
+        evidence = {"STOCK-01": complete_vendor_evidence(fabrication["stock_specs"][0])}
+        with self.assertRaises(FabricationBindingError):
+            assess_fabrication_request(
+                fabrication,
+                vendor_evidence_by_stock=evidence,
+                vendor_document_bytes_by_stock={"STOCK-01": SYNTHETIC_VENDOR_DOCUMENT},
+                vendor_asset_resolver=object(),
+            )
 
     def test_vendor_metadata_without_original_document_bytes_never_passes(self):
         fabrication = complete_fabrication()
