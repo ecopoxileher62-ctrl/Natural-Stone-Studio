@@ -4,29 +4,74 @@ import unittest
 
 from jsonschema import Draft202012Validator, ValidationError
 
+from recompute_edge_sensitivity import compute_report
+
 ROOT = Path(__file__).resolve().parents[2]
 G0 = ROOT / "development/records"
 G1 = ROOT / "architecture/G1"
 
 
 class G2PrecisionEvidenceTests(unittest.TestCase):
-    def test_semantic_edge_sensitivity_is_stable_on_stored_fixtures(self):
-        data = json.loads((G0 / "G0-LIVE-REGION/edge_policy_sensitivity.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(data["candidates"]), 6)
-        self.assertEqual(
-            {(x["merge_window_mm"], x["min_turn_deg"]) for x in data["candidates"]},
-            {(140.0, 0.15), (140.0, 0.10), (140.0, 0.20), (120.0, 0.15), (160.0, 0.15), (100.0, 0.15)},
+    @classmethod
+    def setUpClass(cls):
+        cls.report = compute_report()
+        print("G2_EDGE_POLICY_REPORT_BEGIN")
+        print(json.dumps(cls.report, ensure_ascii=False, sort_keys=True, indent=2))
+        print("G2_EDGE_POLICY_REPORT_END")
+
+    def test_sensitivity_patches_the_actual_counter_globals(self):
+        self.assertEqual(self.report["candidate_grid"]["policy_count"], 12)
+        self.assertEqual(len(self.report["results"]), 12)
+        for result in self.report["results"]:
+            self.assertEqual(result["applied_module_values"], {
+                "ring_edges.WINDOW": result["merge_window_mm"],
+                "ring_edges.TURN": result["min_turn_deg"],
+                "semantic_geometry.DEFAULT_MERGE_WINDOW_MM": result["merge_window_mm"],
+                "semantic_geometry.DEFAULT_MIN_TURN_DEG": result["min_turn_deg"],
+            })
+            for case in result["cases"].values():
+                self.assertEqual(case["count_errors"], [])
+        self.assertEqual(self.report["restored_module_values"], {
+            "ring_edges.WINDOW": 140.0,
+            "ring_edges.TURN": 0.15,
+            "semantic_geometry.DEFAULT_MERGE_WINDOW_MM": 140.0,
+            "semantic_geometry.DEFAULT_MIN_TURN_DEG": 0.15,
+        })
+
+    def test_legacy_six_policy_histogram_is_invalidated(self):
+        legacy = self.report["legacy_sensitivity_assessment"]
+        self.assertFalse(legacy["valid_for_parameter_sensitivity"])
+        self.assertIn("never patches those globals", legacy["reason"])
+
+    def test_g0_120m2_baseline_counts_match_archived_report(self):
+        case = self.report["cases"]["G0-A-120m2-seed23"]
+        self.assertEqual(case["face_count"], 761)
+        self.assertEqual(case["baseline_histogram"], {"5": 58, "6": 152, "7": 191, "8": 360})
+        self.assertEqual(case["stored_report_histogram"], case["baseline_histogram"])
+        self.assertTrue(case["baseline_matches_stored_report"])
+        self.assertEqual(case["baseline_over_eight_count"], 0)
+        self.assertEqual(case["baseline_maximum_edges"], 8)
+
+    def test_g0_61m2_baseline_counts_match_archived_report(self):
+        case = self.report["cases"]["G0-A-61m2-seed23"]
+        self.assertEqual(case["face_count"], 389)
+        self.assertEqual(case["baseline_histogram"], {"5": 34, "6": 77, "7": 104, "8": 174})
+        self.assertEqual(case["stored_report_histogram"], case["baseline_histogram"])
+        self.assertTrue(case["baseline_matches_stored_report"])
+        self.assertEqual(case["baseline_over_eight_count"], 0)
+        self.assertEqual(case["baseline_maximum_edges"], 8)
+
+    def test_original_bulge_nine_edge_case_is_not_clamped(self):
+        baseline = next(
+            x for x in self.report["results"]
+            if (x["merge_window_mm"], x["min_turn_deg"]) == (140.0, 0.15)
         )
-        case_names = list(data["candidates"][0]["cases"])
-        self.assertEqual(len(case_names), 8)
-        for name in case_names:
-            baseline = data["candidates"][0]["cases"][name]["histogram"]
-            self.assertTrue(all(x["cases"][name]["histogram"] == baseline for x in data["candidates"]))
-        for candidate in data["candidates"]:
-            self.assertEqual(candidate["cases"]["bulge"]["over_eight_count"], 1)
-            self.assertEqual(candidate["cases"]["bulge"]["max_edges"], 9)
-            self.assertEqual(candidate["cases"]["bulge_solved"]["over_eight_count"], 0)
-            self.assertEqual(candidate["cases"]["bulge_solved"]["max_edges"], 8)
+        original = baseline["cases"]["curve-bulge-corrected"]
+        solved = baseline["cases"]["curve-bulge-solved"]
+        self.assertEqual(original["maximum_edges"], 9)
+        self.assertEqual(len(original["over_eight"]), 1)
+        self.assertEqual(solved["maximum_edges"], 8)
+        self.assertEqual(solved["over_eight"], [])
 
     def test_g1_keeps_hard_five_to_eight_effective_edge_gate(self):
         schema = json.loads((G1 / "schemas/generation-result.schema.json").read_text(encoding="utf-8"))
@@ -61,7 +106,7 @@ class G2PrecisionEvidenceTests(unittest.TestCase):
         self.assertIn("端点容差 1e-7 mm", curves)
         self.assertIn("0.01 mm 弦差控制", curves)
 
-    def test_dxf_noding_precision_is_labeled_diagnostic_only(self):
+    def test_dxf_noding_precision_is_diagnostic_only(self):
         data = json.loads((G0 / "G0-GROWTH/rim-fan/dxf-precision.json").read_text(encoding="utf-8"))
         self.assertEqual(data["precision_mm"], 0.000001)
         self.assertEqual(data["diagnostic_regions"], 18)
