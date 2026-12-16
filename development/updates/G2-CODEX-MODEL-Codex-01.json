@@ -1,0 +1,28 @@
+{
+  "validation": [
+    "py -3.12 -m unittest discover -s research/g2 -v: PASS (2 tests)",
+    "py -3.12 research/g2/seam_trial.py: PASS，输出已入库",
+    "G2/G3 技术验收 NOT VERIFIED",
+    "py -3.12 -m unittest discover -s tests/governance -q: PASS (30 tests)"
+  ],
+  "branch": "research/g2-codex-core",
+  "task": "G2-CODEX-MODEL",
+  "base_sha": "260e1203e338d7c08b46dbf0266ff9d30426854b",
+  "bug_origin": "非BUG变更",
+  "summary": "共享缝双面重建最小实验、失败坐标及 G3 放行后开发方案。",
+  "session_id": "01a27c71-8e81-7342-8a68-4bd097292740",
+  "endpoint": "Codex Windows",
+  "author_name": "Codex",
+  "timestamp": "2026-12-16T09:35:42.1213884+08:00",
+  "files": [
+    "development/records/G2-CODEX-MODEL/README.md",
+    "development/records/G2-CODEX-MODEL/seam-trial.json",
+    "research/g2/requirements.txt",
+    "research/g2/seam_trial.py",
+    "research/g2/test_seam_trial.py",
+    "HANDOFF.md",
+    "TASK-BOARD.md",
+    "development/updates/G2-CODEX-MODEL-Codex-01.json"
+  ],
+  "issue": 61
+}

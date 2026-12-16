@@ -1,0 +1,33 @@
+{
+  "support_issue": 64,
+  "base_sha": "9a9ecbc3f75412d6bf01f5530d7e4d46e7d007b8",
+  "files": [
+    "development/records/G2-CODEX-MODEL/retry.json",
+    "development/records/G2-CODEX-MODEL/rollback.json",
+    "research/g2/seam_search.py",
+    "research/g2/test_seam_search.py",
+    "HANDOFF.md",
+    "TASK-BOARD.md",
+    "development/records/G2-CODEX-MODEL/README.md",
+    "research/g2/requirements.txt",
+    "research/g2/seam_trial.py",
+    "development/updates/G2-CODEX-MODEL-Codex-02.json"
+  ],
+  "author_name": "Codex",
+  "branch": "research/g2-codex-core",
+  "task": "G2-CODEX-MODEL",
+  "issue": 61,
+  "timestamp": "2026-12-16T09:44:53.3760804+08:00",
+  "summary": "按用户要求明确 WorkBuddy 接手边界。增加单原图绑定、定种子生成、双面面积约束与回滚，补充断开外环拒绝。代码 research/g2，证据 development/records/G2-CODEX-MODEL。",
+  "endpoint": "Codex Windows",
+  "bug_origin": "#61 首版 9a9ecbc3f75412d6bf01f5530d7e4d46e7d007b8 缺少外边界返回路径显式检查。seam_trial.py 已加检查，test_seam_search.py 覆盖断开与离界。",
+  "pr": 63,
+  "validation": [
+    "py -3.12 -m unittest discover -s research/g2 -v PASS 8",
+    "py -3.12 -m unittest discover -s tests/governance -q PASS 30",
+    "py -3.12 research/g2/seam_trial.py 与第一批 JSON 一致",
+    "py -3.12 research/g2/seam_search.py --style A --seed 43 --budget 3 --max-area-mm2 483000 和 480000 两次复验均与入库 JSON 一致。",
+    "G2/G3 NOT VERIFIED，同端自审。Plus 用量不可见。"
+  ],
+  "session_id": "01a27c71-8e81-7342-8a68-4bd097292740"
+}

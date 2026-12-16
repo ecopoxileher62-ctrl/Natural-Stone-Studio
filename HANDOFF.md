@@ -122,3 +122,7 @@ PR #43 已收到 A/B 历史源码原包，三张验收图严格同源，包内�
 PR #43 已按交付分卷恢复 2026-12-08 原包并校验，排除其中 STYLE_DENSE/STYLE_LARGE 为三张确认图的输出；见 [大型交接包取证](development/records/AB-VISUAL-RESTORE/README.md)。
 
 跨端续接从 [PR #43 A/B 取证入口](development/records/AB-VISUAL-RESTORE/README.md) 获取已验收图、平衡版历史源码及 59 项 12 月 8 日早期 CAD/代码/运行记录。原始后期运行参数和 CAD 仍待追溯。
+
+G2 #61 可恢复研究检查点见 [development/records/G2-CODEX-MODEL/README.md](development/records/G2-CODEX-MODEL/README.md)。阶段仍为 G2，G3 实施等待 G2 技术验收。
+
+G2 #61 第二批双面共享缝研究见草稿 PR #63。WorkBuddy 先核对 [复验任务 #64](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/issues/64) 的固定 SHA、命令与允许路径。G2、G3 仍为 NOT VERIFIED。
