@@ -339,3 +339,12 @@ Next: G2-13 production evidence closure. Build a source-backed precision evidenc
 - G2总体仍NOT VERIFIED / BLOCKED；G3 BLOCKED。生产缺口：seed23原始CAD/same-run manifest、真实供应商原始规格书/文件bytes、生产host资产库绑定、九项生产容差正式批准。不得用生成输出或synthetic fixture替代。
 - 最终矩阵：`development/records/G2-CHATGPT/G2-13F-FINAL-READINESS-MATRIX.md`；G2-18报告：`development/records/G2-CHATGPT/G2-18-PRODUCTION-FAIL-CLOSED-REGRESSION.md`。
 - 当前没有可以安全宣称生产PASS的后续G2代码任务；收到真实外部输入并接入生产host资产存储后，才继续定点生产闭环。不要启动G3。
+
+
+## 2026-12-17 G2-13D archive audit supplement
+
+- Materialized and independently SHA-256/ZIP-tested the 279.5MB Codex handoff archive: SHA `5bfc5a6512542238fbe356b0ebf293cc8803e05e3d44deb2210170b3e0628c2c`, 337 entries, 32 DXFs. Hash matches the prior manifest; prior 32-DXF extent sweep found no seed23 source.
+- Materialized and independently checked M9-07 Stage4 archive: 42,123,367 bytes, SHA `0ddc888f790dc851a914b8042ecf9d23f40cdf308150c8bfb305de86ddba6b69`, 167 entries, 14 DXFs; no seed23 or supplier spec filename hits.
+- The two specifically named additional Library archives remain inaccessible to raw-byte materialization; do not claim their contents.
+- G2 production blockers unchanged: seed23 original CAD/same-run manifest, supplier-issued specification bytes, production host asset binding and nine approved tolerances. G3 remains BLOCKED.
+- Supplemental evidence is recorded in `development/records/G2-CHATGPT/G2-13D-SOURCE-AND-SUPPLIER-PROVENANCE-AUDIT.md/.json`.

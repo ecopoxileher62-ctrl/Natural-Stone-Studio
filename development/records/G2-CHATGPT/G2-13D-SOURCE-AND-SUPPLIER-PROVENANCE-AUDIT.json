@@ -157,5 +157,47 @@
     "Do not infer supplier values from 1200x600 or 1170x570 historical 2D tests.",
     "Two additional Library archives remain uninspected due platform raw-byte access denial."
   ],
-  "next": "Continue G2 software-side fail-closed provenance/fabrication gate integration and final readiness matrix; keep G2 NOT VERIFIED and G3 BLOCKED until original seed23 source, supplier-issued specification and approved nine-value tolerance policy are available."
+  "next": "Continue G2 software-side fail-closed provenance/fabrication gate integration and final readiness matrix; keep G2 NOT VERIFIED and G3 BLOCKED until original seed23 source, supplier-issued specification and approved nine-value tolerance policy are available.",
+  "supplemental_archive_verification_2026_12_17": {
+    "owner": "ChatGPT / Chat",
+    "session_id": "G2-13D-SUPPLEMENT-20261217",
+    "archives": [
+      {
+        "name": "Natural-Stone-Studio-Codex-Handoff-20261208.zip",
+        "bytes": 279512487,
+        "sha256": "5bfc5a6512542238fbe356b0ebf293cc8803e05e3d44deb2210170b3e0628c2c",
+        "zip_test": "PASS",
+        "entries": 337,
+        "dxf_members": 32,
+        "seed23_filename_hits": 0,
+        "vendor_document_filename_hits": 0,
+        "prior_extent_sweep": "NO_MATCH"
+      },
+      {
+        "name": "natural_stone_studio_m9_07_stage4.zip",
+        "bytes": 42123367,
+        "sha256": "0ddc888f790dc851a914b8042ecf9d23f40cdf308150c8bfb305de86ddba6b69",
+        "zip_test": "PASS",
+        "entries": 167,
+        "dxf_members": 14,
+        "seed23_filename_hits": 0,
+        "vendor_document_filename_hits": 0
+      }
+    ],
+    "still_uninspected": [
+      {
+        "name": "NSS-20261208-irregular-evidence-and-derived-CAD.zip",
+        "bytes": 6696613,
+        "library_file_id": "file_00000000f09482a7acb3d5cd22763ea9",
+        "raw_materialization": "DENIED_NO_AUTHORIZED_PATH"
+      },
+      {
+        "name": "NSS-AB-historical-source.zip",
+        "bytes": 1019000,
+        "library_file_id": "file_000000003d4882a786e94c3a45756f75",
+        "raw_materialization": "DENIED_NO_AUTHORIZED_PATH"
+      }
+    ],
+    "conclusion": "Two accessible archives were hash-verified and structurally inspected; neither supplies seed23 original CAD or supplier specification. The two other archives remain uninspected due Library raw-byte authorization denial. G2 production remains NOT VERIFIED."
+  }
 }

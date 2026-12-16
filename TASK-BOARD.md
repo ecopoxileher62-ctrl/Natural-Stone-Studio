@@ -60,3 +60,6 @@ REPO-03署名要求已合入PR #16；REPO-04通用接续与源码恢复见Issue 
 
 
 2026-12-16 G2-18 DONE / CI #856 PASS。软件侧fail-closed诊断门已通过；G2整体生产仍NOT VERIFIED，G3 BLOCKED。后续生产闭环必须等待seed23原始CAD、真实供应商规格bytes、host资产库绑定和九项容差正式批准，不得使用合成材料替代。
+
+
+2026-12-17 G2-13D archive supplement: Codex handoff and M9-07 Stage4 archives independently SHA/ZIP verified (32 and 14 DXFs respectively); no seed23 source or vendor spec found. Two other identified archives remain raw-byte inaccessible. No new production evidence; G2 NOT VERIFIED, G3 BLOCKED.

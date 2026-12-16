@@ -125,7 +125,7 @@
       "gate": "G2",
       "status": "DONE",
       "title": "A-120m2-seed23 原始 CAD 与真实供应商规格证据盘点",
-      "owner_note": "DONE / NOT RECOVERED. Exact seed23 original input DXF and same-run manifest not found. Do not substitute seed1022 report or M9-07 rectangles. Two additional Library archives are explicitly UNINSPECTED because raw-byte materialization is denied. No supplier-issued stock L/W/H, finished thickness, kerf, allowance, usable L/W/H or cutting direction document found. See G2-13D report/JSON.",
+      "owner_note": "DONE / NOT RECOVERED. Exact seed23 original input DXF and same-run manifest not found. Do not substitute seed1022 report or M9-07 rectangles. Two additional Library archives are explicitly UNINSPECTED because raw-byte materialization is denied. No supplier-issued stock L/W/H, finished thickness, kerf, allowance, usable L/W/H or cutting direction document found. See G2-13D report/JSON. Supplemental 2026-12-17: independently materialized and SHA-256/ZIP-verified Codex handoff archive (279,512,487 bytes, SHA 5bfc5a6512542238fbe356b0ebf293cc8803e05e3d44deb2210170b3e0628c2c, 337 entries, 32 DXFs; prior full extent sweep no seed23 match) and M9-07 Stage4 archive (42,123,367 bytes, SHA 0ddc888f790dc851a914b8042ecf9d23f40cdf308150c8bfb305de86ddba6b69, 167 entries, 14 DXFs; no seed23/vendor doc filename hits). Two other archives NSS-20261208-irregular-evidence-and-derived-CAD.zip and NSS-AB-historical-source.zip remain inaccessible to raw materialization (authorized path denied); no content claim. No seed23 source or supplier spec recovered.",
       "inputs": [
         "development/records/G2-CHATGPT/G2-12-120M2-SOURCE-PROVENANCE-AUDIT.md",
         "development/records/G2-CHATGPT/G2-13B-VENDOR-STOCK-EVIDENCE-AUDIT.md",

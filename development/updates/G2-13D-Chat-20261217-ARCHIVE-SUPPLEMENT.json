@@ -1,0 +1,28 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-13D-SUPPLEMENT-20261217",
+  "timestamp": "2026-12-17T00:30:00+08:00",
+  "task": "G2-13D supplemental archive integrity and provenance inventory",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "base_sha": "34b9ca208d36127a7f6027912718e73987fc74c7",
+  "issue": 61,
+  "pull_request": 70,
+  "status": "SUPPLEMENTAL_AUDIT_COMPLETE_BLOCKERS_UNCHANGED",
+  "summary": "Independently materialized and SHA-256/ZIP-verified the Codex handoff archive and M9-07 Stage4 archive. Codex handoff: 279,512,487 bytes, SHA 5bfc5a6512542238fbe356b0ebf293cc8803e05e3d44deb2210170b3e0628c2c, 337 entries, 32 DXFs; prior full extent sweep no seed23 source. Stage4: 42,123,367 bytes, SHA 0ddc888f790dc851a914b8042ecf9d23f40cdf308150c8bfb305de86ddba6b69, 167 entries, 14 DXFs; no seed23/vendor document filename hits. Two other archives still cannot be raw-materialized due project authorization restriction. No seed23 original CAD or supplier specification recovered.",
+  "files": [
+    "development/records/G2-CHATGPT/G2-13D-SOURCE-AND-SUPPLIER-PROVENANCE-AUDIT.md",
+    "development/records/G2-CHATGPT/G2-13D-SOURCE-AND-SUPPLIER-PROVENANCE-AUDIT.json",
+    "development/NEXT-ACTIONS.json",
+    "HANDOFF.md",
+    "TASK-BOARD.md",
+    "development/updates/G2-13D-Chat-20261217-ARCHIVE-SUPPLEMENT.json"
+  ],
+  "validation": [
+    "Codex handoff ZIP SHA-256 exact match with prior G2-13D inventory; zipfile.testzip PASS; 337 entries; 32 DXF members.",
+    "M9-07 Stage4 ZIP SHA-256 recorded; zipfile.testzip PASS; 167 entries; 14 DXF members.",
+    "No seed23-named or supplier/vendor spec files in either inspected archive.",
+    "NSS-20261208-irregular-evidence-and-derived-CAD.zip and NSS-AB-historical-source.zip raw-byte materialization denied; contents remain uninspected.",
+    "No generator invocation, no CAD relabel, no tolerance approval, no G3 work."
+  ]
+}

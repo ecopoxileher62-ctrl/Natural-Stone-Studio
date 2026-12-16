@@ -83,3 +83,19 @@ This is an external evidence blocker, not a reason to alter G0 or invent G1 prod
 3. the nine production tolerance values have an authorized, evidence-backed approved policy.
 
 The two uninspected Library archives are the only newly identified archive leads from this bounded inventory; their raw bytes were not accessible. No additional scan, seed search, G0 generation, ABCDE rerun, or G3 implementation is authorized by this work package.
+
+
+## 7. Supplemental archive verification — 2026-12-17
+
+Two other Library archives that were already available through authorized raw-byte materialization were independently downloaded and checked in the current working runtime. This supplements, but does not replace, the two inaccessible archives listed in §3.
+
+| Archive | Bytes | SHA-256 | ZIP integrity | Entries | DXF members | Seed23/vendor filename hits |
+|---|---:|---|---|---:|---:|---|
+| `Natural-Stone-Studio-Codex-Handoff-20261208.zip` | 279,512,487 | `5bfc5a6512542238fbe356b0ebf293cc8803e05e3d44deb2210170b3e0628c2c` | PASS | 337 | 32 | none |
+| `natural_stone_studio_m9_07_stage4.zip` | 42,123,367 | `0ddc888f790dc851a914b8042ecf9d23f40cdf308150c8bfb305de86ddba6b69` | PASS | 167 | 14 | none |
+
+The Codex handoff archive SHA-256 matches the prior G2-13D manifest entry exactly. Its 32 DXF members were already included in the previous extent sweep; no matching/near seed23 source was found. The M9-07 Stage 4 archive contains 14 DXFs, including M9-07 outlines and Stage 4 generated review candidates; it contains no seed23-named file and no supplier/vendor specification document. Neither archive provides the missing seed23 original boundary CAD or a genuine supplier stock specification.
+
+The two other archives `NSS-20261208-irregular-evidence-and-derived-CAD.zip` (6,696,613 bytes) and `NSS-AB-historical-source.zip` (1,019,000 bytes) remain **UNINSPECTED**: their exact Library file IDs were resolved, but raw-byte materialization again returned `This Project file does not have an authorized raw-byte materialization path`. No contents claim is made for those two archives.
+
+Result: this supplemental check strengthens the negative inventory for the two accessible archives, but the external production blockers are unchanged. No generator, no source relabeling, no tolerance approval, no G3 work.
