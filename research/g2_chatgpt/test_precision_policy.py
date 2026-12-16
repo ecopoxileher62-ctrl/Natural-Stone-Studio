@@ -46,18 +46,20 @@ class G2PrecisionEvidenceTests(unittest.TestCase):
     def test_g0_120m2_baseline_counts_match_archived_report(self):
         case = self.report["cases"]["G0-A-120m2-seed23"]
         self.assertEqual(case["face_count"], 761)
-        self.assertEqual(case["baseline_histogram"], {"5": 58, "6": 152, "7": 191, "8": 360})
-        self.assertEqual(case["stored_report_histogram"], case["baseline_histogram"])
-        self.assertTrue(case["baseline_matches_stored_report"])
+        self.assertEqual(case["baseline_histogram"], {"5": 64, "6": 162, "7": 207, "8": 328})
+        self.assertEqual(case["stored_report_histograms"]["circular_edges"], case["baseline_histogram"])
+        self.assertTrue(case["baseline_matches_stored_circular_histogram"])
+        self.assertNotEqual(case["stored_report_effective_histogram"], case["baseline_histogram"])
         self.assertEqual(case["baseline_over_eight_count"], 0)
         self.assertEqual(case["baseline_maximum_edges"], 8)
 
     def test_g0_61m2_baseline_counts_match_archived_report(self):
         case = self.report["cases"]["G0-A-61m2-seed23"]
         self.assertEqual(case["face_count"], 389)
-        self.assertEqual(case["baseline_histogram"], {"5": 34, "6": 77, "7": 104, "8": 174})
-        self.assertEqual(case["stored_report_histogram"], case["baseline_histogram"])
-        self.assertTrue(case["baseline_matches_stored_report"])
+        self.assertEqual(case["baseline_histogram"], {"5": 35, "6": 81, "7": 110, "8": 163})
+        self.assertEqual(case["stored_report_histograms"]["circular_edges"], case["baseline_histogram"])
+        self.assertTrue(case["baseline_matches_stored_circular_histogram"])
+        self.assertNotEqual(case["stored_report_effective_histogram"], case["baseline_histogram"])
         self.assertEqual(case["baseline_over_eight_count"], 0)
         self.assertEqual(case["baseline_maximum_edges"], 8)
 
@@ -90,7 +92,7 @@ class G2PrecisionEvidenceTests(unittest.TestCase):
         self.assertFalse(policy["production_approved"])
         self.assertEqual(policy["fields"]["intersection_tolerance_mm"]["candidate"], 0.000001)
         self.assertEqual(policy["fields"]["minimum_seam_length_mm"]["candidate"], 0.01)
-        self.assertIn("not a visual short-seam threshold", policy["fields"]["minimum_seam_length_mm"]["limitation"])
+        self.assertIn("separate style/visual short-seam quality gate", policy["fields"]["minimum_seam_length_mm"]["limitation"])
         self.assertEqual(policy["hard_gate"]["effective_edge_count_minimum"], 5)
         self.assertEqual(policy["hard_gate"]["effective_edge_count_maximum"], 8)
 
