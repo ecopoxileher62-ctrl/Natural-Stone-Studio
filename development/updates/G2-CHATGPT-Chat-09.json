@@ -1,0 +1,20 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-01",
+  "task": "G2-03 fix G1 face schema reference in precision audit test",
+  "branch": "chatgpt/g2-core-20261216",
+  "summary": "Resolve the G1 face schema through its declared $ref in the G2 hard-gate regression test.",
+  "issue": 61,
+  "base_sha": "260e1203e338d7c08b46dbf0266ff9d30426854b",
+  "timestamp": "2026-12-16T03:29:10Z",
+  "files": [
+    "research/g2_chatgpt/test_precision_policy.py",
+    "development/updates/G2-CHATGPT-Chat-09.json"
+  ],
+  "validation": [
+    "CI run 49710270890: 11/12 G2 tests passed; one precision test used an incorrect inline-schema path and raised KeyError.",
+    "Updated the test to resolve the declared G1 $defs.face schema reference; no production schema or gate was changed.",
+    "Rerun pending."
+  ]
+}

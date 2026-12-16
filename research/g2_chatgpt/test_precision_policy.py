@@ -31,7 +31,7 @@ class G2PrecisionEvidenceTests(unittest.TestCase):
     def test_g1_keeps_hard_five_to_eight_effective_edge_gate(self):
         schema = json.loads((G1 / "schemas/generation-result.schema.json").read_text(encoding="utf-8"))
         example = json.loads((G1 / "examples/generation-result.valid.json").read_text(encoding="utf-8"))
-        edge_schema = schema["properties"]["geometry"]["properties"]["faces"]["items"]["properties"]["genuine_effective_edge_count"]
+        edge_schema = schema["$defs"]["face"]["properties"]["genuine_effective_edge_count"]
         self.assertEqual(edge_schema["minimum"], 5)
         self.assertEqual(edge_schema["maximum"], 8)
         changed = json.loads(json.dumps(example))
