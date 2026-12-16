@@ -123,3 +123,5 @@ G2-02 PASS 仅表示诊断适配器的拓扑转换合同成立，不表示生产
 详细材料：`development/records/G2-CHATGPT/G2-03-PRECISION-EVIDENCE-MATRIX.md`；机器可读候选：`research/g2_chatgpt/precision-candidate-evidence.json`。
 
 已审计 G0 现有精度常数和 6 组固定几何敏感性记录；8 份已存 CAD 样本 histogram 完全一致。0.15°/140mm 仅作为候选，不作为已批准生产默认值。coordinate snap 1e-6 仅为单样本诊断；endpoint join 1e-7、chord error 0.01、closure 1e-6、area 1e-5 仍是候选。intersection_tolerance_mm 与 minimum_seam_length_mm 缺乏独立数值依据，保持 unresolved。G1 5–8 硬门不变，九边历史例外不得 clamp 或 promote。
+
+G2-04 已建立独立原生曲线回读审计：从 G0 原始固定 DXF 夹具重建输入，必须与归档 SHA-256 完全一致；用 ezdxf 原实体独立求值 ARC/SPLINE/bulge/CIRCLE 孔洞边界；复核 source handle/span/parameter coverage、边界顶点偏差和 257 点 chord error。该测试只读取/重建 CAD 输入，不运行铺装生成器。

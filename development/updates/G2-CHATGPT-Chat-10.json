@@ -1,0 +1,24 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-01",
+  "task": "G2-04 independent native CAD curve source re-evaluation",
+  "branch": "chatgpt/g2-core-20261216",
+  "summary": "Reconstruct the four fixed G0 source DXFs from their fixture factory, verify exact archived hashes and independently evaluate every mapped native boundary curve against the stored G0 polylines.",
+  "issue": 61,
+  "base_sha": "260e1203e338d7c08b46dbf0266ff9d30426854b",
+  "timestamp": "2026-12-16T03:31:00Z",
+  "files": [
+    "research/g2_chatgpt/native_curve_audit.py",
+    "research/g2_chatgpt/test_native_curve_audit.py",
+    ".github/workflows/governance.yml",
+    "development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md",
+    "development/updates/G2-CHATGPT-Chat-10.json"
+  ],
+  "validation": [
+    "No G0 paving generator is invoked; only original fixed CAD source fixtures and archived G0 geometry/report are read.",
+    "Input DXF bytes must match the archived curve-members.json and geometry.input_sha256 hashes exactly.",
+    "Independent ezdxf entity evaluation measures native curve chord error at 257 samples per boundary segment.",
+    "G2-04 CI pending; no production release claimed."
+  ]
+}
