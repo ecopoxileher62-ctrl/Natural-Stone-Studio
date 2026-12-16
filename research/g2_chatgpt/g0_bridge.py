@@ -463,6 +463,123 @@ def build_g1_boundary(geometry: dict, report: dict) -> dict:
     }
 
 
+def build_g1_boundary_with_native_chords(
+    geometry: dict,
+    report: dict,
+    edge_chord_mappings: dict[int, list[dict]],
+) -> dict:
+    """Build G1 mappings for every sampled polyline chord using native CAD parameters.
+
+    G0 edges may contain multiple native-curve sample points. The frozen G1
+    contract indexes every adjacent ring point pair, so a single mapping per
+    whole G0 edge is incomplete. This adapter requires the original CAD
+    re-evaluation output for every chord and never interpolates parameter
+    values or invents source provenance.
+    """
+    boundary = build_g1_boundary(geometry, report)
+    _, edges, _ = _validate_edges(geometry)
+    rings = _boundary_rings(edges)
+    source_sha = boundary["source_asset_sha256"]
+    mappings = []
+    edge_to_mappings = {}
+    source_coverage: dict[int, list[tuple[float, float]]] = defaultdict(list)
+
+    for ring in rings:
+        segment_index = 0
+        for edge_index, forward in ring["uses"]:
+            edge = edges[edge_index]
+            source_interval = edge.get("source_interval")
+            if not isinstance(source_interval, list) or len(source_interval) != 3:
+                raise MissingProvenanceError(f"boundary edge {edge_index} has no source interval")
+            span_index = int(source_interval[0])
+            edge_start, edge_end = float(source_interval[1]), float(source_interval[2])
+            chord_records = edge_chord_mappings.get(edge_index)
+            expected_chord_count = len(edge["points"]) - 1
+            if not isinstance(chord_records, list) or len(chord_records) != expected_chord_count:
+                raise MissingProvenanceError(
+                    f"boundary edge {edge_index} requires {expected_chord_count} native chord mappings"
+                )
+
+            if not chord_records:
+                raise MissingProvenanceError(f"boundary edge {edge_index} has no native chord mapping")
+            previous = edge_start
+            for chord in chord_records:
+                if int(chord["source_span_index"]) != span_index:
+                    raise G0BridgeError(f"boundary edge {edge_index} chord references a different source span")
+                start = float(chord["source_parameter_start"])
+                end = float(chord["source_parameter_end"])
+                error = float(chord["curve_approximation_chord_error_mm"])
+                if not all(math.isfinite(value) for value in (start, end, error)) or error < 0:
+                    raise G0BridgeError(f"boundary edge {edge_index} has invalid native chord evidence")
+                if abs(start - previous) > _INTERVAL_EPS:
+                    raise G0BridgeError(f"boundary edge {edge_index} native chord parameters have a gap/overlap")
+                previous = end
+            if abs(previous - edge_end) > _INTERVAL_EPS:
+                raise G0BridgeError(f"boundary edge {edge_index} native chord parameters do not cover the edge interval")
+
+            ordered = chord_records if forward else list(reversed(chord_records))
+            edge_mapping_ids = []
+            for local_index, chord in enumerate(ordered):
+                start = float(chord["source_parameter_start"])
+                end = float(chord["source_parameter_end"])
+                if not forward:
+                    start, end = end, start
+                direction = 1 if end > start else -1
+                mapping_id = _uid(source_sha, "source-map-chord", edge_index, local_index)
+                mapping = {
+                    "id": mapping_id,
+                    "ring_role": ring["role"],
+                    "ring_index": ring["ring_index"],
+                    "segment_index": segment_index,
+                    "source_span_index": span_index,
+                    "source_parameter_start": start,
+                    "source_parameter_end": end,
+                    "source_direction": direction,
+                    "curve_approximation_chord_error_mm": float(chord["curve_approximation_chord_error_mm"]),
+                }
+                mappings.append(mapping)
+                edge_mapping_ids.append(mapping_id)
+                source_coverage[span_index].append((min(start, end), max(start, end)))
+                segment_index += 1
+            edge_to_mappings[edge_index] = edge_mapping_ids
+
+        expected_segments = len(ring["coords"]) - 1
+        if segment_index != expected_segments:
+            raise G0BridgeError(
+                f"{ring['role']} ring has {expected_segments} normalized chords but {segment_index} source mappings"
+            )
+
+    for span_index, span in enumerate(boundary["source_spans"]):
+        intervals = sorted(source_coverage.get(span_index, []))
+        if not intervals:
+            raise MissingProvenanceError(f"source span {span_index} is not mapped to normalized chords")
+        cursor = float(span["parameter_domain"][0])
+        for start, end in intervals:
+            if abs(start - cursor) > _INTERVAL_EPS:
+                raise G0BridgeError(f"source span {span_index} has a chord parameter gap/overlap at {cursor}")
+            cursor = end
+        if abs(cursor - float(span["parameter_domain"][1])) > _INTERVAL_EPS:
+            raise G0BridgeError(f"source span {span_index} chord mappings do not cover its full domain")
+
+    region = boundary["regions"][0]
+    expected_mapping_count = len(region["outer_ring"]) + sum(len(hole) for hole in region["holes"])
+    if len(mappings) != expected_mapping_count:
+        raise G0BridgeError(
+            f"G1 ring has {expected_mapping_count} normalized segments but {len(mappings)} source mappings"
+        )
+    region["source_segment_mappings"] = mappings
+    boundary["_diagnostic_evidence"] = {
+        "source_mapping_count": len(mappings),
+        "source_span_count": len(boundary["source_spans"]),
+        "chord_error_value_is_upper_bound": False,
+        "native_curve_re_evaluation_performed": True,
+        "native_chord_mapping_count": len(mappings),
+    }
+    boundary.pop("_diagnostic_edge_to_mapping", None)
+    boundary["_diagnostic_edge_to_mappings"] = edge_to_mappings
+    return boundary
+
+
 
 def attach_synthetic_rectangle_provenance(geometry: dict, report: dict, fixture_path: str | Path) -> tuple[dict, dict]:
     """Attach an explicitly synthetic diagnostic source to an archived rectangle.
