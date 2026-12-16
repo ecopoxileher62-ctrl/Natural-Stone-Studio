@@ -79,7 +79,7 @@ G1 Engine Port v1.0 是唯一接口合同。G2 的目标是把已通过的 G0 �
 | G2-03 生产精度/有效边政策 | DONE / PASS（候选证据包；非生产批准） |
 | G2-04 原生 CAD 来源映射 | DONE / PASS（四类固定原始 CAD 回读） |
 | G2-05 原料请求绑定 | DONE / PASS（请求/结果绑定诊断适配范围；真实厂家与生产 runtime 仍 NOT VERIFIED） |
-| G2-06 回归与放行 | IN PROGRESS（10项集成回归已实现，等待本次CI实跑） |
+| G2-06 回归与放行 | DONE / PASS（CI #49718517010：10项新增集成测试、G2总回归59项全部通过；G2总体仍NOT VERIFIED） |
 
 ## 8. 关键远端入口
 - G0 PR #58: https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/pull/58
@@ -182,3 +182,18 @@ G2-06 对 G2-01～05 做统一集成回归，检查桥接、source provenance、
 严格不调用 G0 generator、不重生成 ABCDE、不修改 G0/G1 冻结资产/schema/生产容差；不进行 seed 或参数扫描。合成来源和供应商数据只用于诊断/单测，不能作为生产证据。
 
 本次新增测试已推送分支；GitHub Actions 实际运行尚待 PR 检查，当前 G2-06 状态保持 IN PROGRESS / NOT VERIFIED，不提前宣告通过。完整记录见 G2-06 报告。
+
+
+## 17. G2-06 集成回归实跑结果（2026-12-16）
+
+G2-06 报告：`development/records/G2-CHATGPT/G2-06-INTEGRATED-REGRESSION-REPORT.md`。  
+GitHub Actions Run #49718517010，commit `ce3bb3a5a2c175c6ef7dc2b59ce41689da87f6f5`，结论 SUCCESS。
+
+- G2 全套回归 59/59 PASS，其中 G2-06 新增集成测试 10/10 PASS（22.930s）。
+- G1 schema validator PASS。
+- Governance integrity PASS；Recovery integrity PASS（CRC、223 项源码清单、64 项 wheel 文件校验）。
+- Governance unit tests 30/30 PASS（1.509s）。
+- Named attribution PASS：18 份署名日志覆盖 47 个变更路径。
+- 本轮无失败实体/坐标，无修复重试；没有运行生成器、没有重生成 ABCDE、没有修改 G0/G1 冻结资产。
+
+**G2-06 回归工作包关闭为 DONE/PASS；G2 总体仍 NOT VERIFIED，G3 仍 BLOCKED。** 生产放行尚缺：九项精度值正式批准、120m² 原始 CAD provenance（不得用 synthetic fixture 替代）、真实供应商规格与证明，以及真实 G0→G1 生产 runtime 证据。G2-06 的 CI 通过不等于这些生产条件已满足。
