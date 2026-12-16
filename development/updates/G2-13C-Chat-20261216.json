@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-16T17:29:00+08:00",
+  "executor": "ChatGPT",
+  "development_endpoint": "Chat",
+  "session_id": "not_exposed_by_platform",
+  "task": "G2-13C independent four-fixture precision artifact audit",
+  "issue": 61,
+  "pull_request": 70,
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "base_sha": "3071269117c9f99fd860a749ad64a44854ff22d7",
+  "commits": [
+    "aafe69d189cf4073ea6490f8914e77c520002c7b",
+    "af9d4bd893fb6eba14d37aec3d4313d9ee13cba4",
+    "73a540603dfbd6abb097b33ab154f9b44fafa4be"
+  ],
+  "changed_paths": [
+    "research/g2_chatgpt/precision_artifact_audit.py",
+    "research/g2_chatgpt/test_precision_artifact_audit.py",
+    "development/records/G2-CHATGPT/G2-13C-FOUR-FIXTURE-PRECISION-AUDIT.md"
+  ],
+  "summary": "Added a reproducible fail-closed auditor and regression test; independently downloaded and checked four G2-12 Actions artifacts and original CAD hashes; audited G1 face cycles, seam ownership/direction, face areas, genuine edge counts, native chord error, node displacement, and near nonadjacent seams. No G0/G1 source or geometry changed.",
+  "verification": {
+    "four_artifact_zip_sha256": "PASS",
+    "eight_inner_output_hashes_per_fixture": "PASS",
+    "source_sha_binding": "PASS",
+    "one_generator_invocation_each": "PASS",
+    "153_faces_5_to_8": "PASS",
+    "seam_ownership_and_closed_faces": "PASS",
+    "max_chord_error_mm": 0.0049455666727136124,
+    "max_boundary_node_displacement_mm": 0.0049277601792665,
+    "all_nine_production_tolerances": "NOT APPROVED",
+    "automated_repo_test": "NOT RUN IN REPOSITORY ENVIRONMENT; standalone audit performed against downloaded artifact bytes"
+  },
+  "limitations": [
+    "Actions artifact ZIPs are temporary and were not durably uploaded into repository; exact IDs and SHA-256 are recorded.",
+    "No original A-120m2-seed23 CAD recovered.",
+    "No genuine supplier stock/height document verified.",
+    "G2 remains NOT VERIFIED; G3 BLOCKED."
+  ],
+  "next": "G2-13D focused provenance and supplier-document inventory; no production tolerance approval or generator run."
+}
