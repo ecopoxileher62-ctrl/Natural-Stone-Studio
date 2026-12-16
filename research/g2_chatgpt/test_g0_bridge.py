@@ -16,7 +16,10 @@ G1 = ROOT / "architecture/G1"
 
 class G0BaselineBridgeTests(unittest.TestCase):
     def test_generated_request_uses_uuid_profile_id_and_strict_formats(self):
-        geometry, report = load_case("arc")
+        geometry, report = load_case(
+            G0 / "G0-LIVE-REGION/solved/arc/geometry.json",
+            G0 / "G0-LIVE-REGION/solved/arc/report.json",
+        )
         boundary = build_g1_boundary(geometry, report)
         request_schema = json.loads((G1 / "schemas/generation-request.schema.json").read_text(encoding="utf-8"))
         request_example = json.loads((G1 / "examples/generation-request.valid.json").read_text(encoding="utf-8"))
