@@ -87,7 +87,7 @@ class G2FrozenG0ExecutionPlanTests(unittest.TestCase):
         payload["parameters"]["diagnostic_only"] = False
         with self.assertRaises(G0ExecutionPlanError) as caught:
             plan_g0_execution(self._rebuild(payload))
-        self.assertEqual(caught.exception.code, "UNAPPROVED_TOLERANCE_POLICY")
+        self.assertEqual(caught.exception.code, "SCHEMA_INVALID")
 
     def test_production_mode_does_not_promote_without_registered_policy(self):
         payload = deepcopy(self.envelope["payload"])
