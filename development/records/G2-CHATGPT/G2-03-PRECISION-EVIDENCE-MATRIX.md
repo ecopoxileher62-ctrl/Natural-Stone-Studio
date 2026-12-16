@@ -69,3 +69,12 @@ G1 schema 仍明确要求 genuine_effective_edge_count 为 5–8。G2 不修改 
 ## 6. 放行状态
 
 G2-03 尚未 PASS。原因不是形态或生成器不稳定，而是生产容差合同仍缺两个独立数值依据，且其余候选还需要 G2-04 的原生曲线独立复测。G2 overall 继续 NOT VERIFIED。
+
+
+## 7. CI / G2-04 增补证据
+
+- Static precision evidence audit: GitHub Actions Run #49710384342 — SUCCESS (12 G2 tests).
+- Native CAD re-evaluation: Run #49711005491 — SUCCESS (13 G2 tests; 30 governance tests; full workflow PASS).
+- 四份原始 DXF 均从 `G0-LIVE-REGION/curves.zip` 原样提取，SHA-256 与 `curve-members.json` 及 geometry.input_sha256 完全匹配。
+- 257 点/边界段独立测量：ARC 0.0099683643mm、bulge 0.0099124184mm、hole 0.0099347315mm、SPLINE 0.0074296185mm；最大端点偏差 2.73e-12mm。
+- 0.01mm 仍是候选值而非生产批准值；四份固定样本不能证明任意客户 CAD 均满足。

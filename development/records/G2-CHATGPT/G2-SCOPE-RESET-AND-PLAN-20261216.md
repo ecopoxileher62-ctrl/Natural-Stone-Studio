@@ -76,7 +76,7 @@ G1 Engine Port v1.0 是唯一接口合同。G2 的目标是把已通过的 G0 �
 | G2-00 范围重置与证据基线 | DONE |
 | G2-01 G0 基线适配与数据溯源 | DONE / PASS（仅G2-01范围） |
 | G2-02 G1 规范拓扑转换 | DONE / PASS（诊断适配范围） |
-| G2-03 生产精度/有效边政策 | IN PROGRESS（候选证据；2项未决） |
+| G2-03 生产精度/有效边政策 | IN PROGRESS（候选审计通过；2项未决） |
 | G2-04 原生 CAD 来源映射 | PENDING |
 | G2-05 原料请求绑定 | PENDING |
 | G2-06 回归与放行 | PENDING |
@@ -125,3 +125,11 @@ G2-02 PASS 仅表示诊断适配器的拓扑转换合同成立，不表示生产
 已审计 G0 现有精度常数和 6 组固定几何敏感性记录；8 份已存 CAD 样本 histogram 完全一致。0.15°/140mm 仅作为候选，不作为已批准生产默认值。coordinate snap 1e-6 仅为单样本诊断；endpoint join 1e-7、chord error 0.01、closure 1e-6、area 1e-5 仍是候选。intersection_tolerance_mm 与 minimum_seam_length_mm 缺乏独立数值依据，保持 unresolved。G1 5–8 硬门不变，九边历史例外不得 clamp 或 promote。
 
 G2-04 已建立独立原生曲线回读审计：从 G0 原始固定 DXF 夹具重建输入，必须与归档 SHA-256 完全一致；用 ezdxf 原实体独立求值 ARC/SPLINE/bulge/CIRCLE 孔洞边界；复核 source handle/span/parameter coverage、边界顶点偏差和 257 点 chord error。该测试只读取/重建 CAD 输入，不运行铺装生成器。
+
+## 12. G2-04 原生 CAD 曲线独立回读报告
+
+报告：`development/records/G2-CHATGPT/G2-04-NATIVE-CAD-READBACK-REPORT.md`；CI Run #49711005491（commit `5dcfa7af8be4f4d334bc39e508082b5b8eab0a3b`）完整成功。
+
+从 `G0-LIVE-REGION/curves.zip` 提取四份原始 CAD DXF，并分别与 `curve-members.json` 及 G0 geometry.input_sha256 完全匹配；通过 ezdxf 原实体独立求值 257 点/边界段。ARC/SPLINE/bulge/孔洞四类 source intervals 全覆盖，最大原生顶点偏差 2.96e-12 mm，最大端点偏差 2.73e-12 mm，最大弦差 0.0099684 mm，均满足既有 0.01 mm 候选界限。无铺装生成；G0 报告仍 diagnostic_only=true、production_released=false。
+
+G2-04 PASS 只覆盖这四份固定 CAD 输入，不代表任意客户 CAD 或生产软件运行时已通过。

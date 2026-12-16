@@ -15,7 +15,7 @@
 | MIG-006 保护与真实多端同步 | #7 | PARTIAL | main保护已实测PASS（PR/直推拒绝证据见governance/BRANCH-PROTECTION-VERIFICATION.md）；治理CI已通过；三端独立接入仍未验证 |
 | REPO-02 治理加固 | #13 | PASS（PR #14） | 校验反例、状态清理、端点登记和接续指令 |
 | G1 架构与接口 | 待G0放行后建任务 | BLOCKED | 总工整体验收 |
-| G2：G0→G1 Engine Port 桥接 | #61 | IN PROGRESS（ChatGPT / Chat；G2-01/02 PASS） | G2-01只读适配/溯源、G2-02规范拓扑诊断转换已通过CI；当前推进G2-03生产精度政策。仍不重开G0形态/ABCDE；G2-03至06完成后提交整体技术验收 |
+| G2：G0→G1 Engine Port 桥接 | #61 | IN PROGRESS（ChatGPT / Chat；G2-01/02 PASS） | G2-01只读适配、G2-02规范拓扑诊断转换、G2-04原生CAD曲线复核已通过CI；G2-03生产精度政策仍有2项未决，后续推进G2-05加工约束绑定。仍不重开G0形态/ABCDE；全部工作包完成后提交整体技术验收 |
 | G3 通用生成与几何 | 待G2放行 | BLOCKED | 多边界、120m²及固定回归集 |
 | G4 五图独立视觉 | 待G3放行 | BLOCKED | 逐图用户视觉批准 |
 | G5 加工与施工图 | 待G4放行 | BLOCKED | 单块/批量加工、编号大样DXF统计一致 |

@@ -30,7 +30,7 @@
         "development/records/G0-LIVE-REGION/CURVES.md",
         "development/records/G0-LIVE-REGION/verify_curve_contacts.py"
       ],
-      "limitation": "Existing fixed CAD fixtures and 257-point independent curve samples; G2-04 must independently rerun native curve evaluation in the current adapter."
+      "limitation": "Four exact original CAD source DXFs were independently re-evaluated at 257 samples per boundary segment in G2-04; maximum measured deviation was 0.0099683643 mm. Still candidate only: fixed fixture set, not arbitrary production CAD."
     },
     "closure_tolerance_mm": {
       "candidate": 0.000001,
@@ -109,6 +109,37 @@
         "development/records/G0-LIVE-REGION/CURVES.md"
       ],
       "not_a_replacement_for": "curve_approximation_chord_error_mm"
+    },
+    "native_curve_readback": {
+      "status": "independently_rechecked",
+      "ci_run": 49711005491,
+      "source_archive": "development/records/G0-LIVE-REGION/curves.zip",
+      "cases": {
+        "arc": {
+          "max_chord_error_mm": 0.009968364306614947,
+          "max_vertex_error_mm": 2.0463630789890885e-12,
+          "boundary_edges": 30
+        },
+        "bulge": {
+          "max_chord_error_mm": 0.009912418427973777,
+          "max_vertex_error_mm": 2.9558577807620168e-12,
+          "boundary_edges": 32
+        },
+        "hole": {
+          "max_chord_error_mm": 0.009934731468790946,
+          "max_vertex_error_mm": 5.084229945850415e-13,
+          "boundary_edges": 50
+        },
+        "spline": {
+          "max_chord_error_mm": 0.007429618524608897,
+          "max_vertex_error_mm": 6.431098710768743e-13,
+          "boundary_edges": 38
+        }
+      },
+      "max_endpoint_error_mm": 2.7284841053187847e-12,
+      "all_original_sha256_match": true,
+      "all_source_intervals_covered": true,
+      "production_approved": false
     }
   },
   "semantic_edge_sensitivity": {
@@ -167,5 +198,5 @@
     "g1_schema_maximum": 8,
     "action_for_archived_nine_edge_exception": "Preserve original geometry and record as not promotable under the current production gate; never clamp the count or silently change the threshold."
   },
-  "decision": "No production tolerance policy is approved by this evidence package. Two fields remain unresolved; candidate values must not be copied into production requests. Existing G1 example tolerance values remain fixture-only."
+  "decision": "No production tolerance policy is approved by this evidence package. Two fields remain unresolved; candidate values must not be copied into production requests. Existing G1 example tolerance values remain fixture-only. Native curve candidate 0.01mm now has stronger fixed-fixture evidence but is not a universal production approval."
 }
