@@ -60,6 +60,14 @@ class G2NativeBoundaryRuntimeTests(unittest.TestCase):
                 self.assertEqual(native["input_sha256"], evidence["source_sha256"])
                 self.assertEqual(native["source_interval_coverage"], "PASS")
                 self.assertTrue(evidence["production_released"] is False)
+                region_request = request["payload"]["regions"][0]
+                mappings = region_request["source_segment_mappings"]
+                normalized_segment_count = len(region_request["outer_ring"]) + sum(len(hole) for hole in region_request["holes"])
+                self.assertEqual(len(mappings), normalized_segment_count)
+                self.assertLessEqual(
+                    max(item["curve_approximation_chord_error_mm"] for item in mappings),
+                    native["recorded_chord_limit_mm"] + 1e-9,
+                )
 
                 messages = run_worker(request)
                 lifecycle = consume_lifecycle(request, messages)
