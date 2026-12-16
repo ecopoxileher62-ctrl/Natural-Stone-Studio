@@ -14,11 +14,21 @@ from jsonschema import Draft202012Validator, FormatChecker
 from fabrication_binding import make_request_envelope, verify_envelope_pair
 from job_lifecycle import EngineJobLifecycle
 from g0_bridge import validate_g1_result_semantics
+from g0_generation_runtime import build_source_only_g1_boundary
+from g0_execution_plan import read_source_asset_bytes
 from native_boundary_runtime import (
     ROOT,
     _candidate_tolerance_policy,
     build_native_generation_request,
     handle_transport_request,
+)
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+from validate_g1_schemas import (
+    check_result_request_binding,
+    check_result_semantics,
+    check_result_source_mapping,
+    source_mapping_index,
 )
 
 WORKER = ROOT / "research" / "g2_chatgpt" / "native_boundary_runtime.py"
@@ -66,8 +76,17 @@ class G211FixedG0GenerationRuntimeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         _, base, cls.request_evidence = build_native_generation_request("arc")
+        _, source_bytes = read_source_asset_bytes(ARC_SHA256)
+        candidate_policy = _candidate_tolerance_policy()
+        source_boundary, cls.source_boundary_evidence = build_source_only_g1_boundary(
+            source_bytes,
+            ARC_SHA256,
+            base["payload"]["boundary"],
+            float(candidate_policy["values"]["curve_approximation_chord_error_mm"]),
+        )
         payload = deepcopy(base["payload"])
-        payload["tolerance_policy"] = _candidate_tolerance_policy()
+        payload["boundary"] = source_boundary
+        payload["tolerance_policy"] = candidate_policy
         cls.request = _request_with_payload(base, payload)
 
         configured_output = os.environ.get(OUTPUT_ENV)
@@ -122,6 +141,17 @@ class G211FixedG0GenerationRuntimeTests(unittest.TestCase):
         self.assertLessEqual(float(self.g0_report["overlap_mm2"]), 1e-3)
         self.assertLessEqual(abs(float(self.g0_report["area_error_mm2"])), 1e-3)
 
+    def test_g1_request_boundary_is_rebuilt_from_original_native_cad_only(self):
+        evidence = self.source_boundary_evidence
+        self.assertEqual(evidence["source_sha256"], ARC_SHA256)
+        self.assertTrue(evidence["native_source_reopened"])
+        self.assertTrue(evidence["native_parameter_intervals_recomputed"])
+        self.assertEqual(evidence["source_span_coverage"], "PASS")
+        self.assertGreater(evidence["source_mapping_count"], 0)
+        transform = self.request["payload"]["boundary"]["source_to_project_transform"]
+        self.assertEqual(set(transform), {"transform_id", "matrix_3x3"})
+        self.assertEqual(transform["matrix_3x3"][2], [0.0, 0.0, 1.0])
+
     def test_g0_native_cad_source_and_every_boundary_chord_are_reverified(self):
         self.assertEqual(self.manifest["source_sha256"], ARC_SHA256)
         self.assertTrue(self.manifest["source_worker_revalidation"]["native_source_reopened"])
@@ -143,8 +173,22 @@ class G211FixedG0GenerationRuntimeTests(unittest.TestCase):
         errors = list(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(self.result))
         self.assertEqual(errors, [])
         topology = validate_g1_result_semantics(self.result)
+        check_result_semantics(self.result, self.request["payload"])
+        check_result_request_binding(self.result, self.request["payload"], self.request)
         self.assertEqual(topology, self.manifest["g1_topology"])
         self.assertEqual(topology["faces"], 38)
+        reconciliation = self.manifest["g1_boundary_reconciliation"]
+        self.assertEqual(reconciliation["method"], "source-only-request-ring-node-reconciliation-v1")
+        self.assertTrue(reconciliation["all_shared_seam_endpoints_updated_by_canonical_node_id"])
+        self.assertTrue(reconciliation["g1_boundary_matches_request_ring"])
+        self.assertLessEqual(
+            reconciliation["max_boundary_node_displacement_mm"],
+            self.request["payload"]["tolerance_policy"]["values"]["curve_approximation_chord_error_mm"] + 1e-9,
+        )
+        self.assertEqual(
+            reconciliation["adjusted_boundary_edge_count"],
+            self.manifest["g0_boundary_edge_count"],
+        )
         self.assertTrue(topology["unique_seams_two_sided"])
         self.assertTrue(topology["boundary_segments_single_owner"])
         self.assertTrue(topology["grade_area_conserved"])
@@ -155,26 +199,57 @@ class G211FixedG0GenerationRuntimeTests(unittest.TestCase):
         self.assertEqual(len(self.result["seed_execution"]["seed_attempts"]), 1)
         self.assertEqual(self.result["diagnostics"]["metrics"]["source_provenance_mode"], "native_original_cad")
 
-    def test_g1_result_boundary_segments_bind_one_to_one_to_native_request_mappings(self):
-        mappings = {
-            item["id"]: item
-            for item in self.request["payload"]["boundary"]["regions"][0]["source_segment_mappings"]
-        }
+    def test_g1_result_boundary_segments_cover_each_native_request_mapping_exactly_once(self):
+        mappings = source_mapping_index(self.request["payload"])
+        check_result_source_mapping(self.result, self.request["payload"])
         segments = self.result["geometry"]["boundary_segments"]
-        self.assertEqual(len(segments), len(mappings))
+        self.assertGreaterEqual(len(segments), len(mappings))
         self.assertEqual({item["source_mapping_id"] for item in segments}, set(mappings))
         self.assertEqual(len({item["id"] for item in segments}), len(segments))
+        by_mapping = {}
         for segment in segments:
-            mapping = mappings[segment["source_mapping_id"]]
-            self.assertEqual(segment["source_span_index"], mapping["source_span_index"])
-            self.assertEqual(segment["source_parameter_start"], mapping["source_parameter_start"])
-            self.assertEqual(segment["source_parameter_end"], mapping["source_parameter_end"])
-            self.assertEqual(segment["source_direction"], mapping["source_direction"])
-            self.assertLessEqual(
-                segment["curve_approximation_chord_error_mm"],
-                mapping["curve_approximation_chord_error_mm"] + 1e-12,
+            by_mapping.setdefault(segment["source_mapping_id"], []).append(segment)
+        for mapping_id, mapping in mappings.items():
+            pieces = sorted(
+                by_mapping[mapping_id],
+                key=lambda item: min(item["source_parameter_start"], item["source_parameter_end"]),
             )
-            self.assertEqual(len(segment["coordinates"]), 2)
+            expected_start = min(mapping["source_parameter_start"], mapping["source_parameter_end"])
+            expected_end = max(mapping["source_parameter_start"], mapping["source_parameter_end"])
+            cursor = expected_start
+            for segment in pieces:
+                self.assertEqual(segment["source_span_index"], mapping["source_span_index"])
+                self.assertEqual(segment["source_direction"], mapping["source_direction"])
+                low = min(segment["source_parameter_start"], segment["source_parameter_end"])
+                high = max(segment["source_parameter_start"], segment["source_parameter_end"])
+                self.assertAlmostEqual(low, cursor, delta=1e-9)
+                self.assertGreater(high, low)
+                self.assertLessEqual(high, expected_end + 1e-9)
+                self.assertLessEqual(
+                    segment["curve_approximation_chord_error_mm"],
+                    mapping["curve_approximation_chord_error_mm"] + 1e-9,
+                )
+                self.assertEqual(len(segment["coordinates"]), 2)
+                for coordinate, parameter in (
+                    (segment["coordinates"][0], segment["source_parameter_start"]),
+                    (segment["coordinates"][-1], segment["source_parameter_end"]),
+                ):
+                    fraction = (parameter - mapping["source_parameter_start"]) / (
+                        mapping["source_parameter_end"] - mapping["source_parameter_start"]
+                    )
+                    expected = [
+                        mapping["ring_start"][axis]
+                        + fraction * (mapping["ring_end"][axis] - mapping["ring_start"][axis])
+                        for axis in range(2)
+                    ]
+                    for actual_value, expected_value in zip(coordinate, expected):
+                        self.assertAlmostEqual(actual_value, expected_value, delta=1e-8)
+                cursor = high
+            self.assertAlmostEqual(cursor, expected_end, delta=1e-9)
+        self.assertEqual(
+            self.manifest["g1_result_segment_count"],
+            len(segments),
+        )
 
     def test_request_and_result_envelopes_are_bound_to_the_same_jcs_digest_and_job(self):
         envelope = json.loads((self.output_dir / "g1-result-envelope.json").read_text(encoding="utf-8"))
@@ -203,6 +278,7 @@ class G211FixedG0GenerationRuntimeTests(unittest.TestCase):
         required = (
             "input-source.dxf",
             "g0-geometry.json",
+            "g1-reconciled-geometry.json",
             "g0-report.json",
             "g0-network.dxf",
             "g1-generation-request.json",

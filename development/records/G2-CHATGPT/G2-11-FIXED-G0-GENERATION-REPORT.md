@@ -7,7 +7,7 @@ PR: #70
 Branch: `chatgpt/g2-core-20261216-r2`  
 Base implementation commit: `bfad61b688a6f5bdd53c806fcfc6cdd643e55fce`
 
-Status: **IMPLEMENTED — WAITING FOR FIRST FULL-HEAD CI EXECUTION. No G2-11 PASS is claimed yet.**
+Status: **IMPLEMENTED — SOURCE-ONLY BOUNDARY RECONCILIATION AWAITING FULL-HEAD CI. No G2-11 PASS is claimed yet.**
 
 ## Fixed execution scope
 
@@ -58,3 +58,43 @@ GitHub Actions Run #49741107274 failed during G1 operation dispatch before the G
 Correction: `native_boundary_runtime.py` now routes `generate` requests directly to the dedicated frozen generation-request schema and validates the completed payload against the dedicated generation-result schema. Other operations continue using the operation-payload selector. The new integration test name for the capabilities response was also corrected to describe its fixed diagnostic generation capability.
 
 The CI run executed 102 G2 tests and reported one error in the new G2-11 test class setup; the remaining suite tests completed. The failure artifact was uploaded (Artifact ID `16972955300`, 997 bytes, ZIP SHA-256 `787a537f48972883bfd5976e1e6db94fc6421dd01826fde9479f92660d89241c`). It contains the pre-invocation failure evidence only. The corrected full-head CI run is pending; G2-11 remains NOT VERIFIED.
+
+
+## CI history and failure evidence
+
+### Run #49741107274 — schema routing failed before G0 invocation
+
+The first attempt failed because the generic operation-schema selector looked for a nonexistent `generateRequest` entry in `operation-payloads.schema.json`. G1 v1.0 defines generation request/result payloads in the dedicated frozen `generation-request.schema.json` and `generation-result.schema.json`. The worker failed closed with `generator_invoked=false`; no G0 geometry was generated. The dedicated-schema routing correction was committed without changing the G1 schemas.
+
+### Run #49741563100 — G0 executed once; archived segmentation mismatch
+
+The second attempt invoked G0 once on the fixed ARC/A/43/38 case and passed the G0 local gate. Fresh output contained 38 faces, 119 total edges, 29 boundary edges / 142 boundary chords, zero four-way and near-four-way junctions, zero area error and no local violations. G1 rejected the conversion because the request had been built from archived G0 segmentation (144 mappings). This showed the request boundary must not be derived from a previous G0 output.
+
+### Run #49741752559 — same old mapping path, captured evidence
+
+This run used commit `f1d5952d8af364a60a04f3c14863ca02eea762f0`, which predates the source-only request-boundary implementation described below. It repeated the old `G1_REQUEST_RESULT_BOUNDARY_MISMATCH` (fresh 142 mappings versus archived request 144). It is not a test of the current source-only reconciliation patch.
+
+GitHub Actions artifact:
+- Run: [#49741752559](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49741752559)
+- Artifact ID: `16972922122`
+- Artifact size: 154,673 bytes
+- ZIP SHA-256: `9c394e096dffca65825c9f85fc17e7528cf04b560d7e644537440d6529a9caf4`
+- The artifact includes the original CAD input, G0 geometry/report/DXF, worker failure, job transcript and generated preview. The preview is not used as an acceptance reference.
+
+## Source-only request boundary and exact G1 ring reconciliation
+
+The request boundary is rebuilt from the original ARC CAD entities and source spans, not from archived G0 output. It uses the same native FINE sampling and worker-derived project origin as the frozen G0 source reader. The transform object contains only the fields allowed by the frozen G1 schema.
+
+Fresh G0 edges are mapped onto those immutable source intervals. Each G1 result boundary segment is a portion of the request-ring chord; it carries the corresponding native source interval and independently measured 257-sample curve deviation. Mapping coverage must be exact, gap-free and overlap-free.
+
+The adapter then creates a separate G1 geometry copy:
+1. Map each generated boundary contact node to the request chord at its native source parameter.
+2. Require all adjacent source spans to agree at shared corner nodes.
+3. Move every incident shared-seam endpoint by canonical node ID, preserving one shared seam object.
+4. Rebuild each boundary edge from its ordered request-ring chord pieces.
+5. Reject any node movement above the request chord-error tolerance.
+6. Keep original `g0-geometry.json`, `g0-report.json` and `g0-network.dxf` unchanged; save `g1-reconciled-geometry.json` separately.
+
+The G1 result is then validated with the frozen generation-result schema, full G1 semantic checks, source-mapping interval checks, polygon coverage/overlap/area checks, and request/result envelope digest binding. The test also asserts that each result segment endpoint lies on its exact request chord.
+
+This approach addresses the geometric reason a strict (10^{-5},mathrm{mm}^2) area gate cannot accept two different polygonal approximations of the same native curve. It does not relax that gate or modify G0. The source-only reconstruction and reconciliation implementation has not yet passed full-head CI; no G2-11 PASS is claimed.

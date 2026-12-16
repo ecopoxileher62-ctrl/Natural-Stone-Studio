@@ -166,3 +166,23 @@ python3 -m unittest research.g2_chatgpt.test_g0_generation_runtime -v
 ```
 
 The fixed-run integration is included in the full G2 CI suite. Current G2-11 status is pending the first full-head CI execution; see `development/records/G2-CHATGPT/G2-11-FIXED-G0-GENERATION-REPORT.md`.
+
+
+## G2-11 — fixed native-CAD diagnostic generation and G1 result conversion
+
+The G1 worker exposes `generate` only for one fixed diagnostic case: original ARC CAD SHA, style A, seed 43, 38 pieces, historical 1170×570 mm net and one direct `curve_trial.py --worker` invocation. It does not retry, scan seeds, alter G0, or claim production release.
+
+The immutable G1 request boundary is reconstructed from the original CAD entities and native source spans alone. The worker reopens the same source bytes and independently rebuilds the boundary, affine source-to-project transform and per-chord mappings. Fresh G0 boundary intervals are intersected with the request mappings; a request mapping may be split at G0 face contacts, but every mapping interval must be covered exactly once.
+
+The G0 generator and the source-only G1 request can use different chord subdivisions even though both approximate the same original CAD curve. To prevent that harmless subdivision difference from becoming a false area-conservation failure, the G1 adapter reconciles the generated outer boundary to the exact immutable request ring:
+- each generated boundary contact node is mapped to the corresponding request-ring chord point at its native source parameter;
+- every incident shared seam endpoint is moved through the same canonical G0 node ID;
+- each boundary edge is rebuilt from the request-ring chord pieces;
+- the maximum node movement must stay within the request's curve-approximation chord-error tolerance;
+- original G0 geometry/report/DXF remain untouched and are retained separately from `g1-reconciled-geometry.json`.
+
+The result is rejected if native source intervals, request mappings, boundary nodes, face cycles, shared seams, area coverage, or result-envelope digest do not reconcile. Full G1 schema and semantic checks run against the reconciled geometry. The reconciliation is a bounded adapter operation, not a modification to the frozen G0 generator.
+
+The first two integration attempts exposed, in order, a dedicated-schema routing omission and an invalid dependency on archived G0 edge segmentation. Run #49741752559 repeated the old mapping failure on commit `f1d5952`; it predates the source-only mapping and boundary-reconciliation changes now prepared for the next head. The exact CI artifact is retained by GitHub Actions (artifact ID `16972922122`, SHA-256 `9c394e096dffca65825c9f85fc17e7528cf04b560d7e644537440d6529a9caf4`). Its generated preview image is diagnostic output only and is not a visual acceptance reference.
+
+Current status: implementation prepared; next full-head CI must prove the complete G0→G1 path. G2-11 and overall G2 remain NOT VERIFIED until that run and its evidence are inspected. Production QA remains NOT VERIFIED.

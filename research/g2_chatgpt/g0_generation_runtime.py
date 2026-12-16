@@ -6,6 +6,7 @@ geometry to production.
 """
 from __future__ import annotations
 
+from collections import defaultdict
 from copy import deepcopy
 from hashlib import sha256
 from importlib import metadata
@@ -22,14 +23,10 @@ import numpy as np
 import rfc8785
 from jsonschema import Draft202012Validator, FormatChecker
 from shapely.geometry import LineString, Point
+from shapely.geometry.polygon import orient
 
 from fabrication_binding import make_result_envelope, verify_envelope_pair
-from g0_bridge import (
-    G0BridgeError,
-    build_g1_boundary_with_native_chords,
-    build_g1_result,
-    validate_g1_result_semantics,
-)
+from g0_bridge import _uid, build_g1_result, validate_g1_result_semantics
 from g0_execution_plan import (
     G0ExecutionPlanError,
     G0,
@@ -127,49 +124,277 @@ def _source_manifest() -> tuple[list[dict], str, dict]:
     return manifest, build_sha, versions
 
 
-def _verify_original_source_payload(payload: dict) -> dict:
-    """Use the existing worker trust-boundary check on the nested G1 boundary."""
-    from native_boundary_runtime import _verify_native_source_payload
+def build_source_only_g1_boundary(source_bytes: bytes, source_sha: str, template_boundary: dict, chord_error_limit_mm: float | None = None) -> tuple[dict, dict]:
+    """Build the immutable G1 input boundary from original CAD only.
 
-    boundary = payload["boundary"]
-    native_payload = {
-        "source_asset_sha256": boundary["source_asset_sha256"],
-        "source_units": boundary["source_units"],
-        "source_to_project_transform": boundary["source_to_project_transform"],
-        "source_entities": boundary["source_entities"],
-        "source_spans": boundary["source_spans"],
-        "regions": boundary["regions"],
-    }
-    return _verify_native_source_payload(native_payload)
+    It intentionally does not use archived or fresh G0 face segmentation.
+    The source ring is normalized from native entities/spans and sampled at
+    the native FINE chord tolerance, so a generator's face contacts cannot
+    change the request boundary or its source-mapping IDs.
+    """
+    import tempfile
+
+    if sha256(source_bytes).hexdigest() != source_sha:
+        raise G0GenerationRuntimeError("SOURCE_ASSET_SHA_MISMATCH", "Source-only boundary builder received bytes with a different SHA-256")
+    if template_boundary.get("source_asset_sha256", "").lower() != source_sha.lower():
+        raise G0GenerationRuntimeError("SOURCE_BOUNDARY_SHA_MISMATCH", "Boundary template is not bound to the requested original CAD SHA-256")
+    if template_boundary.get("source_units") != "mm":
+        raise G0GenerationRuntimeError("SOURCE_UNITS_UNSUPPORTED", "G2-11 source-only boundary normalization requires millimetres")
+
+    with tempfile.TemporaryDirectory(prefix="nss-g2-11-source-boundary-") as tmp:
+        source_path = Path(tmp) / "source.dxf"
+        source_path.write_bytes(source_bytes)
+        document = ezdxf.readfile(source_path)
+        if document.units != 4:
+            raise G0GenerationRuntimeError("G0_SOURCE_UNITS_INVALID", "Original native CAD source is not declared in millimetres")
+        entities = list(document.modelspace())
+        native = _load_module("g2_g11_source_boundary_native", G0 / "native.py")
+        curves = native.collect(entities)
+        domain, coarse_segments = native.outline(curves)
+        # Match the frozen G0 native-CAD entry: project-local origin is the
+        # lower-left of the original source domain, not a client-supplied transform.
+        origin = np.asarray(domain.bounds[:2], dtype=float)
+        ox, oy = float(origin[0]), float(origin[1])
+        transform = {
+            "transform_id": _uid(source_sha, "source-to-project", ox, oy),
+            "matrix_3x3": [[1.0, 0.0, -ox], [0.0, 1.0, -oy], [0.0, 0.0, 1.0]],
+        }
+
+        def point_key(point):
+            return tuple(round(float(value), 7) for value in point)
+
+        segment_lookup: dict[frozenset, list[tuple]] = defaultdict(list)
+        for segment_index, (p0, p1, span_index, t0, t1) in enumerate(coarse_segments):
+            key = frozenset((point_key(p0), point_key(p1)))
+            segment_lookup[key].append((segment_index, p0, p1, int(span_index), float(t0), float(t1)))
+        used_coarse_segments = set()
+        coverage: list[list[tuple[float, float]]] = [[] for _ in curves]
+        mappings = []
+        ring_outputs = []
+        max_vertex_error = 0.0
+        max_chord_error = 0.0
+
+        normalized_domain = orient(domain, sign=1.0)
+        rings = [("outer", 0, normalized_domain.exterior.coords)]
+        rings.extend(("hole", index, interior.coords) for index, interior in enumerate(normalized_domain.interiors))
+
+        for ring_role, ring_index, ring_coordinates in rings:
+            ring_points: list[list[float]] = []
+            segment_index = 0
+            for ring_start, ring_end in zip(ring_coordinates, ring_coordinates[1:]):
+                key = frozenset((point_key(ring_start), point_key(ring_end)))
+                candidates = [item for item in segment_lookup.get(key, []) if item[0] not in used_coarse_segments]
+                if len(candidates) != 1:
+                    raise G0GenerationRuntimeError(
+                        "NATIVE_SOURCE_RING_ORDER_INVALID",
+                        "Could not uniquely map a normalized native CAD ring segment back to its original source span.",
+                        {"ring_role": ring_role, "ring_index": ring_index, "candidate_count": len(candidates)},
+                    )
+                coarse_index, p0, p1, span_index, t0, t1 = candidates[0]
+                used_coarse_segments.add(coarse_index)
+                forward = point_key(ring_start) == point_key(p0) and point_key(ring_end) == point_key(p1)
+                reverse = point_key(ring_start) == point_key(p1) and point_key(ring_end) == point_key(p0)
+                if not forward and not reverse:
+                    raise G0GenerationRuntimeError("NATIVE_SOURCE_RING_ORDER_INVALID", "Normalized ring direction does not match its source chord endpoints")
+                ta, tb = (t0, t1) if forward else (t1, t0)
+                span = curves[span_index]
+                parameters = span.samples(ta, tb, native.FINE)
+                points = np.asarray([_evaluate(span, parameter) - origin for parameter in parameters], dtype=float)
+                expected_start = np.asarray(ring_start, dtype=float) - origin
+                expected_end = np.asarray(ring_end, dtype=float) - origin
+                start_error = float(np.linalg.norm(points[0] - expected_start))
+                end_error = float(np.linalg.norm(points[-1] - expected_end))
+                max_vertex_error = max(max_vertex_error, start_error, end_error)
+                if start_error > 1e-6 or end_error > 1e-6:
+                    raise G0GenerationRuntimeError(
+                        "NATIVE_SOURCE_RING_ENDPOINT_MISMATCH",
+                        "Native source-only ring endpoint does not match its original CAD span evaluation.",
+                        {"ring_role": ring_role, "ring_index": ring_index, "start_error_mm": start_error, "end_error_mm": end_error},
+                    )
+                if not ring_points:
+                    ring_points.append(points[0].tolist())
+                elif float(np.linalg.norm(np.asarray(ring_points[-1]) - points[0])) > 1e-6:
+                    raise G0GenerationRuntimeError("NATIVE_SOURCE_RING_DISCONTINUITY", "Adjacent source-only ring spans do not join")
+
+                for chord_index, (parameter_start, parameter_end) in enumerate(zip(parameters, parameters[1:])):
+                    chord = LineString([points[chord_index], points[chord_index + 1]])
+                    chord_error = 0.0
+                    for parameter in np.linspace(float(parameter_start), float(parameter_end), 257):
+                        source_point = _evaluate(span, float(parameter)) - origin
+                        chord_error = max(chord_error, float(chord.distance(Point(source_point))))
+                    max_chord_error = max(max_chord_error, chord_error)
+                    direction = 1 if float(parameter_end) > float(parameter_start) else -1
+                    mapping_id = _uid(source_sha, "source-map-input-chord", ring_role, ring_index, segment_index)
+                    mappings.append({
+                        "id": mapping_id,
+                        "ring_role": ring_role,
+                        "ring_index": ring_index,
+                        "segment_index": segment_index,
+                        "source_span_index": span_index,
+                        "source_parameter_start": float(parameter_start),
+                        "source_parameter_end": float(parameter_end),
+                        "source_direction": direction,
+                        "curve_approximation_chord_error_mm": chord_error,
+                    })
+                    coverage[span_index].append((min(float(parameter_start), float(parameter_end)), max(float(parameter_start), float(parameter_end))))
+                    ring_points.append(points[chord_index + 1].tolist())
+                    segment_index += 1
+
+            if len(ring_points) < 4 or float(np.linalg.norm(np.asarray(ring_points[0]) - np.asarray(ring_points[-1]))) > 1e-6:
+                raise G0GenerationRuntimeError("NATIVE_SOURCE_RING_NOT_CLOSED", f"Source-only {ring_role} ring is not closed")
+            ring_points[-1] = list(ring_points[0])
+            ring_outputs.append(ring_points[:-1])
+
+        if len(used_coarse_segments) != len(coarse_segments):
+            raise G0GenerationRuntimeError(
+                "NATIVE_SOURCE_RING_INCOMPLETE",
+                "One or more native source chords were not assigned to the normalized outer/hole rings.",
+                {"used_coarse_segments": len(used_coarse_segments), "coarse_segments": len(coarse_segments)},
+            )
+
+        for span_index, (span, intervals) in enumerate(zip(curves, coverage)):
+            if not intervals:
+                raise G0GenerationRuntimeError("G0_SOURCE_SPAN_UNMAPPED", f"Native source span {span_index} is absent from the source-only boundary")
+            cursor = span.lo
+            for start, end in sorted(intervals):
+                if abs(start - cursor) > 1e-9:
+                    raise G0GenerationRuntimeError("G0_SOURCE_INTERVAL_GAP_OR_OVERLAP", f"Native source span {span_index} has a gap/overlap at {cursor:.12g}")
+                cursor = end
+            if abs(cursor - span.hi) > 1e-9:
+                raise G0GenerationRuntimeError("G0_SOURCE_INTERVAL_INCOMPLETE", f"Native source span {span_index} is not fully covered")
+
+        source_entities = [
+            {"handle": item["handle"], "entity_type": item["type"], "layer": item["layer"]}
+            for item in native.source_entities(entities)
+        ]
+        source_spans = [
+            {
+                "span_index": index,
+                "source_handle": span.handle,
+                "part_index": int(span.part),
+                "curve_kind": str(span.kind),
+                "parameter_domain": [float(span.lo), float(span.hi)],
+            }
+            for index, span in enumerate(curves)
+        ]
+        region = {
+            "id": _uid(source_sha, "region", 0),
+            "outer_ring": ring_outputs[0],
+            "holes": ring_outputs[1:],
+            "source_segment_mappings": mappings,
+        }
+        boundary = {
+            "revision": int(template_boundary["revision"]),
+            "source_asset_sha256": source_sha,
+            "regions": [region],
+            "preserve_external_boundary": True,
+            "source_units": "mm",
+            "source_to_project_transform": transform,
+            "source_entities": source_entities,
+            "source_spans": source_spans,
+        }
+        if chord_error_limit_mm is not None and max_chord_error > float(chord_error_limit_mm) + 1e-9:
+            raise G0GenerationRuntimeError(
+                "NATIVE_SOURCE_CHORD_ERROR",
+                "Source-only native boundary sampling exceeds the request chord-error tolerance.",
+                {"measured_mm": max_chord_error, "limit_mm": float(chord_error_limit_mm)},
+            )
+        evidence = {
+            "source_sha256": source_sha,
+            "source_chord_error_limit_mm": chord_error_limit_mm,
+            "native_source_reopened": True,
+            "native_parameter_intervals_recomputed": True,
+            "chord_error_recomputed": True,
+            "source_span_coverage": "PASS",
+            "source_mapping_count": len(mappings),
+            "source_span_count": len(curves),
+            "source_ring_coarse_segment_count": len(coarse_segments),
+            "max_source_vertex_error_mm": max_vertex_error,
+            "max_source_chord_error_mm": max_chord_error,
+        }
+        return boundary, evidence
 
 
-def _native_chord_mappings(source_path: Path, geometry: dict, report: dict) -> tuple[dict, dict]:
-    """Re-evaluate the actual generated boundary edges against original CAD spans."""
-    native = _load_module("g2_g11_native_reader", G0 / "native.py")
+def map_generated_boundary_to_request(
+    source_path: Path,
+    geometry: dict,
+    report: dict,
+    source_boundary: dict,
+    tolerance_policy: dict,
+) -> tuple[dict, dict]:
+    """Map fresh G0 boundary edges onto source-only G1 request mappings.
+
+    A request mapping may be split across multiple G0 face-boundary contacts.
+    Result segments are therefore pieces of request mappings, not a replay of
+    archived G0 edge IDs. Every request parameter interval must be covered
+    exactly once by the generated result segments.
+    """
+    native = _load_module("g2_g11_generated_native_reader", G0 / "native.py")
     document = ezdxf.readfile(source_path)
-    if document.units != 4:
-        raise G0GenerationRuntimeError("G0_SOURCE_UNITS_INVALID", "Original native CAD source is not declared in millimetres")
     entities = list(document.modelspace())
     curves = native.collect(entities)
-    source_entities = native.source_entities(entities)
-    if source_entities != geometry.get("source_entities"):
-        raise G0GenerationRuntimeError("G0_SOURCE_ENTITY_MISMATCH", "Fresh G0 output source entity catalogue differs from the original CAD")
-    if len(curves) != len(geometry.get("spans", [])):
-        raise G0GenerationRuntimeError("G0_SOURCE_SPAN_MISMATCH", "Fresh G0 output source span count differs from the original CAD")
-
+    if native.source_entities(entities) != [
+        {"handle": item["handle"], "type": item["entity_type"], "layer": item["layer"]}
+        for item in source_boundary["source_entities"]
+    ]:
+        raise G0GenerationRuntimeError("G0_SOURCE_ENTITY_MISMATCH", "Fresh G0 source entities differ from the G1 source-only request")
+    if len(curves) != len(geometry.get("spans", [])) or len(curves) != len(source_boundary["source_spans"]):
+        raise G0GenerationRuntimeError("G0_SOURCE_SPAN_MISMATCH", "Fresh G0 source span count differs from the G1 request")
     for index, (span, stored) in enumerate(zip(curves, geometry["spans"])):
         if span.handle != stored["handle"] or span.part != stored["part"] or span.kind != stored["kind"]:
             raise G0GenerationRuntimeError("G0_SOURCE_SPAN_MISMATCH", f"Native source span {index} handle/part/type mismatch")
         if not np.allclose([span.lo, span.hi], stored["interval"], rtol=0, atol=1e-12):
             raise G0GenerationRuntimeError("G0_SOURCE_SPAN_MISMATCH", f"Native source span {index} parameter domain mismatch")
 
-    origin = np.asarray(geometry["origin_mm"], dtype=float)
-    coverage: list[list[tuple[float, float]]] = [[] for _ in curves]
-    edge_chord_mappings: dict[int, list[dict]] = {}
+    matrix = source_boundary["source_to_project_transform"]["matrix_3x3"]
+    origin = np.asarray([-float(matrix[0][2]), -float(matrix[1][2])], dtype=float)
+    stored_origin = np.asarray(geometry.get("origin_mm", []), dtype=float)
+    if stored_origin.shape != (2,) or not np.allclose(stored_origin, origin, rtol=0, atol=1e-9):
+        raise G0GenerationRuntimeError("G0_PROJECT_ORIGIN_MISMATCH", "Fresh G0 project-local origin differs from the worker-reconstructed original CAD origin")
+    region = source_boundary["regions"][0]
+    mappings = region["source_segment_mappings"]
+    rings = {("outer", 0): region["outer_ring"]}
+    rings.update({("hole", index): ring for index, ring in enumerate(region["holes"])})
+    mapping_endpoints: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+    mappings_by_span: dict[int, list[tuple[int, dict]]] = defaultdict(list)
+    for order, mapping in enumerate(mappings):
+        role = str(mapping["ring_role"])
+        ring_index = int(mapping["ring_index"])
+        ring = rings[(role, ring_index)]
+        segment_index = int(mapping["segment_index"])
+        mapping_endpoints[str(mapping["id"])] = (
+            np.asarray(ring[segment_index], dtype=float),
+            np.asarray(ring[(segment_index + 1) % len(ring)], dtype=float),
+        )
+        mappings_by_span[int(mapping["source_span_index"])].append((order, mapping))
+
+    def point_on_request_mapping(mapping: dict, parameter: float) -> np.ndarray:
+        start = float(mapping["source_parameter_start"])
+        end = float(mapping["source_parameter_end"])
+        if abs(end - start) <= 1e-14:
+            raise G0GenerationRuntimeError("G1_REQUEST_MAPPING_DEGENERATE", "A request mapping has a zero source interval")
+        fraction = (float(parameter) - start) / (end - start)
+        if fraction < -1e-9 or fraction > 1.0 + 1e-9:
+            raise G0GenerationRuntimeError("G1_RESULT_MAPPING_OUT_OF_RANGE", "Generated boundary parameter is outside its request mapping")
+        a, b = mapping_endpoints[str(mapping["id"])]
+        if abs(fraction) <= 1e-10:
+            return a.copy()
+        if abs(fraction - 1.0) <= 1e-10:
+            return b.copy()
+        return a + min(1.0, max(0.0, fraction)) * (b - a)
+
+    mapping_coverage: dict[str, list[tuple[float, float]]] = defaultdict(list)
+    span_coverage: list[list[tuple[float, float]]] = [[] for _ in curves]
+    edge_to_segments: dict[int, list[dict]] = {}
+    edge_ring_same_as_edge: dict[int, bool] = {}
     max_vertex_error = 0.0
     max_endpoint_error = 0.0
     max_chord_error = 0.0
     boundary_edge_count = 0
+    result_segment_count = 0
+    report_chord_limit = float(report["chord_limit_mm"])
+    request_chord_limit = float(tolerance_policy["values"]["curve_approximation_chord_error_mm"])
+    effective_chord_limit = min(report_chord_limit, request_chord_limit)
 
     for edge_index, edge in enumerate(geometry["edges"]):
         if len(edge["owners"]) != 1:
@@ -181,12 +406,13 @@ def _native_chord_mappings(source_path: Path, geometry: dict, report: dict) -> t
         span_index, t0, t1 = int(interval[0]), float(interval[1]), float(interval[2])
         if span_index < 0 or span_index >= len(curves) or abs(t1 - t0) < 1e-13:
             raise G0GenerationRuntimeError("G0_BOUNDARY_PROVENANCE_INVALID", f"Generated boundary edge {edge_index} has an invalid source interval")
-        if int(edge.get("source_direction", 0)) != (1 if t1 > t0 else -1):
+        edge_direction = 1 if t1 > t0 else -1
+        if int(edge.get("source_direction", 0)) != edge_direction:
             raise G0GenerationRuntimeError("G0_BOUNDARY_DIRECTION_INVALID", f"Generated boundary edge {edge_index} source direction is inconsistent")
         span = curves[span_index]
         if min(t0, t1) < span.lo - 1e-10 or max(t0, t1) > span.hi + 1e-10:
             raise G0GenerationRuntimeError("G0_BOUNDARY_INTERVAL_OUT_OF_RANGE", f"Generated boundary edge {edge_index} exceeds its native source span")
-        coverage[span_index].append((min(t0, t1), max(t0, t1)))
+        span_coverage[span_index].append((min(t0, t1), max(t0, t1)))
 
         parameters = span.samples(t0, t1, native.FINE)
         stored_points = np.asarray(edge["points"], dtype=float)
@@ -201,48 +427,222 @@ def _native_chord_mappings(source_path: Path, geometry: dict, report: dict) -> t
         max_vertex_error = max(max_vertex_error, float(vertex_errors.max(initial=0.0)))
         max_endpoint_error = max(max_endpoint_error, float(max(vertex_errors[0], vertex_errors[-1])))
 
-        chord_records = []
-        for chord_index, (ta, tb) in enumerate(zip(parameters, parameters[1:])):
-            chord = LineString([stored_points[chord_index], stored_points[chord_index + 1]])
-            chord_error = 0.0
-            for parameter in np.linspace(float(ta), float(tb), 257):
-                source_point = _evaluate(span, float(parameter)) - origin
-                chord_error = max(chord_error, float(chord.distance(Point(source_point))))
-            max_chord_error = max(max_chord_error, chord_error)
-            chord_records.append({
-                "source_span_index": span_index,
-                "source_parameter_start": float(ta),
-                "source_parameter_end": float(tb),
-                "curve_approximation_chord_error_mm": chord_error,
-            })
-        edge_chord_mappings[edge_index] = chord_records
+        segments_for_edge = []
+        ring_directions = set()
+        for mapping_order, mapping in mappings_by_span.get(span_index, []):
+            mapping_id = str(mapping["id"])
+            mapping_start = float(mapping["source_parameter_start"])
+            mapping_end = float(mapping["source_parameter_end"])
+            low = max(min(t0, t1), min(mapping_start, mapping_end))
+            high = min(max(t0, t1), max(mapping_start, mapping_end))
+            if high - low <= 1e-12:
+                continue
+            mapping_direction = int(mapping["source_direction"])
+            ring_directions.add(mapping_direction)
+            segment_start = low if mapping_direction > 0 else high
+            segment_end = high if mapping_direction > 0 else low
 
-    for span_index, (span, intervals) in enumerate(zip(curves, coverage)):
+            mapping_start_point, mapping_end_point = mapping_endpoints[mapping_id]
+            segment_start_point = point_on_request_mapping(mapping, segment_start)
+            segment_end_point = point_on_request_mapping(mapping, segment_end)
+            request_chord = LineString([mapping_start_point, mapping_end_point])
+            segment_chord_error = 0.0
+            for parameter in np.linspace(segment_start, segment_end, 257):
+                source_point = _evaluate(span, float(parameter)) - origin
+                segment_chord_error = max(segment_chord_error, float(request_chord.distance(Point(source_point))))
+            max_chord_error = max(max_chord_error, segment_chord_error)
+            mapping_bound = float(mapping["curve_approximation_chord_error_mm"])
+            if segment_chord_error > effective_chord_limit + 1e-9 or segment_chord_error > mapping_bound + 1e-9:
+                raise G0GenerationRuntimeError(
+                    "G0_NATIVE_CHORD_ERROR",
+                    f"Generated result segment for mapping {mapping_id} exceeds its native chord-error bound",
+                    {"measured_mm": segment_chord_error, "request_mapping_bound_mm": mapping_bound, "effective_limit_mm": effective_chord_limit},
+                )
+            segments_for_edge.append({
+                "mapping_order": mapping_order,
+                "source_mapping_id": mapping_id,
+                "source_span_index": span_index,
+                "source_parameter_start": segment_start,
+                "source_parameter_end": segment_end,
+                "source_direction": mapping_direction,
+                "curve_approximation_chord_error_mm": segment_chord_error,
+                "coordinates": [segment_start_point.tolist(), segment_end_point.tolist()],
+            })
+            mapping_coverage[mapping_id].append((low, high))
+            result_segment_count += 1
+
+        if not segments_for_edge:
+            raise G0GenerationRuntimeError("G1_RESULT_BOUNDARY_UNMAPPED", f"Generated boundary edge {edge_index} overlaps no G1 request source mapping")
+        if len(ring_directions) != 1:
+            raise G0GenerationRuntimeError("G1_RESULT_BOUNDARY_DIRECTION_AMBIGUOUS", f"Generated boundary edge {edge_index} overlaps request mappings with inconsistent ring directions")
+        ring_direction = next(iter(ring_directions))
+        edge_ring_same_as_edge[edge_index] = ring_direction == edge_direction
+        segments_for_edge.sort(key=lambda item: item["mapping_order"])
+        edge_to_segments[edge_index] = segments_for_edge
+
+    if max_vertex_error > 1e-6 or max_endpoint_error > 1e-6:
+        raise G0GenerationRuntimeError("G0_NATIVE_VERTEX_ERROR", "Generated boundary vertices do not match original native CAD within 1e-6 mm")
+    if max_chord_error > effective_chord_limit + 1e-9:
+        raise G0GenerationRuntimeError("G0_NATIVE_CHORD_ERROR", "Generated boundary chord error exceeds the request/report limit")
+
+    for span_index, (span, intervals) in enumerate(zip(curves, span_coverage)):
         if not intervals:
             raise G0GenerationRuntimeError("G0_SOURCE_SPAN_UNMAPPED", f"Native source span {span_index} has no generated boundary mapping")
         cursor = span.lo
         for start, end in sorted(intervals):
             if abs(start - cursor) > 1e-9:
-                raise G0GenerationRuntimeError("G0_SOURCE_INTERVAL_GAP_OR_OVERLAP", f"Native source span {span_index} has a parameter gap/overlap at {cursor:.12g}")
+                raise G0GenerationRuntimeError("G0_SOURCE_INTERVAL_GAP_OR_OVERLAP", f"Native source span {span_index} has a gap/overlap at {cursor:.12g}")
             cursor = end
         if abs(cursor - span.hi) > 1e-9:
             raise G0GenerationRuntimeError("G0_SOURCE_INTERVAL_INCOMPLETE", f"Native source span {span_index} is not fully covered")
 
-    chord_limit = float(report["chord_limit_mm"])
-    if max_vertex_error > 1e-6 or max_endpoint_error > 1e-6:
-        raise G0GenerationRuntimeError("G0_NATIVE_VERTEX_ERROR", "Generated boundary vertices do not match the original native CAD source within 1e-6 mm")
-    if max_chord_error > chord_limit + 1e-9:
-        raise G0GenerationRuntimeError("G0_NATIVE_CHORD_ERROR", "Generated boundary chord error exceeds the archived candidate limit")
+    for mapping in mappings:
+        mapping_id = str(mapping["id"])
+        intervals = sorted(mapping_coverage.get(mapping_id, []))
+        if not intervals:
+            raise G0GenerationRuntimeError("G1_REQUEST_MAPPING_UNUSED", f"G1 request mapping {mapping_id} is not represented in the generated result")
+        cursor = min(float(mapping["source_parameter_start"]), float(mapping["source_parameter_end"]))
+        expected_end = max(float(mapping["source_parameter_start"]), float(mapping["source_parameter_end"]))
+        for start, end in intervals:
+            if abs(start - cursor) > 1e-9:
+                raise G0GenerationRuntimeError("G1_RESULT_MAPPING_GAP_OR_OVERLAP", f"G1 request mapping {mapping_id} has a result gap/overlap at {cursor:.12g}")
+            cursor = end
+        if abs(cursor - expected_end) > 1e-9:
+            raise G0GenerationRuntimeError("G1_RESULT_MAPPING_INCOMPLETE", f"G1 request mapping {mapping_id} is not fully represented in the generated result")
+
+    edge_points: dict[int, list[list[float]]] = {}
+    node_updates: dict[int, list[float]] = {}
+    for edge_index, edge in enumerate(geometry["edges"]):
+        if len(edge["owners"]) != 1:
+            continue
+        segments = edge_to_segments[edge_index]
+        ring_points = []
+        for segment in segments:
+            coords = [list(map(float, point)) for point in segment["coordinates"]]
+            if not ring_points:
+                ring_points.extend(coords)
+            else:
+                if float(np.linalg.norm(np.asarray(ring_points[-1]) - np.asarray(coords[0]))) > 1e-6:
+                    raise G0GenerationRuntimeError("G1_REQUEST_RING_EDGE_DISCONTINUITY", f"Request-ring pieces do not join along G0 boundary edge {edge_index}")
+                ring_points.extend(coords[1:])
+        if len(ring_points) < 2:
+            raise G0GenerationRuntimeError("G1_REQUEST_RING_EDGE_COLLAPSED", f"Request-ring reconstruction collapsed G0 boundary edge {edge_index}")
+        a, b = map(int, edge["nodes"])
+        t0, t1 = float(edge["source_interval"][1]), float(edge["source_interval"][2])
+        if abs(t1 - t0) <= 1e-13:
+            raise G0GenerationRuntimeError("G0_BOUNDARY_PROVENANCE_INVALID", f"Boundary edge {edge_index} has a zero source interval")
+        if not edge_ring_same_as_edge[edge_index]:
+            ring_points = list(reversed(ring_points))
+        start_point, end_point = ring_points[0], ring_points[-1]
+        for node_id, point in ((a, start_point), (b, end_point)):
+            if node_id in node_updates and float(np.linalg.norm(np.asarray(node_updates[node_id]) - np.asarray(point))) > 1e-6:
+                raise G0GenerationRuntimeError("G1_BOUNDARY_NODE_MAPPING_CONFLICT", f"Adjacent native source spans disagree at G0 boundary node {node_id}")
+            node_updates[node_id] = list(map(float, point))
+        edge_points[edge_index] = ring_points
+
+    boundary = deepcopy(source_boundary)
+    boundary["_diagnostic_edge_to_segments"] = edge_to_segments
+    boundary["_diagnostic_edge_ring_same_as_edge"] = edge_ring_same_as_edge
+    boundary["_diagnostic_edge_points"] = edge_points
+    boundary["_diagnostic_node_updates"] = node_updates
+    boundary["_diagnostic_evidence"] = {
+        "source_mapping_count": len(mappings),
+        "source_span_count": len(curves),
+        "chord_error_value_is_upper_bound": False,
+        "native_curve_re_evaluation_performed": True,
+        "native_chord_mapping_count": len(mappings),
+        "result_boundary_segment_count": result_segment_count,
+        "request_mapping_coverage": "PASS",
+    }
     evidence = {
         "boundary_edge_count": boundary_edge_count,
+        "result_boundary_segment_count": result_segment_count,
+        "request_mapping_count": len(mappings),
         "native_vertex_error_max_mm": max_vertex_error,
         "native_endpoint_error_max_mm": max_endpoint_error,
         "native_chord_error_max_mm": max_chord_error,
-        "native_chord_error_limit_mm": chord_limit,
+        "native_chord_error_limit_mm": effective_chord_limit,
         "source_span_coverage": "PASS",
+        "request_mapping_coverage": "PASS",
         "native_source_re_evaluation": "PASS",
     }
-    return edge_chord_mappings, evidence
+    return boundary, evidence
+
+
+
+def reconcile_geometry_to_request_boundary(geometry: dict, boundary: dict, chord_error_limit_mm: float) -> tuple[dict, dict]:
+    """Snap only G0 boundary-contact nodes to the exact G1 source-only ring.
+
+    Every shared internal seam endpoint is updated through the same canonical
+    G0 node ID. Boundary edges are rebuilt from the request chord pieces, so
+    the G1 face union has exactly the immutable request boundary rather than
+    a second, independently sampled approximation of the same native curve.
+    """
+    adjusted = deepcopy(geometry)
+    node_updates = boundary.get("_diagnostic_node_updates", {})
+    edge_points = boundary.get("_diagnostic_edge_points", {})
+    boundary_edge_indices = {
+        index for index, edge in enumerate(geometry["edges"]) if len(edge["owners"]) == 1
+    }
+    if set(edge_points) != boundary_edge_indices:
+        raise G0GenerationRuntimeError("G1_BOUNDARY_RECONCILIATION_INCOMPLETE", "Not every G0 boundary edge has a request-ring reconstruction")
+    expected_boundary_nodes = {
+        int(node_id)
+        for edge in geometry["edges"] if len(edge["owners"]) == 1
+        for node_id in edge["nodes"]
+    }
+    if set(map(int, node_updates)) != expected_boundary_nodes:
+        raise G0GenerationRuntimeError("G1_BOUNDARY_NODE_RECONCILIATION_INCOMPLETE", "Boundary node update set does not exactly match G0 boundary topology")
+    original_nodes: dict[int, np.ndarray] = {}
+    for edge in geometry["edges"]:
+        a, b = map(int, edge["nodes"])
+        original_nodes.setdefault(a, np.asarray(edge["points"][0], dtype=float))
+        original_nodes.setdefault(b, np.asarray(edge["points"][-1], dtype=float))
+
+    max_displacement = 0.0
+    for node_id, point in node_updates.items():
+        node_id = int(node_id)
+        if node_id not in original_nodes:
+            raise G0GenerationRuntimeError("G0_BOUNDARY_NODE_UNKNOWN", f"Boundary node {node_id} is not present in G0 topology")
+        displacement = float(np.linalg.norm(np.asarray(point, dtype=float) - original_nodes[node_id]))
+        max_displacement = max(max_displacement, displacement)
+        if displacement > float(chord_error_limit_mm) + 1e-9:
+            raise G0GenerationRuntimeError(
+                "G1_BOUNDARY_RECONCILIATION_EXCEEDS_CHORD_TOLERANCE",
+                f"Boundary node {node_id} would move {displacement:.9g} mm, beyond the {float(chord_error_limit_mm):.9g} mm request chord tolerance.",
+                {"node_id": node_id, "displacement_mm": displacement, "limit_mm": float(chord_error_limit_mm)},
+            )
+
+    for edge_index, edge in enumerate(adjusted["edges"]):
+        a, b = map(int, edge["nodes"])
+        points = [list(map(float, point)) for point in edge["points"]]
+        if a in node_updates:
+            points[0] = list(map(float, node_updates[a]))
+        if b in node_updates:
+            points[-1] = list(map(float, node_updates[b]))
+        if edge_index in edge_points:
+            points = [list(map(float, point)) for point in edge_points[edge_index]]
+            if a in node_updates and float(np.linalg.norm(np.asarray(points[0]) - np.asarray(node_updates[a]))) > 1e-8:
+                raise G0GenerationRuntimeError("G1_BOUNDARY_EDGE_NODE_MISMATCH", f"Reconciled boundary edge {edge_index} start does not match its canonical node")
+            if b in node_updates and float(np.linalg.norm(np.asarray(points[-1]) - np.asarray(node_updates[b]))) > 1e-8:
+                raise G0GenerationRuntimeError("G1_BOUNDARY_EDGE_NODE_MISMATCH", f"Reconciled boundary edge {edge_index} end does not match its canonical node")
+        edge["points"] = points
+
+    shared_seam_endpoint_count = sum(
+        1
+        for edge in adjusted["edges"] if len(edge["owners"]) == 2
+        for node_id in edge["nodes"] if int(node_id) in node_updates
+    )
+    evidence = {
+        "method": "source-only-request-ring-node-reconciliation-v1",
+        "adjusted_boundary_node_count": len(node_updates),
+        "adjusted_boundary_edge_count": len(edge_points),
+        "shared_seam_endpoint_count": shared_seam_endpoint_count,
+        "max_boundary_node_displacement_mm": max_displacement,
+        "all_shared_seam_endpoints_updated_by_canonical_node_id": True,
+        "g1_boundary_matches_request_ring": True,
+    }
+    return adjusted, evidence
 
 
 def _derive_face_metrics(geometry: dict, report: dict) -> list[dict]:
@@ -345,18 +745,27 @@ def execute_g0_generation(request: dict, job_id: str) -> tuple[dict, dict, Path]
             },
         )
 
+    source_meta, source_bytes = read_source_asset_bytes(source_sha)
+    if sha256(source_bytes).hexdigest() != source_sha:
+        raise G0GenerationRuntimeError("SOURCE_ASSET_SHA_MISMATCH", "Resolved original CAD bytes do not match the requested SHA-256")
     try:
-        source_check = _verify_original_source_payload(payload)
+        source_boundary, source_check = build_source_only_g1_boundary(
+            source_bytes, source_sha, payload["boundary"],
+            float(payload["tolerance_policy"]["values"]["curve_approximation_chord_error_mm"]),
+        )
+        if rfc8785.dumps(source_boundary) != rfc8785.dumps(payload["boundary"]):
+            raise G0GenerationRuntimeError(
+                "NATIVE_CAD_REQUEST_BOUNDARY_MISMATCH",
+                "The submitted G1 request boundary does not match an independent source-only reconstruction from the original CAD.",
+            )
     except Exception as exc:
+        if isinstance(exc, G0GenerationRuntimeError):
+            raise
         raise G0GenerationRuntimeError(
             "NATIVE_CAD_SOURCE_REVALIDATION_FAILED",
             f"Worker-side original CAD source verification failed: {exc}",
             {"generator_invoked": False, "source_sha256": source_sha},
         ) from exc
-
-    source_meta, source_bytes = read_source_asset_bytes(source_sha)
-    if sha256(source_bytes).hexdigest() != source_sha:
-        raise G0GenerationRuntimeError("SOURCE_ASSET_SHA_MISMATCH", "Resolved original CAD bytes do not match the requested SHA-256")
 
     output_value = os.environ.get(OUTPUT_ENV)
     if output_value:
@@ -445,24 +854,24 @@ def execute_g0_generation(request: dict, job_id: str) -> tuple[dict, dict, Path]
     replay_geometry_equal = geometry == archived_geometry
 
     try:
-        chord_mappings, native_curve_evidence = _native_chord_mappings(source_path, geometry, report)
-        boundary = build_g1_boundary_with_native_chords(geometry, report, chord_mappings)
+        boundary, native_curve_evidence = map_generated_boundary_to_request(
+            source_path, geometry, report, payload["boundary"], payload["tolerance_policy"]
+        )
     except Exception as exc:
+        if isinstance(exc, G0GenerationRuntimeError):
+            raise
         raise G0GenerationRuntimeError(
             "G1_NATIVE_BOUNDARY_CONVERSION_FAILED",
-            f"Fresh G0 geometry could not be converted to complete native G1 boundary mappings: {exc}",
+            f"Fresh G0 geometry could not be mapped onto the immutable source-only G1 boundary request: {exc}",
             {"generator_invoked": True, "generator_invocation_count": 1},
         ) from exc
 
-    public_boundary = {key: value for key, value in boundary.items() if not key.startswith("_")}
-    if rfc8785.dumps(public_boundary) != rfc8785.dumps(payload["boundary"]):
-        raise G0GenerationRuntimeError(
-            "G1_REQUEST_RESULT_BOUNDARY_MISMATCH",
-            "Fresh G0 output boundary/source mappings do not exactly match the immutable G1 request boundary; result conversion is rejected.",
-            {"generator_invoked": True, "generator_invocation_count": 1, "fresh_mapping_count": len(public_boundary["regions"][0]["source_segment_mappings"]), "request_mapping_count": len(payload["boundary"]["regions"][0]["source_segment_mappings"])},
-        )
-
     try:
+        geometry_for_g1, boundary_reconciliation = reconcile_geometry_to_request_boundary(
+            geometry,
+            boundary,
+            float(payload["tolerance_policy"]["values"]["curve_approximation_chord_error_mm"]),
+        )
         face_metrics = _derive_face_metrics(geometry, report)
         result_report = deepcopy(report)
         result_report["stones"] = face_metrics
@@ -475,7 +884,7 @@ def execute_g0_generation(request: dict, job_id: str) -> tuple[dict, dict, Path]
             "seed_attempts": [{"seed": FIXED_SEED, "returncode": completed.returncode, "pass": True}],
         }
         result_payload = build_g1_result(
-            geometry,
+            geometry_for_g1,
             result_report,
             boundary,
             payload,
@@ -511,6 +920,7 @@ def execute_g0_generation(request: dict, job_id: str) -> tuple[dict, dict, Path]
         )
 
     _write_json(output_root / "g0-geometry.json", geometry)
+    _write_json(output_root / "g1-reconciled-geometry.json", geometry_for_g1)
     _write_json(output_root / "g0-report.json", report)
     (output_root / "g0-network.dxf").write_bytes((g0_output / "network.dxf").read_bytes())
     _write_json(output_root / "g1-generation-request.json", request)
@@ -523,6 +933,7 @@ def execute_g0_generation(request: dict, job_id: str) -> tuple[dict, dict, Path]
     for name in (
         "input-source.dxf",
         "g0-geometry.json",
+        "g1-reconciled-geometry.json",
         "g0-report.json",
         "g0-network.dxf",
         "g1-generation-request.json",
@@ -568,8 +979,10 @@ def execute_g0_generation(request: dict, job_id: str) -> tuple[dict, dict, Path]
         "g0_grade_area": report["grade_area"],
         "archived_geometry_exact_replay": replay_geometry_equal,
         "native_curve_evidence": native_curve_evidence,
+        "g1_boundary_reconciliation": boundary_reconciliation,
         "g1_topology": topology,
         "g1_boundary_mapping_count": len(payload["boundary"]["regions"][0]["source_segment_mappings"]),
+        "g1_result_segment_count": len(result_payload["geometry"]["boundary_segments"]),
         "g1_request_sha256": request["request_sha256"],
         "g1_result_payload_sha256": sha256(rfc8785.dumps(result_payload)).hexdigest(),
         "g1_result_envelope_binding": envelope_pair,

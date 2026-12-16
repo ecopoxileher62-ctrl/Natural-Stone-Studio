@@ -687,7 +687,8 @@ def build_g1_result(
     nodes, edges, legacy_collisions = _validate_edges(geometry)
     edge_to_mapping = boundary.get("_diagnostic_edge_to_mapping", {})
     edge_to_mappings = boundary.get("_diagnostic_edge_to_mappings", {})
-    if not edge_to_mapping and not edge_to_mappings:
+    edge_to_segments = boundary.get("_diagnostic_edge_to_segments", {})
+    if not edge_to_mapping and not edge_to_mappings and not edge_to_segments:
         raise MissingProvenanceError("G1 result adapter requires source mappings for every boundary edge")
     if len(report.get("stones", [])) != int(geometry["stones"]):
         raise G0BridgeError("per-face G0 report is required for G1 face metrics")
@@ -769,9 +770,61 @@ def build_g1_result(
 
     boundary_segments = []
     boundary_segment_id_by_mapping: dict[str, str] = {}
+    boundary_segment_ids_by_edge: dict[int, list[str]] = {}
     edge_ring_same_as_edge: dict[int, bool] = {}
     for edge_index, edge in enumerate(edges):
         if len(edge["owners"]) != 1:
+            continue
+
+        if edge_to_segments:
+            segment_records = list(edge_to_segments.get(edge_index, []))
+            if not segment_records:
+                raise MissingProvenanceError(f"boundary edge {edge_index} has no result pieces mapped to the G1 source-only boundary")
+            result_segment_ids = []
+            for local_index, segment in enumerate(segment_records):
+                mapping_id = str(segment["source_mapping_id"])
+                mapping = mapping_by_id.get(mapping_id)
+                if mapping is None:
+                    raise MissingProvenanceError(f"boundary edge {edge_index} references an unknown G1 source mapping")
+                span_index = int(segment["source_span_index"])
+                start = float(segment["source_parameter_start"])
+                end = float(segment["source_parameter_end"])
+                direction = int(segment["source_direction"])
+                mapping_start = float(mapping["source_parameter_start"])
+                mapping_end = float(mapping["source_parameter_end"])
+                if span_index != int(mapping["source_span_index"]) or direction != int(mapping["source_direction"]):
+                    raise G0BridgeError(f"boundary edge {edge_index} result piece disagrees with its G1 source mapping")
+                if min(start, end) < min(mapping_start, mapping_end) - _INTERVAL_EPS or max(start, end) > max(mapping_start, mapping_end) + _INTERVAL_EPS:
+                    raise G0BridgeError(f"boundary edge {edge_index} result piece exceeds its G1 source mapping interval")
+                if (1 if end > start else -1) != direction:
+                    raise G0BridgeError(f"boundary edge {edge_index} result piece source direction is inconsistent")
+                coords = [list(map(float, point)) for point in segment["coordinates"]]
+                if len(coords) < 2:
+                    raise G0BridgeError(f"boundary edge {edge_index} result piece has fewer than two coordinates")
+                segment_id = _uid(
+                    geometry_sha, "boundary-segment-piece", edge_index, local_index,
+                    mapping_id, start, end,
+                )
+                boundary_segments.append({
+                    "id": segment_id,
+                    "start_node_id": boundary_node_id(coords[0]),
+                    "end_node_id": boundary_node_id(coords[-1]),
+                    "coordinates": coords,
+                    "incident_face_id": face_ids[edge["owners"][0]],
+                    "source_mapping_id": mapping_id,
+                    "source_span_index": span_index,
+                    "source_parameter_start": start,
+                    "source_parameter_end": end,
+                    "source_direction": direction,
+                    "project_transform_id": transform_id,
+                    "curve_approximation_chord_error_mm": float(segment["curve_approximation_chord_error_mm"]),
+                })
+                result_segment_ids.append(segment_id)
+            boundary_segment_ids_by_edge[edge_index] = result_segment_ids
+            ring_flag = boundary.get("_diagnostic_edge_ring_same_as_edge", {}).get(edge_index)
+            if not isinstance(ring_flag, bool):
+                raise MissingProvenanceError(f"boundary edge {edge_index} has no ring orientation evidence")
+            edge_ring_same_as_edge[edge_index] = ring_flag
             continue
 
         if edge_to_mappings:
@@ -864,7 +917,18 @@ def build_g1_result(
                 })
             else:
                 boundary_cut = True
-                if edge_to_mappings:
+                if edge_to_segments:
+                    segment_ids = boundary_segment_ids_by_edge[edge_index]
+                    face_same_as_ring = bool(forward) == edge_ring_same_as_edge[edge_index]
+                    ordered_ids = segment_ids if face_same_as_ring else list(reversed(segment_ids))
+                    direction = 1 if face_same_as_ring else -1
+                    for segment_id in ordered_ids:
+                        uses_out.append({
+                            "reference_kind": "boundary_segment",
+                            "reference_id": segment_id,
+                            "direction": direction,
+                        })
+                elif edge_to_mappings:
                     mapping_ids = list(edge_to_mappings[edge_index])
                     face_same_as_ring = bool(forward) == edge_ring_same_as_edge[edge_index]
                     ordered_ids = mapping_ids if face_same_as_ring else list(reversed(mapping_ids))

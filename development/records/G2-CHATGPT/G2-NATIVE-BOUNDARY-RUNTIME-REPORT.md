@@ -154,3 +154,19 @@ The first G2-11 full-head CI run is pending. No generation result, G2-11 PASS or
 Run #49741107274 reached the G2 regression suite and failed only at the new G2-11 worker setup. The runtime attempted to resolve a nonexistent `generateRequest` definition from `operation-payloads.schema.json`; the frozen G1 contract stores generation request/result definitions in the dedicated `generation-request.schema.json` and `generation-result.schema.json` files. The worker failed closed before generator invocation (`generator_invoked=false`). No G0 generator execution or G1 generated result is claimed from this run.
 
 The dispatcher has been corrected to validate `generate` against those two dedicated frozen schemas. The G1 schemas themselves remain unchanged. A new full-head CI run is required before G2-11 can pass.
+
+
+## 13. G2-11 fixed G0 generation — source-only request and boundary reconciliation
+
+The G2-11 fixed diagnostic worker is restricted to the original ARC source SHA, style A, seed 43, 38 pieces, historical 1170×570 mm diagnostic net and one direct G0 `--worker` invocation. It never retries or promotes production status.
+
+Three CI attempts clarified the integration boundary:
+- Run #49741107274 failed closed before generator invocation because generation payloads use dedicated frozen G1 schemas, not the generic operation-payload selector.
+- Run #49741563100 invoked G0 once and passed its local quality gate, but exposed a bad assumption: the G1 request had been built from archived G0 edge segmentation (144 mappings), while fresh G0 output had 142 boundary chords.
+- Run #49741752559 repeated that same old path on commit `f1d5952`; it predates the source-only boundary correction and is not evidence against the new implementation.
+
+The corrected G1 request boundary is rebuilt from the original native CAD entities/spans, with a worker-derived project-local origin and transform. Fresh G0 boundary intervals are mapped onto request mappings; mappings may be split at face contacts, but every source parameter interval must be covered exactly once.
+
+A separate G1 geometry copy is reconciled to the exact request ring. Boundary contact nodes are moved to the request chord at their native source parameters, all incident shared-seam endpoints are updated by the same canonical node ID, and boundary edges are rebuilt from the request chord pieces. The maximum movement is bounded by the request chord-error tolerance. Original G0 geometry/report/DXF remain unchanged and are archived separately from `g1-reconciled-geometry.json`.
+
+This retains the frozen G1 (10^{-5},mathrm{mm}^2) area-conservation threshold instead of weakening it to accommodate independently sampled boundary polylines. Full G1 schema, source-mapping, face-cycle, shared-seam, overlap/coverage/area and request-digest checks are required. The source-only reconciliation implementation is awaiting its first full-head CI run. G2-11 and overall G2 remain NOT VERIFIED; G3 remains BLOCKED.
