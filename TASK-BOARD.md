@@ -15,7 +15,7 @@
 | MIG-006 保护与真实多端同步 | #7 | PARTIAL | main保护已实测PASS（PR/直推拒绝证据见governance/BRANCH-PROTECTION-VERIFICATION.md）；治理CI已通过；三端独立接入仍未验证 |
 | REPO-02 治理加固 | #13 | PASS（PR #14） | 校验反例、状态清理、端点登记和接续指令 |
 | G1 架构与接口 | 待G0放行后建任务 | BLOCKED | 总工整体验收 |
-| G2：G0→G1 Engine Port 桥接 | #61 | IN PROGRESS（G2-01～11限定工作包完成；G2-12进行中） | G2-11固定ARC诊断PASS；G2-12四类原生CAD（ARC/SPLINE/bulge/hole）完整G0→G1诊断与治理工作流DONE/PASS：CI #49756121762，119/119测试、G1 schema/语义/来源映射/JCS、治理/恢复、治理30/30、署名49 logs/120 paths全部PASS，五份artifact SHA/ID见G2-12-PASS-RUNS/49756121762。下一步G2-13生产精度政策与真实输入证据闭环；不重复诊断矩阵、不重测ABCDE、不修改G0。M9-07 12000×10000矩形源CAD已找回，但不是A-120m2-seed23 16766×7153输出的原始输入，后者仍NOT RECOVERED。九项容差未批准、真实供应商stock/height缺失，G2总体NOT VERIFIED，G3 BLOCKED。
+| G2：G0→G1 Engine Port 桥接 | #61 | IN PROGRESS（G2-01～12限定诊断包DONE/PASS；G2-13证据闭环进行中） | G2-12四类原生CAD完整G0→G1诊断与治理CI #49756121762 PASS；G2-13A四夹具精度交叉审计完成，G2-13B真实供应商资料检索NOT RECOVERED，G2-13C四个Actions原始artifact独立复核（153面/357共享缝）完成，G2-13D原始CAD与供应商证据盘点完成。A-120m2-seed23原始CAD/同批manifest仍NOT RECOVERED；seed1022同尺寸报告与M9-07矩形均不得替代；两份额外Library ZIP因平台无raw-byte materialization仍UNINSPECTED。真实供应商stock L/W/H、厚度、kerf、余量、usable尺寸、切割方向均NOT RECOVERED；九项生产容差candidate_not_approved。下一步G2-13E只核验现有生产预检对来源/容差/vendor缺失的组合fail-closed门，不运行G0、不重测ABCDE、不改G0/G1冻结合同。G2总体NOT VERIFIED，G3 BLOCKED。
 | G3 通用生成与几何 | 待G2放行 | BLOCKED | 多边界、120m²及固定回归集 |
 | G4 五图独立视觉 | 待G3放行 | BLOCKED | 逐图用户视觉批准 |
 | G5 加工与施工图 | 待G4放行 | BLOCKED | 单块/批量加工、编号大样DXF统计一致 |
