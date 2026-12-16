@@ -15,7 +15,7 @@
 | MIG-006 保护与真实多端同步 | #7 | PARTIAL | main保护已实测PASS（PR/直推拒绝证据见governance/BRANCH-PROTECTION-VERIFICATION.md）；治理CI已通过；三端独立接入仍未验证 |
 | REPO-02 治理加固 | #13 | PASS（PR #14） | 校验反例、状态清理、端点登记和接续指令 |
 | G1 架构与接口 | 待G0放行后建任务 | BLOCKED | 总工整体验收 |
-| G2：G0→G1 Engine Port 桥接 | #61 | IN PROGRESS（G2-16通用DXF边界读取/来源映射诊断PASS；生产生成运行时待G2-17） | G2-16已验证：managed source_cad按精确SHA读取，支持LINE/ARC/CIRCLE/ELLIPSE/SPLINE及2D POLYLINE/LWPOLYLINE bulge，重建单一闭合外环+孔洞，完整原生span/segment映射与来源重开复核；CI #49793181191 PASS，G2 150项149通过/1可选归档artifact跳过，治理30/30，G1 schema/recovery/governance/署名检查通过。当前限制：不支持多个不连通外环及3D实体，失败关闭。G2-17下一步：通用CAD单次G0生成和实际G1结果转换。seed23原始CAD、真实供应商规格、九项容差批准仍缺；G2生产NOT VERIFIED，G3 BLOCKED。
+| G2：G0→G1 Engine Port 桥接 | #61 | IN PROGRESS（G2-17通用managed CAD→G0→G1诊断PASS；G2-18生产fail-closed回归PASS；整体生产仍NOT VERIFIED） | G2-17已完成两个独立托管source_cad样例（ARC与one-hole HOLE），各调用冻结G0一次并转换G1 v1.0实际结果；G2-18 CI #49840376176 SUCCESS：174项G2测试170通过/4有意跳过，G1 schema、G2-11/G2-12固定诊断产物、G2-17归档证据、governance/recovery、治理30/30、署名70日志/176路径PASS。候选容差生产请求在G1 schema层明确拒绝为GENERATION_REQUEST_SCHEMA_INVALID；approved但未注册请求由planner拒绝为TOLERANCE_POLICY_NOT_REGISTERED；两者G0调用0。生产仍阻断：seed23原始CAD/same-run manifest未恢复、真实供应商规格原件/bytes缺失、生产host资产存储未接入、九项容差未正式批准；G2生产NOT VERIFIED，G3 BLOCKED。详情见G2-13F最终矩阵与G2-18报告。
 | G3 通用生成与几何 | 待G2放行 | BLOCKED | 多边界、120m²及固定回归集 |
 | G4 五图独立视觉 | 待G3放行 | BLOCKED | 逐图用户视觉批准 |
 | G5 加工与施工图 | 待G4放行 | BLOCKED | 单块/批量加工、编号大样DXF统计一致 |
@@ -57,3 +57,6 @@ REPO-03署名要求已合入PR #16；REPO-04通用接续与源码恢复见Issue 
 
 
 2026-12-16 G2-18根因已确认：G1冻结 generation-request schema先于 planner拦截候选容差生产请求（SCHEMA_INVALID），原 worker将 ValueError误标为G0_GENERATION_FAILED。现修复为GENERATION_REQUEST_SCHEMA_INVALID并记录G0调用0；approved-but-unregistered继续由planner返回TOLERANCE_POLICY_NOT_REGISTERED。G1 schema不改，等待CI验证。
+
+
+2026-12-16 G2-18 DONE / CI #856 PASS。软件侧fail-closed诊断门已通过；G2整体生产仍NOT VERIFIED，G3 BLOCKED。后续生产闭环必须等待seed23原始CAD、真实供应商规格bytes、host资产库绑定和九项容差正式批准，不得使用合成材料替代。

@@ -328,3 +328,14 @@ Next: G2-13 production evidence closure. Build a source-backed precision evidenc
 - 原 worker 将 Schema validator 的普通 ValueError 映射为通用 `G0_GENERATION_FAILED`，这是本轮实际 BUG。修复为 typed `GENERATION_REQUEST_SCHEMA_INVALID` 终态，并明确 `generator_invoked=false` / invocation_count=0。
 - 另一个 approved-but-unregistered 请求通过 G1 Schema 后进入 planner，使用 G1 v1.0 `version` 字段查注册表并返回 `TOLERANCE_POLICY_NOT_REGISTERED`。
 - 不修改 G1 Schema，不批准任何容差，不运行正向 G0，不重放 G2-17 ARC/HOLE。等待新提交完整 CI。
+
+
+## 2026-12-16 G2-18 最终接续快照 — DONE
+
+- G2-18（通用生成入口生产失败关闭回归加固）已完成，CI #856 / run #49840376176 SUCCESS，最终代码头 `b30189dae68c7f84c15d03e88f8117065a22974c`，PR #70 仍为 Draft。
+- G2回归174项：170通过、4个有意跳过（3项G2-17历史one-shot不重放，1项未随checkout vendoring的immutable G2-12 ZIP审计）。G1 schema、既有G2-11/G2-12固定诊断矩阵与产物上传、G2-17归档证据步骤、governance/recovery、治理30/30、署名70日志/176路径全部PASS。
+- G2-18修复：冻结G1 schema的if/then先拒绝 `diagnostic_only=false + candidate tolerance`，worker现返回typed `GENERATION_REQUEST_SCHEMA_INVALID`，并明确G0调用0；approved-but-unregistered通过schema后由planner返回 `TOLERANCE_POLICY_NOT_REGISTERED`，G0调用0。registry读取G1 v1.0字段 `version`，不是不存在的 `policy_version`。无G1 schema修改、无容差批准。
+- G2-17仍仅诊断范围PASS（ARC与one-hole HOLE两个不同managed source，每个单次G0）；生产不放行。
+- G2总体仍NOT VERIFIED / BLOCKED；G3 BLOCKED。生产缺口：seed23原始CAD/same-run manifest、真实供应商原始规格书/文件bytes、生产host资产库绑定、九项生产容差正式批准。不得用生成输出或synthetic fixture替代。
+- 最终矩阵：`development/records/G2-CHATGPT/G2-13F-FINAL-READINESS-MATRIX.md`；G2-18报告：`development/records/G2-CHATGPT/G2-18-PRODUCTION-FAIL-CLOSED-REGRESSION.md`。
+- 当前没有可以安全宣称生产PASS的后续G2代码任务；收到真实外部输入并接入生产host资产存储后，才继续定点生产闭环。不要启动G3。

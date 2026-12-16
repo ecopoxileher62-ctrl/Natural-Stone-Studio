@@ -1,50 +1,65 @@
 # G2-18 — Production fail-closed regression hardening
 
-Date: 2026-12-16 (UTC)
-Owner: ChatGPT / Chat
-Session: `G2-18-CHAT-20261216`
-Issue: #61 · PR: #70 (Draft)
-Branch: `chatgpt/g2-core-20261216-r2`
-Base HEAD: `85344e4e32037498230f741f4968d8dfecf942e0`
+Date: 2026-12-16  
+Owner: ChatGPT / Chat  
+Session: `G2-18-CHAT-20261216`  
+Issue: #61 · Draft PR: #70  
+Branch: `chatgpt/g2-core-20261216-r2`  
+Final commit: `b30189dae68c7f84c15d03e88f8117065a22974c`
 
-## Trigger and audit finding
+## 1. Scope
 
-G2-17 diagnostic runtime is complete for its stated scope. Current head CI #49836645233 succeeded. A focused test review found that `test_candidate_tolerance_cannot_run_as_production` launched the worker without `NSS_ASSET_ROOT` / `NSS_ASSET_MANIFEST_SHA256`. Because the managed runtime rejects a missing resolver before preflight, that test did not prove the candidate-tolerance production gate itself.
+Harden the generic managed CAD generation entry so unsafe production requests are rejected with precise, contract-aligned terminal errors before the frozen G0 generator is invoked. Preserve G0 baseline and G1 v1.0 schemas. Do not repeat the G2-17 one-shot ARC/HOLE runs, perform seed scans, or reopen ABCDE morphology.
 
-A second latent contract mismatch was found in `g0_execution_plan.py`: frozen G1 v1.0 `tolerancePolicy` requires `policy_id`, `version`, `status`, `values`; the approved-policy lookup read `policy_version`, which is not a G1 v1.0 field. An approved request could therefore raise `KeyError` rather than the intended explicit registry rejection.
+## 2. Findings and root cause
 
-## Bounded change
+1. The original G2-17 candidate-tolerance negative test did not configure a valid managed resolver. It proved rejection, but did not prove which production gate rejected the request.
+2. Frozen G1 v1.0 `generation-request.schema.json` contains an `if/then` rule: when `parameters.diagnostic_only=false`, `tolerance_policy.status` must be `approved`. Therefore a candidate-policy production request is rejected by G1 schema validation before the planner's later `UNAPPROVED_TOLERANCE_POLICY` branch. A direct planner call reports `SCHEMA_INVALID`.
+3. The worker's schema validator raised a plain `ValueError`; the transport fallback mislabeled it `G0_GENERATION_FAILED`. This was the actual runtime error-classification defect.
+4. The approved-policy registry lookup used nonexistent `policy_version`; the frozen G1 v1.0 field is `version`. This would otherwise prevent the approved-but-unregistered branch from returning its intended explicit error.
 
-1. Use the exact G1 v1.0 `version` field when forming the approved tolerance registry key. No schema changes and no policy approvals.
-2. Correct the candidate-policy negative test to configure a valid, manifest-pinned `source_cad` resolver and assert the exact `UNAPPROVED_TOLERANCE_POLICY` error.
-3. Add a second negative transport test with `status=approved` but no registered policy, asserting `TOLERANCE_POLICY_NOT_REGISTERED`.
-4. Both tests assert `generator_invoked=false` and `generator_invocation_count=0`.
+## 3. Implemented correction
 
-## Experiment limits
+- `g0_execution_plan.py`: registry key now uses G1 v1.0 `policy_id` + `version`.
+- `native_boundary_runtime.py`: generation-request schema rejection is wrapped as typed `GENERATION_REQUEST_SCHEMA_INVALID`, with `validation_stage=g1-generation-request-schema`, `generator_invoked=false`, and `generator_invocation_count=0`.
+- `test_g2_managed_generation_runtime.py`: two negative transport tests use a valid host-pinned resolver:
+  - Candidate + production: direct planner `SCHEMA_INVALID`; worker terminal `GENERATION_REQUEST_SCHEMA_INVALID`; G0 invocation count 0.
+  - Approved but unregistered + production: direct planner and worker terminal `TOLERANCE_POLICY_NOT_REGISTERED`; G0 invocation count 0.
+- No G1 schema change, no production tolerance approval, no G0 source edit.
 
-- Exactly two negative tests; one full-head CI run.
-- No G0 generator invocation.
-- No positive one-shot replay of ARC or HOLE.
-- No seed scan, no ABCDE regeneration, no morphology work.
-- No G0 source, G1 schema, original reference image or tolerance approval changes.
+## 4. CI history
 
-## Production boundary
+- CI #854 / run #49838451618: initial test expectation was incorrect; the worker returned generic `G0_GENERATION_FAILED` for the schema-first rejection. G1 schema validation passed; 174 G2 tests ran, 1 failed and 4 skipped. Existing fixed G2-11/G2-12 artifacts uploaded; downstream governance/recovery/attribution skipped.
+- CI #855 / run #49839793336: direct planner check exposed the schema-first rule and correctly returned `SCHEMA_INVALID`, not `UNAPPROVED_TOLERANCE_POLICY`. This was a test expectation correction, not a weakening of the gate.
+- **Final CI #856 / run #49840376176: SUCCESS.**
+  - G2 suite: 174 tests; 170 passed, 4 intentional skips.
+  - The two G2-18 negative tests both passed.
+  - Three skips are the archived G2-17 one-shot tests (do not replay an already archived input); one skip is the optional immutable G2-12 ZIP audit when those exact ZIPs are not vendored in the checkout.
+  - G1 schema validation PASS.
+  - Existing fixed G2-11/G2-12 diagnostic regression and all corresponding artifact uploads PASS.
+  - G2-17 archived managed-source evidence step PASS; the one-shot was not replayed.
+  - Governance integrity and recovery integrity PASS.
+  - Governance tests 30/30 PASS.
+  - Attribution PASS: 70 named update logs cover 176 changed paths.
 
-These tests only verify that the generic runtime rejects unsafe production admission. They do not make a tolerance policy approved and do not provide missing seed23 source provenance or supplier documents. G2 production remains NOT VERIFIED; G3 remains BLOCKED.
+CI: https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49840376176
 
-## Validation history
+## 5. Invocation and experiment boundary
 
-- CI #49838451618 (run #854) completed **FAILURE**. G1 schema validation passed. The G2 regression suite ran 174 tests: 1 failure, 4 optional skips. The sole failure was `test_candidate_tolerance_cannot_run_as_production`: with a valid host-pinned resolver, the transport worker returned `G0_GENERATION_FAILED` rather than `UNAPPROVED_TOLERANCE_POLICY`. Archived G2-11/G2-12 artifact uploads succeeded; governance/recovery/attribution were skipped because the G2 test step failed.
-- The test was not weakened. The next bounded diagnostic change adds a direct planner assertion using the same resolver and includes the full worker terminal in assertion messages. This isolates whether the policy gate itself or transport exception propagation is responsible.
-- No generator replay or positive generation was made to diagnose this failure.
+The two G2-18 negative transport requests each prove `generator_invoked=false` and `generator_invocation_count=0`. The normal CI workflow still runs the pre-existing fixed G2-11/G2-12 diagnostic regression matrix and uploads those artifacts; that is not a new ABCDE experiment or a new G2-18 positive generation. The archived G2-17 one-shot integration tests are intentionally skipped and were not replayed.
 
-## Current validation status
+No seed scan, no ABCDE regeneration, no morphology research, no G0 baseline edits, no G1 schema edits, and no production tolerance promotion.
 
-Awaiting the next full-head GitHub Actions run after typed schema-error classification. This endpoint has no verified local clone/test execution; no local test pass is claimed.
+## 6. Final status
 
+<badge>G2-18 DONE / SOFTWARE DIAGNOSTIC PASS</badge>
 
-## Schema-first error classification correction
+This closes only the G2-18 regression-hardening work package. It does **not** promote overall G2 production readiness.
 
-The frozen G1 `generation-request.schema.json` has an `if/then` rule requiring `tolerance_policy.status=approved` whenever `parameters.diagnostic_only=false`. Therefore candidate-tolerance production requests are rejected by schema validation before the planner's later `UNAPPROVED_TOLERANCE_POLICY` branch. The first transport test exposed a classification defect: `native_boundary_runtime._validate` raised plain `ValueError`, which the worker's generic fallback mislabeled `G0_GENERATION_FAILED`.
+Still unresolved:
+- exact A-120m2-seed23 original input CAD and same-run manifest;
+- genuine supplier-issued stock/processing specification and original document bytes;
+- production host asset-store / trusted manifest binding;
+- formal evidence-backed approval of all nine production tolerances.
 
-The bounded correction introduces a typed `GENERATION_REQUEST_SCHEMA_INVALID` terminal for this schema-first rejection, with explicit `generator_invoked=false` and `generator_invocation_count=0`. Tests now assert the actual order: candidate production request → G1 schema rejection; approved-but-unregistered request → planner registry rejection. Frozen G1 schema remains unchanged.
+**G2 overall: NOT VERIFIED / BLOCKED. G3: BLOCKED.** Do not substitute generated outputs or synthetic fixtures for missing production evidence.

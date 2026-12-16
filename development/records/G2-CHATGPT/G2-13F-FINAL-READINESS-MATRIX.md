@@ -1,53 +1,61 @@
-# G2-13F — G2 final readiness matrix and external blocker snapshot
+# G2 Final Readiness Matrix — updated after G2-18
 
 Date: 2026-12-16  
 Owner: ChatGPT / Chat  
 Issue: #61 · Draft PR: #70  
 Branch: `chatgpt/g2-core-20261216-r2`  
-Code/test CI head: `db4fcc862da51616ecae8ac5b0da800c18160380`  
-CI: **PASS** — GitHub Actions run #49771765715
+Latest verified code/test head: `b30189dae68c7f84c15d03e88f8117065a22974c`  
+Latest CI: **PASS — GitHub Actions run #49840376176 / #856**
 
 ## 1. Verified software baseline
 
 | Gate | Status | Evidence / limit |
 |---|---|---|
 | G0 | PASS · frozen | Existing accepted G0 baseline remains unchanged |
-| G1 | PASS · frozen | Engine Port v1.0 remains the only current interface contract; no G1 schema modification in G2-13E |
-| G2-01～12 fixed diagnostic integration | PASS | G2-11/G2-12 fixed native-CAD diagnostic matrix, schema/semantic/topology/JCS/source mapping tests |
-| G2-13A/C precision evidence | DIAGNOSTIC PASS | Four fixed G2-12 artifact packages; 153 faces within 5–8 genuine edges, 357 unique two-sided seams, endpoint residual 0mm. Nine production tolerances remain candidate_not_approved. Chord-error and boundary-node movement figures are hash-verified run-manifest values, not independently recomputed by G2-13C |
-| G2-13B/D supplier/source inventory | NOT RECOVERED | No exact seed23 original CAD/same-run manifest and no genuine supplier-issued stock specification; two extra Library archives remain uninspected due raw-byte access restriction |
-| G2-13E fail-closed + supplier bytes | PASS · software side | Exact vendor document bytes required and SHA recomputed; metadata-only or mismatched bytes remain NOT VERIFIED; source/tolerance/vendor cross-gates covered by tests |
-| Trusted vendor asset resolver | NOT IMPLEMENTED | No verified resolver currently binds nss-asset URI to genuine supplier document bytes |
-| Production G0→G1 runtime and fabrication | NOT VERIFIED | Fixed diagnostic integration only; no production release or fabrication certification |
+| G1 | PASS · frozen | Engine Port v1.0 remains the only current interface contract; no G1 schema changes in G2-14～18 |
+| G2-01～12 fixed diagnostic integration | PASS | Fixed ARC/SPLINE/bulge/hole native CAD matrix; schema, semantic topology, source mapping, JCS binding and artifact checks |
+| G2-13A/C precision evidence | DIAGNOSTIC PASS | Four fixed G2-12 artifact packages; 153 faces within 5–8 genuine edges, 357 unique two-sided seams, endpoint residual 0mm; nine production tolerances remain candidate_not_approved |
+| G2-13B/D supplier/source inventory | NOT RECOVERED | Exact seed23 original CAD/same-run manifest and genuine supplier-issued stock specification not found; two additional Library archives remain uninspected because raw-byte materialization was denied |
+| G2-13E fail-closed + supplier bytes | PASS · software side | Exact nonempty vendor document bytes and recomputed SHA required; metadata-only or mismatched bytes remain NOT VERIFIED |
+| G2-14 manifest-pinned resolver core | PASS · offline core | Exact `nss-asset://` URI, trusted manifest pin, asset kind, safe path and actual SHA checks; production application asset registry/host pin not connected |
+| G2-15 generic source CAD resolution | PASS · diagnostic | Exact SHA + `source_cad` kind resolution and fail-closed preflight; no archive fallback when a managed resolver is supplied |
+| G2-16 generic native CAD ingestion | PASS · diagnostic | Native LINE/ARC/CIRCLE/ELLIPSE/SPLINE and 2D POLYLINE/LWPOLYLINE bulge ingestion; one connected outer region with optional holes; unsupported/multiple disjoint regions fail closed |
+| G2-17 generic managed generation/result runtime | PASS · diagnostic only | Two distinct managed source assets (ARC and one-hole HOLE) each invoked frozen G0 once and converted actual geometry/report to G1 v1.0; artifacts SHA-audited; production remains disabled |
+| G2-18 production fail-closed regression | PASS · software diagnostic | Candidate production request rejected at G1 schema and returned as typed `GENERATION_REQUEST_SCHEMA_INVALID`; approved-but-unregistered request rejected by planner as `TOLERANCE_POLICY_NOT_REGISTERED`; both prove G0 invocation count 0 |
+| Production G0→G1 runtime and fabrication | NOT VERIFIED | Only fixed diagnostic runtime is verified. Production requires original source provenance, real vendor data, host asset binding and approved tolerances. 3D cutting/nesting belongs to G5. |
 
-## 2. CI evidence
+## 2. Latest CI evidence
 
-Run: https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49771765715  
-Tested code head: `db4fcc862da51616ecae8ac5b0da800c18160380`
+Run: https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49840376176  
+Tested code head: `b30189dae68c7f84c15d03e88f8117065a22974c`
 
-- G2 bridge + fixed G2-11/G2-12 diagnostic suite: 127 tests, 126 passed, 1 skipped.
-- The one skip is the optional exact ZIP regression requiring the four immutable Actions ZIPs to be present in the checkout; those exact ZIPs were separately audited in the working Python runtime and their IDs/SHA-256 are recorded in G2-13C.
-- Governance suite: 30/30 passed.
+- G2 bridge/fixed diagnostic suite: 174 tests; 170 passed, 4 intentional skips.
+- G2-18 candidate and approved-but-unregistered negative transport tests: both PASS.
 - G1 schema validation: PASS.
-- Recovery verification: PASS.
+- Existing fixed G2-11/G2-12 diagnostic matrix and six artifact upload steps: PASS.
+- G2-17 archived one-shot evidence step: PASS; its three one-shot tests were skipped to prevent replay.
+- Optional immutable G2-12 ZIP audit test: skipped because exact Actions ZIPs are not vendored in the checkout; independent artifact audit remains recorded in G2-13C.
 - Governance integrity: PASS.
-- Attribution: 56 named update logs cover 145 changed paths.
-- CI's existing fixed diagnostic workflow ran; no new seed sweep, ABCDE regeneration, or formal 120m² visual acceptance was performed.
+- Recovery integrity: PASS.
+- Governance suite: 30/30 PASS.
+- Attribution: 70 named update logs cover 176 changed paths.
+
+No new ABCDE generation, seed sweep or formal 120m² visual acceptance was performed. The CI's fixed G2-11/G2-12 diagnostic regression matrix is existing regression coverage.
 
 ## 3. Production blockers that software cannot invent away
 
-1. **Original seed23 CAD** — the available seed23 geometry, report, construction/network DXF and AutoCAD readback are generated outputs. The readback input is the generated construction DXF. The exact original boundary CAD and same-run manifest remain NOT RECOVERED.
+1. **Original seed23 CAD** — available seed23 geometry, report, construction/network DXF and AutoCAD readback are generated outputs. The exact original boundary CAD and same-run manifest remain NOT RECOVERED.
 2. **Supplier stock specification** — no traceable supplier-issued document was found for supplier/specification identity, raw stock L/W/H, finished thickness, kerf, trim/processing allowance, usable L/W/H or cutting directions.
-3. **Trusted supplier document resolver** — G2 now checks supplied bytes against the declared SHA-256, but the trusted asset resolver that retrieves bytes from the nss-asset URI is not implemented. Hash equality proves byte identity, not supplier authenticity.
+3. **Production host asset binding** — the offline manifest-pinned resolver core exists, but the real application-managed asset store/manifest pin and supplier document retrieval are not connected. SHA equality proves byte identity, not supplier authenticity.
 4. **Production tolerances** — all nine precision values remain candidate_not_approved; the approved policy registry is empty.
 
-Do not substitute seed1022 same-extents report, M9-07 12,000×10,000 or 15,000×8,000 rectangles, generated construction DXF, or historic 1200×600 / 1170×570 diagnostic dimensions.
+Do not substitute seed1022 same-extents report, M9-07 12,000×10,000 or 15,000×8,000 rectangles, generated construction DXF, synthetic vendor bytes, or historical 1200×600 / 1170×570 diagnostic dimensions.
 
 ## 4. Final gate decision
 
 - G0: PASS.
 - G1: PASS.
-- G2 software-side fail-closed and evidence-binding work: PASS.
+- G2 software-side adapter, source ingestion, diagnostic runtime, provenance binding and fail-closed regression: PASS within the stated diagnostic scope.
 - **G2 production readiness: NOT VERIFIED / BLOCKED.**
 - **G3: BLOCKED.**
 
@@ -55,10 +63,10 @@ No visual acceptance or construction-use acceptance is claimed by this technical
 
 ## 5. Exact resume condition
 
-Resume G2 production closure only after receiving:
+Resume production closure only after receiving:
 - exact A-120m2-seed23 original input CAD or a verifiable same-run source archive/manifest;
 - a genuine supplier-issued stock/processing specification and its original bytes;
-- a trusted asset resolver binding the supplier evidence URI to those bytes;
+- a trusted production host asset resolver binding the supplier evidence URI to those bytes;
 - evidence-backed approval of all nine production tolerance values.
 
 Then run targeted source provenance, supplier byte binding, tolerance registry and production preflight checks. Do not regenerate G0, rerun ABCDE, or start G3 while these inputs are absent.
