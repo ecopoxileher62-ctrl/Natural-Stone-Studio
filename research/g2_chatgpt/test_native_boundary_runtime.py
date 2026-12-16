@@ -1,0 +1,158 @@
+from copy import deepcopy
+import json
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+from uuid import UUID, uuid5
+
+from fabrication_binding import make_request_envelope
+from job_lifecycle import EngineJobLifecycle
+from native_boundary_runtime import (
+    ROOT, build_native_case_request, handle_transport_request,
+    validate_boundary_payload,
+)
+
+WORKER = ROOT / "research" / "g2_chatgpt" / "native_boundary_runtime.py"
+NAMESPACE = UUID("fb7a5e3a-0c9c-4c14-a85a-8b7d70c6a02a")
+
+
+def run_worker(request):
+    completed = subprocess.run(
+        [sys.executable, str(WORKER)],
+        input=json.dumps(request, ensure_ascii=False, allow_nan=False) + "\n",
+        capture_output=True,
+        text=True,
+        timeout=90,
+    )
+    if completed.returncode != 0:
+        raise AssertionError(f"worker exit {completed.returncode}: {completed.stderr[-2000:]}")
+    if completed.stderr.strip():
+        raise AssertionError(f"worker stderr: {completed.stderr[-2000:]}")
+    return [json.loads(line) for line in completed.stdout.splitlines() if line.strip()]
+
+
+def consume_lifecycle(request, messages):
+    if len(messages) != 3:
+        raise AssertionError(f"expected accepted/event/terminal, got {len(messages)} messages")
+    lifecycle = EngineJobLifecycle(request)
+    lifecycle.accept(messages[0])
+    lifecycle.record_event(messages[1])
+    terminal = messages[2]
+    if terminal["status"] == "completed":
+        lifecycle.complete(terminal)
+    else:
+        lifecycle.fail(terminal)
+    return lifecycle
+
+
+class G2NativeBoundaryRuntimeTests(unittest.TestCase):
+    def test_four_original_native_cad_cases_run_through_real_worker_process(self):
+        for name in ("arc", "spline", "bulge", "hole"):
+            with self.subTest(native_cad_case=name):
+                request, evidence = build_native_case_request(name)
+                topology = evidence["topology"]
+                native = evidence["native_curve_audit"]
+                self.assertTrue(topology["topology_valid"])
+                self.assertEqual(topology["four_way_nodes"], [])
+                self.assertEqual(topology["faces"], 38)
+                self.assertTrue(native["original_source_sha_match"])
+                self.assertEqual(native["input_sha256"], evidence["source_sha256"])
+                self.assertEqual(native["source_interval_coverage"], "PASS")
+                self.assertTrue(evidence["production_released"] is False)
+
+                messages = run_worker(request)
+                lifecycle = consume_lifecycle(request, messages)
+                self.assertEqual(lifecycle.state, "completed")
+                self.assertEqual(lifecycle.job_id, messages[0]["job_id"])
+
+                result = messages[2]["payload"]
+                self.assertEqual(result["source_asset_sha256"], evidence["source_sha256"])
+                self.assertEqual(result["overall_validity"], "needs_review")
+                self.assertEqual(len(result["regions"]), 1)
+                region = result["regions"][0]
+                self.assertEqual(region["validity"], "valid")
+                self.assertEqual(region["closure"], "closed")
+                self.assertEqual(region["self_intersection"], "none")
+                self.assertEqual(region["duplicate_or_overlapping_entities"], "none")
+                self.assertEqual(region["hole_containment"], "valid")
+                self.assertEqual(region["source_mapping"], "complete")
+                self.assertEqual(region["exclusion_checks"][0]["result"], "PASS")
+                self.assertEqual(result["issues"][0]["code"], "TOLERANCE_POLICY_CANDIDATE")
+                self.assertEqual(evidence["hole_count"], 1 if name == "hole" else 0)
+
+    def test_capabilities_does_not_advertise_generation(self):
+        request = make_request_envelope(
+            "capabilities",
+            {
+                "schema_version": "1.0",
+                "client": {"name": "G2 native boundary test", "version": "0.1.0", "build_sha": None},
+                "supported_protocol_versions": ["1.0"],
+                "required_operations": ["validate_boundary"],
+            },
+            str(uuid5(NAMESPACE, "capabilities-test")),
+        )
+        messages = run_worker(request)
+        lifecycle = consume_lifecycle(request, messages)
+        self.assertEqual(lifecycle.state, "completed")
+        payload = messages[2]["payload"]
+        self.assertEqual(payload["supported_operations"], ["capabilities", "validate_boundary"])
+        self.assertNotIn("generate", payload["supported_operations"])
+        self.assertFalse(payload["feature_flags"]["production_generation"])
+        self.assertFalse(payload["feature_flags"]["g0_generator_invoked"])
+
+    def test_generate_is_explicitly_failed_instead_of_mocked(self):
+        request = make_request_envelope(
+            "generate", {"schema_version": "1.0", "diagnostic_only": True},
+            str(uuid5(NAMESPACE, "unsupported-generate-test")),
+        )
+        messages = run_worker(request)
+        lifecycle = consume_lifecycle(request, messages)
+        self.assertEqual(lifecycle.state, "failed")
+        error = messages[2]["error"]
+        self.assertEqual(error["code"], "OPERATION_NOT_SUPPORTED")
+        self.assertFalse(error["details"]["generator_invoked"])
+        self.assertIn("no mock", error["message"].lower())
+
+    def test_incomplete_source_mapping_returns_needs_review_not_complete(self):
+        request, _ = build_native_case_request("arc")
+        payload = deepcopy(request["payload"])
+        payload["regions"][0]["source_segment_mappings"].pop()
+        incomplete = make_request_envelope("validate_boundary", payload, request["request_id"])
+        messages = run_worker(incomplete)
+        lifecycle = consume_lifecycle(incomplete, messages)
+        self.assertEqual(lifecycle.state, "completed")
+        region = messages[2]["payload"]["regions"][0]
+        self.assertEqual(region["source_mapping"], "partial")
+        self.assertEqual(region["validity"], "needs_review")
+        self.assertEqual(messages[2]["payload"]["overall_validity"], "needs_review")
+
+    def test_self_intersecting_ring_is_reported_invalid(self):
+        request, _ = build_native_case_request("arc")
+        payload = deepcopy(request["payload"])
+        payload["regions"][0]["outer_ring"] = [
+            [0.0, 0.0], [100.0, 100.0], [0.0, 100.0], [100.0, 0.0]
+        ]
+        result = validate_boundary_payload(payload)
+        self.assertEqual(result["overall_validity"], "invalid")
+        self.assertEqual(result["regions"][0]["validity"], "invalid")
+        self.assertEqual(result["regions"][0]["self_intersection"], "detected")
+
+    def test_stale_request_digest_is_rejected_before_acceptance(self):
+        request, _ = build_native_case_request("bulge")
+        tampered = deepcopy(request)
+        tampered["payload"]["regions"][0]["outer_ring"][0][0] += 0.25
+        with self.assertRaisesRegex(ValueError, "request_sha256"):
+            handle_transport_request(tampered)
+
+    def test_candidate_policy_can_never_return_production_validity(self):
+        request, _ = build_native_case_request("spline")
+        result = validate_boundary_payload(request["payload"])
+        self.assertEqual(request["payload"]["tolerance_policy"]["status"], "candidate")
+        self.assertEqual(result["overall_validity"], "needs_review")
+        self.assertNotEqual(result["overall_validity"], "valid")
+        self.assertEqual(result["issues"][0]["code"], "TOLERANCE_POLICY_CANDIDATE")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
