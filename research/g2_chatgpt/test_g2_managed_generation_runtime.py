@@ -6,7 +6,7 @@ from pathlib import Path
 from uuid import UUID, uuid5
 import ezdxf
 from fabrication_binding import make_request_envelope
-from g0_execution_plan import read_source_asset_bytes
+from g0_execution_plan import G0ExecutionPlanError, plan_g0_execution, read_source_asset_bytes
 from g0_generation_runtime import FIXED_FIXTURES
 from job_lifecycle import EngineJobLifecycle
 from native_boundary_runtime import ROOT, _candidate_tolerance_policy, build_native_generation_request
@@ -143,12 +143,17 @@ class G217ManagedSourceGenerationRuntimeTests(unittest.TestCase):
     def test_candidate_tolerance_cannot_run_as_production(self):
         p=deepcopy(self.request["payload"]); p["parameters"]["diagnostic_only"]=False
         request=make_request_envelope("generate",p,self.request["request_id"])
-        # Configure a valid host-pinned resolver so this test reaches the
-        # tolerance gate rather than passing because the resolver is absent.
+        # First isolate the planner with the same valid resolver. This proves
+        # the exact admission gate independently of the transport adapter.
+        with self.assertRaises(G0ExecutionPlanError) as caught:
+            plan_g0_execution(request,source_asset_resolver=self.resolver)
+        self.assertEqual(caught.exception.code,"UNAPPROVED_TOLERANCE_POLICY")
+        # Then prove the worker preserves that fail-closed result and never
+        # invokes the frozen generator.
         err=_worker(request,_env(self.root,self.resolver.manifest_sha256))[-1]["error"]
-        self.assertEqual(err["code"],"UNAPPROVED_TOLERANCE_POLICY")
-        self.assertFalse(err["details"]["generator_invoked"])
-        self.assertEqual(err["details"]["generator_invocation_count"],0)
+        self.assertEqual(err["code"],"UNAPPROVED_TOLERANCE_POLICY",json.dumps(err,ensure_ascii=False,sort_keys=True))
+        self.assertFalse(err["details"]["generator_invoked"],json.dumps(err,ensure_ascii=False,sort_keys=True))
+        self.assertEqual(err["details"]["generator_invocation_count"],0,json.dumps(err,ensure_ascii=False,sort_keys=True))
 
     def test_approved_but_unregistered_tolerance_policy_cannot_run_as_production(self):
         p=deepcopy(self.request["payload"]); p["parameters"]["diagnostic_only"]=False
@@ -156,10 +161,13 @@ class G217ManagedSourceGenerationRuntimeTests(unittest.TestCase):
         request=make_request_envelope("generate",p,self.request["request_id"])
         # The G1 contract field is "version"; the runtime must use that exact
         # field when looking up the host-approved policy registry.
+        with self.assertRaises(G0ExecutionPlanError) as caught:
+            plan_g0_execution(request,source_asset_resolver=self.resolver)
+        self.assertEqual(caught.exception.code,"TOLERANCE_POLICY_NOT_REGISTERED")
         err=_worker(request,_env(self.root,self.resolver.manifest_sha256))[-1]["error"]
-        self.assertEqual(err["code"],"TOLERANCE_POLICY_NOT_REGISTERED")
-        self.assertFalse(err["details"]["generator_invoked"])
-        self.assertEqual(err["details"]["generator_invocation_count"],0)
+        self.assertEqual(err["code"],"TOLERANCE_POLICY_NOT_REGISTERED",json.dumps(err,ensure_ascii=False,sort_keys=True))
+        self.assertFalse(err["details"]["generator_invoked"],json.dumps(err,ensure_ascii=False,sort_keys=True))
+        self.assertEqual(err["details"]["generator_invocation_count"],0,json.dumps(err,ensure_ascii=False,sort_keys=True))
     def test_changed_managed_bytes_fail_hash_resolution_before_g0(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)/"store"; resolver,path=_store(root,self.raw); path.write_bytes(self.raw+b"\n")

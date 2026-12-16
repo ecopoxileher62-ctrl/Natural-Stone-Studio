@@ -312,3 +312,11 @@ Next: G2-13 production evidence closure. Build a source-backed precision evidenc
 - 本轮只修复字段读取并添加两个负向 transport 测试：有效 resolver + candidate policy → `UNAPPROVED_TOLERANCE_POLICY`；有效 resolver + approved但未注册 policy → `TOLERANCE_POLICY_NOT_REGISTERED`。均必须证明 G0调用0。
 - 无正向生成、无种子扫描、无G0/G1 schema修改、无生产容差批准。当前尚待远端CI，不得宣称通过。
 - 外部生产阻断仍为 seed23 原始 CAD/same-run manifest 缺失、真实厂家荒料/厚度文件缺失、九项生产容差未批准；G2生产 NOT VERIFIED，G3 BLOCKED。
+
+
+## 2026-12-16 G2-18 CI失败诊断续接
+
+- 当前提交 `b5daf1d813aee5a1ea758d4642c5259257533ece` 的 CI #49838451618（run #854）失败：G1 schema通过，G2测试174项中1项失败、4项可选跳过。唯一失败为候选容差生产拦截 transport test：有效 resolver 条件下 worker 返回 `G0_GENERATION_FAILED`，而不是 `UNAPPROVED_TOLERANCE_POLICY`。G2-11/G2-12历史诊断产物上传成功；后续 governance/recovery/attribution 因测试失败被跳过。
+- 不得放宽断言。新诊断提交在相同有效 resolver 上先直接调用 `plan_g0_execution` 并断言精确 G0ExecutionPlanError，再检查 transport terminal，并在断言失败时输出完整 terminal JSON，隔离 planner 与 transport 错误传播。
+- 不重跑正向G0生成，不重放 ARC/HOLE，不做种子扫描。待下一轮当前 HEAD CI。
+- G2生产仍 NOT VERIFIED，G3 BLOCKED。

@@ -51,3 +51,6 @@ REPO-03署名要求已合入PR #16；REPO-04通用接续与源码恢复见Issue 
 
 
 2026-12-16，G2-18（ChatGPT / Chat）：PR #70 Draft，分支 `chatgpt/g2-core-20261216-r2`。G2-17诊断运行时已完成，当前头部 CI #49836645233 SUCCESS。G2-18正在加固生产失败关闭回归：修复 G1 tolerancePolicy `version` 与 runtime 注册键字段不一致；使用有效 managed resolver 验证候选 tolerance 与 approved-but-unregistered tolerance 两个生产请求均在 G0调用前明确拒绝。仅两个负向测试、无新G0生成、无 one-shot 重放。详情见 `development/records/G2-CHATGPT/G2-18-PRODUCTION-FAIL-CLOSED-REGRESSION.md`。总体 G2生产仍NOT VERIFIED，G3 BLOCKED。
+
+
+2026-12-16 G2-18 CI #854 失败诊断：候选容差生产拦截的 worker terminal 返回 G0_GENERATION_FAILED（期望 UNAPPROVED_TOLERANCE_POLICY），174项中1失败、4可选跳过。已增加直接 planner 断言与完整 terminal 诊断，不降低断言，不执行G0生成；等待一次修复验证 CI。报告见 development/records/G2-CHATGPT/G2-18-PRODUCTION-FAIL-CLOSED-REGRESSION.md。

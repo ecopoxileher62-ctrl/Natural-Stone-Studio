@@ -32,6 +32,12 @@ A second latent contract mismatch was found in `g0_execution_plan.py`: frozen G1
 
 These tests only verify that the generic runtime rejects unsafe production admission. They do not make a tolerance policy approved and do not provide missing seed23 source provenance or supplier documents. G2 production remains NOT VERIFIED; G3 remains BLOCKED.
 
-## Validation status
+## Validation history
 
-Awaiting GitHub Actions on the pushed head. This endpoint has no verified local clone/test execution; no local test pass is claimed.
+- CI #49838451618 (run #854) completed **FAILURE**. G1 schema validation passed. The G2 regression suite ran 174 tests: 1 failure, 4 optional skips. The sole failure was `test_candidate_tolerance_cannot_run_as_production`: with a valid host-pinned resolver, the transport worker returned `G0_GENERATION_FAILED` rather than `UNAPPROVED_TOLERANCE_POLICY`. Archived G2-11/G2-12 artifact uploads succeeded; governance/recovery/attribution were skipped because the G2 test step failed.
+- The test was not weakened. The next bounded diagnostic change adds a direct planner assertion using the same resolver and includes the full worker terminal in assertion messages. This isolates whether the policy gate itself or transport exception propagation is responsible.
+- No generator replay or positive generation was made to diagnose this failure.
+
+## Current validation status
+
+Awaiting the next full-head GitHub Actions run. This endpoint has no verified local clone/test execution; no local test pass is claimed.
