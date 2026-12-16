@@ -81,6 +81,7 @@ G1 Engine Port v1.0 是唯一接口合同。G2 的目标是把已通过的 G0 �
 | G2-05 原料请求绑定 | DONE / PASS（请求/结果绑定诊断适配范围；真实厂家与生产 runtime 仍 NOT VERIFIED） |
 | G2-06 回归与放行 | DONE / PASS（CI #49719472091：76/76 G2测试通过；G2-06新增27项测试全通过） |
 | G2-07 原生 CAD→G1 validate_boundary 本地运行时 | DONE / PASS（CI #49725257405：83/83 G2；四类原始CAD同源映射144/311/237/482；G1 schema/治理/恢复/署名全部通过；仅诊断范围） |
+| G2-08 120m²归档单块二维原料适配复核 | DONE / PASS（CI #49727002407：89/89 G2；761/761原料1200×600、历史净尺寸1170×570及200mm有效宽度复核通过；不替代原始CAD/vendor证据） |
 
 ## 8. 关键远端入口
 - G0 PR #58: https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/pull/58
@@ -258,3 +259,20 @@ CI Run #49725257405，commit `9310e7dc5f6e31875ab8e0a38c5a048ae857f23d`：G2 83/
 4. 当前本地 worker 只执行 boundary validation，不执行生产 G0→G1 generate。
 
 3D切割与整批排样属于 G5，不是 G2 放行条件。G2-07 只关闭原生 CAD boundary validation 的诊断运行时工作包；G2整体 NOT VERIFIED，G3继续 BLOCKED。
+
+
+## 21. G2-08 120m²归档单块二维原料适配复核（DONE / PASS）
+
+报告：`development/records/G2-CHATGPT/G2-08-ARCHIVED-2D-PIECE-FIT-REPORT.md`。实现：`research/g2_chatgpt/piece_fit_audit.py`；测试：`research/g2_chatgpt/test_piece_fit_audit.py`。
+
+只读重建 A-120m²-seed23 的761块封存几何，复用归档连续旋转 exact_stock_fit 算法，逐块重新核验：
+- 原料1200×600：761/761通过；
+- 历史净尺寸1170×570：761/761通过；
+- 200mm有效宽度底线：761/761通过，最小203.394023mm；
+- 每块 report 顺序与几何 owner ID 通过面积对应；原始 raw-stock 指标761/761复现，net fixture 标记761/761复现，数值误差≤1e-7。
+
+CI Run #49727002407，commit `ebd86087547f5d75abb5ed5368826eda9f200bc5`：G2 89/89、G1 schema、治理/恢复、治理测试30/30、署名29 logs / 66 paths 全部PASS。
+
+**边界**：此结果是封存几何的二维复核，不是重新生成，也不证明原始CAD来源完整。该120m²几何仍缺原始CAD input SHA/entities/spans；G1 stockSpec 要求正数 `height_mm`，而归档没有厂家厚度/真实供应商资料，因此不能构造生产 `evaluate_piece_fit` 请求，不得填入虚构厚度。3D切割与批量排样属于G5。
+
+G2-08 DONE/PASS；G2总体仍NOT VERIFIED，G3继续BLOCKED。
