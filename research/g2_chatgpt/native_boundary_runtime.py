@@ -165,11 +165,13 @@ def _finite_ring(points: list) -> list[tuple[float, float]]:
     return ring
 
 
-def _mapping_is_complete(payload: dict, region: dict) -> tuple[bool, int]:
+def _mapping_is_complete(payload: dict, region: dict) -> tuple[bool, int, str | None]:
     entities = {item["handle"]: item for item in payload["source_entities"]}
     spans = {int(item["span_index"]): item for item in payload["source_spans"]}
-    if len(entities) != len(payload["source_entities"]) or len(spans) != len(payload["source_spans"]):
-        return False, 0
+    if len(entities) != len(payload["source_entities"]):
+        return False, 0, "duplicate source entity handles"
+    if len(spans) != len(payload["source_spans"]):
+        return False, 0, "duplicate source span indices"
 
     rings = [("outer", 0, region["outer_ring"])]
     rings.extend(("hole", index, hole) for index, hole in enumerate(region["holes"]))
@@ -185,45 +187,44 @@ def _mapping_is_complete(payload: dict, region: dict) -> tuple[bool, int]:
     ]
     mapping_ids = [item["id"] for item in mappings]
     if len(keys) != len(set(keys)) or set(keys) != expected_keys:
-        return False, len(mappings)
+        return False, len(mappings), "ring/segment mapping keys do not exactly cover normalized ring segments"
     if len(mapping_ids) != len(set(mapping_ids)):
-        return False, len(mappings)
+        return False, len(mappings), "duplicate source mapping IDs"
 
     coverage: dict[int, list[tuple[float, float]]] = defaultdict(list)
     for mapping in mappings:
         span_index = int(mapping["source_span_index"])
         span = spans.get(span_index)
         if span is None:
-            return False, len(mappings)
+            return False, len(mappings), f"mapping references unknown source span {span_index}"
         if span["source_handle"] not in entities:
-            return False, len(mappings)
+            return False, len(mappings), f"source span {span_index} references an unknown source entity"
         lo, hi = map(float, span["parameter_domain"])
         start = float(mapping["source_parameter_start"])
         end = float(mapping["source_parameter_end"])
         if not all(math.isfinite(v) for v in (lo, hi, start, end)) or hi <= lo:
-            return False, len(mappings)
+            return False, len(mappings), f"source span {span_index} has an invalid parameter domain"
         if abs(end - start) <= PARAMETER_COVERAGE_EPS:
-            return False, len(mappings)
+            return False, len(mappings), f"source span {span_index} has a zero-length mapped interval"
         direction = 1 if end > start else -1
         if int(mapping["source_direction"]) != direction:
-            return False, len(mappings)
+            return False, len(mappings), f"source span {span_index} mapping direction mismatch"
         if min(start, end) < lo - PARAMETER_COVERAGE_EPS or max(start, end) > hi + PARAMETER_COVERAGE_EPS:
-            return False, len(mappings)
+            return False, len(mappings), f"source span {span_index} mapped interval exceeds its parameter domain"
         coverage[span_index].append((min(start, end), max(start, end)))
 
     for span_index, span in spans.items():
         intervals = sorted(coverage.get(span_index, []))
         if not intervals:
-            return False, len(mappings)
+            return False, len(mappings), f"source span {span_index} has no boundary mapping"
         cursor = float(span["parameter_domain"][0])
         for start, end in intervals:
             if abs(start - cursor) > PARAMETER_COVERAGE_EPS:
-                return False, len(mappings)
+                return False, len(mappings), f"source span {span_index} has a parameter gap/overlap at {cursor:.12g}"
             cursor = end
         if abs(cursor - float(span["parameter_domain"][1])) > PARAMETER_COVERAGE_EPS:
-            return False, len(mappings)
-    return True, len(mappings)
-
+            return False, len(mappings), f"source span {span_index} is not fully covered"
+    return True, len(mappings), None
 
 def validate_boundary_payload(payload: dict) -> dict:
     """Execute G1 boundary validation on normalized native-source geometry."""
@@ -260,7 +261,7 @@ def validate_boundary_payload(payload: dict) -> dict:
                     if first.intersects(second):
                         holes_valid = False
 
-            mapping_complete, mapping_count = _mapping_is_complete(payload, region)
+            mapping_complete, mapping_count, mapping_reason = _mapping_is_complete(payload, region)
             segment_keys = []
             for role, ring_index, points in [("outer", 0, outer), *[("hole", i, h) for i, h in enumerate(holes)]]:
                 for index, start in enumerate(points):
@@ -279,7 +280,7 @@ def validate_boundary_payload(payload: dict) -> dict:
             if not mapping_complete:
                 issues.append(_issue(
                     "SOURCE_MAPPING_INCOMPLETE", "warning",
-                    "One or more normalized boundary segments or native parameter intervals are not completely mapped.",
+                    "One or more normalized boundary segments or native parameter intervals are not completely mapped: " + str(mapping_reason),
                     rule_version="g2-native-boundary-1",
                 ))
             if duplicate_or_overlap:
@@ -316,6 +317,7 @@ def validate_boundary_payload(payload: dict) -> dict:
                         "metrics": {
                             "mapping_count": mapping_count,
                             "source_span_count": len(payload["source_spans"]),
+                            "mapping_issue": mapping_reason,
                         },
                     }
                 ],
