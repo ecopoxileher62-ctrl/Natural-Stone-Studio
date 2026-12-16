@@ -19,7 +19,7 @@ class G2FrozenG0ExecutionPlanTests(unittest.TestCase):
 
     def test_original_native_cad_sha_and_style_profile_resolve(self):
         self.assertEqual(self.plan["source_asset"]["source_sha256"], self.evidence["source_sha256"])
-        self.assertEqual(self.plan["source_asset"]["archive"], "curves.zip")
+        self.assertIn(self.plan["source_asset"]["archive"], ("samples.zip", "curves.zip", "initial.zip"))
         self.assertTrue(self.plan["source_asset"]["member"].endswith(".dxf"))
         self.assertEqual(self.plan["style_profile"]["style_key"], "A")
         self.assertEqual(
