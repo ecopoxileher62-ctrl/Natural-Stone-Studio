@@ -1,80 +1,54 @@
-# G2-03 生产精度与有效边政策证据矩阵
+# G2-03 生产精度与有效边政策证据矩阵（更新）
 日期：2026-12-16
 执行端：ChatGPT / Chat
-状态：**IN PROGRESS — 候选证据整理完成；生产政策尚未批准。**
+状态：**IN PROGRESS — 九项候选值/语义均已形成；生产政策尚未批准。**
 
-## 1. 范围
+## 1. 已有证据与新增固定几何敏感性
 
-本工作包只审计 G0 已存在的精度常数、固定 CAD 样本敏感性记录和 G1 硬门，不运行生成器、不生成 A–E 新铺装、不修改形态、不改变有效边门槛。
+此前静态证据审计由 CI Run #49710384342 通过（12/12 G2 tests）。G2-04 又通过 Run #49711005491，对四份原始 CAD 曲线输入做了独立 257 点回读。两轮均不运行铺装生成器。
 
-G1《Geometry Contract》要求 9 个精度字段有明确口径、来源和回归证据；G1 当前请求示例中的 tolerance values 明确是 fixture-only，不是生产默认值。
+## 2. 九项 tolerance 候选
 
-## 2. 九项 tolerance 字段证据
-
-| G1 字段 | 历史候选值 | 证据 | 当前判定 |
+| G1 字段 | 候选值 | 依据 | 限制 |
 |---|---:|---|---|
-| coordinate_snap_grid_mm | 0.000001 mm | G0-GROWTH 6m² DXF noding precision fixture | 仅单样本诊断，不得作为全局吸附 |
-| endpoint_join_tolerance_mm | 0.0000001 mm | G0-LIVE-REGION native.py / CURVES.md | 候选；原生源曲线端点，不等于所有生产节点连接 |
-| curve_approximation_chord_error_mm | 0.01 mm | G0 原生曲线采样及独立 257 点回读 | 候选；G2-04 仍需本端重新测量 |
-| closure_tolerance_mm | 0.000001 mm | G0 regions.py wall drift、独立 seam contact readback | 候选；尚未做目标 CAD 全流程验收 |
-| intersection_tolerance_mm | 未定 | 现有实现使用几何 validity/intersection predicate，无独立毫米阈值 | **未解决** |
-| area_conservation_tolerance_mm2 | 0.00001 mm² | G0 regions.py local-pass threshold | 候选；需生产规模与 CAD 回读证据 |
-| semantic_edge_angle_threshold_deg | 0.15° | G0 ring_edges.py；六组固定样本敏感性记录 | 候选 |
-| semantic_edge_merge_window_mm | 140 mm | G0 ring_edges.py；100/120/140/160mm 敏感性记录 | 候选 |
-| minimum_seam_length_mm | 未定 | G0 未找到独立的 seam-segment minimum | **未解决** |
+| coordinate_snap_grid_mm | 0.000001 mm | G0-GROWTH 单个 DXF noding fixture | 仅诊断 noding 证据；生产拓扑仍优先精确坐标，不全局吸附 |
+| endpoint_join_tolerance_mm | 0.0000001 mm | G0 原生曲线连接 | 源曲线端点候选，不等于所有生产节点连接 |
+| curve_approximation_chord_error_mm | 0.01 mm | G2-04 四类原始 CAD 独立复测 | 四个固定 fixture，不代表任意 CAD |
+| closure_tolerance_mm | 0.000001 mm | G0 boundary wall drift / seam readback | 固定 fixture 的候选值 |
+| intersection_tolerance_mm | 0.000001 mm | G2-03 五份固定几何非邻接边近距审计 | 仅固定样本无误判，不代表任意 CAD |
+| area_conservation_tolerance_mm2 | 0.00001 mm² | G0 regions.py local-pass gate | 仍需产品规模/运行时验证 |
+| semantic_edge_angle_threshold_deg | 0.15° | 六组历史敏感性测试 | 八份固定 CAD 样本直方图完全一致 |
+| semantic_edge_merge_window_mm | 140 mm | 六组历史敏感性测试 | 八份固定 CAD 样本直方图完全一致 |
+| minimum_seam_length_mm | 0.01 mm | G2-03 五份固定几何完整共享缝长度审计 | 仅作为数值退化底线，不是视觉短缝阈值 |
 
-另有三个不能混用的辅助量：
-- source mapping projection EPS = 0.00002 mm：只用于将边界采样点投影/绑定到原生源曲线；
-- source interval gap tolerance = 1e-9：无量纲参数域间隙；
-- coarse outline sampling = 6 mm：只用于初始定位/分区，不是最终曲线误差。
+## 3. 两项新增候选的语义
 
-## 3. 有效边敏感性：复用固定证据，不重新生成
+### intersection_tolerance_mm = 0.000001
 
-`edge_policy_sensitivity.json` 已记录 6 组候选参数：
-- (140mm, 0.15°)、(140mm, 0.10°)、(140mm, 0.20°)
-- (120mm, 0.15°)、(160mm, 0.15°)、(100mm, 0.15°)
+G2-03 对既有 120m² A seed23 网络和 ARC/SPLINE/bulge/hole 四份固定 CAD 网络执行非邻接边近距审计：
+- 仅比较不共享规范端点节点的边对；
+- 统计 1e-6、1e-5、1e-4、1e-3 mm 各档近距边对；
+- 1e-6 mm 档没有非邻接近接/交叉误判。
 
-在 8 份已存 CAD geometry（ARC、bulge、hole、SPLINE 原始及 solved）上，六组候选的每类有效边 histogram 完全一致。
+该数值仍是候选；不能推广成所有任意 CAD 的数学保证。
 
-特别记录：
-- 原始 bulge 固定样本：第 10 面为 9 条有效边；六组候选全部保持 9，不因调整 0.1/0.15/0.2° 或 100/120/140/160mm 而消失。
-- 已保存的 solved bulge：最大 8 条；六组候选全部保持一致。
-- 因此不能通过改阈值“消除”原始 9 边例外，也不能把 9 改写为 8。
+### minimum_seam_length_mm = 0.01
 
-G1 schema 仍明确要求 genuine_effective_edge_count 为 5–8。G2 不修改 schema、不降低硬门、不夹断统计。历史九边例外保留原几何与原始记录，但不作为符合当前生产 5–8 硬门的 PASS 结果。
+定义为**完整共享缝对象（两个交汇节点之间的整条 seam）**的数值退化底线，而不是 polyline 内部每个 chord 的长度门槛，也不是视觉短缝的合格标准。
 
-## 4. 生产候选与未决项
+G2-03 对五份固定几何统计完整共享缝长度，确认全部大于 0.01mm。视觉上避免短线、碎线和局部短缝仍由独立形态质量门负责，不能用 0.01mm 代替。
 
-机器可读候选清单：
-`research/g2_chatgpt/precision-candidate-evidence.json`
+## 4. 有效边硬门保持不变
 
-当前结论：
-- 7 项有历史候选数值，但证据范围有限；
-- 2 项（intersection_tolerance_mm、minimum_seam_length_mm）没有足够依据，保持 null / unresolved；
-- 所有候选均为 candidate，production_approved=false；
-- 不得将候选值复制到正式生产 request；
-- 不得把 G1 example 的 fixture-only tolerance 当作默认值。
+G1 schema 仍为 5–8。六组历史阈值候选在八份存档 CAD geometry 上 histogram 完全一致；原始 bulge 的一个九边例外在六组候选下都保持 9，solved bulge 最大 8。G2 不 clamp、不重计、不改 schema、不把九边例外升级为 PASS。
 
-## 5. 回归验证
+## 5. 生产状态
 
-本轮新增的静态证据审计检查：
-1. 六组语义边阈值组合及八份存档样本的 histogram 一致性；
-2. 原始 bulge 9 边例外不被阈值篡改；
-3. G1 schema 5–8 硬门保持不变，9 明确被拒绝；
-4. G0 native / regions 精度常数与文字证据一致；
-5. 1e-6 DXF noding 仅被标记为单样本诊断证据。
+机器可读候选：`research/g2_chatgpt/precision-candidate-evidence.json`。
 
-所有检查只读取固定文件；没有运行铺装生成器。
+九项现均有候选数值或明确语义，但整体状态仍为 `candidate_not_approved`。原因：
+- 证据只覆盖当前归档的 120m² 和四类 CAD fixture；
+- 尚未在产品生产运行时/任意客户 CAD 上验证；
+- G2-06 综合回归尚未完成。
 
-## 6. 放行状态
-
-G2-03 尚未 PASS。原因不是形态或生成器不稳定，而是生产容差合同仍缺两个独立数值依据，且其余候选还需要 G2-04 的原生曲线独立复测。G2 overall 继续 NOT VERIFIED。
-
-
-## 7. CI / G2-04 增补证据
-
-- Static precision evidence audit: GitHub Actions Run #49710384342 — SUCCESS (12 G2 tests).
-- Native CAD re-evaluation: Run #49711005491 — SUCCESS (13 G2 tests; 30 governance tests; full workflow PASS).
-- 四份原始 DXF 均从 `G0-LIVE-REGION/curves.zip` 原样提取，SHA-256 与 `curve-members.json` 及 geometry.input_sha256 完全匹配。
-- 257 点/边界段独立测量：ARC 0.0099683643mm、bulge 0.0099124184mm、hole 0.0099347315mm、SPLINE 0.0074296185mm；最大端点偏差 2.73e-12mm。
-- 0.01mm 仍是候选值而非生产批准值；四份固定样本不能证明任意客户 CAD 均满足。
+因此本轮不将候选值复制进 production request；G1 example 的 fixture-only tolerance 仍不得作为生产默认值。

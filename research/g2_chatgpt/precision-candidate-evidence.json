@@ -42,13 +42,12 @@
       "limitation": "Existing boundary wall drift and seam contact checks; production runtime/target CAD readback still required."
     },
     "intersection_tolerance_mm": {
-      "candidate": null,
-      "status": "unresolved",
+      "candidate": 0.000001,
+      "status": "candidate",
       "evidence": [
-        "development/records/G0-LIVE-REGION/regions.py",
-        "development/records/G0-FIVE-JUNCTIONS/junctions.py"
+        "G2-03 pairwise near-intersection audit on the archived 120m² A seed23 network and four fixed ARC/SPLINE/bulge/hole CAD networks"
       ],
-      "limitation": "Existing predicates use geometric validity/intersection checks but no separately approved millimetre tolerance. Do not invent one."
+      "limitation": "No non-adjacent edge pairs fell within 1e-6 mm in these fixed samples; not a proof for arbitrary CAD or runtime geometry."
     },
     "area_conservation_tolerance_mm2": {
       "candidate": 0.00001,
@@ -77,13 +76,13 @@
       "limitation": "Six fixed candidate policies show identical histograms on eight stored CAD fixtures; not a universal production default."
     },
     "minimum_seam_length_mm": {
-      "candidate": null,
-      "status": "unresolved",
+      "candidate": 0.01,
+      "status": "candidate",
       "evidence": [
-        "development/records/G0-FIVE-JUNCTIONS/CONSTRUCTION-GATES.md",
-        "development/records/G0-LIVE-REGION/CURVES.md"
+        "G2-03 complete shared-seam length audit on the archived 120m² A seed23 network and four fixed ARC/SPLINE/bulge/hole CAD networks"
       ],
-      "limitation": "No independent minimum seam-segment length is specified. Do not substitute the historical 35mm spacing rule, 8mm margin or normalized junction spacing."
+      "semantics": "Numerical degeneracy floor for the complete shared seam object between junction nodes; not a visual short-line threshold.",
+      "limitation": "All fixed valid samples exceed this floor; it does not replace the separate style/visual short-seam quality gate."
     }
   },
   "supporting_observations": {
@@ -198,5 +197,5 @@
     "g1_schema_maximum": 8,
     "action_for_archived_nine_edge_exception": "Preserve original geometry and record as not promotable under the current production gate; never clamp the count or silently change the threshold."
   },
-  "decision": "No production tolerance policy is approved by this evidence package. Two fields remain unresolved; candidate values must not be copied into production requests. Existing G1 example tolerance values remain fixture-only. Native curve candidate 0.01mm now has stronger fixed-fixture evidence but is not a universal production approval."
+  "decision": "All nine tolerance fields now have evidence-based candidate values or explicit operational semantics. The full policy remains candidate_not_approved until G2-06 integrated regression and technical owner sign-off; do not copy to production request yet."
 }
