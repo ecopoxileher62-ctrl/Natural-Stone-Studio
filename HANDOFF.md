@@ -1,4 +1,4 @@
-> **当前唯一接续（2026-12-16）**：G0 #6 / PR #58/#59 已 PASS；G1 / PR #60 Engine Port v1.0 已 PASS。G2 由 ChatGPT / Chat 直接执行；G2-01～05各自限定证据门已完成，G2-06首批集成回归已PASS（CI #49718517010：10/10新增集成测试、59/59 G2总回归、30/30治理测试及schema/恢复/署名检查通过）；按Issue #61复核后补充异步任务生命周期状态机与16项测试，第二批CI待执行，故G2-06整体仍IN PROGRESS。G2整体仍NOT VERIFIED，因生产精度批准、120m²原始CAD来源、真实供应商资料及生产runtime未验证；G3继续BLOCKED。不重开形态研究、不重新测试ABCDE、不重新生成G0样板。当前G2草稿PR为#67；PR #63/#65只读保留为历史研究材料。详细计划：`development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md`。
+> **当前唯一接续（2026-12-16）**：G0 #6 / PR #58/#59 已 PASS；G1 / PR #60 Engine Port v1.0 已 PASS。G2由ChatGPT / Chat直接负责，不委派Codex或WorkBuddy。G2-01～06限定范围已完成；G2-06最终CI #49719734647在当前HEAD `037fce9c56d6dbc26c0c2b62715e275b0295e6e7`通过（G2 76/76、治理30/30、G1 schema、治理/恢复完整性、署名22日志/53路径全通过）。当前继续推进G2原生CAD Worker运行时来源复核：Worker现已独立重开哈希绑定的四份归档CAD并重新核对实体、参数区间、变换和弦误差；两项篡改反例及全套CI待验证。分支 `chatgpt/g2-core-20261216`，PR #67保持draft。G2总体仍NOT VERIFIED；生产精度批准、120m²原始CAD来源、通用managed asset解析、生产generate runtime及供应商数据未闭合；G3继续BLOCKED。严禁重开G0形态研究或重跑ABCDE。详细计划：`development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md`。
 
 # 当前交接入口
 
@@ -127,3 +127,10 @@ PR #43 已按交付分卷恢复 2026-12-08 原包并校验，排除其中 STYLE_
 ## 2026-12-16，G2-06 集成回归与异步生命周期完成
 
 ChatGPT / Chat / 会话 `ChatGPT-Chat-G2-20261216-02`，分支 `chatgpt/g2-core-20261216`。首批 `research/g2_chatgpt/test_g2_integrated_regression.py` 10项固定输入集成测试与 `research/g2_chatgpt/job_lifecycle.py` / `test_g2_job_lifecycle.py` 的17项异步生命周期测试均已通过。PR #67 的最终 GitHub Actions Run #49719472091 SUCCESS：G2总回归76/76（G2-06新增27/27）、G1 schema、治理完整性、恢复完整性、治理测试30/30、署名覆盖21份日志/52路径全部通过。运行时长：G2回归22.360秒、治理单测1.588秒。未调用G0生成器、未重生成ABCDE、未修改G0/G1冻结资产。报告：`development/records/G2-CHATGPT/G2-06-INTEGRATED-REGRESSION-REPORT.md`。G2-06 DONE/PASS。G2总体仍NOT VERIFIED：生产精度未批准、120m²原始CAD provenance缺失、真实供应商证明与生产G0→G1 runtime/实际加工未验证；G3继续BLOCKED。下一步应继续处理G2总体生产级缺口，不重复跑已通过的G2-06回归，不重开形态研究。
+
+
+## 2026-12-16 G2 Worker 原生 CAD 来源复核扩展
+
+在 G2-06 76/76 回归通过后，继续处理 Issue #61 的运行时契约缺口。修改 `research/g2_chatgpt/native_boundary_runtime.py`：对完整 source mappings，Worker 按 source SHA 从冻结 G0-LIVE-REGION catalogue 解析原始 DXF ZIP，独立复算 native entities/spans/parameter intervals/transform/chord errors 和每段映射，再用 RFC 8785 比较整个请求来源绑定；未知来源或任何不一致均 fail-closed。新增两项攻击性测试：篡改 chord error、篡改 affine transform 后重算 request digest，Worker 仍应拒绝。README、G2报告与计划已更新。当前扩展等待 GitHub Actions 实跑，不得提前宣称通过。
+
+本 Worker 当前仅支持四份固定诊断 CAD 来源，capabilities 不包含 generate；不代表通用资产存储、任意用户 CAD 或生产生成引擎已实现。通过 CI 后继续处理 G2 的通用 managed-asset resolver / 120m²来源缺口与生产精度审批证据，不进入 G3。
