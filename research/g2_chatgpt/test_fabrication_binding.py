@@ -114,6 +114,31 @@ class G205FabricationInputTests(unittest.TestCase):
         self.assertEqual(result["input_completeness_status"], "NOT VERIFIED")
         self.assertIn("STOCK-01:vendor_source_evidence", result["missing_fields"])
 
+    def test_vendor_evidence_cannot_verify_missing_vendor_identity(self):
+        fabrication = complete_fabrication()
+        stock = fabrication["stock_specs"][0]
+        stock["vendor"] = None
+        evidence = {"STOCK-01": complete_vendor_evidence(stock)}
+        result = assess_fabrication_request(fabrication, vendor_evidence_by_stock=evidence)
+        self.assertEqual(result["vendor_data_status"], "NOT VERIFIED")
+        self.assertEqual(result["input_completeness_status"], "NOT VERIFIED")
+
+    def test_explicit_usable_dimensions_are_not_reduced_twice(self):
+        fabrication = complete_fabrication()
+        stock = fabrication["stock_specs"][0]
+        stock["usable_length_mm"] = 1180
+        stock["usable_width_mm"] = 580
+        row = assess_fabrication_request(fabrication)["stock_assessments"][0]
+        self.assertEqual(row["usable_dimensions_2d_mm"], [1180.0, 580.0])
+        self.assertEqual(row["usable_dimensions_source"], "vendor_explicit")
+
+    def test_process_policy_version_is_required_for_complete_input(self):
+        fabrication = complete_fabrication()
+        fabrication["process_policy_version"] = None
+        result = assess_fabrication_request(fabrication)
+        self.assertEqual(result["input_completeness_status"], "NOT VERIFIED")
+        self.assertIn("process_policy_version", result["missing_fields"])
+
     def test_missing_core_stone_limit_is_not_verified(self):
         fabrication = complete_fabrication()
         fabrication["stone_limits"]["minimum_effective_width_mm"] = None

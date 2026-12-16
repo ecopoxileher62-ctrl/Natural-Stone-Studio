@@ -8,6 +8,7 @@ from __future__ import annotations
 from hashlib import sha256
 import json
 from pathlib import Path
+from math import isfinite
 import re
 from typing import Any
 
@@ -169,12 +170,16 @@ def _assert_stock_specs_match(
 def _vendor_evidence_valid(stock: dict, evidence: dict | None) -> bool:
     if not isinstance(evidence, dict):
         return False
+    vendor = stock.get("vendor")
+    specification_code = stock.get("specification_code")
     return bool(
-        evidence.get("verification_status") == "verified"
+        isinstance(vendor, str) and vendor.strip()
+        and isinstance(specification_code, str) and specification_code.strip()
+        and evidence.get("verification_status") == "verified"
         and HEX64.fullmatch(str(evidence.get("source_document_sha256", "")))
         and str(evidence.get("evidence_uri", "")).startswith("nss-asset://")
-        and evidence.get("vendor") == stock.get("vendor")
-        and evidence.get("specification_code") == stock.get("specification_code")
+        and evidence.get("vendor") == vendor
+        and evidence.get("specification_code") == specification_code
         and isinstance(evidence.get("verified_by"), str)
         and bool(evidence["verified_by"].strip())
         and isinstance(evidence.get("verified_at"), str)
@@ -190,15 +195,19 @@ def _stock_completeness(stock: dict, evidence: dict | None) -> dict:
         for key in ("length_mm", "width_mm", "height_mm")
     }
     for key, value in gross.items():
-        if not isinstance(value, (int, float)) or value <= 0:
+        if not isinstance(value, (int, float)) or not isfinite(value) or value <= 0:
             failures.append(f"{key}_invalid")
 
     kerf = stock.get("kerf_mm")
     allowance = stock.get("allowance_mm")
     if kerf is None:
         missing.append("kerf_mm")
+    elif not isinstance(kerf, (int, float)) or not isfinite(kerf) or kerf < 0:
+        failures.append("kerf_mm_invalid")
     if allowance is None:
         missing.append("allowance_mm")
+    elif not isinstance(allowance, (int, float)) or not isfinite(allowance) or allowance < 0:
+        failures.append("allowance_mm_invalid")
 
     usable_length = stock.get("usable_length_mm")
     usable_width = stock.get("usable_width_mm")
@@ -208,8 +217,12 @@ def _stock_completeness(stock: dict, evidence: dict | None) -> dict:
 
     if usable_length is not None and usable_width is not None:
         usable_2d = [float(usable_length), float(usable_width)]
-        if usable_length <= 0 or usable_width <= 0:
-            failures.append("usable_dimensions_nonpositive")
+        if (
+            not isinstance(usable_length, (int, float)) or not isfinite(usable_length)
+            or not isinstance(usable_width, (int, float)) or not isfinite(usable_width)
+            or usable_length <= 0 or usable_width <= 0
+        ):
+            failures.append("usable_dimensions_nonpositive_or_nonfinite")
         elif usable_length > gross["length_mm"] or usable_width > gross["width_mm"]:
             failures.append("usable_dimensions_exceed_gross_stock")
     elif usable_length is None and usable_width is None:
@@ -235,16 +248,23 @@ def _stock_completeness(stock: dict, evidence: dict | None) -> dict:
 
     if usable_height is None:
         missing.append("usable_height_mm")
-    elif usable_height <= 0 or usable_height > gross["height_mm"]:
+    elif (
+        not isinstance(usable_height, (int, float)) or not isfinite(usable_height)
+        or usable_height <= 0 or usable_height > gross["height_mm"]
+    ):
         failures.append("usable_height_invalid_or_exceeds_gross")
     finished = stock.get("finished_thickness_mm")
     if finished is None:
         missing.append("finished_thickness_mm")
+    elif not isinstance(finished, (int, float)) or not isfinite(finished) or finished <= 0:
+        failures.append("finished_thickness_invalid")
     elif usable_height is not None and finished > usable_height:
         failures.append("finished_thickness_exceeds_usable_height")
 
     if stock.get("quantity_available") is None:
         missing.append("quantity_available")
+    elif not isinstance(stock["quantity_available"], int) or stock["quantity_available"] < 0:
+        failures.append("quantity_available_invalid")
     elif stock["quantity_available"] == 0:
         failures.append("no_stock_available")
 
@@ -318,11 +338,17 @@ def assess_fabrication_request(
     ]
 
     limits = fabrication.get("stone_limits") or {}
-    missing_limits = [
-        key for key in CORE_STONE_LIMITS
-        if limits.get(key) is None
-    ]
-    stone_limits_status = "PASS" if not missing_limits else "NOT VERIFIED"
+    missing_limits = []
+    limit_failures = []
+    for key in CORE_STONE_LIMITS:
+        value = limits.get(key)
+        if value is None:
+            missing_limits.append(key)
+        elif not isinstance(value, (int, float)) or not isfinite(value) or value <= 0:
+            limit_failures.append(key)
+    stone_limits_status = (
+        "FAIL" if limit_failures else ("PASS" if not missing_limits else "NOT VERIFIED")
+    )
     failures = [
         f"{row['stock_id']}:{item}"
         for row in stock_assessments for item in row["failures"]
@@ -331,6 +357,8 @@ def assess_fabrication_request(
         f"{row['stock_id']}:{item}"
         for row in stock_assessments for item in row["missing_fields"]
     ] + missing_limits
+    if not isinstance(fabrication.get("process_policy_version"), str) or not fabrication["process_policy_version"].strip():
+        missing.append("process_policy_version")
     vendor_status = (
         "PASS" if all(row["vendor_data_status"] == "PASS" for row in stock_assessments)
         else "NOT VERIFIED"
