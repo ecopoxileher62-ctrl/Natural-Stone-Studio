@@ -269,3 +269,14 @@ Final CI Run #49756121762 on commit `e6690c8f564fd48961105bf8815ac60fbdbf4487` S
 G2-12 DONE/PASS for diagnostic scope only. G2 overall remains NOT VERIFIED. Production blockers: nine tolerance values remain candidate/not approved; A-120m2-seed23 original CAD input/provenance remains NOT RECOVERED; real supplier stock specification/height/usable dimensions remain missing. M9-07 12000×10000 rectangle is not a substitute. G3 remains BLOCKED.
 
 Next: G2-13 production evidence closure. Build a source-backed precision evidence matrix across existing fixed CAD results, preserve candidate status absent formal approval, continue targeted source-provenance search for seed23, and require actual vendor documents rather than inferred dimensions. No G0 edits, no ABCDE regeneration, no visual-shape research.
+
+
+## 2026-12-16 G2-17 接续检查点（ChatGPT / Chat）
+
+- 会话：`G2-17-CHAT-20261216`；分支：`chatgpt/g2-core-20261216-r2`；起始 HEAD：`d52b2eeb3d65b3e2d0ae49727eb1b404b33490f2`；PR #70 Draft。
+- 已复核 START-HERE、V2.0 完整总纲、COST-AND-AUTONOMY、PROJECT-STATE、CURRENT-VERSION、NEXT-ACTIONS、任务板、决策/治理文件、Issue #61 评论及 PR #70 状态。
+- G2-16 已通过限定范围；G2-17 是通用 managed DXF 单次 G0 生成与实际 G1 generation-result 转换。现有运行时仍只允许四个固定哈希，不能声称已支持通用生成。
+- 当前 HEAD CI #49826918820：G2 生成回归步骤成功，但治理检查因 NEXT-ACTIONS 的 G2-17 条目缺少必填 `inputs` 而失败（`FAIL: 'inputs'`）。本检查点补回该字段。
+- 下一步：在隔离 G2 模块/测试内增加 managed source_cad 的通用诊断单次执行路径；固定 G2-11/12 回归不得退化；只允许一个非固定 fixture、A/seed43、按 G0 面积密度派生块数、1170×570 诊断净尺寸、90秒单次、无重试。生产条件不齐时必须零生成调用并失败关闭。
+- 当前 G2-17 尚未完成通用生成代码及运行验证，**NOT PASS**；总体 G2 NOT VERIFIED，G3 BLOCKED。生产阻断：seed23 原始 CAD provenance 缺失、真实供应商规格缺失、九项容差未批准。
+- 无本地执行证据：当前容器无法解析 github.com，故不得宣称本地运行测试通过；推送后以 Actions 当前 HEAD 结果为准。

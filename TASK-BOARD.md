@@ -39,3 +39,6 @@ REPO-03署名要求已合入PR #16；REPO-04通用接续与源码恢复见Issue 
 2026-12-13，#6 / draft PR #43：A 锁原三板，仅释放 P4/M8 的最好回放有 14 块合格板，未填 0.366819 m²。B 五板轮廓及邻接保留，G011 尺寸合格、有 11 边。整图硬门待验证。见 [局部重划](development/records/G0-PIN-CORNERS/frontier/LOCAL-JOINTS.md)。
 
 2026-12-15，#6：G0 技术收尾 PASS。曲线固定集 48/48、大样 3 case 与施工 DXF 全通过；AutoCAD 2024 回读证据入库。G0 11 项完成标准全部 PASS，详见 [G0 收尾证据](development/records/G0-CLOSURE/README.md)。该结论不放行 G1–G6，也不代替总工整体验收或用户基线批准。
+
+
+2026-12-16，G2-17 领取（ChatGPT / Chat）：PR #70 Draft，分支 `chatgpt/g2-core-20261216-r2`，起始 SHA `d52b2eeb3d65b3e2d0ae49727eb1b404b33490f2`。G2-16通用原生CAD读取/来源映射诊断已完成；G2-17目标是通用 managed DXF→冻结G0单次诊断生成→G1实际generation-result转换。先修复当前CI治理错误（NEXT-ACTIONS缺少必填inputs），再做一个非固定哈希托管DXF正向端到端样例及生产fail-closed负向回归。固定边界：A/seed43、按冻结G0密度派生count、1170×570仅诊断、单次调用90秒、不扫描seed、不改G0/G1冻结基线。当前尚未实现/运行通用生成，G2-17 NOT PASS；生产阻断及G3 BLOCKED保持不变。详见 `development/records/G2-CHATGPT/G2-17-GENERIC-GENERATE-AND-RESULT-RUNTIME.md`。

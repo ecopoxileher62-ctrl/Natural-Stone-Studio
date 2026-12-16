@@ -1,0 +1,34 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-17-CHAT-20261216",
+  "timestamp": "2026-12-16T23:30:00+08:00",
+  "task": "G2-17 generic managed DXF to frozen G0 single generation and G1 actual result runtime",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "base_sha": "d52b2eeb3d65b3e2d0ae49727eb1b404b33490f2",
+  "issue": 61,
+  "pull_request": 70,
+  "summary": "Claimed G2-17, audited the current runtime boundary and diagnosed the current-head CI governance failure. Added the missing required inputs field to NEXT-ACTIONS G2-17 record and committed a bounded execution plan/checkpoint. Generic managed-DXF generation code and end-to-end run are not yet implemented; G2-17 remains in progress, not passed.",
+  "files": [
+    "development/NEXT-ACTIONS.json",
+    "development/records/G2-CHATGPT/G2-17-GENERIC-GENERATE-AND-RESULT-RUNTIME.md",
+    "HANDOFF.md",
+    "TASK-BOARD.md",
+    "development/updates/G2-17-Chat-20261216.json"
+  ],
+  "validation": [
+    "Read full V2.0 master spec and current START-HERE/governance/task/issue/PR context.",
+    "Inspected G2-16 source ingestion, managed resolver, G0 preflight, G0 generation runtime, G1 bridge and current regression tests.",
+    "Identified CI #49826918820 failure: verify_governance.py FAIL: 'inputs'; G2 regression steps before it succeeded.",
+    "No local test execution: full git clone unavailable because github.com DNS could not resolve in this execution environment.",
+    "No G0/G1 source or schema changes; no generator invocation; no production promotion."
+  ],
+  "status": "IN_PROGRESS_NOT_PASS",
+  "known_blockers": [
+    "Exact A-120m2-seed23 original CAD provenance missing",
+    "Genuine supplier stock specification/height evidence missing",
+    "Nine production tolerance values remain unapproved",
+    "Generic managed-CAD G0→G1 generation path not yet implemented/verified"
+  ],
+  "next_action": "Implement isolated generic managed-source diagnostic generation path with one non-fixture DXF, A/seed43, frozen-density piece count, 1170x570 diagnostic net, one G0 invocation and G1 schema/semantic/topology/area/provenance/JCS checks; add zero-invocation production fail-closed regressions."
+}
