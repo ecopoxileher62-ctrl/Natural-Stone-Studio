@@ -1,0 +1,41 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-13E-CHAT-20261216",
+  "task": "G2-13E integrated production fail-closed and supplier document byte verification",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "summary": "Audited existing source/tolerance/vendor production gates and hardened G2 fabrication evidence: metadata-only URI/SHA can no longer pass; caller must supply exact nonempty supplier document bytes and the adapter recomputes SHA-256. Added metadata-only/tamper tests and four cross-gate regressions. No G0 generation or G1 schema changes.",
+  "issue": 61,
+  "pull_request": 70,
+  "base_sha": "3843e577d1f578499cb5b7d0bf409ffe37a431a3",
+  "timestamp": "2026-12-16T10:08:29.770Z",
+  "files": [
+    "research/g2_chatgpt/fabrication_binding.py",
+    "research/g2_chatgpt/test_fabrication_binding.py",
+    "research/g2_chatgpt/test_g2_13e_fail_closed.py",
+    "research/g2_chatgpt/README.md",
+    "development/records/G2-CHATGPT/G2-13E-INTEGRATED-FAIL-CLOSED-REPORT.md",
+    "development/records/G2-CHATGPT/G2-13E-INTEGRATED-FAIL-CLOSED-REPORT.json",
+    "development/records/G2-CHATGPT/G2-13E-SESSION-HANDOFF-20261216.md",
+    "development/NEXT-ACTIONS.json",
+    "TASK-BOARD.md",
+    "governance/PROJECT-STATE.json",
+    "HANDOFF.md",
+    "development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md",
+    "development/updates/G2-13E-Chat-20261216.json"
+  ],
+  "validation": [
+    "PASS by source inspection: missing seed23 provenance raises MissingProvenanceError; unknown source SHA returns SOURCE_ASSET_NOT_FOUND",
+    "PASS by source inspection: approved tolerance registry is empty; candidate policy cannot authorize production; execution plan remains production_ready=false and generator_invoked=false",
+    "IMPLEMENTED: vendor metadata without document bytes remains NOT VERIFIED; byte/hash mismatch remains NOT VERIFIED",
+    "ADDED: 4 cross-gate tests and 2 vendor-byte tests; GitHub Actions current-head CI pending",
+    "NOT VERIFIED: no genuine supplier document exists; byte identity does not prove supplier authenticity; trusted nss-asset URI resolver remains to be integrated"
+  ],
+  "commits": [
+    "14ac6066adf0fea5efc73f5f33b981a6ef7fe048",
+    "95fe03e0bfe84005a6c7d3d4351547af02a62cfc",
+    "8ddd2bc894f42d215564012a5bee115484cb1201",
+    "666f7b54151e7a2a6e247154f0b0a3378f9fe3ee"
+  ],
+  "note": "The synthetic vendor document exists only as a test fixture and is not a supplier-issued specification."
+}

@@ -1,0 +1,60 @@
+{
+  "task": "G2-13E integrated production fail-closed and supplier-document byte verification",
+  "date": "2026-12-16",
+  "owner": "ChatGPT / Chat",
+  "issue": 61,
+  "pull_request": 70,
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "status": "IMPLEMENTED_CI_PENDING",
+  "code_changes": [
+    {
+      "path": "research/g2_chatgpt/fabrication_binding.py",
+      "change": "Supplier evidence requires nonempty exact document bytes; recomputed SHA-256 must equal declared source_document_sha256; computed document digest recorded separately."
+    },
+    {
+      "path": "research/g2_chatgpt/test_fabrication_binding.py",
+      "change": "Added metadata-only rejection and tampered-document hash mismatch tests; positive synthetic fixture supplies exact bytes."
+    },
+    {
+      "path": "research/g2_chatgpt/test_g2_13e_fail_closed.py",
+      "change": "Four cross-gate tests cover missing seed23 provenance, unknown source SHA, candidate/unregistered tolerance, missing vendor inputs and no generator invocation."
+    },
+    {
+      "path": "research/g2_chatgpt/README.md",
+      "change": "Documented byte verification contract and focused test command."
+    }
+  ],
+  "gates": {
+    "source_provenance": {
+      "status": "NOT_RECOVERED",
+      "enforcement": "Missing seed23 provenance raises MissingProvenanceError; unknown SHA returns SOURCE_ASSET_NOT_FOUND"
+    },
+    "precision": {
+      "status": "CANDIDATE_NOT_APPROVED",
+      "approved_registry_count": 0,
+      "enforcement": "Production request requires approved status and registered policy"
+    },
+    "supplier": {
+      "status": "NOT_RECOVERED",
+      "enforcement": "Stock completeness requires identity, L/W/H, usable dimensions, process/kerf/allowance and exact document bytes matching declared SHA; execution plan retains SUPPLIER_DOCUMENT_NOT_VERIFIED blocker"
+    },
+    "fabrication_gate": {
+      "status": "FAIL_CLOSED",
+      "enforcement": "overall PASS with vendor_data_status != PASS is rejected"
+    }
+  },
+  "vendor_document_integrity": {
+    "previous_gap": "Metadata-only URI and 64-hex SHA could be marked verified without the source document bytes.",
+    "fixed": "Caller must supply original resolved bytes via vendor_document_bytes_by_stock; code recomputes SHA-256 and rejects missing/empty/mismatched bytes.",
+    "limitation": "This verifies byte identity only. It does not prove supplier authenticity; a trusted nss-asset URI resolver and genuine supplier document are still required."
+  },
+  "tests": {
+    "new_cross_gate_tests": 4,
+    "vendor_bytes_tests_added": 2,
+    "positive_synthetic_fixture": "TEST ONLY",
+    "generator_invocations": 0,
+    "abcde_reruns": 0,
+    "ci_status": "PENDING"
+  },
+  "conclusion": "G2-13E code implemented. G2 remains NOT VERIFIED; G3 BLOCKED."
+}

@@ -1,4 +1,4 @@
-> **当前唯一接续（2026-12-16）**：G0 #6 / PR #58/#59 PASS；G1 / PR #60 Engine Port v1.0 PASS。G2由ChatGPT / Chat直接负责，PR #70 Draft（`chatgpt/g2-core-20261216-r2`）。G2-01～12限定诊断工作包DONE/PASS；G2-13A/B/C/D证据审计已完成。G2-13C四个固定G2-12 Actions artifact独立复核通过（153面、357共享缝、端点残差0、弦差与边界位移均<0.005mm）；九项容差仍candidate_not_approved。G2-13D确认A-120m2-seed23原始CAD/同批manifest仍NOT RECOVERED，真实供应商stock规格仍NOT RECOVERED；seed1022同尺寸报告和M9-07矩形不得替代，两份额外Library ZIP因平台原始字节访问受限仍UNINSPECTED。下一步G2-13E核验来源/容差/vendor缺失时的统一生产fail-closed门；不运行G0、不重测ABCDE、不改G0/G1冻结资产。G2整体NOT VERIFIED，G3继续BLOCKED。
+> **当前唯一接续（2026-12-16）**：G0 #6 / PR #58/#59 PASS；G1 / PR #60 Engine Port v1.0 PASS。G2由ChatGPT / Chat直接负责，PR #70 Draft（`chatgpt/g2-core-20261216-r2`）。G2-01～12限定诊断包DONE/PASS；G2-13A/B/C/D审计完成；G2-13E已加固供应商证据字节SHA核验（元数据URI+SHA不能单独PASS），新增4项跨门测试及2项文件字节测试，当前CI待验证。seed23原始CAD/同批manifest仍NOT RECOVERED；真实供应商规格仍NOT RECOVERED；两份额外Library ZIP因raw-byte访问限制仍UNINSPECTED；可信nss-asset解析器尚未集成；九项容差candidate_not_approved。无G0生成、无ABCDE重测、无G1 schema修改。G2整体NOT VERIFIED，G3 BLOCKED。
 
 # 当前交接入口
 

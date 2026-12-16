@@ -433,3 +433,12 @@ G2-13C报告与机器结果：`G2-13C-FOUR-FIXTURE-PRECISION-AUDIT.md/.json`；�
 G2-13D报告与机器结果：`G2-13D-SOURCE-AND-SUPPLIER-PROVENANCE-AUDIT.md/.json`。仓库完整递归树1374项，seed23现有项目只有生成几何、report、construction/network DXF、AutoCAD readback/audit和实体清单；readback的input明确为生成后的construction.dxf，不是原始输入。M9-07 12000×10000mm矩形、15×8m替代矩形、seed1022同尺寸报告均不是seed23来源。12/8 handoff ZIP已由G2-12枚举32个DXF，未发现匹配/接近源；manifest核验14个part组成同一279,512,487-byte archive。另两份Library ZIP因平台拒绝raw-byte materialization而标记UNINSPECTED，未声称已检查内部。没有找到真实供应商规格书/证明，stock L/W/H、成品厚度、kerf、余量、usable L/W/H和切割方向均NOT VERIFIED。
 
 下一步G2-13E：只审计现有生产预检的来源provenance、九项容差批准状态和供应商证据三个独立fail-closed门；使用固定正反例和现有回归，不调用G0 generator、不重测ABCDE、不修改G0/G1冻结合同。G2整体仍NOT VERIFIED，G3 BLOCKED。
+
+
+## 32. G2-13E 生产预检 fail-closed 与供应商原始文件字节校验（2026-12-16）
+
+复核现有G2执行计划器：`APPROVED_TOLERANCE_POLICIES`为空；生产请求必须使用approved并登记的policy_id/version；source SHA必须解析到冻结G0原生CAD归档；诊断计划固定`production_ready=false`、`generator_invoked=false`并包含`NO_APPROVED_TOLERANCE_POLICY`和`SUPPLIER_DOCUMENT_NOT_VERIFIED`阻断项。seed23原始几何缺少原始CAD provenance时，G1 boundary bridge仍抛出`MissingProvenanceError`。四项跨门测试已加入`test_g2_13e_fail_closed.py`。
+
+发现并修复G2-05供应商证据侧车的信任缺口：旧实现只检查URI前缀与64位SHA格式，没有看到原始文件字节，元数据可能被误判为vendor PASS。现在`assess_fabrication_request`与generation binding要求调用方通过可信文件解析器传入非空原始文件bytes，适配器独立重算SHA-256并与`source_document_sha256`精确比较；缺失字节或哈希不匹配均NOT VERIFIED。新增metadata-only和tampered-bytes两项测试。合成PDF只用于单元测试，不是真实供应商文件；字节一致性也不等于供应商真实性。当前尚无可信`nss-asset://`解析器和真实供应商文件。
+
+CI待执行：`python -m unittest research.g2_chatgpt.test_g2_13e_fail_closed research.g2_chatgpt.test_fabrication_binding -v`，并以当前PR #70 Governance CI为最终证据。没有调用G0 generator、没有重测ABCDE、没有修改G1 schema。G2总体NOT VERIFIED；seed23原始CAD、真实供应商文件/解析器及九项容差正式批准仍是外部阻断；G3 BLOCKED。
