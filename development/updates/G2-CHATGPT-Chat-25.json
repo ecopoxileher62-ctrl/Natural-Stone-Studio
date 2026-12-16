@@ -6,7 +6,7 @@
   "branch": "chatgpt/g2-core-20261216",
   "issue": 61,
   "base_sha": "3843e577d1f578499cb5b7d0bf409ffe37a431a3",
-  "timestamp": "2026-12-16",
+  "timestamp": "2026-12-16T05:17:31.977Z",
   "summary": "Root-caused the native G1 boundary mapping gap: G0 edge point arrays may contain multiple curve samples, while the previous bridge emitted one source mapping per entire G0 edge. Added original-CAD per-chord parameter extraction and a new bridge adapter that maps every adjacent G1 ring point pair to its exact native source subinterval.",
   "files": [
     "research/g2_chatgpt/native_curve_audit.py",
@@ -23,5 +23,5 @@
     "New GitHub Actions run is pending. No pass is claimed.",
     "No G0 generator, no ABCDE regeneration, no G0 source asset or G1 schema modification, no precision policy promotion and no vendor data invention."
   ],
-  "timestamp_utc": "2026-12-16"
+  "timestamp_utc": "2026-12-16T05:17:31.977Z"
 }
