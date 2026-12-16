@@ -20,7 +20,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 from shapely.geometry import LineString, Polygon
 
 from fabrication_binding import make_request_envelope, make_result_envelope
-from g0_bridge import audit_topology, build_g1_boundary, load_case
+from g0_bridge import audit_topology, build_g1_boundary_with_native_chords, load_case
 from native_curve_audit import audit_case
 
 
@@ -111,11 +111,11 @@ def build_native_case_request(name: str) -> tuple[dict, dict]:
         raise ValueError(f"{name}: archived G0 source case release boundary changed")
 
     topology = audit_topology(geometry, report)
-    native = audit_case(name)
+    native = audit_case(name, include_chord_mappings=True)
     if native["input_sha256"] != geometry.get("input_sha256"):
         raise ValueError(f"{name}: original CAD source hash does not bind to G0 geometry")
 
-    boundary = build_g1_boundary(geometry, report)
+    boundary = build_g1_boundary_with_native_chords(geometry, report, native["edge_chord_mappings"])
     candidate = _candidate_tolerance_policy()
     source_sha = geometry["input_sha256"]
     payload = {
