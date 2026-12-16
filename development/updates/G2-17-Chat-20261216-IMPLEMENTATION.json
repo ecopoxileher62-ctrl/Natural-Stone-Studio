@@ -1,0 +1,43 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-17-CHAT-20261216",
+  "task": "G2-17 generic managed CAD G0 to G1 diagnostic runtime and contained-hole coverage",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "base_sha": "4efb9822033f004900768afcacea6ba00d0f0070",
+  "issue": 61,
+  "pull_request": 70,
+  "timestamp": "2026-12-16T16:10:00Z",
+  "summary": "Implemented and exercised the generic manifest-pinned managed-source G0→G1 path on a non-fixed ARC-derived DXF. The real one-shot G0 call and G1 result conversion passed; 173 G2 tests and 30 governance tests passed. The workflow failed only the final attribution check because the two new module/test paths were absent from the signed log. This checkpoint records the evidence, repairs attribution and advances the bounded next one-hole managed source experiment; the ARC source will not be rerun.",
+  "files": [
+    "research/g2_chatgpt/managed_g0_generation_runtime.py",
+    "research/g2_chatgpt/test_g2_managed_generation_runtime.py",
+    "research/g2_chatgpt/g0_generation_runtime.py",
+    "research/g2_chatgpt/native_boundary_runtime.py",
+    "research/g2_chatgpt/test_native_boundary_runtime.py",
+    ".github/workflows/governance.yml",
+    "development/NEXT-ACTIONS.json",
+    "development/records/G2-CHATGPT/G2-17-GENERIC-GENERATE-AND-RESULT-RUNTIME.md",
+    "HANDOFF.md",
+    "TASK-BOARD.md",
+    "development/updates/G2-17-Chat-20261216-IMPLEMENTATION.json"
+  ],
+  "validation": [
+    "CI #49834115522: 173 G2 tests OK (1 optional skip), including all seven G2-17 tests; governance 30/30 OK.",
+    "Actual managed ARC-derived source SHA b8349f7bd1ea743eeef0f4ea05ee15a9cd36ee803fca2a6beab4c10e85fcc380; one G0 invocation, style A, seed43, 38 faces, 90 shared seams, four-way 0, area error 0, overlap 9.313225746154785e-10 mm2.",
+    "G1 semantic topology PASS: 38 faces, 247 nodes, 90 unique two-sided seams, 194 boundary segments, grade-area conservation true.",
+    "Native mapping PASS: 173 request mappings, max chord 0.004945566673 mm <= 0.005 mm, max endpoint error 2.05e-12 mm.",
+    "Boundary reconciliation PASS: max boundary node displacement 0.004927760179 mm <= 0.005 mm.",
+    "Artifact 17015883819 independently downloaded and audited; ZIP SHA-256 49ad17002644a9167c37d93618245d5d5aace734f1e83288315b8208e297cb9f; every run-manifest output hash matched.",
+    "CI final attribution failure root cause: managed_g0_generation_runtime.py and test_g2_managed_generation_runtime.py missing from signed log file list; no G0/G1 runtime test failure.",
+    "Next distinct HOLE sample is bounded to one managed source and one G0 invocation; ARC input will not be rerun."
+  ],
+  "status": "IN_PROGRESS_ARC_DIAGNOSTIC_PASS_HOLE_CASE_PENDING",
+  "known_blockers": [
+    "Exact A-120m2-seed23 original CAD provenance missing",
+    "Genuine supplier stock/height evidence missing",
+    "Nine production tolerances remain unapproved",
+    "Generic managed source path still needs the one-hole end-to-end sample"
+  ],
+  "next_action": "Run one managed HOLE-derived source through the generic path exactly once (A/seed43/count39/net1170x570/90s/no retries), while repairing signed attribution. Inspect current-head CI and artifact."
+}

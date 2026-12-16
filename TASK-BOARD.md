@@ -42,3 +42,6 @@ REPO-03署名要求已合入PR #16；REPO-04通用接续与源码恢复见Issue 
 
 
 2026-12-16，G2-17 领取（ChatGPT / Chat）：PR #70 Draft，分支 `chatgpt/g2-core-20261216-r2`，起始 SHA `d52b2eeb3d65b3e2d0ae49727eb1b404b33490f2`。G2-16通用原生CAD读取/来源映射诊断已完成；G2-17目标是通用 managed DXF→冻结G0单次诊断生成→G1实际generation-result转换。先修复当前CI治理错误（NEXT-ACTIONS缺少必填inputs），再做一个非固定哈希托管DXF正向端到端样例及生产fail-closed负向回归。固定边界：A/seed43、按冻结G0密度派生count、1170×570仅诊断、单次调用90秒、不扫描seed、不改G0/G1冻结基线。当前尚未实现/运行通用生成，G2-17 NOT PASS；生产阻断及G3 BLOCKED保持不变。详见 `development/records/G2-CHATGPT/G2-17-GENERIC-GENERATE-AND-RESULT-RUNTIME.md`。
+
+
+2026-12-16 G2-17 ARC managed-source one-shot: CI #49834115522 completed 173 G2 tests OK (1 optional skip), governance 30/30 OK; final attribution failed only because two new paths lacked a signed log. Artifact ZIP #17015883819 independently hash-audited (SHA-256 49ad17002644a9167c37d93618245d5d5aace734f1e83288315b8208e297cb9f). One actual managed G0 invocation: A/seed43/38 faces/90 shared seams/four-way 0/area error0/overlap9.31e-10; G1 topology PASS; chord max0.004945567mm; boundary movement0.004927760mm. ARC sample contains no hole, so G2-17 remains IN PROGRESS; next is one distinct managed HOLE sample, one hole, A/seed43/count39/net1170×570, one G0 call/90s/no retries. Production blockers unchanged.

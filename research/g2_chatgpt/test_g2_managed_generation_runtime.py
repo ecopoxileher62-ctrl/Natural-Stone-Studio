@@ -14,7 +14,7 @@ from source_cad_ingestion import build_source_boundary_payload
 from vendor_asset_resolver import NSSAssetResolver
 
 NS=UUID("fb7a5e3a-0c9c-4c14-a85a-8b7d70c6a02a")
-ARC_SHA="c70e1f0f650975ea86ce1889e54f1e3fc47b80bfed29128f61f711940ffa8837"
+HOLE_SHA="7ed6b68bac0a855be42d5628d6435e1bcd0cdc748848317227728a29d100cd48"
 WORKER=ROOT/"research/g2_chatgpt/native_boundary_runtime.py"
 OUT_ENV="NSS_G2_GENERIC_OUTPUT_DIR"
 
@@ -32,16 +32,19 @@ def _life(request,messages):
     return life
 
 def _source():
-    _,raw=read_source_asset_bytes(ARC_SHA); doc=ezdxf.read(StringIO(raw.decode("utf-8")))
-    doc.layers.new("G2_17_MANAGED_DIAGNOSTIC"); stream=StringIO(); doc.write(stream); value=stream.getvalue().encode("utf-8")
+    _,raw=read_source_asset_bytes(HOLE_SHA); doc=ezdxf.read(StringIO(raw.decode("utf-8")))
+    if "G2_17_MANAGED_DIAGNOSTIC" not in doc.layers: doc.layers.new("G2_17_MANAGED_DIAGNOSTIC")
+    stream=StringIO(); doc.write(stream); value=stream.getvalue().encode("utf-8")
     if sha256(value).hexdigest() in FIXED_FIXTURES: raise AssertionError("managed SHA collided with fixed fixture")
     return value
 
 def _request(raw):
-    digest=sha256(raw).hexdigest(); _,template,_=build_native_generation_request("arc")
+    digest=sha256(raw).hexdigest(); _,template,_=build_native_generation_request("hole")
     policy=_candidate_tolerance_policy(); policy["values"]["curve_approximation_chord_error_mm"]=0.005
     project=str(uuid5(NS,"g2-17-project|"+digest))
     imported=build_source_boundary_payload(raw,project_id=project,boundary_revision=1,tolerance_policy=policy)
+    if len(imported["regions"]) != 1 or len(imported["regions"][0]["holes"]) != 1:
+        raise AssertionError("G2-17 managed hole fixture must contain exactly one connected region and one contained hole")
     for ri,region in enumerate(imported["regions"]):
         region["id"]=str(uuid5(NS,f"g2-17-region|{digest}|{ri}"))
         for m in region["source_segment_mappings"]:
@@ -69,25 +72,37 @@ def _env(root=None,pin=None,out=None):
 class G217ManagedSourceGenerationRuntimeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        cls.one_shot_enabled=os.environ.get("NSS_G2_17_RUN_ONE_SHOT","1")=="1"
         cls.raw=_source(); cls.sha=sha256(cls.raw).hexdigest(); cls.request=_request(cls.raw)
         cls.tmp=tempfile.TemporaryDirectory(prefix="nss-g2-17-"); cls.root=Path(cls.tmp.name)/"store"
-        cls.resolver,_=_store(cls.root,cls.raw); configured=os.environ.get(OUT_ENV)
-        if configured:
-            cls.out=Path(configured).resolve(); cls.out.mkdir(parents=True,exist_ok=True)
-            if any(cls.out.iterdir()): raise AssertionError("G2-17 output directory must start empty")
-        else: cls.out=Path(cls.tmp.name)/"evidence"; cls.out.mkdir()
-        cls.messages=_worker(cls.request,_env(cls.root,cls.resolver.manifest_sha256,cls.out))
-        cls.life=_life(cls.request,cls.messages); cls.terminal=cls.messages[-1]
-        if cls.terminal["status"]!="completed": raise AssertionError(json.dumps(cls.terminal,ensure_ascii=False))
-        cls.result=cls.terminal["payload"]; cls.manifest=json.loads((cls.out/"run-manifest.json").read_text())
-        cls.geometry=json.loads((cls.out/"g0-geometry.json").read_text()); cls.report=json.loads((cls.out/"g0-report.json").read_text())
+        cls.resolver,_=_store(cls.root,cls.raw)
+        if cls.one_shot_enabled:
+            configured=os.environ.get(OUT_ENV)
+            if configured:
+                cls.out=Path(configured).resolve(); cls.out.mkdir(parents=True,exist_ok=True)
+                if any(cls.out.iterdir()): raise AssertionError("G2-17 output directory must start empty")
+            else: cls.out=Path(cls.tmp.name)/"evidence"; cls.out.mkdir()
+            cls.messages=_worker(cls.request,_env(cls.root,cls.resolver.manifest_sha256,cls.out))
+            cls.life=_life(cls.request,cls.messages); cls.terminal=cls.messages[-1]
+            if cls.terminal["status"]!="completed": raise AssertionError(json.dumps(cls.terminal,ensure_ascii=False))
+            cls.result=cls.terminal["payload"]; cls.manifest=json.loads((cls.out/"run-manifest.json").read_text())
+            cls.geometry=json.loads((cls.out/"g0-geometry.json").read_text()); cls.report=json.loads((cls.out/"g0-report.json").read_text())
+        else:
+            cls.out=None; cls.messages=[]; cls.life=None; cls.terminal=None
+            cls.result=None; cls.manifest={}; cls.geometry={}; cls.report={}
     @classmethod
     def tearDownClass(cls): cls.tmp.cleanup()
+    def _require_one_shot(self):
+        if not self.one_shot_enabled: self.skipTest("the one-shot G0 integration run is archived; do not replay the same managed input")
+
     def test_managed_source_invokes_g0_once_and_keeps_production_closed(self):
+        self._require_one_shot()
         self.assertEqual(self.life.state,"completed"); self.assertEqual(len(self.messages),5)
         self.assertEqual(self.manifest["generator_invocation_count"],1); self.assertEqual(self.manifest["generator_returncode"],0)
         self.assertEqual(self.manifest["style"],"A"); self.assertEqual(self.manifest["requested_seed"],43)
-        self.assertEqual(self.manifest["piece_count"],38); self.assertEqual(self.manifest["net_stock_mm"],[1170.0,570.0])
+        self.assertEqual(self.manifest["piece_count"],39); self.assertEqual(self.manifest["net_stock_mm"],[1170.0,570.0])
+        self.assertEqual(self.geometry["stones"],39)
+        self.assertEqual(len(self.request["payload"]["boundary"]["regions"][0]["holes"]),1)
         self.assertEqual(self.manifest["source_asset"]["asset_store"],"NSS_MANAGED_ASSET_STORE")
         self.assertEqual(self.manifest["source_asset"]["asset_kind"],"source_cad")
         self.assertEqual(self.manifest["source_asset"]["source_sha256"],self.sha); self.assertNotIn(self.sha,FIXED_FIXTURES)
@@ -97,6 +112,7 @@ class G217ManagedSourceGenerationRuntimeTests(unittest.TestCase):
         self.assertEqual(self.result["qa"]["fabrication"]["result"],"NOT VERIFIED")
         self.assertEqual(self.result["qa"]["delivery"]["result"],"NOT VERIFIED")
     def test_native_source_mapping_and_g1_result_semantics(self):
+        self._require_one_shot()
         check=self.manifest["source_worker_revalidation"]
         self.assertEqual(check["source_span_coverage"],"PASS"); self.assertEqual(check["source_native_re_evaluation"],"PASS")
         self.assertLessEqual(check["max_native_chord_error_mm"],0.005+1e-9)
@@ -107,6 +123,7 @@ class G217ManagedSourceGenerationRuntimeTests(unittest.TestCase):
         self.assertEqual(self.result["input_binding"]["request_sha256"],self.request["request_sha256"])
         self.assertEqual(self.result["input_binding"]["boundary_source_asset_sha256"],self.sha)
     def test_evidence_artifacts_are_hash_indexed(self):
+        self._require_one_shot()
         names=("asset-manifest.json","source-asset-reference.json","source-boundary-validation.json","input-source.dxf","generator-stdout.txt","generator-stderr.txt","g0-geometry.json","g1-reconciled-geometry.json","g0-report.json","g0-network.dxf","g1-generation-request.json","g1-generation-result.json","g1-result-envelope.json")
         for name in names:
             self.assertTrue((self.out/name).is_file(),name)

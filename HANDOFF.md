@@ -280,3 +280,13 @@ Next: G2-13 production evidence closure. Build a source-backed precision evidenc
 - 下一步：在隔离 G2 模块/测试内增加 managed source_cad 的通用诊断单次执行路径；固定 G2-11/12 回归不得退化；只允许一个非固定 fixture、A/seed43、按 G0 面积密度派生块数、1170×570 诊断净尺寸、90秒单次、无重试。生产条件不齐时必须零生成调用并失败关闭。
 - 当前 G2-17 尚未完成通用生成代码及运行验证，**NOT PASS**；总体 G2 NOT VERIFIED，G3 BLOCKED。生产阻断：seed23 原始 CAD provenance 缺失、真实供应商规格缺失、九项容差未批准。
 - 无本地执行证据：当前容器无法解析 github.com，故不得宣称本地运行测试通过；推送后以 Actions 当前 HEAD 结果为准。
+
+
+## 2026-12-16 G2-17 managed-source runtime — ARC one-shot evidence and HOLE follow-up
+
+- PR #70 branch `chatgpt/g2-core-20261216-r2`, code head `4efb9822033f004900768afcacea6ba00d0f0070`.
+- The isolated generic managed-source runtime executed one new-SHA ARC-derived managed DXF through G0 exactly once and converted the actual result to G1 v1.0. CI G2 regression: 173 tests passed (1 optional skip); governance 30/30 passed. Final attribution step failed only because the two new module/test paths were not in the signed log. Do not call the run fully green until this is repaired.
+- ARC artifact ZIP ID 17015883819, 423,677 bytes, SHA-256 `49ad17002644a9167c37d93618245d5d5aace734f1e83288315b8208e297cb9f`; artifact link in G2-17 report. Independent audit verified output hashes, G0 38 faces/90 shared seams/four-way 0/area error0/overlap9.3e-10, G1 topology PASS, native chord max0.004945567mm, boundary movement max0.004927760mm. QA remains NOT VERIFIED.
+- ARC sample has no hole. The bounded next diagnostic is one distinct managed HOLE-derived source with one contained hole, style A/seed43/count39/net1170×570, one invocation/90s/no retries. Current test has been switched to that one-shot sample; do not rerun ARC.
+- Add the missing signed attribution log for `managed_g0_generation_runtime.py` and `test_g2_managed_generation_runtime.py`; this is the sole failure in CI #49834115522.
+- Production blockers unchanged; G2 NOT VERIFIED and G3 BLOCKED.
