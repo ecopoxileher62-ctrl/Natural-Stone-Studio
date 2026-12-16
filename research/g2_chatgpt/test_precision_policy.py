@@ -46,7 +46,7 @@ class G2PrecisionEvidenceTests(unittest.TestCase):
     def test_g0_120m2_baseline_counts_match_archived_report(self):
         case = self.report["cases"]["G0-A-120m2-seed23"]
         self.assertEqual(case["face_count"], 761)
-        self.assertEqual(case["baseline_histogram"], {"5": 64, "6": 162, "7": 207, "8": 328})
+        self.assertEqual(case["baseline_histogram"], {5: 64, 6: 162, 7: 207, 8: 328})
         self.assertEqual(case["stored_report_histograms"]["circular_edges"], case["baseline_histogram"])
         self.assertTrue(case["baseline_matches_stored_circular_histogram"])
         self.assertNotEqual(case["stored_report_effective_histogram"], case["baseline_histogram"])
@@ -56,7 +56,7 @@ class G2PrecisionEvidenceTests(unittest.TestCase):
     def test_g0_61m2_baseline_counts_match_archived_report(self):
         case = self.report["cases"]["G0-A-61m2-seed23"]
         self.assertEqual(case["face_count"], 389)
-        self.assertEqual(case["baseline_histogram"], {"5": 35, "6": 81, "7": 110, "8": 163})
+        self.assertEqual(case["baseline_histogram"], {5: 35, 6: 81, 7: 110, 8: 163})
         self.assertEqual(case["stored_report_histograms"]["circular_edges"], case["baseline_histogram"])
         self.assertTrue(case["baseline_matches_stored_circular_histogram"])
         self.assertNotEqual(case["stored_report_effective_histogram"], case["baseline_histogram"])
