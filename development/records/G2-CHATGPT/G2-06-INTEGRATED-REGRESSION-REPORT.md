@@ -5,7 +5,7 @@
 会话：ChatGPT-Chat-G2-20261216-02  
 分支：`chatgpt/g2-core-20261216`  
 基线：`260e1203e338d7c08b46dbf0266ff9d30426854b`  
-状态：**G2-06 IN PROGRESS。首批10项集成回归已PASS（CI #49718517010）；异步任务生命周期扩展已实现，等待第二轮CI。G2整体 NOT VERIFIED。**
+状态：**G2-06 DONE / PASS（CI Run #49719472091，76/76 G2测试通过，其中27项G2-06新增测试）；G2整体仍 NOT VERIFIED，G3不放行。**
 
 ## 1. 目标
 
@@ -57,7 +57,7 @@ GitHub Actions **Run #49718517010** 在 commit `ce3bb3a5a2c175c6ef7dc2b59ce41689
 
 ## 5. G2-06 结论与后续边界
 
-首批 10 项集成回归及原有 59 项 G2 测试已通过，但按 Issue #61 完整范围复核，G2-06 还必须覆盖异步任务终态/错误语义、取消控制请求与原始任务终态分离。因此 G2-06 当前仍 IN PROGRESS。新增实现：
+首批 10 项集成回归及异步任务生命周期扩展均已通过真实 GitHub Actions。G2-06 完整覆盖 Issue #61 的回归与消息生命周期检查，**DONE / PASS**。新增实现：
 - `research/g2_chatgpt/job_lifecycle.py`：JCS请求登记、accepted/job_id绑定、事件关联、重复started拒绝、exactly-one terminal、终态后拒绝事件、异步终态job_id要求、cancel独立request_id/target job绑定及cancel ack不替代原任务终态。
 - `research/g2_chatgpt/test_g2_job_lifecycle.py`：16项固定消息生命周期正反例，等待第二轮CI。
 
@@ -84,3 +84,17 @@ Issue #61 的 G2 Engine Port 范围明确包含异步任务终态与错误语义
 - `research/g2_chatgpt/test_g2_job_lifecycle.py`（16 项测试）
 
 该状态机是 G1 transport contract 的接收侧诊断保护，不声称已经部署生产 worker、消息队列、真实安全取消检查点或 G0 生产 runtime。第二批 CI 完成前，G2-06 不关闭。
+
+
+## 7. G2-06 最终结论（Run #49719472091）
+
+- Commit：`408ed0107250ebbc24d82bf373c4245a6d27602b`
+- G2 全套回归：**76/76 PASS**，22.360 秒。
+- G2-06 新增测试：首批几何/来源/精度/加工集成 10 项 + 异步生命周期 17 项 = **27/27 PASS**。
+- G1 schema：PASS；治理完整性：PASS；恢复完整性：PASS。
+- 治理单测：30/30 PASS，1.588 秒。
+- 署名覆盖：21 份新增署名日志覆盖 52 个变更路径，PASS。
+- 无失败测试，无修复重试。固定负例中 failed_item 的 entity_ids 与 failed_coordinates_mm 均按原值保留。
+- 依赖仍使用 workflow 锁定版本；未新增依赖、未调用生成器、未重跑 ABCDE。
+
+**G2-06 技术回归/消息生命周期工作包 DONE / PASS。G2 总体仍 NOT VERIFIED，G3 继续 BLOCKED**：生产容差未批准、120m²原始 CAD provenance 缺失、真实供应商规格/证明缺失、生产 G0→G1 worker/runtime 未实际部署/执行。该边界不得被本次 fixture/CI PASS 覆盖。
