@@ -1,0 +1,71 @@
+# G2-12 — four-fixture native CAD diagnostic generation
+
+Date: 2026-12-16  
+Owner: ChatGPT / Chat  
+Issue: #61  
+PR: #70  
+Branch: `chatgpt/g2-core-20261216-r2`  
+Status: **IMPLEMENTED — FULL-HEAD CI PENDING. No G2-12 PASS is claimed.**
+
+## 1. Fixed scope
+
+The runtime is extended from G2-11 ARC-only to the four immutable G0-LIVE-REGION source fixtures:
+
+| Fixture | Source SHA-256 | Style | Seed | Frozen preflight count | Diagnostic net |
+|---|---|---|---:|---:|---|
+| ARC | `c70e1f0f650975ea86ce1889e54f1e3fc47b80bfed29128f61f711940ffa8837` | A | 43 | 38 | 1170×570 mm |
+| SPLINE | `1bc2532ddcec3a89d3d4721c19a4269d0458fa294f20b0c2f6f70e6e63b1db87` | A | 43 | 37 | 1170×570 mm |
+| bulge | `b32bcf447b31c89d9712c3dbb7f4492245cae195c39911d91db94163d3067b61` | A | 43 | 39 | 1170×570 mm |
+| hole | `7ed6b68bac0a855be42d5628d6435e1bcd0cdc748848317227728a29d100cd48` | A | 43 | 39 | 1170×570 mm |
+
+The G2-11 task identifier remains ARC-only. G2-12 uses a separate task identifier and admits only these four exact source hashes. Other source hashes, styles, seeds, counts, net dimensions and production requests fail closed.
+
+## 2. Runtime changes
+
+- Replaced the single ARC source/count constant with a content-addressed four-fixture allowlist and frozen per-fixture counts.
+- Kept style A, seed 43, 1170×570 mm diagnostic net, 90-second one-shot timeout and zero retry/fallback behavior unchanged.
+- G2-11 remains restricted to ARC; a regression test explicitly verifies that a SPLINE request is rejected before generator invocation when the task scope is G2-11.
+- The archived comparison geometry is selected by the resolved fixture name. Exact archived replay is recorded as evidence but is not a pass condition: the deterministic G2-10 preflight count intentionally differs from the 38-piece archived output for SPLINE, bulge and hole.
+- Run manifests identify both the task and fixture. Each case writes to an independent output directory.
+- The G1 worker capabilities now accurately advertise the four fixed diagnostic source fixtures and their one-attempt limits.
+
+No G0 source, generator, style image/profile, historical output, G1 schema or production tolerance value is modified.
+
+## 3. Test coverage added
+
+Seven multi-fixture test methods run after the existing G2-11 ARC regression. The setup attempts all four fixtures even if an earlier case fails; failures are preserved and later fixtures are still attempted. There is no automatic retry, alternate seed or changed piece count.
+
+For every fixture the tests require:
+1. exact original CAD SHA resolution and independent source-only boundary reconstruction;
+2. one G0 invocation, exact style/seed/count/net binding and G0 local quality pass;
+3. zero four-way/near-four-way junctions, overlap and area gates within the frozen diagnostic criteria;
+4. G1 generation-result JSON Schema and full semantic/topology validation;
+5. exact source mapping interval coverage, source direction and native chord-error checks;
+6. canonical request-ring reconciliation, all incident shared-seam endpoint updates and bounded node displacement;
+7. RFC 8785 request/result binding, one accepted/start/progress/terminal lifecycle with exactly one terminal;
+8. separate original G0 geometry/report/DXF, reconciled G1 geometry and per-file SHA-256 evidence;
+9. design/fabrication/delivery QA remaining NOT VERIFIED.
+
+## 4. CI evidence design
+
+The governance workflow uploads one independent artifact per fixture:
+- G2-12 ARC seed 43
+- G2-12 SPLINE seed 43
+- G2-12 bulge seed 43
+- G2-12 hole seed 43
+
+Each artifact contains original source DXF, G0 geometry/report/network DXF, separately reconciled G1 geometry, G1 request/result/result envelope, generator stdout/stderr, job transcript, run manifest and per-file SHA-256 values. Upload steps run even when tests fail so failed/partial outputs remain available.
+
+The full governance workflow must pass G2 regression, G1 schema validation, governance integrity, recovery integrity, governance unit tests and named attribution before G2-12 can be closed.
+
+## 5. Acceptance boundaries
+
+- This work only expands diagnostic G0→G1 generation coverage across four existing fixed CAD fixtures.
+- It is not arbitrary customer CAD support, not a visual acceptance exercise and not production release.
+- Nine production tolerance values remain candidate/not approved.
+- Original CAD provenance for A-120m2-seed23 (16766×7153 mm generated output) remains NOT RECOVERED. The separate M9-07 12000×10000 mm rectangle is not a substitute.
+- Real vendor stock/height documentation remains missing.
+- Production design/fabrication/delivery QA remain NOT VERIFIED.
+- G3 remains BLOCKED.
+
+**Current disposition:** implementation committed for full-head CI. G2-12 remains IN PROGRESS until all four cases and the full governance gate pass. Any fixture failure blocks completion without adjusting the fixed matrix.

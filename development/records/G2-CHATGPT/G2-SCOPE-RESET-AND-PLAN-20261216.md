@@ -1,7 +1,7 @@
 # G2 范围重置、基线缺口矩阵与执行计划
 日期：2026-12-16 | 执行端：ChatGPT / Chat | 会话：ChatGPT-Chat-G2-20261216-01
 基线：main @ 3843e577d1f578499cb5b7d0bf409ffe37a431a | 分支：chatgpt/g2-core-20261216-r2
-状态：G2-00～11各自限定工作包完成（G2-11固定ARC诊断生成 PASS）；G2-12四类原生CAD生成覆盖 IN PROGRESS；G2整体 NOT VERIFIED。
+状态：G2-00～11各自限定工作包完成（G2-11固定ARC诊断生成 PASS）；G2-12四类原生CAD生成覆盖已完成实现，等待四 fixture CI 实跑；G2整体 NOT VERIFIED。
 
 ## 1. 控制裁定
 
@@ -359,16 +359,18 @@ CI Run #49746629226，commit `b01f3ce479a7c36824ff6cc10e12388df52ee45d` SUCCESS�
 
 **边界**：G2-11 仅证明固定 ARC 诊断场景的 G0→G1 转换，不等于任意 CAD、视觉、加工或生产放行。九项生产容差未批准，A-120m2-seed23原始CAD来源未恢复，真实厂家stock/height证据仍缺失。G2总体仍NOT VERIFIED，G3 BLOCKED。
 
-## 26. G2-12 四类原生 CAD 固定诊断生成覆盖（IN PROGRESS）
+## 26. G2-12 四类原生 CAD 固定诊断生成覆盖（实现已提交，CI待实跑）
 
 按 `G2-12-MULTI-FIXTURE-GENERATION-PLAN.md` 执行，不改变G0，不重开形态研究或ABCDE：
-- ARC/SPLINE/bulge/hole 四份固定原始 CAD；
+- ARC/SPLINE/bulge/hole 四份固定原始 CAD，SHA 与冻结清单逐一绑定；
 - style A、seed 43、历史诊断 net 1170×570；
 - G2-10预检数量固定为38/37/39/39；每例仅一次 G0 调用，无重试/seed扫描；
+- G2-11仍严格限制ARC；G2-12由独立任务标识开启四类白名单，不扩大其他入口；
 - 每例均须通过 source-only G1 request、boundary reconciliation、G1 schema/semantic/source mapping、拓扑/面积/覆盖及RFC 8785绑定；
-- 每例保存独立 artifact 和 SHA-256清单；任一失败则记录并阻断，不偷偷调整数量/seed。
+- 四类均独立输出目录与 GitHub Actions artifact；失败也保留原始输入、部分G0输出、失败JSON和job transcript；
+- 完整回归新增七项多夹具测试；CI全套回归、G1 schema、治理/恢复/署名均需实跑通过。
 
-本工作包只扩展诊断覆盖，不改变生产门槛。A-120m2-seed23原始CAD仍需独立追溯。
+预检数量与既有四份归档样本（均38块）存在计划内差异：SPLINE 37、bulge 39、hole 39。归档几何精确回放标志仅作证据，不作为门槛；不通过时必须如实阻断，不能调整数量或seed。本工作包只扩展诊断覆盖，不改变生产门槛。A-120m2-seed23原始CAD仍需独立追溯。
 
 ## 27. 120m² 原始 CAD 来源追溯（部分找回，不得混用）
 

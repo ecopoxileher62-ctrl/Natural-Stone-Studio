@@ -1,8 +1,8 @@
-"""G2-11 one-case diagnostic execution of the archived native-CAD G0 entry.
+"""G2-11/G2-12 fixed native-CAD diagnostic execution of the frozen G0 entry.
 
-This module is called by the G1 transport worker for one explicitly bounded
-fixture only. It never retries a seed, changes G0 files, or promotes diagnostic
-geometry to production.
+The G1 transport worker permits only the explicitly hash-pinned ARC/SPLINE/
+bulge/hole fixtures, style A, seed 43, frozen preflight counts and diagnostic
+net. Each request invokes G0 once; no retry, G0 edit or production promotion.
 """
 from __future__ import annotations
 
@@ -38,15 +38,20 @@ from g0_execution_plan import (
 from native_curve_audit import _evaluate, _load_module
 
 ROOT = Path(__file__).resolve().parents[2]
-ARC_SOURCE_SHA256 = "c70e1f0f650975ea86ce1889e54f1e3fc47b80bfed29128f61f711940ffa8837"
+FIXED_FIXTURES = {
+    "c70e1f0f650975ea86ce1889e54f1e3fc47b80bfed29128f61f711940ffa8837": {"case": "arc", "piece_count": 38},
+    "1bc2532ddcec3a89d3d4721c19a4269d0458fa294f20b0c2f6f70e6e63b1db87": {"case": "spline", "piece_count": 37},
+    "b32bcf447b31c89d9712c3dbb7f4492245cae195c39911d91db94163d3067b61": {"case": "bulge", "piece_count": 39},
+    "7ed6b68bac0a855be42d5628d6435e1bcd0cdc748848317227728a29d100cd48": {"case": "hole", "piece_count": 39},
+}
 FIXED_STYLE = "A"
 FIXED_SEED = 43
-FIXED_PIECE_COUNT = 38
 FIXED_NET_MM = (1170.0, 570.0)
 GENERATOR_TIMEOUT_SECONDS = 90
 NUMERICAL_CHORD_ZERO_FLOOR_MM = 1e-10
 GENERATOR = G0 / "curve_trial.py"
 OUTPUT_ENV = "NSS_G2_GENERATION_OUTPUT_DIR"
+TASK_ENV = "NSS_G2_GENERATION_TASK"
 
 
 class G0GenerationRuntimeError(RuntimeError):
@@ -732,23 +737,32 @@ def execute_g0_generation(request: dict, job_id: str) -> tuple[dict, dict, Path]
 
     payload = request["payload"]
     source_sha = str(payload["boundary"]["source_asset_sha256"]).lower()
+    fixture = FIXED_FIXTURES.get(source_sha)
+    fixture_case = fixture["case"] if fixture else None
+    expected_piece_count = int(fixture["piece_count"]) if fixture else None
+    task_id = os.environ.get(TASK_ENV, "G2-11")
+    task_scope_valid = task_id in ("G2-11", "G2-12") and not (task_id == "G2-11" and fixture_case != "arc")
     if (
-        not payload["parameters"]["diagnostic_only"]
-        or source_sha != ARC_SOURCE_SHA256
+        not task_scope_valid
+        or fixture is None
+        or not payload["parameters"]["diagnostic_only"]
         or plan["style_profile"]["style_key"] != FIXED_STYLE
         or int(plan["seed"]) != FIXED_SEED
-        or int(plan["piece_count"]) != FIXED_PIECE_COUNT
+        or int(plan["piece_count"]) != expected_piece_count
         or tuple(map(float, plan["net_stock_mm"])) != FIXED_NET_MM
     ):
         raise G0GenerationRuntimeError(
             "G0_GENERATION_SCOPE_REJECTED",
-            "This G2-11 worker is limited to the fixed ARC / style A / seed 43 / 38-piece diagnostic case; no alternate run is attempted.",
+            "The diagnostic worker accepts only hash-pinned ARC/SPLINE/bulge/hole fixtures with style A, seed 43, their frozen preflight counts and the 1170×570 mm diagnostic net; G2-11 remains ARC-only. No alternate run is attempted.",
             {
                 "generator_invoked": False,
+                "task": task_id,
+                "fixture": fixture_case,
                 "source_sha256": source_sha,
                 "style": plan["style_profile"].get("style_key"),
                 "seed": plan["seed"],
                 "piece_count": plan["piece_count"],
+                "expected_piece_count": expected_piece_count,
                 "net_stock_mm": plan["net_stock_mm"],
             },
         )
@@ -780,9 +794,9 @@ def execute_g0_generation(request: dict, job_id: str) -> tuple[dict, dict, Path]
         output_root = Path(output_value).resolve()
         output_root.mkdir(parents=True, exist_ok=True)
         if any(output_root.iterdir()):
-            raise G0GenerationRuntimeError("OUTPUT_DIRECTORY_NOT_EMPTY", "G2-11 evidence output directory must be empty before the one-shot run")
+            raise G0GenerationRuntimeError("OUTPUT_DIRECTORY_NOT_EMPTY", f"{task_id} {fixture_case} evidence output directory must be empty before the one-shot run")
     else:
-        output_root = Path(__import__("tempfile").mkdtemp(prefix="nss-g2-11-"))
+        output_root = Path(__import__("tempfile").mkdtemp(prefix=f"nss-{task_id.lower()}-{fixture_case}-"))
     source_path = output_root / "input-source.dxf"
     source_path.write_bytes(source_bytes)
     g0_output = output_root / "g0-output"
@@ -794,7 +808,7 @@ def execute_g0_generation(request: dict, job_id: str) -> tuple[dict, dict, Path]
         str(source_path),
         FIXED_STYLE,
         str(FIXED_SEED),
-        str(FIXED_PIECE_COUNT),
+        str(expected_piece_count),
         str(g0_output),
         "--net",
         str(FIXED_NET_MM[0]),
@@ -847,7 +861,7 @@ def execute_g0_generation(request: dict, job_id: str) -> tuple[dict, dict, Path]
         geometry.get("input_sha256", "").lower() != source_sha
         or geometry.get("style") != FIXED_STYLE
         or int(geometry.get("seed", -1)) != FIXED_SEED
-        or int(geometry.get("stones", -1)) != FIXED_PIECE_COUNT
+        or int(geometry.get("stones", -1)) != expected_piece_count
         or report.get("diagnostic_only") is not True
         or report.get("production_released") is not False
         or report.get("local_pass") is not True
@@ -858,7 +872,7 @@ def execute_g0_generation(request: dict, job_id: str) -> tuple[dict, dict, Path]
             {"generator_invoked": True, "generator_invocation_count": 1, "geometry_seed": geometry.get("seed"), "geometry_stones": geometry.get("stones"), "report_local_pass": report.get("local_pass")},
         )
 
-    archived_geometry = _read_json(G0 / "solved" / "arc" / "geometry.json")
+    archived_geometry = _read_json(G0 / "solved" / fixture_case / "geometry.json")
     replay_geometry_equal = geometry == archived_geometry
 
     try:
@@ -888,7 +902,7 @@ def execute_g0_generation(request: dict, job_id: str) -> tuple[dict, dict, Path]
         seed_execution = {
             "requested_seed": FIXED_SEED,
             "effective_seed": FIXED_SEED,
-            "recovery_policy_id": "g2-11-fixed-seed-single-attempt-v1",
+            "recovery_policy_id": f"{task_id.lower()}-fixed-seed-single-attempt-v1",
             "seed_attempts": [{"seed": FIXED_SEED, "returncode": completed.returncode, "pass": True}],
         }
         result_payload = build_g1_result(
@@ -955,7 +969,8 @@ def execute_g0_generation(request: dict, job_id: str) -> tuple[dict, dict, Path]
         }
 
     evidence = {
-        "task": "G2-11",
+        "task": task_id,
+        "fixture": fixture_case,
         "status": "PASS_DIAGNOSTIC_SCOPE",
         "generator_invoked": True,
         "generator_invocation_count": 1,
@@ -970,7 +985,7 @@ def execute_g0_generation(request: dict, job_id: str) -> tuple[dict, dict, Path]
         "requested_seed": FIXED_SEED,
         "effective_seed": FIXED_SEED,
         "seed_attempts": [{"seed": FIXED_SEED, "returncode": completed.returncode, "pass": True}],
-        "piece_count": FIXED_PIECE_COUNT,
+        "piece_count": expected_piece_count,
         "piece_count_policy": plan["piece_count_policy"],
         "net_stock_mm": list(FIXED_NET_MM),
         "net_stock_source": plan["net_stock_source"],

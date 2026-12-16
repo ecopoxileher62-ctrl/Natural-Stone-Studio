@@ -223,9 +223,15 @@ G2-11 固定 ARC 原生 CAD 单次 G0→G1 诊断集成已完成并通过：
 
 唯一证据报告：`development/records/G2-CHATGPT/G2-11-FIXED-G0-GENERATION-REPORT.md`；artifact manifest：`G2-11-PASS-RUNS/49746629226/artifact-manifest.json`。这只是固定ARC诊断集成通过，不是生产发布。
 
-### 下一项 G2-12
+### 当前 G2-12 执行状态
 
-按 `G2-12-MULTI-FIXTURE-GENERATION-PLAN.md`，扩展到四类原始CAD（ARC/SPLINE/bulge/hole），style A、seed43、预检数量38/37/39/39、1170×570诊断net；每例只调用一次冻结G0，不重试、不扫描seed、不重测ABCDE、不修改G0。每例都要通过G1 source-only boundary、boundary reconciliation、schema/semantic/source mapping、topology/area/JCS，并单独保存artifact。
+四类固定生成覆盖的代码与CI artifact路径已实现，等待本次 PR #70 head CI 实跑：
+- ARC/SPLINE/bulge/hole 原始CAD SHA固定，style A、seed43、数量38/37/39/39、1170×570诊断net；
+- G2-11仍ARC-only；G2-12任务单独放行四 fixture 白名单；
+- 每类仅一次冻结G0调用；每类独立artifact；任一失败保留证据并阻断，不调seed/数量；
+- 要求 source-only boundary、boundary reconciliation、G1 schema/semantic/source mapping、topology/area/JCS与唯一terminal全通过。
+
+实施报告：`development/records/G2-CHATGPT/G2-12-MULTI-FIXTURE-GENERATION-REPORT.md`。
 
 ### 120m² CAD provenance 追溯结果
 

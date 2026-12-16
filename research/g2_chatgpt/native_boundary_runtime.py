@@ -1,8 +1,9 @@
-"""G2 local G1 runtime for native CAD boundary validation and one fixed G0 diagnostic run.
+"""G2 local G1 runtime for native CAD boundary validation and fixed G0 diagnostics.
 
 The worker validates hash-pinned original CAD mappings and exposes a deliberately
-narrow diagnostic generate operation: ARC / style A / seed 43 / 38 pieces. It
-does not claim production readiness or modify the archived G0 generator.
+narrow diagnostic generate operation for the four immutable ARC/SPLINE/bulge/hole
+fixtures with style A, seed 43 and frozen per-fixture preflight counts. It does
+not claim production readiness or modify the archived G0 generator.
 """
 from __future__ import annotations
 
@@ -539,7 +540,7 @@ def handle_transport_request(request: dict) -> list[dict]:
                     "g0_generator_invoked": False,
                 },
                 "limits": {
-                    "generation": "fixed ARC source / style A / seed 43 / 38 pieces / one diagnostic attempt only",
+                    "generation": "fixed ARC/SPLINE/bulge/hole source hashes / style A / seed 43 / preflight counts 38/37/39/39 / one diagnostic attempt per request only",
                     "boundary_validation": "single normalized region per archived native CAD fixture",
                     "native_source_resolver_scope": "immutable_g0_live_region_fixtures_only",
                 },
