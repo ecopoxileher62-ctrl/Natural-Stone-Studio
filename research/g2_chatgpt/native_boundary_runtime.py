@@ -179,6 +179,56 @@ def build_native_generation_request(name: str) -> tuple[dict, dict, dict]:
     return boundary_request, envelope, evidence
 
 
+def _verify_native_source_payload(payload: dict) -> dict:
+    """Reopen a hash-pinned archived CAD source and independently rebuild mappings.
+
+    The current resolver is deliberately limited to the four immutable G0-LIVE-REGION
+    diagnostic fixtures. It is not a general project asset store. Unknown source
+    hashes are rejected rather than trusting client-supplied mapping/chord values.
+    """
+    members = _read_json(G0 / "curve-members.json")
+    source_hash_to_case = {
+        digest.lower(): key.rsplit("/", 1)[-1].removesuffix(".dxf")
+        for key, digest in members.items()
+        if key.startswith("curve-inputs/") and key.endswith(".dxf")
+    }
+    source_sha = str(payload["source_asset_sha256"]).lower()
+    case = source_hash_to_case.get(source_sha)
+    if case not in ("arc", "spline", "bulge", "hole"):
+        raise ValueError("source_asset_sha256 is not registered in the immutable native CAD fixture catalogue")
+
+    geometry, report = load_case(
+        G0 / f"solved/{case}/geometry.json",
+        G0 / f"solved/{case}/report.json",
+    )
+    native = audit_case(case, include_chord_mappings=True)
+    if native["input_sha256"].lower() != source_sha or geometry.get("input_sha256", "").lower() != source_sha:
+        raise ValueError("reopened native CAD source SHA-256 does not match the registered request")
+    expected = build_g1_boundary_with_native_chords(
+        geometry, report, native["edge_chord_mappings"]
+    )
+    fields = (
+        "source_asset_sha256",
+        "source_units",
+        "source_to_project_transform",
+        "source_entities",
+        "source_spans",
+        "regions",
+    )
+    for field in fields:
+        if rfc8785.dumps(payload[field]) != rfc8785.dumps(expected[field]):
+            raise ValueError(f"independent native CAD re-evaluation mismatch: {field}")
+    return {
+        "case": case,
+        "source_sha256": source_sha,
+        "native_source_reopened": True,
+        "native_parameter_intervals_recomputed": True,
+        "chord_error_recomputed": True,
+        "source_mapping_count": sum(len(r["source_segment_mappings"]) for r in expected["regions"]),
+        "production_released": False,
+    }
+
+
 def _finite_ring(points: list) -> list[tuple[float, float]]:
     ring = []
     for point in points:
@@ -468,7 +518,7 @@ def handle_transport_request(request: dict) -> list[dict]:
                 "schema_versions": {"transport": "1.0", "validate_boundary": "1.0"},
                 "feature_flags": {
                     "native_source_mapping_validation": True,
-                    "native_curve_re_evaluation_in_worker": False,
+                    "native_curve_re_evaluation_in_worker": True,\n                    "native_source_resolver": "immutable_g0_live_region_fixtures_only",
                     "candidate_tolerance_policy_only": True,
                     "production_generation": False,
                     "g0_generator_invoked": False,
@@ -476,7 +526,21 @@ def handle_transport_request(request: dict) -> list[dict]:
                 "limits": {"generation": "not implemented", "boundary_validation": "single normalized region per archived fixture"},
             }
         else:
+            # Incomplete mappings remain NOT VERIFIED/needs_review; complete
+            # mappings must be independently reproduced from the immutable CAD.
+            region = request["payload"]["regions"][0]
+            complete, _, _ = _mapping_is_complete(request["payload"], region)
+            native_evidence = None
+            if complete:
+                native_evidence = _verify_native_source_payload(request["payload"])
             payload = validate_boundary_payload(request["payload"])
+            if native_evidence is not None:
+                payload["issues"].append(_issue(
+                    "NATIVE_SOURCE_REOPENED_AND_REVERIFIED",
+                    "info",
+                    "The worker reopened the hash-pinned native CAD source and independently reproduced source intervals, transform, mapping and chord-error evidence.",
+                    rule_version="g2-native-source-runtime-1",
+                ))
         _validate(_operation_schema(operation, "result"), payload, f"{operation} result")
         terminal = make_result_envelope(request, payload)
         terminal["job_id"] = job_id
