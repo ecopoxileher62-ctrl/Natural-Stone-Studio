@@ -239,6 +239,24 @@
         "architecture/G1/ENGINE-API.md",
         "architecture/G1/GEOMETRY-CONTRACT.md"
       ]
+    },
+    {
+      "id": "G2-18-PRODUCTION-FAIL-CLOSED-REGRESSION",
+      "issue": 61,
+      "priority": 1,
+      "gate": "G2",
+      "status": "IN PROGRESS",
+      "title": "通用生成入口生产失败关闭回归加固",
+      "owner_note": "CLAIMED by ChatGPT / Chat, session G2-18-CHAT-20261216; branch chatgpt/g2-core-20261216-r2; base 85344e4e32037498230f741f4968d8dfecf942e0; PR #70 Draft. Audit G2-17 production negative tests with a valid host-pinned source_cad resolver. Fix the adapter/schema mismatch where G1 tolerancePolicy uses `version` but plan_g0_execution read `policy_version`; add two negative transport tests proving candidate policy returns UNAPPROVED_TOLERANCE_POLICY and approved-but-unregistered policy returns TOLERANCE_POLICY_NOT_REGISTERED, both with generator_invocation_count=0. No positive G0 invocation, no ARC/HOLE replay, no G0/G1 schema changes, no tolerance approval. Bounded to two negative tests and one full-head CI run; no seed scans.",
+      "inputs": [
+        "research/g2_chatgpt/managed_g0_generation_runtime.py",
+        "research/g2_chatgpt/test_g2_managed_generation_runtime.py",
+        "research/g2_chatgpt/g0_execution_plan.py",
+        "research/g2_chatgpt/vendor_asset_resolver.py",
+        "architecture/G1/schemas/operation-payloads.schema.json",
+        "development/records/G2-CHATGPT/G2-17-GENERIC-GENERATE-AND-RESULT-RUNTIME.md"
+      ],
+      "done_when": "With a valid host-pinned managed source_cad resolver, candidate tolerance production requests fail with UNAPPROVED_TOLERANCE_POLICY and approved-but-unregistered requests fail with TOLERANCE_POLICY_NOT_REGISTERED; both produce correlated failed terminals and prove generator_invoked=false / invocation_count=0. G1 schema version field is consumed correctly. Full current-head CI, governance, recovery and attribution pass; G2 production remains NOT VERIFIED."
     }
   ]
 }

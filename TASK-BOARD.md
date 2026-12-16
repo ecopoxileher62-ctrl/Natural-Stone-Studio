@@ -48,3 +48,6 @@ REPO-03署名要求已合入PR #16；REPO-04通用接续与源码恢复见Issue 
 
 
 2026-12-16 G2-17 DONE（仅软件诊断运行时范围）：通用managed source_cad→冻结G0单次生成→G1 v1.0实际结果转换，已通过ARC与含一个孔洞的HOLE两种独立托管SHA样例。最终CI #49835402064 SUCCESS：G2 173 tests OK（1可选跳过），G1 schema、治理、恢复完整性PASS，治理30/30，署名66日志/171路径PASS。ARC与HOLE两个Actions artifact已独立下载并核对run-manifest全部输出SHA。HOLE样例39块、87条共享缝、四岔0、650条来源映射、最大弦误差0.00473003mm、边界调整0.00472187mm；G0只调用一次。未来常规CI关闭one-shot重跑，负向fail-closed测试保留。生产仍NOT VERIFIED，G3 BLOCKED（seed23原始CAD、真实厂家荒料/厚度、九项生产容差批准仍缺）。
+
+
+2026-12-16，G2-18（ChatGPT / Chat）：PR #70 Draft，分支 `chatgpt/g2-core-20261216-r2`。G2-17诊断运行时已完成，当前头部 CI #49836645233 SUCCESS。G2-18正在加固生产失败关闭回归：修复 G1 tolerancePolicy `version` 与 runtime 注册键字段不一致；使用有效 managed resolver 验证候选 tolerance 与 approved-but-unregistered tolerance 两个生产请求均在 G0调用前明确拒绝。仅两个负向测试、无新G0生成、无 one-shot 重放。详情见 `development/records/G2-CHATGPT/G2-18-PRODUCTION-FAIL-CLOSED-REGRESSION.md`。总体 G2生产仍NOT VERIFIED，G3 BLOCKED。

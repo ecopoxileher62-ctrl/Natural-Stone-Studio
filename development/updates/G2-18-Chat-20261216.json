@@ -1,0 +1,29 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-18-CHAT-20261216",
+  "timestamp": "2026-12-16T23:55:00+08:00",
+  "task": "G2-18 production fail-closed regression hardening",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "base_sha": "85344e4e32037498230f741f4968d8dfecf942e0",
+  "issue": 61,
+  "pull_request": 70,
+  "status": "IN_PROGRESS_NOT_PASS",
+  "summary": "Audited G2-17 production-negative test quality, identified a test that failed for missing resolver rather than tolerance policy, and found a G1 v1.0 field mismatch (`version` vs `policy_version`) in approved tolerance lookup. Corrected the adapter field and added two resolver-configured negative transport tests. Awaiting full-head CI; no generator invocation.",
+  "files": [
+    "research/g2_chatgpt/g0_execution_plan.py",
+    "research/g2_chatgpt/test_g2_managed_generation_runtime.py",
+    "development/NEXT-ACTIONS.json",
+    "development/records/G2-CHATGPT/G2-18-PRODUCTION-FAIL-CLOSED-REGRESSION.md",
+    "HANDOFF.md",
+    "TASK-BOARD.md",
+    "development/updates/G2-18-Chat-20261216.json"
+  ],
+  "validation": [
+    "G2-17 head CI #49836645233 verified SUCCESS before this task.",
+    "Read frozen G1 v1.0 operation-payloads.schema.json: tolerancePolicy uses `policy_id`, `version`, `status`, `values`.",
+    "No G0 generator invocation; no positive one-shot replay; no G0/G1 schema/source edits.",
+    "No local test execution claimed; validation pending GitHub Actions current head."
+  ],
+  "next_action": "Run full current-head CI; if green, mark G2-18 DONE and refresh G2 production readiness snapshot without promoting G2 or G3."
+}

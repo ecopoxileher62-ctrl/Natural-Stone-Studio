@@ -142,8 +142,24 @@ class G217ManagedSourceGenerationRuntimeTests(unittest.TestCase):
         self.assertFalse(err["details"]["generator_invoked"]); self.assertEqual(err["details"]["generator_invocation_count"],0)
     def test_candidate_tolerance_cannot_run_as_production(self):
         p=deepcopy(self.request["payload"]); p["parameters"]["diagnostic_only"]=False
-        request=make_request_envelope("generate",p,self.request["request_id"]); err=_worker(request,_env())[-1]["error"]
-        self.assertFalse(err["details"]["generator_invoked"]); self.assertEqual(err["details"]["generator_invocation_count"],0)
+        request=make_request_envelope("generate",p,self.request["request_id"])
+        # Configure a valid host-pinned resolver so this test reaches the
+        # tolerance gate rather than passing because the resolver is absent.
+        err=_worker(request,_env(self.root,self.resolver.manifest_sha256))[-1]["error"]
+        self.assertEqual(err["code"],"UNAPPROVED_TOLERANCE_POLICY")
+        self.assertFalse(err["details"]["generator_invoked"])
+        self.assertEqual(err["details"]["generator_invocation_count"],0)
+
+    def test_approved_but_unregistered_tolerance_policy_cannot_run_as_production(self):
+        p=deepcopy(self.request["payload"]); p["parameters"]["diagnostic_only"]=False
+        p["tolerance_policy"]["status"]="approved"
+        request=make_request_envelope("generate",p,self.request["request_id"])
+        # The G1 contract field is "version"; the runtime must use that exact
+        # field when looking up the host-approved policy registry.
+        err=_worker(request,_env(self.root,self.resolver.manifest_sha256))[-1]["error"]
+        self.assertEqual(err["code"],"TOLERANCE_POLICY_NOT_REGISTERED")
+        self.assertFalse(err["details"]["generator_invoked"])
+        self.assertEqual(err["details"]["generator_invocation_count"],0)
     def test_changed_managed_bytes_fail_hash_resolution_before_g0(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)/"store"; resolver,path=_store(root,self.raw); path.write_bytes(self.raw+b"\n")

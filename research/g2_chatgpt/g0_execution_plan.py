@@ -270,7 +270,7 @@ def plan_g0_execution(envelope: dict, *, source_asset_resolver: Any | None = Non
     if not diagnostic_only:
         if status != "approved":
             raise G0ExecutionPlanError("UNAPPROVED_TOLERANCE_POLICY", "Production generation requires an approved tolerance policy")
-        key = (str(tolerance["policy_id"]), str(tolerance["policy_version"]))
+        key = (str(tolerance["policy_id"]), str(tolerance["version"]))
         if key not in APPROVED_TOLERANCE_POLICIES:
             raise G0ExecutionPlanError("TOLERANCE_POLICY_NOT_REGISTERED", "No approved production tolerance policy is registered for this policy_id/version")
 

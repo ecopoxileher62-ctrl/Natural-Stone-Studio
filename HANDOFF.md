@@ -301,3 +301,14 @@ Next: G2-13 production evidence closure. Build a source-backed precision evidenc
 - Final CI #49835402064 SUCCESS on `28677ef57e6e346c10d60790ce1461e3c46a2c5f`: 173 G2 tests OK (1 optional skip), G1 schema/governance/recovery PASS, governance30/30, attribution66 logs/171 paths PASS.
 - Future routine CI disables positive one-shot replay via `NSS_G2_17_RUN_ONE_SHOT=0`; negative fail-closed tests remain active. Do not rerun either ARC or HOLE managed source.
 - Production remains NOT VERIFIED: seed23 original CAD provenance, genuine supplier stock/height document and nine approved tolerances are still missing. G3 remains BLOCKED.
+
+
+## 2026-12-16 G2-18 接续快照（ChatGPT / Chat）
+
+- 任务：通用生成入口生产失败关闭回归加固；Issue #61 / PR #70 Draft。
+- 会话：`G2-18-CHAT-20261216`；分支 `chatgpt/g2-core-20261216-r2`；基线 `85344e4e32037498230f741f4968d8dfecf942e0`。
+- G2-17 已完成诊断软件范围（ARC 与一个孔洞的 HOLE 两个不同 managed source_cad SHA），当前基线 CI #49836645233 SUCCESS；不要重放两个 one-shot。
+- G2-18发现：原候选 tolerance 生产测试未配置 managed resolver，实际可能只触发 resolver 缺失；同时 approved tolerance registry lookup 读取了不存在的 `policy_version`，而冻结 G1 v1.0 字段是 `version`。
+- 本轮只修复字段读取并添加两个负向 transport 测试：有效 resolver + candidate policy → `UNAPPROVED_TOLERANCE_POLICY`；有效 resolver + approved但未注册 policy → `TOLERANCE_POLICY_NOT_REGISTERED`。均必须证明 G0调用0。
+- 无正向生成、无种子扫描、无G0/G1 schema修改、无生产容差批准。当前尚待远端CI，不得宣称通过。
+- 外部生产阻断仍为 seed23 原始 CAD/same-run manifest 缺失、真实厂家荒料/厚度文件缺失、九项生产容差未批准；G2生产 NOT VERIFIED，G3 BLOCKED。
