@@ -199,7 +199,7 @@ class GenericSourceCadIngestionTests(unittest.TestCase):
             messages = handle_transport_request(request, asset_resolver=resolver)
         terminal = messages[-1]
         self.assertEqual(terminal["status"], "completed")
-        result = terminal["result"]["payload"]
+        result = terminal["payload"]
         self.assertEqual(result["overall_validity"], "needs_review")
         self.assertTrue(any(issue["code"] == "NATIVE_SOURCE_REOPENED_AND_REVERIFIED" for issue in result["issues"]))
 
