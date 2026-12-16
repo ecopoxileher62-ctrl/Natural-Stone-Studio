@@ -76,3 +76,19 @@ python3 -m unittest research.g2_chatgpt.test_g2_job_lifecycle -v
 ```
 
 This validates the G1 message lifecycle contract only. It does not claim that a production worker process, queue, cancellation checkpoint, or geometry runtime has been deployed.
+
+
+## G2 native CAD → G1 boundary runtime (production-gap closure work)
+
+`native_boundary_runtime.py` is a real local NDJSON worker for the frozen G1 `capabilities` and `validate_boundary` operations. It accepts G1 request envelopes, verifies the RFC 8785 request digest, emits accepted and started messages, runs Shapely boundary/hole/source-mapping validation, and returns a schema-valid result or explicit failed terminal. It deliberately does **not** advertise or mock `generate`; unsupported generation requests fail with `OPERATION_NOT_SUPPORTED`.
+
+The fixed integration test loads the four original G0-LIVE-REGION CAD cases (ARC, SPLINE, bulge, hole), rechecks each original source DXF SHA and native curve at 257 samples, audits the corresponding archived G0 face/seam topology, builds a G1 validate_boundary request from the same source mapping, and executes that request through a separate Python worker process.
+
+Run:
+
+```bash
+python3 -m unittest research.g2_chatgpt.test_native_boundary_runtime -v
+printf '%s\\n' '<one G1 request envelope JSON object>' | python3 research/g2_chatgpt/native_boundary_runtime.py
+```
+
+The worker returns `needs_review` for the fixed cases because the nine G1 tolerance values remain candidates, not approved production policy. A valid geometric boundary is not a production generation PASS. The worker only validates boundary geometry and provenance mapping; it does not invoke the G0 generator, perform paving, certify vendor stock, or implement single-piece fabrication fit, 3D cutting or batch nesting. Those boundaries are explicit in its capabilities response.
