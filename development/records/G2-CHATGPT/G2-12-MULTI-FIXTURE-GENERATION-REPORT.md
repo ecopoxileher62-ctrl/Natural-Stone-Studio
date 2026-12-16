@@ -101,3 +101,16 @@ Post-G0 mapping failures now retain `generator_invoked=true`, invocation count 1
 ### First-run artifact index
 
 See `G2-12-FIRST-RUNS/49751575362/README.md`, `artifact-manifest.json` and `failure-summary.json`. Each fixture artifact is retained for 90 days. G2-12 remains IN PROGRESS until a new full-head CI run proves all four G1 conversions and the full governance/recovery/attribution gate.
+
+
+## 7. Second full-head CI run — SPLINE boundary node exceeded the unchanged 0.01 mm reconciliation bound
+
+GitHub Actions [Run #49752920527](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49752920527) on commit `7c8a3628cba84001a6b84d53170b31ae64bc789c` ran 119 tests; six failed subtests all came from the same SPLINE case. The previous parent/child sampled chord-error comparison now passed. ARC, bulge and hole again completed G0→G1 successfully. All four G0 generator invocations returned code 0 and passed their local gates. G1 schema validation passed; governance/recovery/attribution were skipped after the G2 test failure.
+
+SPLINE G0 again passed with 37 faces, four-way/near-four-way 0, area error 0, overlap 9.313225746154785e-10 mm², CAD delta 0 and wall drift 0. The G1 conversion advanced through source mapping and failed at boundary reconciliation: canonical boundary node 23 would move `0.0113152654 mm`, exceeding the unchanged `0.01 mm` request chord tolerance by `0.0013152654 mm`. The worker now correctly records `generator_invoked=true`, invocation count 1 and the output directory.
+
+This proves that adding a conservative 1e-7 mm parent mapping sample-grid bound fixed the prior comparison but did not make the source-only request polyline sufficiently fine for every arbitrary G0 boundary node. The correct repair is not to raise the 0.01 mm limit: refine the source-only request ring at the original native CAD curve until each mapping chord has a maximum measured error no greater than half the policy limit (0.005 mm). Each new ring point is evaluated directly on the original native source span. The request boundary becomes a more accurate polyline approximation of the same immutable CAD boundary; the original CAD, G0 generator, project transform and tolerance policy remain unchanged.
+
+The next commit implements adaptive midpoint subdivision of any source interval whose 257-point measured chord error exceeds the 0.005 mm target, with a fixed maximum recursion depth of 12 and fail-closed behavior if the target cannot be reached. It records refinement split count, maximum depth, target error, actual maximum error and the existing capped parent-bound margin. Tests require actual source mapping error ≤0.005 mm, bound ≤0.01 mm and at least one refinement split for SPLINE. The final G1 node displacement gate remains 0.01 mm.
+
+Second-run artifacts and hashes are archived in `G2-12-FIRST-RUNS/49752920527/`. G2-12 remains IN PROGRESS; the next full-head CI must pass all four fixtures and all governance/recovery/attribution gates.

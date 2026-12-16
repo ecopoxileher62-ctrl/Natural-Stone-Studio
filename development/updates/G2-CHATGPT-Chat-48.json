@@ -1,0 +1,38 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-12",
+  "task": "G2-12 adaptive source-only request-boundary refinement to preserve the unchanged 0.01 mm reconciliation gate",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "issue": 61,
+  "pr": 70,
+  "base_sha": "7c8a3628cba84001a6b84d53170b31ae64bc789c",
+  "timestamp": "2026-12-16T08:32:19.442Z",
+  "timestamp_utc": "2026-12-16T08:32:19.442Z",
+  "summary": "The second G2-12 CI run cleared the previous sampled parent/child chord-error comparison but exposed a real SPLINE boundary node reconciliation movement of 0.0113152654 mm > 0.01 mm. Do not raise tolerance. Adaptively subdivide every source-only native CAD request chord at original span parameter midpoints until its 257-sample measured chord error is <=0.005 mm (half the existing limit); evaluate all points directly on original source spans; fail closed at max depth12. Keep G0 generator/source, original CAD outline, style/seed/count and final 0.01 mm movement gate unchanged. Record refinement count/depth/target/error. Add regression assertions for all fixtures and require SPLINE refinement.",
+  "files": [
+    "research/g2_chatgpt/g0_generation_runtime.py",
+    "research/g2_chatgpt/native_boundary_runtime.py",
+    "research/g2_chatgpt/test_g0_generation_runtime.py",
+    "research/g2_chatgpt/README.md",
+    "development/records/G2-CHATGPT/G2-12-MULTI-FIXTURE-GENERATION-REPORT.md",
+    "development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md",
+    "HANDOFF.md",
+    "development/NEXT-ACTIONS.json",
+    "governance/PROJECT-STATE.json",
+    "development/records/G2-CHATGPT/G2-12-FIRST-RUNS/49752920527/README.md",
+    "development/records/G2-CHATGPT/G2-12-FIRST-RUNS/49752920527/artifact-manifest.json",
+    "development/records/G2-CHATGPT/G2-12-FIRST-RUNS/49752920527/failure-summary.json",
+    "development/updates/G2-CHATGPT-Chat-48.json"
+  ],
+  "validation": [
+    "Run #49752920527 on commit 7c8a362 completed with 119 tests; six failing subtests all came from SPLINE's boundary node 23 movement 0.0113152654 mm > 0.01 mm. The prior parent/child chord-error comparison passed.",
+    "G0 generator ran exactly once and passed local quality for all four fixed fixtures. ARC, bulge and hole completed G0→G1. SPLINE G0: 37 faces, four-way/near-four-way 0, area error0, overlap9.313225746154785e-10 mm2, CAD delta0, wall drift0.",
+    "The next source-only boundary builder adaptively refines each original native span interval to target min(0.005 mm, half the request limit). New ring vertices are evaluated directly on the original native CAD curve; the external CAD outline is preserved and becomes more accurately approximated.",
+    "Maximum recursion depth is 12 and failure to reach the target is fail-closed. The existing 0.01 mm final boundary-node movement gate remains unchanged.",
+    "The 1e-7 mm parent/child sampled-bound allowance remains a conservative mapping bound capped at 0.01 mm; actual child error is still checked against the unchanged 0.01 mm limit.",
+    "Tests assert actual source mapping chord error <=0.005 mm, mapping upper bound <=0.01 mm, refinement depth <=12, and at least one SPLINE refinement split.",
+    "Second-run artifacts ARC 16976543486, SPLINE 16976803866, bulge 16976977353 and hole 16977087023 with ZIP SHA and SPLINE failure evidence are archived in G2-12-FIRST-RUNS/49752920527.",
+    "No G2-12 PASS is claimed; third full-head CI pending. Overall G2 NOT VERIFIED; G3 BLOCKED."
+  ]
+}

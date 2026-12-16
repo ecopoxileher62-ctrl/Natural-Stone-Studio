@@ -135,9 +135,10 @@ def build_source_only_g1_boundary(source_bytes: bytes, source_sha: str, template
     """Build the immutable G1 input boundary from original CAD only.
 
     It intentionally does not use archived or fresh G0 face segmentation.
-    The source ring is normalized from native entities/spans and sampled at
-    the native FINE chord tolerance, so a generator's face contacts cannot
-    change the request boundary or its source-mapping IDs.
+    The source ring is normalized from native entities/spans, initially
+    sampled at the frozen native FINE spacing, then adaptively refined so
+    every source-only request chord stays below half the requested chord
+    tolerance. Generator face contacts cannot change the request boundary.
     """
     import tempfile
 
@@ -146,9 +147,9 @@ def build_source_only_g1_boundary(source_bytes: bytes, source_sha: str, template
     if template_boundary.get("source_asset_sha256", "").lower() != source_sha.lower():
         raise G0GenerationRuntimeError("SOURCE_BOUNDARY_SHA_MISMATCH", "Boundary template is not bound to the requested original CAD SHA-256")
     if template_boundary.get("source_units") != "mm":
-        raise G0GenerationRuntimeError("SOURCE_UNITS_UNSUPPORTED", "G2-11 source-only boundary normalization requires millimetres")
+        raise G0GenerationRuntimeError("SOURCE_UNITS_UNSUPPORTED", "G2 source-only boundary normalization requires millimetres")
 
-    with tempfile.TemporaryDirectory(prefix="nss-g2-11-source-boundary-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="nss-g2-source-boundary-") as tmp:
         source_path = Path(tmp) / "source.dxf"
         source_path.write_bytes(source_bytes)
         document = ezdxf.readfile(source_path)
@@ -169,6 +170,52 @@ def build_source_only_g1_boundary(source_bytes: bytes, source_sha: str, template
 
         def point_key(point):
             return tuple(round(float(value), 7) for value in point)
+
+        # Refine the source-only request polyline more tightly than the
+        # unchanged 0.01 mm policy limit. The G0 boundary nodes can occur at
+        # arbitrary source parameters inside a request chord; keeping each
+        # chord below half the policy limit leaves room for the node-to-chord
+        # reconciliation without moving or relaxing the original CAD outline.
+        source_mapping_target_chord_error_mm = (
+            min(0.005, float(chord_error_limit_mm) * 0.5)
+            if chord_error_limit_mm is not None
+            else 0.005
+        )
+        if source_mapping_target_chord_error_mm <= 0:
+            raise G0GenerationRuntimeError("NATIVE_SOURCE_CHORD_LIMIT_INVALID", "Source-only mapping chord-error limit must be positive")
+        source_mapping_refinement_split_count = 0
+        source_mapping_refinement_max_depth = 0
+
+        def refine_source_interval(span, parameter_start, parameter_end, depth=0):
+            nonlocal source_mapping_refinement_split_count, source_mapping_refinement_max_depth
+            start_point = _evaluate(span, float(parameter_start)) - origin
+            end_point = _evaluate(span, float(parameter_end)) - origin
+            chord = LineString([start_point, end_point])
+            chord_error = 0.0
+            for parameter in np.linspace(float(parameter_start), float(parameter_end), 257):
+                source_point = _evaluate(span, float(parameter)) - origin
+                chord_error = max(chord_error, float(chord.distance(Point(source_point))))
+            if chord_error <= source_mapping_target_chord_error_mm + 1e-12:
+                return [(float(parameter_start), float(parameter_end), start_point, end_point, chord_error, depth)]
+            if depth >= 12:
+                raise G0GenerationRuntimeError(
+                    "NATIVE_SOURCE_CHORD_REFINEMENT_FAILED",
+                    "Could not refine an original native CAD source interval below the half-limit chord-error target.",
+                    {
+                        "measured_mm": chord_error,
+                        "target_mm": source_mapping_target_chord_error_mm,
+                        "source_parameter_start": float(parameter_start),
+                        "source_parameter_end": float(parameter_end),
+                        "maximum_depth": depth,
+                    },
+                )
+            midpoint = (float(parameter_start) + float(parameter_end)) / 2.0
+            source_mapping_refinement_split_count += 1
+            source_mapping_refinement_max_depth = max(source_mapping_refinement_max_depth, depth + 1)
+            return (
+                refine_source_interval(span, parameter_start, midpoint, depth + 1)
+                + refine_source_interval(span, midpoint, parameter_end, depth + 1)
+            )
 
         segment_lookup: dict[frozenset, list[tuple]] = defaultdict(list)
         for segment_index, (p0, p1, span_index, t0, t1) in enumerate(coarse_segments):
@@ -225,45 +272,48 @@ def build_source_only_g1_boundary(source_bytes: bytes, source_sha: str, template
                 elif float(np.linalg.norm(np.asarray(ring_points[-1]) - points[0])) > 1e-6:
                     raise G0GenerationRuntimeError("NATIVE_SOURCE_RING_DISCONTINUITY", "Adjacent source-only ring spans do not join")
 
-                for chord_index, (parameter_start, parameter_end) in enumerate(zip(parameters, parameters[1:])):
-                    chord = LineString([points[chord_index], points[chord_index + 1]])
-                    chord_error = 0.0
-                    for parameter in np.linspace(float(parameter_start), float(parameter_end), 257):
-                        source_point = _evaluate(span, float(parameter)) - origin
-                        chord_error = max(chord_error, float(chord.distance(Point(source_point))))
-                    max_chord_error = max(max_chord_error, chord_error)
-                    # The G1 mapping carries a conservative upper bound for a
-                    # 257-sample chord-error estimate. A child result segment
-                    # uses a different 257-point parameter grid, so its sampled
-                    # maximum can exceed the parent-grid sample by a few nm.
-                    # This 1e-7 mm representation margin is capped at the
-                    # unchanged effective chord-error limit; the actual measured
-                    # error is still checked against that limit without padding.
-                    mapping_margin = SOURCE_CHORD_ERROR_BOUND_MARGIN_MM
-                    if chord_error_limit_mm is not None:
-                        mapping_margin = min(
-                            mapping_margin,
-                            max(0.0, float(chord_error_limit_mm) - chord_error),
+                for coarse_parameter_start, coarse_parameter_end in zip(parameters, parameters[1:]):
+                    refined_intervals = refine_source_interval(span, coarse_parameter_start, coarse_parameter_end)
+                    for parameter_start, parameter_end, chord_start_point, chord_end_point, chord_error, _depth in refined_intervals:
+                        max_chord_error = max(max_chord_error, chord_error)
+                        # The G1 mapping carries a conservative upper bound for
+                        # independent parent/child 257-point sample grids. This
+                        # tiny margin is not part of the geometry policy: the
+                        # actual measured chord error is still checked against
+                        # the unchanged effective limit without padding.
+                        mapping_margin = (
+                            SOURCE_CHORD_ERROR_BOUND_MARGIN_MM
+                            if chord_error > NUMERICAL_CHORD_ZERO_FLOOR_MM
+                            else 0.0
                         )
-                    mapping_chord_error_bound = chord_error + mapping_margin
-                    max_mapping_chord_error_bound = max(max_mapping_chord_error_bound, mapping_chord_error_bound)
-                    max_mapping_error_bound_margin_used = max(max_mapping_error_bound_margin_used, mapping_margin)
-                    direction = 1 if float(parameter_end) > float(parameter_start) else -1
-                    mapping_id = _uid(source_sha, "source-map-input-chord", ring_role, ring_index, segment_index)
-                    mappings.append({
-                        "id": mapping_id,
-                        "ring_role": ring_role,
-                        "ring_index": ring_index,
-                        "segment_index": segment_index,
-                        "source_span_index": span_index,
-                        "source_parameter_start": float(parameter_start),
-                        "source_parameter_end": float(parameter_end),
-                        "source_direction": direction,
-                        "curve_approximation_chord_error_mm": mapping_chord_error_bound,
-                    })
-                    coverage[span_index].append((min(float(parameter_start), float(parameter_end)), max(float(parameter_start), float(parameter_end))))
-                    ring_points.append(points[chord_index + 1].tolist())
-                    segment_index += 1
+                        if chord_error_limit_mm is not None:
+                            mapping_margin = min(
+                                mapping_margin,
+                                max(0.0, float(chord_error_limit_mm) - chord_error),
+                            )
+                        mapping_chord_error_bound = chord_error + mapping_margin
+                        max_mapping_chord_error_bound = max(max_mapping_chord_error_bound, mapping_chord_error_bound)
+                        max_mapping_error_bound_margin_used = max(max_mapping_error_bound_margin_used, mapping_margin)
+                        if not ring_points:
+                            ring_points.append(chord_start_point.tolist())
+                        elif float(np.linalg.norm(np.asarray(ring_points[-1]) - chord_start_point)) > 1e-6:
+                            raise G0GenerationRuntimeError("NATIVE_SOURCE_RING_REFINEMENT_DISCONTINUITY", "Refined source chord endpoints do not join the normalized native ring")
+                        direction = 1 if float(parameter_end) > float(parameter_start) else -1
+                        mapping_id = _uid(source_sha, "source-map-input-chord", ring_role, ring_index, segment_index)
+                        mappings.append({
+                            "id": mapping_id,
+                            "ring_role": ring_role,
+                            "ring_index": ring_index,
+                            "segment_index": segment_index,
+                            "source_span_index": span_index,
+                            "source_parameter_start": float(parameter_start),
+                            "source_parameter_end": float(parameter_end),
+                            "source_direction": direction,
+                            "curve_approximation_chord_error_mm": mapping_chord_error_bound,
+                        })
+                        coverage[span_index].append((min(float(parameter_start), float(parameter_end)), max(float(parameter_start), float(parameter_end))))
+                        ring_points.append(chord_end_point.tolist())
+                        segment_index += 1
 
             if len(ring_points) < 4 or float(np.linalg.norm(np.asarray(ring_points[0]) - np.asarray(ring_points[-1]))) > 1e-6:
                 raise G0GenerationRuntimeError("NATIVE_SOURCE_RING_NOT_CLOSED", f"Source-only {ring_role} ring is not closed")
@@ -336,6 +386,9 @@ def build_source_only_g1_boundary(source_bytes: bytes, source_sha: str, template
             "source_ring_coarse_segment_count": len(coarse_segments),
             "max_source_vertex_error_mm": max_vertex_error,
             "max_source_chord_error_mm": max_chord_error,
+            "source_mapping_target_chord_error_mm": source_mapping_target_chord_error_mm,
+            "source_mapping_refinement_split_count": source_mapping_refinement_split_count,
+            "source_mapping_refinement_max_depth": source_mapping_refinement_max_depth,
             "source_mapping_error_bound_margin_limit_mm": SOURCE_CHORD_ERROR_BOUND_MARGIN_MM,
             "source_mapping_error_bound_margin_max_used_mm": max_mapping_error_bound_margin_used,
             "max_source_mapping_chord_error_bound_mm": max_mapping_chord_error_bound,

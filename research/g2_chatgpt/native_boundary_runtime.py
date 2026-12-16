@@ -540,7 +540,7 @@ def handle_transport_request(request: dict) -> list[dict]:
                     "g0_generator_invoked": False,
                 },
                 "limits": {
-                    "generation": "fixed ARC/SPLINE/bulge/hole source hashes / style A / seed 43 / preflight counts 38/37/39/39 / one diagnostic attempt per request only",
+                    "generation": "fixed ARC/SPLINE/bulge/hole source hashes / style A / seed 43 / preflight counts 38/37/39/39 / request chords refined to <=0.005 mm / boundary-node movement <=0.01 mm / one diagnostic attempt per request only",
                     "boundary_validation": "single normalized region per archived native CAD fixture",
                     "native_source_resolver_scope": "immutable_g0_live_region_fixtures_only",
                 },

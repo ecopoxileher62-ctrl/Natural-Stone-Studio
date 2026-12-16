@@ -247,3 +247,11 @@ CI Run #49751575362，commit `eb3044a7c9756c8c92daf9669074cb53c67c7841`：G0四�
 根因为父映射和子段使用不同相位的257点采样网格，parent sampled max不是保守上界。代码修正给request mapping的报告上界增加最多1e-7mm采样网格余量并封顶原0.01mm；实际child error仍无余量地受原0.01mm限值约束。同步修正G0调用后错误元数据，避免将已发生的一次生成误报为未调用。
 
 四份首轮artifact ID：ARC 16977345921、SPLINE 16977350851、bulge 16976093568、hole 16977325867；ZIP SHA、文件SHA及SPLINE失败明细在 `G2-12-FIRST-RUNS/49751575362/`。G2-12仍未PASS，需新HEAD完整CI复跑。
+
+## 2026-12-16 — G2-12 第二轮发现真实边界近似超限
+
+CI #49752920527（119 tests，6个失败子断言均来自SPLINE）：parent/child 257点弦差比较已通过；ARC/bulge/hole再次G0→G1通过；SPLINE G0通过37块，但G1边界节点23需移动0.0113152654mm，超过原0.01mm限值。G0调用真实发生一次，返回码0；失败证据已如实保留。
+
+第三轮修正不提高容差：原生CAD request ring的每个source interval自适应二分，直到257点实测弦差≤0.005mm（原限值一半），新点直接在原CAD曲线上求值；最大递归深度12，失败关闭。实际边界节点协调门槛仍为0.01mm，G0不改。测试核验细分目标、实际最大误差、细分次数和最终G1边界协调。
+
+第二轮artifact IDs：ARC 16976543486、SPLINE 16976803866、bulge 16976977353、hole 16977087023；SHA及SPLINE失败证据在 `G2-12-FIRST-RUNS/49752920527/`。G2-12仍未PASS，第三轮完整CI待跑。

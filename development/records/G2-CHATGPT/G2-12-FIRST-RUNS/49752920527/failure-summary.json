@@ -1,0 +1,119 @@
+{
+  "task": "G2-12",
+  "run_id": 49752920527,
+  "job_id": 153268488682,
+  "tested_commit": "7c8a3628cba84001a6b84d53170b31ae64bc789c",
+  "workflow_url": "https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49752920527",
+  "ci_result": "FAILURE — SPLINE boundary reconciliation exceeded the unchanged 0.01 mm movement bound",
+  "tests": {
+    "total": 119,
+    "failures": 6,
+    "failed_fixture": "spline",
+    "failed_subtests": 6,
+    "root_cause_count": 1
+  },
+  "fixture_results": {
+    "arc": {
+      "status": "PASS",
+      "source_sha256": "c70e1f0f650975ea86ce1889e54f1e3fc47b80bfed29128f61f711940ffa8837",
+      "style": "A",
+      "seed": 43,
+      "piece_count": 38,
+      "generator_invocations": 1,
+      "g0_local_pass": true,
+      "g1_conversion": "PASS",
+      "artifact_id": 16976543486,
+      "artifact_bytes": 386892,
+      "artifact_zip_sha256": "c140c3111bcf477c1112cdb156b7d19fc9ad5946781341ea85eddbb5e54e5392",
+      "artifact_url": "https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49752920527/artifacts/16976543486"
+    },
+    "spline": {
+      "status": "G0_PASS_G1_RECONCILIATION_FAILED",
+      "source_sha256": "1bc2532ddcec3a89d3d4721c19a4269d0458fa294f20b0c2f6f70e6e63b1db87",
+      "style": "A",
+      "seed": 43,
+      "piece_count": 37,
+      "generator_invocations": 1,
+      "generator_returncode": 0,
+      "g0_local_pass": true,
+      "faces": 37,
+      "four_way": 0,
+      "near_four_way": 0,
+      "area_error_mm2": 0,
+      "overlap_mm2": 9.313225746154785e-10,
+      "cad_delta_mm2": 0,
+      "wall_drift_mm": 0,
+      "failure_code": "G1_GENERATION_RESULT_CONVERSION_FAILED",
+      "boundary_node_id": 23,
+      "measured_node_displacement_mm": 0.0113152654,
+      "unchanged_limit_mm": 0.01,
+      "excess_mm": 0.0013152654,
+      "generator_invoked_at_failure": true,
+      "generator_invocation_count": 1,
+      "artifact_id": 16976803866,
+      "artifact_bytes": 156015,
+      "artifact_zip_sha256": "372630d6c3c8aeda6908fa483a367a3703e20d210282c4468c88fe10595b5989",
+      "artifact_url": "https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49752920527/artifacts/16976803866",
+      "artifact_files": {
+        "failure.json": {
+          "bytes": 408,
+          "sha256": "from-artifact-zip"
+        },
+        "g0-output/geometry.json": {
+          "bytes": 73631
+        },
+        "g0-output/report.json": {
+          "bytes": 519
+        },
+        "g0-output/network.dxf": {
+          "bytes": 85976
+        },
+        "input-source.dxf": {
+          "bytes": 19076
+        },
+        "generator-stdout.txt": {
+          "bytes": 142
+        },
+        "generator-stderr.txt": {
+          "bytes": 0
+        }
+      }
+    },
+    "bulge": {
+      "status": "PASS",
+      "source_sha256": "b32bcf447b31c89d9712c3dbb7f4492245cae195c39911d91db94163d3067b61",
+      "style": "A",
+      "seed": 43,
+      "piece_count": 39,
+      "generator_invocations": 1,
+      "g0_local_pass": true,
+      "g1_conversion": "PASS",
+      "artifact_id": 16976977353,
+      "artifact_bytes": 469810,
+      "artifact_zip_sha256": "3c1ed5acc833067daa149f4089f7a0e739fce38d9d65c750284d6134faa66bdc",
+      "artifact_url": "https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49752920527/artifacts/16976977353"
+    },
+    "hole": {
+      "status": "PASS",
+      "source_sha256": "7ed6b68bac0a855be42d5628d6435e1bcd0cdc748848317227728a29d100cd48",
+      "style": "A",
+      "seed": 43,
+      "piece_count": 39,
+      "generator_invocations": 1,
+      "g0_local_pass": true,
+      "g1_conversion": "PASS",
+      "artifact_id": 16977087023,
+      "artifact_bytes": 606264,
+      "artifact_zip_sha256": "5f90b3d13605e8f22d7e1756a60b0692dceded732ebdcc2bf87a512c10bc2a79",
+      "artifact_url": "https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49752920527/artifacts/16977087023"
+    }
+  },
+  "governance": {
+    "g1_schema": "PASS",
+    "governance_integrity": "SKIPPED_AFTER_G2_TEST_FAILURE",
+    "recovery_integrity": "SKIPPED_AFTER_G2_TEST_FAILURE",
+    "governance_unit_tests": "SKIPPED_AFTER_G2_TEST_FAILURE",
+    "attribution": "SKIPPED_AFTER_G2_TEST_FAILURE"
+  },
+  "disposition": "The parent/child chord-error sample-grid mismatch was cleared by the 1e-7 mm conservative mapping-bound allowance. The SPLINE conversion advanced to boundary reconciliation and then correctly rejected a 0.0113152654 mm boundary-node movement against the unchanged 0.01 mm bound. This indicates the request ring must be more finely sampled, not that the tolerance should be increased. Next correction adaptively refines each source-only request chord to a 0.005 mm target (half the policy limit), evaluates points directly on the original native CAD span, and leaves the original CAD outline and G0 generator unchanged."
+}
