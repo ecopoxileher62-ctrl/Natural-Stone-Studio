@@ -5,7 +5,7 @@
 会话：ChatGPT-Chat-G2-20261216-02  
 分支：`chatgpt/g2-core-20261216`  
 基线：`260e1203e338d7c08b46dbf0266ff9d30426854b`  
-状态：**G2-06 集成回归 DONE / PASS（CI Run #49718517010）；G2 整体仍 NOT VERIFIED，不放行 G3。**
+状态：**G2-06 IN PROGRESS。首批10项集成回归已PASS（CI #49718517010）；异步任务生命周期扩展已实现，等待第二轮CI。G2整体 NOT VERIFIED。**
 
 ## 1. 目标
 
@@ -53,16 +53,34 @@ GitHub Actions **Run #49718517010** 在 commit `ce3bb3a5a2c175c6ef7dc2b59ce41689
 - Named attribution：**18 份署名日志覆盖 47 个变更路径，PASS**。
 - 依赖环境：GitHub Actions Ubuntu / Python 3.12.16；jsonschema 4.24.0、rfc8785 0.1.4、Shapely 2.1.2、NumPy 2.2.6、SciPy 1.15.3、Pillow 13.0.0、ezdxf 1.4.5。
 
-本次 10 项集成测试全部通过，没有失败实体/坐标需要归档，也没有触发修复重试。以上结果只证明固定归档输入与诊断适配合同的回归一致性。
+本次首批 10 项集成测试全部通过，没有失败实体/坐标需要归档，也没有触发修复重试。以上结果只证明固定归档输入与诊断适配合同的回归一致性。注意：该首批回归未覆盖完整异步任务生命周期，因此不单独关闭 G2-06。
 
 ## 5. G2-06 结论与后续边界
 
-**G2-06 集成回归 DONE / PASS**：Run #49718517010 的新增 10 项测试和完整 G2 59 项回归、G1 schema、治理/恢复/署名检查全部通过。
+首批 10 项集成回归及原有 59 项 G2 测试已通过，但按 Issue #61 完整范围复核，G2-06 还必须覆盖异步任务终态/错误语义、取消控制请求与原始任务终态分离。因此 G2-06 当前仍 IN PROGRESS。新增实现：
+- `research/g2_chatgpt/job_lifecycle.py`：JCS请求登记、accepted/job_id绑定、事件关联、重复started拒绝、exactly-one terminal、终态后拒绝事件、异步终态job_id要求、cancel独立request_id/target job绑定及cancel ack不替代原任务终态。
+- `research/g2_chatgpt/test_g2_job_lifecycle.py`：16项固定消息生命周期正反例，等待第二轮CI。
 
-**G2 总体仍 NOT VERIFIED，G3 继续 BLOCKED**，原因不是本次回归失败，而是以下生产级证据尚未成立：
+**G2 总体仍 NOT VERIFIED，G3 继续 BLOCKED**，生产级证据尚未成立：
 1. G2-03 九项精度字段目前仍是 candidate_not_approved；不能将候选值当成生产容差启用。
 2. 120m² G0 归档几何本身缺少原始 source_entities/source_spans；synthetic rectangle 仅用于 G1 诊断转换，不能冒充原始 CAD provenance。
 3. 尚无真实供应商规格文件/证明及经核实的可用荒料尺寸、工艺、库存等生产数据。
 4. 当前证据没有真实产品 runtime 对任意客户 CAD 执行完整 G0→G1 生产请求，也没有实际厂家 3D 切割/批量 nesting 执行结果。
 
 因此本次只关闭 G2-06 回归测试工作包，不宣布 G2 全阶段技术放行，不解除 G3 阻断。上述生产缺口需在后续 G2 范围内由开发端明确闭合条件和实现路径；不得以更多合成 fixture 或重复跑同一测试代替。
+
+
+## 6. 异步任务生命周期补充（G2-06 第二批，CI 待执行）
+
+Issue #61 的 G2 Engine Port 范围明确包含异步任务终态与错误语义。首批 10 项几何/来源/精度/加工集成回归通过后，重新逐项核对 G1 Engine API，发现原 G1 schema validator 只验证 accepted/event/terminal 的单条消息关联，未维护完整状态序列，尚不足以证明以下运行时接收语义：
+- 一个请求只能接受一次 job acknowledgement，accepted job_id 必须绑定原 request_id / operation / JCS digest；
+- event 必须属于已接受的 job；重复 started、job_id 错配均拒绝；
+- 一个异步任务只能有一个 completed / failed / cancelled terminal；终态之后的 event/terminal 必须拒绝；
+- 异步 terminal 必须携带已登记 job_id；
+- cancel 使用独立 request_id 和 request digest，目标 job_id 必须是原任务；cancel acknowledgement 不得替代原任务 terminal，原任务仍须产生自己的 cancelled/failed/completed 终态。
+
+为此新增：
+- `research/g2_chatgpt/job_lifecycle.py`
+- `research/g2_chatgpt/test_g2_job_lifecycle.py`（16 项测试）
+
+该状态机是 G1 transport contract 的接收侧诊断保护，不声称已经部署生产 worker、消息队列、真实安全取消检查点或 G0 生产 runtime。第二批 CI 完成前，G2-06 不关闭。
