@@ -99,6 +99,17 @@ def resolve_source_asset(source_sha256: str) -> dict:
     raise G0ExecutionPlanError("SOURCE_ASSET_NOT_FOUND", "Manifest entry exists but no frozen archive contains the matching bytes")
 
 
+def read_source_asset_bytes(source_sha256: str) -> tuple[dict, bytes]:
+    """Return exact verified source bytes for a previously resolved SHA."""
+    reference = resolve_source_asset(source_sha256)
+    archive_path = G0 / reference["archive"]
+    with ZipFile(archive_path) as archive:
+        payload = archive.read(reference["member"])
+    if sha256(payload).hexdigest().lower() != source_sha256.lower():
+        raise G0ExecutionPlanError("SOURCE_ASSET_HASH_MISMATCH", "source asset changed between resolution and byte read")
+    return reference, payload
+
+
 def _load_style_cases() -> dict:
     path = G0_FIVE / "five.py"
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
