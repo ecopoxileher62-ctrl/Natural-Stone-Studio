@@ -1,0 +1,170 @@
+{
+  "task": "G2-13A — cross-fixture precision evidence audit",
+  "date": "2026-12-16",
+  "owner": "ChatGPT / Chat",
+  "source_run_id": 49756121762,
+  "source_commit": "e6690c8f564fd48961105bf8815ac60fbdbf4487",
+  "method": "Independent read-only inspection of the four G2-12 CI artifacts. Recomputed seam polyline lengths and node-to-seam/boundary endpoint residuals from the G1 result geometry; read source-curve errors and reconciliation displacements from each run manifest; independently counted genuine_effective_edge_count values per face.",
+  "cases": [
+    {
+      "fixture": "ARC",
+      "artifact_id": 16978792263,
+      "artifact_sha256": "87c9e8202177e42bcd8ff41f63478771127fc1300ea592b67b6666f4f40a52ad",
+      "faces": 38,
+      "edge_count_histogram": {
+        "5": 3,
+        "6": 6,
+        "7": 18,
+        "8": 11
+      },
+      "faces_outside_5_8": 0,
+      "min_complete_shared_seam_length_mm": 183.42334985937407,
+      "max_node_endpoint_residual_mm": 0,
+      "max_native_chord_error_mm": 0.0049455666727136124,
+      "max_boundary_node_displacement_mm": 0.0049277601792665,
+      "g0_area_error_mm2": 0,
+      "g0_overlap_mm2": 9.313225746154785e-10,
+      "four_way_junctions": 0,
+      "near_junctions": 0,
+      "source_mapping_count": 173,
+      "result_boundary_segments": 194
+    },
+    {
+      "fixture": "SPLINE",
+      "artifact_id": 16978127969,
+      "artifact_sha256": "4b7dae6718623b7b6ab39714cb77f78d5d0ebb0a56f50b1703d49a77802bcc92",
+      "faces": 37,
+      "edge_count_histogram": {
+        "5": 6,
+        "6": 8,
+        "7": 13,
+        "8": 10
+      },
+      "faces_outside_5_8": 0,
+      "min_complete_shared_seam_length_mm": 183.63677797074808,
+      "max_node_endpoint_residual_mm": 0,
+      "max_native_chord_error_mm": 0.003735512511113786,
+      "max_boundary_node_displacement_mm": 0.002330785638203454,
+      "g0_area_error_mm2": 0,
+      "g0_overlap_mm2": 9.313225746154785e-10,
+      "four_way_junctions": 0,
+      "near_junctions": 0,
+      "source_mapping_count": 393,
+      "result_boundary_segments": 414
+    },
+    {
+      "fixture": "bulge",
+      "artifact_id": 16979471316,
+      "artifact_sha256": "d21b338dfa39e6e15c5a8cc473299b89c2a503acc0ee59df3a4183ad7fbd55a2",
+      "faces": 39,
+      "edge_count_histogram": {
+        "5": 1,
+        "6": 8,
+        "7": 13,
+        "8": 17
+      },
+      "faces_outside_5_8": 0,
+      "min_complete_shared_seam_length_mm": 183.74761031980148,
+      "max_node_endpoint_residual_mm": 0,
+      "max_native_chord_error_mm": 0.0049455666727136124,
+      "max_boundary_node_displacement_mm": 0.004626368611011955,
+      "g0_area_error_mm2": 0,
+      "g0_overlap_mm2": 9.313225746154785e-10,
+      "four_way_junctions": 0,
+      "near_junctions": 0,
+      "source_mapping_count": 308,
+      "result_boundary_segments": 329
+    },
+    {
+      "fixture": "hole",
+      "artifact_id": 16979546123,
+      "artifact_sha256": "f9ec1171de90750d22dbb241a26c619c54993ae1967f0b2608745ee345a53bbd",
+      "faces": 39,
+      "edge_count_histogram": {
+        "5": 3,
+        "6": 17,
+        "7": 11,
+        "8": 8
+      },
+      "faces_outside_5_8": 0,
+      "min_complete_shared_seam_length_mm": 183.03365407130238,
+      "max_node_endpoint_residual_mm": 0,
+      "max_native_chord_error_mm": 0.004730029498070959,
+      "max_boundary_node_displacement_mm": 0.002998051809764248,
+      "g0_area_error_mm2": 0,
+      "g0_overlap_mm2": 0,
+      "four_way_junctions": 0,
+      "near_junctions": 0,
+      "source_mapping_count": 650,
+      "result_boundary_segments": 680
+    }
+  ],
+  "aggregate": {
+    "fixtures": 4,
+    "faces": 153,
+    "faces_outside_5_8": 0,
+    "min_shared_seam_length_mm": 183.03365407130238,
+    "max_native_chord_error_mm": 0.0049455666727136124,
+    "max_boundary_node_displacement_mm": 0.0049277601792665,
+    "max_node_endpoint_residual_mm": 0,
+    "max_g0_area_error_mm2": 0,
+    "max_g0_overlap_mm2": 9.313225746154785e-10,
+    "four_way_junctions": 0,
+    "near_junctions": 0
+  },
+  "candidate_tolerance_assessment": {
+    "coordinate_snap_grid_mm": {
+      "candidate": 0.000001,
+      "new_run_evidence": "NOT EXERCISED; canonical G1 topology uses identity/node references rather than global coordinate snapping",
+      "status": "CANDIDATE_NOT_APPROVED"
+    },
+    "endpoint_join_tolerance_mm": {
+      "candidate": 1e-7,
+      "new_run_evidence": "native endpoint/vertex residuals are 0 to 3.38e-12 mm; G1 seam/boundary node endpoint residuals independently recomputed as exactly 0.0 mm",
+      "status": "CANDIDATE_NOT_APPROVED"
+    },
+    "curve_approximation_chord_error_mm": {
+      "candidate": 0.01,
+      "new_run_evidence": "four fixture maxima 0.0037355–0.0049456 mm; all below candidate; source-only request sampler target 0.005 mm",
+      "status": "CANDIDATE_NOT_APPROVED"
+    },
+    "closure_tolerance_mm": {
+      "candidate": 0.000001,
+      "new_run_evidence": "G0 wall drift 0; G1 node references and boundary endpoints reconcile exactly in the four diagnostic artifacts",
+      "status": "CANDIDATE_NOT_APPROVED"
+    },
+    "intersection_tolerance_mm": {
+      "candidate": 0.000001,
+      "new_run_evidence": "G0 junction/near-junction counts zero; this run did not independently execute the complete nonadjacent-edge dwithin sensitivity test",
+      "status": "CANDIDATE_NOT_APPROVED"
+    },
+    "area_conservation_tolerance_mm2": {
+      "candidate": 0.00001,
+      "new_run_evidence": "G0 area error zero for all four; G1 grade/face area semantic checks pass; this does not establish arbitrary production-scale accumulation error",
+      "status": "CANDIDATE_NOT_APPROVED"
+    },
+    "semantic_edge_angle_threshold_deg": {
+      "candidate": 0.15,
+      "new_run_evidence": "G1 genuine effective edge counts all 153 faces within 5–8 across four fixture outputs",
+      "status": "CANDIDATE_NOT_APPROVED"
+    },
+    "semantic_edge_merge_window_mm": {
+      "candidate": 140,
+      "new_run_evidence": "Same 153-face 5–8 edge classification outcome; this audit does not independently establish universal optimality outside fixed samples",
+      "status": "CANDIDATE_NOT_APPROVED"
+    },
+    "minimum_seam_length_mm": {
+      "candidate": 0.01,
+      "new_run_evidence": "minimum complete shared seam observed 183.03 mm; no degenerate shared seam in these four outputs",
+      "status": "CANDIDATE_NOT_APPROVED"
+    }
+  },
+  "limitations": [
+    "Only four fixed diagnostic CAD fixtures, style A, seed43, counts38/37/39/39, historical net1170x570.",
+    "No arbitrary customer CAD, no production stock specs, no real vendor data, no production QA.",
+    "Candidate tolerances are not formally approved by this audit.",
+    "Four-fixture outputs do not recover A-120m2-seed23 original CAD provenance.",
+    "No G0 generator source or frozen G0 geometry was modified."
+  ],
+  "conclusion": "The four real G0→G1 diagnostic outputs provide additional bounded evidence: all 153 faces classify within 5–8 genuine effective edges; seam endpoint residuals are exactly zero; max native chord error and boundary-node movement remain below 0.005 mm; all four cases have zero four-way/near-four-way junctions and zero G0 area error. This strengthens but does not approve the nine production candidate tolerances. Overall G2 remains NOT VERIFIED."
+}
