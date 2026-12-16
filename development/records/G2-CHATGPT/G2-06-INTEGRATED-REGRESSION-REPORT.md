@@ -98,3 +98,19 @@ Issue #61 的 G2 Engine Port 范围明确包含异步任务终态与错误语义
 - 依赖仍使用 workflow 锁定版本；未新增依赖、未调用生成器、未重跑 ABCDE。
 
 **G2-06 技术回归/消息生命周期工作包 DONE / PASS。G2 总体仍 NOT VERIFIED，G3 继续 BLOCKED**：生产容差未批准、120m²原始 CAD provenance 缺失、真实供应商规格/证明缺失、生产 G0→G1 worker/runtime 未实际部署/执行。该边界不得被本次 fixture/CI PASS 覆盖。
+
+
+## 8. G2 native CAD source re-evaluation inside the worker (2026-12-16)
+
+The local G1 `validate_boundary` worker previously checked the client-supplied source mapping structure, while independent native CAD re-evaluation happened in the request-building test helper. That split did not fully exercise the G1 runtime requirement that the CAD adapter reopen the immutable source and independently verify its mapping.
+
+The worker now performs the source verification itself for complete mappings:
+- Resolve `source_asset_sha256` against the immutable `G0-LIVE-REGION/curve-members.json` catalogue only.
+- Reopen the exact original DXF bytes from the archived ZIP through the existing native audit path; verify the registered SHA and G0 geometry SHA.
+- Independently re-evaluate original native entities and source parameter intervals; regenerate chord-error measurements and G1 per-chord mappings.
+- Rebuild and JCS-compare source SHA, units, affine transform, entity catalogue, span catalogue and every normalized ring/source mapping against the submitted request.
+- Unknown source hashes and any mismatch are rejected with a correlated failed terminal. Incomplete mappings remain `needs_review`; they are not promoted.
+
+New adversarial tests modify a chord-error value or affine transform and then correctly recompute the outer RFC 8785 request digest. The worker must still reject each because the payload no longer matches the immutable native CAD source.
+
+**Scope boundary:** resolver support is limited to four archived diagnostic CAD fixtures (ARC/SPLINE/bulge/hole). This is not yet a general managed project asset resolver, arbitrary customer CAD support, production G0 generation, approved precision policy, supplier verification or fabrication runtime. CI for this extension is pending.
