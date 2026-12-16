@@ -1,0 +1,23 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-02",
+  "task": "G2-05 fabrication stock specification request/result binding",
+  "branch": "chatgpt/g2-core-20261216",
+  "issue": 61,
+  "base_sha": "260e1203e338d7c08b46dbf0266ff9d30426854b",
+  "timestamp": "2026-12-16T04:06:00Z",
+  "summary": "Add a diagnostic G2 adapter that binds G1 generation, piece-fit, 3D-cut, batch-nesting and fabrication-gate requests/results by RFC 8785 request hash; validates stock specification completeness, stone limits, vendor evidence sidecar, quantity echoes and cross-operation stock/spec revision consistency; fails closed on unknown supplier data and G1 schema gaps.",
+  "files": [
+    "research/g2_chatgpt/fabrication_binding.py",
+    "research/g2_chatgpt/test_fabrication_binding.py",
+    "development/updates/G2-CHATGPT-Chat-17.json"
+  ],
+  "validation": [
+    "Uses the pinned rfc8785==0.1.4 and jsonschema==4.24.0 dependencies already installed by governance CI.",
+    "G2-05 unit tests cover complete and incomplete stock specs, simultaneous area/length/width/effective-width limits, per-side legacy usable-dimension candidate, missing vendor evidence, stock quantity, hash echo, result identity, piece fit, 3D cut, nesting, and fabrication gate.",
+    "G1 stock/operation schema differences are documented by the adapter; no G1 schema files are modified.",
+    "Run #49714996518 executed 42 G2 tests successfully after fixing shared $defs resolution, but overall workflow failed only because the new files had not yet been added to a signed update log. Cross-operation binding additions in this commit require a fresh CI run; no PASS is claimed yet.",
+    "No real vendor document or production engine was available; all positive vendor examples are synthetic unit-test fixtures. Production fabrication status remains NOT VERIFIED."
+  ]
+}
