@@ -1,4 +1,4 @@
-> **当前唯一接续（2026-12-16）**：G0 #6 / PR #58/#59 PASS；G1 / PR #60 Engine Port v1.0 PASS。G2 由 ChatGPT / Chat 直接执行。G2-01～10各自限定工作包已完成；G2-07 原生 CAD→G1 validate_boundary 本地 NDJSON Worker、G2-08 120m²归档单块二维适配复核、G2-09原生CAD→G1 generate请求契约绑定均 DONE/PASS（CI #49725257405：G2 83/83、G1 schema、治理/恢复完整性、30/30治理测试、25份署名日志/58个变更路径全部通过）。四类原始 CAD source SHA 匹配，G1 ring segment source mapping 144/311/237/482 完整。Worker 仅支持 capabilities/validate_boundary，不实现 generate。G2总体仍 NOT VERIFIED：九项生产容差未批准、120m²原始CAD provenance缺失、真实厂家 stock 规格/厚度缺失、生产 G0→G1 generate runtime 未验证；G3继续 BLOCKED。3D切割和批量排样属于G5，不是G2门槛。不重开G0形态/ABCDE。当前唯一活动 G2 PR 为 #70（Draft）；旧 PR #67/#69 已关闭并由 #70 取代。详细计划：`development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md`。
+> **当前唯一接续（2026-12-16）**：G0 #6 / PR #58/#59 PASS；G1 / PR #60 Engine Port v1.0 PASS。G2由ChatGPT / Chat直接负责，不委派Codex或WorkBuddy。G2-01～06已通过；G2-07原生CAD→G1 validate_boundary Worker及四类固定来源运行已PASS，但代码复核发现Worker原先未在自身进程重新打开CAD并独立核验客户端mapping，现已补上worker-side source re-evaluation与两项篡改反例，当前PR #70的CI待执行。G2-08归档120m²单块2D复核PASS；G2-09原生CAD→G1 generate请求绑定PASS；G2-10冻结G0执行预检PASS。下一项仍为G2-11：仅一个固定CAD fixture、固定seed，调用冻结G0 generator一次并将实际geometry/report转换为G1 generation-result；禁止seed扫描/ABCDE重生成/修改G0。活动PR #70 Draft，分支 `chatgpt/g2-core-20261216-r2`。G2整体仍NOT VERIFIED，G3继续BLOCKED。
 
 # 当前交接入口
 
@@ -204,3 +204,8 @@ CI Run #49730563588，commit `eb5e5115b081eae3de937450e15a9ea2537a0049` SUCCESS�
 四个原生A风格样本的派生count为ARC38（归档38）、SPLINE37（归档38）、BULGE39（归档38）、HOLE39（归档38）。该数量政策是确定性候选，尚未通过真实G0生成执行验证；不能把它宣称为生产批准值。
 
 **G2-10 DONE/PASS仅限预检。** 本轮未调用G0 generator。下一步G2-11：固定一个原始CAD样本和固定seed，调用冻结G0 generator一次，检查实际G0 geometry/report，再转换为G1 generation-result并通过schema/语义/单终态验证。禁止seed扫描和修改G0源码。G2总体仍NOT VERIFIED，G3继续BLOCKED。
+
+
+## 2026-12-16 G2-07 Worker 来源复核硬化
+
+活动分支 `chatgpt/g2-core-20261216-r2` / PR #70。Worker 已从固定 CAD SHA catalogue 重开原始 DXF，并在 Worker 内重新计算 native spans、参数区间、transform、每弦误差和完整 mappings，再以 JCS 比较请求；两个 adversarial tests 检查重新计算外层 request digest 后仍拒绝伪造 chord error/transform。当前 CI 待执行，未提前宣称通过。该修复仅限四份固定诊断 CAD，不代表通用资产解析或生产 generate。
