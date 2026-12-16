@@ -424,3 +424,12 @@ G2-13B 供应商原料证据检索已完成，见 `G2-13B-VENDOR-STOCK-EVIDENCE-
 A-120m2-seed23 provenance 搜索进一步扩大到 2026-12-08 handoff ZIP 内全部32个 DXF（26,925,353 bytes），程序化检查其实体范围；没有发现与16,766×7,153mm输出范围接近（±1,500mm）的原始CAD。M9-07两个矩形输入分别为12,000×10,000和15,000×8,000mm，均非seed23来源。仍标记 NOT RECOVERED；不能排除用户其他历史归档/本地工作站还有原件。
 
 生产容差仍须正式批准，供应商数据及 seed23 原始CAD仍是外部来源依赖。G2总体 NOT VERIFIED，G3 BLOCKED。
+
+
+## 31. G2-13C/D 独立证据审计（2026-12-16）
+
+G2-13C报告与机器结果：`G2-13C-FOUR-FIXTURE-PRECISION-AUDIT.md/.json`；审计器与回归：`research/g2_chatgpt/precision_artifact_audit.py`、`test_precision_artifact_audit.py`。四个G2-12 Actions ZIP均按固定ZIP SHA、原始CAD SHA及每份8个内部输出hash校验；153/153面满足5–8真实有效边，357条共享缝各由两个面反向引用，canonical endpoint残差0，最大原生弦差0.004945567mm，最大边界节点位移0.004927760mm，0.001mm非相邻缝近接对为0。独立审计和本地两项回归测试通过。**九项容差仍全部candidate_not_approved**；固定四夹具证据不代表任意CAD或生产批准。Actions ZIP未持久化入仓库；ID与SHA已登记。
+
+G2-13D报告与机器结果：`G2-13D-SOURCE-AND-SUPPLIER-PROVENANCE-AUDIT.md/.json`。仓库完整递归树1374项，seed23现有项目只有生成几何、report、construction/network DXF、AutoCAD readback/audit和实体清单；readback的input明确为生成后的construction.dxf，不是原始输入。M9-07 12000×10000mm矩形、15×8m替代矩形、seed1022同尺寸报告均不是seed23来源。12/8 handoff ZIP已由G2-12枚举32个DXF，未发现匹配/接近源；manifest核验14个part组成同一279,512,487-byte archive。另两份Library ZIP因平台拒绝raw-byte materialization而标记UNINSPECTED，未声称已检查内部。没有找到真实供应商规格书/证明，stock L/W/H、成品厚度、kerf、余量、usable L/W/H和切割方向均NOT VERIFIED。
+
+下一步G2-13E：只审计现有生产预检的来源provenance、九项容差批准状态和供应商证据三个独立fail-closed门；使用固定正反例和现有回归，不调用G0 generator、不重测ABCDE、不修改G0/G1冻结合同。G2整体仍NOT VERIFIED，G3 BLOCKED。
