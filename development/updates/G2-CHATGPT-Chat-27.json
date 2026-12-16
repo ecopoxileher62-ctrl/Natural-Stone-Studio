@@ -1,0 +1,30 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-03",
+  "task": "G2-07 native CAD G1 boundary runtime evidence and status synchronization",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "issue": 61,
+  "base_sha": "3843e577d1f578499cb5b7d0bf409ffe37a431a3",
+  "timestamp": "2026-12-16T05:22:46.985Z",
+  "timestamp_utc": "2026-12-16T05:22:46.985Z",
+  "summary": "Record G2-07 local G1 capabilities/validate_boundary worker PASS on four original native CAD fixtures; document exact per-chord source mappings and update authoritative project status while keeping overall G2 NOT VERIFIED.",
+  "files": [
+    "development/records/G2-CHATGPT/G2-NATIVE-BOUNDARY-RUNTIME-REPORT.md",
+    "development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md",
+    "TASK-BOARD.md",
+    "governance/PROJECT-STATE.json",
+    "CURRENT-VERSION.json",
+    "development/NEXT-ACTIONS.json",
+    "HANDOFF.md",
+    "research/g2_chatgpt/README.md",
+    "development/updates/G2-CHATGPT-Chat-27.json"
+  ],
+  "validation": [
+    "CI Run #49725257405 SUCCESS on commit 9310e7dc5f6e31875ab8e0a38c5a048ae857f23d: G2 83/83 PASS in 26.531s; G1 schema PASS; governance integrity PASS; recovery integrity PASS (CRC, 223 source-manifest entries, 64 wheel files); governance tests 30/30 PASS in 1.149s; attribution 25 logs / 58 changed paths PASS.",
+    "Four original G0-LIVE-REGION CAD inputs were re-hashed and re-evaluated. G0 topology had 38 faces and zero four-way nodes per case. G1 normalized ring mapping counts are ARC 144, SPLINE 311, bulge 237, hole 482; all source intervals are fully covered and all 257-sample per-chord errors are within the archived 0.01mm candidate bound.",
+    "Worker supports capabilities and validate_boundary only; generate is explicitly unsupported. It returns needs_review under candidate tolerance policy and does not invoke G0 generator.",
+    "Updated plan, report, task board, project state, current version, next actions, handoff and README. Overall G2 remains NOT VERIFIED; G3 remains blocked.",
+    "No G0 generator invocation, no ABCDE regeneration, no G0/G1 frozen source/asset/schema modifications, no production tolerance approval and no vendor data invention. 3D cutting and batch nesting remain G5 scope."
+  ]
+}
