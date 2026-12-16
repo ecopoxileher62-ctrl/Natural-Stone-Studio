@@ -1,4 +1,5 @@
 from copy import deepcopy
+from hashlib import sha256
 from pathlib import Path
 import json
 import unittest
@@ -57,11 +58,14 @@ def complete_stock(stock_id="STOCK-01"):
     }
 
 
+SYNTHETIC_VENDOR_DOCUMENT = b"%PDF-1.4\\n% NSS synthetic vendor evidence fixture only\\n%%EOF\\n"
+
+
 def complete_vendor_evidence(stock):
     return {
         "verification_status": "verified",
-        "source_document_sha256": "b" * 64,
-        "evidence_uri": "nss-asset://g2-05-test/vendor-spec.pdf",
+        "source_document_sha256": sha256(SYNTHETIC_VENDOR_DOCUMENT).hexdigest(),
+        "evidence_uri": "nss-asset://g2-13e-test/vendor-spec.pdf",
         "vendor": stock["vendor"],
         "specification_code": stock["specification_code"],
         "verified_by": "synthetic-test-only",
@@ -98,7 +102,11 @@ class G205FabricationInputTests(unittest.TestCase):
     def test_complete_multicondition_spec_preserves_all_stone_limits(self):
         fabrication = complete_fabrication()
         evidence = {"STOCK-01": complete_vendor_evidence(fabrication["stock_specs"][0])}
-        result = assess_fabrication_request(fabrication, vendor_evidence_by_stock=evidence)
+        result = assess_fabrication_request(
+            fabrication,
+            vendor_evidence_by_stock=evidence,
+            vendor_document_bytes_by_stock={"STOCK-01": SYNTHETIC_VENDOR_DOCUMENT},
+        )
         self.assertEqual(result["input_completeness_status"], "PASS")
         self.assertEqual(result["vendor_data_status"], "PASS")
         self.assertEqual(result["stone_limits_status"], "PASS")
@@ -107,6 +115,25 @@ class G205FabricationInputTests(unittest.TestCase):
         self.assertEqual(result["stone_limits"]["maximum_width_mm"], 550)
         self.assertEqual(result["stone_limits"]["minimum_effective_width_mm"], 180)
         self.assertEqual(result["stone_limits"]["minimum_neck_width_mm"], 150)
+
+    def test_vendor_metadata_without_original_document_bytes_never_passes(self):
+        fabrication = complete_fabrication()
+        evidence = {"STOCK-01": complete_vendor_evidence(fabrication["stock_specs"][0])}
+        result = assess_fabrication_request(fabrication, vendor_evidence_by_stock=evidence)
+        self.assertEqual(result["vendor_data_status"], "NOT VERIFIED")
+        self.assertEqual(result["input_completeness_status"], "NOT VERIFIED")
+        self.assertIn("STOCK-01:vendor_source_document_bytes", result["missing_fields"])
+
+    def test_vendor_document_bytes_must_match_declared_sha256(self):
+        fabrication = complete_fabrication()
+        evidence = {"STOCK-01": complete_vendor_evidence(fabrication["stock_specs"][0])}
+        result = assess_fabrication_request(
+            fabrication,
+            vendor_evidence_by_stock=evidence,
+            vendor_document_bytes_by_stock={"STOCK-01": SYNTHETIC_VENDOR_DOCUMENT + b"tampered"},
+        )
+        self.assertEqual(result["vendor_data_status"], "NOT VERIFIED")
+        self.assertIn("STOCK-01:vendor_source_document_hash_mismatch", result["missing_fields"])
 
     def test_missing_vendor_document_is_not_verified_even_if_vendor_name_exists(self):
         result = assess_fabrication_request(complete_fabrication())
@@ -119,7 +146,11 @@ class G205FabricationInputTests(unittest.TestCase):
         stock = fabrication["stock_specs"][0]
         stock["vendor"] = None
         evidence = {"STOCK-01": complete_vendor_evidence(stock)}
-        result = assess_fabrication_request(fabrication, vendor_evidence_by_stock=evidence)
+        result = assess_fabrication_request(
+            fabrication,
+            vendor_evidence_by_stock=evidence,
+            vendor_document_bytes_by_stock={"STOCK-01": SYNTHETIC_VENDOR_DOCUMENT},
+        )
         self.assertEqual(result["vendor_data_status"], "NOT VERIFIED")
         self.assertEqual(result["input_completeness_status"], "NOT VERIFIED")
 
