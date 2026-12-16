@@ -48,10 +48,13 @@ class G213EProductionFailClosedTests(unittest.TestCase):
             plan_g0_execution(request)
         self.assertEqual(caught.exception.code, "SOURCE_ASSET_NOT_FOUND")
 
-    def test_candidate_tolerance_and_supplier_document_remain_hard_blockers(self):
+    def test_nonapproved_tolerance_and_supplier_document_remain_hard_blockers(self):
         self.assertEqual(APPROVED_TOLERANCE_POLICIES, {})
+        policy = json.loads((ROOT / "research/g2_chatgpt/precision-candidate-evidence.json").read_text(encoding="utf-8"))
+        self.assertEqual(policy["status"], "candidate_not_approved")
+        self.assertFalse(policy["production_approved"])
         plan = plan_g0_execution(self.arc_envelope)
-        self.assertEqual(plan["tolerance_policy_status"], "candidate")
+        self.assertNotEqual(plan["tolerance_policy_status"], "approved")
         self.assertFalse(plan["production_ready"])
         self.assertFalse(plan["generator_invoked"])
         self.assertIn("NO_APPROVED_TOLERANCE_POLICY", plan["blockers"])
