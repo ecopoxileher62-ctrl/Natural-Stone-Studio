@@ -5,7 +5,7 @@
 会话：ChatGPT-Chat-G2-20261216-02  
 分支：`chatgpt/g2-core-20261216`  
 基线：`260e1203e338d7c08b46dbf0266ff9d30426854b`  
-状态：**IN PROGRESS — 集成回归已实现，等待 GitHub Actions 实际执行。G2-06 与 G2 整体暂不放行。**
+状态：**G2-06 集成回归 DONE / PASS（CI Run #49718517010）；G2 整体仍 NOT VERIFIED，不放行 G3。**
 
 ## 1. 目标
 
@@ -42,14 +42,27 @@
 - 合成边界、供应商凭证及示例请求仅为诊断/单测夹具，不代表原始用户 CAD 或真实供应商。
 - 不把本回归描述为生产 runtime、真实厂家切割、3D cut 或批量 nesting 已通过。
 
-## 4. 实际验证状态
+## 4. 实际验证结果
 
-本报告创建时，GitHub Actions 尚未执行本次新增集成测试。当前结果记为 **PENDING / NOT VERIFIED**。  
-此前 G2-01～05 的各自 CI 结果仅作为既有证据引用，不替代本次 G2-06 集成回归。  
-首次 CI 若失败，仅允许最多两轮有根因证据的定点修复；不得无限重试。
+GitHub Actions **Run #49718517010** 在 commit `ce3bb3a5a2c175c6ef7dc2b59ce41689da87f6f5` 上完成，结论 SUCCESS：
+- G2 全套回归：**59/59 PASS**，运行 22.930 秒；其中本报告新增 G2-06 集成测试 **10/10 PASS**。
+- G1 schema validator：PASS。
+- Governance integrity：PASS（五份冻结原件、Master V2.0、入口链接、控制文件和状态一致性）。
+- Recovery integrity：PASS（恢复包 CRC PASS、源码清单 223 项匹配、wheel 包文件 64 项匹配）。
+- Governance unit tests：**30/30 PASS**，运行 1.509 秒。
+- Named attribution：**18 份署名日志覆盖 47 个变更路径，PASS**。
+- 依赖环境：GitHub Actions Ubuntu / Python 3.12.16；jsonschema 4.24.0、rfc8785 0.1.4、Shapely 2.1.2、NumPy 2.2.6、SciPy 1.15.3、Pillow 13.0.0、ezdxf 1.4.5。
 
-## 5. 放行条件与后续边界
+本次 10 项集成测试全部通过，没有失败实体/坐标需要归档，也没有触发修复重试。以上结果只证明固定归档输入与诊断适配合同的回归一致性。
 
-G2-06 需在真实 GitHub Actions 中通过新增 10 项集成测试、现有 G2 测试、G1 schema、治理完整性、恢复完整性及署名覆盖检查。
+## 5. G2-06 结论与后续边界
 
-即使该回归通过，也不能凭诊断夹具宣称真实厂家数据、生产引擎 runtime、任意客户 CAD、3D 切割或整批排样通过。若生产端点/真实输入仍缺失，G2 总体状态继续标记 NOT VERIFIED，G3 不自动放行。
+**G2-06 集成回归 DONE / PASS**：Run #49718517010 的新增 10 项测试和完整 G2 59 项回归、G1 schema、治理/恢复/署名检查全部通过。
+
+**G2 总体仍 NOT VERIFIED，G3 继续 BLOCKED**，原因不是本次回归失败，而是以下生产级证据尚未成立：
+1. G2-03 九项精度字段目前仍是 candidate_not_approved；不能将候选值当成生产容差启用。
+2. 120m² G0 归档几何本身缺少原始 source_entities/source_spans；synthetic rectangle 仅用于 G1 诊断转换，不能冒充原始 CAD provenance。
+3. 尚无真实供应商规格文件/证明及经核实的可用荒料尺寸、工艺、库存等生产数据。
+4. 当前证据没有真实产品 runtime 对任意客户 CAD 执行完整 G0→G1 生产请求，也没有实际厂家 3D 切割/批量 nesting 执行结果。
+
+因此本次只关闭 G2-06 回归测试工作包，不宣布 G2 全阶段技术放行，不解除 G3 阻断。上述生产缺口需在后续 G2 范围内由开发端明确闭合条件和实现路径；不得以更多合成 fixture 或重复跑同一测试代替。
