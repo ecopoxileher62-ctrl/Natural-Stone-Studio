@@ -1,0 +1,26 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-16-CHAT-20261216",
+  "task": "G2-16 generic native DXF source boundary ingestion and managed worker verification",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "summary": "Added a generic G1 v1.0 source-boundary builder and native-source verifier for managed source_cad DXF bytes. Uses the frozen G0 native curve reader to inventory original entities/spans, reconstruct one simple outer region with optional holes, create one source mapping per normalized ring edge, preserve native parameter intervals and measure chord error. G1 worker can now validate non-fixture source CAD only when a host-configured manifest-pinned resolver is supplied; it reopens exact bytes and independently re-evaluates source mappings. No G0 paving generator invocation.",
+  "issue": 61,
+  "pull_request": 70,
+  "base_sha": "3843e577d1f578499cb5b7d0bf409ffe37a431a3",
+  "timestamp": "2026-12-16T12:06:05.105Z",
+  "files": [
+    "research/g2_chatgpt/source_cad_ingestion.py",
+    "research/g2_chatgpt/test_source_cad_ingestion.py",
+    "research/g2_chatgpt/native_boundary_runtime.py",
+    "development/updates/G2-16-Chat-20261216.json"
+  ],
+  "validation": [
+    "Added 16 tests for closed LINE boundary, LWPOLYLINE bulge ARC/LINE parts, CIRCLE hole, ELLIPSE, SPLINE, unit conversion, unitless explicit scale, entity selection, open/self-intersecting topology, unsupported entity, tampered mapping endpoint, unit-transform tampering, generic managed worker verification, missing resolver and changed managed source bytes",
+    "G1 validate_boundaryRequest JSON Schema validation is performed by the builder; worker reopens original managed source bytes and re-evaluates native parameter intervals, endpoints, chord error and full span coverage",
+    "Generic worker branch is limited to one simple outer region with optional holes and the frozen G0 native parser supported entity types",
+    "No G0 generator invocation, no ABCDE regeneration or new seed sweep; G0/G1 schemas and frozen fixture files are unchanged",
+    "CI pending; no PASS claim until full current-head workflow completes"
+  ],
+  "note": "This is source boundary ingestion and validation only. It does not invoke the paving generator, support multiple disjoint outer regions, or establish production tolerance approval. Live app asset-store environment configuration and real user CAD/supplier evidence remain external prerequisites."
+}

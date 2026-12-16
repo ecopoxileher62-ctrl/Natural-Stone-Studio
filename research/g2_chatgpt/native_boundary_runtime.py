@@ -24,6 +24,7 @@ from shapely.geometry import LineString, Polygon
 from fabrication_binding import make_request_envelope, make_result_envelope
 from g0_bridge import audit_topology, build_diagnostic_request, build_g1_boundary_with_native_chords, load_case
 from native_curve_audit import audit_case
+from source_cad_ingestion import SourceCadIngestionError, verify_source_boundary_payload
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -179,6 +180,34 @@ def build_native_generation_request(name: str) -> tuple[dict, dict, dict]:
     evidence["generation_source_image_sha256"] = payload["style"]["source_image_sha256"]
     evidence["generation_request_schema_valid"] = True
     return boundary_request, envelope, evidence
+
+
+def _frozen_native_fixture_hashes() -> set[str]:
+    members = _read_json(G0 / "curve-members.json")
+    return {
+        str(digest).lower()
+        for key, digest in members.items()
+        if key.startswith("curve-inputs/") and key.endswith(".dxf")
+    }
+
+
+def _verify_managed_source_payload(payload: dict, asset_resolver) -> dict:
+    if asset_resolver is None:
+        raise SourceCadIngestionError(
+            "SOURCE_ASSET_RESOLVER_REQUIRED",
+            "generic source CAD validation requires the configured managed source_cad asset resolver",
+        )
+    resolve_bytes = getattr(asset_resolver, "resolve_bytes_by_sha256", None)
+    if not callable(resolve_bytes):
+        raise SourceCadIngestionError(
+            "SOURCE_ASSET_RESOLVER_INVALID",
+            "managed asset resolver must expose resolve_bytes_by_sha256(sha256, expected_asset_kind='source_cad')",
+        )
+    source_bytes = resolve_bytes(
+        str(payload["source_asset_sha256"]),
+        expected_asset_kind="source_cad",
+    )
+    return verify_source_boundary_payload(source_bytes, payload)
 
 
 def _verify_native_source_payload(payload: dict) -> dict:
@@ -465,8 +494,13 @@ def _error_terminal(request: dict, job_id: str, code: str, message: str, details
     }
 
 
-def handle_transport_request(request: dict) -> list[dict]:
-    """Handle one G1 NDJSON request and return accepted/events/terminal messages."""
+def handle_transport_request(request: dict, *, asset_resolver=None) -> list[dict]:
+    """Handle one G1 NDJSON request and return accepted/events/terminal messages.
+
+    The optional resolver is the host-configured manifest-pinned managed asset
+    store used only for non-fixture source_cad validation. Frozen G0 fixture
+    hashes continue to use their immutable archived evidence path.
+    """
     _validate(_schema("engine-request-envelope.schema.json"), request, "engine request envelope")
     digest = _request_digest(request)
     if request["request_sha256"].lower() != digest:
@@ -541,8 +575,8 @@ def handle_transport_request(request: dict) -> list[dict]:
                 },
                 "limits": {
                     "generation": "fixed ARC/SPLINE/bulge/hole source hashes / style A / seed 43 / preflight counts 38/37/39/39 / request chords refined to <=0.005 mm / boundary-node movement <=0.01 mm / one diagnostic attempt per request only",
-                    "boundary_validation": "single normalized region per archived native CAD fixture",
-                    "native_source_resolver_scope": "immutable_g0_live_region_fixtures_only",
+                    "boundary_validation": "one simple normalized region with optional holes; supported native LINE/ARC/CIRCLE/ELLIPSE/SPLINE and 2D POLYLINE/LWPOLYLINE entities",
+                    "native_source_resolver_scope": "immutable_g0_live_region_fixtures_plus_manifest_pinned_managed_source_cad_assets",
                 },
             }
         elif operation == "validate_boundary":
@@ -552,14 +586,22 @@ def handle_transport_request(request: dict) -> list[dict]:
             complete, _, _ = _mapping_is_complete(request["payload"], region)
             native_evidence = None
             if complete:
-                native_evidence = _verify_native_source_payload(request["payload"])
+                source_sha = str(request["payload"]["source_asset_sha256"]).lower()
+                if source_sha in _frozen_native_fixture_hashes():
+                    native_evidence = _verify_native_source_payload(request["payload"])
+                else:
+                    native_evidence = _verify_managed_source_payload(request["payload"], asset_resolver)
             payload = validate_boundary_payload(request["payload"])
             if native_evidence is not None:
                 payload["issues"].append(_issue(
                     "NATIVE_SOURCE_REOPENED_AND_REVERIFIED",
                     "info",
-                    "The worker reopened the hash-pinned native CAD source and independently reproduced source intervals, transform, mapping and chord-error evidence.",
-                    rule_version="g2-native-source-runtime-1",
+                    (
+                        "The worker reopened the hash-pinned native CAD source and independently reproduced source intervals, transform, mapping and chord-error evidence. "
+                        + f"Entities={native_evidence.get('source_entity_count', 'fixture')}; spans={native_evidence.get('source_span_count', 'fixture')}; "
+                        + f"mappings={native_evidence.get('source_mapping_count', 'fixture')}."
+                    ),
+                    rule_version="g2-native-source-runtime-2",
                 ))
         else:
             from g0_generation_runtime import execute_g0_generation
@@ -634,14 +676,26 @@ def handle_transport_request(request: dict) -> list[dict]:
     return messages
 
 
+def _configured_asset_resolver():
+    root = os.environ.get("NSS_ASSET_ROOT")
+    manifest_sha = os.environ.get("NSS_ASSET_MANIFEST_SHA256")
+    if not root and not manifest_sha:
+        return None
+    if not root or not manifest_sha:
+        raise RuntimeError("NSS_ASSET_ROOT and NSS_ASSET_MANIFEST_SHA256 must be configured together")
+    from vendor_asset_resolver import NSSAssetResolver
+    return NSSAssetResolver(root, expected_manifest_sha256=manifest_sha)
+
+
 def serve() -> None:
     """Serve newline-delimited G1 request envelopes on stdin/stdout."""
+    asset_resolver = _configured_asset_resolver()
     for line in sys.stdin:
         if not line.strip():
             continue
         try:
             request = json.loads(line)
-            messages = handle_transport_request(request)
+            messages = handle_transport_request(request, asset_resolver=asset_resolver)
             for message in messages:
                 print(json.dumps(message, separators=(",", ":"), ensure_ascii=False, allow_nan=False), flush=True)
         except Exception as exc:
