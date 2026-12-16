@@ -92,3 +92,8 @@ printf '%s\\n' '<one G1 request envelope JSON object>' | python3 research/g2_cha
 ```
 
 The worker returns `needs_review` for the fixed cases because the nine G1 tolerance values remain candidates, not approved production policy. A valid geometric boundary is not a production generation PASS. The worker only validates boundary geometry and provenance mapping; it does not invoke the G0 generator, perform paving, certify vendor stock, or implement single-piece fabrication fit, 3D cutting or batch nesting. Those boundaries are explicit in its capabilities response.
+
+
+G2-07 native mapping correction: a G0 edge can contain multiple sampled curve vertices, so a single mapping per G0 edge is not enough for the G1 ring-segment contract. `native_curve_audit.audit_case(..., include_chord_mappings=True)` re-evaluates the original source span and returns the exact parameter sequence for each stored vertex plus a 257-sample chord error for every adjacent point pair. `build_g1_boundary_with_native_chords` emits exactly one source mapping per normalized G1 ring segment and verifies full parameter-domain coverage without interpolating parameters.
+
+Validated fixed cases: ARC 144 mappings, SPLINE 311, bulge 237, hole 482. CI Run #49725257405 passed 83/83 G2 tests, G1 schema, governance/recovery integrity, 30/30 governance tests and 25-log/58-path attribution. Results remain diagnostic-only because the candidate tolerance policy is not production-approved and the worker does not implement `generate`.
