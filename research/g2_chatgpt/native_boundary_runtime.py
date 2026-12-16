@@ -518,7 +518,8 @@ def handle_transport_request(request: dict) -> list[dict]:
                 "schema_versions": {"transport": "1.0", "validate_boundary": "1.0"},
                 "feature_flags": {
                     "native_source_mapping_validation": True,
-                    "native_curve_re_evaluation_in_worker": True,\n                    "native_source_resolver": "immutable_g0_live_region_fixtures_only",
+                    "native_curve_re_evaluation_in_worker": True,
+                    "native_source_resolver": "immutable_g0_live_region_fixtures_only",
                     "candidate_tolerance_policy_only": True,
                     "production_generation": False,
                     "g0_generator_invoked": False,
