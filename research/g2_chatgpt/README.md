@@ -44,3 +44,22 @@ The diagnostic adapter validates RFC 8785 request/result correlation for generat
 G1 schema gaps are reported by `g1_fabrication_schema_gaps()`: generation StockSpec lacks `usable_outline`; generation result does not separately echo fabrication spec revision (the request hash binds it); validate-fabrication result lacks a dedicated vendor-data gate; piece-fit result lacks a separate neck-width metric. No G1 schema or G0 frozen assets are changed.
 
 G2-05 CI: Run #49715515754 — 49/49 G2 tests, 30/30 governance tests, schema/governance/recovery/attribution PASS. Positive supplier evidence in tests is synthetic only. Real supplier data and production runtime remain NOT VERIFIED.
+
+
+## G2-06 — Integrated regression
+
+Run the complete G2 regression suite (includes the fixed G2-06 integration checks):
+
+```bash
+python3 -m unittest discover -s research/g2_chatgpt -v
+```
+
+Run only the G2-06 integration layer:
+
+```bash
+python3 -m unittest research.g2_chatgpt.test_g2_integrated_regression -v
+```
+
+The integrated layer combines the frozen 120m² G0 topology, fail-closed provenance, G1 diagnostic semantic conversion, four original native CAD readbacks, the 12-policy precision evidence, RFC 8785 generation binding, stock/stone-limit/spec-revision binding, and fabrication gate non-promotion. It reads existing archived fixtures only. It does not invoke the generator, create paving, regenerate ABCDE, modify G0/G1 frozen assets, or approve candidate production tolerances.
+
+Synthetic boundary and vendor fixtures remain diagnostic/test-only. A passing test suite does not establish a production runtime, real supplier verification, 3D cutting, batch nesting, arbitrary customer CAD compatibility, or user visual acceptance. See `development/records/G2-CHATGPT/G2-06-INTEGRATED-REGRESSION-REPORT.md`.
