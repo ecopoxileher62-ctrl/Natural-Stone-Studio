@@ -64,4 +64,4 @@ def audit_directory(folder):
  return {"fixtures":found,"aggregate":{"faces":sum(x["faces"] for x in found.values()),"seams":sum(x["seams"] for x in found.values()),"max_chord_mm":max(x["max_native_chord_error_mm"] for x in found.values()),"max_node_move_mm":max(x["max_boundary_node_displacement_mm"] for x in found.values()),"max_endpoint_residual_mm":max(x["max_endpoint_residual_mm"] for x in found.values())},"production_tolerances":"ALL_NINE_CANDIDATE_NOT_APPROVED"}
 if __name__=="__main__":
  import argparse
- p=argparse.ArgumentParser();p.add_argument("--artifacts-dir",required=True);p.add_argument("--json-out");a=p.parse_args();v=audit_directory(a.artifacts_dir);s=json.dumps(v,indent=2,sort_keys=True)+"\\n";Path(a.json_out).write_text(s) if a.json_out else print(s)
+ p=argparse.ArgumentParser();p.add_argument("--artifacts-dir",required=True);p.add_argument("--json-out");a=p.parse_args();v=audit_directory(a.artifacts_dir);s=json.dumps(v,indent=2,sort_keys=True)+"\n";Path(a.json_out).write_text(s) if a.json_out else print(s)
