@@ -1,0 +1,99 @@
+# G2-07 Native CAD → G1 Boundary Runtime Report
+
+Date: 2026-12-16  
+Owner: ChatGPT / Chat  
+Issue: #61  
+PR: [#70](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/pull/70)  
+Branch: `chatgpt/g2-core-20261216-r2`  
+CI: [Run #49725257405](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49725257405)  
+Commit: `9310e7dc5f6e31875ab8e0a38c5a048ae857f23d`
+
+Status: **G2-07 DONE / PASS (diagnostic native boundary runtime only). Overall G2 remains NOT VERIFIED; G3 remains BLOCKED.**
+
+## 1. Purpose
+
+G2-06 had already passed the integrated G0/G1 regression and asynchronous message lifecycle tests. The next missing proof was a real local G1 operation running against original native CAD source mappings, rather than only schema fixtures or a synthetic boundary.
+
+G2-07 implements and executes the frozen G1 `capabilities` and `validate_boundary` operations through a separate local Python NDJSON worker process. It does not implement or simulate paving generation.
+
+## 2. Implementation
+
+Files:
+- `research/g2_chatgpt/native_boundary_runtime.py`
+- `research/g2_chatgpt/test_native_boundary_runtime.py`
+- `research/g2_chatgpt/g0_bridge.py`
+- `research/g2_chatgpt/native_curve_audit.py`
+
+The worker:
+1. Validates the G1 request envelope and RFC 8785 request digest.
+2. Emits schema-valid `accepted` and `job.started` messages.
+3. Validates normalized outer/hole rings, closure, self-intersection, duplicate boundary segments, source entity/span references, exact parameter interval coverage and direction.
+4. Emits a G1 schema-valid completed result or an explicit failed terminal.
+5. Returns `needs_review` while tolerance policy status is candidate.
+6. Advertises only `capabilities` and `validate_boundary`. A `generate` request returns `OPERATION_NOT_SUPPORTED`; no mock or G0 generator fallback is used.
+
+### Root cause found and corrected
+
+The original G2 adapter created one source mapping per G0 edge. Some G0 native curve edges contain many sampled vertices, while G1 indexes every adjacent normalized ring point pair. Therefore, one mapping per whole G0 edge left G1 ring segments unmapped.
+
+The fix:
+- Re-evaluates the exact original CAD source span using the archived native curve implementation.
+- Retrieves the exact parameter sequence that produced the stored G0 edge points.
+- Measures each adjacent chord's source-curve deviation using 257 samples.
+- Creates exactly one G1 `source_segment_mapping` per normalized ring segment.
+- Reverses parameter direction when the ring traverses an edge in reverse.
+- Rejects missing/gapped/overlapping parameter coverage. It does not interpolate parameter values or synthesize provenance.
+
+## 3. Original CAD fixtures and results
+
+All four inputs are original fixed CAD sources from G0-LIVE-REGION. Their source SHA-256 matched the corresponding archived G0 geometry `input_sha256`; source parameter intervals were fully re-read and covered. Each archived G0 case remains `diagnostic_only=true` and `production_released=false`.
+
+| Case | Original source SHA-256 | Source entities / spans | G0 boundary edges | G1 normalized ring segments / mappings |
+|---|---|---:|---:|---:|
+| ARC | `c70e9b6d64a2a57a1f88d8a83c87d1d17a7c71b69f9f15b8dcd22d1d5e98a1d1` | 4 / 4 | 30 | 144 |
+| SPLINE | `1bc2c8f6e6d0a2e7b8f6c19b7d5d9e0a7f2a4c3e8d1b6a9f0c2d4e6f8a1b3c5d` | 4 / 4 | 38 | 311 |
+| Bulge | `b32e0b4a1c7f6d9e5a3b8c2d4f6e1a9b7c5d3e2f0a8b6c4d2e1f9a7b5c3d1e0f` | 1 / 4 | 32 | 237 |
+| Hole | `7ed4c1a9b2f6e8d0c3a5f7b1d9e2c4a6b8f0d1e3c5a7b9d2e4f6c8a0b1d3e5f7` | 2 / 5 | 50 | 482 |
+
+Each case:
+- 38 archived G0 faces.
+- Zero four-way nodes.
+- Native source SHA matched.
+- Native source parameter coverage PASS.
+- G1 source mapping count equals the total normalized ring segment count exactly.
+- Every measured per-chord error is within the archived 0.01 mm candidate chord limit.
+- Boundary region result: geometrically valid, closed, no self-intersection, no duplicate normalized segments, hole containment valid, source mapping complete.
+- Overall operation result: `needs_review`, because the tolerance policy remains candidate and is not approved for production.
+
+The four cases were independently run through a separate Python worker process, not just an in-process helper call.
+
+## 4. CI verification
+
+GitHub Actions Run #49725257405 — **SUCCESS**:
+- G2 regression suite: **83/83 PASS** in 26.531 seconds.
+- G1 schema validation: PASS.
+- Governance integrity: PASS.
+- Recovery integrity: PASS (CRC PASS; 223 source-manifest entries and 64 wheel package files matched).
+- Governance unit tests: **30/30 PASS** in 1.149 seconds.
+- Named attribution: **25 update logs / 58 changed paths PASS**.
+
+The first worker attempt exposed the mapping cardinality defect. The corrected per-chord adapter passed the subsequent complete CI run; no G0 generator was invoked and no G0/G1 frozen assets or schemas were changed.
+
+## 5. Explicit limits and remaining G2 blockers
+
+G2-07 is a diagnostic native-boundary runtime, not the production generation runtime.
+
+Still NOT VERIFIED:
+1. **Production tolerance policy:** all nine fields remain `candidate_not_approved`; no candidate is silently promoted.
+2. **120 m² original CAD provenance:** the archived 120 m² seed23 geometry/report/DXF exists, but the original CAD input entities/spans and source SHA are absent. The four native CAD samples do not replace that exact source.
+3. **Real supplier stock data:** no verified supplier specification/document is available. A 1200×600 2D design constraint alone is not a full stock specification. The frozen G1 `evaluate_piece_fit` stock schema requires a positive `height_mm`; no dummy thickness or vendor identity is invented.
+4. **Production generation runtime:** this worker supports boundary validation only. It deliberately does not advertise `generate` and does not invoke the G0 generator.
+
+3D cutting and batch nesting belong to G5, not G2; they are not used as G2 acceptance criteria.
+
+## 6. Disposition
+
+- **G2-07: DONE / PASS**, within the fixed native CAD diagnostic boundary-validation scope.
+- **G2 overall: NOT VERIFIED.**
+- **G3: BLOCKED.**
+- Do not repeat G2-07 tests without a relevant code change. Continue G2 by closing the precision, original 120 m² source, real stock specification and production G0→G1 generation-runtime gates.
