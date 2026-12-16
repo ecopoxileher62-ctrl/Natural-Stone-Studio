@@ -179,3 +179,10 @@ The only failing workflow step was the attribution audit: five historical eviden
 A separate M9-07 12000×10000 mm rectangular source CAD was recovered from the 2026-12-08 handoff archive and its boundary exactly matches the corresponding frozen-baseline output. It is not the original CAD for the archived A-120m2-seed23 output (16766×7153 mm dimensions). That specific original input remains NOT RECOVERED. See `development/records/G2-CHATGPT/G2-12-120M2-SOURCE-PROVENANCE-AUDIT.md` and the structured JSON audit.
 
 Production tolerance approval, original A-120m2-seed23 CAD provenance and real vendor stock/height evidence remain open. Overall G2 is NOT VERIFIED; G3 remains BLOCKED.
+
+
+## G2-12 final full-workflow PASS — Run #49756121762
+
+The attribution correction was rerun through the complete workflow on commit `e6690c8f564fd48961105bf8815ac60fbdbf4487`. Result: G2 regression 119/119 PASS; all four fixed native CAD G0→G1 diagnostic cases passed; G1 schema/semantics/source mapping/JCS PASS; governance integrity and recovery integrity PASS; governance tests 30/30 PASS; attribution 49 named update logs / 120 changed paths PASS. Five artifacts (G2-11 ARC plus G2-12 ARC/SPLINE/bulge/hole) are indexed with exact ZIP hashes in `development/records/G2-CHATGPT/G2-12-PASS-RUNS/49756121762/artifact-manifest.json`.
+
+G2-12 is DONE/PASS for this bounded diagnostic matrix. Overall G2 remains NOT VERIFIED: production tolerances remain candidate/not approved, A-120m2-seed23 original CAD remains NOT RECOVERED, and real vendor stock/height evidence is missing. G3 remains BLOCKED.

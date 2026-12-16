@@ -391,3 +391,25 @@ CI #49755082597（commit `00e8a2f788a1f9e3cd4b1a374514a9600647d08b`）：
 - 唯一失败为署名审计，指出5份历史证据文件没有被之前的更新日志files字段覆盖。没有修改历史日志，新增一份署名纠正日志补齐这5条路径，再完整复跑。
 
 四份优化版artifact及SHA见 `G2-12-PASS-RUNS/49755082597/`。G2-12功能诊断范围PASS；全流程署名治理待复跑。整体G2仍NOT VERIFIED，生产证据/公差/seed23原始CAD来源等其他门槛仍在，G3 BLOCKED。
+
+## 28. G2-12 四类固定 CAD 诊断生成与完整治理工作流（DONE / PASS）
+
+最终完整 CI：[Run #49756121762](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49756121762)，commit `e6690c8f564fd48961105bf8815ac60fbdbf4487`，SUCCESS：
+- G2 回归 119/119 PASS；ARC/SPLINE/bulge/hole 四类固定原生 CAD 各调用冻结 G0 一次，G0 local gate 与 G1 generation-result 全链路通过。
+- G1 schema、语义拓扑、source mapping、RFC 8785 JCS 绑定、request-ring reconciliation PASS。
+- Governance integrity、recovery integrity PASS；治理单测 30/30 PASS。
+- Named attribution 49 份署名更新日志覆盖 120 个变更路径 PASS。
+- 五份独立 CI artifact（G2-11 ARC + G2-12 四类）均保存 90 天，SHA/ID 见 `G2-12-PASS-RUNS/49756121762/artifact-manifest.json`。
+
+G2-12 限定诊断工作包 DONE/PASS。它不代表任意用户 CAD、生产容差、真实厂家原料或生产加工通过。G2总体仍 NOT VERIFIED；G3继续 BLOCKED。
+
+## 29. 下一阶段 G2-13：生产输入与精度政策证据闭环（未放行）
+
+G2-12完成后，不再重复四夹具诊断矩阵，也不重跑 ABCDE。下一步聚焦剩余真实生产阻断：
+1. 对九项 candidate tolerance 建立可追溯的生产证据矩阵：字段定义、固定样本覆盖、跨四类原生 CAD 的实测分布、敏感性与失败反例、数值误差预算、影响面和适用范围。现有候选值不得自动提升为 approved。
+2. 将候选精度政策与实际 G0/G1 运行结果逐项对照；对没有充分证据的字段明确标为需要额外来源/工程确认，不以 CI 通过替代精度批准。
+3. 真实厂家 stock spec 必须有可核验原始规格文件、供应商身份、规格编号/修订、毛料与可用长宽高、kerf/allowance、工艺/方向限制及文件 SHA。没有来源就 fail-closed；不得补造厚度或供应商。
+4. 继续追溯 A-120m2-seed23 的原始 CAD / 同批运行包；禁止把 M9-07 12,000×10,000 mm 矩形源或生成后的 construction DXF 伪装为 seed23 原始输入。
+5. 生产 gate 需由有权方正式批准 tolerance 与供应商数据；ChatGPT可完成技术证据整理和一致性验证，但不得伪造外部批准或供应商证明。
+
+当前生产阻断：九项 tolerance candidate_not_approved；seed23 原始 CAD NOT RECOVERED；真实供应商 stock/height 证明缺失。故 G2总体 NOT VERIFIED，G3 BLOCKED。

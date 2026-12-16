@@ -5,7 +5,7 @@ Owner: ChatGPT / Chat
 Issue: #61  
 PR: #70  
 Branch: `chatgpt/g2-core-20261216-r2`  
-Status: **G2-12 four-fixture diagnostic generation PASS (119/119 tests, all four G0→G1 results); full workflow awaits the historical attribution correction rerun. Overall G2 remains NOT VERIFIED.**
+Status: **G2-12 DONE / PASS — final full workflow Run #49756121762 SUCCESS (119/119 tests, all four G0→G1 results, governance/recovery and attribution). Overall G2 remains NOT VERIFIED.**
 
 ## 1. Fixed scope
 
@@ -170,3 +170,17 @@ The final attribution audit listed five historical files not present in the unio
 5. `development/records/G2-CHATGPT/G2-12-MULTI-FIXTURE-GENERATION-PLAN.md`
 
 A new named attribution-correction log is being added for these five paths. Historical update logs remain unchanged. After the correction, rerun the full workflow; if attribution passes, the G2-12 diagnostic work package can be closed. Overall G2 remains NOT VERIFIED due separate production evidence/tolerance/provenance gates; G3 remains BLOCKED.
+
+
+## 7. Final full-workflow attribution correction run
+
+GitHub Actions [Run #49756121762](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49756121762), commit `e6690c8f564fd48961105bf8815ac60fbdbf4487`, completed SUCCESS:
+- G2 regression 119/119 PASS (89.111s).
+- All four fixed fixtures invoked G0 once and passed G1 schema, semantic topology, source mapping, request/result JCS binding and request-ring reconciliation.
+- G1 schema validation PASS; governance integrity PASS; recovery integrity PASS.
+- Governance unit tests 30/30 PASS (1.154s).
+- Named attribution PASS: 49 update logs cover 120 changed paths.
+
+The previous five-path attribution gap is closed by a new named correction log. No historical update log was rewritten. Exact artifact IDs and ZIP SHA-256 values for all four G2-12 fixture outputs and the G2-11 ARC output are in `G2-12-PASS-RUNS/49756121762/artifact-manifest.json`; per-artifact retention is 90 days.
+
+**G2-12 is DONE/PASS for the fixed diagnostic matrix only.** This does not approve production tolerance policy, recover the A-120m2-seed23 source CAD, certify a real supplier stock specification/height, or establish production design/fabrication/delivery QA. Overall G2 remains NOT VERIFIED; G3 remains BLOCKED.

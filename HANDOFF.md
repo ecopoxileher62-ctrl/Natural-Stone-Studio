@@ -259,3 +259,13 @@ CI #49752920527（119 tests，6个失败子断言均来自SPLINE）：parent/chi
 ## 2026-12-16 — G2-12优化版四夹具功能诊断通过，剩署名纠正
 
 CI #49755082597：G2 119/119 PASS；G1 schema/semantic/source mapping/JCS PASS；ARC/SPLINE/bulge/hole四类G0单次运行及G1转换全部通过；source mapping chord误差≤0.005mm；最大边界节点位移分别0.004928/0.002331/0.004626/0.002998mm，均小于0.01mm。治理完整性、恢复完整性及30/30治理测试通过。唯一失败是署名审计列出5份历史文件未被之前日志覆盖，已新增Chat-50纠正日志，不改历史日志，待完整CI复跑。四份artifact IDs：16976834822、16978645719、16976884717、16976719879；SHA在 `G2-12-PASS-RUNS/49755082597/`。G2-12功能诊断PASS，整体G2仍NOT VERIFIED，G3 BLOCKED。
+
+## 2026-12-16 G2-12 final full-workflow closure
+
+ChatGPT / Chat，branch `chatgpt/g2-core-20261216-r2`，PR #70 Draft。
+
+Final CI Run #49756121762 on commit `e6690c8f564fd48961105bf8815ac60fbdbf4487` SUCCESS: G2 119/119; four fixed native CAD fixtures each invoked G0 exactly once and completed G1 generation-result schema/semantics/source mapping/JCS/reconciliation; governance integrity and recovery integrity PASS; governance tests 30/30; named attribution 49 logs / 120 changed paths PASS. Exact artifact IDs, sizes and ZIP hashes: `development/records/G2-CHATGPT/G2-12-PASS-RUNS/49756121762/artifact-manifest.json`.
+
+G2-12 DONE/PASS for diagnostic scope only. G2 overall remains NOT VERIFIED. Production blockers: nine tolerance values remain candidate/not approved; A-120m2-seed23 original CAD input/provenance remains NOT RECOVERED; real supplier stock specification/height/usable dimensions remain missing. M9-07 12000×10000 rectangle is not a substitute. G3 remains BLOCKED.
+
+Next: G2-13 production evidence closure. Build a source-backed precision evidence matrix across existing fixed CAD results, preserve candidate status absent formal approval, continue targeted source-provenance search for seed23, and require actual vendor documents rather than inferred dimensions. No G0 edits, no ABCDE regeneration, no visual-shape research.

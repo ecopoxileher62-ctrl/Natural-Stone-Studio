@@ -34,3 +34,8 @@ Repository tree inspection, Library semantic/title searches for A-120m2/seed23/1
 - Keep production source provenance fail-closed until the exact original input or a verifiable same-run source package is recovered.
 
 Structured hashes and search scope: `G2-12-120M2-SOURCE-PROVENANCE-AUDIT.json`.
+
+
+## 4. Final disposition after G2-12 full CI
+
+The final G2-12 full workflow (Run #49756121762) confirms the four diagnostic native CAD fixtures and governance checks only. It does not supply the missing A-120m2-seed23 original source. The provenance status above remains **NOT RECOVERED**; no substitute source was introduced.
