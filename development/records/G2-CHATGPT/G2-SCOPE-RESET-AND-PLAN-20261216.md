@@ -79,7 +79,7 @@ G1 Engine Port v1.0 是唯一接口合同。G2 的目标是把已通过的 G0 �
 | G2-03 生产精度/有效边政策 | DONE / PASS（候选证据包；非生产批准） |
 | G2-04 原生 CAD 来源映射 | DONE / PASS（四类固定原始 CAD 回读） |
 | G2-05 原料请求绑定 | DONE / PASS（请求/结果绑定诊断适配范围；真实厂家与生产 runtime 仍 NOT VERIFIED） |
-| G2-06 回归与放行 | IN PROGRESS（首批10项集成回归/59项G2测试PASS；异步任务生命周期16项扩展待CI） |
+| G2-06 回归与放行 | DONE / PASS（CI #49719472091：76/76 G2测试通过；G2-06新增27项测试全通过） |
 
 ## 8. 关键远端入口
 - G0 PR #58: https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/pull/58
@@ -209,3 +209,16 @@ GitHub Actions Run #49718517010，commit `ce3bb3a5a2c175c6ef7dc2b59ce41689da87f6
 - `research/g2_chatgpt/README.md` 增加单独运行命令与边界声明。
 
 第二批 GitHub Actions 尚未执行。测试仍只使用固定消息 fixture，不启动生产 worker、队列或几何生成器；不重生成 ABCDE、不修改 G0/G1 冻结合同。G2-06 保持 IN PROGRESS，待第二批 CI 通过后再评估是否满足技术放行。
+
+
+## 19. G2-06 最终放行证据（2026-12-16）
+
+GitHub Actions Run #49719472091，commit `408ed0107250ebbc24d82bf373c4245a6d27602b`，SUCCESS：
+- G2 回归：76/76 PASS，22.360s。
+- G2-06 新增 27/27 PASS（首批10项由 Run #49718517010 验证；异步生命周期17项由本轮验证）。
+- G1 schema / governance integrity / recovery integrity：PASS。
+- Governance unit tests：30/30 PASS，1.588s。
+- Attribution：21 份署名日志 / 52 个变更路径 PASS。
+- 新增异步消息 guard 覆盖 accepted/event/terminal/error/cancel 绑定、唯一终态、终态后禁止事件、cancel独立request_id与目标job_id、失败实体ID/坐标保留。
+
+**G2-06 工作包 DONE/PASS。** 这不是 G2 全阶段生产放行。G2 仍 NOT VERIFIED、G3 仍 BLOCKED，原因是生产容差正式批准、120m²原始 CAD provenance、真实供应商证据、生产 worker/runtime 与真实 3D 切割/批量 nesting 证据尚未成立。不得以 fixture 或回归 PASS 代替这些生产条件。
