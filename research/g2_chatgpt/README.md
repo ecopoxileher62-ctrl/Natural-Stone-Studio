@@ -117,3 +117,21 @@ This is a read-only geometry/2D-fit revalidation, not a production G1 `evaluate_
 `build_native_generation_request(name)` reuses the exact original CAD source SHA, native source entities/spans and per-chord mappings from each fixed G0-LIVE-REGION case to construct a complete G1 `generate` request envelope. The generation payload and engine envelope are validated with JSON Schema `FormatChecker`, including the UUID style-profile ID and original `source_image_sha256`.
 
 This validates the G1 request contract only. The local worker still supports `capabilities` and `validate_boundary`; it explicitly rejects execution of `generate`. No G0 generator is invoked and no generation result is fabricated. The request is diagnostic-only and has no verified vendor stock specification.
+
+
+## G2-10 — frozen G0 execution preflight (no generator invocation)
+
+`g0_execution_plan.py` prepares a deterministic plan for the frozen G0 native-CAD generator without invoking it. It:
+- resolves the original DXF by `source_asset_sha256` from the frozen G0 ZIP archives and re-verifies bytes;
+- maps `style.source_image_sha256` to exactly one locked A-E profile and checks the UUIDv5 profile binding;
+- derives piece count from the frozen G0 A-E reference area/count table and the actual G1 boundary polygon area;
+- uses the 1170×570 historical net only for explicitly diagnostic requests with no stock specification;
+- requires production requests to have approved registered tolerance policy and real stock/vendor/height/usable-net inputs; otherwise it fails closed.
+
+Run:
+
+```bash
+python3 -m unittest research.g2_chatgpt.test_g0_execution_plan -v
+```
+
+The planner returns `generator_invoked=false`; it is a preflight contract only. The production G0 execution worker and G1 generation-result conversion remain the next G2 work.
