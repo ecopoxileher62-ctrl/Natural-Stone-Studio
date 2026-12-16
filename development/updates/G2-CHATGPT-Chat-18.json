@@ -1,0 +1,30 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-02",
+  "task": "G2-06 integrated regression implementation",
+  "branch": "chatgpt/g2-core-20261216",
+  "issue": 61,
+  "base_sha": "260e1203e338d7c08b46dbf0266ff9d30426854b",
+  "timestamp": "2026-12-16T05:00:00Z",
+  "summary": "Implemented a fixed 10-test G2-06 integrated regression across archived G0 topology, G1 diagnostic semantics, native CAD provenance, candidate precision, RFC 8785 generation binding, stock/stone-limit/spec revision and fabrication gate fail-closed behavior; synchronized G2-06 plan, report, task and handoff state.",
+  "files": [
+    "research/g2_chatgpt/test_g2_integrated_regression.py",
+    "development/records/G2-CHATGPT/G2-06-INTEGRATED-REGRESSION-REPORT.md",
+    "development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md",
+    "research/g2_chatgpt/README.md",
+    "TASK-BOARD.md",
+    "development/NEXT-ACTIONS.json",
+    "governance/PROJECT-STATE.json",
+    "HANDOFF.md",
+    "development/updates/G2-CHATGPT-Chat-18.json"
+  ],
+  "validation": [
+    "Added 10 deterministic integration tests; they reuse only frozen G0/G1 archive inputs and existing native CAD fixtures.",
+    "Coverage includes G0 120m² topology invariants, missing provenance rejection, G1 diagnostic topology, four native CAD source hashes/intervals/chord error, 12-policy precision evidence, vendor-data fail-closed, RFC 8785 request/result binding, stock/stone-limit/spec revision binding, fabrication gate revision/vendor gate, and diagnostic-only QA non-promotion.",
+    "GitHub Actions execution for this new integrated suite is pending PR checks; no G2-06 PASS or overall G2 PASS is claimed in this checkpoint.",
+    "No G0 generator invocation, no ABCDE regeneration/comparison, no G0/G1 frozen asset/schema/production tolerance modification, and no seed/parameter search.",
+    "Synthetic boundary/vendor examples remain diagnostic/test-only; real supplier documents and production fabrication runtime remain NOT VERIFIED."
+  ],
+  "timestamp_utc": "2026-12-16T05:00:00Z"
+}
