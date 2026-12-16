@@ -63,3 +63,16 @@ python3 -m unittest research.g2_chatgpt.test_g2_integrated_regression -v
 The integrated layer combines the frozen 120m² G0 topology, fail-closed provenance, G1 diagnostic semantic conversion, four original native CAD readbacks, the 12-policy precision evidence, RFC 8785 generation binding, stock/stone-limit/spec-revision binding, and fabrication gate non-promotion. It reads existing archived fixtures only. It does not invoke the generator, create paving, regenerate ABCDE, modify G0/G1 frozen assets, or approve candidate production tolerances.
 
 Synthetic boundary and vendor fixtures remain diagnostic/test-only. A passing test suite does not establish a production runtime, real supplier verification, 3D cutting, batch nesting, arbitrary customer CAD compatibility, or user visual acceptance. See `development/records/G2-CHATGPT/G2-06-INTEGRATED-REGRESSION-REPORT.md`.
+
+
+### G2-06 asynchronous job lifecycle guard
+
+The G1 transport schemas define accepted acknowledgements, progress events, completed results, failed/cancelled error envelopes and a separate cancel operation. G2-06 adds `job_lifecycle.py` as a receiver-side diagnostic guard for those message semantics. It verifies JCS request digest and identity binding, accepted job ID, event correlation, duplicate-start rejection, exactly-one terminal, no post-terminal events, asynchronous terminal job ID, and the separate cancel request/acknowledgement. A cancel acknowledgement never substitutes for the original job's terminal message.
+
+Run:
+
+```bash
+python3 -m unittest research.g2_chatgpt.test_g2_job_lifecycle -v
+```
+
+This validates the G1 message lifecycle contract only. It does not claim that a production worker process, queue, cancellation checkpoint, or geometry runtime has been deployed.
