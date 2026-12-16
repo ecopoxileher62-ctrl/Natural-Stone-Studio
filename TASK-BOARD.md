@@ -15,7 +15,7 @@
 | MIG-006 保护与真实多端同步 | #7 | PARTIAL | main保护已实测PASS（PR/直推拒绝证据见governance/BRANCH-PROTECTION-VERIFICATION.md）；治理CI已通过；三端独立接入仍未验证 |
 | REPO-02 治理加固 | #13 | PASS（PR #14） | 校验反例、状态清理、端点登记和接续指令 |
 | G1 架构与接口 | 待G0放行后建任务 | BLOCKED | 总工整体验收 |
-| G2：G0→G1 Engine Port 桥接 | #61 | IN PROGRESS（ChatGPT / Chat；G2-01～05各自限定证据门通过，G2-06集成回归开发中） | G2-06新增10项集成回归，覆盖120m²冻结拓扑、来源缺失拒绝、G1诊断语义、原生CAD回读、候选精度、JCS请求摘要、原料/规格版本绑定与加工gate fail-closed；等待GitHub Actions实际执行。真实供应商数据与生产runtime仍未验证。禁止重开G0形态/ABCDE，G2整体仍NOT VERIFIED |
+| G2：G0→G1 Engine Port 桥接 | #61 | IN PROGRESS（G2-01～06各自限定诊断/回归门已通过；G2总体生产放行仍NOT VERIFIED） | G2-06集成回归已DONE/PASS：CI #49718517010，新增10/10集成测试、G2总回归59/59、治理30/30、G1 schema/恢复/署名检查全通过。剩余生产阻断：九项精度值未正式批准、120m²原始CAD provenance缺失、真实供应商证明/规格及生产runtime未验证。G3继续BLOCKED；不重开G0形态/ABCDE。 |
 | G3 通用生成与几何 | 待G2放行 | BLOCKED | 多边界、120m²及固定回归集 |
 | G4 五图独立视觉 | 待G3放行 | BLOCKED | 逐图用户视觉批准 |
 | G5 加工与施工图 | 待G4放行 | BLOCKED | 单块/批量加工、编号大样DXF统计一致 |
