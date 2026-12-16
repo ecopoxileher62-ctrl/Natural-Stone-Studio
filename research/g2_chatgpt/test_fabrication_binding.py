@@ -185,6 +185,20 @@ class G205GenerationBindingTests(unittest.TestCase):
         with self.assertRaises(FabricationBindingError):
             validate_generation_fabrication_binding(request, result)
 
+    def test_resigned_tamper_is_rejected_against_registered_request_hash(self):
+        from fabrication_binding import jcs_sha256
+        request, result = self.make_pair()
+        registered = request["request_sha256"]
+        request["payload"]["fabrication"]["stock_specs"][0]["length_mm"] = 2401
+        unsigned = {k: v for k, v in request.items() if k != "request_sha256"}
+        request["request_sha256"] = jcs_sha256(unsigned)
+        result["request_sha256"] = request["request_sha256"]
+        result["payload"]["input_binding"]["request_sha256"] = request["request_sha256"]
+        with self.assertRaises(FabricationBindingError):
+            validate_generation_fabrication_binding(
+                request, result, registered_request_sha256=registered
+            )
+
     def test_result_hash_echo_mismatch_is_rejected(self):
         request, result = self.make_pair()
         result["payload"]["input_binding"]["request_sha256"] = "c" * 64
@@ -232,6 +246,17 @@ class G205PieceFitBindingTests(unittest.TestCase):
         bound = validate_piece_fit_binding(request, result)
         self.assertEqual(bound["piece_fit_status"], "PASS")
         self.assertEqual(bound["stock_ids"], ["STOCK-01"])
+
+    def test_piece_fit_stock_must_match_generation_stock_spec(self):
+        request, result = self.make_pair()
+        source = complete_stock()
+        request["payload"]["stock_specs"][0]["usable_width_mm"] = 560
+        request["request_sha256"] = __import__("fabrication_binding").jcs_sha256({
+            k: v for k, v in request.items() if k != "request_sha256"
+        })
+        result["request_sha256"] = request["request_sha256"]
+        with self.assertRaises(FabricationBindingError):
+            validate_piece_fit_binding(request, result, fabrication_stock_specs=[source])
 
     def test_policy_stock_kerf_conflict_rejected(self):
         request, result = self.make_pair()
@@ -398,6 +423,13 @@ class G205FabricationGateTests(unittest.TestCase):
         result["payload"]["fabrication_spec_revision"] = 8
         with self.assertRaises(FabricationBindingError):
             validate_fabrication_gate_binding(request, result)
+
+    def test_fabrication_gate_must_match_registered_generation_revision(self):
+        request, result = self.make_pair()
+        with self.assertRaises(FabricationBindingError):
+            validate_fabrication_gate_binding(
+                request, result, expected_fabrication_spec_revision=8
+            )
 
 
 if __name__ == "__main__":

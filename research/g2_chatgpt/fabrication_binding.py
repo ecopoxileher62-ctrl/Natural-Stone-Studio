@@ -82,7 +82,7 @@ def make_result_envelope(request: dict, payload: dict, *, status: str = "complet
     }
 
 
-def verify_envelope_pair(request: dict, result: dict) -> dict:
+def verify_envelope_pair(request: dict, result: dict, *, registered_request_sha256: str | None = None) -> dict:
     _validate(REQUEST_ENVELOPE_SCHEMA, request, "request envelope")
     _validate(RESULT_ENVELOPE_SCHEMA, result, "result envelope")
     if result["status"] != "completed":
@@ -97,6 +97,8 @@ def verify_envelope_pair(request: dict, result: dict) -> dict:
     recomputed = jcs_sha256(unsigned)
     if request["request_sha256"].lower() != recomputed:
         raise FabricationBindingError("request_sha256 does not match RFC 8785 request bytes")
+    if registered_request_sha256 is not None and recomputed != registered_request_sha256.lower():
+        raise FabricationBindingError("request does not match the immutable registered request hash")
     return {
         "request_id": request["request_id"],
         "operation": request["operation"],
@@ -136,6 +138,32 @@ def _unique_stock_map(stock_specs: list[dict], label: str) -> dict[str, dict]:
             raise FabricationBindingError(f"{label}: duplicate stock_id {stock_id}")
         result[stock_id] = stock
     return result
+
+
+BOUND_STOCK_FIELDS = (
+    "length_mm", "width_mm", "height_mm", "usable_length_mm", "usable_width_mm",
+    "usable_height_mm", "quantity_available", "kerf_mm", "allowance_mm",
+    "finished_thickness_mm", "process", "cutting_directions", "allow_rotation", "allow_mirror",
+)
+
+
+def _assert_stock_specs_match(
+    operation_stock_specs: list[dict],
+    fabrication_stock_specs: list[dict],
+    label: str,
+) -> None:
+    operation = _unique_stock_map(operation_stock_specs, f"{label}.operation_stock_specs")
+    fabrication = _unique_stock_map(fabrication_stock_specs, f"{label}.fabrication_stock_specs")
+    if set(operation) != set(fabrication):
+        raise FabricationBindingError(f"{label}: stock IDs differ from the generation fabrication specification")
+    for stock_id, stock in operation.items():
+        for field in BOUND_STOCK_FIELDS:
+            if stock.get(field) != fabrication[stock_id].get(field):
+                raise FabricationBindingError(f"{label}/{stock_id}: stock field changed after generation binding: {field}")
+        if stock.get("usable_outline") is not None:
+            raise FabricationBindingError(
+                f"{label}/{stock_id}: usable_outline is not expressible in G1 generation stockSpec v1.0"
+            )
 
 
 def _vendor_evidence_valid(stock: dict, evidence: dict | None) -> bool:
@@ -343,8 +371,11 @@ def validate_generation_fabrication_binding(
     result: dict,
     *,
     vendor_evidence_by_stock: dict[str, dict] | None = None,
+    registered_request_sha256: str | None = None,
 ) -> dict:
-    envelope = verify_envelope_pair(request, result)
+    envelope = verify_envelope_pair(
+        request, result, registered_request_sha256=registered_request_sha256
+    )
     if envelope["operation"] != "generate":
         raise FabricationBindingError("Expected generate request/result pair")
     _validate(GENERATION_REQUEST_SCHEMA, request["payload"], "generation request")
@@ -405,8 +436,16 @@ def validate_generation_fabrication_binding(
     }
 
 
-def _operation_pair(request: dict, result: dict, operation: str) -> tuple[dict, dict, dict]:
-    envelope = verify_envelope_pair(request, result)
+def _operation_pair(
+    request: dict,
+    result: dict,
+    operation: str,
+    *,
+    registered_request_sha256: str | None = None,
+) -> tuple[dict, dict, dict]:
+    envelope = verify_envelope_pair(
+        request, result, registered_request_sha256=registered_request_sha256
+    )
     if envelope["operation"] != operation:
         raise FabricationBindingError(f"Expected {operation} request/result pair")
     _validate_operation_payload(operation, "request", request["payload"])
@@ -415,8 +454,19 @@ def _operation_pair(request: dict, result: dict, operation: str) -> tuple[dict, 
     return envelope, request["payload"], result["payload"]
 
 
-def validate_piece_fit_binding(request: dict, result: dict) -> dict:
-    envelope, req, out = _operation_pair(request, result, "evaluate_piece_fit")
+def validate_piece_fit_binding(
+    request: dict,
+    result: dict,
+    *,
+    fabrication_stock_specs: list[dict] | None = None,
+    registered_request_sha256: str | None = None,
+) -> dict:
+    envelope, req, out = _operation_pair(
+        request, result, "evaluate_piece_fit",
+        registered_request_sha256=registered_request_sha256,
+    )
+    if fabrication_stock_specs is not None:
+        _assert_stock_specs_match(req["stock_specs"], fabrication_stock_specs, "piece_fit")
     if req["face_id"] != out["face_id"]:
         raise FabricationBindingError("piece-fit face_id mismatch")
     stocks = _unique_stock_map(req["stock_specs"], "evaluate_piece_fit.stock_specs")
@@ -488,8 +538,12 @@ def validate_3d_cut_binding(
     result: dict,
     *,
     stock_specs: list[dict] | None = None,
+    registered_request_sha256: str | None = None,
 ) -> dict:
-    envelope, req, out = _operation_pair(request, result, "evaluate_3d_cut")
+    envelope, req, out = _operation_pair(
+        request, result, "evaluate_3d_cut",
+        registered_request_sha256=registered_request_sha256,
+    )
     if req["face_id"] != out["face_id"] or req["stock_id"] != out["stock_id"]:
         raise FabricationBindingError("3D-cut face_id/stock_id mismatch")
     if stock_specs is None:
@@ -552,24 +606,15 @@ def validate_nest_batch_binding(
     result: dict,
     *,
     fabrication_stock_specs: list[dict] | None = None,
+    registered_request_sha256: str | None = None,
 ) -> dict:
-    envelope, req, out = _operation_pair(request, result, "nest_batch")
+    envelope, req, out = _operation_pair(
+        request, result, "nest_batch",
+        registered_request_sha256=registered_request_sha256,
+    )
     inventory = _unique_stock_map(req["stock_inventory"], "nest_batch.stock_inventory")
     if fabrication_stock_specs is not None:
-        source = _unique_stock_map(fabrication_stock_specs, "fabrication.stock_specs")
-        if set(source) != set(inventory):
-            raise FabricationBindingError("nest inventory stock IDs differ from generation fabrication stock IDs")
-        fields = (
-            "length_mm", "width_mm", "height_mm", "usable_length_mm", "usable_width_mm",
-            "usable_height_mm", "quantity_available", "kerf_mm", "allowance_mm",
-            "finished_thickness_mm", "process", "cutting_directions", "allow_rotation", "allow_mirror",
-        )
-        for stock_id, stock in inventory.items():
-            for field in fields:
-                if stock.get(field) != source[stock_id].get(field):
-                    raise FabricationBindingError(f"{stock_id}: nesting inventory changed bound field {field}")
-            if stock.get("usable_outline") is not None:
-                raise FabricationBindingError("usable_outline cannot be bound to generation stockSpec in G1 v1.0")
+        _assert_stock_specs_match(req["stock_inventory"], fabrication_stock_specs, "nest_batch")
     policy = req["nesting_policy"]
     usage = {}
     for row in out["inventory_usage"]:
@@ -649,10 +694,17 @@ def validate_fabrication_gate_binding(
     result: dict,
     *,
     vendor_data_status: str = "NOT VERIFIED",
+    expected_fabrication_spec_revision: int | None = None,
+    registered_request_sha256: str | None = None,
 ) -> dict:
-    envelope, req, out = _operation_pair(request, result, "validate_fabrication")
+    envelope, req, out = _operation_pair(
+        request, result, "validate_fabrication",
+        registered_request_sha256=registered_request_sha256,
+    )
     if req["fabrication_spec_revision"] != out["fabrication_spec_revision"]:
         raise FabricationBindingError("fabrication_spec_revision mismatch")
+    if expected_fabrication_spec_revision is not None and req["fabrication_spec_revision"] != expected_fabrication_spec_revision:
+        raise FabricationBindingError("validate_fabrication request is not bound to the registered generation spec revision")
     required = set(req["required_subchecks"])
     gate_map = {
         "piece_fit_2d": ("piece_fit_report_ids", "piece_fit_gate"),
