@@ -1,0 +1,24 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-03",
+  "task": "G2 generation-request strict format binding correction",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "issue": 61,
+  "base_sha": "3843e577d1f578499cb5b7d0bf409ffe37a431a3",
+  "timestamp": "2026-12-16T05:39:50.153Z",
+  "timestamp_utc": "2026-12-16T05:39:50.153Z",
+  "summary": "Fix the G2 archive adapter's diagnostic generation request so style.profile_id is a deterministic UUID derived from the verified source-image SHA rather than the style key A/B/etc.; enable JSON Schema FormatChecker for generated generation requests and results.",
+  "files": [
+    "research/g2_chatgpt/g0_bridge.py",
+    "research/g2_chatgpt/test_g0_bridge.py",
+    "development/updates/G2-CHATGPT-Chat-32.json"
+  ],
+  "validation": [
+    "The frozen G1 generation-request schema requires style.profile_id format=uuid. The prior adapter incorrectly copied the human-readable G0 style key (for example 'A') into that field; Draft202012Validator without FormatChecker had failed to catch it.",
+    "The adapter now derives a stable UUIDv5 profile ID from the verified source-image SHA-256 and preserves the original image digest in source_image_sha256.",
+    "Dynamic generation-request and generation-result bridge tests now use FormatChecker, so UUID and other declared formats are enforced.",
+    "This is a G2 contract binding fix only; no G0 generator, source assets, G1 schemas or production tolerances changed.",
+    "Follow-up CI is pending; no PASS is claimed for this correction yet."
+  ]
+}
