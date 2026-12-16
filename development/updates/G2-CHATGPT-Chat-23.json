@@ -2,25 +2,32 @@
   "author_name": "ChatGPT",
   "endpoint": "ChatGPT / Chat",
   "session_id": "ChatGPT-Chat-G2-20261216-03",
-  "task": "G2 native CAD to G1 validate_boundary diagnostic runtime",
+  "task": "G2 worker-side native CAD source re-evaluation hardening",
   "branch": "chatgpt/g2-core-20261216",
   "issue": 61,
-  "base_sha": "3843e577d1f578499cb5b7d0bf409ffe37a431a3",
-  "timestamp": "2026-12-16",
-  "summary": "Add a real local G1 NDJSON capabilities/validate_boundary worker and subprocess regression using the four original ARC/SPLINE/bulge/hole CAD inputs, their hash-verified archived G0 outputs, complete source spans, and topology audits. The worker explicitly refuses generate and keeps candidate tolerance results at needs_review.",
+  "base_sha": "037fce9c56d6dbc26c0c2b62715e275b0295e6e7",
+  "timestamp": "2026-12-16T06:55:00Z",
+  "summary": "Hardened the local G1 validate_boundary worker so complete source mappings are independently re-evaluated inside the worker against hash-pinned original CAD bytes; added adversarial tests that rehash forged chord-error and affine-transform payloads and expect worker rejection. Updated runtime README, G2 report/plan, handoff, next-actions, task board and project state. CI pending.",
   "files": [
     "research/g2_chatgpt/native_boundary_runtime.py",
     "research/g2_chatgpt/test_native_boundary_runtime.py",
     "research/g2_chatgpt/README.md",
+    "development/records/G2-CHATGPT/G2-06-INTEGRATED-REGRESSION-REPORT.md",
+    "development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md",
+    "HANDOFF.md",
+    "development/NEXT-ACTIONS.json",
+    "TASK-BOARD.md",
+    "governance/PROJECT-STATE.json",
     "development/updates/G2-CHATGPT-Chat-23.json"
   ],
   "validation": [
-    "The new runtime validates G1 request/result and async accepted/event/terminal envelopes, RFC 8785 request digest, source entity/span mappings, ring closure, self-intersection, duplicate boundary segments and hole containment.",
-    "Four original G0-LIVE-REGION CAD inputs are independently re-read through native_curve_audit and correlated to the same G0 geometry input_sha256; archived G0 face/seam topology is audited without generator invocation.",
-    "The worker advertises only capabilities and validate_boundary. It returns needs_review for candidate precision and fails generate with OPERATION_NOT_SUPPORTED; it does not mock or invoke G0 generation.",
-    "Added 7 tests including four native CAD cases through a separate Python worker process, capabilities non-promotion, unsupported generate, incomplete mapping, self-intersection, stale request digest and candidate policy non-promotion.",
-    "GitHub Actions for the new runtime tests is pending; no PASS is claimed yet.",
-    "No G0 generator invocation, no ABCDE regeneration, no G0/G1 frozen source/schema/asset modification, no production tolerance approval and no vendor stock claim."
+    "The worker resolves source_asset_sha256 only against immutable G0-LIVE-REGION curve-members catalogue, reopens exact source DXF from archived ZIP, verifies source SHA, and independently regenerates source entities/spans, affine transform, per-chord mappings and chord-error evidence.",
+    "Complete source payload fields are compared using RFC 8785 JCS canonical bytes; unknown source hashes or mismatched source mappings fail closed with a correlated failed terminal.",
+    "Two adversarial tests alter a chord-error value or affine transform and recompute a valid outer request digest; worker-side native re-evaluation must still reject both.",
+    "Incomplete source mappings remain needs_review and are not promoted.",
+    "The resolver is intentionally limited to four fixed diagnostic CAD sources (ARC/SPLINE/bulge/hole); no arbitrary managed-asset resolver or production generate operation is claimed.",
+    "No G0 generator invocation, no ABCDE regeneration, no G0/G1 frozen asset/schema changes and no production tolerance approval.",
+    "CI for this extension is pending; no PASS claimed."
   ],
-  "timestamp_utc": "2026-12-16"
+  "timestamp_utc": "2026-12-16T06:55:00Z"
 }
