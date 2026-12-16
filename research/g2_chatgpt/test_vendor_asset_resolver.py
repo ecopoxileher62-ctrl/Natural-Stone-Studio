@@ -192,6 +192,70 @@ class NSSAssetResolverTests(unittest.TestCase):
                 NSSAssetResolver(root, expected_manifest_sha256=sha256(raw).hexdigest())
         self.assertEqual(caught.exception.code, "DUPLICATE_ASSET_URI")
 
+    def test_resolves_source_cad_by_exact_sha_and_kind(self):
+        source_bytes = b"0\nSECTION\n2\nHEADER\n0\nENDSEC\n0\nEOF\n"
+        with tempfile.TemporaryDirectory(prefix="nss-source-assets-") as temporary:
+            root = Path(temporary)
+            manifest_sha, asset_sha = create_store(
+                root,
+                content=source_bytes,
+                relative_path="cad/input.dxf",
+                asset_uri="nss-asset://project-source/input.dxf",
+                asset_kind="source_cad",
+            )
+            resolver = NSSAssetResolver(root, expected_manifest_sha256=manifest_sha)
+            asset = resolver.resolve_asset_by_sha256(asset_sha, expected_asset_kind="source_cad")
+        self.assertEqual(asset.content, source_bytes)
+        self.assertEqual(asset.asset_kind, "source_cad")
+        self.assertEqual(asset.sha256, asset_sha)
+
+    def test_sha_lookup_does_not_cross_asset_kinds(self):
+        source_bytes = b"source cad bytes"
+        with tempfile.TemporaryDirectory(prefix="nss-source-assets-") as temporary:
+            root = Path(temporary)
+            manifest_sha, asset_sha = create_store(
+                root,
+                content=source_bytes,
+                relative_path="vendor/spec.pdf",
+                asset_uri="nss-asset://vendor/spec.pdf",
+                asset_kind="supplier_stock_specification",
+            )
+            resolver = NSSAssetResolver(root, expected_manifest_sha256=manifest_sha)
+            with self.assertRaises(AssetResolutionError) as caught:
+                resolver.resolve_asset_by_sha256(asset_sha, expected_asset_kind="source_cad")
+        self.assertEqual(caught.exception.code, "ASSET_SHA_NOT_REGISTERED")
+
+    def test_sha_lookup_rejects_ambiguous_same_kind_assets(self):
+        source_bytes = b"identical source cad bytes"
+        digest = sha256(source_bytes).hexdigest()
+        entries = [
+            {
+                "uri": "nss-asset://project-a/input.dxf",
+                "relative_path": "cad/a.dxf",
+                "sha256": digest,
+                "media_type": "application/dxf",
+                "asset_kind": "source_cad",
+            },
+            {
+                "uri": "nss-asset://project-b/input.dxf",
+                "relative_path": "cad/b.dxf",
+                "sha256": digest,
+                "media_type": "application/dxf",
+                "asset_kind": "source_cad",
+            },
+        ]
+        with tempfile.TemporaryDirectory(prefix="nss-source-assets-") as temporary:
+            root = Path(temporary)
+            (root / "cad").mkdir()
+            (root / "cad" / "a.dxf").write_bytes(source_bytes)
+            (root / "cad" / "b.dxf").write_bytes(source_bytes)
+            raw = json.dumps({"schema_version": "1.0", "assets": entries}, sort_keys=True, separators=(",", ":")).encode("utf-8")
+            (root / "asset-manifest.json").write_bytes(raw)
+            resolver = NSSAssetResolver(root, expected_manifest_sha256=sha256(raw).hexdigest())
+            with self.assertRaises(AssetResolutionError) as caught:
+                resolver.resolve_asset_by_sha256(digest, expected_asset_kind="source_cad")
+        self.assertEqual(caught.exception.code, "AMBIGUOUS_ASSET_SHA")
+
     def test_duplicate_manifest_json_keys_are_rejected(self):
         with tempfile.TemporaryDirectory(prefix="nss-asset-store-") as temporary:
             root = Path(temporary)

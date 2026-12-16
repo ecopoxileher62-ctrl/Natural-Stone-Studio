@@ -271,3 +271,46 @@ class NSSAssetResolver:
             expected_sha256=expected_sha256,
             expected_asset_kind=expected_asset_kind,
         ).content
+
+    def resolve_asset_by_sha256(
+        self,
+        expected_sha256: str,
+        *,
+        expected_asset_kind: str,
+    ) -> ResolvedAsset:
+        """Resolve one unique registered asset by exact digest and asset kind."""
+        if not isinstance(expected_sha256, str) or not HEX64.fullmatch(expected_sha256):
+            raise AssetResolutionError("INVALID_EXPECTED_ASSET_SHA", "a 64-hex expected asset SHA-256 is required")
+        if not isinstance(expected_asset_kind, str) or not expected_asset_kind.strip():
+            raise AssetResolutionError("INVALID_EXPECTED_ASSET_KIND", "expected asset kind is required")
+        digest = expected_sha256.lower()
+        matches = [
+            uri for uri, entry in self._entries.items()
+            if entry["sha256"] == digest and entry["asset_kind"] == expected_asset_kind
+        ]
+        if not matches:
+            raise AssetResolutionError(
+                "ASSET_SHA_NOT_REGISTERED",
+                "no asset of the requested kind matches the exact SHA-256",
+            )
+        if len(matches) != 1:
+            raise AssetResolutionError(
+                "AMBIGUOUS_ASSET_SHA",
+                "more than one managed asset URI has the requested SHA-256 and asset kind",
+            )
+        return self.resolve_asset(
+            matches[0],
+            expected_sha256=digest,
+            expected_asset_kind=expected_asset_kind,
+        )
+
+    def resolve_bytes_by_sha256(
+        self,
+        expected_sha256: str,
+        *,
+        expected_asset_kind: str,
+    ) -> bytes:
+        return self.resolve_asset_by_sha256(
+            expected_sha256,
+            expected_asset_kind=expected_asset_kind,
+        ).content

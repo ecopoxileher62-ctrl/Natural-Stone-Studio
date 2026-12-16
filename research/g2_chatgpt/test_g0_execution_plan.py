@@ -1,11 +1,18 @@
 from copy import deepcopy
+from hashlib import sha256
 import json
+from pathlib import Path
+import tempfile
 import unittest
 import uuid
 
 from fabrication_binding import make_request_envelope
 from native_boundary_runtime import build_native_generation_request
-from g0_execution_plan import G0ExecutionPlanError, plan_g0_execution, _read_json, G0_FIVE
+from vendor_asset_resolver import NSSAssetResolver
+from g0_execution_plan import (
+    G0ExecutionPlanError, plan_g0_execution, _read_json, G0_FIVE,
+    read_source_asset_bytes, resolve_source_asset,
+)
 
 
 class G2FrozenG0ExecutionPlanTests(unittest.TestCase):
@@ -16,6 +23,85 @@ class G2FrozenG0ExecutionPlanTests(unittest.TestCase):
 
     def _rebuild(self, payload):
         return make_request_envelope("generate", payload, self.envelope["request_id"])
+
+    def _build_managed_source_resolver(self, root, source_bytes, *, asset_kind="source_cad", duplicate=False):
+        (root / "cad").mkdir(parents=True, exist_ok=True)
+        (root / "cad" / "arc.dxf").write_bytes(source_bytes)
+        uri = "nss-asset://project-source/arc.dxf"
+        entries = [{
+            "uri": uri,
+            "relative_path": "cad/arc.dxf",
+            "sha256": sha256(source_bytes).hexdigest(),
+            "media_type": "application/dxf",
+            "asset_kind": asset_kind,
+        }]
+        if duplicate:
+            (root / "cad" / "arc-copy.dxf").write_bytes(source_bytes)
+            entries.append({
+                "uri": "nss-asset://project-source/arc-copy.dxf",
+                "relative_path": "cad/arc-copy.dxf",
+                "sha256": sha256(source_bytes).hexdigest(),
+                "media_type": "application/dxf",
+                "asset_kind": asset_kind,
+            })
+        raw = json.dumps(
+            {"schema_version": "1.0", "assets": entries},
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("utf-8")
+        (root / "asset-manifest.json").write_bytes(raw)
+        return NSSAssetResolver(root, expected_manifest_sha256=sha256(raw).hexdigest())
+
+    def test_managed_source_cad_resolves_by_exact_sha_into_g0_preflight(self):
+        _, original_bytes = read_source_asset_bytes(self.evidence["source_sha256"])
+        with tempfile.TemporaryDirectory(prefix="nss-g0-managed-source-") as temporary:
+            resolver = self._build_managed_source_resolver(Path(temporary), original_bytes)
+            reference = resolve_source_asset(self.evidence["source_sha256"], asset_resolver=resolver)
+            resolved_reference, resolved_bytes = read_source_asset_bytes(
+                self.evidence["source_sha256"],
+                asset_resolver=resolver,
+            )
+            plan = plan_g0_execution(self.envelope, source_asset_resolver=resolver)
+        self.assertEqual(reference["asset_store"], "NSS_MANAGED_ASSET_STORE")
+        self.assertEqual(reference["asset_kind"], "source_cad")
+        self.assertEqual(reference["source_sha256"], self.evidence["source_sha256"])
+        self.assertEqual(reference["asset_uri"], "nss-asset://project-source/arc.dxf")
+        self.assertEqual(resolved_reference, reference)
+        self.assertEqual(resolved_bytes, original_bytes)
+        self.assertEqual(plan["source_asset"], reference)
+        self.assertFalse(plan["generator_invoked"])
+        self.assertFalse(plan["production_ready"])
+
+    def test_managed_source_cad_does_not_fall_back_to_frozen_fixture_archive(self):
+        with tempfile.TemporaryDirectory(prefix="nss-g0-managed-source-") as temporary:
+            root = Path(temporary)
+            root.mkdir(exist_ok=True)
+            raw = json.dumps({"schema_version": "1.0", "assets": []}, sort_keys=True, separators=(",", ":")).encode("utf-8")
+            (root / "asset-manifest.json").write_bytes(raw)
+            resolver = NSSAssetResolver(root, expected_manifest_sha256=sha256(raw).hexdigest())
+            with self.assertRaises(G0ExecutionPlanError) as caught:
+                resolve_source_asset(self.evidence["source_sha256"], asset_resolver=resolver)
+        self.assertEqual(caught.exception.code, "SOURCE_ASSET_NOT_FOUND")
+
+    def test_managed_source_cad_requires_source_cad_asset_kind(self):
+        _, original_bytes = read_source_asset_bytes(self.evidence["source_sha256"])
+        with tempfile.TemporaryDirectory(prefix="nss-g0-managed-source-") as temporary:
+            resolver = self._build_managed_source_resolver(
+                Path(temporary), original_bytes, asset_kind="supplier_stock_specification"
+            )
+            with self.assertRaises(G0ExecutionPlanError) as caught:
+                resolve_source_asset(self.evidence["source_sha256"], asset_resolver=resolver)
+        self.assertEqual(caught.exception.code, "SOURCE_ASSET_NOT_FOUND")
+
+    def test_managed_source_cad_ambiguous_sha_is_rejected(self):
+        _, original_bytes = read_source_asset_bytes(self.evidence["source_sha256"])
+        with tempfile.TemporaryDirectory(prefix="nss-g0-managed-source-") as temporary:
+            resolver = self._build_managed_source_resolver(
+                Path(temporary), original_bytes, duplicate=True
+            )
+            with self.assertRaises(G0ExecutionPlanError) as caught:
+                resolve_source_asset(self.evidence["source_sha256"], asset_resolver=resolver)
+        self.assertEqual(caught.exception.code, "SOURCE_ASSET_AMBIGUOUS")
 
     def test_original_native_cad_sha_and_style_profile_resolve(self):
         self.assertEqual(self.plan["source_asset"]["source_sha256"], self.evidence["source_sha256"])

@@ -15,6 +15,7 @@ import math
 from pathlib import Path
 import uuid
 from zipfile import ZipFile
+from typing import Any
 
 import rfc8785
 from jsonschema import Draft202012Validator, FormatChecker
@@ -63,14 +64,59 @@ def _verify_envelope(envelope: dict) -> None:
     _validate(payload_schema, envelope["payload"], "G1 generation request payload")
 
 
-def resolve_source_asset(source_sha256: str) -> dict:
-    """Resolve a SHA-256 only from the frozen G0 native-CAD source archives."""
+def _resolve_managed_source_asset(source_sha256: str, asset_resolver: Any):
+    resolver = getattr(asset_resolver, "resolve_asset_by_sha256", None)
+    if not callable(resolver):
+        raise G0ExecutionPlanError(
+            "ASSET_RESOLVER_INVALID",
+            "source asset resolver must expose resolve_asset_by_sha256(sha256, expected_asset_kind='source_cad')",
+        )
+    try:
+        asset = resolver(source_sha256, expected_asset_kind="source_cad")
+    except (OSError, ValueError) as exc:
+        resolver_code = getattr(exc, "code", "")
+        if resolver_code == "AMBIGUOUS_ASSET_SHA":
+            code = "SOURCE_ASSET_AMBIGUOUS"
+        elif resolver_code == "ASSET_HASH_MISMATCH":
+            code = "SOURCE_ASSET_HASH_MISMATCH"
+        else:
+            code = "SOURCE_ASSET_NOT_FOUND"
+        raise G0ExecutionPlanError(code, f"managed source CAD resolution failed: {resolver_code or type(exc).__name__}") from exc
+    actual = getattr(asset, "sha256", None)
+    if not isinstance(actual, str) or actual.lower() != source_sha256.lower():
+        raise G0ExecutionPlanError("SOURCE_ASSET_HASH_MISMATCH", "managed source CAD resolver returned a different SHA-256")
+    if getattr(asset, "asset_kind", None) != "source_cad":
+        raise G0ExecutionPlanError("SOURCE_ASSET_KIND_MISMATCH", "managed asset is not registered as source_cad")
+    return asset
+
+
+def _managed_source_asset_reference(asset: Any) -> dict:
+    return {
+        "source_sha256": asset.sha256,
+        "asset_store": "NSS_MANAGED_ASSET_STORE",
+        "asset_uri": asset.uri,
+        "asset_kind": asset.asset_kind,
+        "media_type": asset.media_type,
+        "size_bytes": asset.size_bytes,
+    }
+
+
+def resolve_source_asset(source_sha256: str, *, asset_resolver: Any | None = None) -> dict:
+    """Resolve exact source bytes from a managed store or the frozen G0 archives.
+
+    When a managed resolver is supplied, it is authoritative: failure does not
+    fall back to the frozen fixture archives.
+    """
     if not isinstance(source_sha256, str) or len(source_sha256) != 64:
         raise G0ExecutionPlanError("INVALID_SOURCE_SHA", "source_asset_sha256 must be 64 hexadecimal characters")
     try:
         int(source_sha256, 16)
     except ValueError as exc:
         raise G0ExecutionPlanError("INVALID_SOURCE_SHA", "source_asset_sha256 is not hexadecimal") from exc
+
+    if asset_resolver is not None:
+        asset = _resolve_managed_source_asset(source_sha256.lower(), asset_resolver)
+        return _managed_source_asset_reference(asset)
 
     manifest = _read_json(G0 / "curve-members.json")
     matching_members = [member for member, digest in manifest.items() if digest.lower() == source_sha256.lower()]
@@ -99,8 +145,22 @@ def resolve_source_asset(source_sha256: str) -> dict:
     raise G0ExecutionPlanError("SOURCE_ASSET_NOT_FOUND", "Manifest entry exists but no frozen archive contains the matching bytes")
 
 
-def read_source_asset_bytes(source_sha256: str) -> tuple[dict, bytes]:
-    """Return exact verified source bytes for a previously resolved SHA."""
+def read_source_asset_bytes(
+    source_sha256: str,
+    *,
+    asset_resolver: Any | None = None,
+) -> tuple[dict, bytes]:
+    """Return exact verified source bytes from the selected managed or frozen store."""
+    if asset_resolver is not None:
+        asset = _resolve_managed_source_asset(source_sha256, asset_resolver)
+        payload = getattr(asset, "content", None)
+        if not isinstance(payload, (bytes, bytearray)) or not payload:
+            raise G0ExecutionPlanError("SOURCE_ASSET_BYTES_MISSING", "managed source CAD resolver returned no original bytes")
+        actual = sha256(bytes(payload)).hexdigest()
+        if actual.lower() != source_sha256.lower():
+            raise G0ExecutionPlanError("SOURCE_ASSET_HASH_MISMATCH", "managed source CAD bytes changed after resolution")
+        return _managed_source_asset_reference(asset), bytes(payload)
+
     reference = resolve_source_asset(source_sha256)
     archive_path = G0 / reference["archive"]
     with ZipFile(archive_path) as archive:
@@ -201,7 +261,7 @@ def _stock_net(payload: dict) -> tuple[tuple[float, float], str]:
     return (max(length, width), min(length, width)), "REQUEST_STOCK_SPEC_USABLE_NET"
 
 
-def plan_g0_execution(envelope: dict) -> dict:
+def plan_g0_execution(envelope: dict, *, source_asset_resolver: Any | None = None) -> dict:
     _verify_envelope(envelope)
     payload = envelope["payload"]
     diagnostic_only = bool(payload["parameters"]["diagnostic_only"])
@@ -214,7 +274,7 @@ def plan_g0_execution(envelope: dict) -> dict:
         if key not in APPROVED_TOLERANCE_POLICIES:
             raise G0ExecutionPlanError("TOLERANCE_POLICY_NOT_REGISTERED", "No approved production tolerance policy is registered for this policy_id/version")
 
-    source = resolve_source_asset(payload["boundary"]["source_asset_sha256"])
+    source = resolve_source_asset(payload["boundary"]["source_asset_sha256"], asset_resolver=source_asset_resolver)
     style = resolve_style_profile(payload["style"])
     area = _boundary_area_mm2(payload["boundary"])
     raw_count = area * style["baseline_piece_count"] / style["baseline_area_mm2"]
