@@ -1,0 +1,90 @@
+{
+  "task": "G2-12 prerequisite source-provenance recovery audit",
+  "date": "2026-12-16",
+  "scope": "Search for the original CAD input corresponding to the archived G0-FIVE-JUNCTIONS A-120m2-seed23 output; distinguish it from other 120sqm fixtures.",
+  "searched": {
+    "github_repository": "ecopoxileher62-ctrl/Natural-Stone-Studio",
+    "github_paths": [
+      "development/records/G0-FIVE-JUNCTIONS/large/",
+      "development/records/G0-EDGE/120/",
+      "development/records/AB-VISUAL-RESTORE/",
+      "development/records/G0-LIVE-REGION/"
+    ],
+    "library_search_terms": [
+      "A-120m2",
+      "A-120m2-seed23",
+      "A-120m2-seed1022",
+      "16766",
+      "7153",
+      "120sqm original CAD DXF",
+      "December 8 handoff"
+    ],
+    "archives_inspected": [
+      {
+        "library_path": "/碎拼软件开发/02_开发检查点/候选开发包/Natural-Stone-Studio-Codex-Handoff-20261208.zip",
+        "bytes": 279512487,
+        "sha256": "5bfc5a6512542238fbe356b0ebf293cc8803e05e3d44deb2210170b3e0628c2c"
+      },
+      {
+        "library_path": "/碎拼软件开发/NSS-A-120sqm-frozen-baseline.zip",
+        "bytes": 5080660,
+        "sha256": "0e60f0f40c03dba9fc8e4790396c3cf06749fce475aecb4fc7200e1df5888b8a"
+      }
+    ]
+  },
+  "partial_recovery": {
+    "name": "m9_07_120sqm_outline.dxf",
+    "library_archive_path": "/碎拼软件开发/02_开发检查点/候选开发包/Natural-Stone-Studio-Codex-Handoff-20261208.zip",
+    "archive_member": "Natural-Stone-Studio-Codex-Handoff/source/examples/m9_07_120sqm_outline.dxf",
+    "bytes": 15456,
+    "sha256": "58f1e4b856f9778d9f917e8a5b12ad255ce7f325387750c1a96e8f8fe3dff2d0",
+    "units": "mm",
+    "entities": "one closed LWPOLYLINE on layer 0",
+    "vertices": 4,
+    "bounds_mm": [
+      0,
+      0,
+      12000,
+      10000
+    ],
+    "area_mm2": 120000000,
+    "matching_frozen_baseline_output": {
+      "library_archive": "/碎拼软件开发/NSS-A-120sqm-frozen-baseline.zip",
+      "output_member": "review-candidate.dxf",
+      "output_dxf_bytes": 3156637,
+      "output_dxf_sha256": "02bf314df76709f1fa7830d88e944e51ec2772354579f1869224b22e3528c831",
+      "external_boundary_layer": "0A-景观主线",
+      "boundary_entity": "one closed LWPOLYLINE",
+      "polygon_equals_source": true,
+      "symmetric_difference_area_mm2": 0
+    },
+    "disposition": "This is a separate 12000×10000 mm rectangular M9-07 baseline source. It is not the original input for A-120m2-seed23 and must not be substituted for it."
+  },
+  "still_missing": {
+    "target": "Original CAD input/provenance for development/records/G0-FIVE-JUNCTIONS/large/A-120m2-seed23-geometry.json",
+    "available_artifacts": [
+      "A-120m2-seed23-geometry.json",
+      "A-120m2-seed23-report.json",
+      "A-120m2-seed23-construction.dxf",
+      "A-120m2-seed23-network.dxf",
+      "A-120m2-seed23-autocad-readback.json"
+    ],
+    "missing_fields": [
+      "original_input_dxf",
+      "input_sha256",
+      "source_entities",
+      "source_spans",
+      "original_run_manifest"
+    ],
+    "reason": "The AutoCAD readback points to the generated construction.dxf, not the original input. The archived geometry/report do not provide source entities/spans or original input hash. The 12/8 handoff archive contains only the distinct 12000×10000 mm M9-07 rectangle, not a matching 16766×7153 mm source.",
+    "status": "NOT RECOVERED",
+    "generated_output_dimensions_mm": [
+      16766,
+      7153
+    ]
+  },
+  "conflicting_baseline_metadata": {
+    "note": "NSS-A-120sqm-frozen-baseline.zip/frozen-baseline.json describes a frozen A visual baseline, while its report.json still says visual_approval_status=pending_manual_review and automatic_quality_passed=false. Do not use this archive as proof of final visual or production acceptance."
+  },
+  "conclusion": "A separate rectangular 120sqm original CAD was recovered and its external boundary exactly matches the corresponding frozen baseline output. The original CAD for the 16766×7153 mm A-120m2-seed23 output remains missing. Keep production provenance fail-closed; do not reconstruct or relabel a generated DXF as the original CAD."
+}

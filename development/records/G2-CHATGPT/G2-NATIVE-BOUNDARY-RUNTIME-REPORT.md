@@ -184,3 +184,19 @@ Run [#49745858603](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/a
 The full 112-test suite had two failures, both at the strict source-mapping chord-error comparison. Three LINE segments had computed distances between 1.16e-12 and 2.05e-12 mm while the mathematically exact mapping bound was 0.0 mm. This is floating-point distance noise. A numerical representation floor of 1e-10 mm is now applied only to computed values below that floor; no geometric tolerance, candidate policy, schema or G0 source is changed. The next full-head CI run must verify this correction.
 
 Artifact ID `16975225155`, ZIP SHA-256 `6f44e2a6306bed673d421d967a77b8094e79295708631785af884764e8ec3135`. The manifest and exact file hashes are archived in the G2-11 failed-runs record. G2-11 and overall G2 remain NOT VERIFIED; G3 remains BLOCKED.
+
+
+## 15. G2-11 fixed ARC G0→G1 diagnostic integration — DONE/PASS
+
+GitHub Actions [Run #49746629226](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49746629226), commit `b01f3ce479a7c36824ff6cc10e12388df52ee45d`, completed SUCCESS:
+- G2 regression 112/112 PASS; G1 schema and full semantic/source-mapping checks PASS.
+- G0 fixed ARC/style A/seed43/38-piece run invoked once and passed its local gate.
+- 123 source-only request mappings were covered by 144 result segments.
+- 38 faces, 90 unique two-sided seams, 29 boundary edges/nodes; 21 shared-seam endpoints updated by canonical node ID.
+- Maximum boundary node movement 0.009892469947861846 mm, within the 0.01 mm candidate chord-error bound.
+- RFC 8785 request/result binding PASS.
+- Governance integrity, recovery integrity, 30/30 governance tests and attribution 44 logs/101 paths PASS.
+
+The exact run artifact is ID `16974357412`, SHA-256 `5b85c472ceeb6fa181283eaae47a1e6f4270439b9593071bc418479efeebcc78`; see the G2-11 PASS-RUNS manifest.
+
+G2-11 is a fixed diagnostic integration PASS only. Overall G2 remains NOT VERIFIED. Next G2-12 extends the same frozen G0→G1 diagnostic path to SPLINE/bulge/hole fixtures, one invocation each, fixed seed 43, style A and the G2-10 derived counts. No ABCDE regeneration, seed scan or G0 edits.

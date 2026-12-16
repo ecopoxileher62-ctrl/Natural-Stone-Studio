@@ -209,3 +209,26 @@ CI Run #49730563588，commit `eb5e5115b081eae3de937450e15a9ea2537a0049` SUCCESS�
 ## 2026-12-16 G2-07 Worker 来源复核硬化
 
 活动分支 `chatgpt/g2-core-20261216-r2` / PR #70。Worker 已从固定 CAD SHA catalogue 重开原始 DXF，并在 Worker 内重新计算 native spans、参数区间、transform、每弦误差和完整 mappings，再以 JCS 比较请求；两个 adversarial tests 检查重新计算外层 request digest 后仍拒绝伪造 chord error/transform。当前 CI 待执行，未提前宣称通过。该修复仅限四份固定诊断 CAD，不代表通用资产解析或生产 generate。
+
+
+## 2026-12-16 — G2-11 PASS / G2-12 接续
+
+G2-11 固定 ARC 原生 CAD 单次 G0→G1 诊断集成已完成并通过：
+- CI #49746629226，commit `b01f3ce479a7c36824ff6cc10e12388df52ee45d` SUCCESS；
+- G2 112/112、G1 schema/完整语义/来源映射/JCS请求绑定 PASS；
+- G0 单次调用，local gate PASS；38 faces、90 unique two-sided seams；
+- 123 source-only request mappings → 144 result boundary segments；
+- 29 boundary nodes/edges reconciled，21 shared-seam endpoints updated；最大位移0.009892469947861846mm ≤0.01mm；
+- Governance/recovery PASS，governance 30/30，attribution 44 logs / 101 paths PASS。
+
+唯一证据报告：`development/records/G2-CHATGPT/G2-11-FIXED-G0-GENERATION-REPORT.md`；artifact manifest：`G2-11-PASS-RUNS/49746629226/artifact-manifest.json`。这只是固定ARC诊断集成通过，不是生产发布。
+
+### 下一项 G2-12
+
+按 `G2-12-MULTI-FIXTURE-GENERATION-PLAN.md`，扩展到四类原始CAD（ARC/SPLINE/bulge/hole），style A、seed43、预检数量38/37/39/39、1170×570诊断net；每例只调用一次冻结G0，不重试、不扫描seed、不重测ABCDE、不修改G0。每例都要通过G1 source-only boundary、boundary reconciliation、schema/semantic/source mapping、topology/area/JCS，并单独保存artifact。
+
+### 120m² CAD provenance 追溯结果
+
+从Library的2026-12-08 Codex handoff archive找回M9-07矩形12000×10000mm原始CAD（SHA-256 `58f1e4b856f9778d9f917e8a5b12ad255ce7f325387750c1a96e8f8fe3dff2d0`），其外轮廓与对应冻结基准输出完全相同。但这不是A-120m2-seed23（输出尺寸16766×7153mm）的原始输入；该文件仍NOT RECOVERED。禁止将矩形输入冒充seed23来源。完整证据见 `G2-12-120M2-SOURCE-PROVENANCE-AUDIT.md/.json`。
+
+生产容差未批准、A-120m2-seed23原始CAD仍缺、真实厂家stock/height证据仍缺。G2整体NOT VERIFIED，G3继续BLOCKED。G2仍由ChatGPT/Chat直接执行，不委派Codex或WorkBuddy。

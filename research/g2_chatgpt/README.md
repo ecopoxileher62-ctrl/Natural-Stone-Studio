@@ -146,52 +146,32 @@ Two adversarial tests alter a chord-error value or affine transform and recomput
 Run the full G2 suite in CI; no PASS is claimed for this hardening until the current PR head's checks complete.
 
 
-## G2-11 — one fixed G0 diagnostic generation and actual G1 result conversion
+## G2-11 — fixed ARC native-CAD diagnostic generation and G1 result conversion (PASS)
 
-`g0_generation_runtime.py` is called by the local G1 transport worker for one strictly bounded run:
-- Original ARC CAD bytes resolved from the immutable G0 archive by SHA-256.
-- Style A, seed 43, 38 pieces, historical diagnostic net 1170×570 mm.
-- Direct `curve_trial.py --worker` invocation exactly once; no seed recovery or alternate attempts.
-- Worker-side CAD source re-open and native source-span re-evaluation; 257-sample chord error per generated boundary chord.
-- G0 face grades and the G0 `circular_edges` counter are recomputed with the same archived G0 helpers before G1 result conversion.
-- Every native boundary chord becomes one G1 boundary segment with a source-mapping ID; G1 face cycles reference the split segments with correct orientation.
-- RFC 8785 request digest, G1 result schema, result-envelope correlation and topology semantics are checked.
+The G1 worker supports one strictly bounded diagnostic case: original ARC CAD SHA `c70e1f0f650975ea86ce1889e54f1e3fc47b80bfed29128f61f711940ffa8837`, style A, seed 43, 38 pieces, historical 1170×570 mm diagnostic net. It invokes the frozen `curve_trial.py --worker` entry exactly once; no retry, seed search, G0 source edit or production fallback.
 
-The CI test stores the actual source DXF, G0 geometry/report/DXF, G1 request/result/envelope, job messages, source manifest and SHA-256 output index as a workflow artifact named `G2-11-ARC-seed43-<commit>`. The DXF preview image is not used as a visual acceptance reference. All production QA gates remain `NOT VERIFIED`; the historical net is not a vendor specification, and candidate tolerances are not promoted.
+The request boundary is rebuilt from the original native CAD source only. Fresh G0 boundary intervals are mapped onto immutable request chords, result segments may split at generated face contacts, and every request mapping interval must be covered exactly once. The G1 adapter reconciles boundary contacts to the exact request ring through canonical node IDs and updates all incident shared-seam endpoints. Original G0 geometry/report/DXF are preserved separately from `g1-reconciled-geometry.json`.
 
-Run the focused integration test:
+**Final CI:** [Run #49746629226](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49746629226) on commit `b01f3ce479a7c36824ff6cc10e12388df52ee45d` completed SUCCESS:
+- G2 regression 112/112 PASS.
+- G1 schema, full semantic/source-mapping checks and request digest binding PASS.
+- G0 invoked once, return code 0, local quality gate PASS.
+- 38 faces, 90 unique two-sided shared seams, 29 boundary edges, 29 reconciled boundary nodes.
+- 21 shared-seam endpoints updated by canonical node ID.
+- Maximum boundary-node movement 0.009892469947861846 mm, below the 0.01 mm candidate chord-error bound.
+- Governance integrity and recovery integrity PASS; governance tests 30/30 PASS; named attribution 44 logs / 101 changed paths PASS.
 
-```bash
-python3 -m unittest research.g2_chatgpt.test_g0_generation_runtime -v
-```
+Evidence artifact: [16974357412](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49746629226/artifacts/16974357412), ZIP SHA-256 `5b85c472ceeb6fa181283eaae47a1e6f4270439b9593071bc418479efeebcc78`. Per-file hashes are stored in `development/records/G2-CHATGPT/G2-11-PASS-RUNS/49746629226/artifact-manifest.json`.
 
-The fixed-run integration is included in the full G2 CI suite. Current G2-11 status is pending the first full-head CI execution; see `development/records/G2-CHATGPT/G2-11-FIXED-G0-GENERATION-REPORT.md`.
+**Scope limit:** G2-11 is PASS for this fixed ARC diagnostic only. It does not establish arbitrary customer CAD generation, visual acceptance, production tolerance approval, supplier certification or production release. Production design/fabrication/delivery QA remain NOT VERIFIED. Overall G2 remains NOT VERIFIED.
 
 
-## G2-11 — fixed native-CAD diagnostic generation and G1 result conversion
+## G2-12 — four-fixture native CAD diagnostic generation (IN PROGRESS)
 
-The G1 worker exposes `generate` only for one fixed diagnostic case: original ARC CAD SHA, style A, seed 43, 38 pieces, historical 1170×570 mm net and one direct `curve_trial.py --worker` invocation. It does not retry, scan seeds, alter G0, or claim production release.
+Next, extend the fixed diagnostic generation path to the existing ARC/SPLINE/bulge/hole fixtures using style A, seed 43 and the deterministic G2-10 preflight counts (38/37/39/39). Invoke the frozen G0 generator once per fixture; no retry, seed scan, ABCDE style matrix or G0 source edit. Each result must pass the same source-only boundary rebuild, request-ring reconciliation, G1 schema, full semantic/source-mapping, topology and RFC 8785 binding checks. See `development/records/G2-CHATGPT/G2-12-MULTI-FIXTURE-GENERATION-PLAN.md`.
 
-The immutable G1 request boundary is reconstructed from the original CAD entities and native source spans alone. The worker reopens the same source bytes and independently rebuilds the boundary, affine source-to-project transform and per-chord mappings. Fresh G0 boundary intervals are intersected with the request mappings; a request mapping may be split at G0 face contacts, but every mapping interval must be covered exactly once.
+## 120m² source provenance recovery — partial, not a substitute
 
-The G0 generator and the source-only G1 request can use different chord subdivisions even though both approximate the same original CAD curve. To prevent that harmless subdivision difference from becoming a false area-conservation failure, the G1 adapter reconciles the generated outer boundary to the exact immutable request ring:
-- each generated boundary contact node is mapped to the corresponding request-ring chord point at its native source parameter;
-- every incident shared seam endpoint is moved through the same canonical G0 node ID;
-- each boundary edge is rebuilt from the request-ring chord pieces;
-- the maximum node movement must stay within the request's curve-approximation chord-error tolerance;
-- original G0 geometry/report/DXF remain untouched and are retained separately from `g1-reconciled-geometry.json`.
+A separate M9-07 12000×10000 mm rectangular source CAD was recovered from the 2026-12-08 handoff archive and its boundary exactly matches the corresponding frozen-baseline output. It is not the original CAD for the archived A-120m2-seed23 output (16766×7153 mm dimensions). That specific original input remains NOT RECOVERED. See `development/records/G2-CHATGPT/G2-12-120M2-SOURCE-PROVENANCE-AUDIT.md` and the structured JSON audit.
 
-The result is rejected if native source intervals, request mappings, boundary nodes, face cycles, shared seams, area coverage, or result-envelope digest do not reconcile. Full G1 schema and semantic checks run against the reconciled geometry. The reconciliation is a bounded adapter operation, not a modification to the frozen G0 generator.
-
-The first two integration attempts exposed, in order, a dedicated-schema routing omission and an invalid dependency on archived G0 edge segmentation. Run #49741752559 repeated the old mapping failure on commit `f1d5952`; it predates the source-only mapping and boundary-reconciliation changes now prepared for the next head. The exact CI artifact is retained by GitHub Actions (artifact ID `16972922122`, SHA-256 `9c394e096dffca65825c9f85fc17e7528cf04b560d7e644537440d6529a9caf4`). Its generated preview image is diagnostic output only and is not a visual acceptance reference.
-
-Current status: implementation prepared; next full-head CI must prove the complete G0→G1 path. G2-11 and overall G2 remain NOT VERIFIED until that run and its evidence are inspected. Production QA remains NOT VERIFIED.
-
-
-### G2-11 CI run #49745858603 — geometry reconciliation passed; numerical line-error floor found
-
-The first full run of source-only mapping and request-ring reconciliation constructed a schema-valid G1 result. The original G0 run passed, all 29 external boundary edges were rebuilt to the immutable request ring, and all shared seam endpoints at boundary nodes were updated by canonical node ID. Maximum movement was 0.00989247 mm, below the 0.01 mm candidate chord-error bound. The result contained 38 faces, 90 unique two-sided seams and 144 boundary result segments.
-
-The full G1 source-mapping validator rejected three straight-line result segments because GEOS returned numerical distances of approximately (1.16	imes10^{-12}) to (2.05	imes10^{-12}) mm while the exact straight-line request mapping bound was zero. This is floating-point representation noise, not a geometric discrepancy. The runtime now normalizes only measured chord errors at or below (10^{-10}) mm to exact zero. It does not change any geometry, tolerance-policy value or G1 schema. A regression assertion requires LINE result error to equal exactly zero.
-
-Independent inspection of the CI artifact reconstructed all 38 face polygons: all valid; sum/union area 5,985,493.793577252 mm²; request-region area 5,985,493.793577251 mm²; overlap, uncovered and outside areas all zero. This is an independent artifact check, not a CI PASS. Full-head CI must rerun after the numerical-floor correction before G2-11 can pass.
+Production tolerance approval, original A-120m2-seed23 CAD provenance and real vendor stock/height evidence remain open. Overall G2 is NOT VERIFIED; G3 remains BLOCKED.

@@ -7,7 +7,7 @@ PR: #70
 Branch: `chatgpt/g2-core-20261216-r2`  
 Base implementation commit: `bfad61b688a6f5bdd53c806fcfc6cdd643e55fce`
 
-Status: **G0→G1 SOURCE-ONLY RECONCILIATION EXECUTED; NUMERICAL LINE-ERROR FLOOR FIX AWAITING FULL-HEAD CI. No G2-11 PASS is claimed yet.**
+Status: **PASS — fixed ARC diagnostic G0→G1 integration only. Overall G2 and production QA remain NOT VERIFIED.**
 
 ## Fixed execution scope
 
@@ -141,3 +141,22 @@ The runtime now defines `NUMERICAL_CHORD_ZERO_FLOOR_MM = 1e-10` and normalizes o
 - Exact file hashes and independent geometry findings: `development/records/G2-CHATGPT/G2-11-FAILED-RUNS/49745858603/artifact-manifest.json`
 
 The numerical-floor correction is committed separately. G2-11 remains NOT VERIFIED until the next full-head CI run passes all G2, governance, recovery and attribution checks. Production design/fabrication/delivery QA remain NOT VERIFIED.
+
+
+## Final acceptance — CI Run #49746629226
+
+Run [#49746629226](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49746629226), commit `b01f3ce479a7c36824ff6cc10e12388df52ee45d`, completed SUCCESS.
+
+- G2 regression suite: **112/112 PASS**.
+- G1 generation-result JSON Schema: PASS.
+- Full G1 semantic/source-mapping and RFC 8785 request/result binding: PASS.
+- G0 fixed ARC generator: exactly one invocation, return code 0, local quality gate PASS.
+- 38 faces, 90 unique two-sided shared seams, 29 boundary edges, 144 G1 result boundary segments mapped from 123 immutable request chords.
+- Boundary reconciliation: 29 nodes/edges; 21 shared-seam endpoints updated through canonical node IDs; maximum node movement 0.009892469947861846 mm ≤ 0.01 mm.
+- Governance integrity PASS; recovery integrity PASS; governance tests 30/30 PASS; attribution 44 update logs / 101 changed paths PASS.
+
+The prior CI failure on three straight-line mappings was resolved by normalizing only computed distances ≤1e-10 mm to exact zero. No geometric tolerance, G1 schema, G0 source or candidate policy was changed.
+
+Evidence artifact: ID `16974357412`, 386,827 bytes, ZIP SHA-256 `5b85c472ceeb6fa181283eaae47a1e6f4270439b9593071bc418479efeebcc78`. The exact run output and per-file hashes are archived under `development/records/G2-CHATGPT/G2-11-PASS-RUNS/49746629226/`.
+
+**G2-11 is DONE/PASS within its fixed ARC diagnostic scope.** It does not certify arbitrary CAD generation, visual acceptance, vendor stock, production fabrication or production release. Nine tolerance values remain candidate/not approved; original A-120m2-seed23 input CAD remains missing; real vendor stock/height evidence remains missing. Overall G2 remains NOT VERIFIED and G3 remains BLOCKED.

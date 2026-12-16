@@ -1,0 +1,39 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-10",
+  "task": "Record G2-11 fixed ARC diagnostic integration PASS, establish G2-12 four-fixture generation plan, and audit 120m² source provenance",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "issue": 61,
+  "pr": 70,
+  "base_sha": "b01f3ce479a7c36824ff6cc10e12388df52ee45d",
+  "timestamp": "2026-12-16T08:04:05.289Z",
+  "timestamp_utc": "2026-12-16T08:04:05.289Z",
+  "summary": "Record the successful G2-11 fixed ARC G0→G1 diagnostic integration (112/112 G2 tests and all governance/recovery/attribution checks PASS), archive the exact CI artifact manifest, and advance the active G2 plan to G2-12 four-fixture diagnostic generation. Also recover and verify a separate M9-07 12000×10000 mm rectangular source CAD from the 2026-12-08 Library handoff archive; explicitly preserve that it is not the missing original CAD for A-120m2-seed23 (16766×7153 mm). Update the task board, next actions, project state and handoff while keeping overall G2 NOT VERIFIED.",
+  "files": [
+    "research/g2_chatgpt/README.md",
+    "development/records/G2-CHATGPT/G2-11-FIXED-G0-GENERATION-REPORT.md",
+    "development/records/G2-CHATGPT/G2-NATIVE-BOUNDARY-RUNTIME-REPORT.md",
+    "development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md",
+    "TASK-BOARD.md",
+    "development/NEXT-ACTIONS.json",
+    "governance/PROJECT-STATE.json",
+    "HANDOFF.md",
+    "development/records/G2-CHATGPT/G2-12-MULTI-FIXTURE-GENERATION-PLAN.md",
+    "development/records/G2-CHATGPT/G2-12-120M2-SOURCE-PROVENANCE-AUDIT.md",
+    "development/records/G2-CHATGPT/G2-12-120M2-SOURCE-PROVENANCE-AUDIT.json",
+    "development/records/G2-CHATGPT/G2-11-PASS-RUNS/49746629226/README.md",
+    "development/records/G2-CHATGPT/G2-11-PASS-RUNS/49746629226/artifact-manifest.json",
+    "development/updates/G2-CHATGPT-Chat-46.json"
+  ],
+  "validation": [
+    "GitHub Actions Run #49746629226 on commit b01f3ce479a7c36824ff6cc10e12388df52ee45d completed SUCCESS: G2 112/112; G1 schema/full semantic/source mapping/JCS binding PASS; G0 invoked exactly once and local gate passed; governance/recovery integrity PASS; governance tests 30/30; attribution 44 logs/101 paths.",
+    "G2-11 actual fixed ARC case produced 38 faces, 90 unique two-sided shared seams, 29 boundary edges and 144 G1 result segments from 123 source-only request mappings; 21 shared-seam endpoints updated; maximum boundary-node movement 0.009892469947861846 mm <= 0.01 mm.",
+    "CI artifact ID 16974357412, 386827 bytes, ZIP SHA-256 5b85c472ceeb6fa181283eaae47a1e6f4270439b9593071bc418479efeebcc78; per-file hashes archived.",
+    "G2-12 plan fixes ARC/SPLINE/bulge/hole native CAD fixtures, style A, seed 43, G2-10 candidate counts 38/37/39/39 and historical 1170x570 diagnostic net; exactly one generator invocation per fixture, no retry/seed scan/ABCDE matrix/G0 edits.",
+    "Library 2026-12-08 Codex handoff archive SHA-256 5bfc5a6512542238fbe356b0ebf293cc8803e05e3d44deb2210170b3e0628c2c contains m9_07_120sqm_outline.dxf SHA-256 58f1e4b856f9778d9f917e8a5b12ad255ce7f325387750c1a96e8f8fe3dff2d0. It is one closed 12000x10000 mm rectangle and its polygon exactly matches the corresponding frozen-baseline review-candidate.dxf boundary (symmetric difference 0 mm2).",
+    "This M9-07 rectangle is not the source for A-120m2-seed23, whose archived generated output dimensions are 16766x7153 mm. Repo/Library/archive searches did not find that original input CAD, input SHA, source entities/spans or original run manifest; it remains NOT RECOVERED.",
+    "NSS-A-120sqm-frozen-baseline metadata conflicts: frozen-baseline.json describes a frozen A baseline while report.json still records pending manual visual review and automatic_quality_passed=false. No visual/production acceptance is inferred.",
+    "Overall G2 remains NOT VERIFIED; nine production tolerance values are not approved, original A-120m2-seed23 CAD provenance remains missing, and real vendor stock/height evidence is absent. G3 remains BLOCKED."
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "task": "G2-11",
+  "status": "PASS — fixed ARC diagnostic generation and G0→G1 result conversion only",
+  "run_id": 49746629226,
+  "job_id": 153247720206,
+  "commit": "b01f3ce479a7c36824ff6cc10e12388df52ee45d",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "pr": 70,
+  "workflow_url": "https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49746629226",
+  "artifact_id": 16974357412,
+  "artifact_url": "https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49746629226/artifacts/16974357412",
+  "artifact_name": "G2-11-ARC-seed43-8c31219b62233c6e5aa376b7154dcba283d6f761",
+  "artifact_bytes": 386827,
+  "artifact_zip_sha256": "5b85c472ceeb6fa181283eaae47a1e6f4270439b9593071bc418479efeebcc78",
+  "artifact_retention_days": 90,
+  "g0": {
+    "source_asset_sha256": "c70e1f0f650975ea86ce1889e54f1e3fc47b80bfed29128f61f711940ffa8837",
+    "source_fixture": "ARC",
+    "style": "A",
+    "seed": 43,
+    "requested_piece_count": 38,
+    "diagnostic_net_mm": [
+      1170,
+      570
+    ],
+    "generator_invoked": true,
+    "generator_invocation_count": 1,
+    "generator_returncode": 0,
+    "local_pass": true,
+    "faces": 38,
+    "shared_seams": 90,
+    "boundary_edges": 29,
+    "four_way_junctions": 0,
+    "near_four_way_junctions": 0,
+    "overlap_mm2": 9.313225746154785e-10,
+    "area_error_mm2": 0
+  },
+  "g1": {
+    "request_source_mapping_count": 123,
+    "result_boundary_segment_count": 144,
+    "schema_valid": true,
+    "full_semantic_validation": "PASS",
+    "request_digest_binding": "PASS",
+    "source_mapping_interval_coverage": "PASS",
+    "faces": 38,
+    "shared_seams": 90,
+    "unique_shared_seams_two_sided": true,
+    "boundary_segments_single_owner": true,
+    "boundary_reconciliation": {
+      "method": "source-only-request-ring-node-reconciliation-v1",
+      "adjusted_boundary_edges": 29,
+      "adjusted_boundary_nodes": 29,
+      "shared_seam_endpoints_updated": 21,
+      "max_node_displacement_mm": 0.009892469947861846,
+      "limit_mm": 0.01,
+      "g1_boundary_matches_request_ring": true
+    },
+    "numerical_chord_zero_floor_mm": 1e-10,
+    "production_qa": {
+      "design": "NOT VERIFIED",
+      "fabrication": "NOT VERIFIED",
+      "delivery": "NOT VERIFIED"
+    }
+  },
+  "ci": {
+    "g2_regression": "112/112 PASS",
+    "g1_schema": "PASS",
+    "governance_integrity": "PASS",
+    "recovery_integrity": "PASS",
+    "governance_tests": "30/30 PASS",
+    "named_attribution": "44 update logs / 101 changed paths PASS"
+  },
+  "files": {
+    "g0-geometry.json": {
+      "bytes": 173538,
+      "sha256": "1510d6a3377cb8f8bc48fa31a78da662b7238aa3734d5b4216fd6998e3ead3b8"
+    },
+    "g0-report.json": {
+      "bytes": 641,
+      "sha256": "b13e4134208fe4301d53b98db28e39218adf7619ebdb90004157989b8e4ed741"
+    },
+    "g0-network.dxf": {
+      "bytes": 88389,
+      "sha256": "9932e8aec1a45f1082fe73f4a8f5cf3f809abd0f2784ed6576b87be3cb21d2f6"
+    },
+    "g1-generation-request.json": {
+      "bytes": 72411,
+      "sha256": "b2741594ebbac3b1c973c229952f8aa672c8a11023681fa080d1998d38705809"
+    },
+    "g1-generation-result.json": {
+      "bytes": 445720,
+      "sha256": "aec7f8dba2e23b579e94036af0ffb67571f28e2330558234b1f42ec2d6cf601c"
+    },
+    "g1-reconciled-geometry.json": {
+      "bytes": 174063,
+      "sha256": "e5893dd1333b3af65a062ca6bcd9f48936b9debcb9a3e2953647a1524db43653"
+    },
+    "g1-result-envelope.json": {
+      "bytes": 479990,
+      "sha256": "873bdffa1a2415173982db179bc2af1278152b2e02912a2588ef94e56e9ae138"
+    },
+    "run-manifest.json": {
+      "bytes": 10671,
+      "sha256": "50d0f8c41b81073968c191746e62cfbb85c97684c18e3809fac1f39da7618849"
+    },
+    "input-source.dxf": {
+      "bytes": 18962,
+      "sha256": "c70e1f0f650975ea86ce1889e54f1e3fc47b80bfed29128f61f711940ffa8837"
+    },
+    "job-messages.jsonl": {
+      "bytes": 257795,
+      "sha256": "1655be80c0702a21083613d47be09dc727027dd6ee88b6a81a21f374ebd74670"
+    }
+  },
+  "scope_note": "This is one fixed ARC/style-A/seed-43 diagnostic case. It is not arbitrary customer CAD support, visual acceptance, supplier certification or production release."
+}

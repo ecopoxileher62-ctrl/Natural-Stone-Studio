@@ -1,7 +1,7 @@
 # G2 范围重置、基线缺口矩阵与执行计划
 日期：2026-12-16 | 执行端：ChatGPT / Chat | 会话：ChatGPT-Chat-G2-20261216-01
 基线：main @ 3843e577d1f578499cb5b7d0bf409ffe37a431a | 分支：chatgpt/g2-core-20261216-r2
-状态：G2-00 DONE；G2-01～07各自限定工作包完成；G2整体 NOT VERIFIED。
+状态：G2-00～11各自限定工作包完成（G2-11固定ARC诊断生成 PASS）；G2-12四类原生CAD生成覆盖 IN PROGRESS；G2整体 NOT VERIFIED。
 
 ## 1. 控制裁定
 
@@ -342,3 +342,36 @@ CI Run #49730563588，commit `eb5e5115b081eae3de937450e15a9ea2537a0049`：G2 100
 - 当前 resolver 仅支持 ARC/SPLINE/bulge/hole 四份固定诊断 CAD，不是通用 managed-asset resolver。
 
 新增两项 adversarial tests，当前 CI 待执行。先前 G2-07 Run #49725257405 只证明原有边界 worker/四类映射流程；不将其误记为本次 worker-side source integrity 改动的验证。待当前 HEAD CI 通过后更新 G2-07 报告，再按既定 G2-11 单次固定 seed 执行与 G1 generation-result 转换推进。不得扫描 seed、不得修改 G0，不重新生成 ABCDE。
+
+
+## 25. G2-11 固定 ARC 原生 CAD 生成与 G1 结果转换（DONE / PASS）
+
+G2-11 在固定诊断范围内完成真实 G0→G1 运行时桥接。原始 ARC CAD SHA `c70e1f0f650975ea86ce1889e54f1e3fc47b80bfed29128f61f711940ffa8837`，style A、seed 43、38 pieces、1170×570 mm 历史诊断 net；冻结 G0 generator 单次调用且 local gate PASS。
+
+CI Run #49746629226，commit `b01f3ce479a7c36824ff6cc10e12388df52ee45d` SUCCESS：
+- G2 112/112 PASS；G1 schema、完整语义/来源映射、RFC 8785 请求/结果绑定 PASS；
+- G0 38 faces、90 unique two-sided seams、29 boundary edges；
+- G1 123 source-only request mappings → 144 result boundary segments；
+- 29 boundary nodes/edges reconciled，21 shared-seam endpoints 通过 canonical node ID 更新；最大位移0.009892469947861846mm ≤ 0.01mm；
+- Governance integrity、recovery integrity PASS；治理测试30/30；署名44 logs / 101 changed paths PASS。
+
+证据报告：`G2-11-FIXED-G0-GENERATION-REPORT.md`；artifact ID `16974357412`，SHA-256 `5b85c472ceeb6fa181283eaae47a1e6f4270439b9593071bc418479efeebcc78`。
+
+**边界**：G2-11 仅证明固定 ARC 诊断场景的 G0→G1 转换，不等于任意 CAD、视觉、加工或生产放行。九项生产容差未批准，A-120m2-seed23原始CAD来源未恢复，真实厂家stock/height证据仍缺失。G2总体仍NOT VERIFIED，G3 BLOCKED。
+
+## 26. G2-12 四类原生 CAD 固定诊断生成覆盖（IN PROGRESS）
+
+按 `G2-12-MULTI-FIXTURE-GENERATION-PLAN.md` 执行，不改变G0，不重开形态研究或ABCDE：
+- ARC/SPLINE/bulge/hole 四份固定原始 CAD；
+- style A、seed 43、历史诊断 net 1170×570；
+- G2-10预检数量固定为38/37/39/39；每例仅一次 G0 调用，无重试/seed扫描；
+- 每例均须通过 source-only G1 request、boundary reconciliation、G1 schema/semantic/source mapping、拓扑/面积/覆盖及RFC 8785绑定；
+- 每例保存独立 artifact 和 SHA-256清单；任一失败则记录并阻断，不偷偷调整数量/seed。
+
+本工作包只扩展诊断覆盖，不改变生产门槛。A-120m2-seed23原始CAD仍需独立追溯。
+
+## 27. 120m² 原始 CAD 来源追溯（部分找回，不得混用）
+
+在Library的2026-12-08 Codex handoff archive中找回 `m9_07_120sqm_outline.dxf`，SHA-256 `58f1e4b856f9778d9f917e8a5b12ad255ce7f325387750c1a96e8f8fe3dff2d0`，为12000×10000mm闭合矩形。其边界与 `NSS-A-120sqm-frozen-baseline.zip/review-candidate.dxf` 的0A外轮廓对称差为0。
+
+该文件是M9-07矩形基准输入，**不是** A-120m2-seed23（输出尺寸16766×7153mm）的原始输入，禁止替代或混称。A-120m2-seed23当前仅有生成几何、report、construction/network DXF与AutoCAD回读，缺原始CAD SHA/entities/spans/原始run manifest；继续NOT RECOVERED。详见 `G2-12-120M2-SOURCE-PROVENANCE-AUDIT.md` 与同名JSON。
