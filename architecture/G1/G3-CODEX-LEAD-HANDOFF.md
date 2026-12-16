@@ -1,4 +1,6 @@
-# Codex Primary-Owner Handoff — G2 and G3
+> **Scope override 2026-12-16:** This document's G2 ownership section is historical and no longer controls. G2 is directly owned/executed by ChatGPT / Chat under the owner's instruction; it reuses G0 PASS and G1 PASS and does not reopen morphology/ABCDE tests. Codex remains the G3 core owner only after G2 PASS. See Issue #61 and development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md.
+
+# Codex Primary-Owner Handoff — G3 (G2 superseded)
 
 ## 1. Role
 Codex is the primary development endpoint and core technical lead. It owns G0, G2, G3 core generation and subsequent core integration. The owner has reported that Codex's calculation results have so far aligned most closely with the required natural-stone visual style. Therefore visual-critical calculations and core algorithm work must remain Codex-led.
