@@ -102,6 +102,21 @@
         "architecture/G1/QA-AND-USER-ACCEPTANCE.md"
       ],
       "done_when": "可运行独立应用原型、真实操作及持久化/契约测试；Mock 和真实运行证据区分；核心联调、生产发布和用户验收后续。"
+    },
+    {
+      "id": "G2-13A-PRECISION-AUDIT",
+      "issue": 61,
+      "priority": 1,
+      "gate": "G2",
+      "status": "DONE",
+      "title": "四类原生 CAD 生成结果的精度证据交叉审计",
+      "owner_note": "ChatGPT / Chat completed read-only inspection of final G2-12 artifacts; all 153 faces 5–8 genuine edges, canonical endpoint residual 0, chord/displacement maxima <0.005mm, no four-way/near-four-way junctions. This strengthens evidence only; all nine tolerance values remain candidate_not_approved.",
+      "inputs": [
+        "development/records/G2-CHATGPT/G2-13A-FOUR-FIXTURE-PRECISION-AUDIT.md",
+        "development/records/G2-CHATGPT/G2-13A-FOUR-FIXTURE-PRECISION-AUDIT.json",
+        "development/records/G2-CHATGPT/G2-12-PASS-RUNS/49756121762/artifact-manifest.json"
+      ],
+      "done_when": "四类固定运行 artifact 的 per-face edge count、seam length、node residual、native chord error、boundary movement 与面积/节点指标独立复算；明确未测试项和候选政策限制；不得自动批准生产容差。"
     }
   ]
 }
