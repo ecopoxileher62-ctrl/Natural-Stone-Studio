@@ -83,6 +83,7 @@ G1 Engine Port v1.0 是唯一接口合同。G2 的目标是把已通过的 G0 �
 | G2-07 原生 CAD→G1 validate_boundary 本地运行时 | DONE / PASS（CI #49725257405：83/83 G2；四类原始CAD同源映射144/311/237/482；G1 schema/治理/恢复/署名全部通过；仅诊断范围） |
 | G2-08 120m²归档单块二维原料适配复核 | DONE / PASS（CI #49727002407：89/89 G2；761/761原料1200×600、历史净尺寸1170×570及200mm有效宽度复核通过；不替代原始CAD/vendor证据） |
 | G2-09 原生 CAD→G1 generate 请求绑定 | DONE / PASS（CI #49729069166：90/90 G2；四类原生CAD生成完整G1 generate request envelope，FormatChecker严格校验；仅请求契约，不执行生成） |
+| G2-10 冻结 G0 执行预检计划器 | DONE / PASS（CI #49730563588：100/100 G2；原始CAD SHA/风格A-E绑定、面积密度派生块数、诊断net映射与生产fail-closed 9/9测试通过；未调用生成器） |
 
 ## 8. 关键远端入口
 - G0 PR #58: https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/pull/58
@@ -308,3 +309,22 @@ CI Run #49729069166，commit `d97af78393b188c74721a35f71ccea6215a911c8`：G2 90/
 6. 将真实G0 geometry/report 转换为 G1 generation-result，并启用FormatChecker及跨对象语义校验。
 
 在 original 120m² CAD provenance、approved tolerance policy、真实 stock height/vendor spec 不齐全时，任何请求只能诊断运行或明确 fail-closed，不得宣称生产通过。
+
+
+## 24. G2-10 冻结 G0 执行预检计划器（DONE / PASS）
+
+报告：`development/records/G2-CHATGPT/G2-10-G0-EXECUTION-PREFLIGHT-REPORT.md`。实现：`research/g2_chatgpt/g0_execution_plan.py`；测试：`research/g2_chatgpt/test_g0_execution_plan.py`。
+
+该计划器在不调用G0生成器的前提下，将G1 generate request转换为可审计的冻结G0执行计划：
+- 原始CAD：按source_asset_sha256从G0 curve-members.json/ZIP解析唯一原始DXF，并独立复算SHA；
+- 风格：按source_image_sha256唯一映射冻结A-E profile，校验与G0 bridge相同namespace的UUIDv5；
+- 数量：按真实边界多环面积 × G0 A-E冻结参考块数/参考面积确定性派生；G1 schema不接受任意target_piece_count；
+- 原料：无stock_specs时，仅diagnostic_only可使用明确标记的G0历史net 1170×570；生产必须提供vendor/specification、正数height、kerf/allowance及usable rectangular net；
+- 容差：生产必须是approved且在登记表中存在；当前approved registry为空，故生产请求明确阻断。
+
+四个A风格原生CAD样本的派生数量：
+ARC 38（归档38）、SPLINE 37（归档38）、BULGE 39（归档38）、HOLE 39（归档38）。该差异表明面积密度派生是确定性候选政策，不能直接冒充已验收生产数量政策；G2-11必须用固定seed调用一次G0验证实际结果，不能偷偷调参/换seed。
+
+CI Run #49730563588，commit `eb5e5115b081eae3de937450e15a9ea2537a0049`：G2 100/100、G2-10 9/9、G1 schema、治理/恢复、治理单测30/30、署名37 logs / 78 paths 全部PASS。
+
+**G2-10 DONE/PASS（仅执行计划预检）。G0 generator仍未调用，G1 generation-result新生成结果转换仍未验证。** 下一步G2-11：固定原生CAD + 固定seed，调用冻结G0生成器一次，生成真实geometry/report，再转G1 generation-result；不做seed扫描、不修改G0。缺少原始120m² CAD provenance、approved tolerances及真实厂家stock证明的生产阻断继续保留。
