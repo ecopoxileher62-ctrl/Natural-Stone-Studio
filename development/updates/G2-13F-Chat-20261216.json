@@ -1,0 +1,36 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-13F-CHAT-20261216",
+  "task": "G2-13F final readiness matrix and external blocker snapshot",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "summary": "Consolidated G2-01..13E results after current-head Governance CI PASS. Software-side source/tolerance/vendor fail-closed checks are verified; G2 production remains NOT VERIFIED because exact seed23 source CAD/same-run manifest, genuine supplier-issued stock document/trusted resolver, and approved nine-value tolerance policy are missing.",
+  "issue": 61,
+  "pull_request": 70,
+  "base_sha": "3843e577d1f578499cb5b7d0bf409ffe37a431a3",
+  "timestamp": "2026-12-16T10:18:55.578Z",
+  "files": [
+    "development/records/G2-CHATGPT/G2-13F-FINAL-READINESS-MATRIX.md",
+    "development/records/G2-CHATGPT/G2-13F-FINAL-READINESS-MATRIX.json",
+    "development/records/G2-CHATGPT/G2-13F-SESSION-HANDOFF-20261216.md",
+    "development/records/G2-CHATGPT/G2-13E-INTEGRATED-FAIL-CLOSED-REPORT.md",
+    "development/records/G2-CHATGPT/G2-13E-INTEGRATED-FAIL-CLOSED-REPORT.json",
+    "development/updates/G2-13E-Chat-20261216.json",
+    "development/records/G2-CHATGPT/G2-13E-SESSION-HANDOFF-20261216.md",
+    "development/NEXT-ACTIONS.json",
+    "TASK-BOARD.md",
+    "governance/PROJECT-STATE.json",
+    "HANDOFF.md",
+    "development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md",
+    "development/updates/G2-13F-Chat-20261216.json"
+  ],
+  "validation": [
+    "PASS: GitHub Actions Governance run #49771765715 on db4fcc862da51616ecae8ac5b0da800c18160380",
+    "PASS: 127 bridge/fixed diagnostic tests (126 passed, 1 skipped); 30 governance tests passed",
+    "PASS: G1 schema validation, recovery verification, governance integrity and attribution (56 named logs cover 145 paths)",
+    "G2 software-side fail-closed and supplier byte-hash adapter PASS",
+    "G2 production NOT VERIFIED: seed23 original source CAD/same-run manifest and genuine supplier spec/resolver missing; all nine production tolerances unapproved",
+    "G3 BLOCKED"
+  ],
+  "note": "The optional skipped test needs the four exact Actions ZIPs vendored in the checkout. They were separately audited in the working runtime and their artifact IDs/SHA-256 are preserved in G2-13C."
+}

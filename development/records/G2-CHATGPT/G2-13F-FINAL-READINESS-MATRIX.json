@@ -1,0 +1,78 @@
+{
+  "task": "G2-13F final readiness matrix",
+  "date": "2026-12-16",
+  "owner": "ChatGPT / Chat",
+  "issue": 61,
+  "pull_request": 70,
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "code_test_ci_head_sha": "db4fcc862da51616ecae8ac5b0da800c18160380",
+  "ci": {
+    "run_id": 49771765715,
+    "status": "PASS",
+    "bridge_fixed_diagnostic_tests": {
+      "total": 127,
+      "passed": 126,
+      "skipped": 1
+    },
+    "governance_tests": {
+      "total": 30,
+      "passed": 30
+    },
+    "g1_schema_validation": "PASS",
+    "recovery_verification": "PASS",
+    "governance_integrity": "PASS",
+    "attribution": {
+      "named_logs": 56,
+      "changed_paths_covered": 145,
+      "status": "PASS"
+    }
+  },
+  "gates": {
+    "G0": "PASS_FROZEN",
+    "G1": "PASS_FROZEN_ENGINE_PORT_V1_0",
+    "G2_fixed_diagnostic": "PASS",
+    "G2_precision": "DIAGNOSTIC_PASS_ALL_NINE_PRODUCTION_TOLERANCES_CANDIDATE_NOT_APPROVED",
+    "G2_source_provenance": "NOT_RECOVERED",
+    "G2_supplier_specification": "NOT_RECOVERED",
+    "G2_supplier_byte_binding": "SOFTWARE_CHECK_PASS_REAL_DOCUMENT_MISSING",
+    "G2_trusted_asset_resolver": "NOT_IMPLEMENTED",
+    "G2_production": "NOT_VERIFIED_BLOCKED",
+    "G3": "BLOCKED"
+  },
+  "precision_metric_provenance": {
+    "independently_recomputed": [
+      "artifact and source hashes",
+      "inner output hashes",
+      "face cycles and area",
+      "seam ownership/direction",
+      "boundary ownership",
+      "effective edge histogram",
+      "canonical endpoint residual",
+      "nonadjacent seam proximity"
+    ],
+    "read_from_hash_verified_run_manifest": [
+      "max native chord error",
+      "max boundary node displacement"
+    ]
+  },
+  "blockers": [
+    "Exact A-120m2-seed23 original input CAD and same-run manifest missing",
+    "No genuine supplier-issued raw stock L/W/H, finished thickness, kerf, allowance, usable L/W/H and cutting-direction document",
+    "Trusted nss-asset URI to original-byte resolver not implemented",
+    "All nine production tolerance values remain candidate_not_approved and approved registry is empty"
+  ],
+  "constraints": [
+    "Do not substitute seed1022 same-extents report or M9-07 rectangular inputs",
+    "Do not relabel generated seed23 construction DXF as original input",
+    "No new seed sweep, ABCDE regeneration or formal 120m2 visual acceptance",
+    "No G1 v1.0 schema changes",
+    "No G3 implementation"
+  ],
+  "resume_when": [
+    "Exact seed23 original CAD or verifiable same-run archive/manifest received",
+    "Genuine supplier-issued stock/processing specification and original bytes received",
+    "Trusted file resolver binds URI to actual bytes",
+    "Evidence-backed approval for all nine production tolerances"
+  ],
+  "decision": "G2 software-side fail-closed and evidence-binding work PASS; overall G2 production NOT VERIFIED; G3 BLOCKED."
+}
