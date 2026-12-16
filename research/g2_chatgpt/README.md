@@ -110,3 +110,10 @@ python3 -m unittest research.g2_chatgpt.test_piece_fit_audit -v
 ```
 
 This is a read-only geometry/2D-fit revalidation, not a production G1 `evaluate_piece_fit` request. The archived 120m² geometry has no original CAD input SHA/entities/spans. The frozen G1 `stockSpec` requires a positive `height_mm`, which the archive does not contain; the adapter therefore refuses to claim G1 piece-fit readiness and does not invent thickness or vendor data.
+
+
+## G2-09 — native CAD → G1 generate-request binding
+
+`build_native_generation_request(name)` reuses the exact original CAD source SHA, native source entities/spans and per-chord mappings from each fixed G0-LIVE-REGION case to construct a complete G1 `generate` request envelope. The generation payload and engine envelope are validated with JSON Schema `FormatChecker`, including the UUID style-profile ID and original `source_image_sha256`.
+
+This validates the G1 request contract only. The local worker still supports `capabilities` and `validate_boundary`; it explicitly rejects execution of `generate`. No G0 generator is invoked and no generation result is fabricated. The request is diagnostic-only and has no verified vendor stock specification.
