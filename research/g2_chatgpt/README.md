@@ -80,7 +80,7 @@ This validates the G1 message lifecycle contract only. It does not claim that a 
 
 ## G2 native CAD → G1 boundary runtime (production-gap closure work)
 
-`native_boundary_runtime.py` is a real local NDJSON worker for the frozen G1 `capabilities` and `validate_boundary` operations. It accepts G1 request envelopes, verifies the RFC 8785 request digest, emits accepted and started messages, runs Shapely boundary/hole/source-mapping validation, and returns a schema-valid result or explicit failed terminal. It deliberately does **not** advertise or mock `generate`; unsupported generation requests fail with `OPERATION_NOT_SUPPORTED`.
+`native_boundary_runtime.py` is a local NDJSON worker for the frozen G1 `capabilities` and `validate_boundary` operations. For complete source mappings, the worker now reopens the exact hash-pinned original DXF from the immutable G0-LIVE-REGION ZIP catalogue, independently re-evaluates native entities/spans/parameter intervals/chord errors, rebuilds the expected G1 mapping and JCS-compares the source SHA, units, transform, entity/span catalogues and complete region mappings. Unknown source hashes or forged mappings fail closed. It then runs Shapely boundary/hole validation and returns a schema-valid result or explicit failed terminal. It deliberately does **not** advertise or mock `generate`; unsupported generation requests fail with `OPERATION_NOT_SUPPORTED`.
 
 The fixed integration test loads the four original G0-LIVE-REGION CAD cases (ARC, SPLINE, bulge, hole), rechecks each original source DXF SHA and native curve at 257 samples, audits the corresponding archived G0 face/seam topology, builds a G1 validate_boundary request from the same source mapping, and executes that request through a separate Python worker process.
 
@@ -91,7 +91,7 @@ python3 -m unittest research.g2_chatgpt.test_native_boundary_runtime -v
 printf '%s\\n' '<one G1 request envelope JSON object>' | python3 research/g2_chatgpt/native_boundary_runtime.py
 ```
 
-The worker returns `needs_review` for the fixed cases because the nine G1 tolerance values remain candidates, not approved production policy. A valid geometric boundary is not a production generation PASS. The worker only validates boundary geometry and provenance mapping; it does not invoke the G0 generator, perform paving, certify vendor stock, or implement single-piece fabrication fit, 3D cutting or batch nesting. Those boundaries are explicit in its capabilities response.
+The worker returns `needs_review` for the fixed cases because the nine G1 tolerance values remain candidates, not approved production policy. A valid geometric boundary is not a production generation PASS. The worker independently reopens and validates original CAD only for four immutable diagnostic fixtures (ARC/SPLINE/bulge/hole); it is not a general managed-asset resolver. It does not invoke the G0 generator, perform paving, certify vendor stock, or implement single-piece fabrication fit, 3D cutting or batch nesting. Those boundaries are explicit in its capabilities response.
 
 
 G2-07 native mapping correction: a G0 edge can contain multiple sampled curve vertices, so a single mapping per G0 edge is not enough for the G1 ring-segment contract. `native_curve_audit.audit_case(..., include_chord_mappings=True)` re-evaluates the original source span and returns the exact parameter sequence for each stored vertex plus a 257-sample chord error for every adjacent point pair. `build_g1_boundary_with_native_chords` emits exactly one source mapping per normalized G1 ring segment and verifies full parameter-domain coverage without interpolating parameters.
@@ -135,3 +135,12 @@ python3 -m unittest research.g2_chatgpt.test_g0_execution_plan -v
 ```
 
 The planner returns `generator_invoked=false`; it is a preflight contract only. The production G0 execution worker and G1 generation-result conversion remain the next G2 work.
+
+
+### Worker-side native source integrity (G2-07 hardening)
+
+Complete mappings are no longer trusted solely because the client supplied a valid request hash. The worker resolves the source SHA through the frozen catalogue, reopens the exact archived DXF bytes, independently regenerates native source entities/spans/parameter intervals/chord errors and the full G1 mapping, then compares the submitted source binding using RFC 8785 JCS.
+
+Two adversarial tests alter a chord-error value or affine transform and recompute the outer request digest. The worker must still reject both with a correlated failed terminal. Incomplete mappings remain `needs_review`. The source resolver is fixed to the four archived diagnostic CAD fixtures only; this is not a production managed-asset store.
+
+Run the full G2 suite in CI; no PASS is claimed for this hardening until the current PR head's checks complete.
