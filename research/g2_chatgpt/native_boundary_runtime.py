@@ -93,7 +93,6 @@ def _candidate_tolerance_policy() -> dict:
         "status": "candidate",
         "values": values,
     }
-    _validate(_operation_schema("validate_boundary", "request")["properties"]["tolerance_policy"], policy, "tolerance policy")
     return policy
 
 
