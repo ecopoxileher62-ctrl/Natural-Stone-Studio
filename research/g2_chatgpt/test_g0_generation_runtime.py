@@ -227,8 +227,10 @@ class G211FixedG0GenerationRuntimeTests(unittest.TestCase):
                 self.assertLessEqual(high, expected_end + 1e-9)
                 self.assertLessEqual(
                     segment["curve_approximation_chord_error_mm"],
-                    mapping["curve_approximation_chord_error_mm"] + 1e-9,
+                    mapping["curve_approximation_chord_error_mm"] + 1e-12,
                 )
+                if mapping["curve_kind"] == "LINE":
+                    self.assertEqual(segment["curve_approximation_chord_error_mm"], 0.0)
                 self.assertEqual(len(segment["coordinates"]), 2)
                 for coordinate, parameter in (
                     (segment["coordinates"][0], segment["source_parameter_start"]),

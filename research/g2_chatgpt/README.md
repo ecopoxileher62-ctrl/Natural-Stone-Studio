@@ -186,3 +186,12 @@ The result is rejected if native source intervals, request mappings, boundary no
 The first two integration attempts exposed, in order, a dedicated-schema routing omission and an invalid dependency on archived G0 edge segmentation. Run #49741752559 repeated the old mapping failure on commit `f1d5952`; it predates the source-only mapping and boundary-reconciliation changes now prepared for the next head. The exact CI artifact is retained by GitHub Actions (artifact ID `16972922122`, SHA-256 `9c394e096dffca65825c9f85fc17e7528cf04b560d7e644537440d6529a9caf4`). Its generated preview image is diagnostic output only and is not a visual acceptance reference.
 
 Current status: implementation prepared; next full-head CI must prove the complete G0→G1 path. G2-11 and overall G2 remain NOT VERIFIED until that run and its evidence are inspected. Production QA remains NOT VERIFIED.
+
+
+### G2-11 CI run #49745858603 — geometry reconciliation passed; numerical line-error floor found
+
+The first full run of source-only mapping and request-ring reconciliation constructed a schema-valid G1 result. The original G0 run passed, all 29 external boundary edges were rebuilt to the immutable request ring, and all shared seam endpoints at boundary nodes were updated by canonical node ID. Maximum movement was 0.00989247 mm, below the 0.01 mm candidate chord-error bound. The result contained 38 faces, 90 unique two-sided seams and 144 boundary result segments.
+
+The full G1 source-mapping validator rejected three straight-line result segments because GEOS returned numerical distances of approximately (1.16	imes10^{-12}) to (2.05	imes10^{-12}) mm while the exact straight-line request mapping bound was zero. This is floating-point representation noise, not a geometric discrepancy. The runtime now normalizes only measured chord errors at or below (10^{-10}) mm to exact zero. It does not change any geometry, tolerance-policy value or G1 schema. A regression assertion requires LINE result error to equal exactly zero.
+
+Independent inspection of the CI artifact reconstructed all 38 face polygons: all valid; sum/union area 5,985,493.793577252 mm²; request-region area 5,985,493.793577251 mm²; overlap, uncovered and outside areas all zero. This is an independent artifact check, not a CI PASS. Full-head CI must rerun after the numerical-floor correction before G2-11 can pass.

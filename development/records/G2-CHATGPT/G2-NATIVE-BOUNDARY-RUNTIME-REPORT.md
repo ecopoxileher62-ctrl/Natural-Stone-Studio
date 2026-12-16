@@ -170,3 +170,17 @@ The corrected G1 request boundary is rebuilt from the original native CAD entiti
 A separate G1 geometry copy is reconciled to the exact request ring. Boundary contact nodes are moved to the request chord at their native source parameters, all incident shared-seam endpoints are updated by the same canonical node ID, and boundary edges are rebuilt from the request chord pieces. The maximum movement is bounded by the request chord-error tolerance. Original G0 geometry/report/DXF remain unchanged and are archived separately from `g1-reconciled-geometry.json`.
 
 This retains the frozen G1 (10^{-5},mathrm{mm}^2) area-conservation threshold instead of weakening it to accommodate independently sampled boundary polylines. Full G1 schema, source-mapping, face-cycle, shared-seam, overlap/coverage/area and request-digest checks are required. The source-only reconciliation implementation is awaiting its first full-head CI run. G2-11 and overall G2 remain NOT VERIFIED; G3 remains BLOCKED.
+
+
+## 14. G2-11 first full source-only boundary reconciliation — run #49745858603
+
+Run [#49745858603](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49745858603) on commit `ca282821736e3427704006063d12dd5b50b304b2` proved the source-only request boundary and exact request-ring reconciliation in a real one-shot G0 execution:
+- G0 invoked once, return code 0, local pass; 38 faces, 90 shared seams, 29 boundary edges.
+- 123 immutable source-only request mappings were covered by 144 result boundary segments.
+- G1 result schema and internal topology validation passed.
+- 29 boundary nodes/edges reconciled; 21 incident shared-seam endpoints updated by canonical node ID; max movement 0.009892469947861846 mm ≤ 0.01 mm.
+- Independent Shapely reconstruction of the result artifact found 38 valid faces, zero overlap/gap/outside area, and face area sum 5,985,493.793577252 mm² against request-region area 5,985,493.793577251 mm².
+
+The full 112-test suite had two failures, both at the strict source-mapping chord-error comparison. Three LINE segments had computed distances between 1.16e-12 and 2.05e-12 mm while the mathematically exact mapping bound was 0.0 mm. This is floating-point distance noise. A numerical representation floor of 1e-10 mm is now applied only to computed values below that floor; no geometric tolerance, candidate policy, schema or G0 source is changed. The next full-head CI run must verify this correction.
+
+Artifact ID `16975225155`, ZIP SHA-256 `6f44e2a6306bed673d421d967a77b8094e79295708631785af884764e8ec3135`. The manifest and exact file hashes are archived in the G2-11 failed-runs record. G2-11 and overall G2 remain NOT VERIFIED; G3 remains BLOCKED.

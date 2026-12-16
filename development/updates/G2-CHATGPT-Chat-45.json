@@ -1,0 +1,32 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-09",
+  "task": "G2-11 normalize floating-point zero on straight source-mapping chord errors",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "issue": 61,
+  "pr": 70,
+  "base_sha": "ca282821736e3427704006063d12dd5b50b304b2",
+  "timestamp": "2026-12-16T07:45:08.695Z",
+  "timestamp_utc": "2026-12-16T07:45:08.695Z",
+  "summary": "Fix the only remaining G2-11 integration assertion after the first real source-only boundary reconciliation run. The G1 source-mapping validator rejected three mathematically collinear LINE segments because GEOS returned 1.16e-12–2.05e-12 mm floating-point noise against an exact zero mapping bound. Normalize only measured values <=1e-10 mm to exact zero; do not change geometry, G1 schema, or candidate tolerance policy. Add explicit LINE-zero regression assertion and archive the full CI artifact/hash manifest.",
+  "files": [
+    "research/g2_chatgpt/g0_generation_runtime.py",
+    "research/g2_chatgpt/test_g0_generation_runtime.py",
+    "research/g2_chatgpt/README.md",
+    "development/records/G2-CHATGPT/G2-11-FIXED-G0-GENERATION-REPORT.md",
+    "development/records/G2-CHATGPT/G2-NATIVE-BOUNDARY-RUNTIME-REPORT.md",
+    "development/records/G2-CHATGPT/G2-11-FAILED-RUNS/49745858603/README.md",
+    "development/records/G2-CHATGPT/G2-11-FAILED-RUNS/49745858603/ci-test-failure-summary.json",
+    "development/records/G2-CHATGPT/G2-11-FAILED-RUNS/49745858603/artifact-manifest.json",
+    "development/updates/G2-CHATGPT-Chat-45.json"
+  ],
+  "validation": [
+    "Run #49745858603 on ca282821736e3427704006063d12dd5b50b304b2 executed G0 exactly once and passed its local gate; G1 request/result schema construction and internal topology checks passed.",
+    "The G1 request boundary had 123 source mappings and the result had 144 boundary segments. All 29 boundary edges/nodes were reconciled; 21 shared-seam endpoints were updated; maximum movement was 0.009892469947861846 mm <= 0.01 mm.",
+    "CI ran 112 tests; two assertions failed at the same source-mapping chord-error comparison. The three affected result segments are LINE mappings with exact bound 0.0 mm and GEOS numerical distances 2.0463630789890885e-12, 1.6366404353466431e-12 and 1.15984316530463e-12 mm.",
+    "The downloaded artifact was independently reconstructed with Shapely: 38 valid face polygons, zero area readback mismatches, sum/union area 5985493.793577252 mm2, request area 5985493.793577251 mm2, overlap/uncovered/outside all zero. This is independent artifact verification, not a CI PASS.",
+    "Runtime now normalizes only measured chord error <=1e-10 mm to exact zero and records this numeric representation floor in evidence. This is 1000x smaller than the candidate endpoint-join value and does not modify any geometric tolerance or policy.",
+    "A regression assertion requires every LINE result mapping to report exactly 0.0 mm. The next full-head CI run is pending; G2-11 and overall G2 remain NOT VERIFIED."
+  ]
+}

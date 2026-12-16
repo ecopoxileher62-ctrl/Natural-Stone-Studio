@@ -44,6 +44,7 @@ FIXED_SEED = 43
 FIXED_PIECE_COUNT = 38
 FIXED_NET_MM = (1170.0, 570.0)
 GENERATOR_TIMEOUT_SECONDS = 90
+NUMERICAL_CHORD_ZERO_FLOOR_MM = 1e-10
 GENERATOR = G0 / "curve_trial.py"
 OUTPUT_ENV = "NSS_G2_GENERATION_OUTPUT_DIR"
 
@@ -450,6 +451,12 @@ def map_generated_boundary_to_request(
             for parameter in np.linspace(segment_start, segment_end, 257):
                 source_point = _evaluate(span, float(parameter)) - origin
                 segment_chord_error = max(segment_chord_error, float(request_chord.distance(Point(source_point))))
+            # Straight source spans should report exactly zero. Shapely/GEOS
+            # can return a few picometres of floating-point distance for
+            # collinear points; normalize only this numerical representation
+            # noise, not any geometric tolerance or candidate policy value.
+            if segment_chord_error <= NUMERICAL_CHORD_ZERO_FLOOR_MM:
+                segment_chord_error = 0.0
             max_chord_error = max(max_chord_error, segment_chord_error)
             mapping_bound = float(mapping["curve_approximation_chord_error_mm"])
             if segment_chord_error > effective_chord_limit + 1e-9 or segment_chord_error > mapping_bound + 1e-9:
@@ -562,6 +569,7 @@ def map_generated_boundary_to_request(
         "native_endpoint_error_max_mm": max_endpoint_error,
         "native_chord_error_max_mm": max_chord_error,
         "native_chord_error_limit_mm": effective_chord_limit,
+        "numerical_chord_zero_floor_mm": NUMERICAL_CHORD_ZERO_FLOOR_MM,
         "source_span_coverage": "PASS",
         "request_mapping_coverage": "PASS",
         "native_source_re_evaluation": "PASS",

@@ -7,7 +7,7 @@ PR: #70
 Branch: `chatgpt/g2-core-20261216-r2`  
 Base implementation commit: `bfad61b688a6f5bdd53c806fcfc6cdd643e55fce`
 
-Status: **IMPLEMENTED — SOURCE-ONLY BOUNDARY RECONCILIATION AWAITING FULL-HEAD CI. No G2-11 PASS is claimed yet.**
+Status: **G0→G1 SOURCE-ONLY RECONCILIATION EXECUTED; NUMERICAL LINE-ERROR FLOOR FIX AWAITING FULL-HEAD CI. No G2-11 PASS is claimed yet.**
 
 ## Fixed execution scope
 
@@ -98,3 +98,46 @@ The adapter then creates a separate G1 geometry copy:
 The G1 result is then validated with the frozen generation-result schema, full G1 semantic checks, source-mapping interval checks, polygon coverage/overlap/area checks, and request/result envelope digest binding. The test also asserts that each result segment endpoint lies on its exact request chord.
 
 This approach addresses the geometric reason a strict (10^{-5},mathrm{mm}^2) area gate cannot accept two different polygonal approximations of the same native curve. It does not relax that gate or modify G0. The source-only reconstruction and reconciliation implementation has not yet passed full-head CI; no G2-11 PASS is claimed.
+
+
+## Run #49745858603 — first full source-only boundary reconciliation
+
+GitHub Actions run [#49745858603](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49745858603) executed commit `ca282821736e3427704006063d12dd5b50b304b2`.
+
+### What passed in the real run
+
+- Original ARC CAD SHA matched; style A, seed 43, 38 pieces and the fixed 1170×570 mm diagnostic net were preserved.
+- G0 was invoked exactly once and returned code 0; G0 local quality gate passed.
+- G1 request boundary was rebuilt from original CAD only: 123 source mappings across four native source spans.
+- Fresh G0 boundary mapped to 144 result segments; all 123 request mappings were covered exactly once.
+- G1 generation-result JSON Schema validation passed and a result payload/envelope was constructed.
+- Internal G1 topology validation passed: 38 faces, 90 shared seams, all seams unique/two-sided, all boundary segments single-owner.
+- Boundary reconciliation covered all 29 G0 boundary edges and nodes; 21 shared-seam endpoints were updated through canonical node IDs. Maximum node movement was 0.009892469947861846 mm against the 0.01 mm candidate chord-error bound.
+- Original G0 geometry/report/DXF and the separate `g1-reconciled-geometry.json` were all retained.
+
+### Remaining CI failure — floating-point zero on straight source spans
+
+The full suite ran 112 tests; two assertions failed at the same strict source-mapping chord-error comparison. Three LINE result segments returned tiny positive distances (1.15984316530463e-12, 1.6366404353466431e-12 and 2.0463630789890885e-12 mm) against a mathematically exact 0.0 mm LINE mapping bound. No ARC mapping exceeded its bound.
+
+The downloaded artifact was independently reconstructed with Shapely:
+- all 38 face polygons valid;
+- sum of face areas and union area: 5,985,493.793577252 mm²;
+- request-region area: 5,985,493.793577251 mm²;
+- overlap: 0 mm²; uncovered: 0 mm²; outside: 0 mm²;
+- zero face area readback mismatches.
+
+This independent geometry check is supporting evidence only; the CI run remains failed because the strict source-mapping validator did not pass.
+
+### Correction committed for the next run
+
+The runtime now defines `NUMERICAL_CHORD_ZERO_FLOOR_MM = 1e-10` and normalizes only computed errors at or below this floor to exact zero. The floor is 1,000 times smaller than the 1e-7 mm candidate endpoint-join value and is used solely to remove floating-point distance noise on collinear points. It does not change the geometry, chord-error candidate (0.01 mm), area tolerance (1e-5 mm²), endpoint policy, G1 schema or any production gate. The regression test requires LINE result mappings to report exactly 0.0 mm.
+
+### Evidence artifact
+
+- Artifact ID: `16975225155`
+- ZIP SHA-256: `6f44e2a6306bed673d421d967a77b8094e79295708631785af884764e8ec3135`
+- Size: 387,064 bytes
+- Link: [Run #49745858603 artifact](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49745858603/artifacts/16975225155)
+- Exact file hashes and independent geometry findings: `development/records/G2-CHATGPT/G2-11-FAILED-RUNS/49745858603/artifact-manifest.json`
+
+The numerical-floor correction is committed separately. G2-11 remains NOT VERIFIED until the next full-head CI run passes all G2, governance, recovery and attribution checks. Production design/fabrication/delivery QA remain NOT VERIFIED.
