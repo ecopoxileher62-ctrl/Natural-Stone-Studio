@@ -97,3 +97,16 @@ The worker returns `needs_review` for the fixed cases because the nine G1 tolera
 G2-07 native mapping correction: a G0 edge can contain multiple sampled curve vertices, so a single mapping per G0 edge is not enough for the G1 ring-segment contract. `native_curve_audit.audit_case(..., include_chord_mappings=True)` re-evaluates the original source span and returns the exact parameter sequence for each stored vertex plus a 257-sample chord error for every adjacent point pair. `build_g1_boundary_with_native_chords` emits exactly one source mapping per normalized G1 ring segment and verifies full parameter-domain coverage without interpolating parameters.
 
 Validated fixed cases: ARC 144 mappings, SPLINE 311, bulge 237, hole 482. CI Run #49725257405 passed 83/83 G2 tests, G1 schema, governance/recovery integrity, 30/30 governance tests and 25-log/58-path attribution. Results remain diagnostic-only because the candidate tolerance policy is not production-approved and the worker does not implement `generate`.
+
+
+## G2-08 — archived 120m² single-piece 2D stock-fit revalidation
+
+`piece_fit_audit.py` reconstructs all 761 faces from the frozen `A-120m2-seed23-geometry.json` without running the generator. It re-evaluates each face with the archived deterministic continuous-rotation `exact_stock_fit` helper, compares every raw-stock metric to the stored G0 report, independently rechecks the historical 1170×570 net fixture, and verifies the 200mm effective-width floor.
+
+Run:
+
+```bash
+python3 -m unittest research.g2_chatgpt.test_piece_fit_audit -v
+```
+
+This is a read-only geometry/2D-fit revalidation, not a production G1 `evaluate_piece_fit` request. The archived 120m² geometry has no original CAD input SHA/entities/spans. The frozen G1 `stockSpec` requires a positive `height_mm`, which the archive does not contain; the adapter therefore refuses to claim G1 piece-fit readiness and does not invent thickness or vendor data.
