@@ -1,0 +1,164 @@
+{
+  "task": "G2-13C independent fixed-artifact precision audit",
+  "date": "2026-12-16",
+  "auditor": "ChatGPT / Chat",
+  "method": "Downloaded exact GitHub Actions artifact ZIPs and independently recomputed input binding, inner output hashes, face cycles, polygon validity/area, seam ownership/orientation, boundary ownership, genuine effective edge counts, canonical endpoint residuals, and nonadjacent seam proximity.",
+  "fixtures": {
+    "arc": {
+      "artifact_id": 16978792263,
+      "artifact_zip_sha256": "87c9e8202177e42bcd8ff41f63478771127fc1300ea592b67b6666f4f40a52ad",
+      "source_dxf_sha256": "c70e1f0f650975ea86ce1889e54f1e3fc47b80bfed29128f61f711940ffa8837",
+      "inner_hashes_verified": 8,
+      "generator_invocations": 1,
+      "faces": 38,
+      "seams": 90,
+      "boundary_segments": 194,
+      "nodes": 247,
+      "edge_histogram": {
+        "5": 3,
+        "6": 6,
+        "7": 18,
+        "8": 11
+      },
+      "max_endpoint_residual_mm": 0,
+      "min_complete_shared_seam_mm": 183.42334985937404,
+      "max_native_chord_error_mm": 0.0049455666727136124,
+      "max_boundary_node_displacement_mm": 0.0049277601792665,
+      "near_nonadjacent_pairs": {
+        "1e-06": 0,
+        "1e-05": 0,
+        "0.0001": 0,
+        "0.001": 0
+      },
+      "four_way": 0,
+      "near_junctions": 0,
+      "tolerance_status": "candidate",
+      "production_ready": false,
+      "qa": [
+        "NOT VERIFIED",
+        "NOT VERIFIED",
+        "NOT VERIFIED"
+      ]
+    },
+    "spline": {
+      "artifact_id": 16978127969,
+      "artifact_zip_sha256": "4b7dae6718623b7b6ab39714cb77f78d5d0ebb0a56f50b1703d49a77802bcc92",
+      "source_dxf_sha256": "1bc2532ddcec3a89d3d4721c19a4269d0458fa294f20b0c2f6f70e6e63b1db87",
+      "inner_hashes_verified": 8,
+      "generator_invocations": 1,
+      "faces": 37,
+      "seams": 87,
+      "boundary_segments": 414,
+      "nodes": 465,
+      "edge_histogram": {
+        "5": 6,
+        "6": 8,
+        "7": 13,
+        "8": 10
+      },
+      "max_endpoint_residual_mm": 0,
+      "min_complete_shared_seam_mm": 183.6367779707481,
+      "max_native_chord_error_mm": 0.003735512511113786,
+      "max_boundary_node_displacement_mm": 0.002330785638203454,
+      "near_nonadjacent_pairs": {
+        "1e-06": 0,
+        "1e-05": 0,
+        "0.0001": 0,
+        "0.001": 0
+      },
+      "four_way": 0,
+      "near_junctions": 0,
+      "tolerance_status": "candidate",
+      "production_ready": false,
+      "qa": [
+        "NOT VERIFIED",
+        "NOT VERIFIED",
+        "NOT VERIFIED"
+      ]
+    },
+    "bulge": {
+      "artifact_id": 16979471316,
+      "artifact_zip_sha256": "d21b338dfa39e6e15c5a8cc473299b89c2a503acc0ee59df3a4183ad7fbd55a2",
+      "source_dxf_sha256": "b32bcf447b31c89d9712c3dbb7f4492245cae195c39911d91db94163d3067b61",
+      "inner_hashes_verified": 8,
+      "generator_invocations": 1,
+      "faces": 39,
+      "seams": 93,
+      "boundary_segments": 329,
+      "nodes": 384,
+      "edge_histogram": {
+        "5": 1,
+        "6": 8,
+        "7": 13,
+        "8": 17
+      },
+      "max_endpoint_residual_mm": 0,
+      "min_complete_shared_seam_mm": 183.74761031980148,
+      "max_native_chord_error_mm": 0.0049455666727136124,
+      "max_boundary_node_displacement_mm": 0.004626368611011955,
+      "near_nonadjacent_pairs": {
+        "1e-06": 0,
+        "1e-05": 0,
+        "0.0001": 0,
+        "0.001": 0
+      },
+      "four_way": 0,
+      "near_junctions": 0,
+      "tolerance_status": "candidate",
+      "production_ready": false,
+      "qa": [
+        "NOT VERIFIED",
+        "NOT VERIFIED",
+        "NOT VERIFIED"
+      ]
+    },
+    "hole": {
+      "artifact_id": 16979546123,
+      "artifact_zip_sha256": "f9ec1171de90750d22dbb241a26c619c54993ae1967f0b2608745ee345a53bbd",
+      "source_dxf_sha256": "7ed6b68bac0a855be42d5628d6435e1bcd0cdc748848317227728a29d100cd48",
+      "inner_hashes_verified": 8,
+      "generator_invocations": 1,
+      "faces": 39,
+      "seams": 87,
+      "boundary_segments": 680,
+      "nodes": 728,
+      "edge_histogram": {
+        "5": 3,
+        "6": 17,
+        "7": 11,
+        "8": 8
+      },
+      "max_endpoint_residual_mm": 0,
+      "min_complete_shared_seam_mm": 183.03365407130244,
+      "max_native_chord_error_mm": 0.004730029498070959,
+      "max_boundary_node_displacement_mm": 0.002998051809764248,
+      "near_nonadjacent_pairs": {
+        "1e-06": 0,
+        "1e-05": 0,
+        "0.0001": 0,
+        "0.001": 0
+      },
+      "four_way": 0,
+      "near_junctions": 0,
+      "tolerance_status": "candidate",
+      "production_ready": false,
+      "qa": [
+        "NOT VERIFIED",
+        "NOT VERIFIED",
+        "NOT VERIFIED"
+      ]
+    }
+  },
+  "aggregate": {
+    "faces": 153,
+    "seams": 357,
+    "max_chord_mm": 0.0049455666727136124,
+    "max_node_move_mm": 0.0049277601792665,
+    "max_endpoint_residual_mm": 0
+  },
+  "tolerance_disposition": "ALL_NINE_CANDIDATE_NOT_APPROVED",
+  "limitations": [
+    "Actions artifacts are temporary and retained by artifact IDs and SHA-256; no durable repository ZIP copy is available in this session.",
+    "The repository test validates the identity catalog and runs the full archive audit when exact ZIPs are present; the four real ZIPs were independently audited in the working Python runtime."
+  ]
+}
