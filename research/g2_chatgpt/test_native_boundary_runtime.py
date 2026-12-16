@@ -88,6 +88,7 @@ class G2NativeBoundaryRuntimeTests(unittest.TestCase):
                 self.assertEqual(region["source_mapping"], "complete")
                 self.assertEqual(region["exclusion_checks"][0]["result"], "PASS")
                 self.assertEqual(result["issues"][0]["code"], "TOLERANCE_POLICY_CANDIDATE")
+                self.assertIn("NATIVE_SOURCE_REOPENED_AND_REVERIFIED", [item["code"] for item in result["issues"]])
                 self.assertEqual(evidence["hole_count"], 1 if name == "hole" else 0)
 
                 # The same verified native source must also form a strict,
@@ -117,6 +118,8 @@ class G2NativeBoundaryRuntimeTests(unittest.TestCase):
         payload = messages[2]["payload"]
         self.assertEqual(payload["supported_operations"], ["capabilities", "validate_boundary"])
         self.assertNotIn("generate", payload["supported_operations"])
+        self.assertTrue(payload["feature_flags"]["native_curve_re_evaluation_in_worker"])
+        self.assertEqual(payload["feature_flags"]["native_source_resolver"], "immutable_g0_live_region_fixtures_only")
         self.assertFalse(payload["feature_flags"]["production_generation"])
         self.assertFalse(payload["feature_flags"]["g0_generator_invoked"])
 
@@ -163,6 +166,28 @@ class G2NativeBoundaryRuntimeTests(unittest.TestCase):
         tampered["payload"]["regions"][0]["outer_ring"][0][0] += 0.25
         with self.assertRaisesRegex(ValueError, "request_sha256"):
             handle_transport_request(tampered)
+
+    def test_worker_rejects_forged_native_chord_error_after_request_rehash(self):
+        request, _ = build_native_case_request("arc")
+        payload = deepcopy(request["payload"])
+        payload["regions"][0]["source_segment_mappings"][0]["curve_approximation_chord_error_mm"] += 0.5
+        forged = make_request_envelope("validate_boundary", payload, request["request_id"])
+        messages = run_worker(forged)
+        lifecycle = consume_lifecycle(forged, messages)
+        self.assertEqual(lifecycle.state, "failed")
+        self.assertEqual(messages[2]["error"]["code"], "BOUNDARY_VALIDATION_FAILED")
+        self.assertIn("independent native CAD re-evaluation mismatch: regions", messages[2]["error"]["message"])
+
+    def test_worker_rejects_forged_source_transform_after_request_rehash(self):
+        request, _ = build_native_case_request("spline")
+        payload = deepcopy(request["payload"])
+        payload["source_to_project_transform"]["matrix_3x3"][0][2] += 1.0
+        forged = make_request_envelope("validate_boundary", payload, request["request_id"])
+        messages = run_worker(forged)
+        lifecycle = consume_lifecycle(forged, messages)
+        self.assertEqual(lifecycle.state, "failed")
+        self.assertEqual(messages[2]["error"]["code"], "BOUNDARY_VALIDATION_FAILED")
+        self.assertIn("independent native CAD re-evaluation mismatch: source_to_project_transform", messages[2]["error"]["message"])
 
     def test_candidate_policy_can_never_return_production_validity(self):
         request, _ = build_native_case_request("spline")
