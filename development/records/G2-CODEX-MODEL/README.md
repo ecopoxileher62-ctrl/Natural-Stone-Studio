@@ -2,7 +2,36 @@
 
 Codex / Codex Windows / 01a27c71-8e81-7342-8a68-4bd097292740。基线 260e1203e338d7c08b46dbf0266ff9d30426854b，分支 research/g2-codex-core。候选提交和审查见 #61 关联草稿 PR。检查点提交后释放本批次写入权，下一端在 #61 记录新写入范围。#62 的应用层仍由 WorkBuddy 独立负责。
 
-## 第一个可执行操作
+## 第二批实验与 WorkBuddy 交接
+
+用户要求细化核心代码，给 WorkBuddy 明确的接续范围。当前批次见 #61、草稿 PR #63，复验支持任务见 [#64](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/issues/64)。使用 #64 评论中的固定 SHA 运行，先核对最新 main 和写入权。复验成果在独立分支提交。#62 的应用层工作另行接续。
+
+### 从固定副本运行
+
+    python -m pip install -r research/g2/requirements.txt
+    python -m unittest discover -s research/g2 -v
+    python research/g2/seam_search.py --style A --seed 43 --budget 3 --max-area-mm2 483000
+    python research/g2/seam_search.py --style A --seed 43 --budget 3 --max-area-mm2 480000
+
+Windows Python 3.12，NumPy 2.2.6、SciPy 1.15.3、Shapely 2.1.2。第二批 8 项测试 PASS，包含每个风格独立重放、原图错配、边界断开、非有限输入、双侧超限及回滚。第一批的 seam-trial.json 仍适用。固定双面区域只是诊断夹具，全部运行均保留 diagnostic_only。
+
+| 证据 | 第一次 | 第二次 | 第三次 | 最终状态 |
+|---|---|---|---|---|
+| [retry.json](retry.json) | 正向面超限 | 两面满足面积上限 | 已停止 | candidate_selected |
+| [rollback.json](rollback.json) | 正向面超限 | 反向面超限 | 正向面超限 | budget_exhausted，返回输入对象 |
+
+### 代码中固定的行为
+
+1. `load_profile` 校验 G0 lock.json、profiles.json、登记清单与单张原图字节。每次只用指定风格的统计量。错配直接报错。
+2. `propose` 沿用 G0-FIVE-JUNCTIONS/pair.py 的相关偏移思路。用二阶矩的 Cholesky 分解生成七个相关偏移，经三组重叠均值和自然三次样条得到弯曲形态。取该风格的弯深分位数归一化，在弦向量的法向上偏移。保留两端精确坐标。27 个采样点只用于离散几何。这个研究变体直接抽取分位数，未复现 G0 的短缝衰减与斜率限制，禁止替代冻结引擎。
+3. `SeamTrial.evaluate` 先验证两条外边界返回路径，再用同一条缝正反向重建。输入断开时应拒绝，禁止靠 Polygon 的自动闭合补边。独立计算越界、缺口、重叠与守恒误差。
+4. `search` 按原顺序同时检查两侧面积。每次失败都保留坐标和原因。首次符合本实验条件时生成新对象。耗尽预算后返回原对象。上限 483000、480000 mm² 和零面积误差只用于复验此夹具。候选选中只证明已实现的局部检查通过。有效边、长直段、曲率自然度、真实 CAD、荒料三层约束和 120 m² 仍为 NOT VERIFIED。
+
+### 可复制给 WorkBuddy
+
+接续 ecopoxileher62-ctrl/Natural-Stone-Studio。先读最新 main 的 START-HERE.md，按流程核对 #61、#63、#64 和写入权。在 #64 认领 G2-SEAM-REPLAY，从最新 main 建 workbuddy/g2-seam-replay，另取 #64 指定的 PR #63 固定提交只读副本。先运行上述 8 项测试和两条 A 图命令，对照两个 JSON。按 #64 完成 5 个风格 × 2 个种子 × 2 种面积上限的 20 组独立复验。每组最多 3 次，限时 15 分钟。任何原图哈希、复现、测试或解析异常都保留现场并停止本批。预算耗尽按原样记录。仅提交 #64 规定的脚本、证据与署名，开草稿 PR、核实远端并回填 SHA 和交接。核心算法、风格参数和冻结契约由 Codex 审查，G3 等 G2 技术放行。
+
+## 第一批固定几何实验
 
 获取任务分支后，从仓库根目录用 Python 3.12 执行：
 

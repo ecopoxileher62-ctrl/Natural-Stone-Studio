@@ -2,6 +2,7 @@
 
 import json
 from dataclasses import dataclass
+from math import isfinite
 
 from shapely.geometry import LineString, Point as GeometryPoint, Polygon
 from shapely.ops import unary_union
@@ -20,6 +21,18 @@ class SeamTrial:
 
     def evaluate(self, proposal: Path, area_tolerance: float) -> dict:
         """Evaluate a proposal without mutating either face or the source boundary."""
+        if not isfinite(area_tolerance) or area_tolerance < 0:
+            raise ValueError("Expected a finite nonnegative area tolerance")
+        if any(not isfinite(value) for point in proposal for value in point):
+            raise ValueError("Non-finite seam coordinates")
+        # Polygon would silently add closing segments to disconnected returns.
+        for side, boundary, start, end in (
+            ("forward", self.forward_return, self.seam[-1], self.seam[0]),
+            ("reverse", self.reverse_return, self.seam[0], self.seam[-1]),
+        ):
+            if (len(boundary) < 2 or boundary[0] != start or boundary[-1] != end
+                    or not self.region.boundary.covers(LineString(boundary))):
+                return {"failure": "invalid_return", "side": side, "coordinates_mm": boundary}
         if len(proposal) < 2 or proposal[0] != self.seam[0] or proposal[-1] != self.seam[-1]:
             return {"failure": "endpoint_mismatch", "coordinates_mm": proposal}
         curve = LineString(proposal)
