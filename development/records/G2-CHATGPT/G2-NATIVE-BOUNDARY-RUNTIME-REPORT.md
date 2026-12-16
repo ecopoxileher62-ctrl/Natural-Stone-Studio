@@ -8,7 +8,7 @@ Branch: `chatgpt/g2-core-20261216-r2`
 CI: [Run #49725257405](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49725257405)  
 Commit: `9310e7dc5f6e31875ab8e0a38c5a048ae857f23d`
 
-Status: **G2-07 DONE / PASS (diagnostic native boundary runtime only). Overall G2 remains NOT VERIFIED; G3 remains BLOCKED.**
+Status: **G2-07 initial boundary-worker run PASS; worker-side native source re-evaluation hardening IN PROGRESS pending CI. Overall G2 remains NOT VERIFIED; G3 remains BLOCKED.**
 
 ## 1. Purpose
 
@@ -97,3 +97,19 @@ Still NOT VERIFIED:
 - **G2 overall: NOT VERIFIED.**
 - **G3: BLOCKED.**
 - Do not repeat G2-07 tests without a relevant code change. Continue G2 by closing the precision, original 120 m² source, real stock specification and production G0→G1 generation-runtime gates.
+
+
+## 7. Worker-side native CAD re-evaluation hardening (2026-12-16)
+
+A code review of the actual worker revealed an important trust-boundary gap: the request builder independently reopened the native CAD source, but the worker itself only validated client-supplied source mappings and chord-error fields. That was insufficient to claim that the runtime independently verified the immutable source.
+
+The worker has now been hardened for complete mappings:
+- Resolve `source_asset_sha256` only through the immutable `curve-members.json` catalogue.
+- Reopen the exact original DXF bytes from the archived ZIP and re-check the source SHA against both the catalogue and archived G0 geometry.
+- Independently re-evaluate native entities/spans/parameter intervals and 257-sample chord errors; rebuild per-chord G1 source mappings.
+- JCS-compare source SHA, units, affine transform, source entities, source spans and every region/mapping against the submitted payload.
+- Unknown source hashes or any mismatch return a correlated failed terminal. Incomplete mappings remain `needs_review`.
+
+Two adversarial tests re-hash a modified request after changing a chord-error value or affine transform. The worker must still reject both because the payload no longer matches the immutable original CAD source. Capabilities now reports worker-side native curve re-evaluation as supported, with the resolver explicitly limited to the four archived diagnostic fixtures.
+
+**CI for this hardening is pending.** The prior G2-07 PASS remains valid for its original scope but does not retroactively validate this new worker-side trust-boundary change. G2-07's final status will be updated only after current-head CI succeeds. This does not implement general project asset resolution or production generation.
