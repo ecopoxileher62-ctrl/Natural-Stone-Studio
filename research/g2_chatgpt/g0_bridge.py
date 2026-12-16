@@ -631,7 +631,7 @@ def build_g1_result(geometry: dict, report: dict, boundary: dict, request: dict,
             "source_parameter_start": mapping["source_parameter_start"],
             "source_parameter_end": mapping["source_parameter_end"],
             "source_direction": mapping["source_direction"],
-            "                "project_transform_id": transform_id,
+            "project_transform_id": transform_id,
             "curve_approximation_chord_error_mm": mapping["curve_approximation_chord_error_mm"],
         })
 

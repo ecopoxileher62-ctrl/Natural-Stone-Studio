@@ -1,0 +1,20 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-01",
+  "task": "G2-02 fix boundary result transform binding syntax",
+  "branch": "chatgpt/g2-core-20261216",
+  "summary": "Correct the BoundarySegment project_transform_id field assignment after moving transform identity out of G1 request source mappings.",
+  "issue": 61,
+  "base_sha": "260e1203e338d7c08b46dbf0266ff9d30426854b",
+  "timestamp": "2026-12-16T03:22:40Z",
+  "files": [
+    "research/g2_chatgpt/g0_bridge.py",
+    "development/updates/G2-CHATGPT-Chat-06.json"
+  ],
+  "validation": [
+    "Source mapping schema now keeps transform identity at the G1 boundary-level contract; result BoundarySegments reference the top-level transform ID.",
+    "Corrected a malformed field line introduced during the narrow schema alignment edit.",
+    "CI rerun pending; G2 remains NOT VERIFIED."
+  ]
+}
