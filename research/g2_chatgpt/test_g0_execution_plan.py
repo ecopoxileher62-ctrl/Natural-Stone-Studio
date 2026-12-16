@@ -56,7 +56,7 @@ class G2FrozenG0ExecutionPlanTests(unittest.TestCase):
                 image_sha = profiles[style_key]["sha256"]
                 payload["style"]["source_image_sha256"] = image_sha
                 payload["style"]["profile_id"] = str(
-                    uuid.uuid5(uuid.NAMESPACE_URL, f"g0-style-profile:{image_sha.lower()}")
+                    uuid.uuid5(uuid.UUID("e81a43ce-9021-4f10-b96b-820e0ecfbf19"), f"g0-style-profile:{image_sha.lower()}")
                 )
                 plan = plan_g0_execution(self._rebuild(payload))
                 self.assertEqual(plan["style_profile"]["style_key"], style_key)
