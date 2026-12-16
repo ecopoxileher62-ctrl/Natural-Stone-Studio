@@ -13,12 +13,12 @@
 - G2-13C four fixed G2-12 artifact ZIPs independently audited; machine JSON and reproducible audit code committed. 153 faces 5–8 genuine edges, 357 unique opposite-direction seams, endpoint residual 0mm, max chord error 0.004945567mm, max boundary movement 0.004927760mm.
 - G2-13D source/supplier inventory committed. Seed23 original CAD and same-run manifest NOT RECOVERED; seed1022 and M9-07 are not substitutes. Two extra Library archives UNINSPECTED due raw-byte access denial. No genuine supplier specification found.
 - G2-13E supplier evidence byte-integrity gap fixed in G2 adapter: exact document bytes required; recomputed SHA must match declared digest. Added cross-gate and tamper tests.
-- No G0 generator invocation, no ABCDE rerun, no G0/G1 schema changes.
+- The G2-13E adapter/tests did not invoke G0. Existing CI did execute the fixed G2-11/G2-12 diagnostic generation regression; no new seed sweep, ABCDE regeneration, formal 120m² visual rerun or G0/G1 schema change.
 
 ## Current verification
 
 - Focused test command: `python -m unittest research.g2_chatgpt.test_g2_13e_fail_closed research.g2_chatgpt.test_fabrication_binding -v`
-- Current PR #70 Governance CI: pending at handoff; inspect latest head run before marking G2-13E DONE.
+- Current PR #70 Governance CI: **PASS**, run #49771765715; 127 G2 bridge/fixed diagnostic tests (126 pass, 1 optional artifact test skip), 30 governance tests passed, schema/recovery/governance checks passed, attribution 56 logs/145 paths passed.
 - Previous CI #49769511697 passed on earlier head `2e331de3d94c25b4891f79baa6fa0aa3972778d0`; subsequent source/supplier report files were initially missing attribution coverage. New G2-13C/D/E signed logs now cover those paths; final current-head CI must verify.
 
 ## Remaining blockers

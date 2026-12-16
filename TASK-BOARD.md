@@ -15,7 +15,7 @@
 | MIG-006 保护与真实多端同步 | #7 | PARTIAL | main保护已实测PASS（PR/直推拒绝证据见governance/BRANCH-PROTECTION-VERIFICATION.md）；治理CI已通过；三端独立接入仍未验证 |
 | REPO-02 治理加固 | #13 | PASS（PR #14） | 校验反例、状态清理、端点登记和接续指令 |
 | G1 架构与接口 | 待G0放行后建任务 | BLOCKED | 总工整体验收 |
-| G2：G0→G1 Engine Port 桥接 | #61 | IN PROGRESS（G2-01～12限定诊断包DONE/PASS；G2-13E实现完成，CI待验证） | G2-13A/B/C/D证据审计完成；G2-13E新增供应商原始文件字节SHA校验，元数据URI+SHA不能单独产生PASS，并新增来源/容差/vendor组合fail-closed回归。当前head CI待完成。seed23原始CAD/同批manifest仍NOT RECOVERED；两份额外Library ZIP仍UNINSPECTED；真实供应商规格未找到；可信nss-asset字节解析器尚未集成；九项容差candidate_not_approved。无G0运行、无ABCDE重测、无G1 schema修改。G2总体NOT VERIFIED，G3 BLOCKED。
+| G2：G0→G1 Engine Port 桥接 | #61 | IN PROGRESS（软件侧G2-13A～F PASS；生产状态BLOCKED外部证据） | G2-13E CI #49771765715 PASS：127项桥接/固定诊断测试126通过、1项可选artifact包测试跳过；治理30/30；G1 schema、恢复、治理、署名审计均通过（56日志覆盖145路径）。来源/容差/vendor fail-closed软件门已通过，供应商原始文件字节SHA校验已实现。仍缺A-120m2-seed23原始CAD/同批manifest、真实供应商stock规格书及可信nss-asset解析器；九项生产容差未批准。G2生产NOT VERIFIED，G3 BLOCKED。等待真实资料后定点闭环，不重跑G0/ABCDE。
 | G3 通用生成与几何 | 待G2放行 | BLOCKED | 多边界、120m²及固定回归集 |
 | G4 五图独立视觉 | 待G3放行 | BLOCKED | 逐图用户视觉批准 |
 | G5 加工与施工图 | 待G4放行 | BLOCKED | 单块/批量加工、编号大样DXF统计一致 |

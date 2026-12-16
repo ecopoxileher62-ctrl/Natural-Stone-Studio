@@ -442,3 +442,12 @@ G2-13D报告与机器结果：`G2-13D-SOURCE-AND-SUPPLIER-PROVENANCE-AUDIT.md/.j
 发现并修复G2-05供应商证据侧车的信任缺口：旧实现只检查URI前缀与64位SHA格式，没有看到原始文件字节，元数据可能被误判为vendor PASS。现在`assess_fabrication_request`与generation binding要求调用方通过可信文件解析器传入非空原始文件bytes，适配器独立重算SHA-256并与`source_document_sha256`精确比较；缺失字节或哈希不匹配均NOT VERIFIED。新增metadata-only和tampered-bytes两项测试。合成PDF只用于单元测试，不是真实供应商文件；字节一致性也不等于供应商真实性。当前尚无可信`nss-asset://`解析器和真实供应商文件。
 
 CI待执行：`python -m unittest research.g2_chatgpt.test_g2_13e_fail_closed research.g2_chatgpt.test_fabrication_binding -v`，并以当前PR #70 Governance CI为最终证据。没有调用G0 generator、没有重测ABCDE、没有修改G1 schema。G2总体NOT VERIFIED；seed23原始CAD、真实供应商文件/解析器及九项容差正式批准仍是外部阻断；G3 BLOCKED。
+
+
+## 34. G2-13F 最终生产就绪矩阵（2026-12-16）
+
+CI基线：`db4fcc862da51616ecae8ac5b0da800c18160380`，GitHub Actions Governance run #49771765715 PASS。G2桥接/固定G2-11/G2-12诊断测试127项（126通过、1项可选artifact ZIP本地包测试跳过）；治理测试30/30；G1 schema、恢复、治理完整性与署名覆盖通过（56份具名日志覆盖145路径）。本轮CI执行既有固定诊断生成矩阵，没有新的seed sweep、ABCDE重生成或正式120m²视觉验收。
+
+最终裁定：G0 PASS冻结，G1 Engine Port v1.0 PASS冻结；G2软件侧来源/容差/vendor fail-closed与原始供应商文件bytes SHA校验PASS；但G2生产仍NOT VERIFIED。阻断项仅保留真实外部输入：A-120m2-seed23原始CAD/同批manifest；供应商签发的荒料/加工规格与原始文件bytes；可信`nss-asset://`解析器；九项生产容差的正式证据批准。G3 BLOCKED。
+
+后续只在收到上述资料后执行定点来源绑定、供应商原始文件校验及容差审批，不重复G0/ABCDE，不用seed1022或M9-07替代。

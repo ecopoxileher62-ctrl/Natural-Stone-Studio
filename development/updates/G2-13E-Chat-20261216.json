@@ -28,14 +28,18 @@
     "PASS by source inspection: missing seed23 provenance raises MissingProvenanceError; unknown source SHA returns SOURCE_ASSET_NOT_FOUND",
     "PASS by source inspection: approved tolerance registry is empty; candidate policy cannot authorize production; execution plan remains production_ready=false and generator_invoked=false",
     "IMPLEMENTED: vendor metadata without document bytes remains NOT VERIFIED; byte/hash mismatch remains NOT VERIFIED",
-    "ADDED: 4 cross-gate tests and 2 vendor-byte tests; GitHub Actions current-head CI pending",
-    "NOT VERIFIED: no genuine supplier document exists; byte identity does not prove supplier authenticity; trusted nss-asset URI resolver remains to be integrated"
+    "NOT VERIFIED: no genuine supplier document exists; byte identity does not prove supplier authenticity; trusted nss-asset URI resolver remains to be integrated",
+    "PASS: GitHub Actions Governance run #49771765715 on db4fcc862da51616ecae8ac5b0da800c18160380",
+    "PASS: 127 bridge/fixed diagnostic tests (126 passed, 1 skipped); 30 governance tests; schema/recovery/governance/attribution checks all passed",
+    "PASS: attribution 56 named update logs cover 145 changed paths",
+    "CI executed the existing fixed G2-11/G2-12 diagnostic generation matrix; no new seed sweep, ABCDE regeneration or formal 120m2 visual rerun"
   ],
   "commits": [
     "14ac6066adf0fea5efc73f5f33b981a6ef7fe048",
     "95fe03e0bfe84005a6c7d3d4351547af02a62cfc",
     "8ddd2bc894f42d215564012a5bee115484cb1201",
-    "666f7b54151e7a2a6e247154f0b0a3378f9fe3ee"
+    "666f7b54151e7a2a6e247154f0b0a3378f9fe3ee",
+    "db4fcc862da51616ecae8ac5b0da800c18160380"
   ],
   "note": "The synthetic vendor document exists only as a test fixture and is not a supplier-issued specification."
 }
