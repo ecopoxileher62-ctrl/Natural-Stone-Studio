@@ -195,3 +195,15 @@ G2-12 is DONE/PASS for this bounded diagnostic matrix. Overall G2 remains NOT VE
 - The 2026-12-08 handoff archive's full 32-DXF sweep found no original source matching the A-120m2-seed23 16766×7153 mm generated output. Its original CAD remains NOT RECOVERED.
 
 Reports: `G2-13A-FOUR-FIXTURE-PRECISION-AUDIT.md/.json`, `G2-13B-VENDOR-STOCK-EVIDENCE-AUDIT.md/.json`. Overall G2 remains NOT VERIFIED; G3 remains BLOCKED.
+
+## G2-13E — production fail-closed and supplier document bytes
+
+The vendor-evidence adapter now requires the exact resolved source-document bytes in addition to metadata. A syntactically valid SHA-256 and `nss-asset://` URI alone cannot produce vendor-data PASS; the supplied bytes must be nonempty and hash exactly to `source_document_sha256`. Use a trusted asset resolver to obtain those bytes. Synthetic evidence remains test-only and does not prove supplier authenticity.
+
+Focused command:
+
+```bash
+python -m unittest research.g2_chatgpt.test_g2_13e_fail_closed research.g2_chatgpt.test_fabrication_binding -v
+```
+
+No G1 schema change, no G0 generator invocation, no ABCDE rerun. The approved production tolerance registry remains empty and the execution plan always blocks supplier-document promotion until real external evidence is verified.
