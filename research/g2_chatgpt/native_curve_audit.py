@@ -11,6 +11,8 @@ from pathlib import Path
 import json
 import math
 import tempfile
+import sys
+from zipfile import ZipFile
 
 import ezdxf
 import numpy as np
@@ -25,6 +27,7 @@ def _load_module(name: str, path: Path):
     if spec is None or spec.loader is None:
         raise RuntimeError(f"Cannot load archived source module: {path}")
     module = module_from_spec(spec)
+    sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
 
@@ -48,18 +51,35 @@ def _evaluate(span, parameter: float) -> np.ndarray:
 def audit_case(name: str) -> dict:
     if name not in ("arc", "spline", "bulge", "hole"):
         raise ValueError(f"Unsupported fixed curve fixture: {name}")
-    fixture_module = _load_module("g2_curve_fixtures_" + name, G0 / "curve_fixtures.py")
-    native = _load_module("g2_native_curve_reader", G0 / "native.py")
+    native = _load_module("g2_native_curve_reader_" + name, G0 / "native.py")
     members = json.loads((G0 / "curve-members.json").read_text(encoding="utf-8"))
     geometry = json.loads((G0 / f"solved/{name}/geometry.json").read_text(encoding="utf-8"))
     report = json.loads((G0 / f"solved/{name}/report.json").read_text(encoding="utf-8"))
 
+    expected_sha = members[f"curve-inputs/{name}.dxf"]
+    source_bytes = None
+    source_archive = None
+    source_member = None
+    for archive_name in ("samples.zip", "curves.zip", "initial.zip"):
+        archive_path = G0 / archive_name
+        if not archive_path.exists():
+            continue
+        with ZipFile(archive_path) as archive:
+            candidates = [p for p in archive.namelist() if p.replace("\\\\", "/").endswith(f"curve-inputs/{name}.dxf")]
+            for member in candidates:
+                payload = archive.read(member)
+                if sha256(payload).hexdigest() == expected_sha:
+                    source_bytes, source_archive, source_member = payload, archive_name, member
+                    break
+        if source_bytes is not None:
+            break
+    if source_bytes is None:
+        raise AssertionError(f"{name}: exact original source DXF not found in archived ZIP members")
+
     with tempfile.TemporaryDirectory(prefix="nss-g2-native-") as tmp:
         source_path = Path(tmp) / f"{name}.dxf"
-        fixture_module.fixture(name).saveas(source_path)
-        source_bytes = source_path.read_bytes()
+        source_path.write_bytes(source_bytes)
         source_sha = sha256(source_bytes).hexdigest()
-        expected_sha = members[f"curve-inputs/{name}.dxf"]
         if source_sha != expected_sha or source_sha != geometry["input_sha256"]:
             raise AssertionError(f"{name}: reconstructed CAD source hash mismatch")
         doc = ezdxf.readfile(source_path)
@@ -138,6 +158,8 @@ def audit_case(name: str) -> dict:
         return {
             "case": name,
             "input_sha256": source_sha,
+            "source_archive": source_archive,
+            "source_member": source_member,
             "source_entities": len(source_entities),
             "source_spans": len(curves),
             "boundary_edges": boundary_edges,
