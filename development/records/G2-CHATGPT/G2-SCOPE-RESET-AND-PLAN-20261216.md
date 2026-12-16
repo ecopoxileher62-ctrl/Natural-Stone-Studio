@@ -79,7 +79,7 @@ G1 Engine Port v1.0 是唯一接口合同。G2 的目标是把已通过的 G0 �
 | G2-03 生产精度/有效边政策 | DONE / PASS（候选证据包；非生产批准） |
 | G2-04 原生 CAD 来源映射 | DONE / PASS（四类固定原始 CAD 回读） |
 | G2-05 原料请求绑定 | DONE / PASS（请求/结果绑定诊断适配范围；真实厂家与生产 runtime 仍 NOT VERIFIED） |
-| G2-06 回归与放行 | PENDING |
+| G2-06 回归与放行 | IN PROGRESS（10项集成回归已实现，等待本次CI实跑） |
 
 ## 8. 关键远端入口
 - G0 PR #58: https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/pull/58
@@ -171,3 +171,14 @@ G2-05 PASS 仅代表请求/结果绑定和诊断合同通过；无真实供应�
 ## 15. G2-06 下一步
 
 G2-06 对 G2-01～05 做统一集成回归，检查桥接、source provenance、候选精度政策、stock spec revision、请求/结果 hash、失败语义和 QA gate 不可晋升。禁止重跑 G0 generator、重生成 ABCDE、修改 G0/G1 冻结资产。G2-06 完成并由技术负责人放行前，G3 保持 BLOCKED。
+
+
+## 16. G2-06 集成回归实施（2026-12-16）
+
+实现文件：`research/g2_chatgpt/test_g2_integrated_regression.py`。当前报告：`development/records/G2-CHATGPT/G2-06-INTEGRATED-REGRESSION-REPORT.md`。
+
+本次统一回归新增 10 项测试，覆盖 G0 120m² 冻结拓扑、provenance 缺失拒绝、G1 诊断拓扑语义、四类原生 CAD 来源哈希/区间/弦差、12 组候选精度敏感性、供应商缺失 fail-closed、RFC 8785 请求/结果绑定、stock/stone_limits/spec_revision 绑定、加工综合 gate revision/供应商子门，以及 diagnostic-only QA 禁止晋升。
+
+严格不调用 G0 generator、不重生成 ABCDE、不修改 G0/G1 冻结资产/schema/生产容差；不进行 seed 或参数扫描。合成来源和供应商数据只用于诊断/单测，不能作为生产证据。
+
+本次新增测试已推送分支；GitHub Actions 实际运行尚待 PR 检查，当前 G2-06 状态保持 IN PROGRESS / NOT VERIFIED，不提前宣告通过。完整记录见 G2-06 报告。
