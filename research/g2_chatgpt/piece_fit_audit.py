@@ -10,7 +10,6 @@ import json
 from pathlib import Path
 import sys
 
-from jsonschema import Draft202012Validator
 from shapely.geometry import Polygon
 
 from g0_bridge import _validate_edges, _walk_cycle
@@ -56,7 +55,11 @@ def audit_archived_120m2() -> dict:
         else "NOT VERIFIED"
     )
 
-    nodes, edges, _ = _validate_edges(geometry)
+    _, edges, _ = _validate_edges(geometry)
+    face_edge_indices = {face_id: [] for face_id in range(face_count)}
+    for edge_index, edge in enumerate(edges):
+        for owner in edge["owners"]:
+            face_edge_indices[int(owner)].append(edge_index)
     valid_faces = 0
     raw_pass = 0
     net_pass = 0
@@ -74,7 +77,7 @@ def audit_archived_120m2() -> dict:
     min_net_margin = float("inf")
 
     for face_id in range(face_count):
-        coords = _walk_cycle(face_id, edges, nodes)
+        coords, _ = _walk_cycle(face_edge_indices[face_id], edges)
         polygon = Polygon(coords)
         if not polygon.is_valid or polygon.area <= 0 or len(polygon.interiors) != 0:
             failed_faces.append({"face_id": face_id, "reason": "invalid or holed face polygon"})
