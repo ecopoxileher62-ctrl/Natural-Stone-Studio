@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python3 -m pip install --disable-pip-version-check "jsonschema==4.24.0" "rfc8785==0.1.4" "shapely==2.1.2" "numpy==2.2.6" "scipy==1.15.3" "ezdxf==1.4.5"
+      - run: python3 -m pip install --disable-pip-version-check "jsonschema==4.24.0" "rfc8785==0.1.4" "shapely==2.1.2" "numpy==2.2.6" "scipy==1.15.3" "Pillow==13.0.0" "ezdxf==1.4.5"
       - run: python3 tools/validate_g1_schemas.py
       - name: G2 G0-to-G1 bridge regression (read-only fixtures)
         run: python3 -m unittest discover -s research/g2_chatgpt -v
