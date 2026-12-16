@@ -80,7 +80,7 @@ This validates the G1 message lifecycle contract only. It does not claim that a 
 
 ## G2 native CAD → G1 boundary runtime (production-gap closure work)
 
-`native_boundary_runtime.py` is a real local NDJSON worker for the frozen G1 `capabilities` and `validate_boundary` operations. It accepts G1 request envelopes, verifies the RFC 8785 request digest, emits accepted and started messages, runs Shapely boundary/hole/source-mapping validation, and returns a schema-valid result or explicit failed terminal. It deliberately does **not** advertise or mock `generate`; unsupported generation requests fail with `OPERATION_NOT_SUPPORTED`.
+`native_boundary_runtime.py` is a local NDJSON worker for the frozen G1 `capabilities` and `validate_boundary` operations. It accepts G1 request envelopes, verifies the RFC 8785 request digest, emits accepted and started messages, reopens the hash-pinned native CAD fixture inside the worker, independently rebuilds and compares source entities/spans/transform/ring mappings/chord errors, runs Shapely boundary/hole validation, and returns a schema-valid result or explicit failed terminal. The current immutable resolver is deliberately limited to the four archived G0-LIVE-REGION diagnostic CAD fixtures; unknown source hashes are rejected. It deliberately does **not** advertise or mock `generate`; unsupported generation requests fail with `OPERATION_NOT_SUPPORTED`.
 
 The fixed integration test loads the four original G0-LIVE-REGION CAD cases (ARC, SPLINE, bulge, hole), rechecks each original source DXF SHA and native curve at 257 samples, audits the corresponding archived G0 face/seam topology, builds a G1 validate_boundary request from the same source mapping, and executes that request through a separate Python worker process.
 
@@ -91,4 +91,13 @@ python3 -m unittest research.g2_chatgpt.test_native_boundary_runtime -v
 printf '%s\\n' '<one G1 request envelope JSON object>' | python3 research/g2_chatgpt/native_boundary_runtime.py
 ```
 
-The worker returns `needs_review` for the fixed cases because the nine G1 tolerance values remain candidates, not approved production policy. A valid geometric boundary is not a production generation PASS. The worker only validates boundary geometry and provenance mapping; it does not invoke the G0 generator, perform paving, certify vendor stock, or implement single-piece fabrication fit, 3D cutting or batch nesting. Those boundaries are explicit in its capabilities response.
+The worker returns `needs_review` for the fixed cases because the nine G1 tolerance values remain candidates, not approved production policy. A valid geometric boundary is not a production generation PASS. The worker independently reopens and checks the original source only for the four fixed archived cases; it does not yet resolve arbitrary managed project assets. It does not invoke the G0 generator, perform paving, certify vendor stock, or implement single-piece fabrication fit, 3D cutting or batch nesting. Those boundaries are explicit in its capabilities response.
+
+
+### G2 native source re-evaluation hardening (2026-12-16)
+
+The worker now calls `_verify_native_source_payload()` for complete mappings. It resolves the request SHA only through the immutable `curve-members.json` catalogue, reconstructs the original source DXF from the archived ZIP via `audit_case()`, independently evaluates native entities/parameter spans/chord errors, rebuilds the expected G1 boundary mapping via `build_g1_boundary_with_native_chords()`, and compares canonical JCS values for source SHA, units, transform, entities, spans and complete regions/mappings.
+
+Two adversarial tests re-hash a forged request after changing a chord-error value or source transform. Both must still receive a correlated failed terminal because the worker-side source re-evaluation disagrees. Incomplete mappings remain `needs_review` rather than being promoted.
+
+This is a fixed-source diagnostic runtime, not a general managed-asset resolver or production generation engine. Run the full G2 suite in CI; do not infer production release from these fixtures.
