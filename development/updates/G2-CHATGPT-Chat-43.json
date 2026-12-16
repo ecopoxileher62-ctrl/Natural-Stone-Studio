@@ -1,0 +1,26 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-07",
+  "task": "Archive exact G2-11 pre-invocation CI failure artifact and message transcript",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "issue": 61,
+  "base_sha": "0adbc552fe230c58b6aeb43f1d01ecf220bf8234",
+  "timestamp": "2026-12-16T07:13:13.799Z",
+  "timestamp_utc": "2026-12-16T07:13:13.799Z",
+  "summary": "Archive the exact 997-byte GitHub Actions artifact from G2-11 Run #49741107274, including its original ZIP, extracted failure.json, NDJSON job transcript and SHA-256 manifest. The evidence confirms the worker failed before any G0 generator invocation.",
+  "files": [
+    "development/records/G2-CHATGPT/G2-11-FAILED-RUNS/49741107274/README.md",
+    "development/records/G2-CHATGPT/G2-11-FAILED-RUNS/49741107274/ci-artifact.zip",
+    "development/records/G2-CHATGPT/G2-11-FAILED-RUNS/49741107274/failure.json",
+    "development/records/G2-CHATGPT/G2-11-FAILED-RUNS/49741107274/job-messages.jsonl",
+    "development/records/G2-CHATGPT/G2-11-FAILED-RUNS/49741107274/artifact-manifest.json",
+    "development/updates/G2-CHATGPT-Chat-43.json"
+  ],
+  "validation": [
+    "Downloaded the exact GitHub Actions artifact ID 16972955300 from Run #49741107274 and verified the artifact ZIP SHA-256 787a537f48972883bfd5976e1e6db94fc6421dd01826fde9479f92660d89241c.",
+    "Extracted failure.json and job-messages.jsonl; their SHA-256 values match the downloaded artifact manifest.",
+    "The terminal error is Missing frozen G1 operation schema: generateRequest and explicitly records generator_invoked=false; no G0 geometry was generated.",
+    "Evidence is archived under development/records/G2-CHATGPT/G2-11-FAILED-RUNS/49741107274/ for future audit. The corrected schema routing is in commit 0adbc552fe230c58b6aeb43f1d01ecf220bf8234; new CI is pending."
+  ]
+}
