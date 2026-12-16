@@ -29,3 +29,18 @@ Dependencies are the existing governance CI pins: Python 3.12, Shapely 2.1.2 and
 - No production tolerance policy is approved here.
 - No per-face result is promoted to G1 production result; this package is the G2-01 boundary/topology bridge.
 - No G0 generator code or frozen asset is changed.
+
+
+## G2-05 — Fabrication stock request/result binding
+
+Run:
+
+```bash
+python3 -m unittest research.g2_chatgpt.test_fabrication_binding -v
+```
+
+The diagnostic adapter validates RFC 8785 request/result correlation for generation, piece-fit, 3D-cut, batch-nesting and validate-fabrication operations. It checks stock specification completeness, four simultaneous core stone limits, vendor evidence sidecar, usable dimensions, kerf/allowance consistency, thickness/directions, inventory echoes and sub-gate consistency. Unknown vendor data and unsupported neck-width evidence remain NOT VERIFIED; it does not run a cutting engine or nesting optimizer.
+
+G1 schema gaps are reported by `g1_fabrication_schema_gaps()`: generation StockSpec lacks `usable_outline`; generation result does not separately echo fabrication spec revision (the request hash binds it); validate-fabrication result lacks a dedicated vendor-data gate; piece-fit result lacks a separate neck-width metric. No G1 schema or G0 frozen assets are changed.
+
+G2-05 CI: Run #49715515754 — 49/49 G2 tests, 30/30 governance tests, schema/governance/recovery/attribution PASS. Positive supplier evidence in tests is synthetic only. Real supplier data and production runtime remain NOT VERIFIED.

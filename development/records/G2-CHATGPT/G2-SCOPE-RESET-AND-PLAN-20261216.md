@@ -78,7 +78,7 @@ G1 Engine Port v1.0 是唯一接口合同。G2 的目标是把已通过的 G0 �
 | G2-02 G1 规范拓扑转换 | DONE / PASS（诊断适配范围） |
 | G2-03 生产精度/有效边政策 | DONE / PASS（候选证据包；非生产批准） |
 | G2-04 原生 CAD 来源映射 | DONE / PASS（四类固定原始 CAD 回读） |
-| G2-05 原料请求绑定 | PENDING |
+| G2-05 原料请求绑定 | DONE / PASS（请求/结果绑定诊断适配范围；真实厂家与生产 runtime 仍 NOT VERIFIED） |
 | G2-06 回归与放行 | PENDING |
 
 ## 8. 关键远端入口
@@ -150,3 +150,24 @@ CI Run #49712609867（commit `ad4d4e0d217818aa6bc18ce808f035f2b8ffaa79`）：
 - governance integrity / recovery integrity / named attribution：PASS。
 
 下一工作包是 G2-05 原料请求绑定，然后 G2-06 对全部 G2 桥接/来源/精度/加工/失败语义做最终集成回归。G2 整体仍 NOT VERIFIED；G3 尚未放行。
+
+
+## 14. G2-05 原料规格与加工请求绑定（DONE / PASS，诊断适配范围）
+
+报告：`development/records/G2-CHATGPT/G2-05-FABRICATION-BINDING-REPORT.md`。
+实现：`research/g2_chatgpt/fabrication_binding.py`；回归：`research/g2_chatgpt/test_fabrication_binding.py`。
+
+- G1 generation fabrication 请求字段、stockSpec、stoneLimits 与 operation payloads 的结构差异已审计；未修改 G1 schema。
+- RFC 8785 request hash 绑定 generation、piece-fit、3D-cut、nesting、validate-fabrication 请求/结果；可核对持久化 request digest。
+- 同时绑定四项核心 stone limits；核对 gross/usable 尺寸、kerf、allowance、厚度、库存、工艺、方向、旋转/镜像、stock ID 和 spec revision。
+- stock/operation 重复 kerf/allowance 等字段不一致时拒绝；nesting 数量、unplaced/placed、面积/损耗/利用率摘要核对。
+- 未知供应商证明、可用尺寸、厚度、库存或颈宽测量能力时 fail-closed，不得报生产 PASS。
+- 历史 5mm kerf + 10mm trim 仅是 0.8.6 每侧试算 fixture，不是供应商数据；旧 per-side usable 尺寸公式仅作为 candidate，不升级默认值。
+- G1 generation StockSpec 缺少 usable_outline；piece-fit result 缺少 neck-width 独立指标；validate-fabrication result 缺少 vendor_data_completeness 专用 gate。缺口已登记，不改 G1 已验收 schema。
+- CI Run #49715515754（commit `f3b3802a2e08c03b1bf41f9cfde1fcec69e7e324`）：49/49 G2 tests、30/30 governance tests、G1 schema、governance/recovery integrity、named attribution 全部 PASS。
+
+G2-05 PASS 仅代表请求/结果绑定和诊断合同通过；无真实供应商资料、无生产引擎实际加工/排样运行。G2 整体仍 NOT VERIFIED。
+
+## 15. G2-06 下一步
+
+G2-06 对 G2-01～05 做统一集成回归，检查桥接、source provenance、候选精度政策、stock spec revision、请求/结果 hash、失败语义和 QA gate 不可晋升。禁止重跑 G0 generator、重生成 ABCDE、修改 G0/G1 冻结资产。G2-06 完成并由技术负责人放行前，G3 保持 BLOCKED。

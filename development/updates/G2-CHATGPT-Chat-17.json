@@ -7,10 +7,16 @@
   "issue": 61,
   "base_sha": "260e1203e338d7c08b46dbf0266ff9d30426854b",
   "timestamp": "2026-12-16T04:06:00Z",
-  "summary": "Add a diagnostic G2 adapter that binds G1 generation, piece-fit, 3D-cut, batch-nesting and fabrication-gate requests/results by RFC 8785 request hash; validates stock specification completeness, stone limits, vendor evidence sidecar, quantity echoes and cross-operation stock/spec revision consistency; fails closed on unknown supplier data and G1 schema gaps.",
+  "summary": "G2-05 diagnostic fabrication request/result binding adapter, schema gap audit, fail-closed vendor/stock/stone-limit validation, cross-operation stock consistency, regression and project handoff closure.",
   "files": [
     "research/g2_chatgpt/fabrication_binding.py",
     "research/g2_chatgpt/test_fabrication_binding.py",
+    "development/records/G2-CHATGPT/G2-05-FABRICATION-BINDING-REPORT.md",
+    "research/g2_chatgpt/README.md",
+    "development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md",
+    "TASK-BOARD.md",
+    "development/NEXT-ACTIONS.json",
+    "governance/PROJECT-STATE.json",
     "development/updates/G2-CHATGPT-Chat-17.json"
   ],
   "validation": [
@@ -21,6 +27,9 @@
     "No real vendor document or production engine was available; all positive vendor examples are synthetic unit-test fixtures. Production fabrication status remains NOT VERIFIED.",
     "Additional fail-closed checks added for nonfinite/negative dimensions and allowances, missing process policy version, vendor evidence without vendor identity, and no double-subtraction of explicit usable dimensions.",
     "Follow-up CI Run #49715234035 passed: 45/45 G2 regression tests, 30/30 governance tests, G1 schema validation, governance/recovery integrity, and 17 named update logs covering 43 changed paths. This run predates the small fail-closed edge-case additions in the current commit.",
-    "Follow-up edge-case hardening: verified vendor evidence now requires a nonempty vendor identity and specification code; explicit usable dimensions are not double-reduced; nonfinite/negative dimensions and allowances fail closed; missing process-policy version remains NOT VERIFIED; nonpositive core stone limits fail."
+    "Follow-up edge-case hardening: verified vendor evidence now requires a nonempty vendor identity and specification code; explicit usable dimensions are not double-reduced; nonfinite/negative dimensions and allowances fail closed; missing process-policy version remains NOT VERIFIED; nonpositive core stone limits fail.",
+    "Final CI Run #49715515754 SUCCESS on commit f3b3802a2e08c03b1bf41f9cfde1fcec69e7e324: 49/49 G2 regression tests, 30/30 governance tests, G1 schema validation, governance integrity, recovery integrity, and 17 named update logs covering 43 changed paths all PASS.",
+    "G2-05 is DONE/PASS only for the diagnostic binding adapter and contract checks. No real supplier source document, production geometry engine, 3D cutting run or batch nesting run was available; production fabrication remains NOT VERIFIED.",
+    "G2-06 integrated regression is next; G2 overall remains NOT VERIFIED and G3 remains blocked."
   ]
 }
