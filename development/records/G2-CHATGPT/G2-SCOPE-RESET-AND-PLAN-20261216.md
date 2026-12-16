@@ -82,6 +82,7 @@ G1 Engine Port v1.0 是唯一接口合同。G2 的目标是把已通过的 G0 �
 | G2-06 回归与放行 | DONE / PASS（CI #49719472091：76/76 G2测试通过；G2-06新增27项测试全通过） |
 | G2-07 原生 CAD→G1 validate_boundary 本地运行时 | DONE / PASS（CI #49725257405：83/83 G2；四类原始CAD同源映射144/311/237/482；G1 schema/治理/恢复/署名全部通过；仅诊断范围） |
 | G2-08 120m²归档单块二维原料适配复核 | DONE / PASS（CI #49727002407：89/89 G2；761/761原料1200×600、历史净尺寸1170×570及200mm有效宽度复核通过；不替代原始CAD/vendor证据） |
+| G2-09 原生 CAD→G1 generate 请求绑定 | DONE / PASS（CI #49729069166：90/90 G2；四类原生CAD生成完整G1 generate request envelope，FormatChecker严格校验；仅请求契约，不执行生成） |
 
 ## 8. 关键远端入口
 - G0 PR #58: https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/pull/58
@@ -276,3 +277,34 @@ CI Run #49727002407，commit `ebd86087547f5d75abb5ed5368826eda9f200bc5`：G2 89/
 **边界**：此结果是封存几何的二维复核，不是重新生成，也不证明原始CAD来源完整。该120m²几何仍缺原始CAD input SHA/entities/spans；G1 stockSpec 要求正数 `height_mm`，而归档没有厂家厚度/真实供应商资料，因此不能构造生产 `evaluate_piece_fit` 请求，不得填入虚构厚度。3D切割与批量排样属于G5。
 
 G2-08 DONE/PASS；G2总体仍NOT VERIFIED，G3继续BLOCKED。
+
+
+## 22. G2-09 原生 CAD → G1 generate 请求契约绑定（DONE / PASS）
+
+报告：`development/records/G2-CHATGPT/G2-09-NATIVE-GENERATE-REQUEST-BINDING-REPORT.md`。
+
+修复一个之前动态请求测试漏检的格式缺陷：G1 `generation-request.schema.json` 要求 `style.profile_id` 为 UUID；旧适配器却将"A"等人类可读风格键直接写入。之前动态验证未启用 FormatChecker，导致错误未暴露。
+
+修复后：
+- profile_id 使用源意向图 SHA-256 派生的确定性 UUIDv5；
+- source_image_sha256 保留原始意向图真实 SHA；
+- generation-request payload 与 engine request envelope 均使用 FormatChecker；
+- generation-result 的动态 schema 测试也启用 FormatChecker。
+
+ARC/SPLINE/bulge/hole 四类原始 CAD 均生成完整 G1 `generate` request envelope，source_asset_sha256绑定原始CAD SHA，source_image_sha256绑定G0 style SHA；per-chord mapping数量144/311/237/482，全部严格 schema 通过。请求均标记 `diagnostic_only=true`。
+
+CI Run #49729069166，commit `d97af78393b188c74721a35f71ccea6215a911c8`：G2 90/90、G1 schema、治理/恢复、治理单测30/30、署名34 logs / 72 paths 全部PASS。
+
+**重要边界**：本工作包仅完成 G1 generate 请求构造与校验；本地 worker 仍明确不执行 generate，不调用G0生成器、不伪造结果、不使用虚构stock高度/厂家资料。生产G0执行适配器仍未实现。
+
+## 23. G2-10 下一步技术路线
+
+下一工作包应是**冻结 G0 生成器的只读执行适配器**，不是新生成算法：
+1. 基于原始 source_asset_sha256 的 content-addressed asset resolver，拒绝哈希不符或找不到的源文件；
+2. style profile UUID/source image SHA → 冻结 G0 A-E profile 的唯一映射；
+3. 从 G1 请求的 boundary area、style profile 与 stone_limits 得出可审计的确定性 piece count；若无法唯一导出，拒绝生成，不猜；
+4. 从真实 stock_specs 映射可用 net 尺寸；仅 diagnostic fixture 可使用明确标记的 G0 historical net；
+5. 单次固定 seed 调用冻结 G0 generator，不修改G0源码、不做seed扫描/回退；
+6. 将真实G0 geometry/report 转换为 G1 generation-result，并启用FormatChecker及跨对象语义校验。
+
+在 original 120m² CAD provenance、approved tolerance policy、真实 stock height/vendor spec 不齐全时，任何请求只能诊断运行或明确 fail-closed，不得宣称生产通过。
