@@ -9,6 +9,7 @@ This is a **read-only bridge diagnostic**. It does not invoke the generator, mut
 - Does not trust G0's legacy node numbers as globally unique: the 120m² record reuses legacy IDs 760 and 761 for distinct coordinates. The adapter derives canonical node IDs from exact endpoint coordinates (no snapping/no geometry edits) and records the collision.
 - Explicitly rejects the 120m² geometry as a full G1 source-boundary request because that geometry JSON does not contain source_entities/source_spans/source_interval. It remains usable as a topology/DXF baseline; no source provenance is invented.
 - Converts existing G0-LIVE-REGION A seed-43 ARC, SPLINE, bulge and hole fixture metadata into the G1 boundary request structure. These are existing boundary-mapping fixtures, not style/visual tests and not new generation runs.
+- Builds a clearly marked synthetic rectangle source fixture (not the original user CAD) for the archived 120m² A output, then converts the archived G0 faces/seams/boundary segments into a schema-valid G1 diagnostic result. All design/fabrication/delivery QA gates remain NOT VERIFIED.
 - Validates the diagnostic request against the frozen G1 generation-request schema. The request remains diagnostic-only; the chord-error value is a recorded upper bound from the G0 report, not a claim that this adapter has independently re-evaluated the native CAD curve.
 
 ## Run
@@ -22,6 +23,7 @@ python3 -m unittest discover -s research/g2_chatgpt -v
 Dependencies are the existing governance CI pins: Python 3.12, Shapely 2.1.2 and jsonschema 4.24.0.
 
 ## Limits
+- The synthetic rectangle source exists only to test G1 request/result topology binding; it does not recover or claim the original source CAD provenance.
 
 - No native CAD file is reopened by this adapter yet; exact native curve evaluation and measured chord error are G2-04.
 - No production tolerance policy is approved here.

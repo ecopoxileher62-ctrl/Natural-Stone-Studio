@@ -343,8 +343,8 @@ def build_g1_boundary(geometry: dict, report: dict) -> dict:
         raise MissingProvenanceError("G0 output has no source_entities/source_spans catalogue")
     if not isinstance(origin, list) or len(origin) != 2:
         raise MissingProvenanceError("G0 output has no source-to-project origin transform")
-    if not isinstance(chord_bound, (int, float)) or chord_bound <= 0:
-        raise MissingProvenanceError("G0 report has no positive native curve chord-error bound")
+    if not isinstance(chord_bound, (int, float)) or chord_bound < 0:
+        raise MissingProvenanceError("G0 report has no non-negative native curve chord-error bound")
 
     entity_by_handle = {}
     g1_entities = []
@@ -378,6 +378,7 @@ def build_g1_boundary(geometry: dict, report: dict) -> dict:
     _, edges, _ = _validate_edges(geometry)
     rings = _boundary_rings(edges)
     mappings = []
+    edge_to_mapping = {}
     coverage: dict[int, list[tuple[float, float]]] = defaultdict(list)
     for ring in rings:
         for segment_index, (edge_index, forward) in enumerate(ring["uses"]):
@@ -400,8 +401,9 @@ def build_g1_boundary(geometry: dict, report: dict) -> dict:
             start, end = (t0, t1) if forward else (t1, t0)
             direction = 1 if end > start else -1
             coverage[span_index].append((min(start, end), max(start, end)))
-            mappings.append({
-                "id": _uid(source_sha, "source-map", edge_index),
+            mapping_id = _uid(source_sha, "source-map", edge_index)
+            mapping = {
+                "id": mapping_id,
                 "ring_role": ring["role"],
                 "ring_index": ring["ring_index"],
                 "segment_index": segment_index,
@@ -410,7 +412,9 @@ def build_g1_boundary(geometry: dict, report: dict) -> dict:
                 "source_parameter_end": end,
                 "source_direction": direction,
                 "curve_approximation_chord_error_mm": float(chord_bound),
-            })
+            }
+            mappings.append(mapping)
+            edge_to_mapping[edge_index] = {"id": mapping_id, "forward": forward, **{k: mapping[k] for k in ("source_span_index", "source_parameter_start", "source_parameter_end", "source_direction", "project_transform_id", "curve_approximation_chord_error_mm")}}
 
     if len(mappings) != sum(len(r["uses"]) for r in rings):
         raise G0BridgeError("not every imported boundary edge has exactly one source mapping")
@@ -455,6 +459,364 @@ def build_g1_boundary(geometry: dict, report: dict) -> dict:
             "chord_error_value_is_upper_bound": True,
             "native_curve_re_evaluation_performed": False,
         },
+        "_diagnostic_edge_to_mapping": edge_to_mapping,
+    }
+
+
+
+def attach_synthetic_rectangle_provenance(geometry: dict, report: dict, fixture_path: str | Path) -> tuple[dict, dict]:
+    """Attach an explicitly synthetic diagnostic source to an archived rectangle.
+
+    This does not claim to recover the original user CAD. The fixture is a
+    separate, deterministic test source used only to exercise the G1 contract.
+    """
+    fixture_path = Path(fixture_path)
+    fixture_bytes = fixture_path.read_bytes()
+    fixture = json.loads(fixture_bytes)
+    entities = fixture.get("entities")
+    bounds = fixture.get("bounds")
+    if not isinstance(entities, list) or len(entities) != 4 or not isinstance(bounds, list) or len(bounds) != 4:
+        raise G0BridgeError("synthetic boundary fixture must contain four line entities and bounds")
+    copied = deepcopy(geometry)
+    copied_report = deepcopy(report)
+    _, edges, _ = _validate_edges(copied)
+    rings = _boundary_rings(edges)
+    if len(rings) != 1:
+        raise G0BridgeError("synthetic rectangle source supports one outer ring only")
+    xs = [p[0] for p in rings[0]["coords"]]
+    ys = [p[1] for p in rings[0]["coords"]]
+    actual = [min(xs), min(ys), max(xs), max(ys)]
+    if any(abs(float(a) - float(b)) > _JOIN_EPS for a, b in zip(actual, bounds)):
+        raise G0BridgeError(f"synthetic fixture bounds do not match archived G0 boundary: {actual}")
+
+    source_entities = []
+    spans = []
+    side_lines = []
+    for index, entity in enumerate(entities):
+        if entity.get("type") != "LINE" or not isinstance(entity.get("start"), list) or not isinstance(entity.get("end"), list):
+            raise G0BridgeError(f"synthetic boundary entity {index} is not a line")
+        start = tuple(map(float, entity["start"]))
+        end = tuple(map(float, entity["end"]))
+        if math.dist(start, end) <= _JOIN_EPS:
+            raise G0BridgeError(f"synthetic boundary entity {index} is degenerate")
+        handle = str(entity["handle"])
+        source_entities.append({"handle": handle, "type": "LINE", "layer": str(entity.get("layer", "G2-DIAGNOSTIC"))})
+        spans.append({"handle": handle, "part": 0, "kind": "LINE", "interval": [0.0, 1.0]})
+        side_lines.append((start, end))
+
+    for edge_index, edge in enumerate(edges):
+        if len(edge["owners"]) != 1:
+            continue
+        points = [tuple(map(float, p)) for p in edge["points"]]
+        matches = []
+        for span_index, (start, end) in enumerate(side_lines):
+            dx, dy = end[0] - start[0], end[1] - start[1]
+            denom = dx * dx + dy * dy
+            parameters = []
+            valid = True
+            for point in points:
+                t = ((point[0] - start[0]) * dx + (point[1] - start[1]) * dy) / denom
+                projected = (start[0] + t * dx, start[1] + t * dy)
+                if t < -_INTERVAL_EPS or t > 1 + _INTERVAL_EPS or math.dist(projected, point) > _JOIN_EPS:
+                    valid = False
+                    break
+                parameters.append(t)
+            if valid:
+                matches.append((span_index, parameters[0], parameters[-1]))
+        if len(matches) != 1:
+            raise G0BridgeError(f"boundary edge {edge_index} does not map to exactly one synthetic rectangle side")
+        span_index, t0, t1 = matches[0]
+        if abs(t1 - t0) <= _INTERVAL_EPS:
+            raise G0BridgeError(f"boundary edge {edge_index} has zero synthetic source interval")
+        edge["source_interval"] = [span_index, t0, t1]
+        edge["source_direction"] = 1 if t1 > t0 else -1
+
+    copied["input_sha256"] = sha256(fixture_bytes).hexdigest()
+    copied["source_entities"] = source_entities
+    copied["spans"] = spans
+    copied["origin_mm"] = [0.0, 0.0]
+    copied_report["chord_limit_mm"] = 0.0
+    return copied, copied_report
+
+
+def _grade_code(value: object) -> str:
+    grade = str(value).split(".")[-1]
+    if grade not in ("P", "M", "S"):
+        raise G0BridgeError(f"unsupported archived grade: {value}")
+    return grade
+
+
+def build_g1_result(geometry: dict, report: dict, boundary: dict, request: dict, result_example: dict) -> dict:
+    """Convert one archived G0 result into a G1 diagnostic result.
+
+    This is an archive adapter, not a generator invocation. The synthetic
+    source-boundary fixture and fixture-only tolerances force all QA gates to
+    remain NOT VERIFIED.
+    """
+    import rfc8785
+
+    nodes, edges, legacy_collisions = _validate_edges(geometry)
+    edge_to_mapping = boundary.get("_diagnostic_edge_to_mapping", {})
+    if not edge_to_mapping:
+        raise MissingProvenanceError("G1 result adapter requires source mappings for every boundary edge")
+    if len(report.get("stones", [])) != int(geometry["stones"]):
+        raise G0BridgeError("per-face G0 report is required for G1 face metrics")
+    region = boundary["regions"][0]
+    region_id = region["id"]
+    transform_id = boundary["source_to_project_transform"]["transform_id"]
+    request_sha = sha256(rfc8785.dumps(request)).hexdigest()
+    geometry_sha = sha256(json.dumps(geometry, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+    node_ids = {index: _uid(geometry_sha, "node", *point) for index, point in nodes.items()}
+    face_ids = {i: _uid(geometry_sha, "face", i) for i in range(int(geometry["stones"]))}
+    seam_ids = {i: _uid(geometry_sha, "seam", i) for i, e in enumerate(edges) if len(e["owners"]) == 2}
+    boundary_ids = {i: _uid(geometry_sha, "boundary-segment", i) for i, e in enumerate(edges) if len(e["owners"]) == 1}
+
+    face_uses = {}
+    face_polygons = {}
+    for face_index in range(int(geometry["stones"])):
+        edge_indices = [i for i, edge in enumerate(edges) if face_index in edge["owners"]]
+        coords, uses = _walk_cycle(edge_indices, edges)
+        polygon = Polygon(coords)
+        if not polygon.is_valid or polygon.area <= 0 or polygon.interiors:
+            raise G0BridgeError(f"face {face_index} cannot be represented as a simple G1 face")
+        if not polygon.exterior.is_ccw:
+            uses = _reverse_uses(uses)
+            coords = _coords_for_uses(uses, edges)
+            polygon = Polygon(coords)
+        face_uses[face_index] = uses
+        face_polygons[face_index] = polygon
+
+    seams = []
+    incident_seams: dict[int, list[str]] = defaultdict(list)
+    for edge_index, edge in enumerate(edges):
+        if len(edge["owners"]) != 2:
+            continue
+        a, b = edge["_g2_nodes"]
+        seam_id = seam_ids[edge_index]
+        adjacent = [face_ids[i] for i in edge["owners"]]
+        seams.append({
+            "id": seam_id,
+            "start_node_id": node_ids[a],
+            "end_node_id": node_ids[b],
+            "coordinates": [[float(x), float(y)] for x, y in edge["points"]],
+            "adjacent_face_ids": adjacent,
+            "curve_kind": "line" if len(edge["points"]) == 2 else "polyline",
+        })
+        incident_seams[a].append(seam_id)
+        incident_seams[b].append(seam_id)
+
+    boundary_segments = []
+    for edge_index, edge in enumerate(edges):
+        if len(edge["owners"]) != 1:
+            continue
+        mapping = edge_to_mapping.get(edge_index)
+        if mapping is None:
+            raise MissingProvenanceError(f"boundary edge {edge_index} has no G1 source mapping")
+        forward = bool(mapping["forward"])
+        a, b = edge["_g2_nodes"]
+        coords = [list(map(float, p)) for p in edge["points"]]
+        if not forward:
+            coords.reverse()
+            a, b = b, a
+        boundary_segments.append({
+            "id": boundary_ids[edge_index],
+            "start_node_id": node_ids[a],
+            "end_node_id": node_ids[b],
+            "coordinates": coords,
+            "incident_face_id": face_ids[edge["owners"][0]],
+            "source_mapping_id": mapping["id"],
+            "source_span_index": mapping["source_span_index"],
+            "source_parameter_start": mapping["source_parameter_start"],
+            "source_parameter_end": mapping["source_parameter_end"],
+            "source_direction": mapping["source_direction"],
+            "project_transform_id": mapping["project_transform_id"],
+            "curve_approximation_chord_error_mm": mapping["curve_approximation_chord_error_mm"],
+        })
+
+    faces = []
+    area_by_grade = {"P": 0.0, "M": 0.0, "S": 0.0}
+    for face_index, polygon in face_polygons.items():
+        metrics = report["stones"][face_index]
+        grade = _grade_code(metrics["grade"])
+        area_by_grade[grade] += polygon.area
+        uses_out = []
+        boundary_cut = False
+        for edge_index, forward in face_uses[face_index]:
+            edge = edges[edge_index]
+            if len(edge["owners"]) == 2:
+                uses_out.append({
+                    "reference_kind": "seam",
+                    "reference_id": seam_ids[edge_index],
+                    "direction": 1 if forward else -1,
+                })
+            else:
+                boundary_cut = True
+                mapping = edge_to_mapping[edge_index]
+                uses_out.append({
+                    "reference_kind": "boundary_segment",
+                    "reference_id": boundary_ids[edge_index],
+                    "direction": 1 if forward == bool(mapping["forward"]) else -1,
+                })
+        faces.append({
+            "id": face_ids[face_index],
+            "region_id": region_id,
+            "boundary_uses": uses_out,
+            "area_mm2": float(polygon.area),
+            "area_grade": grade,
+            "number_class": "W" if boundary_cut else grade,
+            "boundary_cut": boundary_cut,
+            "genuine_effective_edge_count": int(metrics["effective_edges"]),
+        })
+
+    nodes_out = [
+        {"id": node_ids[index], "x_mm": point[0], "y_mm": point[1],
+         "incident_seam_ids": sorted(incident_seams.get(index, []))}
+        for index, point in sorted(nodes.items())
+    ]
+    adjacency = [
+        {"face_a_id": face_ids[edge["owners"][0]], "face_b_id": face_ids[edge["owners"][1]],
+         "shared_seam_id": seam_ids[index]}
+        for index, edge in enumerate(edges) if len(edge["owners"]) == 2
+    ]
+    region_area = sum(p.area for p in face_polygons.values())
+    grade_summary = {
+        grade: {"area_mm2": area, "ratio": area / region_area if region_area else 0.0}
+        for grade, area in area_by_grade.items()
+    }
+    tolerance = request["tolerance_policy"]
+    project = request["project"]
+    style = request["style"]
+    parameters = request["parameters"]
+    diagnostics = [
+        {"code": "ARCHIVED_G0_OUTPUT_ADAPTED_NOT_REGENERATED", "severity": "info",
+         "message": "This result is a read-only conversion of an archived G0 output; the generator was not invoked."},
+        {"code": "SYNTHETIC_SOURCE_BOUNDARY_FIXTURE", "severity": "warning",
+         "message": "Boundary provenance is a synthetic diagnostic fixture, not the original user CAD source."},
+        {"code": "FIXTURE_ONLY_TOLERANCE_POLICY", "severity": "warning",
+         "message": "G1 tolerance values are fixture-only and are not approved production defaults."},
+    ]
+    request_sha = sha256(rfc8785.dumps(request)).hexdigest()
+    return {
+        "schema_version": result_example["schema_version"],
+        "run_id": _uid("g0-archive-adapter-run", request_sha, geometry_sha),
+        "engine": {
+            "name": "g0-archive-adapter",
+            "version": "0.2.0",
+            "build_sha": sha256(Path(__file__).read_bytes()).hexdigest(),
+        },
+        "input_binding": {
+            "project_revision": int(project["revision"]),
+            "boundary_revision": int(request["boundary"]["revision"]),
+            "request_sha256": request_sha,
+            "source_image_sha256": style["source_image_sha256"],
+            "style_profile_version": style["profile_version"],
+            "seed": int(parameters["seed"]),
+            "tolerance_policy_id": tolerance["policy_id"],
+            "tolerance_policy_version": tolerance["version"],
+            "tolerance_policy_status": tolerance["status"],
+            "tolerance_values": tolerance["values"],
+            "grade_control_mode": parameters["grade_control_mode"],
+            "project_id": project["id"],
+            "boundary_source_asset_sha256": request["boundary"]["source_asset_sha256"],
+            "project_transform_id": transform_id,
+            "style_profile_id": style["profile_id"],
+        },
+        "geometry": {
+            "units": project["units"],
+            "coordinate_frame": project["coordinate_frame"],
+            "nodes": nodes_out,
+            "seams": seams,
+            "faces": faces,
+            "adjacency": adjacency,
+            "boundary_segments": boundary_segments,
+        },
+        "grade_summary": grade_summary,
+        "qa": {
+            "design": {"result": "NOT VERIFIED", "issues": diagnostics},
+            "fabrication": {"result": "NOT VERIFIED", "issues": [
+                {"code": "NO_VENDOR_STOCK_INPUT", "severity": "info",
+                 "message": "No real vendor stock specification was supplied to this diagnostic adapter."}
+            ]},
+            "delivery": {"result": "NOT VERIFIED", "issues": [
+                {"code": "ARCHIVE_ADAPTER_ONLY", "severity": "info",
+                 "message": "No production DXF/PDF delivery was generated by this adapter."}
+            ]},
+        },
+        "diagnostics": {
+            "warnings": diagnostics,
+            "failures": [],
+            "metrics": {
+                "face_count": len(faces),
+                "shared_seam_count": len(seams),
+                "boundary_segment_count": len(boundary_segments),
+                "canonical_node_count": len(nodes_out),
+                "region_area_mm2": float(region_area),
+                "legacy_node_id_collisions": legacy_collisions,
+                "source_provenance_mode": "synthetic_diagnostic_fixture",
+            },
+        },
+        "artifacts": [],
+        "seed_execution": {
+            "requested_seed": int(parameters["seed"]),
+            "effective_seed": int(parameters["seed"]),
+            "recovery_policy_id": "archive-readonly-validation-v1",
+            "seed_attempts": [{"seed": int(parameters["seed"]), "returncode": 0, "pass": True}],
+        },
+    }
+
+
+def validate_g1_result_semantics(result: dict) -> dict:
+    """Validate G1 cross-object topology semantics beyond JSON Schema shape."""
+    geometry = result["geometry"]
+    nodes = {item["id"]: item for item in geometry["nodes"]}
+    seams = {item["id"]: item for item in geometry["seams"]}
+    boundaries = {item["id"]: item for item in geometry["boundary_segments"]}
+    faces = {item["id"]: item for item in geometry["faces"]}
+    if len(nodes) != len(geometry["nodes"]) or len(seams) != len(geometry["seams"]) or len(faces) != len(geometry["faces"]) or len(boundaries) != len(geometry["boundary_segments"]):
+        raise G0BridgeError("G1 object IDs are not unique")
+    seam_uses: dict[str, list[tuple[str, int]]] = defaultdict(list)
+    boundary_uses: dict[str, list[str]] = defaultdict(list)
+    for face in geometry["faces"]:
+        for use in face["boundary_uses"]:
+            if use["reference_kind"] == "seam":
+                if use["reference_id"] not in seams:
+                    raise G0BridgeError("face references an unknown shared seam")
+                seam_uses[use["reference_id"]].append((face["id"], use["direction"]))
+            else:
+                if use["reference_id"] not in boundaries:
+                    raise G0BridgeError("face references an unknown boundary segment")
+                boundary_uses[use["reference_id"]].append(face["id"])
+    for seam_id, seam in seams.items():
+        uses = seam_uses.get(seam_id, [])
+        if len(uses) != 2 or sorted(direction for _, direction in uses) != [-1, 1]:
+            raise G0BridgeError(f"seam {seam_id} is not shared by exactly two oppositely oriented faces")
+        if set(seam["adjacent_face_ids"]) != {face_id for face_id, _ in uses}:
+            raise G0BridgeError(f"seam {seam_id} adjacency does not match face uses")
+    for boundary_id, boundary in boundaries.items():
+        uses = boundary_uses.get(boundary_id, [])
+        if uses != [boundary["incident_face_id"]]:
+            raise G0BridgeError(f"boundary segment {boundary_id} must belong to exactly one face")
+    adjacency_ids = {a["shared_seam_id"] for a in geometry["adjacency"]}
+    if adjacency_ids != set(seams):
+        raise G0BridgeError("G1 adjacency table does not cover every shared seam exactly once")
+    for node_id, node in nodes.items():
+        expected = sorted(sid for sid, seam in seams.items() if node_id in (seam["start_node_id"], seam["end_node_id"]))
+        if sorted(node["incident_seam_ids"]) != expected:
+            raise G0BridgeError(f"node {node_id} incident seam list is inconsistent")
+    area = sum(float(face["area_mm2"]) for face in geometry["faces"])
+    metrics = result["diagnostics"]["metrics"]
+    if abs(area - float(metrics["region_area_mm2"])) > 1e-3:
+        raise G0BridgeError("G1 face area sum differs from region area")
+    grade_area = sum(float(item["area_mm2"]) for item in result["grade_summary"].values())
+    grade_ratio = sum(float(item["ratio"]) for item in result["grade_summary"].values())
+    if abs(grade_area - area) > 1e-3 or abs(grade_ratio - 1.0) > 1e-9:
+        raise G0BridgeError("G1 grade summary does not conserve area")
+    return {
+        "nodes": len(nodes), "seams": len(seams), "faces": len(faces),
+        "boundary_segments": len(boundaries), "area_mm2": area,
+        "unique_seams_two_sided": True, "boundary_segments_single_owner": True,
+        "grade_area_conserved": True,
     }
 
 

@@ -1,0 +1,25 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-01",
+  "task": "G2-02 G0 archive to G1 canonical topology conversion",
+  "branch": "chatgpt/g2-core-20261216",
+  "summary": "Convert the archived 120m² G0 output into a schema-valid G1 diagnostic result using a clearly synthetic rectangle source fixture; verify seam/face/boundary semantics.",
+  "issue": 61,
+  "base_sha": "260e1203e338d7c08b46dbf0266ff9d30426854b",
+  "timestamp": "2026-12-16T03:18:00Z",
+  "files": [
+    "research/g2_chatgpt/g0_bridge.py",
+    "research/g2_chatgpt/test_g0_bridge.py",
+    "research/g2_chatgpt/README.md",
+    "research/g2_chatgpt/fixtures/A-120m2-synthetic-rectangle-boundary.json",
+    "development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md",
+    "development/updates/G2-CHATGPT-Chat-04.json"
+  ],
+  "validation": [
+    "G2-02 implementation added; CI pending.",
+    "G0 archive is read-only; no generator invocation or new style generation.",
+    "Synthetic rectangle source is explicitly diagnostic-only and not represented as original CAD provenance.",
+    "G1 design/fabrication/delivery QA gates remain NOT VERIFIED in the adapted result."
+  ]
+}

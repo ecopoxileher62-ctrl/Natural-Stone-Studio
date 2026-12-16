@@ -6,6 +6,7 @@ import unittest
 from g0_bridge import (
     G0BridgeError, MissingProvenanceError, audit_topology,
     build_g1_boundary, build_diagnostic_request, load_case,
+    attach_synthetic_rectangle_provenance, build_g1_result, validate_g1_result_semantics,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -71,6 +72,35 @@ class G0BaselineBridgeTests(unittest.TestCase):
                     self.assertEqual(len(region["holes"]), 1)
                 else:
                     self.assertEqual(len(region["holes"]), 0)
+
+    def test_archived_120m2_output_converts_to_g1_diagnostic_result(self):
+        from jsonschema import Draft202012Validator
+        geometry, report = load_case(
+            G0 / "G0-FIVE-JUNCTIONS/large/A-120m2-seed23-geometry.json",
+            G0 / "G0-FIVE-JUNCTIONS/large/A-120m2-seed23-report.json",
+        )
+        fixture = ROOT / "research/g2_chatgpt/fixtures/A-120m2-synthetic-rectangle-boundary.json"
+        mapped_geometry, mapped_report = attach_synthetic_rectangle_provenance(geometry, report, fixture)
+        boundary = build_g1_boundary(mapped_geometry, mapped_report)
+        request_schema = json.loads((G1 / "schemas/generation-request.schema.json").read_text(encoding="utf-8"))
+        request_example = json.loads((G1 / "examples/generation-request.valid.json").read_text(encoding="utf-8"))
+        request = build_diagnostic_request(boundary, mapped_geometry, request_example, request_schema)
+        result_example = json.loads((G1 / "examples/generation-result.valid.json").read_text(encoding="utf-8"))
+        result = build_g1_result(mapped_geometry, mapped_report, boundary, request, result_example)
+        result_schema = json.loads((G1 / "schemas/generation-result.schema.json").read_text(encoding="utf-8"))
+        Draft202012Validator(result_schema).validate(result)
+        semantic = validate_g1_result_semantics(result)
+        self.assertEqual(semantic["faces"], 761)
+        self.assertEqual(semantic["seams"], 2177)
+        self.assertEqual(semantic["boundary_segments"], 107)
+        self.assertEqual(semantic["nodes"], 1524)
+        self.assertTrue(semantic["unique_seams_two_sided"])
+        self.assertTrue(semantic["boundary_segments_single_owner"])
+        self.assertEqual(result["qa"]["design"]["result"], "NOT VERIFIED")
+        self.assertEqual(result["qa"]["fabrication"]["result"], "NOT VERIFIED")
+        self.assertEqual(result["qa"]["delivery"]["result"], "NOT VERIFIED")
+        self.assertEqual(result["diagnostics"]["metrics"]["source_provenance_mode"], "synthetic_diagnostic_fixture")
+        self.assertEqual(result["input_binding"]["boundary_source_asset_sha256"], boundary["source_asset_sha256"])
 
     def test_missing_source_mapping_is_rejected_not_inferred(self):
         geometry, report = load_case(
