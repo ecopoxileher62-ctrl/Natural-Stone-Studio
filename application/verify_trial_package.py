@@ -48,7 +48,7 @@ from nss_app.services import project_store  # noqa: E402
 def main() -> int:
     output = Path(sys.argv[1] if len(sys.argv) > 1 else HERE / "trial-selftest")
     output.mkdir(parents=True, exist_ok=True)
-    fixture = HERE / "fixtures" / "single_region_with_hole.dxf"
+    fixture = HERE / "fixtures" / (sys.argv[2] if len(sys.argv) > 2 else "single_region_with_hole.dxf")
 
     steps = []
     app = QApplication.instance() or QApplication(sys.argv)

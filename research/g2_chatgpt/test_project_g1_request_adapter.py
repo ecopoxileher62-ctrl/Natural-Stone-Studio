@@ -2,7 +2,9 @@
 from copy import deepcopy
 import io
 import os
+import tempfile
 import unittest
+from pathlib import Path
 from uuid import uuid4
 
 import ezdxf
@@ -99,10 +101,56 @@ class ProjectG1RequestTests(unittest.TestCase):
                 build_project_requests(bundle,"REG-001")
             self.assertEqual(c.exception.code,"SOURCE_UNITS_MISMATCH")
 
-    def test_multiple_outer_regions_rejected_without_selection_guess(self):
+    def test_multiple_outer_regions_select_only_the_matching_region(self):
+        # A drawing with several disjoint outer regions is no longer refused
+        # outright. The frozen multi-outer partitioner (G2-27) splits it into
+        # independent outer regions with their exact native entities, and the
+        # project region must match exactly one of them. Nothing is guessed:
+        # the request stays bound to the original source digest and only
+        # that region's own entities are selected.
         with NSSProjectAssetBundle(self.package(cad=dxf(multiple=True))) as bundle:
-            with self.assertRaises(SourceCadIngestionError):
-                build_project_requests(bundle,"REG-001")
+            with tempfile.TemporaryDirectory() as views:
+                built = build_project_requests(bundle, "REG-001",
+                                              native_view_directory=views)
+                self.assertTrue(Path(built["native_view_path"]).is_file())
+        request = built["generation_request"]
+        boundary = request["payload"]["boundary"]
+        self.assertEqual(len(boundary["regions"]), 1)
+        self.assertEqual(len(boundary["source_asset_sha256"]), 64)
+        # Only this region's own native entities and spans are carried; the
+        # other outer region of the same drawing is not included.
+        spans = boundary["source_spans"]
+        entities = boundary["source_entities"]
+        self.assertTrue(spans)
+        self.assertTrue(entities)
+        span_indices = {mapping["source_span_index"]
+                        for mapping in boundary["regions"][0]["source_segment_mappings"]}
+        self.assertTrue(span_indices)
+        self.assertLessEqual(max(span_indices), len(spans) - 1)
+        drawing = ezdxf.read(io.StringIO(dxf(multiple=True).decode("utf-8")))
+        every_handle = {entity.dxf.handle for entity in drawing.modelspace()}
+        selected_handles = {entity["handle"] for entity in entities}
+        self.assertTrue(selected_handles)
+        self.assertTrue(selected_handles <= every_handle)
+        self.assertLess(len(selected_handles), len(every_handle))
+
+    def test_a_region_that_matches_no_outer_region_is_still_rejected(self):
+        # No guessing: a project region that does not match any outer
+        # region of the drawing is refused.
+        with NSSProjectAssetBundle(
+            self.package(cad=dxf(multiple=True),
+                         change=lambda p: p["boundaries"][p["regions"][0]["boundary_id"]]["rings"][0]["points"].append([999999.0, 999999.0]))
+        ) as bundle:
+            with tempfile.TemporaryDirectory() as views:
+                with self.assertRaises(Exception) as c:
+                    build_project_requests(bundle, "REG-001",
+                                          native_view_directory=views)
+        self.assertIn(getattr(c.exception, "code", ""), (
+            "PROJECT_MULTI_OUTER_REGION_UNRESOLVED",
+            "PROJECT_PREVIEW_SOURCE_MISMATCH",
+            "PROJECT_REGION_TOPOLOGY_MISMATCH",
+            "PROJECT_RING_POINT_INVALID",
+        ))
 
     def test_unlearned_style_rejected(self):
         stream=io.BytesIO()

@@ -67,15 +67,20 @@ def audit_written(path, style, expected):
     }
 
 
-def match_unresolved_deviations(unresolved, gate):
+def match_unresolved_deviations(unresolved, gate, origin_mm=None):
     """Match the written seam failures against the seams the worker reported.
 
     Each written offender must correspond to a seam the worker already
     reported as un-repairable. A failure that no reported seam explains is
     not a deviation; it is an unknown defect and must still stop the run.
+
+    The worker measures in the domain's local frame (the drawing origin is
+    subtracted) while the written drawing keeps world coordinates, so the
+    reported start point is moved back by the same origin before matching.
     """
     if not unresolved or not gate.get("offender_details"):
         return [], []
+    offset = [float(value) for value in (origin_mm or [0.0, 0.0])]
     remaining = list(unresolved)
     matched = []
     unmatched = []
@@ -87,7 +92,8 @@ def match_unresolved_deviations(unresolved, gate):
             point = candidate.get("start_mm")
             if not point or not start:
                 continue
-            distance = ((point[0] - start[0]) ** 2 + (point[1] - start[1]) ** 2) ** 0.5
+            world = [point[0] + offset[0], point[1] + offset[1]]
+            distance = ((world[0] - start[0]) ** 2 + (world[1] - start[1]) ** 2) ** 0.5
             if best_distance is None or distance < best_distance:
                 best = candidate
                 best_distance = distance
@@ -97,6 +103,7 @@ def match_unresolved_deviations(unresolved, gate):
                 "edge": best.get("edge"),
                 "owners": best.get("owners"),
                 "start_mm": start,
+                "local_start_mm": best.get("start_mm"),
                 "failures": offender.get("failures"),
                 "straight_run_mm": offender.get("straight_run_mm"),
                 "straight_run_limit_mm": offender.get("straight_run_limit_mm"),

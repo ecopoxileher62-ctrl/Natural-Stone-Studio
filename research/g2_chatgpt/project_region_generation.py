@@ -193,8 +193,24 @@ def generate_enabled_project_regions(bundle, *, output_directory, region_ids=Non
     ids=list(region_ids)
     if not ids or len(set(ids))!=len(ids):
         raise ValueError("Select nonempty unique enabled project regions.")
-    requests=[build_project_requests(bundle,rid,seed=seed)["generation_request"] for rid in ids]
-    return generate_project_regions(requests,asset_resolver=bundle.asset_resolver(),output_directory=output_directory)
+    # A drawing with several disjoint outer regions needs one exact
+    # selected-entity native view per region, so the worker reopens only
+    # the entities of its own region while the G1 boundary stays bound to
+    # the original source digest. The views live beside the batch output,
+    # not inside it, because the batch output directory must stay empty.
+    views_root=Path(output_directory).resolve().parent/"native-source-views"
+    requests=[]
+    native_views={}
+    for rid in ids:
+        built=build_project_requests(bundle,rid,seed=seed,native_view_directory=views_root)
+        requests.append(built["generation_request"])
+        view=built.get("native_view_path")
+        if view:
+            native_views[built["native_view_region_id"]]=view
+    return generate_project_regions(
+        requests, asset_resolver=bundle.asset_resolver(),
+        output_directory=output_directory,
+        native_source_views=native_views or None)
 
 
 def _compose_completed_children(root, children, invocation_count):
