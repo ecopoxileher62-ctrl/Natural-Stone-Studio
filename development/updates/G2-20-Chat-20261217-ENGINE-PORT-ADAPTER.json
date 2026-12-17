@@ -1,0 +1,31 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-20-CHAT-20261217",
+  "timestamp": "2026-12-17T09:00:00+08:00",
+  "task": "G1 Engine Port worker process adapter and APP-01 branch cross-audit",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "base_sha": "83d43319bdc442053cbaa5ecc3808ae2ad9311a4",
+  "issue": 61,
+  "pull_request": 70,
+  "status": "IMPLEMENTED_CI_PENDING",
+  "summary": "Added a reusable research-only process adapter around the existing G2 NDJSON worker and six focused tests. Corrected G2-19's inaccurate statement about application source absence: APP-01 A1+A2 exists on a separate unmerged branch/PR #66, but its engine remains Mock and its review blockers remain. No app branch write, G0 positive invocation, ABCDE regeneration, G1 schema edit or tolerance approval.",
+  "files": [
+    "research/g2_chatgpt/g2_worker_process_adapter.py",
+    "research/g2_chatgpt/test_g2_worker_process_adapter.py",
+    "development/records/G2-CHATGPT/G2-20-ENGINE-PORT-PROCESS-ADAPTER.md",
+    "development/records/G2-CHATGPT/G2-13F-FINAL-READINESS-MATRIX.md",
+    "development/records/G2-CHATGPT/G2-13D-SUPPLEMENTAL-ARCHIVE-AND-HOST-AUDIT-20261217.md",
+    "development/NEXT-ACTIONS.json",
+    "HANDOFF.md",
+    "TASK-BOARD.md",
+    "development/updates/G2-20-Chat-20261217-ENGINE-PORT-ADAPTER.json"
+  ],
+  "validation": [
+    "Existing G2-19 head 83d43319bdc442053cbaa5ecc3808ae2ad9311a4 Governance CI #859 SUCCESS.",
+    "New adapter tests cover real capabilities subprocess, candidate-production fail-closed before G0 (zero invocation), unsupported operation no-fallback, invalid JCS before process start, partial host config, malformed stdout.",
+    "CI for this commit pending; no pass claim until current-head run completes.",
+    "APP-01 branch app/APP-01-a1-a2 @ 815342e25663b4567033a1793e0da497a4ec8002, PR #66 open/unmerged; review #6363903058 records atomic-save and asset recovery/integrity blockers.",
+    "No G0 positive generator invocation, no ABCDE regeneration, no G1 schema change, no tolerance approval, no APP-01 branch write."
+  ]
+}

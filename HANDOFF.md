@@ -1,4 +1,4 @@
-> **当前唯一接续（2026-12-16）**：G0/G1仍冻结PASS。G2由ChatGPT/Chat直接负责，唯一活动Draft PR #70，分支 `chatgpt/g2-core-20261216-r2`。G2-14 resolver、G2-15 managed source_cad精确SHA预检、G2-16通用DXF边界读取/来源映射诊断均完成；最新CI #49793181191在 `9d0a9834431274fcba8160db1ecc009e301ff5db` PASS（G2 150项149通过/1项可选artifact跳过，治理30/30，schema/recovery/governance/attribution通过）。G2-16限单一连通外环+孔洞，支持LINE/ARC/CIRCLE/ELLIPSE/SPLINE/2D POLYLINE/LWPOLYLINE bulge；不支持多不连通外环或3D。下一任务G2-17：通用managed CAD单次G0生成及真实G1结果转换。G2生产仍NOT VERIFIED：seed23原始CAD/同批manifest、真实厂家规格与可信资产配置、九项生产容差批准未齐；G3 BLOCKED。
+> **当前唯一接续（2026-12-17）**：G0/G1冻结PASS。G2由ChatGPT/Chat直接负责，活动Draft PR #70，分支 `chatgpt/g2-core-20261216-r2`。最新提交 `83d43319bdc442053cbaa5ecc3808ae2ad9311a4` 的治理CI #859 PASS（G2固定回归/诊断工件、G1 schema、治理30/30、恢复与署名均通过）。G2-14～18软件诊断范围已完成；G2-19补充档案审计完成并已纠正应用源码分支判断；当前执行G2-20：增加G1 NDJSON worker进程适配器与APP-01分支只读核验。APP-01 A1+A2源码在独立未合并分支 `app/APP-01-a1-a2` / PR #66，仍用Mock且审查指出保存/恢复缺陷；G2不写该分支。G2生产仍NOT VERIFIED：seed23原始CAD/同批manifest、真实厂家规格、可信生产资产配置、九项生产容差批准未齐；G3 BLOCKED。
 
 # 当前交接入口
 
@@ -356,3 +356,11 @@ Next: G2-13 production evidence closure. Build a source-backed precision evidenc
 - `NSS-20261208-irregular-evidence-and-derived-CAD.zip` 与 `NSS-AB-historical-source.zip` 再次尝试raw materialization仍被拒绝，继续标记UNINSPECTED，不对内部内容作否定声明。
 - 当前GitHub分支没有应用源码目录（src/app/frontend/backend等）；G2只包含research adapter/worker。当前worker从NSS_ASSET_ROOT + NSS_ASSET_MANIFEST_SHA256读取离线resolver配置，不能据此宣称真实桌面应用资产库/host pin已连接。没有真实应用代码时不创建假host registry。
 - 新报告：`development/records/G2-CHATGPT/G2-13D-SUPPLEMENTAL-ARCHIVE-AND-HOST-AUDIT-20261217.md`。G2生产仍NOT VERIFIED/BLOCKED，G3 BLOCKED。
+
+
+## 2026-12-17 G2-20 接续
+
+- G2-19 supplemental audit commit: `83d43319bdc442053cbaa5ecc3808ae2ad9311a4`; Governance CI #859 SUCCESS.
+- G2-20 owner: ChatGPT / Chat; issue #61; branch `chatgpt/g2-core-20261216-r2`; no Codex/WorkBuddy delegation.
+- APP-01 A1+A2 is verified on separate branch `app/APP-01-a1-a2` @ `815342e25663b4567033a1793e0da497a4ec8002`, PR #66 open/unmerged. The app Engine Port is still a mock. Review #6363903058 blockers remain; no APP branch write in G2.
+- G2-20 adds `research/g2_chatgpt/g2_worker_process_adapter.py` and its focused process/lifecycle regression. It is research-only, diagnostic-only, and does not claim live progress/cancel or production readiness. CI result must be read from the latest commit before declaring this work package PASS.

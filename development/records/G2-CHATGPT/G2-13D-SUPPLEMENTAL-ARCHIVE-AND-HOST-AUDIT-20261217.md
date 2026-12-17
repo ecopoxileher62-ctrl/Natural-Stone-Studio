@@ -63,3 +63,17 @@ This is a bounded evidence search, not a generator experiment. No G0 invocation,
 G2-18 remains DONE / SOFTWARE DIAGNOSTIC PASS. Overall G2 production remains **NOT VERIFIED / BLOCKED**. G3 remains **BLOCKED**.
 
 Resume only when the exact seed23 source/same-run package, genuine supplier document bytes, actual application host integration source/configuration, and evidence-backed approval of all nine production tolerance values are available.
+
+
+## 6. Correction — APP-01 application source is on a separate branch
+
+The earlier §3/§4 statement that the repository contained no application source roots was too broad. The checked scope was only `main` and the G2 branch. It did not inspect the separate APP-01 branch.
+
+Verified repository evidence:
+- APP-01 source branch: `app/APP-01-a1-a2` @ `815342e25663b4567033a1793e0da497a4ec8002`.
+- PR #66 is open/unmerged, based on `main@260e1203e338d7c08b46dbf0266ff9d30426854b`.
+- The branch contains the A1+A2 PySide desktop prototype, project persistence, CAD/style/stock modules, tests and a recorded 14/14 application test run.
+- `application/nss_app/domain/engine_port.py` implements G1 envelope/JCS helpers and `MockEngineAdapter`; `application/nss_app/ui/main_window.py` instantiates the mock. It does not yet call the G2 worker or connect the managed asset resolver.
+- APP-01 review #6363903058 records an atomic-save fault-injection failure, autosave recovery omitting newly imported asset bytes, and incomplete project/manifest integrity checks. These remain blockers on PR #66. This G2 task does not write or claim to repair APP-01.
+
+Corrected status: **an application prototype exists on an unmerged branch; actual G2 application/asset-store integration remains NOT CONNECTED / NOT VERIFIED.** The prior conclusion about missing host integration remains; the reason is not absence of application source from the repository.

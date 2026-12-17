@@ -68,7 +68,10 @@ Two additional accessible Library archives were materialized and inspected:
 - `NSS-native-AB-CAD-recovery-checkpoint.zip`: 3,245,879 bytes; SHA-256 `fd53a40b4a1ff692ebc07ade937592f67289ee2b55fa4abe6b7974f6c2d099db`; 117 entries; zero DXF/DWG/PDF files. Its `NATIVE-CAD-RECOVERY.md` identifies only `异形铺装111.dxf` at 86.265m²; not the A-120m2-seed23 source.
 - `NSS-0.8.3-dev-generic-layout-optimizer.zip`: 1,750,085 bytes; SHA-256 `2ea821ecdcc1768e5eceb68686e0e5549a84178a97d1562242363e4ee988173d`; 207 entries. Its only DXF is the generated experimental `evidence/0.7.2/120sqm-global-optimizer-draft.dxf`; the 0.8.2 preflight references `异形铺装111.dxf`, 86.265m², unitless. Archive-wide byte scan found no seed23, supplier/vendor, thickness or kerf references.
 - The two named archives `NSS-20261208-irregular-evidence-and-derived-CAD.zip` and `NSS-AB-historical-source.zip` remain present in Library, but raw-byte materialization is denied. Their contents remain UNINSPECTED; no negative content claim is made.
-- The current GitHub tree contains no application source roots (`src/`, `app/`, `frontend/`, etc.). G2 contains the isolated research adapter/runtime only. A real application host asset-store/manifest integration cannot be implemented or verified from this repository snapshot; do not add a synthetic host registry and claim deployment integration.
+- **Correction to the previous sentence:** application source is present on the separate, unmerged branch `app/APP-01-a1-a2` at `815342e25663b4567033a1793e0da497a4ec8002`, tracked by open PR #66 (base `main@260e1203e338d7c08b46dbf0266ff9d30426854b`). The branch contains the A1+A2 PySide desktop prototype, project/CAD/style/stock modules and 14-test evidence. It is absent from `main` and from the G2 research branch, not absent from the repository.
+- The APP-01 `application/nss_app/domain/engine_port.py` still exposes only request-envelope/JCS helpers and `MockEngineAdapter`; `MainWindow` instantiates that mock. The app does not yet call the G2 worker or provide a trusted host asset-store/manifest pin.
+- PR #66 review `6363903058` records a reproducible atomic-save failure (second replace failure leaves the project target missing), autosave does not include newly imported asset bytes, and project asset/manifest/recovery integrity checks are incomplete. PR #66 remains open/unmerged; no APP-01 source writes are made by this G2 task.
+- Therefore the correct status is **application prototype exists; real G2 application/asset-store integration is NOT CONNECTED / NOT VERIFIED**. Do not create a synthetic host registry or claim deployment integration.
 
 This audit narrows accessible archive scope but does not recover the exact seed23 input or supplier document. G2 production remains NOT VERIFIED / BLOCKED; G3 remains BLOCKED.
 
@@ -81,3 +84,12 @@ Resume production closure only after receiving:
 - evidence-backed approval of all nine production tolerance values.
 
 Then run targeted source provenance, supplier byte binding, tolerance registry and production preflight checks. Do not regenerate G0, rerun ABCDE, or start G3 while these inputs are absent.
+
+
+## 7. 2026-12-17 G2-20 Engine Port process bridge (implementation submitted; CI pending)
+
+The G2 worker already serves one G1 request per NDJSON input line and returns an accepted message, job events and one terminal envelope. The APP-01 branch is a separate unmerged A1+A2 prototype whose Engine Port remains Mock. G2-20 adds a research-only `G2WorkerProcessAdapter` so a future APP A3 integration can call the real local worker without copying mock capabilities or bypassing G1 lifecycle validation.
+
+New files: `research/g2_chatgpt/g2_worker_process_adapter.py` and `research/g2_chatgpt/test_g2_worker_process_adapter.py`. The adapter validates request schema/JCS before spawning, passes only paired host asset-root/manifest-pin settings, validates accepted/event/terminal correlation and order, exposes actual capabilities (three operations only), and fails closed on process timeout/start failure/malformed output/unsupported operation. It explicitly labels itself diagnostic-only. The current worker emits its event list after request handling; live progress streaming and cancellation are not claimed.
+
+Focused CI is pending at this snapshot. No new G0 generator invocation, no G2-17 positive one-shot replay, no ABCDE regeneration, no G1 schema change and no tolerance approval occurred.
