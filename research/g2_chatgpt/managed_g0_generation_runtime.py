@@ -21,6 +21,7 @@ from source_cad_ingestion import SourceCadIngestionError, verify_source_boundary
 from stone_limit_generation import SUPPORTED, apply_limits, evaluate_edges
 
 OUTPUT_ENV = "NSS_G2_GENERIC_OUTPUT_DIR"
+NATIVE_VIEW_ENV = "NSS_G3_REGION_NATIVE_VIEW"
 
 
 def _validation_payload(request):
@@ -30,6 +31,42 @@ def _validation_payload(request):
         "source_units":b["source_units"],"regions":b["regions"],"tolerance_policy":p["tolerance_policy"],
         "source_to_project_transform":b["source_to_project_transform"],
         "source_entities":b["source_entities"],"source_spans":b["source_spans"]}
+
+
+def _native_view_bytes(request: dict, original_bytes: bytes) -> tuple[bytes, dict | None]:
+    """Return host-selected per-region native view, if one is configured.
+
+    G0 reads every modelspace entity, while one original DXF may contain
+    several disjoint outer regions. The view is an exact selected-entity
+    subset of the original bytes. Boundary verification still uses the
+    original source SHA and original bytes; the view changes only which
+    original entities the frozen generator sees.
+    """
+    configured = os.environ.get(NATIVE_VIEW_ENV)
+    if not configured:
+        return original_bytes, None
+    try:
+        path = Path(configured).resolve(strict=True)
+        if path.is_symlink() or not path.is_file():
+            raise ValueError("native view path must be a regular, non-symlink file")
+        view_bytes = path.read_bytes()
+        from multi_outer_source import MultiOuterError, verify_region_native_view
+
+        boundary = request["payload"]["boundary"]
+        if len(boundary.get("regions", [])) != 1:
+            raise ValueError("a native view requires exactly one G1 boundary region")
+        handles = [str(item["handle"]) for item in boundary["source_entities"]]
+        evidence = verify_region_native_view(original_bytes, view_bytes, handles, boundary)
+        if evidence["source_asset_sha256"] != sha256(original_bytes).hexdigest():
+            raise ValueError("native view provenance digest differs from resolved original source")
+        return view_bytes, evidence
+    except Exception as exc:
+        code = str(getattr(exc, "code", "G3_REGION_NATIVE_VIEW_INVALID"))
+        raise G0GenerationRuntimeError(
+            code,
+            "Configured per-region native source view is not an exact original subset.",
+            {"code": code, "message": str(exc), "generator_invoked": False, "generator_invocation_count": 0},
+        ) from exc
 
 
 def _verify_g0_compatibility(source_path: Path, boundary: dict):
@@ -124,9 +161,10 @@ def preflight_managed_g0_generation(request, *, asset_resolver):
         _require_managed_diagnostic_scope(plan, payload)
         _, raw = read_source_asset_bytes(boundary["source_asset_sha256"].lower(), asset_resolver=asset_resolver)
         source_check = verify_source_boundary_payload(raw, _validation_payload(request))
+        native_bytes, region_view_evidence = _native_view_bytes(request, raw)
         with tempfile.TemporaryDirectory(prefix="nss-g2-preflight-") as directory:
             path = Path(directory) / "source.dxf"
-            path.write_bytes(raw)
+            path.write_bytes(native_bytes)
             compatibility = _verify_g0_compatibility(path, boundary)
     except (G0ExecutionPlanError, SourceCadIngestionError, G0GenerationRuntimeError, ValueError, OSError) as exc:
         details = dict(getattr(exc, "details", {}) or {})
@@ -136,6 +174,7 @@ def preflight_managed_g0_generation(request, *, asset_resolver):
             "generator_invoked": False, "generator_invocation_count": 0,
             "request_sha256": request["request_sha256"], "plan": plan,
             "source_verification": source_check, "compatibility": compatibility,
+            "native_source_view": region_view_evidence,
             "fabrication_verification": "NOT VERIFIED"}
 
 
@@ -180,15 +219,17 @@ def execute_managed_g0_generation(request:dict,job_id:str,*,asset_resolver:Any|N
     if sha256(source_bytes).hexdigest()!=source_sha:
         raise G0GenerationRuntimeError("SOURCE_ASSET_HASH_MISMATCH","Resolved managed CAD bytes differ from requested SHA.",{"generator_invoked":False,"generator_invocation_count":0})
 
-    root=_output_root(output_directory); source_path=root/"input-source.dxf"; source_path.write_bytes(source_bytes)
-    _write_json(root/"source-asset-reference.json",{"source_asset":source_meta,"manifest_sha256":getattr(asset_resolver,"manifest_sha256",None),"source_sha256":source_sha,"asset_kind":"source_cad"})
+    native_bytes,region_view_evidence=_native_view_bytes(request,source_bytes)
+    native_sha=sha256(native_bytes).hexdigest()
+    root=_output_root(output_directory); source_path=root/"input-source.dxf"; source_path.write_bytes(native_bytes)
+    _write_json(root/"source-asset-reference.json",{"source_asset":source_meta,"manifest_sha256":getattr(asset_resolver,"manifest_sha256",None),"source_sha256":source_sha,"asset_kind":"source_cad","native_source_view":region_view_evidence})
     store_root=getattr(asset_resolver,"root",None)
     if store_root is not None and (Path(store_root)/"asset-manifest.json").is_file():
         (root/"asset-manifest.json").write_bytes((Path(store_root)/"asset-manifest.json").read_bytes())
     try:
         source_check=verify_source_boundary_payload(source_bytes,_validation_payload(request))
         g0_check=_verify_g0_compatibility(source_path,boundary)
-        _write_json(root/"source-boundary-validation.json",{"source_cad_ingestion_revalidation":source_check,"frozen_g0_native_compatibility":g0_check})
+        _write_json(root/"source-boundary-validation.json",{"source_cad_ingestion_revalidation":source_check,"frozen_g0_native_compatibility":g0_check,"g3_region_native_view":region_view_evidence})
     except (SourceCadIngestionError,G0GenerationRuntimeError,ValueError,OSError) as exc:
         code=exc.code if isinstance(exc,G0GenerationRuntimeError) else getattr(exc,"code","SOURCE_BOUNDARY_REVALIDATION_FAILED")
         details=dict(exc.details) if isinstance(exc,G0GenerationRuntimeError) else {}
@@ -221,7 +262,8 @@ def execute_managed_g0_generation(request:dict,job_id:str,*,asset_resolver:Any|N
         raise G0GenerationRuntimeError("G0_GENERATOR_FAILED","Single managed-source G0 invocation did not produce geometry/report/DXF.",{**failure,"output_directory":str(root)})
     try:
         geometry=_read_json(out/"geometry.json"); report=_read_json(out/"report.json")
-        valid=(geometry.get("input_sha256","").lower()==source_sha and geometry.get("style")==style and str(geometry.get("style_sha","")).lower()==plan["style_profile"]["source_image_sha256"].lower() and tuple(map(float, geometry.get("net_mm", [])))==net and int(geometry.get("seed",-1))==seed and int(geometry.get("stones",-1))==int(plan["piece_count"]) and report.get("diagnostic_only") is True and report.get("production_released") is False and report.get("local_pass") is True and not report.get("violations") and not report.get("junctions",{}).get("four") and float(report.get("overlap_mm2",float("inf")))<=1e-3 and abs(float(report.get("area_error_mm2",float("inf"))))<=1e-3)
+        expected_input_shas={source_sha, native_sha} if region_view_evidence else {source_sha}
+        valid=(str(geometry.get("input_sha256","")).lower() in expected_input_shas and geometry.get("style")==style and str(geometry.get("style_sha","")).lower()==plan["style_profile"]["source_image_sha256"].lower() and tuple(map(float, geometry.get("net_mm", [])))==net and int(geometry.get("seed",-1))==seed and int(geometry.get("stones",-1))==int(plan["piece_count"]) and report.get("diagnostic_only") is True and report.get("production_released") is False and report.get("local_pass") is True and not report.get("violations") and not report.get("junctions",{}).get("four") and float(report.get("overlap_mm2",float("inf")))<=1e-3 and abs(float(report.get("area_error_mm2",float("inf"))))<=1e-3)
     except Exception as exc:
         raise G0GenerationRuntimeError("G0_GENERATION_OUTPUT_INVALID",f"G0 output parse/binding check failed: {exc}",{"generator_invoked":True,"generator_invocation_count":1,"output_directory":str(root)}) from exc
     if not valid:
@@ -259,6 +301,7 @@ def execute_managed_g0_generation(request:dict,job_id:str,*,asset_resolver:Any|N
     hashes={n:{"bytes":(root/n).stat().st_size,"sha256":sha256((root/n).read_bytes()).hexdigest()} for n in names if (root/n).is_file()}
     evidence={"task":"G2-25" if limits else "G2-24","status":"PASS_DIAGNOSTIC_SCOPE","source_asset":source_meta,"source_sha256":source_sha,
         "asset_manifest_sha256":getattr(asset_resolver,"manifest_sha256",None),"source_worker_revalidation":source_check,"g0_source_compatibility":g0_check,
+        "native_source_view":region_view_evidence,"native_input_sha256":native_sha,
         "style":style,"style_profile_id":payload["style"]["profile_id"],"source_image_sha256":payload["style"]["source_image_sha256"],
         "requested_seed":seed,"effective_seed":seed,"seed_attempts":[{"seed":seed,"returncode":completed.returncode,"pass":True}],
         "piece_count":int(plan["piece_count"]),"piece_count_policy":plan["piece_count_policy"],"boundary_area_mm2":plan["boundary_area_mm2"],

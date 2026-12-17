@@ -1,0 +1,9 @@
+{
+  "error": "native view provenance missing in child result",
+  "error_code": "RuntimeError",
+  "production_released": false,
+  "stage": "run",
+  "status": "FAIL",
+  "task": "G3-G2-27-MULTI-OUTER-DIAGNOSTIC",
+  "traceback": "Traceback (most recent call last):\n  File \"D:\\02Working software\\CHATGPT\\碎拼开发工作\\NSS-support-work\\development\\records\\G3-WORKBUDDY\\G2-27-MULTI-OUTER-DIAGNOSTIC-20261217\\run_multi_outer_diagnostic.py\", line 267, in main\n    summary = _run(state)\n              ^^^^^^^^^^^\n  File \"D:\\02Working software\\CHATGPT\\碎拼开发工作\\NSS-support-work\\development\\records\\G3-WORKBUDDY\\G2-27-MULTI-OUTER-DIAGNOSTIC-20261217\\run_multi_outer_diagnostic.py\", line 214, in _run\n    raise RuntimeError(\"native view provenance missing in child result\")\nRuntimeError: native view provenance missing in child result\n"
+}

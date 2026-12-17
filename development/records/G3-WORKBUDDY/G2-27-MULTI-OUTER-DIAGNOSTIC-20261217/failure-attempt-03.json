@@ -1,0 +1,9 @@
+{
+  "error": "generate failed: Actual G0 geometry/report failed G1 v1.0 conversion: Fresh G0 project-local origin differs from the worker-reconstructed original CAD origin",
+  "error_code": "G0_PROJECT_ORIGIN_MISMATCH",
+  "production_released": false,
+  "stage": "run",
+  "status": "FAIL",
+  "task": "G3-G2-27-MULTI-OUTER-DIAGNOSTIC",
+  "traceback": "Traceback (most recent call last):\n  File \"D:\\02Working software\\CHATGPT\\碎拼开发工作\\NSS-support-work\\development\\records\\G3-WORKBUDDY\\G2-27-MULTI-OUTER-DIAGNOSTIC-20261217\\run_multi_outer_diagnostic.py\", line 267, in main\n    summary = _run(state)\n              ^^^^^^^^^^^\n  File \"D:\\02Working software\\CHATGPT\\碎拼开发工作\\NSS-support-work\\development\\records\\G3-WORKBUDDY\\G2-27-MULTI-OUTER-DIAGNOSTIC-20261217\\run_multi_outer_diagnostic.py\", line 190, in _run\n    batch = generate_project_regions(\n            ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\02Working software\\CHATGPT\\碎拼开发工作\\NSS-support-work\\research\\g2_chatgpt\\project_region_generation.py\", line 155, in generate_project_regions\n    raise G0GenerationRuntimeError(error.get(\"code\",\"REGION_WORKER_FAILED\"),\ng0_generation_runtime.G0GenerationRuntimeError: generate failed: Actual G0 geometry/report failed G1 v1.0 conversion: Fresh G0 project-local origin differs from the worker-reconstructed original CAD origin\n"
+}

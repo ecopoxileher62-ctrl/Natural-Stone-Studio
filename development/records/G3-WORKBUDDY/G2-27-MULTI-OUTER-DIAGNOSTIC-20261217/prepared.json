@@ -1,0 +1,126 @@
+{
+  "managed_manifest_sha256": "b636bfa7d4a5e8a20024674b4a13524a90454c85205140f7a957a77ce8b323e3",
+  "native_views": [
+    {
+      "evidence": {
+        "entity_count": 4,
+        "entity_handles": [
+          "2F",
+          "30",
+          "31",
+          "32"
+        ],
+        "exact_entity_subset": true,
+        "exact_source_frame": true,
+        "native_view_sha256": "77563e2bacb1431aa21596c4039bad9c322cfc2317f3696520dd3ad69096ef66",
+        "note": "Exact selected original entities, handles, layers, parameter domains and world coordinates; no geometry or coordinate substitution.",
+        "source_asset_sha256": "be156527ef86824c9870c773a54528ef6c96f510def1da69e6bb55d6bfa130cf",
+        "span_count": 4,
+        "units": 4
+      },
+      "hash": {
+        "bytes": 15708,
+        "sha256": "77563e2bacb1431aa21596c4039bad9c322cfc2317f3696520dd3ad69096ef66"
+      },
+      "path": "native-view-region-001.dxf",
+      "region_id": "a8c2b6e0-056c-5973-9ec8-107d214ae5b4",
+      "region_index": 0
+    },
+    {
+      "evidence": {
+        "entity_count": 5,
+        "entity_handles": [
+          "33",
+          "34",
+          "35",
+          "36",
+          "37"
+        ],
+        "exact_entity_subset": true,
+        "exact_source_frame": true,
+        "native_view_sha256": "37b4e7d7648271ff12cf2092147e27979b0d22ce1e7fee48bcdb47c236e161f3",
+        "note": "Exact selected original entities, handles, layers, parameter domains and world coordinates; no geometry or coordinate substitution.",
+        "source_asset_sha256": "be156527ef86824c9870c773a54528ef6c96f510def1da69e6bb55d6bfa130cf",
+        "span_count": 5,
+        "units": 4
+      },
+      "hash": {
+        "bytes": 15820,
+        "sha256": "37b4e7d7648271ff12cf2092147e27979b0d22ce1e7fee48bcdb47c236e161f3"
+      },
+      "path": "native-view-region-002.dxf",
+      "region_id": "f5996363-fafb-546b-8dd2-d06d2e95bf84",
+      "region_index": 1
+    }
+  ],
+  "partition": {
+    "entity_count": 9,
+    "loop_areas_mm2": [
+      6000000.0,
+      4320000.0,
+      190657.801442
+    ],
+    "loop_count": 3,
+    "region_count": 2,
+    "regions": [
+      {
+        "entity_handles": [
+          "2F",
+          "30",
+          "31",
+          "32"
+        ],
+        "hole_area_mm2": 0,
+        "hole_loops": [],
+        "outer_area_mm2": 6000000.0,
+        "outer_loop": 0
+      },
+      {
+        "entity_handles": [
+          "33",
+          "34",
+          "35",
+          "36",
+          "37"
+        ],
+        "hole_area_mm2": 190657.80144178137,
+        "hole_loops": [
+          2
+        ],
+        "outer_area_mm2": 4320000.0,
+        "outer_loop": 1
+      }
+    ],
+    "source_asset_sha256": "be156527ef86824c9870c773a54528ef6c96f510def1da69e6bb55d6bfa130cf",
+    "source_origin_mm": [
+      0.0,
+      0.0
+    ],
+    "source_units": 4,
+    "span_count": 9
+  },
+  "region_requests": [
+    {
+      "region_id": "a8c2b6e0-056c-5973-9ec8-107d214ae5b4",
+      "region_index": 0,
+      "request_sha256": "7ac55698c94560315ccfabc1d163eed8f4fd5825c87ccd87a78bece63c8c37ba",
+      "seed": 43,
+      "source_asset_sha256": "be156527ef86824c9870c773a54528ef6c96f510def1da69e6bb55d6bfa130cf"
+    },
+    {
+      "region_id": "f5996363-fafb-546b-8dd2-d06d2e95bf84",
+      "region_index": 1,
+      "request_sha256": "b0cce2c0767b018c1c8c25bfb41d81144fb7aabeb506f7e356bba319b66b62e5",
+      "seed": 44,
+      "source_asset_sha256": "be156527ef86824c9870c773a54528ef6c96f510def1da69e6bb55d6bfa130cf"
+    }
+  ],
+  "request_count": 2,
+  "source_asset_sha256": "be156527ef86824c9870c773a54528ef6c96f510def1da69e6bb55d6bfa130cf",
+  "source_file": {
+    "bytes": 16242,
+    "sha256": "be156527ef86824c9870c773a54528ef6c96f510def1da69e6bb55d6bfa130cf"
+  },
+  "status": "PREPARED",
+  "task": "G3-G2-27-MULTI-OUTER"
+}

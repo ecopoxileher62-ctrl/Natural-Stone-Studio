@@ -1,0 +1,59 @@
+{
+  "area_mm2": 10123660.427580561,
+  "batch_request_file": {
+    "bytes": 232353,
+    "sha256": "79e0405359915c99262d284d2f8db02eb4764e180ba742a2683c294f29bee65e"
+  },
+  "combined_dxf": {
+    "bytes": 154586,
+    "sha256": "a3b46f627fc00e0d9e9183d93092f84a6d4e489514376097794fd0db3058024d"
+  },
+  "faces": 64,
+  "generator_invocation_count": 2,
+  "layer_counts": {
+    "0A-景观主线": 9,
+    "OF-填充": 145
+  },
+  "native_source_views": {
+    "bytes": 691,
+    "sha256": "1c7e6c20b9dc55fd0a30e7ecbf232a6c1db5db1c1827dda5e44ff8bdebed7abc"
+  },
+  "production_released": false,
+  "regions": [
+    {
+      "area_mm2": 6000000.0,
+      "faces": 38,
+      "manifest": "region-001\\run-manifest.json",
+      "region_id": "a8c2b6e0-056c-5973-9ec8-107d214ae5b4",
+      "request_sha256": "7ac55698c94560315ccfabc1d163eed8f4fd5825c87ccd87a78bece63c8c37ba",
+      "result_envelope": "region-001\\g1-result-envelope.json",
+      "result_hash": {
+        "bytes": 343453,
+        "sha256": "d1a1bc36ac34213b59a1f02f2c4a824031c9d494f17d76c4e711a7925399fbf6"
+      },
+      "seams": 90,
+      "seed": 43,
+      "source_asset_sha256": "be156527ef86824c9870c773a54528ef6c96f510def1da69e6bb55d6bfa130cf",
+      "style_profile_id": "ed4b35c1-333d-5d61-a3c8-021b428b40fe"
+    },
+    {
+      "area_mm2": 4123660.4275805606,
+      "faces": 26,
+      "manifest": "region-002\\run-manifest.json",
+      "region_id": "f5996363-fafb-546b-8dd2-d06d2e95bf84",
+      "request_sha256": "b0cce2c0767b018c1c8c25bfb41d81144fb7aabeb506f7e356bba319b66b62e5",
+      "result_envelope": "region-002\\g1-result-envelope.json",
+      "result_hash": {
+        "bytes": 690302,
+        "sha256": "a057ad338686eb7a60a0d21cbac965e4ecd8b0bbff559812f5b5cefa906c15ae"
+      },
+      "seams": 55,
+      "seed": 44,
+      "source_asset_sha256": "be156527ef86824c9870c773a54528ef6c96f510def1da69e6bb55d6bfa130cf",
+      "style_profile_id": "ed4b35c1-333d-5d61-a3c8-021b428b40fe"
+    }
+  ],
+  "seams": 145,
+  "status": "PASS_DIAGNOSTIC_SCOPE",
+  "task": "G2-26"
+}

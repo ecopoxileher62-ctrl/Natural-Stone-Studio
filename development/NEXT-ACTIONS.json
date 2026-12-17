@@ -384,9 +384,9 @@
       "issue": 61,
       "priority": 1,
       "gate": "G3",
-      "status": "OPEN",
+      "status": "DONE",
       "title": "解除同一原始 CAD 文件多外轮廓生成限制",
-      "owner_note": "Deferred to G3 by user-directed G2 scope convergence; keep OPEN, do not extend G2 or start G3 without gate authorization. Existing exact-source multi-outer limitation remains. ChatGPT / Chat after G2-26 current-head routine CI pass. Implement original source handle/group selection for independent disjoint outer regions with holes, exact source mapping and source digest preservation; use existing batch generation and immutable per-region binding. No silent flattening or source substitution; one actual bounded multi-outer diagnostic when representable. No frozen G0/G1 or APP writes, no production promotion.",
+      "owner_note": "DONE / DIAGNOSTIC SCOPE PASS by WorkBuddy 2026-12-17. Evidence: development/records/G3-WORKBUDDY/G2-27-MULTI-OUTER-DIAGNOSTIC-20261217/README.md, summary.json, SHA256SUMS.json and batch/. One original two-outer DXF with one hole produced two exact-source independent G1 region boundaries and requests; frozen G0 invoked exactly twice (A/43 38 faces/90 seams, A/44 26 faces/55 seams, both local_pass); per-region native views are exact selected original entity subsets in world coordinates and verified fail-closed; combined native DXF readback PASS with layer counts 9/145; production_released=false. Five development failure batches are archived, not rewritten. Frozen G0/G1/APP, ABCDE, tolerances and approved layouts unchanged. G3 overall gate remains NOT VERIFIED.",
       "inputs": [
         "research/g2_chatgpt/source_cad_ingestion.py",
         "research/g2_chatgpt/managed_g0_generation_runtime.py",

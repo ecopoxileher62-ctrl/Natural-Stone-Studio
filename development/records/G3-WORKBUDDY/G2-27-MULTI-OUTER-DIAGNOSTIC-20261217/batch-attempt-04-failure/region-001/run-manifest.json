@@ -1,0 +1,396 @@
+{
+  "asset_manifest_sha256": "77d92dde3ee3d9a6b0bee016539516060f17dee99cec2c885d5386932af50c0e",
+  "boundary_area_mm2": 6000000.0,
+  "effective_seed": 43,
+  "engine": {
+    "build_sha": "ab114d74409f5e5828cea4ecdbb06847e3aa470df8e52edc3a55ac7eb1a65230",
+    "dependency_versions": {
+      "Pillow": "13.0.0",
+      "ezdxf": "1.4.5",
+      "jsonschema": "4.26.0",
+      "numpy": "2.2.6",
+      "rfc8785": "0.1.4",
+      "scipy": "1.15.3",
+      "shapely": "2.1.2"
+    },
+    "name": "g0-live-region-native-cad-diagnostic",
+    "version": "0.1.0"
+  },
+  "g0_area_error_mm2": 0.0,
+  "g0_boundary_edge_count": 25,
+  "g0_face_count": 38,
+  "g0_four_way_junctions": [],
+  "g0_grade_area": {
+    "Grade.M": 0.5381825239092789,
+    "Grade.S": 0.4618174760907214
+  },
+  "g0_local_pass": true,
+  "g0_near_junctions": [],
+  "g0_overlap_mm2": 0.0,
+  "g0_shared_seam_count": 90,
+  "g0_source_compatibility": {
+    "g0_coarse_domain_area_mm2": 6000000.0,
+    "g0_native_entity_count": 4,
+    "g0_native_reader_compatibility": "PASS",
+    "g0_native_span_count": 4,
+    "g1_source_region_area_mm2": 6000000.0,
+    "generator_invoked": false,
+    "native_domain_origin_mm": [
+      0.0,
+      0.0
+    ],
+    "note": "G0 outline is a coarse native-domain scaffold; source mappings are independently re-evaluated by source_cad_ingestion and the result mapper.",
+    "project_placement_delta_mm": [
+      0.0,
+      0.0
+    ],
+    "source_project_origin_mm": [
+      0.0,
+      0.0
+    ]
+  },
+  "g1_boundary_mapping_count": 4,
+  "g1_boundary_reconciliation": {
+    "adjusted_boundary_edge_count": 25,
+    "adjusted_boundary_node_count": 25,
+    "all_shared_seam_endpoints_updated_by_canonical_node_id": true,
+    "g1_boundary_matches_request_ring": true,
+    "max_boundary_node_displacement_mm": 0.0,
+    "method": "source-only-request-ring-node-reconciliation-v1",
+    "shared_seam_endpoint_count": 21
+  },
+  "g1_delivery_qa": "NOT VERIFIED",
+  "g1_design_qa": "NOT VERIFIED",
+  "g1_fabrication_qa": "NOT VERIFIED",
+  "g1_request_sha256": "f5b86515bab0634e60672bf7005f0d61b32e7d0a8b6162b5fe6fb161e2aab7f9",
+  "g1_result_envelope_binding": {
+    "operation": "generate",
+    "request_id": "c4bf61ef-f9c2-5518-bb51-0e5202145d29",
+    "request_sha256": "f5b86515bab0634e60672bf7005f0d61b32e7d0a8b6162b5fe6fb161e2aab7f9",
+    "result_payload_sha256": "b40db448d579a9fc1d49de1e6c981772dc3ccd227abd6d7888f5cc1365b683f0"
+  },
+  "g1_result_payload_sha256": "b40db448d579a9fc1d49de1e6c981772dc3ccd227abd6d7888f5cc1365b683f0",
+  "g1_result_segment_count": 25,
+  "g1_topology": {
+    "area_mm2": 6000000.0,
+    "boundary_segments": 25,
+    "boundary_segments_single_owner": true,
+    "faces": 38,
+    "grade_area_conserved": true,
+    "nodes": 78,
+    "seams": 90,
+    "unique_seams_two_sided": true
+  },
+  "generation_net_mm": [
+    1170.0,
+    570.0
+  ],
+  "generator_command": [
+    "D:\\02Working software\\CHATGPT\\碎拼开发工作\\.venv-nss-app\\Scripts\\python.exe",
+    "D:\\02Working software\\CHATGPT\\碎拼开发工作\\NSS-support-work\\development\\records\\G0-LIVE-REGION\\curve_trial.py",
+    "D:\\02Working software\\CHATGPT\\碎拼开发工作\\NSS-support-work\\development\\records\\G3-WORKBUDDY\\G2-27-MULTI-OUTER-DIAGNOSTIC-20261217\\batch\\region-001\\input-source.dxf",
+    "A",
+    "43",
+    "38",
+    "D:\\02Working software\\CHATGPT\\碎拼开发工作\\NSS-support-work\\development\\records\\G3-WORKBUDDY\\G2-27-MULTI-OUTER-DIAGNOSTIC-20261217\\batch\\region-001\\g0-output",
+    "--net",
+    "1170.0",
+    "570.0",
+    "--worker"
+  ],
+  "generator_elapsed_seconds": 5.343372499999532,
+  "generator_invocation_count": 1,
+  "generator_invoked": true,
+  "generator_returncode": 0,
+  "job_id": "e56ca6f2-14aa-5791-b03d-9c9549b5fba1",
+  "native_curve_evidence": {
+    "boundary_edge_count": 25,
+    "native_chord_error_limit_mm": 0.01,
+    "native_chord_error_max_mm": 0.0,
+    "native_endpoint_error_max_mm": 0.0,
+    "native_source_re_evaluation": "PASS",
+    "native_vertex_error_max_mm": 0.0,
+    "numerical_chord_zero_floor_mm": 1e-10,
+    "request_mapping_count": 4,
+    "request_mapping_coverage": "PASS",
+    "result_boundary_segment_count": 25,
+    "source_span_coverage": "PASS"
+  },
+  "native_input_sha256": "1f5918abf52ece9d4e0d6d2c7dd2ceba588196dc594b49ec76be577cc57a5b4c",
+  "native_source_view": {
+    "boundary_edge_count": 25,
+    "native_chord_error_limit_mm": 0.01,
+    "native_chord_error_max_mm": 0.0,
+    "native_endpoint_error_max_mm": 0.0,
+    "native_source_re_evaluation": "PASS",
+    "native_vertex_error_max_mm": 0.0,
+    "numerical_chord_zero_floor_mm": 1e-10,
+    "request_mapping_count": 4,
+    "request_mapping_coverage": "PASS",
+    "result_boundary_segment_count": 25,
+    "source_span_coverage": "PASS"
+  },
+  "net_stock_mm": [
+    1170.0,
+    570.0
+  ],
+  "net_stock_source": "G0_LOCKED_HISTORICAL_DIAGNOSTIC_NET",
+  "output_directory": "D:\\02Working software\\CHATGPT\\碎拼开发工作\\NSS-support-work\\development\\records\\G3-WORKBUDDY\\G2-27-MULTI-OUTER-DIAGNOSTIC-20261217\\batch\\region-001",
+  "output_hashes": {
+    "asset-manifest.json": {
+      "bytes": 261,
+      "sha256": "77d92dde3ee3d9a6b0bee016539516060f17dee99cec2c885d5386932af50c0e"
+    },
+    "g0-geometry.json": {
+      "bytes": 175040,
+      "sha256": "dbb80da6049169cb7396a6930ccb598b83d4b1708c1c331eb9a7cfb3beaea4ab"
+    },
+    "g0-network.dxf": {
+      "bytes": 102391,
+      "sha256": "a9721fed044ddbf488d727b78c9254694e2767941729c0f3166c7cea5e68e6c6"
+    },
+    "g0-report.json": {
+      "bytes": 652,
+      "sha256": "a6f8061108286ea958463f6705043b72b947807109105c8ea5c75617cc1b8cfc"
+    },
+    "g1-generation-request.json": {
+      "bytes": 6883,
+      "sha256": "624af4d70944ed1f2f3493130fb7b8568fe45bf889884b29cd3678197ed24bec"
+    },
+    "g1-generation-result.json": {
+      "bytes": 317019,
+      "sha256": "34b6dad56491b85568a20e89fbf40acbda002bcc2ac0e305c1c1a1142359c809"
+    },
+    "g1-reconciled-geometry.json": {
+      "bytes": 175040,
+      "sha256": "dbb80da6049169cb7396a6930ccb598b83d4b1708c1c331eb9a7cfb3beaea4ab"
+    },
+    "g1-result-envelope.json": {
+      "bytes": 343453,
+      "sha256": "1310da79a415d68693b97f112ac24a340e7fc8c2be1a37e8bd888437c9087edd"
+    },
+    "generator-stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "generator-stdout.txt": {
+      "bytes": 143,
+      "sha256": "2475feaa01e202de13a4407617d90dadd24964535559b35cde812274a25f6894"
+    },
+    "input-source.dxf": {
+      "bytes": 15739,
+      "sha256": "1f5918abf52ece9d4e0d6d2c7dd2ceba588196dc594b49ec76be577cc57a5b4c"
+    },
+    "sample.png": {
+      "bytes": 86566,
+      "sha256": "df1d3e438621039ccbc1fd76ba7b53f10b4f1db9e9fda72cf69ac803a3272a7f"
+    },
+    "source-asset-reference.json": {
+      "bytes": 1118,
+      "sha256": "c891f4505e90635599f3450bd142d3bb1e7af0c61e6eff85a09b5980fa8e46e1"
+    },
+    "source-boundary-validation.json": {
+      "bytes": 1648,
+      "sha256": "0247412368514e78ee29cec9479941d16e0f48b623f7e6c9113cf9c320a76c3b"
+    }
+  },
+  "piece_count": 38,
+  "piece_count_policy": "G0_STYLE_BASELINE_AREA_DENSITY_V1",
+  "production_blockers": [
+    "DIAGNOSTIC_ONLY_REQUEST",
+    "NO_PRODUCTION_STOCK_PROOF",
+    "NO_APPROVED_TOLERANCE_POLICY",
+    "G0_HISTORICAL_NET_FIXTURE_USED",
+    "SUPPLIER_DOCUMENT_NOT_VERIFIED"
+  ],
+  "production_ready": false,
+  "production_released": false,
+  "requested_seed": 43,
+  "requested_stone_limits": {},
+  "seed_attempts": [
+    {
+      "pass": true,
+      "returncode": 0,
+      "seed": 43
+    }
+  ],
+  "source_asset": {
+    "asset_kind": "source_cad",
+    "asset_store": "NSS_MANAGED_ASSET_STORE",
+    "asset_uri": "nss-asset://g3-multi-outer/source.dxf",
+    "media_type": "application/dxf",
+    "size_bytes": 16293,
+    "source_sha256": "d00c37efbfe090ded55aea5dc1f4905e4146cb6c1de5747ff8788bcc7c49f6e4"
+  },
+  "source_code_manifest": [
+    {
+      "path": "research/g2_chatgpt/native_boundary_runtime.py",
+      "sha256": "0fe9bbd9ad89b564d62618421ae6149bc3ff8e0d133fb75698e5490e0dcdacda"
+    },
+    {
+      "path": "research/g2_chatgpt/g0_generation_runtime.py",
+      "sha256": "2498a83b9fcb13ccef80b24314295650bffe4cb7b51af233d4f489bd19ff8f89"
+    },
+    {
+      "path": "research/g2_chatgpt/managed_g0_generation_runtime.py",
+      "sha256": "81ca066059cc3e609ee296a088c0de2ebab935f11ce7f16a6fef0563cb90d042"
+    },
+    {
+      "path": "research/g2_chatgpt/project_region_generation.py",
+      "sha256": "daaff230ca3de820d04d927f9f012798f88d95eb481460a7a899a59888234c5e"
+    },
+    {
+      "path": "research/g2_chatgpt/stone_limit_generation.py",
+      "sha256": "6fc3f2a6040bd82193f014a835831724bfe95e6ab30ce17efa51280787ef1e89"
+    },
+    {
+      "path": "research/g2_chatgpt/stone_limit_worker.py",
+      "sha256": "75ae333f650cf17fe30dfa9ff053b560c72cbfd95f0e5377b0b03d6ea94ef6fe"
+    },
+    {
+      "path": "research/g2_chatgpt/g0_execution_plan.py",
+      "sha256": "f133f83138e580b94c42b89e7f0aa29eb8349cc66389cd3c643ab43817d75027"
+    },
+    {
+      "path": "research/g2_chatgpt/source_cad_ingestion.py",
+      "sha256": "04dbe2969793b61b8885c7ee91bff633587b940b159c30c87e940c4011b0eada"
+    },
+    {
+      "path": "research/g2_chatgpt/vendor_asset_resolver.py",
+      "sha256": "fb117836b282803a3843f5199001254fbba61a6522e05fde6ac01ed0bc8263d9"
+    },
+    {
+      "path": "research/g2_chatgpt/g0_bridge.py",
+      "sha256": "bdf675e16b400021e4e3887bebb6d4567ad115496cbfef899b1b7868cfb5d6b4"
+    },
+    {
+      "path": "development/records/G0-LIVE-REGION/curve_trial.py",
+      "sha256": "120205b95e1f5e9bb9377ba82b234b117017e70538519fe53fed46e5975e9ef4"
+    },
+    {
+      "path": "development/records/G0-LIVE-REGION/native.py",
+      "sha256": "b4a9c1a367b097ada705e34bc78c8bc7cdf5b9388c619c3e12417ce02ba177a7"
+    },
+    {
+      "path": "development/records/G0-LIVE-REGION/regions.py",
+      "sha256": "050d8389c7d28d1d1c249b27a2a2070c3d9ed03398e5eabffcae959979368da7"
+    },
+    {
+      "path": "development/records/G0-LIVE-REGION/slide.py",
+      "sha256": "e8d51bf66b8a440dea76e6553144643d19bcf4ca83ba41a4c51967e7930cfda5"
+    },
+    {
+      "path": "development/records/G0-LIVE-REGION/joint_select.py",
+      "sha256": "05136779c154a6bc4b79f08da5d3c905a32a10921ad5807600538b742bfc6410"
+    },
+    {
+      "path": "development/records/G0-FIVE-JUNCTIONS/five.py",
+      "sha256": "07855257fa7f124faa934b92858f288f4b6bdc4619c103c3e3b7212eadf486dd"
+    },
+    {
+      "path": "development/records/G0-FIVE-JUNCTIONS/fit.py",
+      "sha256": "0331e7aca49e350d1852bf3629e1368ce10d8dff8a7a31247843838d0e7a08b2"
+    },
+    {
+      "path": "development/records/G0-FIVE-JUNCTIONS/envelope.py",
+      "sha256": "3a8811e1660889300ff599f8378c6f8847b383b4136ff90bd9d210df93c196fd"
+    },
+    {
+      "path": "development/records/G0-FIVE-JUNCTIONS/pair.py",
+      "sha256": "65ff26d31e100f1d49ffdc9ad160c1171c3ecec3e402d43a0f570e94e6f240aa"
+    },
+    {
+      "path": "development/records/G0-FIVE-JUNCTIONS/junctions.py",
+      "sha256": "49bd1a49037a94a62677e7d0b604fdc6db7ca5f2a6f1bce19c07943385dd5674"
+    },
+    {
+      "path": "development/records/G0-FIVE-JUNCTIONS/profiles.json",
+      "sha256": "d7dea4f0e293376c8154e04f8a62c969abe12d7b40a3bef7e91b46b540d6f0f1"
+    },
+    {
+      "path": "development/records/G0-FIVE-JUNCTIONS/lock.json",
+      "sha256": "9a22bf2d5220163e9413a631db0836a1ac1be5ed5b6b8fafe1b7261b9c13fb59"
+    },
+    {
+      "path": "development/records/AB-VISUAL-RESTORE/field_locked.py",
+      "sha256": "cbc28e5b91b2f3aad9bf34dc6baa395940e936392712f156c1a251968f3067a2"
+    },
+    {
+      "path": "development/records/AB-VISUAL-RESTORE/field_limits.py",
+      "sha256": "b33b71066597e2207c15549ee15a892b312d9cd2f4705be8d6bd921d6e085925"
+    },
+    {
+      "path": "development/records/AB-VISUAL-RESTORE/field_sample.py",
+      "sha256": "da10315e04d21b1f80bd2d65a4b1610ccef9f89268dc59cef5b4691cfd8f07f7"
+    },
+    {
+      "path": "development/records/AB-VISUAL-RESTORE/field_balance.py",
+      "sha256": "4c20cfc840b04537743775e4a73a8dd244174815e4508425dcc4f5ff617cf043"
+    },
+    {
+      "path": "development/records/AB-VISUAL-RESTORE/field_coupled.py",
+      "sha256": "c9f0d7e0c4fb6b4051edc45680cab28d691632304e75e7778202f51ec8057149"
+    },
+    {
+      "path": "development/records/AB-VISUAL-RESTORE/field_generator.py",
+      "sha256": "e992d536a08e253f0d901a633eaacdf09ee76358fa7025dcd526495faab1b8ae"
+    },
+    {
+      "path": "development/records/AB-VISUAL-RESTORE/field_joint.py",
+      "sha256": "4a5565226f93c4fd689b0a9a7ad631375fedda25300c2d0c781f9758e0de1711"
+    },
+    {
+      "path": "development/records/AB-VISUAL-RESTORE/field_style.py",
+      "sha256": "4b79e2484e16d24e6864f0f07a41da79f2656c18d5762ec004cd3b7fa5020195"
+    },
+    {
+      "path": "development/records/AB-VISUAL-RESTORE/ring_edges.py",
+      "sha256": "0ff3aaf1780543b5b785c640d1b65959a10b6249884253e1c70459dd048280fb"
+    },
+    {
+      "path": "development/records/AB-VISUAL-RESTORE/curve_machining.py",
+      "sha256": "7f7565f8756ee716a99fc51461b12465530287ed091e16353b23f8308c2503b3"
+    },
+    {
+      "path": "development/records/AB-VISUAL-RESTORE/stock_fit_continuous.py",
+      "sha256": "19e98a4b58fa5b4d5b7fbe309f0e6a1bcaa43cf6739bd1299ba3ce5b4724cdf2"
+    },
+    {
+      "path": "development/records/AB-VISUAL-RESTORE/a-field/A-1.0.lock.json",
+      "sha256": "18453ef1fa323d5480ec209a8cbc01b18515e4c606a25b7216e470e0e4c158be"
+    },
+    {
+      "path": "development/records/G0-BOUNDARY-PROTOTYPE/prototype.py",
+      "sha256": "82757842b2239f9bcda903a090e46d89090dd8e11cb2fae273d6a1dd3840859a"
+    },
+    {
+      "path": "recovery/0.8.6/NSS-0.8.6-dev-reference-routing-fix.zip",
+      "sha256": "c1eceddf83c66579d54ba569480834c3542652e19a7ae68ea16c31da8ff677c6"
+    },
+    {
+      "path": "references/originals/A/REF-A-original.webp",
+      "sha256": "be5fdd0e020b0efdae0ac217a2d3fe7cf11ced568c83d04f2cf8da9cd729cc52"
+    }
+  ],
+  "source_image_sha256": "be5fdd0e020b0efdae0ac217a2d3fe7cf11ced568c83d04f2cf8da9cd729cc52",
+  "source_sha256": "d00c37efbfe090ded55aea5dc1f4905e4146cb6c1de5747ff8788bcc7c49f6e4",
+  "source_worker_revalidation": {
+    "max_endpoint_error_mm": 0.0,
+    "max_native_chord_error_mm": 0.0,
+    "production_released": false,
+    "source_entity_count": 4,
+    "source_mapping_count": 4,
+    "source_native_re_evaluation": "PASS",
+    "source_sha256": "d00c37efbfe090ded55aea5dc1f4905e4146cb6c1de5747ff8788bcc7c49f6e4",
+    "source_span_count": 4,
+    "source_span_coverage": "PASS"
+  },
+  "status": "PASS_DIAGNOSTIC_SCOPE",
+  "stone_size_evidence": null,
+  "style": "A",
+  "style_profile_id": "ed4b35c1-333d-5d61-a3c8-021b428b40fe",
+  "task": "G2-24",
+  "transport_log_sha256": "a4c6b4fc6acefcb24d2192ff4e106c2062409c69c6fe32c7a095d78690b8d58f",
+  "transport_message_count": 5,
+  "transport_terminal_status": "completed"
+}

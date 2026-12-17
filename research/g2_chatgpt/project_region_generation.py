@@ -2,12 +2,14 @@
 from __future__ import annotations
 from hashlib import sha256
 from pathlib import Path
+from typing import Mapping
 import os
 import json
 
 import ezdxf
 from shapely.geometry import Polygon
 from managed_g0_generation_runtime import (
+    NATIVE_VIEW_ENV,
     preflight_managed_g0_generation,
 )
 from g0_generation_runtime import _write_json, G0GenerationRuntimeError
@@ -21,7 +23,7 @@ def _hash(path):
     return {"bytes":path.stat().st_size,"sha256":sha256(path.read_bytes()).hexdigest()}
 
 
-def _prepare(requests, resolver):
+def _prepare(requests, resolver, native_views=None):
     if not 1 <= len(requests) <= 32:
         raise ValueError("Select 1–32 independent diagnostic regions per batch.")
     seen, polygons, prepared = set(), [], []
@@ -43,7 +45,15 @@ def _prepare(requests, resolver):
         if any(polygon.intersects(other) for other in polygons):
             raise ValueError("Project regions overlap or touch; no shared cross-region seam is inferred.")
         polygons.append(polygon)
-        preflight=preflight_managed_g0_generation(request,asset_resolver=resolver)
+        previous_view=os.environ.pop(NATIVE_VIEW_ENV,None)
+        try:
+            if native_views is not None:
+                os.environ[NATIVE_VIEW_ENV]=str(Path(native_views[region["id"]]).resolve(strict=True))
+            preflight=preflight_managed_g0_generation(request,asset_resolver=resolver)
+        finally:
+            os.environ.pop(NATIVE_VIEW_ENV,None)
+            if previous_view is not None:
+                os.environ[NATIVE_VIEW_ENV]=previous_view
         prepared.append((request,region,preflight))
     return prepared
 
@@ -90,7 +100,7 @@ def _combined_dxf(root, children):
     return counts
 
 
-def generate_project_regions(requests, *, asset_resolver, output_directory):
+def generate_project_regions(requests, *, asset_resolver, output_directory, native_source_views: Mapping[str, Path | str] | None = None):
     """Run independent regions serially; no complete batch without every child.
     
     G1 binds one original asset/style/stock per result. The batch index is
@@ -103,12 +113,29 @@ def generate_project_regions(requests, *, asset_resolver, output_directory):
         raise ValueError("Batch output directory must be empty.")
     requests=list(requests)
     _write_json(root/"batch-requests.json",requests)
+    native_views={}
+    if native_source_views is not None:
+        for region_id,value in native_source_views.items():
+            path=Path(value).resolve(strict=True)
+            if path.is_symlink() or not path.is_file():
+                raise ValueError("native source view must be a regular non-symlink file")
+            payload=path.read_bytes()
+            native_views[str(region_id)]={"path":str(path),"bytes":len(payload),"sha256":sha256(payload).hexdigest()}
+        _write_json(root/"native-source-views.json",native_views)
     children=[]
     invocation_count=0
     invocation_count_complete=True
     stage="preflight"
     try:
-        prepared=_prepare(requests,asset_resolver)
+        prepared=_prepare(requests,asset_resolver,native_source_views)
+        if native_source_views is not None:
+            prepared_ids={region["id"] for _,region,_ in prepared}
+            missing=sorted(prepared_ids-set(native_views))
+            if missing:
+                raise ValueError("Missing per-region native source view: "+",".join(missing))
+            extra=sorted(set(native_views)-prepared_ids)
+            if extra:
+                raise ValueError("Unexpected per-region native source view: "+",".join(extra))
         stage="generate"
         for i,(request,region,_) in enumerate(prepared):
             folder=root/f"region-{i+1:03d}"
@@ -117,6 +144,9 @@ def generate_project_regions(requests, *, asset_resolver, output_directory):
                 # a fresh interpreter, as does the native generator itself.
                 env=dict(os.environ)
                 env["NSS_G2_GENERIC_OUTPUT_DIR"]=str(folder)
+                env.pop("NSS_G3_REGION_NATIVE_VIEW",None)
+                if native_source_views is not None:
+                    env["NSS_G3_REGION_NATIVE_VIEW"]=Path(native_views[region["id"]]["path"]).as_posix()
                 adapter=G2WorkerProcessAdapter(environment=env,
                     asset_root=asset_resolver.root,asset_manifest_sha256=asset_resolver.manifest_sha256)
                 terminal=adapter.generate(request)
@@ -184,6 +214,7 @@ def _compose_completed_children(root, children, invocation_count):
     manifest={"task":"G2-26","status":"PASS_DIAGNOSTIC_SCOPE","production_released":False,"generator_invocation_count":invocation_count,
         "regions":rows,"faces":sum(r["faces"] for r in rows),"seams":sum(r["seams"] for r in rows),
         "area_mm2":sum(r["area_mm2"] for r in rows),"combined_dxf":_hash(root/"combined-network.dxf"),"layer_counts":counts,
-        "batch_request_file":_hash(root/"batch-requests.json")}
+        "batch_request_file":_hash(root/"batch-requests.json"),
+        "native_source_views":_hash(root/"native-source-views.json") if (root/"native-source-views.json").is_file() else None}
     _write_json(root/"batch-manifest.json",manifest)
     return manifest

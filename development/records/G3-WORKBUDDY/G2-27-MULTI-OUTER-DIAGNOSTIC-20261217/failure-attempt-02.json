@@ -1,0 +1,9 @@
+{
+  "error": "argument should be a str or an os.PathLike object where __fspath__ returns a str, not 'dict'",
+  "error_code": "TypeError",
+  "production_released": false,
+  "stage": "run",
+  "status": "FAIL",
+  "task": "G3-G2-27-MULTI-OUTER-DIAGNOSTIC",
+  "traceback": "Traceback (most recent call last):\n  File \"D:\\02Working software\\CHATGPT\\碎拼开发工作\\NSS-support-work\\development\\records\\G3-WORKBUDDY\\G2-27-MULTI-OUTER-DIAGNOSTIC-20261217\\run_multi_outer_diagnostic.py\", line 267, in main\n    summary = _run(state)\n              ^^^^^^^^^^^\n  File \"D:\\02Working software\\CHATGPT\\碎拼开发工作\\NSS-support-work\\development\\records\\G3-WORKBUDDY\\G2-27-MULTI-OUTER-DIAGNOSTIC-20261217\\run_multi_outer_diagnostic.py\", line 190, in _run\n    batch = generate_project_regions(\n            ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\02Working software\\CHATGPT\\碎拼开发工作\\NSS-support-work\\research\\g2_chatgpt\\project_region_generation.py\", line 130, in generate_project_regions\n    prepared=_prepare(requests,asset_resolver,None if native_source_views is None else native_views)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\02Working software\\CHATGPT\\碎拼开发工作\\NSS-support-work\\research\\g2_chatgpt\\project_region_generation.py\", line 51, in _prepare\n    os.environ[NATIVE_VIEW_ENV]=str(Path(native_views[region[\"id\"]]).resolve(strict=True))\n                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\pathlib.py\", line 1162, in __init__\n    super().__init__(*args)\n  File \"C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\pathlib.py\", line 373, in __init__\n    raise TypeError(\nTypeError: argument should be a str or an os.PathLike object where __fspath__ returns a str, not 'dict'\n"
+}
