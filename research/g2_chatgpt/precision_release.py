@@ -8,6 +8,7 @@ candidate policy an approved, versioned production policy after the
 from __future__ import annotations
 
 from hashlib import sha256
+from math import isfinite
 import json
 from pathlib import Path
 from typing import Any
@@ -40,13 +41,17 @@ def load_approved_policy(path: Path | None = None) -> dict:
         policy = json.loads(p.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise PrecisionPolicyError("POLICY_UNREADABLE", f"cannot read approved policy: {exc}")
+    if not isinstance(policy, dict) or not all(
+        isinstance(policy.get(k), str) and policy[k].strip() for k in ("policy_id", "version")
+    ):
+        raise PrecisionPolicyError("POLICY_INVALID", "expected policy identity and version")
     if policy.get("status") != "approved" or policy.get("production_approved") is not True:
         raise PrecisionPolicyError("POLICY_NOT_APPROVED", "policy is not marked approved")
     values = policy.get("values")
     if not isinstance(values, dict) or set(values) != set(REQUIRED_FIELDS):
         raise PrecisionPolicyError("POLICY_FIELDS_INVALID", "approved policy must define exactly nine values")
     for key, value in values.items():
-        if isinstance(value, bool) or not isinstance(value, (int, float)) or value <= 0:
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not isfinite(value) or value <= 0:
             raise PrecisionPolicyError("POLICY_VALUE_INVALID", f"invalid approved value {key}")
     return policy
 
@@ -68,6 +73,8 @@ def register_into(registry: dict[tuple[str, str], dict], policy: dict | None = N
     registry remain valid; production callers opt in when running with the
     approved policy.
     """
-    pol = policy or load_approved_policy()
+    pol = load_approved_policy()
+    if policy is not None and policy_sha256(policy) != policy_sha256(pol):
+        raise PrecisionPolicyError("POLICY_MISMATCH", "policy differs from the approved record")
     registry[approved_policy_key(pol)] = pol
     return registry

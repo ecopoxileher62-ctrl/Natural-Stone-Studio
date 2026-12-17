@@ -45,15 +45,12 @@ def _prepare(requests, resolver, native_views=None):
         if any(polygon.intersects(other) for other in polygons):
             raise ValueError("Project regions overlap or touch; no shared cross-region seam is inferred.")
         polygons.append(polygon)
-        previous_view=os.environ.pop(NATIVE_VIEW_ENV,None)
-        try:
-            if native_views is not None:
-                os.environ[NATIVE_VIEW_ENV]=str(Path(native_views[region["id"]]).resolve(strict=True))
-            preflight=preflight_managed_g0_generation(request,asset_resolver=resolver)
-        finally:
-            os.environ.pop(NATIVE_VIEW_ENV,None)
-            if previous_view is not None:
-                os.environ[NATIVE_VIEW_ENV]=previous_view
+        view = None
+        if native_views is not None:
+            if region["id"] not in native_views:
+                raise ValueError("Missing per-region native source view: " + region["id"])
+            view = native_views[region["id"]]
+        preflight = preflight_managed_g0_generation(request, asset_resolver=resolver, native_view=view)
         prepared.append((request,region,preflight))
     return prepared
 
@@ -116,7 +113,7 @@ def generate_project_regions(requests, *, asset_resolver, output_directory, nati
     native_views={}
     if native_source_views is not None:
         for region_id,value in native_source_views.items():
-            path=Path(value).resolve(strict=True)
+            path=Path(value).absolute()
             if path.is_symlink() or not path.is_file():
                 raise ValueError("native source view must be a regular non-symlink file")
             payload=path.read_bytes()
@@ -144,9 +141,9 @@ def generate_project_regions(requests, *, asset_resolver, output_directory, nati
                 # a fresh interpreter, as does the native generator itself.
                 env=dict(os.environ)
                 env["NSS_G2_GENERIC_OUTPUT_DIR"]=str(folder)
-                env.pop("NSS_G3_REGION_NATIVE_VIEW",None)
+                env.pop(NATIVE_VIEW_ENV,None)
                 if native_source_views is not None:
-                    env["NSS_G3_REGION_NATIVE_VIEW"]=Path(native_views[region["id"]]["path"]).as_posix()
+                    env[NATIVE_VIEW_ENV]=Path(native_views[region["id"]]["path"]).as_posix()
                 adapter=G2WorkerProcessAdapter(environment=env,
                     asset_root=asset_resolver.root,asset_manifest_sha256=asset_resolver.manifest_sha256)
                 terminal=adapter.generate(request)

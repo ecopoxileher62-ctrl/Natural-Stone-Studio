@@ -1,0 +1,39 @@
+{
+  "author_name": "ChatGPT Work",
+  "endpoint": "Work",
+  "session_id": "G3-AUDIT-4f0dd0250b03",
+  "timestamp": "2026-12-17T17:04:00+08:00",
+  "task": "G3-AUDIT",
+  "issue": 75,
+  "branch": "work/g3-audit-4f0dd0250b03",
+  "base_sha": "e433287c1416710350cb5806a0201dce42000f61",
+  "summary": "审计 #72 #73 与 #74 方向，修复多外轮廓拓扑、单位、项目及用户参数传递，收紧放行证据与精度绑定。保留 G0–G2 原始结论，G3 未签收。",
+  "files": [
+    "development/records/G3-AUDIT/HANDOFF.md",
+    "development/records/G3-AUDIT/readback.json",
+    "development/records/G3-AUDIT/recheck.py",
+    "development/records/G3-AUDIT/regression.log",
+    "development/updates/G3-AUDIT-Work-4f0dd0250b03.json",
+    "research/g2_chatgpt/g0_execution_plan.py",
+    "research/g2_chatgpt/g2_release.py",
+    "research/g2_chatgpt/managed_g0_generation_runtime.py",
+    "research/g2_chatgpt/multi_outer_source.py",
+    "research/g2_chatgpt/precision_release.py",
+    "research/g2_chatgpt/project_region_generation.py",
+    "research/g2_chatgpt/test_g2_release.py",
+    "research/g2_chatgpt/test_g3_audit.py",
+    "research/g2_chatgpt/test_user_declared_input.py",
+    "research/g2_chatgpt/user_declared_input.py"
+  ],
+  "validation": [
+    "首次 session_start 与 30 项治理测试通过，G1 契约 14 组 PASS",
+    "定向回归 45 项通过，默认诊断风格等 8 项通过。扩展 175 项通过 7 跳过，两套初始化遇依赖锁后按锁定版本重跑含审计测试 35 项通过。各组有重叠，见 regression.log。",
+    "G2/G3 两批清单 187 项可精确匹配，G2 CAD 独立重读通过，G3 双区域归档及带用户参数预检通过。详见 development/records/G3-AUDIT/。"
+  ],
+  "bug_origin": "用户要求复核 G0–G3。#72 的放行误判、参数适配与 #73 的多外轮廓缺陷由 #75 最小反例复现；复现坐标及余项在同任务交接。",
+  "cost_record": {
+    "extra_paid_resources_started": false,
+    "usage_tokens_credits_cost": "平台未提供真实账单",
+    "execution": "单端、本地定向回归和归档复核，未重跑大样"
+  }
+}

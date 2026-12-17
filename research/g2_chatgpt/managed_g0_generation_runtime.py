@@ -33,7 +33,10 @@ def _validation_payload(request):
         "source_entities":b["source_entities"],"source_spans":b["source_spans"]}
 
 
-def _native_view_bytes(request: dict, original_bytes: bytes) -> tuple[bytes, dict | None]:
+_FROM_WORKER_ENV = object()
+
+
+def _native_view_bytes(request: dict, original_bytes: bytes, configured=_FROM_WORKER_ENV) -> tuple[bytes, dict | None]:
     """Return host-selected per-region native view, if one is configured.
 
     G0 reads every modelspace entity, while one original DXF may contain
@@ -42,11 +45,12 @@ def _native_view_bytes(request: dict, original_bytes: bytes) -> tuple[bytes, dic
     original source SHA and original bytes; the view changes only which
     original entities the frozen generator sees.
     """
-    configured = os.environ.get(NATIVE_VIEW_ENV)
+    if configured is _FROM_WORKER_ENV:
+        configured = os.environ.get(NATIVE_VIEW_ENV)
     if not configured:
         return original_bytes, None
     try:
-        path = Path(configured).resolve(strict=True)
+        path = Path(configured)
         if path.is_symlink() or not path.is_file():
             raise ValueError("native view path must be a regular, non-symlink file")
         view_bytes = path.read_bytes()
@@ -128,7 +132,17 @@ def _require_managed_diagnostic_scope(plan, payload):
     if params.get("boundary_reorganization", "balanced") != "balanced":
         unsupported.append("boundary_reorganization")
     unsupported.extend("stone_limits." + key for key, value in fabrication["stone_limits"].items() if value is not None and key not in SUPPORTED)
-    if fabrication.get("process_policy_version") is not None:
+    if fabrication.get("process_policy_version") == "user-declared-1.0":
+        # This tag identifies the user input adapter, not a cutting algorithm.
+        # Only admit a complete declaration for diagnostic geometry and size.
+        from user_declared_input import reassess_declared_fabrication
+        try:
+            checked = reassess_declared_fabrication(fabrication)
+            if checked["user_input_completeness_status"] != "PASS":
+                unsupported.append("incomplete_user_declaration")
+        except ValueError:
+            unsupported.append("invalid_user_declaration")
+    elif fabrication.get("process_policy_version") is not None:
         unsupported.append("process_policy_version")
     for spec in fabrication["stock_specs"]:
         for axis in ("length", "width"):
@@ -150,7 +164,7 @@ def _require_managed_diagnostic_scope(plan, payload):
         raise G0GenerationRuntimeError("G0_SIZE_LIMIT_INFEASIBLE", str(exc), {"generator_invoked":False,"generator_invocation_count":0}) from exc
 
 
-def preflight_managed_g0_generation(request, *, asset_resolver):
+def preflight_managed_g0_generation(request, *, asset_resolver, native_view=_FROM_WORKER_ENV):
     """Check diagnostic admission and native compatibility, without G0 execution."""
     if asset_resolver is None:
         raise G0GenerationRuntimeError("MANAGED_SOURCE_RESOLVER_REQUIRED", "Trusted managed resolver required.", {"generator_invoked": False, "generator_invocation_count": 0})
@@ -161,7 +175,7 @@ def preflight_managed_g0_generation(request, *, asset_resolver):
         _require_managed_diagnostic_scope(plan, payload)
         _, raw = read_source_asset_bytes(boundary["source_asset_sha256"].lower(), asset_resolver=asset_resolver)
         source_check = verify_source_boundary_payload(raw, _validation_payload(request))
-        native_bytes, region_view_evidence = _native_view_bytes(request, raw)
+        native_bytes, region_view_evidence = _native_view_bytes(request, raw, native_view)
         with tempfile.TemporaryDirectory(prefix="nss-g2-preflight-") as directory:
             path = Path(directory) / "source.dxf"
             path.write_bytes(native_bytes)

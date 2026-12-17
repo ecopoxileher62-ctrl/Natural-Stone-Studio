@@ -274,6 +274,11 @@ def plan_g0_execution(envelope: dict, *, source_asset_resolver: Any | None = Non
         if key not in APPROVED_TOLERANCE_POLICIES:
             raise G0ExecutionPlanError("TOLERANCE_POLICY_NOT_REGISTERED", "No approved production tolerance policy is registered for this policy_id/version")
 
+        registered = APPROVED_TOLERANCE_POLICIES[key]
+        if (registered.get("status") != "approved" or registered.get("production_approved") is not True
+                or registered.get("values") != tolerance["values"]):
+            raise G0ExecutionPlanError("TOLERANCE_POLICY_MISMATCH", "Requested precision differs from approved values")
+
     source = resolve_source_asset(payload["boundary"]["source_asset_sha256"], asset_resolver=source_asset_resolver)
     style = resolve_style_profile(payload["style"])
     area = _boundary_area_mm2(payload["boundary"])
