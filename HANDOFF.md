@@ -378,3 +378,6 @@ Next: G2-13 production evidence closure. Build a source-backed precision evidenc
 
 - G2-21 PASS: CI #865 `49942520289`, 195 tests / 114.650s / 14 skips; 15 strict .nssproj package bridge tests all passed; schema, G2-12 native CAD diagnostics, governance, recovery, attribution and uploads passed.
 - G2-22 current: deterministic .nssproj→G1 request adapter and G2 worker native-CAD boundary integration. Use G2-21 bundle only; source spans must be derived from original DXF via native_boundary_runtime. Verify validate_boundary and production negative request. No positive G0 generation, no ABCDE, no tolerance approval, no APP-01 writes.
+
+
+G2-22 implementation submitted: project_g1_request_adapter.py and nine focused tests; CI pending. See development/records/G2-CHATGPT/G2-22-PROJECT-G1-REQUEST-ADAPTER.md. No production release.

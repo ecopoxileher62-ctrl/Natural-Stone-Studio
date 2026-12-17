@@ -1,0 +1,27 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-22-CHAT-20261217",
+  "timestamp": "2026-12-17T12:30:00+08:00",
+  "task": "G2-22 project-to-G1 diagnostic request adapter",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "base_sha": "78e1e6d951e998b576dfdb6df0d6c65bb62c9181",
+  "issue": 61,
+  "pull_request": 70,
+  "status": "IMPLEMENTED_CI_PENDING",
+  "summary": "Implemented exact source project request mapping and nine tests; no APP-01 edits or G0 positive invocation in new tests.",
+  "files": [
+    "research/g2_chatgpt/project_g1_request_adapter.py",
+    "research/g2_chatgpt/test_project_g1_request_adapter.py",
+    "development/records/G2-CHATGPT/G2-22-PROJECT-G1-REQUEST-ADAPTER.md",
+    "development/NEXT-ACTIONS.json",
+    "HANDOFF.md",
+    "development/records/G2-CHATGPT/G2-13F-FINAL-READINESS-MATRIX.md",
+    "development/updates/G2-22-Chat-20261217-PROJECT-REQUEST.json"
+  ],
+  "validation": [
+    "Prior CI #865 passed G2-21.",
+    "G2-22 CI pending.",
+    "No production approval; G3 blocked."
+  ]
+}

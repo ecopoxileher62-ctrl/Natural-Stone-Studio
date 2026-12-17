@@ -111,3 +111,6 @@ CI #864 (`49941940236`) stopped at the G2 test step because the custom-style tes
 ## 10. G2-22 next — project-to-G1 request adapter
 
 Use the G2-21 verified bundle to build a strict schema-valid G1 generation request from APP-01 project metadata. Derive CAD asset SHA only from the bundle; derive native source entities/spans from original DXF bytes via `native_boundary_runtime`, not from unverified ring metadata. Map project/boundary/region IDs deterministically and preserve explicit units/transforms. Map frozen A-E styles only; map stock dimensions only as unverified diagnostic metadata. Verify `validate_boundary` through the worker process adapter and verify production generate is rejected before G0 while supplier evidence/tolerance blockers remain. No positive G0 generation, no ABCDE, no tolerance approval, no APP-01 branch writes.
+
+
+G2-22 implementation submitted, CI pending. See development/records/G2-CHATGPT/G2-22-PROJECT-G1-REQUEST-ADAPTER.md.
