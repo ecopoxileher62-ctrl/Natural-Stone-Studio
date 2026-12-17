@@ -366,9 +366,9 @@
       "issue": 61,
       "priority": 1,
       "gate": "G2",
-      "status": "OPEN",
+      "status": "IN PROGRESS",
       "title": "真实生成入口支持多铺装区域（独立区域安全组合）",
-      "owner_note": "ChatGPT / Chat. Prioritize actual generation execution, not new audit scripts. Determine contract for per-region source/style/stock and namespaced topology; use verified per-region source mappings, existing frozen native worker, no silent flattening or geometry changes. One bounded two-region real test only if representable by current G1 contract; otherwise implement correct contract-compatible path and record blocker. No APP branch write or G0/G1 frozen edits, no production promotion. Keep one-shot G2-25 disabled.",
+      "owner_note": "ChatGPT / Chat. Prioritize actual generation execution, not new audit scripts. Determine contract for per-region source/style/stock and namespaced topology; use verified per-region source mappings, existing frozen native worker, no silent flattening or geometry changes. One bounded two-region real test only if representable by current G1 contract; otherwise implement correct contract-compatible path and record blocker. No APP branch write or G0/G1 frozen edits, no production promotion. Keep one-shot G2-25 disabled.\nImplemented project batch with separate immutable G1 child bindings, exact request translation, preflight all before execution, native DXF composition in common project frame and manifest; explicitly excludes touching/overlapping regions and one DXF with multiple outer regions. One real two-placement run (same verified hole asset reused in explicit distinct project locations; A/43 and B/44, separate style and stock), <=90s each, two invocations maximum, no retry. CI pending.",
       "inputs": [
         "research/g2_chatgpt/managed_g0_generation_runtime.py",
         "research/g2_chatgpt/project_g1_request_adapter.py",

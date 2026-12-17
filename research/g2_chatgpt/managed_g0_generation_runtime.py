@@ -55,8 +55,8 @@ def _verify_g0_compatibility(source_path: Path, boundary: dict):
         if span.handle!=stored["source_handle"] or int(span.part)!=int(stored["part_index"]) or span.kind!=stored["curve_kind"] or not np.allclose([span.lo,span.hi],stored["parameter_domain"],rtol=0,atol=1e-12):
             raise G0GenerationRuntimeError("G0_SOURCE_SPAN_MISMATCH",f"G0 source span {i} differs from G1.",{"generator_invoked":False})
     origin=np.asarray(domain.bounds[:2],dtype=float); expected_origin=np.asarray([-matrix[0,2],-matrix[1,2]],dtype=float)
-    if not np.allclose(origin,expected_origin,rtol=0,atol=1e-9):
-        raise G0GenerationRuntimeError("G0_PROJECT_ORIGIN_MISMATCH","G0 and G1 project-local origins differ.",{"generator_invoked":False})
+    # The native engine uses its own domain origin; the project may place it elsewhere.
+    # Translation is applied once, after verifying the fresh native origin.
     if len(boundary["regions"])!=1:
         raise G0GenerationRuntimeError("G0_MULTI_REGION_UNSUPPORTED","G0 currently supports one connected region with optional holes.",{"generator_invoked":False})
     region=boundary["regions"][0]; polygon=Polygon(region["outer_ring"],region["holes"])
@@ -64,7 +64,8 @@ def _verify_g0_compatibility(source_path: Path, boundary: dict):
         raise G0GenerationRuntimeError("G0_SOURCE_REGION_INVALID","G0/G1 source region is not a valid positive-area polygon.",{"generator_invoked":False})
     return {"g0_native_entity_count":len(actual),"g0_native_span_count":len(curves),
         "g0_coarse_domain_area_mm2":float(domain.area),"g1_source_region_area_mm2":float(polygon.area),
-        "source_project_origin_mm":origin.tolist(),"g0_native_reader_compatibility":"PASS","generator_invoked":False,
+        "native_domain_origin_mm":origin.tolist(),"source_project_origin_mm":expected_origin.tolist(),
+        "project_placement_delta_mm":(origin-expected_origin).tolist(),"g0_native_reader_compatibility":"PASS","generator_invoked":False,
         "note":"G0 outline is a coarse native-domain scaffold; source mappings are independently re-evaluated by source_cad_ingestion and the result mapper."}
 
 
@@ -138,8 +139,8 @@ def preflight_managed_g0_generation(request, *, asset_resolver):
             "fabrication_verification": "NOT VERIFIED"}
 
 
-def _output_root():
-    value=os.environ.get(OUTPUT_ENV)
+def _output_root(output_directory=None):
+    value=output_directory if output_directory is not None else os.environ.get(OUTPUT_ENV)
     if value:
         root=Path(value).resolve(); root.mkdir(parents=True,exist_ok=True)
         if any(root.iterdir()):
@@ -148,7 +149,24 @@ def _output_root():
     return Path(tempfile.mkdtemp(prefix="nss-g2-17-managed-"))
 
 
-def execute_managed_g0_generation(request:dict,job_id:str,*,asset_resolver:Any|None):
+def place_verified_geometry(geometry, compatibility):
+    """Convert untouched native G0 coordinates to requested project coordinates."""
+    native=np.asarray(compatibility["native_domain_origin_mm"],dtype=float)
+    requested=np.asarray(compatibility["source_project_origin_mm"],dtype=float)
+    actual=np.asarray(geometry.get("origin_mm",[]),dtype=float)
+    if actual.shape!=(2,) or not np.allclose(actual,native,rtol=0,atol=1e-9):
+        raise G0GenerationRuntimeError("G0_PROJECT_ORIGIN_MISMATCH","Fresh G0 origin differs from original native domain.")
+    delta=native-requested
+    if not np.any(delta):
+        return geometry
+    placed=deepcopy(geometry)
+    placed["origin_mm"]=requested.tolist()
+    for edge in placed["edges"]:
+        edge["points"]=(np.asarray(edge["points"],dtype=float)+delta).tolist()
+    return placed
+
+
+def execute_managed_g0_generation(request:dict,job_id:str,*,asset_resolver:Any|None,output_directory=None):
     if asset_resolver is None:
         raise G0GenerationRuntimeError("MANAGED_SOURCE_RESOLVER_REQUIRED","Generic generation requires a trusted manifest-pinned source_cad resolver; no archive fallback.",{"generator_invoked":False,"generator_invocation_count":0})
     payload=request["payload"]; boundary=payload["boundary"]; source_sha=str(boundary["source_asset_sha256"]).lower()
@@ -162,7 +180,7 @@ def execute_managed_g0_generation(request:dict,job_id:str,*,asset_resolver:Any|N
     if sha256(source_bytes).hexdigest()!=source_sha:
         raise G0GenerationRuntimeError("SOURCE_ASSET_HASH_MISMATCH","Resolved managed CAD bytes differ from requested SHA.",{"generator_invoked":False,"generator_invocation_count":0})
 
-    root=_output_root(); source_path=root/"input-source.dxf"; source_path.write_bytes(source_bytes)
+    root=_output_root(output_directory); source_path=root/"input-source.dxf"; source_path.write_bytes(source_bytes)
     _write_json(root/"source-asset-reference.json",{"source_asset":source_meta,"manifest_sha256":getattr(asset_resolver,"manifest_sha256",None),"source_sha256":source_sha,"asset_kind":"source_cad"})
     store_root=getattr(asset_resolver,"root",None)
     if store_root is not None and (Path(store_root)/"asset-manifest.json").is_file():
@@ -210,8 +228,9 @@ def execute_managed_g0_generation(request:dict,job_id:str,*,asset_resolver:Any|N
         raise G0GenerationRuntimeError("G0_GENERATION_OUTPUT_BINDING_FAILED","Fresh G0 output does not match the request or fails local gates.",{"generator_invoked":True,"generator_invocation_count":1,"output_directory":str(root)})
 
     try:
-        mapped,native_evidence=map_generated_boundary_to_request(source_path,geometry,report,boundary,payload["tolerance_policy"])
-        geometry_g1,reconciliation=reconcile_geometry_to_request_boundary(geometry,mapped,float(payload["tolerance_policy"]["values"]["curve_approximation_chord_error_mm"]))
+        placed=place_verified_geometry(geometry,g0_check)
+        mapped,native_evidence=map_generated_boundary_to_request(source_path,placed,report,boundary,payload["tolerance_policy"])
+        geometry_g1,reconciliation=reconcile_geometry_to_request_boundary(placed,mapped,float(payload["tolerance_policy"]["values"]["curve_approximation_chord_error_mm"]))
         result_report=deepcopy(report); result_report["stones"]=_derive_face_metrics(geometry,report)
         size_evidence=None
         if limits:
