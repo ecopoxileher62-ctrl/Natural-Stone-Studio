@@ -1,0 +1,16 @@
+{
+  "class": "multi_region",
+  "failure": {
+    "elapsed_seconds": 1.1559999999881256,
+    "error": "Expected one simple region with optional holes",
+    "error_code": "ValueError",
+    "traceback": "Traceback (most recent call last):\n  File \"D:\\02Working software\\CHATGPT\\碎拼开发工作\\NSS-support-work\\research\\g2_chatgpt\\_boundary_class_runner.py\", line 80, in main\n    original, segments = outline(curves)\n                         ^^^^^^^^^^^^^^^\n  File \"D:\\02Working software\\CHATGPT\\碎拼开发工作\\NSS-support-work\\development\\records\\G0-LIVE-REGION\\native.py\", line 165, in outline\n    if not domain.is_valid or not domain.area:raise ValueError('Expected one simple region with optional holes')\n                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: Expected one simple region with optional holes\n"
+  },
+  "returncode": 2,
+  "seed": 44,
+  "source_bytes": 15684,
+  "source_sha256": "d11548539b95a5e3325d434fb8bbf49be69966bbaecd3e840e50c6951160ea38",
+  "stderr": "{\"error_code\": \"ValueError\", \"error\": \"Expected one simple region with optional holes\", \"traceback\": \"Traceback (most recent call last):\\n  File \\\"D:\\\\02Working software\\\\CHATGPT\\\\碎拼开发工作\\\\NSS-support-work\\\\research\\\\g2_chatgpt\\\\_boundary_class_runner.py\\\", line 80, in main\\n    original, segments = outline(curves)\\n                         ^^^^^^^^^^^^^^^\\n  File \\\"D:\\\\02Working software\\\\CHATGPT\\\\碎拼开发工作\\\\NSS-support-work\\\\development\\\\records\\\\G0-LIVE-REGION\\\\native.py\\\", line 165, in outline\\n    if not domain.is_valid or not domain.area:raise ValueError('Expected one simple region with optional holes')\\n                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\nValueError: Expected one simple region with optional holes\\n\", \"elapsed_seconds\": 1.1559999999881256}\n",
+  "stdout": "",
+  "stone_count": 800
+}

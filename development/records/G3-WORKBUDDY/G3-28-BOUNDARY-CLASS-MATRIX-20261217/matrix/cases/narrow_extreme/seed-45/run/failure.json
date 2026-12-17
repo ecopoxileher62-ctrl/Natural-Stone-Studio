@@ -1,0 +1,6 @@
+{
+  "elapsed_seconds": 944.5160000000033,
+  "error": "Open or intersecting stone",
+  "error_code": "ValueError",
+  "traceback": "Traceback (most recent call last):\n  File \"D:\\02Working software\\CHATGPT\\碎拼开发工作\\NSS-support-work\\research\\g2_chatgpt\\_boundary_class_runner.py\", line 170, in main\n    report = check(region_read, world, adj, args.count, net)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\02Working software\\CHATGPT\\碎拼开发工作\\NSS-support-work\\development\\records\\G0-LIVE-REGION\\regions.py\", line 181, in check\n    state=stone([l for l,owners in zip(lines,adj.values()) if i in owners])\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\02Working software\\CHATGPT\\碎拼开发工作\\NSS-support-work\\development\\records\\AB-VISUAL-RESTORE\\field_limits.py\", line 22, in stone\n    raise ValueError('Open or intersecting stone')\nValueError: Open or intersecting stone\n"
+}

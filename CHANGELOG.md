@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026-12-17 — G3 Phase 3 质量报告维度补齐与禁止形态族检测门（G3-29 / G3-30）
+- 核对 roadmap Phase 3「质量报告包括覆盖、重叠、空洞、面积守恒、边数、节点、共享边、边界、级配、尺寸和失败坐标」后确认三项真实缺口并补齐：
+  - **空洞（void）检测全仓缺失** → 新增基于 `domain.difference(merged)` 的空洞检测，输出空洞面积与中心坐标；
+  - **失败坐标在 G0→G1 转换时被丢弃**（`g0_bridge.py` 的 `diagnostics.failures` 硬编码 `[]`）→ 改为写入冻结引擎 violations 的 `center` 与 `entity_ids`；
+  - **只有面积级配、无尺寸分布** → 新增 P/M/S 尺寸带直方图与 V2.0 参考区间。
+- 核对 roadmap Phase 3 九类禁止形态后确认：仅四岔/十字缝有显式门（冻结 `junctions.audit`），其余七类无检测门。新增检测门覆盖三角板、规则四边板、尖楔、狭长碎片、哑铃形、严重凹陷/窄颈、长贯通缝、机械网格。
+- 全部阈值溯源到既有冻结来源，**无一新造**：有效边 5..8 来自批准语义边政策与冻结 G1 契约；P/M/S 尺寸带 S 200..500 / M 500..1200 / P 1200..1800 mm、最小有效宽 200 mm、最大长宽比 2.6 来自冻结 `natural_stone_studio.core.grading` 的 `GradingConfig`/`GradeBand`；四岔与 near-four-way 来自冻结 `junctions.audit`；面积守恒容差来自已批准的 `area_conservation_tolerance_mm2`。
+- 两个关键实现决定：① 不在报告层重跑冻结 `ring_edges` 计数器——其导入会触发 `field_locked.bootstrap()` 一次性引导并破坏冻结 G0 回归，改为读取冻结引擎自报的 `circular_edges`；② 优先使用引擎自报的 `effective_width_mm` / `aspect_ratio`（初版本地重算长宽比得 86.9 这类不可能值，真实石块为 1.19–2.42）。
+- 新增 `research/g2_chatgpt/geometry_quality_report.py` 与 21 项单元测试；`g0_bridge.build_g1_result` 接入质量报告与失败坐标。**G1 schema 未改动**（`diagnostics.metrics` 与 `issue` 为自由对象）。
+- 真实输出验证：归档真实 120m² A 风格 G0 输出经真实 G0→G1 转换 → 761 面、覆盖差 0、重叠 0、空洞 0、失败 0、边数分布 5:64/6:162/7:207/8:328（与 G2 独立基准逐项一致）、无机械网格、无长贯通缝。
+- 自检：`research/g2_chatgpt` 全套 283 项 OK（skipped=17）；质量报告专项 21/21 OK；冻结 `field_locked.bootstrap` 契约未被破坏。
+- 边界：只做测量与检测，不改几何、不改算法路线、不放宽阈值；未改冻结 G0/G1/APP、ABCDE、G1 schema、容差政策、质量门槛。禁止形态族的视觉判定属 G4 用户验收。G3 整门仍 NOT VERIFIED。
+
+## 2026-12-17 — G2 技术门状态同步 + G3 边界类别矩阵回归立项（G3-28，Issue #74）
+- 任务清单同步到 GitHub 实际事实：`development/NEXT-ACTIONS.json` 的 `G2-CODEX-MODEL` 由 `BLOCKED` 改 `DONE`（G2 技术门 2026-12-17 正式 PASS，PR #72；九项容差批准 v1.0、独立 120m² 基准真实运行、用户声明生产参数解耦，decision=PASS、blockers=[]）、`APP-01-WORKBUDDY` 由 `OPEN` 改 `DONE`（A1+A2 已由统一候选 PR #71 合并，实际应用 17/17 PASS）；新增 G3 任务 `G3-28-BOUNDARY-CLASS-MATRIX`（roadmap Phase 3 边界类别矩阵，Issue #74）。
+- `TASK-BOARD.md` 的 G2 行由 `BLOCKED` 改 `PASS（技术门）`、G3 行由 `BLOCKED` 改 `IN PROGRESS`；`HANDOFF.md` 与 `CURRENT-VERSION.json` 的当前门表述同步为 G2 PASS / active_gate=G3。
+- 新增 `research/g2_chatgpt/boundary_class_matrix.py`：roadmap Phase 3 点名的 8 类边界（矩形/曲线/L/U/狭长/多凹角/树池孔洞/多区域）确定性 DXF 构造、每类净铺装面积统一归一到 120㎡、冻结引擎调度与结构化矩阵摘要（JSON+CSV）。
+- 新增 `research/g2_chatgpt/_boundary_class_runner.py`：每类每种子独立新解释器调用冻结 G0 原生曲线路径（`curve_trial` 链），把小样写死的执行超时替换为显式预算，**未编辑任何冻结文件**；风格档、几何路径、容差政策与硬门均未改。
+- 新增 `research/g2_chatgpt/test_boundary_class_matrix.py`：14 项单元测试（夹具可重复、8 类字节互异、几何简单无重复顶点、各类净面积 120㎡、失败证据不被隐藏、摘要与 CSV 统计一致）。
+- 先行实测：矩形类 120㎡ 800 块 `local_pass=true`、800 面、面积误差 0、重叠 0、四岔 0、violations 0（229s）；曲线类同参数 `local_pass=true`、800 面、四岔 0、violations 0（240s）。
+- 开发过程中定位并修复 4 个真实缺陷：狭长类夹具与矩形类字节相同、曲线环重复顶点、multi_concave 环自交、各类别面积未归一（54–120㎡ 不等）；另定位冻结引擎 `regions` 路径的适用边界——其 `closed_walls` 要求边界环每个顶点都是墙体接点，故密集/曲线边界必须走原生 `curve_trial` 路径。
+- PR #63/#65/#66 按 GitHub 记录裁定保留（只读历史研究证据 / 原作者分支归属），已在各 PR 补状态注释说明取代关系与当前门状态，正文中的「G2 仍 NOT VERIFIED / G3 BLOCKED」为当时快照。
+- 边界：仅 G3-28 一个有界任务与状态同步；G3 整门、G4 视觉、G5 施工/加工、G6 发布仍未验收。冻结 G0/G1/APP、ABCDE 原图、容差政策、质量门槛与已验收布局零改动。
+
 ## 2026-12-15 — G1 技术架构收口与 APP-01 交接
 - PR #60：CAD 来源映射、RFC 8785 摘要、异步 job 关联、真实覆盖/重叠/漏铺/越界、G0 seed 恢复追溯及共用 API。合同 CI 49515298081 PASS；同端自审及阶段放行记录 `development/records/G1-FINAL-ACCEPTANCE-20261215.md`；无核心、冻结原图或产品总纲改动。
 - G2 #61 由 Codex 主责；APP-01 #62 由 WorkBuddy 承担独立应用原型/适配，普通并行产品写入仍 HOLD。尚未正式安装/视觉/施工交付。

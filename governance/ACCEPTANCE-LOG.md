@@ -131,3 +131,33 @@ WorkBuddy / WorkBuddy Windows / NSS-WB-20261217-G2-FINAL。Issue #61，基线 ma
 自检：G2 全套 237 项测试 OK（含本轮新增19项：用户参数12+放行判定7，skip14）；governance 30/30 OK；verify_governance PASS；署名覆盖见 development/updates/G2-FINAL-CLOSEOUT-WorkBuddy-20261217-01.json。
 
 裁定：G2 技术门 **PASS**，据此推进 active_gate=G3。边界：不声称 G4 逐图视觉验收、G5 施工/加工实物验收、G6 发布验收；3D切割与批量排样属G5；厂家实物裂纹色差由厂家检验。G0/G1冻结资产、ABCDE形态、原图、阈值均未改动。G3 按 roadmap Phase 3 与 G2-27（多外轮廓）推进。此为同端自审，不冒充独立复核。
+
+
+## 2026-12-17 G3 边界类别矩阵回归立项（G3-28，Issue #74）
+
+WorkBuddy / WorkBuddy Windows / NSS-WB-20261217-G3-BOUNDARY-MATRIX。Issue #74，基线 main `e433287c1416710350cb5806a0201dce42000f61`，工作分支 `workbuddy/g3-boundary-class-matrix-20261217`。依据 roadmap Phase 3「120㎡作为正式几何样板；矩形、曲线、L/U、狭长、多凹角、树池孔洞、多区域均纳入回归，多随机种子验证稳定性」与 architecture/G1/G3-WORKBUDDY-HANDOFF 的 WorkBuddy 非核心职责（测试夹具、回归执行、结构化证据）。
+
+范围澄清（避免与 G2 重复）：G2 已实测 arc/spline/bulge/hole 四类固定夹具 @1170×570 单种子、多区域（G2-26）、多外轮廓（G2-27），任意轮廓能力**不重测**。G2 从未执行过的是 L/U 形、狭长、多凹角三类边界，以及 120㎡ 尺度下的多随机种子稳定性，故本项为 G3 新增范围，不是 G2 复验。
+
+实现：新增 `research/g2_chatgpt/boundary_class_matrix.py`（确定性构造 8 类真实 DXF 夹具、冻结引擎调度、结构化矩阵摘要与 CSV）与 `_boundary_class_runner.py`（每类每种子独立新解释器执行）。冻结 `development/records/G0-LIVE-REGION/regions.py` 是域感知引擎，其 `generate()` 内写死的 38s/80s 为小样执行超时；runner 调用**同一批冻结函数**并传入显式预算，未编辑任何冻结文件，风格档、几何路径、容差政策与硬门均未改。
+
+先行实测事实（探针）：矩形类 120㎡ 800 块真实执行 `local_pass=true`、800 面、面积误差 0、重叠 0、四岔 0、violations 0、耗时 229s；L 形同参数 `local_pass=true`、800 面、面积误差 0、重叠 1.49e-08、四岔 0、violations 0、耗时 217s。探针中发现并已修复 2 个真实缺陷：狭长类夹具字节与矩形类完全相同（未真正构成狭长边界）、模块导入根路径层级错误。
+
+边界：本项仅推进 G3-28 一个有界任务；G3 整门、G4 视觉、G5 施工/加工、G6 发布仍未验收。不改冻结 G0/G1/APP、ABCDE 原图、容差政策、质量门槛或已验收布局。无 seed scan、无重试、无阈值放宽、无择优选取；失败类别保留有界失败证据与失败坐标，不伪造通过。
+
+
+## 2026-12-17 G3 Phase 3 质量报告维度与禁止形态族检测门（G3-29 / G3-30，Issue #74）
+
+WorkBuddy / WorkBuddy Windows / NSS-WB-20261217-G3-QUALITY-REPORT。Issue #74，基线 main `e433287c1416710350cb5806a0201dce42000f61`，工作分支 `workbuddy/g3-boundary-class-matrix-20261217`。依据 roadmap Phase 3「质量报告包括覆盖、重叠、空洞、面积守恒、边数、节点、共享边、边界、级配、尺寸和失败坐标」与「禁止三角板、规则四边板、尖楔、狭长碎片、哑铃形、严重凹陷/窄颈、四岔/十字缝、长贯通缝和机械网格」，以及 architecture/G1/G3-WORKBUDDY-HANDOFF 的 WorkBuddy 非核心职责（质量校验与证据）。
+
+核对发现的实际缺口（本轮全部补齐）：① 空洞检测全仓缺失；② 冻结引擎 violations 携带的失败坐标在 G0→G1 转换时被丢弃（`diagnostics.failures` 硬编码为 `[]`）；③ 只有面积级配而无尺寸分布；④ 九类禁止形态中仅四岔/十字缝有显式门（冻结 `junctions.audit`），其余七类无检测门，而 `split_overflow_stones` 切分超限大石存在产出狭长碎片的路径。
+
+实现：新增 `research/g2_chatgpt/geometry_quality_report.py` 与 21 项单元测试，`g0_bridge.build_g1_result` 接入质量报告与失败坐标。阈值全部溯源到既有冻结来源，无一新造：有效边 5..8 来自批准语义边政策与冻结 G1 契约；P/M/S 尺寸带 S 200..500 / M 500..1200 / P 1200..1800 mm、最小有效宽 200 mm、最大长宽比 2.6 来自冻结 `natural_stone_studio.core.grading` 的 `GradingConfig`/`GradeBand`；四岔与 near-four-way 来自冻结 `junctions.audit`（SHORT 0.30 / ALIGNED 0.45 / COS 30°）；面积守恒容差来自已批准的 `area_conservation_tolerance_mm2`。G1 schema 未改动（`diagnostics.metrics` 与 `$defs.issue` 为自由对象）。
+
+两个实现决定：① 报告层不重跑冻结 `ring_edges` 计数器——其导入触发 `field_locked.bootstrap()` 一次性引导，实测会破坏冻结 G0 回归（`RuntimeError: Run in a fresh interpreter`），改为读取冻结引擎自报的 `circular_edges`；② 优先使用引擎自报的 `effective_width_mm`/`aspect_ratio`，初版本地重算长宽比得 86.9 这类不可能值（真实石块 1.19–2.42），已修正。
+
+真实输出验证：归档真实 120m² A 风格 G0 输出经真实 G0→G1 转换 → 761 面、覆盖差 0 mm²、重叠 0 mm²、空洞 0 处、失败 0 项、边数分布 5:64/6:162/7:207/8:328（与 G2 独立 120m² 基准逐项一致，构成交叉验证）、级配 M 0.6568/S 0.3432、无机械网格、无长贯通缝，报告 digest `ab31eca631614fcf…`。
+
+自检：`research/g2_chatgpt` 全套 283 项 OK（skipped=17）；质量报告专项 21/21 OK；G1 schema、governance、recovery 与 governance 30/30 通过。
+
+边界：本项只做测量与检测，不改几何、不改算法路线、不放宽阈值；未改冻结 G0/G1/APP、ABCDE 原图、G1 schema、容差政策、质量门槛或已验收布局。禁止形态族的视觉判定（卵石化、机械感、凸凹互补）属 G4 用户视觉验收，不在本项范围。G3 整门、G4、G5、G6 仍未验收。

@@ -1,0 +1,869 @@
+{
+  "budget_seconds": 900.0,
+  "case_failed": 8,
+  "case_local_pass": 16,
+  "case_total": 24,
+  "class_order": [
+    "rectangle",
+    "curve",
+    "l_shape",
+    "u_shape",
+    "narrow",
+    "multi_concave",
+    "tree_hole",
+    "narrow_extreme"
+  ],
+  "classes": {
+    "curve": {
+      "cases": [
+        {
+          "area_error_mm2": 0.0,
+          "cad_delta_mm2": 0.0,
+          "cad_faces": 800,
+          "executed": true,
+          "failure_code": null,
+          "failure_message": null,
+          "four_way_junctions": 0,
+          "grade_area": {
+            "Grade.M": 0.45415087108048985,
+            "Grade.S": 0.5458491289195102
+          },
+          "junction_ok": true,
+          "local_pass": true,
+          "near_four_way_junctions": 0,
+          "overlap_mm2": 1.4901161193847656e-08,
+          "returncode": 0,
+          "seconds": 233.14100000000326,
+          "seed": 43,
+          "violation_count": 0,
+          "violations": [],
+          "wall_drift_mm": 0.0
+        },
+        {
+          "area_error_mm2": 0.0,
+          "cad_delta_mm2": 0.0,
+          "cad_faces": 800,
+          "executed": true,
+          "failure_code": null,
+          "failure_message": null,
+          "four_way_junctions": 0,
+          "grade_area": {
+            "Grade.M": 0.41592905142967207,
+            "Grade.S": 0.5840709485703278
+          },
+          "junction_ok": true,
+          "local_pass": true,
+          "near_four_way_junctions": 0,
+          "overlap_mm2": 2.9802322387695312e-08,
+          "returncode": 0,
+          "seconds": 237.32799999999406,
+          "seed": 44,
+          "violation_count": 0,
+          "violations": [],
+          "wall_drift_mm": 0.0
+        },
+        {
+          "area_error_mm2": 0.0,
+          "cad_delta_mm2": 0.0,
+          "cad_faces": 800,
+          "executed": true,
+          "failure_code": null,
+          "failure_message": null,
+          "four_way_junctions": 0,
+          "grade_area": {
+            "Grade.M": 0.43109642786921315,
+            "Grade.S": 0.568903572130787
+          },
+          "junction_ok": true,
+          "local_pass": true,
+          "near_four_way_junctions": 0,
+          "overlap_mm2": 2.9802322387695312e-08,
+          "returncode": 0,
+          "seconds": 234.3289999999979,
+          "seed": 45,
+          "violation_count": 0,
+          "violations": [],
+          "wall_drift_mm": 0.0
+        }
+      ],
+      "class": "curve",
+      "source_sha256": "2b900c9d76ba6e3e1e81e6ed02b8f8bb179ba2eed7006c83ee4ee5ef598934e3",
+      "stone_count": 800
+    },
+    "l_shape": {
+      "cases": [
+        {
+          "area_error_mm2": 0.0,
+          "cad_delta_mm2": 0.0,
+          "cad_faces": 800,
+          "executed": true,
+          "failure_code": null,
+          "failure_message": null,
+          "four_way_junctions": 0,
+          "grade_area": {
+            "Grade.M": 0.43209815464907203,
+            "Grade.S": 0.5679018453509275
+          },
+          "junction_ok": true,
+          "local_pass": true,
+          "near_four_way_junctions": 0,
+          "overlap_mm2": 1.4901161193847656e-08,
+          "returncode": 0,
+          "seconds": 237.125,
+          "seed": 43,
+          "violation_count": 0,
+          "violations": [],
+          "wall_drift_mm": 0.0
+        },
+        {
+          "area_error_mm2": 0.0,
+          "cad_delta_mm2": 0.0,
+          "cad_faces": 800,
+          "executed": true,
+          "failure_code": null,
+          "failure_message": null,
+          "four_way_junctions": 0,
+          "grade_area": {
+            "Grade.M": 0.43710037219021586,
+            "Grade.S": 0.5628996278097844
+          },
+          "junction_ok": true,
+          "local_pass": true,
+          "near_four_way_junctions": 0,
+          "overlap_mm2": 2.9802322387695312e-08,
+          "returncode": 0,
+          "seconds": 228.375,
+          "seed": 44,
+          "violation_count": 0,
+          "violations": [],
+          "wall_drift_mm": 0.0
+        },
+        {
+          "area_error_mm2": 0.0,
+          "cad_delta_mm2": 0.0,
+          "cad_faces": 800,
+          "executed": true,
+          "failure_code": null,
+          "failure_message": null,
+          "four_way_junctions": 0,
+          "grade_area": {
+            "Grade.M": 0.4135588213806155,
+            "Grade.S": 0.5864411786193842
+          },
+          "junction_ok": true,
+          "local_pass": true,
+          "near_four_way_junctions": 0,
+          "overlap_mm2": 1.4901161193847656e-08,
+          "returncode": 0,
+          "seconds": 232.5,
+          "seed": 45,
+          "violation_count": 0,
+          "violations": [],
+          "wall_drift_mm": 0.0
+        }
+      ],
+      "class": "l_shape",
+      "source_sha256": "0886ddc8a949d123b4ce0db1451a87bd36b64cb278d0cf3dc856b11acaf167e7",
+      "stone_count": 800
+    },
+    "multi_concave": {
+      "cases": [
+        {
+          "area_error_mm2": 0.0,
+          "cad_delta_mm2": 0.0,
+          "cad_faces": 800,
+          "executed": true,
+          "failure_code": null,
+          "failure_message": null,
+          "four_way_junctions": 0,
+          "grade_area": {
+            "Grade.M": 0.5768895442554964,
+            "Grade.S": 0.42277206390104305,
+            "None": 0.0003383918434606179
+          },
+          "junction_ok": true,
+          "local_pass": false,
+          "near_four_way_junctions": 0,
+          "overlap_mm2": 2.9802322387695312e-08,
+          "returncode": 3,
+          "seconds": 942.9839999999967,
+          "seed": 43,
+          "violation_count": 9,
+          "violations": [
+            {
+              "aspect": 3.437467841823479,
+              "center": [
+                4053.6625402772174,
+                8253.419678009308
+              ],
+              "edges": [
+                3,
+                3
+              ],
+              "id": 53,
+              "stock": true,
+              "width": 160.40124165888668
+            },
+            {
+              "aspect": 3.882427346609761,
+              "center": [
+                8093.673093477782,
+                8184.972095654468
+              ],
+              "edges": [
+                5,
+                5
+              ],
+              "id": 65,
+              "stock": true,
+              "width": 178.4198152540959
+            },
+            {
+              "aspect": 1.772755742170137,
+              "center": [
+                3405.0048814226698,
+                5788.863313229334
+              ],
+              "edges": [
+                5,
+                5
+              ],
+              "id": 73,
+              "stock": true,
+              "width": 212.5812336281977
+            },
+            {
+              "aspect": 3.4333512421334276,
+              "center": [
+                16193.195536450268,
+                8238.463517622155
+              ],
+              "edges": [
+                3,
+                3
+              ],
+              "id": 87,
+              "stock": true,
+              "width": 166.78025717296032
+            },
+            {
+              "aspect": 3.585988788108328,
+              "center": [
+                12144.990280306265,
+                8303.81720949087
+              ],
+              "edges": [
+                3,
+                3
+              ],
+              "id": 97,
+              "stock": true,
+              "width": 136.3328363942768
+            },
+            {
+              "aspect": 1.450845913563825,
+              "center": [
+                8205.900787245284,
+                7849.074817200724
+              ],
+              "edges": [
+                5,
+                5
+              ],
+              "id": 152,
+              "stock": true,
+              "width": 169.93031356481578
+            },
+            {
+              "aspect": 1.803790995740762,
+              "center": [
+                4137.8090502589785,
+                7183.4854391796025
+              ],
+              "edges": [
+                5,
+                5
+              ],
+              "id": 293,
+              "stock": true,
+              "width": 110.40053966124513
+            },
+            {
+              "aspect": 1.220606625945347,
+              "center": [
+                4289.576804638014,
+                6490.129782093274
+              ],
+              "edges": [
+                5,
+                5
+              ],
+              "id": 298,
+              "stock": true,
+              "width": 195.20247075229025
+            },
+            {
+              "aspect": 1.7595619375605063,
+              "center": [
+                19424.1941403227,
+                969.7001237083497
+              ],
+              "edges": [
+                4,
+                4
+              ],
+              "id": 798,
+              "stock": true,
+              "width": 102.87500455368185
+            }
+          ],
+          "wall_drift_mm": 0.0
+        },
+        {
+          "area_error_mm2": null,
+          "cad_delta_mm2": null,
+          "cad_faces": null,
+          "executed": false,
+          "failure_code": "ValueError",
+          "failure_message": "Open or intersecting stone",
+          "four_way_junctions": null,
+          "grade_area": null,
+          "junction_ok": null,
+          "local_pass": null,
+          "near_four_way_junctions": null,
+          "overlap_mm2": null,
+          "returncode": 2,
+          "seconds": null,
+          "seed": 44,
+          "violation_count": 0,
+          "violations": [],
+          "wall_drift_mm": null
+        },
+        {
+          "area_error_mm2": 0.0,
+          "cad_delta_mm2": 0.0,
+          "cad_faces": 800,
+          "executed": true,
+          "failure_code": null,
+          "failure_message": null,
+          "four_way_junctions": 0,
+          "grade_area": {
+            "Grade.M": 0.5799599799930583,
+            "Grade.S": 0.41990418483259095,
+            "None": 0.00013583517435081043
+          },
+          "junction_ok": true,
+          "local_pass": false,
+          "near_four_way_junctions": 0,
+          "overlap_mm2": 0.0,
+          "returncode": 3,
+          "seconds": 957.4839999999967,
+          "seed": 45,
+          "violation_count": 8,
+          "violations": [
+            {
+              "aspect": 3.7333620360835895,
+              "center": [
+                12136.941533166306,
+                8184.942467435187
+              ],
+              "edges": [
+                4,
+                4
+              ],
+              "id": 29,
+              "stock": true,
+              "width": 181.80543221652695
+            },
+            {
+              "aspect": 4.034410899664574,
+              "center": [
+                4048.285292382689,
+                8235.636184863823
+              ],
+              "edges": [
+                4,
+                4
+              ],
+              "id": 32,
+              "stock": true,
+              "width": 154.6891558509855
+            },
+            {
+              "aspect": 4.392227084782981,
+              "center": [
+                16176.665614612442,
+                8207.04341993941
+              ],
+              "edges": [
+                4,
+                4
+              ],
+              "id": 46,
+              "stock": true,
+              "width": 159.04786162184246
+            },
+            {
+              "aspect": 2.1282599418600183,
+              "center": [
+                3946.6047984314723,
+                7856.646460040684
+              ],
+              "edges": [
+                5,
+                5
+              ],
+              "id": 73,
+              "stock": true,
+              "width": 188.22857371409833
+            },
+            {
+              "aspect": 3.7396116979532765,
+              "center": [
+                8090.471684002059,
+                8171.441963955835
+              ],
+              "edges": [
+                4,
+                4
+              ],
+              "id": 88,
+              "stock": true,
+              "width": 186.9833281670585
+            },
+            {
+              "aspect": 1.1378180124625161,
+              "center": [
+                12248.762379724656,
+                7874.165615874762
+              ],
+              "edges": [
+                5,
+                5
+              ],
+              "id": 116,
+              "stock": true,
+              "width": 178.71198788340828
+            },
+            {
+              "aspect": 1.6781800578451875,
+              "center": [
+                4149.533548369157,
+                7923.908183995745
+              ],
+              "edges": [
+                5,
+                5
+              ],
+              "id": 160,
+              "stock": true,
+              "width": 153.386474386978
+            },
+            {
+              "aspect": 2.155559483692477,
+              "center": [
+                10371.484285662364,
+                396.0775699583188
+              ],
+              "edges": [
+                4,
+                4
+              ],
+              "id": 493,
+              "stock": true,
+              "width": 86.95944100191726
+            }
+          ],
+          "wall_drift_mm": 0.0
+        }
+      ],
+      "class": "multi_concave",
+      "source_sha256": "e05f44e08b6980a34bf8b64ee00f6a118aa91cf1e6c5cd563349ade688794ede",
+      "stone_count": 800
+    },
+    "narrow": {
+      "cases": [
+        {
+          "area_error_mm2": 0.0,
+          "cad_delta_mm2": 0.0,
+          "cad_faces": 800,
+          "executed": true,
+          "failure_code": null,
+          "failure_message": null,
+          "four_way_junctions": 0,
+          "grade_area": {
+            "Grade.M": 0.4257591582341658,
+            "Grade.S": 0.5742408417658345
+          },
+          "junction_ok": true,
+          "local_pass": true,
+          "near_four_way_junctions": 0,
+          "overlap_mm2": 1.4901161193847656e-08,
+          "returncode": 0,
+          "seconds": 232.73399999999674,
+          "seed": 43,
+          "violation_count": 0,
+          "violations": [],
+          "wall_drift_mm": 0.0
+        },
+        {
+          "area_error_mm2": 0.0,
+          "cad_delta_mm2": 0.0,
+          "cad_faces": 800,
+          "executed": true,
+          "failure_code": null,
+          "failure_message": null,
+          "four_way_junctions": 0,
+          "grade_area": {
+            "Grade.M": 0.43733386835420657,
+            "Grade.S": 0.5626661316457933
+          },
+          "junction_ok": true,
+          "local_pass": true,
+          "near_four_way_junctions": 0,
+          "overlap_mm2": 1.4901161193847656e-08,
+          "returncode": 0,
+          "seconds": 234.68799999999464,
+          "seed": 44,
+          "violation_count": 0,
+          "violations": [],
+          "wall_drift_mm": 0.0
+        },
+        {
+          "area_error_mm2": 0.0,
+          "cad_delta_mm2": 0.0,
+          "cad_faces": 800,
+          "executed": true,
+          "failure_code": null,
+          "failure_message": null,
+          "four_way_junctions": 0,
+          "grade_area": {
+            "Grade.M": 0.402304807905043,
+            "Grade.S": 0.5976951920949569
+          },
+          "junction_ok": true,
+          "local_pass": true,
+          "near_four_way_junctions": 0,
+          "overlap_mm2": 1.4901161193847656e-08,
+          "returncode": 0,
+          "seconds": 231.18799999999464,
+          "seed": 45,
+          "violation_count": 0,
+          "violations": [],
+          "wall_drift_mm": 0.0
+        }
+      ],
+      "class": "narrow",
+      "source_sha256": "051fab3f6b29edf52f704b2a9af84f33c8974f2f91d0402ecd204736e0a5ace2",
+      "stone_count": 800
+    },
+    "narrow_extreme": {
+      "cases": [
+        {
+          "area_error_mm2": null,
+          "cad_delta_mm2": null,
+          "cad_faces": null,
+          "executed": false,
+          "failure_code": "ValueError",
+          "failure_message": "Open or intersecting stone",
+          "four_way_junctions": null,
+          "grade_area": null,
+          "junction_ok": null,
+          "local_pass": null,
+          "near_four_way_junctions": null,
+          "overlap_mm2": null,
+          "returncode": 2,
+          "seconds": null,
+          "seed": 43,
+          "violation_count": 0,
+          "violations": [],
+          "wall_drift_mm": null
+        },
+        {
+          "area_error_mm2": null,
+          "cad_delta_mm2": null,
+          "cad_faces": null,
+          "executed": false,
+          "failure_code": "ValueError",
+          "failure_message": "Open or intersecting stone",
+          "four_way_junctions": null,
+          "grade_area": null,
+          "junction_ok": null,
+          "local_pass": null,
+          "near_four_way_junctions": null,
+          "overlap_mm2": null,
+          "returncode": 2,
+          "seconds": null,
+          "seed": 44,
+          "violation_count": 0,
+          "violations": [],
+          "wall_drift_mm": null
+        },
+        {
+          "area_error_mm2": null,
+          "cad_delta_mm2": null,
+          "cad_faces": null,
+          "executed": false,
+          "failure_code": "ValueError",
+          "failure_message": "Open or intersecting stone",
+          "four_way_junctions": null,
+          "grade_area": null,
+          "junction_ok": null,
+          "local_pass": null,
+          "near_four_way_junctions": null,
+          "overlap_mm2": null,
+          "returncode": 2,
+          "seconds": null,
+          "seed": 45,
+          "violation_count": 0,
+          "violations": [],
+          "wall_drift_mm": null
+        }
+      ],
+      "class": "narrow_extreme",
+      "source_sha256": "9b52bd1a3c9f495b3ba8d48eb509b63d39ae711a5798081325c49441c72cd701",
+      "stone_count": 800
+    },
+    "rectangle": {
+      "cases": [
+        {
+          "area_error_mm2": 0.0,
+          "cad_delta_mm2": 0.0,
+          "cad_faces": 800,
+          "executed": true,
+          "failure_code": null,
+          "failure_message": null,
+          "four_way_junctions": 0,
+          "grade_area": {
+            "Grade.M": 0.42324569877742774,
+            "Grade.S": 0.5767543012225722
+          },
+          "junction_ok": true,
+          "local_pass": true,
+          "near_four_way_junctions": 0,
+          "overlap_mm2": 1.4901161193847656e-08,
+          "returncode": 0,
+          "seconds": 234.20299999999406,
+          "seed": 43,
+          "violation_count": 0,
+          "violations": [],
+          "wall_drift_mm": 0.0
+        },
+        {
+          "area_error_mm2": 0.0,
+          "cad_delta_mm2": 0.0,
+          "cad_faces": 800,
+          "executed": true,
+          "failure_code": null,
+          "failure_message": null,
+          "four_way_junctions": 0,
+          "grade_area": {
+            "Grade.M": 0.440801932647103,
+            "Grade.S": 0.559198067352897
+          },
+          "junction_ok": true,
+          "local_pass": true,
+          "near_four_way_junctions": 0,
+          "overlap_mm2": 1.4901161193847656e-08,
+          "returncode": 0,
+          "seconds": 248.60899999999674,
+          "seed": 44,
+          "violation_count": 0,
+          "violations": [],
+          "wall_drift_mm": 0.0
+        },
+        {
+          "area_error_mm2": 0.0,
+          "cad_delta_mm2": 0.0,
+          "cad_faces": 800,
+          "executed": true,
+          "failure_code": null,
+          "failure_message": null,
+          "four_way_junctions": 0,
+          "grade_area": {
+            "Grade.M": 0.3845919646213705,
+            "Grade.S": 0.6154080353786294
+          },
+          "junction_ok": true,
+          "local_pass": true,
+          "near_four_way_junctions": 0,
+          "overlap_mm2": 0.0,
+          "returncode": 0,
+          "seconds": 235.09399999999732,
+          "seed": 45,
+          "violation_count": 0,
+          "violations": [],
+          "wall_drift_mm": 0.0
+        }
+      ],
+      "class": "rectangle",
+      "source_sha256": "10987fee4dcf7f1802559af610ff95b71e3e88206f11a2290e890d3c91ffb28e",
+      "stone_count": 800
+    },
+    "tree_hole": {
+      "cases": [
+        {
+          "area_error_mm2": 0.0,
+          "cad_delta_mm2": 0.0,
+          "cad_faces": 800,
+          "executed": true,
+          "failure_code": null,
+          "failure_message": null,
+          "four_way_junctions": 0,
+          "grade_area": {
+            "Grade.M": 0.4082132240632504,
+            "Grade.S": 0.5917867759367491
+          },
+          "junction_ok": false,
+          "local_pass": false,
+          "near_four_way_junctions": 1,
+          "overlap_mm2": 1.4901161193847656e-08,
+          "returncode": 3,
+          "seconds": 251.875,
+          "seed": 43,
+          "violation_count": 0,
+          "violations": [],
+          "wall_drift_mm": 0.0
+        },
+        {
+          "area_error_mm2": 0.0,
+          "cad_delta_mm2": 0.0,
+          "cad_faces": 800,
+          "executed": true,
+          "failure_code": null,
+          "failure_message": null,
+          "four_way_junctions": 0,
+          "grade_area": {
+            "Grade.M": 0.43315544734031736,
+            "Grade.S": 0.5668445526596823
+          },
+          "junction_ok": true,
+          "local_pass": true,
+          "near_four_way_junctions": 0,
+          "overlap_mm2": 1.4901161193847656e-08,
+          "returncode": 0,
+          "seconds": 252.17200000000594,
+          "seed": 44,
+          "violation_count": 0,
+          "violations": [],
+          "wall_drift_mm": 0.0
+        },
+        {
+          "area_error_mm2": 0.0,
+          "cad_delta_mm2": 0.0,
+          "cad_faces": 800,
+          "executed": true,
+          "failure_code": null,
+          "failure_message": null,
+          "four_way_junctions": 0,
+          "grade_area": {
+            "Grade.M": 0.4082242971894695,
+            "Grade.S": 0.5917757028105304
+          },
+          "junction_ok": false,
+          "local_pass": false,
+          "near_four_way_junctions": 1,
+          "overlap_mm2": 1.4901161193847656e-08,
+          "returncode": 3,
+          "seconds": 257.5,
+          "seed": 45,
+          "violation_count": 0,
+          "violations": [],
+          "wall_drift_mm": 0.0
+        }
+      ],
+      "class": "tree_hole",
+      "source_sha256": "d973ff270f3ce9ef4147799b7f1ca04838db94af7f2b579886ee64d82bdd9c55",
+      "stone_count": 800
+    },
+    "u_shape": {
+      "cases": [
+        {
+          "area_error_mm2": 0.0,
+          "cad_delta_mm2": 0.0,
+          "cad_faces": 800,
+          "executed": true,
+          "failure_code": null,
+          "failure_message": null,
+          "four_way_junctions": 0,
+          "grade_area": {
+            "Grade.M": 0.4375293560897086,
+            "Grade.S": 0.5624706439102904
+          },
+          "junction_ok": true,
+          "local_pass": true,
+          "near_four_way_junctions": 0,
+          "overlap_mm2": 1.4901161193847656e-08,
+          "returncode": 0,
+          "seconds": 231.17199999999139,
+          "seed": 43,
+          "violation_count": 0,
+          "violations": [],
+          "wall_drift_mm": 0.0
+        },
+        {
+          "area_error_mm2": 0.0,
+          "cad_delta_mm2": 0.0,
+          "cad_faces": 800,
+          "executed": true,
+          "failure_code": null,
+          "failure_message": null,
+          "four_way_junctions": 0,
+          "grade_area": {
+            "Grade.M": 0.43352080133063503,
+            "Grade.S": 0.5664791986693647
+          },
+          "junction_ok": true,
+          "local_pass": true,
+          "near_four_way_junctions": 0,
+          "overlap_mm2": 1.4901161193847656e-08,
+          "returncode": 0,
+          "seconds": 232.38999999999942,
+          "seed": 44,
+          "violation_count": 0,
+          "violations": [],
+          "wall_drift_mm": 0.0
+        },
+        {
+          "area_error_mm2": 0.0,
+          "cad_delta_mm2": 0.0,
+          "cad_faces": 800,
+          "executed": true,
+          "failure_code": null,
+          "failure_message": null,
+          "four_way_junctions": 0,
+          "grade_area": {
+            "Grade.M": 0.5825443717347654,
+            "Grade.S": 0.41745562826523447
+          },
+          "junction_ok": true,
+          "local_pass": true,
+          "near_four_way_junctions": 0,
+          "overlap_mm2": 1.4901161193847656e-08,
+          "returncode": 0,
+          "seconds": 210.84399999999732,
+          "seed": 45,
+          "violation_count": 0,
+          "violations": [],
+          "wall_drift_mm": 0.0
+        }
+      ],
+      "class": "u_shape",
+      "source_sha256": "5d0e659afaa9a390ba8ea0b50b5056b04cc2d487487dba56cf806468c7d01430",
+      "stone_count": 800
+    }
+  },
+  "elapsed_seconds": 9941.234,
+  "excluded_classes": {
+    "multi_region": "Not a boundary-shape class. The frozen native reader accepts one connected region with optional holes, so two disjoint outer rings in one DXF are rejected before generation. Multi-region and multi-outer composition is covered by G2-26 and G2-27, both merged. The three recorded bounded failures are retained under matrix/cases/multi_region/ as evidence."
+  },
+  "note": "One real frozen-G0 execution per boundary class and seed. No seed scan, no retry, no threshold relaxation, no best-run selection.",
+  "seeds": [
+    43,
+    44,
+    45
+  ],
+  "stone_count": 800,
+  "target_area_mm2": 120000000.0,
+  "task": "G3-28-BOUNDARY-CLASS-MATRIX"
+}
