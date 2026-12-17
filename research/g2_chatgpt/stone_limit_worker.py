@@ -17,13 +17,28 @@ LIVE = ROOT / "development/records/G0-LIVE-REGION"
 
 
 def run(src, style, seed, count, net, out, limit_path):
-    limits = json.loads(limit_path.read_text())
+    limits = json.loads(limit_path.read_text()) if limit_path is not None else {}
     sys.path.insert(0, str(LIVE))
     import curve_trial
     import regions
     import joint_select
     import field_joint
     from field_sample import GRADER
+
+    from shared_seam_runtime import coordinate
+    original_selection = curve_trial.joint_selection
+
+    def select(edges, adj, curves, origin, profile, seed, unit, net, n, deadline):
+        result = original_selection(edges, adj, curves, origin, profile, seed, unit, net, n, deadline)
+        repaired, changes = coordinate(result["edges"], style, profile, seed, net, limits)
+        result["edges"] = repaired
+        result["summary"]["shared_seam_changes"] = changes
+        return result
+
+    if not limits:
+        # No process defaults or extra size scoring for an unconfigured job.
+        with patch.object(curve_trial, "joint_selection", select):
+            return curve_trial.generate(src, style, seed, count, net, out)
 
     original_optimize = curve_trial.optimize
     original_score = regions.score
@@ -81,7 +96,8 @@ def run(src, style, seed, count, net, out, limit_path):
         return report
 
     try:
-        with patch.object(curve_trial, "optimize", optimize), \
+        with patch.object(curve_trial, "joint_selection", select), \
+             patch.object(curve_trial, "optimize", optimize), \
              patch.object(regions, "score", score), \
              patch.object(field_joint, "cost", joint_cost), \
              patch.object(joint_select, "layout_report", layout_report), \
@@ -99,7 +115,7 @@ def main():
     parser.add_argument("count", type=int)
     parser.add_argument("out", type=Path)
     parser.add_argument("--net", nargs=2, type=float, required=True)
-    parser.add_argument("--limits", type=Path, required=True)
+    parser.add_argument("--limits", type=Path)
     args = parser.parse_args()
     return 0 if run(args.src, args.style, args.seed, args.count, tuple(args.net),
                     args.out, args.limits) else 2

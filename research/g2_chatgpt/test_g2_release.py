@@ -67,6 +67,9 @@ class ReleaseDecisionTests(unittest.TestCase):
         self.assertTrue(decision["g2_technical_pass"], decision)
         self.assertEqual(decision["decision"], "PASS")
         self.assertEqual(decision["blockers"], [])
+        self.assertFalse(decision["production_released"])
+        self.assertIn("SHARED_SEAM_QUALITY_NOT_VERIFIED", decision["product_blockers"])
+        self.assertEqual(decision["shared_seam_readback"]["failures"]["PURE_STRAIGHT_SEAM"], 41)
 
     def test_missing_user_input_blocks(self):
         report, audit = _seed23()

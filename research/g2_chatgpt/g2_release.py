@@ -167,9 +167,21 @@ def evaluate_release(
     if not geometry_ok:
         blockers.append("GEOMETRY_HARD_GATE_FAILED")
 
+    # #72 established the integration milestone. Its archived construction
+    # drawing must also meet #56 before anyone can use it as product evidence.
+    curvature = {"passed": False, "reason": "UNREGISTERED_RUN"}
+    if basemark_ok:
+        from shared_seam_runtime import audit_written
+        folder, _ = BASEMARKS[basemark_summary["basemark_id"]]
+        cad = ROOT / "development/records/G2-WORKBUDDY" / folder / "construction.dxf"
+        curvature = audit_written(cad, generator_report["style"], audit["seam_entities"])
     g2_pass = not blockers
     return {
         "gate": "G2",
+        "scope": "technical_integration_only",
+        "production_released": False,
+        "shared_seam_readback": curvature,
+        "product_blockers": [] if curvature["passed"] else ["SHARED_SEAM_QUALITY_NOT_VERIFIED"],
         "decision": "PASS" if g2_pass else "NOT VERIFIED",
         "g2_technical_pass": g2_pass,
         "blockers": blockers,

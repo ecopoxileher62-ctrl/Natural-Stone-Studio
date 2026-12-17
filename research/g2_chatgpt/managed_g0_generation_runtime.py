@@ -11,7 +11,7 @@ from fabrication_binding import make_result_envelope, verify_envelope_pair
 from g0_bridge import build_g1_result, validate_g1_result_semantics
 from g0_execution_plan import G0ExecutionPlanError, G1, plan_g0_execution, read_source_asset_bytes
 from g0_generation_runtime import (
-    GENERATOR, GENERATOR_TIMEOUT_SECONDS,
+    GENERATOR_TIMEOUT_SECONDS,
     G0GenerationRuntimeError, _derive_face_metrics, _engine_identity, _read_json,
     _schema_validate, _write_json, map_generated_boundary_to_request,
     reconcile_geometry_to_request_boundary,
@@ -256,11 +256,13 @@ def execute_managed_g0_generation(request:dict,job_id:str,*,asset_resolver:Any|N
     limits=plan["stone_limits"]
     timeout=min(GENERATOR_TIMEOUT_SECONDS, int(payload["execution"]["deadline_seconds"]))
     out=root/"g0-output"; out.mkdir()
-    command=[sys.executable,str(GENERATOR),str(source_path),style,str(seed),str(plan["piece_count"]),str(out),"--net",str(net[0]),str(net[1]),"--worker"]
+    command = [sys.executable, str(Path(__file__).with_name("stone_limit_worker.py")),
+               str(source_path), style, str(seed), str(plan["piece_count"]), str(out),
+               "--net", str(net[0]), str(net[1])]
     if limits:
-        limit_path=root/"requested-stone-limits.json"
-        _write_json(limit_path,limits)
-        command=[sys.executable,str(Path(__file__).with_name("stone_limit_worker.py")),str(source_path),style,str(seed),str(plan["piece_count"]),str(out),"--net",str(net[0]),str(net[1]),"--limits",str(limit_path)]
+        limit_path = root / "requested-stone-limits.json"
+        _write_json(limit_path, limits)
+        command.extend(["--limits", str(limit_path)])
     started=time.perf_counter()
     try:
         completed=subprocess.run(command,cwd=Path(__file__).resolve().parents[2],capture_output=True,text=True,timeout=timeout,check=False)
@@ -284,6 +286,14 @@ def execute_managed_g0_generation(request:dict,job_id:str,*,asset_resolver:Any|N
         raise G0GenerationRuntimeError("G0_GENERATION_OUTPUT_BINDING_FAILED","Fresh G0 output does not match the request or fails local gates.",{"generator_invoked":True,"generator_invocation_count":1,"output_directory":str(root)})
 
     try:
+        from shared_seam_runtime import audit_written
+        seam_gate = audit_written(out / "network.dxf", style,
+                                  sum(len(e["owners"]) == 2 for e in geometry["edges"]))
+        _write_json(root / "shared-seam-readback.json", seam_gate)
+        if not seam_gate["passed"]:
+            raise G0GenerationRuntimeError("G3_SHARED_SEAM_FAILED", "Native CAD failed shared seam readback.",
+                                           {"generator_invoked": True, "generator_invocation_count": 1,
+                                            "output_directory": str(root), "seam_gate": seam_gate})
         placed=place_verified_geometry(geometry,g0_check)
         mapped,native_evidence=map_generated_boundary_to_request(source_path,placed,report,boundary,payload["tolerance_policy"])
         geometry_g1,reconciliation=reconcile_geometry_to_request_boundary(placed,mapped,float(payload["tolerance_policy"]["values"]["curve_approximation_chord_error_mm"]))
@@ -311,9 +321,9 @@ def execute_managed_g0_generation(request:dict,job_id:str,*,asset_resolver:Any|N
     _write_json(root/"g0-report.json",report); (root/"g0-network.dxf").write_bytes((out/"network.dxf").read_bytes())
     _write_json(root/"g1-generation-request.json",request); _write_json(root/"g1-generation-result.json",result); _write_json(root/"g1-result-envelope.json",envelope)
     if (out/"sample.png").exists(): (root/"sample.png").write_bytes((out/"sample.png").read_bytes())
-    names=("requested-stone-limits.json","requested-stone-size-evidence.json","sample.png","asset-manifest.json","source-asset-reference.json","source-boundary-validation.json","input-source.dxf","generator-stdout.txt","generator-stderr.txt","g0-geometry.json","g1-reconciled-geometry.json","g0-report.json","g0-network.dxf","g1-generation-request.json","g1-generation-result.json","g1-result-envelope.json")
+    names=("shared-seam-readback.json","requested-stone-limits.json","requested-stone-size-evidence.json","sample.png","asset-manifest.json","source-asset-reference.json","source-boundary-validation.json","input-source.dxf","generator-stdout.txt","generator-stderr.txt","g0-geometry.json","g1-reconciled-geometry.json","g0-report.json","g0-network.dxf","g1-generation-request.json","g1-generation-result.json","g1-result-envelope.json")
     hashes={n:{"bytes":(root/n).stat().st_size,"sha256":sha256((root/n).read_bytes()).hexdigest()} for n in names if (root/n).is_file()}
-    evidence={"task":"G2-25" if limits else "G2-24","status":"PASS_DIAGNOSTIC_SCOPE","source_asset":source_meta,"source_sha256":source_sha,
+    evidence={"shared_seam_readback":seam_gate,"task":"G2-25" if limits else "G2-24","status":"PASS_DIAGNOSTIC_SCOPE","source_asset":source_meta,"source_sha256":source_sha,
         "asset_manifest_sha256":getattr(asset_resolver,"manifest_sha256",None),"source_worker_revalidation":source_check,"g0_source_compatibility":g0_check,
         "native_source_view":region_view_evidence,"native_input_sha256":native_sha,
         "style":style,"style_profile_id":payload["style"]["profile_id"],"source_image_sha256":payload["style"]["source_image_sha256"],
