@@ -104,7 +104,7 @@ class UserDeclaredInputTests(unittest.TestCase):
         self.assertEqual(a["user_declaration_sha256"], b["user_declaration_sha256"])
         self.assertEqual(len(a["user_declaration_sha256"]), 64)
         fab = build_user_declared_fabrication(_declaration())
-        self.assertEqual(fab["stock_specs"][0]["parameter_origin"], "user_declared")
+        self.assertNotIn("parameter_origin", fab["stock_specs"][0])
         self.assertEqual(a["fabrication_sha256"], b["fabrication_sha256"])
 
 

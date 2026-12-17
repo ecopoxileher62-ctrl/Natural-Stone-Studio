@@ -1,0 +1,35 @@
+test_failed_dxf_audit_blocks_release (test_g2_release.GeometryGateTests.test_failed_dxf_audit_blocks_release) ... ok
+test_over_eight_blocks_release (test_g2_release.GeometryGateTests.test_over_eight_blocks_release) ... ok
+test_seed23_real_report_passes_all_geometry_gates (test_g2_release.GeometryGateTests.test_seed23_real_report_passes_all_geometry_gates) ... ok
+test_approved_policy_reference_is_bound (test_g2_release.ReleaseDecisionTests.test_approved_policy_reference_is_bound) ... ok
+test_full_evidence_passes_g2 (test_g2_release.ReleaseDecisionTests.test_full_evidence_passes_g2) ... /workspace/scratch/4f0dd0250b03/nss/development/records/NSS-NATURAL-SEAM-QUALITY-001/seam_quality.py:124: DeprecationWarning: Arrays of 2-dimensional vectors are deprecated. Use arrays of 3-dimensional vectors instead. (deprecated in NumPy 2.0)
+  drift = abs(float(np.cross(p[k + 1] - reference, direction)))
+ok
+test_missing_user_input_blocks (test_g2_release.ReleaseDecisionTests.test_missing_user_input_blocks) ... ok
+test_seed23_relabel_attempt_blocks (test_g2_release.ReleaseDecisionTests.test_seed23_relabel_attempt_blocks) ... ok
+test_old_combined_drawing_has_eight_long_runs (test_shared_seam_runtime.SharedSeamTests.test_old_combined_drawing_has_eight_long_runs) ... ok
+test_two_archived_regions_keep_walls_and_shared_ownership (test_shared_seam_runtime.SharedSeamTests.test_two_archived_regions_keep_walls_and_shared_ownership) ... ok
+test_capacity_conserves_area_and_caps_target (test_stone_limit_generation.StoneLimitPlanningTests.test_capacity_conserves_area_and_caps_target) ... ok
+test_count_and_net_change_before_generator (test_stone_limit_generation.StoneLimitPlanningTests.test_count_and_net_change_before_generator) ... ok
+test_impossible_width_rejects_before_worker (test_stone_limit_generation.StoneLimitPlanningTests.test_impossible_width_rejects_before_worker) ... ok
+test_approved_but_unregistered_tolerance_policy_cannot_run_as_production (test_g2_managed_generation_runtime.G217ManagedSourceGenerationRuntimeTests.test_approved_but_unregistered_tolerance_policy_cannot_run_as_production) ... ok
+test_candidate_tolerance_cannot_run_as_production (test_g2_managed_generation_runtime.G217ManagedSourceGenerationRuntimeTests.test_candidate_tolerance_cannot_run_as_production) ... ok
+test_changed_managed_bytes_fail_hash_resolution_before_g0 (test_g2_managed_generation_runtime.G217ManagedSourceGenerationRuntimeTests.test_changed_managed_bytes_fail_hash_resolution_before_g0) ... ok
+test_evidence_artifacts_are_hash_indexed (test_g2_managed_generation_runtime.G217ManagedSourceGenerationRuntimeTests.test_evidence_artifacts_are_hash_indexed) ... skipped 'the one-shot G0 integration run is archived; do not replay the same managed input'
+test_managed_source_invokes_g0_once_and_keeps_production_closed (test_g2_managed_generation_runtime.G217ManagedSourceGenerationRuntimeTests.test_managed_source_invokes_g0_once_and_keeps_production_closed) ... skipped 'the one-shot G0 integration run is archived; do not replay the same managed input'
+test_missing_resolver_fails_before_g0 (test_g2_managed_generation_runtime.G217ManagedSourceGenerationRuntimeTests.test_missing_resolver_fails_before_g0) ... ok
+test_native_source_mapping_and_g1_result_semantics (test_g2_managed_generation_runtime.G217ManagedSourceGenerationRuntimeTests.test_native_source_mapping_and_g1_result_semantics) ... skipped 'the one-shot G0 integration run is archived; do not replay the same managed input'
+test_tampered_mapping_fails_before_g0 (test_g2_managed_generation_runtime.G217ManagedSourceGenerationRuntimeTests.test_tampered_mapping_fails_before_g0) ... ok
+test_negative_seed_remains_unsupported (test_managed_generation_admission.ManagedAdmissionTests.test_negative_seed_remains_unsupported) ... ok
+test_requested_limits_change_actual_planning (test_managed_generation_admission.ManagedAdmissionTests.test_requested_limits_change_actual_planning) ... ok
+test_requested_style_seed_and_stock_reach_native_admission (test_managed_generation_admission.ManagedAdmissionTests.test_requested_style_seed_and_stock_reach_native_admission) ... ok
+test_single_real_nonfixed_parameter_execution (test_managed_generation_admission.ManagedAdmissionTests.test_single_real_nonfixed_parameter_execution) ... skipped 'bounded new interface sample; explicit opt-in only'
+test_single_real_size_limited_generation (test_managed_generation_admission.ManagedAdmissionTests.test_single_real_size_limited_generation) ... skipped 'bounded G2-25 real sample; explicit opt-in only'
+test_supported_archived_input_admission_is_not_a_generation (test_managed_generation_admission.ManagedAdmissionTests.test_supported_archived_input_admission_is_not_a_generation) ... ok
+test_unregistered_production_policy_stays_closed (test_managed_generation_admission.ManagedAdmissionTests.test_unregistered_production_policy_stays_closed) ... ok
+test_unsupported_options_reject_preflight_and_execution (test_managed_generation_admission.ManagedAdmissionTests.test_unsupported_options_reject_preflight_and_execution) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 38.295s
+
+OK (skipped=5)

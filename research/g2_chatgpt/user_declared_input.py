@@ -13,7 +13,6 @@ evidence. Real engineering fabrication acceptance stays with the user.
 """
 from __future__ import annotations
 
-from copy import deepcopy
 from hashlib import sha256
 import json
 from math import isfinite
@@ -22,7 +21,6 @@ from typing import Any
 
 from fabrication_binding import (
     CORE_STONE_LIMITS,
-    FabricationBindingError,
     assess_fabrication_request,
     jcs_sha256,
 )
@@ -53,6 +51,8 @@ def _check_number(value: Any, label: str, *, positive: bool = True, integer: boo
         raise UserDeclaredInputError("INVALID_NUMBER", f"{label} must be an integer")
     if positive and value <= 0:
         raise UserDeclaredInputError("NONPOSITIVE", f"{label} must be positive")
+    if not positive and value < 0:
+        raise UserDeclaredInputError("NEGATIVE", f"{label} cannot be negative")
     return float(value)
 
 
@@ -70,7 +70,9 @@ def build_user_declared_fabrication(declaration: dict) -> dict:
         raise UserDeclaredInputError("MISSING_REQUIRED_INPUT", f"missing user inputs: {sorted(missing)}")
 
     stock_in = declaration
-    sid = str(stock_in["stock_id"]).strip()
+    if not isinstance(stock_in["stock_id"], str):
+        raise UserDeclaredInputError("INVALID_STOCK_ID", "stock_id must be text")
+    sid = stock_in["stock_id"].strip()
     if not sid:
         raise UserDeclaredInputError("INVALID_STOCK_ID", "stock_id is empty")
 
@@ -109,13 +111,28 @@ def build_user_declared_fabrication(declaration: dict) -> dict:
         if not isinstance(stock_in[key], str) or not stock_in[key].strip():
             raise UserDeclaredInputError("INVALID_TEXT", f"{key} must be a non-empty string")
 
-    limits = declaration.get("stone_limits") or {}
+    limits = declaration.get("stone_limits", {})
+    allowed = {*CORE_STONE_LIMITS, "minimum_neck_width_mm", "maximum_aspect_ratio"}
+    if not isinstance(limits, dict) or set(limits) - allowed:
+        raise UserDeclaredInputError("INVALID_STONE_LIMITS", "expected supported G1 stone limits")
+    revision = declaration.get("spec_revision", 1)
+    if type(revision) is not int or revision < 0:
+        raise UserDeclaredInputError("INVALID_REVISION", "expected a nonnegative integer")
+    version = declaration.get("process_policy_version", "user-declared-1.0")
+    if not isinstance(version, str) or not version.strip():
+        raise UserDeclaredInputError("INVALID_VERSION", "missing process policy version")
     missing_limits = [k for k in CORE_STONE_LIMITS if limits.get(k) is None]
     if missing_limits:
         raise UserDeclaredInputError(
             "MISSING_STONE_LIMITS", f"missing stone limits: {sorted(missing_limits)}")
-    for k in CORE_STONE_LIMITS:
-        _check_number(limits[k], f"stone_limits.{k}")
+    for k, value in limits.items():
+        if value is not None:
+            _check_number(value, f"stone_limits.{k}")
+    ratio = limits.get("maximum_aspect_ratio")
+    if ratio is not None and ratio <= 1:
+        raise UserDeclaredInputError("INVALID_ASPECT_RATIO", "maximum_aspect_ratio must exceed one")
+    if limits["minimum_effective_width_mm"] > limits["maximum_width_mm"]:
+        raise UserDeclaredInputError("INVALID_WIDTH_RANGE", "minimum effective width exceeds maximum width")
 
     stock = {
         "stock_id": sid,
@@ -130,13 +147,12 @@ def build_user_declared_fabrication(declaration: dict) -> dict:
         "allow_mirror": stock_in["allow_mirror"],
         "vendor": stock_in["vendor"].strip(),
         "specification_code": stock_in["specification_code"].strip(),
-        "parameter_origin": "user_declared",
     }
     fabrication = {
-        "spec_revision": declaration.get("spec_revision", 1),
-        "process_policy_version": declaration.get("process_policy_version", "user-declared-1.0"),
+        "spec_revision": revision,
+        "process_policy_version": version,
         "stock_specs": [stock],
-        "stone_limits": {k: limits[k] for k in CORE_STONE_LIMITS},
+        "stone_limits": dict(limits),
     }
     return fabrication
 
@@ -187,3 +203,18 @@ def assess_user_declared_input(declaration: dict) -> dict:
             "authenticity, not cut feasibility, not engineering fabrication acceptance."
         ),
     }
+
+def reassess_declared_fabrication(fabrication: dict) -> dict:
+    """Verify normalized G1 fields without trusting a process tag or status."""
+    try:
+        stock, = fabrication["stock_specs"]
+        result = assess_user_declared_input({
+            **stock, "stone_limits": fabrication["stone_limits"],
+            "spec_revision": fabrication["spec_revision"],
+            "process_policy_version": fabrication["process_policy_version"],
+        })
+        if result["fabrication_sha256"] != jcs_sha256(fabrication):
+            raise UserDeclaredInputError("DECLARATION_MISMATCH", "fabrication is not a normalized declaration")
+        return result
+    except (KeyError, TypeError, OverflowError, ValueError) as exc:
+        raise UserDeclaredInputError("DECLARATION_INVALID", "invalid user-declared fabrication") from exc

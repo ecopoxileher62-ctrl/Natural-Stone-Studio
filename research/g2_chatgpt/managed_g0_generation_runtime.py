@@ -11,7 +11,7 @@ from fabrication_binding import make_result_envelope, verify_envelope_pair
 from g0_bridge import build_g1_result, validate_g1_result_semantics
 from g0_execution_plan import G0ExecutionPlanError, G1, plan_g0_execution, read_source_asset_bytes
 from g0_generation_runtime import (
-    GENERATOR, GENERATOR_TIMEOUT_SECONDS,
+    GENERATOR_TIMEOUT_SECONDS,
     G0GenerationRuntimeError, _derive_face_metrics, _engine_identity, _read_json,
     _schema_validate, _write_json, map_generated_boundary_to_request,
     reconcile_geometry_to_request_boundary,
@@ -33,7 +33,10 @@ def _validation_payload(request):
         "source_entities":b["source_entities"],"source_spans":b["source_spans"]}
 
 
-def _native_view_bytes(request: dict, original_bytes: bytes) -> tuple[bytes, dict | None]:
+_FROM_WORKER_ENV = object()
+
+
+def _native_view_bytes(request: dict, original_bytes: bytes, configured=_FROM_WORKER_ENV) -> tuple[bytes, dict | None]:
     """Return host-selected per-region native view, if one is configured.
 
     G0 reads every modelspace entity, while one original DXF may contain
@@ -42,11 +45,12 @@ def _native_view_bytes(request: dict, original_bytes: bytes) -> tuple[bytes, dic
     original source SHA and original bytes; the view changes only which
     original entities the frozen generator sees.
     """
-    configured = os.environ.get(NATIVE_VIEW_ENV)
+    if configured is _FROM_WORKER_ENV:
+        configured = os.environ.get(NATIVE_VIEW_ENV)
     if not configured:
         return original_bytes, None
     try:
-        path = Path(configured).resolve(strict=True)
+        path = Path(configured)
         if path.is_symlink() or not path.is_file():
             raise ValueError("native view path must be a regular, non-symlink file")
         view_bytes = path.read_bytes()
@@ -128,7 +132,17 @@ def _require_managed_diagnostic_scope(plan, payload):
     if params.get("boundary_reorganization", "balanced") != "balanced":
         unsupported.append("boundary_reorganization")
     unsupported.extend("stone_limits." + key for key, value in fabrication["stone_limits"].items() if value is not None and key not in SUPPORTED)
-    if fabrication.get("process_policy_version") is not None:
+    if fabrication.get("process_policy_version") == "user-declared-1.0":
+        # This tag identifies the user input adapter, not a cutting algorithm.
+        # Only admit a complete declaration for diagnostic geometry and size.
+        from user_declared_input import reassess_declared_fabrication
+        try:
+            checked = reassess_declared_fabrication(fabrication)
+            if checked["user_input_completeness_status"] != "PASS":
+                unsupported.append("incomplete_user_declaration")
+        except ValueError:
+            unsupported.append("invalid_user_declaration")
+    elif fabrication.get("process_policy_version") is not None:
         unsupported.append("process_policy_version")
     for spec in fabrication["stock_specs"]:
         for axis in ("length", "width"):
@@ -150,7 +164,7 @@ def _require_managed_diagnostic_scope(plan, payload):
         raise G0GenerationRuntimeError("G0_SIZE_LIMIT_INFEASIBLE", str(exc), {"generator_invoked":False,"generator_invocation_count":0}) from exc
 
 
-def preflight_managed_g0_generation(request, *, asset_resolver):
+def preflight_managed_g0_generation(request, *, asset_resolver, native_view=_FROM_WORKER_ENV):
     """Check diagnostic admission and native compatibility, without G0 execution."""
     if asset_resolver is None:
         raise G0GenerationRuntimeError("MANAGED_SOURCE_RESOLVER_REQUIRED", "Trusted managed resolver required.", {"generator_invoked": False, "generator_invocation_count": 0})
@@ -161,7 +175,7 @@ def preflight_managed_g0_generation(request, *, asset_resolver):
         _require_managed_diagnostic_scope(plan, payload)
         _, raw = read_source_asset_bytes(boundary["source_asset_sha256"].lower(), asset_resolver=asset_resolver)
         source_check = verify_source_boundary_payload(raw, _validation_payload(request))
-        native_bytes, region_view_evidence = _native_view_bytes(request, raw)
+        native_bytes, region_view_evidence = _native_view_bytes(request, raw, native_view)
         with tempfile.TemporaryDirectory(prefix="nss-g2-preflight-") as directory:
             path = Path(directory) / "source.dxf"
             path.write_bytes(native_bytes)
@@ -242,11 +256,13 @@ def execute_managed_g0_generation(request:dict,job_id:str,*,asset_resolver:Any|N
     limits=plan["stone_limits"]
     timeout=min(GENERATOR_TIMEOUT_SECONDS, int(payload["execution"]["deadline_seconds"]))
     out=root/"g0-output"; out.mkdir()
-    command=[sys.executable,str(GENERATOR),str(source_path),style,str(seed),str(plan["piece_count"]),str(out),"--net",str(net[0]),str(net[1]),"--worker"]
+    command = [sys.executable, str(Path(__file__).with_name("stone_limit_worker.py")),
+               str(source_path), style, str(seed), str(plan["piece_count"]), str(out),
+               "--net", str(net[0]), str(net[1])]
     if limits:
-        limit_path=root/"requested-stone-limits.json"
-        _write_json(limit_path,limits)
-        command=[sys.executable,str(Path(__file__).with_name("stone_limit_worker.py")),str(source_path),style,str(seed),str(plan["piece_count"]),str(out),"--net",str(net[0]),str(net[1]),"--limits",str(limit_path)]
+        limit_path = root / "requested-stone-limits.json"
+        _write_json(limit_path, limits)
+        command.extend(["--limits", str(limit_path)])
     started=time.perf_counter()
     try:
         completed=subprocess.run(command,cwd=Path(__file__).resolve().parents[2],capture_output=True,text=True,timeout=timeout,check=False)
@@ -270,6 +286,14 @@ def execute_managed_g0_generation(request:dict,job_id:str,*,asset_resolver:Any|N
         raise G0GenerationRuntimeError("G0_GENERATION_OUTPUT_BINDING_FAILED","Fresh G0 output does not match the request or fails local gates.",{"generator_invoked":True,"generator_invocation_count":1,"output_directory":str(root)})
 
     try:
+        from shared_seam_runtime import audit_written
+        seam_gate = audit_written(out / "network.dxf", style,
+                                  sum(len(e["owners"]) == 2 for e in geometry["edges"]))
+        _write_json(root / "shared-seam-readback.json", seam_gate)
+        if not seam_gate["passed"]:
+            raise G0GenerationRuntimeError("G3_SHARED_SEAM_FAILED", "Native CAD failed shared seam readback.",
+                                           {"generator_invoked": True, "generator_invocation_count": 1,
+                                            "output_directory": str(root), "seam_gate": seam_gate})
         placed=place_verified_geometry(geometry,g0_check)
         mapped,native_evidence=map_generated_boundary_to_request(source_path,placed,report,boundary,payload["tolerance_policy"])
         geometry_g1,reconciliation=reconcile_geometry_to_request_boundary(placed,mapped,float(payload["tolerance_policy"]["values"]["curve_approximation_chord_error_mm"]))
@@ -297,9 +321,9 @@ def execute_managed_g0_generation(request:dict,job_id:str,*,asset_resolver:Any|N
     _write_json(root/"g0-report.json",report); (root/"g0-network.dxf").write_bytes((out/"network.dxf").read_bytes())
     _write_json(root/"g1-generation-request.json",request); _write_json(root/"g1-generation-result.json",result); _write_json(root/"g1-result-envelope.json",envelope)
     if (out/"sample.png").exists(): (root/"sample.png").write_bytes((out/"sample.png").read_bytes())
-    names=("requested-stone-limits.json","requested-stone-size-evidence.json","sample.png","asset-manifest.json","source-asset-reference.json","source-boundary-validation.json","input-source.dxf","generator-stdout.txt","generator-stderr.txt","g0-geometry.json","g1-reconciled-geometry.json","g0-report.json","g0-network.dxf","g1-generation-request.json","g1-generation-result.json","g1-result-envelope.json")
+    names=("shared-seam-readback.json","requested-stone-limits.json","requested-stone-size-evidence.json","sample.png","asset-manifest.json","source-asset-reference.json","source-boundary-validation.json","input-source.dxf","generator-stdout.txt","generator-stderr.txt","g0-geometry.json","g1-reconciled-geometry.json","g0-report.json","g0-network.dxf","g1-generation-request.json","g1-generation-result.json","g1-result-envelope.json")
     hashes={n:{"bytes":(root/n).stat().st_size,"sha256":sha256((root/n).read_bytes()).hexdigest()} for n in names if (root/n).is_file()}
-    evidence={"task":"G2-25" if limits else "G2-24","status":"PASS_DIAGNOSTIC_SCOPE","source_asset":source_meta,"source_sha256":source_sha,
+    evidence={"shared_seam_readback":seam_gate,"task":"G2-25" if limits else "G2-24","status":"PASS_DIAGNOSTIC_SCOPE","source_asset":source_meta,"source_sha256":source_sha,
         "asset_manifest_sha256":getattr(asset_resolver,"manifest_sha256",None),"source_worker_revalidation":source_check,"g0_source_compatibility":g0_check,
         "native_source_view":region_view_evidence,"native_input_sha256":native_sha,
         "style":style,"style_profile_id":payload["style"]["profile_id"],"source_image_sha256":payload["style"]["source_image_sha256"],
