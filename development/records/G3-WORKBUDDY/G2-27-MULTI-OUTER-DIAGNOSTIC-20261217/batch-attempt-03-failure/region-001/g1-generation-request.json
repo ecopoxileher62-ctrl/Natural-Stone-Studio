@@ -1,0 +1,254 @@
+{
+  "operation": "generate",
+  "payload": {
+    "boundary": {
+      "preserve_external_boundary": true,
+      "regions": [
+        {
+          "holes": [],
+          "id": "3369891e-71da-5833-b614-1649f81a827b",
+          "outer_ring": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              3000.0,
+              0.0
+            ],
+            [
+              3000.0,
+              2000.0
+            ],
+            [
+              0.0,
+              2000.0
+            ]
+          ],
+          "source_segment_mappings": [
+            {
+              "curve_approximation_chord_error_mm": 0.0,
+              "id": "78deac3b-0845-440a-8987-bf800ca6133f",
+              "ring_index": 0,
+              "ring_role": "outer",
+              "segment_index": 0,
+              "source_direction": 1,
+              "source_parameter_end": 1.0,
+              "source_parameter_start": 0.0,
+              "source_span_index": 0
+            },
+            {
+              "curve_approximation_chord_error_mm": 0.0,
+              "id": "382c46b3-8e8d-44f1-865d-212ea6233b28",
+              "ring_index": 0,
+              "ring_role": "outer",
+              "segment_index": 1,
+              "source_direction": 1,
+              "source_parameter_end": 1.0,
+              "source_parameter_start": 0.0,
+              "source_span_index": 1
+            },
+            {
+              "curve_approximation_chord_error_mm": 0.0,
+              "id": "d84a8e7b-08c4-4723-9a99-de8af2ead506",
+              "ring_index": 0,
+              "ring_role": "outer",
+              "segment_index": 2,
+              "source_direction": 1,
+              "source_parameter_end": 1.0,
+              "source_parameter_start": 0.0,
+              "source_span_index": 2
+            },
+            {
+              "curve_approximation_chord_error_mm": 0.0,
+              "id": "320f5c89-a1de-4959-b465-f9919df6b3b7",
+              "ring_index": 0,
+              "ring_role": "outer",
+              "segment_index": 3,
+              "source_direction": 1,
+              "source_parameter_end": 1.0,
+              "source_parameter_start": 0.0,
+              "source_span_index": 3
+            }
+          ]
+        }
+      ],
+      "revision": 1,
+      "source_asset_sha256": "29240a5e771d26fdefd11f29887692ab75089d7806e0a0da831597c23b3790b3",
+      "source_entities": [
+        {
+          "entity_type": "LINE",
+          "handle": "2F",
+          "layer": "0"
+        },
+        {
+          "entity_type": "LINE",
+          "handle": "30",
+          "layer": "0"
+        },
+        {
+          "entity_type": "LINE",
+          "handle": "31",
+          "layer": "0"
+        },
+        {
+          "entity_type": "LINE",
+          "handle": "32",
+          "layer": "0"
+        }
+      ],
+      "source_spans": [
+        {
+          "curve_kind": "LINE",
+          "parameter_domain": [
+            0.0,
+            1.0
+          ],
+          "part_index": 0,
+          "source_handle": "2F",
+          "span_index": 0
+        },
+        {
+          "curve_kind": "LINE",
+          "parameter_domain": [
+            0.0,
+            1.0
+          ],
+          "part_index": 0,
+          "source_handle": "30",
+          "span_index": 1
+        },
+        {
+          "curve_kind": "LINE",
+          "parameter_domain": [
+            0.0,
+            1.0
+          ],
+          "part_index": 0,
+          "source_handle": "31",
+          "span_index": 2
+        },
+        {
+          "curve_kind": "LINE",
+          "parameter_domain": [
+            0.0,
+            1.0
+          ],
+          "part_index": 0,
+          "source_handle": "32",
+          "span_index": 3
+        }
+      ],
+      "source_to_project_transform": {
+        "matrix_3x3": [
+          [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          [
+            0.0,
+            1.0,
+            -0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "transform_id": "nss-source-to-project-mm-v1"
+      },
+      "source_units": "mm"
+    },
+    "constraints": {
+      "forbid_four_way_junctions": true,
+      "forbid_long_continuous_seams": true,
+      "forbid_regular_quadrilaterals": true,
+      "forbid_triangles": true,
+      "max_genuine_edges": 8,
+      "min_genuine_edges": 5,
+      "preferred_genuine_edges": [
+        5,
+        7
+      ]
+    },
+    "execution": {
+      "deadline_seconds": 600,
+      "diagnostic_level": "standard",
+      "keep_partial_diagnostics": true
+    },
+    "fabrication": {
+      "process_policy_version": null,
+      "spec_revision": 1,
+      "stock_specs": [],
+      "stone_limits": {
+        "maximum_area_mm2": null,
+        "maximum_aspect_ratio": null,
+        "maximum_length_mm": null,
+        "maximum_width_mm": null,
+        "minimum_effective_width_mm": null,
+        "minimum_neck_width_mm": null
+      }
+    },
+    "parameters": {
+      "boundary_reorganization": "balanced",
+      "diagnostic_only": true,
+      "grade_area_targets": {
+        "accepted_ranges": {
+          "M": [
+            0.45,
+            0.55
+          ],
+          "P": [
+            0.3,
+            0.4
+          ],
+          "S": [
+            0.1,
+            0.2
+          ]
+        },
+        "target": {
+          "M": 0.5,
+          "P": 0.35,
+          "S": 0.15
+        }
+      },
+      "grade_control_mode": "style_priority",
+      "joint_width_mm": 0,
+      "seed": 43
+    },
+    "project": {
+      "coordinate_frame": "project-local-xy",
+      "id": "22222222-2222-4222-8222-222222222222",
+      "revision": 1,
+      "units": "mm"
+    },
+    "schema_version": "1.0",
+    "style": {
+      "profile_id": "ed4b35c1-333d-5d61-a3c8-021b428b40fe",
+      "profile_version": "1.0",
+      "source_image_sha256": "be5fdd0e020b0efdae0ac217a2d3fe7cf11ced568c83d04f2cf8da9cd729cc52"
+    },
+    "tolerance_policy": {
+      "policy_id": "NSS-G2-PRECISION-CANDIDATES-20261216",
+      "status": "candidate",
+      "values": {
+        "area_conservation_tolerance_mm2": 1e-05,
+        "closure_tolerance_mm": 1e-06,
+        "coordinate_snap_grid_mm": 1e-06,
+        "curve_approximation_chord_error_mm": 0.01,
+        "endpoint_join_tolerance_mm": 1e-07,
+        "intersection_tolerance_mm": 1e-06,
+        "minimum_seam_length_mm": 0.01,
+        "semantic_edge_angle_threshold_deg": 0.15,
+        "semantic_edge_merge_window_mm": 140.0
+      },
+      "version": "0.1.0"
+    }
+  },
+  "protocol_version": "1.0",
+  "request_id": "3841f053-8aa7-5e8e-bdb0-3c8712524533",
+  "request_sha256": "317380a9ecb7827749ad6e309cfee1daffb13e9082d238c30d24384af637b02b"
+}

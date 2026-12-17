@@ -1,0 +1,50 @@
+{
+  "frozen_g0_native_compatibility": {
+    "g0_coarse_domain_area_mm2": 6000000.0,
+    "g0_native_entity_count": 4,
+    "g0_native_reader_compatibility": "PASS",
+    "g0_native_span_count": 4,
+    "g1_source_region_area_mm2": 6000000.0,
+    "generator_invoked": false,
+    "native_domain_origin_mm": [
+      0.0,
+      0.0
+    ],
+    "note": "G0 outline is a coarse native-domain scaffold; source mappings are independently re-evaluated by source_cad_ingestion and the result mapper.",
+    "project_placement_delta_mm": [
+      0.0,
+      0.0
+    ],
+    "source_project_origin_mm": [
+      0.0,
+      0.0
+    ]
+  },
+  "g3_region_native_view": {
+    "entity_count": 4,
+    "entity_handles": [
+      "2F",
+      "30",
+      "31",
+      "32"
+    ],
+    "exact_entity_subset": true,
+    "exact_source_frame": true,
+    "native_view_sha256": "1f5918abf52ece9d4e0d6d2c7dd2ceba588196dc594b49ec76be577cc57a5b4c",
+    "note": "Exact selected original entities, handles, layers, parameter domains and world coordinates; no geometry or coordinate substitution.",
+    "source_asset_sha256": "d00c37efbfe090ded55aea5dc1f4905e4146cb6c1de5747ff8788bcc7c49f6e4",
+    "span_count": 4,
+    "units": 4
+  },
+  "source_cad_ingestion_revalidation": {
+    "max_endpoint_error_mm": 0.0,
+    "max_native_chord_error_mm": 0.0,
+    "production_released": false,
+    "source_entity_count": 4,
+    "source_mapping_count": 4,
+    "source_native_re_evaluation": "PASS",
+    "source_sha256": "d00c37efbfe090ded55aea5dc1f4905e4146cb6c1de5747ff8788bcc7c49f6e4",
+    "source_span_count": 4,
+    "source_span_coverage": "PASS"
+  }
+}
