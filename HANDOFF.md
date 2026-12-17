@@ -1,4 +1,14 @@
-> **当前唯一接续 2026-12-17｜G2技术门PASS→G3**：G0/G1/G2 技术门均 PASS；active_gate=G3。G2 正式技术门由 WorkBuddy 于 2026-12-17 放行（PR #72，merge main 784d830；证据 `development/records/G2-WORKBUDDY/G2-RELEASE-EVALUATION-20261217.md/.json`）：九项生产容差批准为 `NSS-G2-PRECISION-APPROVED` v1.0（值与候选一致，未放宽）；独立 120m² 基准 `G2-BASEMARK-A-16766x7153-SEED23` 真实运行（761面/2177唯一共享缝/119.9272m²，全几何硬门 PASS，新 SHA 非历史 seed23 归档）；用户声明生产参数完整性 PASS，厂家文件字节真实性独立仍 NOT VERIFIED，且不作为通用软件技术放行前置。`g2_release.evaluate_release` decision=PASS、blockers=[]。**G2 软件范围关闭，不再追加 G2 编号。** G3 首个任务 G2-27 已完成有界真实诊断并合并（PR #73，merge e433287）：同一原始多外轮廓 DXF → 两个独立 G1 区域、两次冻结 G0 调用、组合 DXF readback PASS、原始 source digest 保持、production_released=false。当前进行中：G3-28 roadmap Phase 3 边界类别矩阵回归、G3-29 质量报告维度补齐、G3-30 禁止形态族检测门已由 PR #78 合并（merge commit c2c739e；矩阵 24 组真实 120m²×3 种子执行，矩形/曲线/L形/U形/狭长五类全通过且多种子稳定，多凹角/树池孔洞/极端长宽比三类为真实引擎边界并保留失败证据；质量报告补齐空洞检测与失败坐标，九类禁止形态全部有可执行门且阈值全部溯源冻结来源）。**G3 整门仍 NOT VERIFIED；G4 视觉、G5 施工/加工、G6 发布是独立后续门。** 不重测 ABCDE、不重复 G2 已验证内容、不改冻结 G0/G1/APP/容差/质量门槛。生产闭环遗留项仍保留但按用户裁定不阻塞 G3：① seed23 历史来源缺件保留，停止无新线索的重复搜档；② 真实供应商原件与实际荒料参数由用户在使用时输入，不预置、不猜填。
+> **当前唯一接续 2026-12-17｜G3 收尾完成 + G4 已启动**：G0/G1/G2 技术门均 PASS；active_gate=G3，G4 已开始执行（`gate_results.G4=NOT VERIFIED`）。G2 正式技术门由 WorkBuddy 于 2026-12-17 放行（PR #72，merge main 784d830）：九项生产容差批准为 `NSS-G2-PRECISION-APPROVED` v1.0（值与候选一致，未放宽）；独立 120m² 基准 `G2-BASEMARK-A-16766x7153-SEED23` 真实运行（761面/2177唯一共享缝/119.9272m²，全几何硬门 PASS）；用户声明生产参数完整性 PASS，厂家文件字节真实性独立仍 NOT VERIFIED，且不作为通用软件技术放行前置。**G2 软件范围关闭，不再追加 G2 编号。**
+>
+> **本轮（2026-12-17 晚）已合并到 main（当前 main = `dbe7d6737cafc4dbd19e295c4b97d39c8e5359aa`）**：
+> - **PR #78**（merge c2c739e）G3-28 边界类别矩阵（24 组真实 120m²×3 种子，16 通过 8 未过）、G3-29 质量报告维度（补齐空洞检测/失败坐标/尺寸分布，G1 schema 未改）、G3-30 禁止形态族检测门（九类全部有可执行门，阈值全部溯源冻结来源）。
+> - **PR #80**（merge 2b93b87）**G3-31 第一版 Windows 实机试用包**（roadmap §3.1 强制交付物，已完成）：Release `v0.1.0-trial`，资产 `Natural-Stone-Studio-0.1.0-trial.zip` **212 717 666 字节**，SHA-256 `a8e3b4a790e0844851a9f466b2f44f052e3c9d8cfa0cf14b086731942b8efb41`，**已从远端重新下载逐字节校验一致并跑通两组八项实机自检**。用户双击 `启动软件.vbs` 即用，无需安装 Python/命令行/环境。同批修复四个真实跑不通的缺陷：共享缝协调器在相邻石块已达 5-8 边上限时使整场生成失败（改为保留原几何 + 显式记录偏差，**未放宽任何阈值**）、执行超时 90 秒不足以完成真实生成（改为 900）、冻结工作进程按控制台代码页而非 UTF-8 读 stdin（清洁机中文 Windows 必现）、应用向 GBK 控制台打印单位符号会终止进程。
+> - **PR #81**（merge 548448a）G3-32 多区域/多外轮廓 CAD 接入桌面应用（此前能导入但无法生成；小型双区域实测 52 块/118 缝/12.000 m²/引擎调用 2 次）。
+> - **PR #82**（merge dbe7d67）**G4-01 五风格 120m² 正式样板**：补齐 G4 实际缺口（此前 120m² 只有 A 风格，B/C/D/E 只有 6m² 小样）。技术门 **2 PASS / 3 FAIL**（A 登记、C PASS；B/D 因 9 边石块、E 因 3 处 near 四岔 + 16 处缝交叉 FAIL），五风格施工 DXF 独立审计全 PASS；**视觉相似度未判定**（须由用户评审，机器指标不得冒充）。B/D 的 9 边已定位为**真正的几何不可行**（900s 预算重跑冻结切分仅用 19.7s 仍全败；遍历 `_try_splits` 全部 401 个候选切点：200 半块不合规、201 junction 净距、**0 被接受**），与 G0 `LARGE-SAMPLE.md` 第六节一致，属分区与拓扑层限制，**未自行改写算法**。
+>
+> **下一端入口**：完整交接快照见 `development/records/G4-WORKBUDDY/SESSION-HANDOFF-20261217-G3-G4.md`；五风格视觉对照材料见 `development/records/G4-WORKBUDDY/G4-01-FIVE-STYLE-120M2-20261217/visuals/`（每风格 `compare.png` 等比例对照 + `full.png` + `detail-1..3.png`）。
+>
+> **G3 整门仍 NOT VERIFIED；G4 视觉、G5 施工/加工、G6 发布是独立后续门。** 不重测 ABCDE、不重复 G2 已验证内容、不改冻结 G0/G1/APP/容差/质量门槛。生产闭环遗留项仍保留但按用户裁定不阻塞 G3：① seed23 历史来源缺件保留，停止无新线索的重复搜档；② 真实供应商原件与实际荒料参数由用户在使用时输入，不预置、不猜填。
 
 
 # 当前交接入口

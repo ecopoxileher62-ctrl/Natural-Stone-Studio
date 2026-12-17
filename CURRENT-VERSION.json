@@ -28,7 +28,7 @@
   "candidate_status": "G0/G1 PASS frozen; G2 technical gate PASS 2026-12-17 (nine production tolerances approved v1.0, independent 120m2 basemark actually executed with all geometry hard gates PASS, user-declared production input validated). G2-27 multi-outer source CAD deferred to G3. G3 in progress; G4 visual, G5 fabrication/construction and G6 release remain separate user/technical gates.",
   "formal_release": null,
   "active_gate": "G3",
-  "next_gate": "G2 技术门于 2026-12-17 正式 PASS（PR #72）；active_gate=G3。G3 首个任务 G2-27 多外轮廓已合并（PR #73）；当前 G3-28 roadmap Phase 3 边界类别矩阵回归执行中（Issue #74）。生产闭环遗留项按用户裁定保留但不阻塞 G3：seed23 历史来源缺件不再无新线索重复搜档；真实厂家原件与实际荒料/加工参数由用户在使用时输入，开发端不预置、不猜填，厂家资料不作为通用软件技术放行前置。G3 整门、G4 视觉、G5 施工/加工、G6 发布仍为独立后续门。",
+  "next_gate": "G2 技术门于 2026-12-17 正式 PASS（PR #72）；active_gate=G3，G4 已开始执行（G4 整门仍 NOT VERIFIED）。G3 已合并：G3-28 边界类别矩阵、G3-29 质量报告维度、G3-30 禁止形态族检测门（PR #78）；G3-31 第一版 Windows 实机试用包（PR #80，roadmap §3.1 强制交付物，已完成）—— Release v0.1.0-trial，资产 Natural-Stone-Studio-0.1.0-trial.zip 212717666 字节，SHA-256 a8e3b4a790e0844851a9f466b2f44f052e3c9d8cfa0cf14b086731942b8efb41，已从远端重新下载逐字节校验一致并跑通单区域与多区域两组八项实机自检，用户双击 启动软件.vbs 即用；G3-32 多区域/多外轮廓 CAD 接入桌面应用（PR #81）。G4 已启动：G4-01 五风格 120 平方米正式样板（PR #82）——技术门 2 PASS/3 FAIL（A、C PASS；B/D 因 9 边石块、E 因 near 四岔与缝交叉 FAIL），五风格施工 DXF 独立审计全 PASS，视觉相似度未判定（须用户评审）。当前 main = dbe7d6737cafc4dbd19e295c4b97d39c8e5359aa。生产闭环遗留项按用户裁定保留但不阻塞：seed23 历史来源缺件不再无新线索重复搜档；真实厂家原件与实际荒料/加工参数由用户在使用时输入，开发端不预置、不猜填，厂家资料不作为通用软件技术放行前置。G3 整门、G5 施工/加工、G6 发布仍为独立后续门。",
   "do_not_infer": [
     "Recovery archives are available; do not confuse restored bytes with an approved active application baseline.",
     "Do not treat 0.8.6-dev as visually accepted or production-ready.",

@@ -1,0 +1,24 @@
+{
+  "author_name": "WorkBuddy",
+  "endpoint": "WorkBuddy Windows",
+  "session_id": "NSS-WB-20261217-G4-HANDOFF-SYNC",
+  "timestamp": "2026-12-17T21:45:00+08:00",
+  "task": "G4-HANDOFF-SYNC",
+  "issue": 74,
+  "branch": "workbuddy/g4-handoff-sync-20261217",
+  "base_sha": "dbe7d6737cafc4dbd19e295c4b97d39c8e5359aa",
+  "summary": "把全部已合并成果同步到可接续状态，便于其他开发端直接接力。核实结论：本地 main 与 origin/main 完全一致（0 ahead / 0 behind），工作树干净；本轮三个工作分支（g3-windows-trial / g3-multi-region / g4-five-style-120m2）均已推送；Release v0.1.0-trial 资产 212717666 字节已从远端重新下载并逐字节校验 SHA-256 一致。历史本地分支经逐提交核实（git merge-base --is-ancestor）其内容全部已在 main 历史中，workbuddy/g0-curve-joint-20261214 虽比远端多 8 个提交但那 8 个提交全部已在 main 且 main 上的署名日志为更新版本，其余三个无远端分支（backup-before-rebase / integration/g0-stack / t2）同理仅为旧指针，无内容缺失，无需推送。本批补齐交接材料：新增 development/records/G4-WORKBUDDY/SESSION-HANDOFF-20261217-G3-G4.md 完整会话交接快照（按仓库模板逐项，含环境命令、失败样本坐标、待裁定项、下一端第一条操作与回滚方式、Release 资产哈希）；更新 HANDOFF.md 首行（原滞后在“G3-28 执行中”，现反映 G3 收尾三项 + G4-01 已完成 + 下一端入口）；更新 CURRENT-VERSION.json 的 next_gate 与 record_updated；更新 development/NEXT-ACTIONS.json：G4-01 状态说明补上剩余项边界，APP-01 状态收口为 DONE（试用包已交付并验证）。本批只改交接与状态文件，不改任何代码、证据、冻结资产或门状态。",
+  "files": [
+    "CURRENT-VERSION.json",
+    "HANDOFF.md",
+    "development/NEXT-ACTIONS.json",
+    "development/records/G4-WORKBUDDY/SESSION-HANDOFF-20261217-G3-G4.md",
+    "development/updates/G4-HANDOFF-SYNC-WorkBuddy-20261217-01.json"
+  ],
+  "validation": [
+    "python tools/verify_governance.py: PASS",
+    "git status: working tree clean after commit",
+    "git rev-list --count main..origin/main and origin/main..main: both 0"
+  ],
+  "bug_origin": "交接材料滞后（本批修复）；无代码缺陷"
+}
