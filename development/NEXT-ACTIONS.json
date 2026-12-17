@@ -335,9 +335,9 @@
       "issue": 61,
       "priority": 1,
       "gate": "G2",
-      "status": "IN PROGRESS",
+      "status": "DONE",
       "title": "解除通用诊断生成固定风格、seed及净料尺寸限制",
-      "owner_note": "ChatGPT/Chat. Request-derived native command, exact output binding, one B/44/1180×580 diagnostic attempt; no retry or new morphology work. CI pending. G2 production still NOT VERIFIED.",
+      "owner_note": "ChatGPT/Chat. Request-derived native command, exact output binding, one B/44/1180×580 diagnostic attempt; no retry or new morphology work. CI pending. G2 production still NOT VERIFIED. CI #869 49947890823 SUCCESS; B/44/1180×580 one actual invocation, 26 faces/55 seams; G1 completed, 210 tests/14 skips. Artifact permanently archived; grade target not met, production/visual NOT VERIFIED.",
       "inputs": [
         "research/g2_chatgpt/managed_g0_generation_runtime.py",
         "research/g2_chatgpt/g0_generation_runtime.py",
@@ -345,6 +345,21 @@
         "research/g2_chatgpt/test_managed_generation_admission.py"
       ],
       "done_when": "Actual nonfixed managed request executes frozen G0 once and returns valid G1 or preserves failure. No production/visual promotion; no ignored unsupported constraints."
+    },
+    {
+      "id": "G2-25-GENERATION-STONE-LIMITS",
+      "issue": 61,
+      "priority": 1,
+      "gate": "G2",
+      "status": "PENDING",
+      "title": "实际生成阶段接入可执行单块尺寸条件（非仅校验）",
+      "owner_note": "ChatGPT / Chat; user direction: lift real execution limits first. Preserve G0 frozen files; design isolated request-aware native generator adaptation with actual area/length/width/min width constraints. Do not claim G0 geometry quality for unverified runs. Plan bounded experiments first; no ABCDE re-research; do not silently drop limits; production remains blocked.",
+      "inputs": [
+        "research/g2_chatgpt/managed_g0_generation_runtime.py",
+        "development/records/G0-LIVE-REGION/curve_trial.py",
+        "development/records/G2-CHATGPT/G2-24-REQUEST-DRIVEN-GENERATION.md"
+      ],
+      "done_when": "Request-selected size limits participate in layout and candidate acceptance with real CAD and diagnostic output; bounded actual generation evidence; no relaxed hard gates or changes to frozen baseline."
     }
   ]
 }

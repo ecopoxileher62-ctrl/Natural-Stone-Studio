@@ -1,0 +1,355 @@
+{
+  "asset_manifest_sha256": "9d60f6b92118442a58492a8be8185c664b2ebc8c7c4e11bf3617802a24ce8e1a",
+  "boundary_area_mm2": 6097353.100644257,
+  "effective_seed": 44,
+  "engine": {
+    "build_sha": "a4090d8e758af39140200e134067c6ef9bea8923bc045687abf72c39316a2c3b",
+    "dependency_versions": {
+      "Pillow": "13.0.0",
+      "ezdxf": "1.4.5",
+      "jsonschema": "4.24.0",
+      "numpy": "2.2.6",
+      "rfc8785": "0.1.4",
+      "scipy": "1.15.3",
+      "shapely": "2.1.2"
+    },
+    "name": "g0-live-region-native-cad-diagnostic",
+    "version": "0.1.0"
+  },
+  "g0_area_error_mm2": 0,
+  "g0_boundary_edge_count": 46,
+  "g0_face_count": 26,
+  "g0_four_way_junctions": [],
+  "g0_grade_area": {
+    "Grade.M": 0.9385425631384067,
+    "Grade.S": 0.06145743686159348
+  },
+  "g0_local_pass": true,
+  "g0_near_junctions": [],
+  "g0_overlap_mm2": 1.862645149230957e-9,
+  "g0_shared_seam_count": 55,
+  "g0_source_compatibility": {
+    "g0_coarse_domain_area_mm2": 6106456.806808881,
+    "g0_native_entity_count": 2,
+    "g0_native_reader_compatibility": "PASS",
+    "g0_native_span_count": 5,
+    "g1_source_region_area_mm2": 6097353.100644257,
+    "generator_invoked": false,
+    "note": "G0 outline is a coarse native-domain scaffold; source mappings are independently re-evaluated by source_cad_ingestion and the result mapper.",
+    "source_project_origin_mm": [
+      0,
+      0
+    ]
+  },
+  "g1_boundary_mapping_count": 650,
+  "g1_boundary_reconciliation": {
+    "adjusted_boundary_edge_count": 46,
+    "adjusted_boundary_node_count": 46,
+    "all_shared_seam_endpoints_updated_by_canonical_node_id": true,
+    "g1_boundary_matches_request_ring": true,
+    "max_boundary_node_displacement_mm": 0.004641953057774811,
+    "method": "source-only-request-ring-node-reconciliation-v1",
+    "shared_seam_endpoint_count": 23
+  },
+  "g1_delivery_qa": "NOT VERIFIED",
+  "g1_design_qa": "NOT VERIFIED",
+  "g1_fabrication_qa": "NOT VERIFIED",
+  "g1_request_sha256": "886768c98f306e8962a21f21b540737a5e4a5885c0c0ceec91004a4069de81de",
+  "g1_result_envelope_binding": {
+    "operation": "generate",
+    "request_id": "58b0f2bb-2758-59ba-a7ce-302a15dee052",
+    "request_sha256": "886768c98f306e8962a21f21b540737a5e4a5885c0c0ceec91004a4069de81de",
+    "result_payload_sha256": "d3e1c80c00c5aae4b70be7e608d48e51e789dd0c6359ff0f1519c5c0952f9988"
+  },
+  "g1_result_payload_sha256": "d3e1c80c00c5aae4b70be7e608d48e51e789dd0c6359ff0f1519c5c0952f9988",
+  "g1_result_segment_count": 673,
+  "g1_topology": {
+    "area_mm2": 6097353.100644257,
+    "boundary_segments": 673,
+    "boundary_segments_single_owner": true,
+    "faces": 26,
+    "grade_area_conserved": true,
+    "nodes": 702,
+    "seams": 55,
+    "unique_seams_two_sided": true
+  },
+  "generator_command": [
+    "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python3",
+    "/home/runner/work/Natural-Stone-Studio/Natural-Stone-Studio/development/records/G0-LIVE-REGION/curve_trial.py",
+    "/home/runner/work/_temp/g2-17-managed/input-source.dxf",
+    "B",
+    "44",
+    "26",
+    "/home/runner/work/_temp/g2-17-managed/g0-output",
+    "--net",
+    "1180.0",
+    "580.0",
+    "--worker"
+  ],
+  "generator_elapsed_seconds": 3.994672372000025,
+  "generator_invocation_count": 1,
+  "generator_invoked": true,
+  "generator_returncode": 0,
+  "job_id": "25dcef1e-5261-59b4-b104-075579e75be0",
+  "native_curve_evidence": {
+    "boundary_edge_count": 46,
+    "native_chord_error_limit_mm": 0.005,
+    "native_chord_error_max_mm": 0.004730029498070959,
+    "native_endpoint_error_max_mm": 2.2737367544323206e-13,
+    "native_source_re_evaluation": "PASS",
+    "native_vertex_error_max_mm": 5.084229945850415e-13,
+    "numerical_chord_zero_floor_mm": 1e-10,
+    "request_mapping_count": 650,
+    "request_mapping_coverage": "PASS",
+    "result_boundary_segment_count": 673,
+    "source_span_coverage": "PASS"
+  },
+  "net_stock_mm": [
+    1180,
+    580
+  ],
+  "net_stock_source": "REQUEST_STOCK_SPEC_USABLE_NET",
+  "output_directory": "/home/runner/work/_temp/g2-17-managed",
+  "output_hashes": {
+    "asset-manifest.json": {
+      "bytes": 242,
+      "sha256": "9d60f6b92118442a58492a8be8185c664b2ebc8c7c4e11bf3617802a24ce8e1a"
+    },
+    "g0-geometry.json": {
+      "bytes": 145500,
+      "sha256": "31ecd1ebf651c8147b055c3e8090b7910e460ba081818e75a3458cbda02aeb64"
+    },
+    "g0-network.dxf": {
+      "bytes": 59513,
+      "sha256": "f823316f62a12b4b2e12d3c7bbedfe3fee51a79c3c5e0ac8a03d9689d8dc20f8"
+    },
+    "g0-report.json": {
+      "bytes": 642,
+      "sha256": "7396575f7e0f1416189d0f00f082e0d51faa76292ea97b7a7bc08a6ad3d15d98"
+    },
+    "g1-generation-request.json": {
+      "bytes": 368626,
+      "sha256": "8900b23f37a947d5c369298370305efb4911150cd318a93453942fac652138ed"
+    },
+    "g1-generation-result.json": {
+      "bytes": 966787,
+      "sha256": "5c71f5ed251c36359a725917585004cb6b9e94190002de49fac3734a69c1b80f"
+    },
+    "g1-reconciled-geometry.json": {
+      "bytes": 160959,
+      "sha256": "5d201135741a00fda656189d8a01b9f9e6abe5f128041d312d76b307e3ae6f72"
+    },
+    "g1-result-envelope.json": {
+      "bytes": 1027667,
+      "sha256": "b5416465cc9363df7a7fcf982c64c612cdf53043494cb2c5ed12e0b9b2c31a10"
+    },
+    "generator-stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "generator-stdout.txt": {
+      "bytes": 142,
+      "sha256": "a15baeb43684a7ad6a308e3ae3fedcec2a7f0cc12bd335ead450b75bc50fd8f8"
+    },
+    "input-source.dxf": {
+      "bytes": 21118,
+      "sha256": "33949a60eb1880c7c9607e057c3be3bb1e0af9722ebe224867a7f130789467bd"
+    },
+    "sample.png": {
+      "bytes": 73168,
+      "sha256": "36ffbe962a60256dc5440c9a9223b7e93ec46835caad61d71a8b4b62d6152899"
+    },
+    "source-asset-reference.json": {
+      "bytes": 512,
+      "sha256": "3f1130b5daa71aa1f4275f54ee50771eda913608f32a121d93c2a9b304404110"
+    },
+    "source-boundary-validation.json": {
+      "bytes": 936,
+      "sha256": "005da4ca83010598de2be176cd09d4444e3339480c0528c98d37b749293f94a6"
+    }
+  },
+  "piece_count": 26,
+  "piece_count_policy": "G0_STYLE_BASELINE_AREA_DENSITY_V1",
+  "production_blockers": [
+    "DIAGNOSTIC_ONLY_REQUEST",
+    "NO_PRODUCTION_STOCK_PROOF",
+    "NO_APPROVED_TOLERANCE_POLICY",
+    "SUPPLIER_DOCUMENT_NOT_VERIFIED"
+  ],
+  "production_ready": false,
+  "production_released": false,
+  "requested_seed": 44,
+  "seed_attempts": [
+    {
+      "pass": true,
+      "returncode": 0,
+      "seed": 44
+    }
+  ],
+  "source_asset": {
+    "asset_kind": "source_cad",
+    "asset_store": "NSS_MANAGED_ASSET_STORE",
+    "asset_uri": "nss-asset://g2-17/managed.dxf",
+    "media_type": "application/dxf",
+    "size_bytes": 21118,
+    "source_sha256": "33949a60eb1880c7c9607e057c3be3bb1e0af9722ebe224867a7f130789467bd"
+  },
+  "source_code_manifest": [
+    {
+      "path": "research/g2_chatgpt/native_boundary_runtime.py",
+      "sha256": "8b0a123e9c93ef0ffb6a5d4094963a8d9c839a42c4cb475550be1d586f48a949"
+    },
+    {
+      "path": "research/g2_chatgpt/g0_generation_runtime.py",
+      "sha256": "029cf831ada5748fd1bf9ff47021ef18720fa79855a7595e22ff0385ad12796f"
+    },
+    {
+      "path": "research/g2_chatgpt/managed_g0_generation_runtime.py",
+      "sha256": "00d154ba5a3559b91f9c4c1048b3dd9cff065712bee849db039faae2ae51f2fd"
+    },
+    {
+      "path": "research/g2_chatgpt/g0_execution_plan.py",
+      "sha256": "792ca5c33f66ab012ad7e36347f65a132b4ae45795483593c5d565b5c9adaade"
+    },
+    {
+      "path": "research/g2_chatgpt/source_cad_ingestion.py",
+      "sha256": "dacff8393b7f351042cca48e74faee2665974cecbed93886d00b68a85d873c88"
+    },
+    {
+      "path": "research/g2_chatgpt/vendor_asset_resolver.py",
+      "sha256": "daa6e7b569efe4a98ecd3e2e0465e770ad2d1245cb89943b053752287542f343"
+    },
+    {
+      "path": "research/g2_chatgpt/g0_bridge.py",
+      "sha256": "c87accf874baf8ac641fc0cd0eb5b2dae470a8ca5a97762aaa6d733f96996b8b"
+    },
+    {
+      "path": "development/records/G0-LIVE-REGION/curve_trial.py",
+      "sha256": "16a0b302a9aefbaf8d0f09f125018330726e3c6142b0c43f5dda32cc8698c079"
+    },
+    {
+      "path": "development/records/G0-LIVE-REGION/native.py",
+      "sha256": "50e1f18e5b2e07612a786a6ce78d8e5b8d04132150a99bb705de0bbbde865282"
+    },
+    {
+      "path": "development/records/G0-LIVE-REGION/regions.py",
+      "sha256": "7777bd63c0035c7090aa4b6911e9a432c28f096733ef18f303fda9c0a9149af7"
+    },
+    {
+      "path": "development/records/G0-LIVE-REGION/slide.py",
+      "sha256": "e8d51bf66b8a440dea76e6553144643d19bcf4ca83ba41a4c51967e7930cfda5"
+    },
+    {
+      "path": "development/records/G0-LIVE-REGION/joint_select.py",
+      "sha256": "0d3f1c50cc21483420ef56f36441745b6229eb1e364710c080e7c1bd3fc70835"
+    },
+    {
+      "path": "development/records/G0-FIVE-JUNCTIONS/five.py",
+      "sha256": "fcf9ae270fb8ca9ed67871db871d8befe9359e2bb71f0bb4a066aaed92f2247b"
+    },
+    {
+      "path": "development/records/G0-FIVE-JUNCTIONS/fit.py",
+      "sha256": "ffec1d4787ded57a0ad8d8eae2092fff12c1063132c532c7e2b0ceb48f9b9a17"
+    },
+    {
+      "path": "development/records/G0-FIVE-JUNCTIONS/envelope.py",
+      "sha256": "ed07bee4395eadd15f772701ce894477d93b0b382532a6bbbf1ef282d8d6d64c"
+    },
+    {
+      "path": "development/records/G0-FIVE-JUNCTIONS/pair.py",
+      "sha256": "529af55ef74a4f338ee469106a0317dc3bd02f4ef234d83d56071ec5b0290f5c"
+    },
+    {
+      "path": "development/records/G0-FIVE-JUNCTIONS/junctions.py",
+      "sha256": "9e131e1176c04674687688e8afb04dfa176ab5e4ddb7ee419e9832babf16bcfc"
+    },
+    {
+      "path": "development/records/G0-FIVE-JUNCTIONS/profiles.json",
+      "sha256": "b99f7576cd6496e96079e3630ae2ba2fe4fe3c719dffa4caa26a1eb89c19b410"
+    },
+    {
+      "path": "development/records/G0-FIVE-JUNCTIONS/lock.json",
+      "sha256": "70cee15edd5e96efc27171fe66a4e4007c4b7fb3f1b67d99aac590d2cdc51563"
+    },
+    {
+      "path": "development/records/AB-VISUAL-RESTORE/field_locked.py",
+      "sha256": "f1dc339a31f9b55078917d58e2403c7c6e9771f1df3c1edcdeec279c1350d771"
+    },
+    {
+      "path": "development/records/AB-VISUAL-RESTORE/field_limits.py",
+      "sha256": "228feebc6c6e7a7bd633c74f5cdc23503c9725d57a328d5499eaf1cfa10312a8"
+    },
+    {
+      "path": "development/records/AB-VISUAL-RESTORE/field_sample.py",
+      "sha256": "a0fec73f70c4af49804c8804c77bc297e814cbdf1772bc08c528efc7cf883f46"
+    },
+    {
+      "path": "development/records/AB-VISUAL-RESTORE/field_balance.py",
+      "sha256": "e256748e6c4785cb61eea5666faac0c4db1e26f100b5e5f631c5941274fbfce0"
+    },
+    {
+      "path": "development/records/AB-VISUAL-RESTORE/field_coupled.py",
+      "sha256": "5dab176fbe58f1259c8e4b9e06ba519133241ce82fa411f9d11fad3bf2c75903"
+    },
+    {
+      "path": "development/records/AB-VISUAL-RESTORE/field_generator.py",
+      "sha256": "c17c19bc5d8fd1bad226712a1a7949efb3bfb02b5a67eaeb28a08951cc4acdf4"
+    },
+    {
+      "path": "development/records/AB-VISUAL-RESTORE/field_joint.py",
+      "sha256": "2c0f5c2388f3efa8faf871f75db36306b50fefab00d3d98397c90ce66f0ef141"
+    },
+    {
+      "path": "development/records/AB-VISUAL-RESTORE/field_style.py",
+      "sha256": "b2f9edbf78b29a743d34a1d66491d582e200af0768c018af39910eebe2fe29f6"
+    },
+    {
+      "path": "development/records/AB-VISUAL-RESTORE/ring_edges.py",
+      "sha256": "ac9663c8cbe54f4f21cbe637343f1c8d9e3d014f6efda2e989309d76e6d88b2d"
+    },
+    {
+      "path": "development/records/AB-VISUAL-RESTORE/curve_machining.py",
+      "sha256": "b94a29632f879edaad2b845876cbb13d8d25d2b497e28c80371fa91574966659"
+    },
+    {
+      "path": "development/records/AB-VISUAL-RESTORE/stock_fit_continuous.py",
+      "sha256": "8e2c5d7e90084cfb8393783813b20b62befa33f74f849ec91763e53430ce8c1a"
+    },
+    {
+      "path": "development/records/AB-VISUAL-RESTORE/a-field/A-1.0.lock.json",
+      "sha256": "18453ef1fa323d5480ec209a8cbc01b18515e4c606a25b7216e470e0e4c158be"
+    },
+    {
+      "path": "development/records/G0-BOUNDARY-PROTOTYPE/prototype.py",
+      "sha256": "b2adb042e991d6153d5b36508181315be1bff8ce1584e96de6601a94bfd9f04a"
+    },
+    {
+      "path": "recovery/0.8.6/NSS-0.8.6-dev-reference-routing-fix.zip",
+      "sha256": "c1eceddf83c66579d54ba569480834c3542652e19a7ae68ea16c31da8ff677c6"
+    },
+    {
+      "path": "references/originals/A/REF-A-original.webp",
+      "sha256": "be5fdd0e020b0efdae0ac217a2d3fe7cf11ced568c83d04f2cf8da9cd729cc52"
+    }
+  ],
+  "source_image_sha256": "b0d1d9787763bc02966dd958c4c178f46a91b864f63fcd876a5af6bdaad20416",
+  "source_sha256": "33949a60eb1880c7c9607e057c3be3bb1e0af9722ebe224867a7f130789467bd",
+  "source_worker_revalidation": {
+    "max_endpoint_error_mm": 0,
+    "max_native_chord_error_mm": 0.004730029498070959,
+    "production_released": false,
+    "source_entity_count": 2,
+    "source_mapping_count": 650,
+    "source_native_re_evaluation": "PASS",
+    "source_sha256": "33949a60eb1880c7c9607e057c3be3bb1e0af9722ebe224867a7f130789467bd",
+    "source_span_count": 5,
+    "source_span_coverage": "PASS"
+  },
+  "status": "PASS_DIAGNOSTIC_SCOPE",
+  "style": "B",
+  "style_profile_id": "da6f6840-266d-5655-98ea-b0312542c05f",
+  "task": "G2-24",
+  "transport_log_sha256": "502377b59e1d63ea333e4e55624174b2cbcb6e62ba406a9a142dbc63be19c28d",
+  "transport_message_count": 5,
+  "transport_terminal_status": "completed"
+}
