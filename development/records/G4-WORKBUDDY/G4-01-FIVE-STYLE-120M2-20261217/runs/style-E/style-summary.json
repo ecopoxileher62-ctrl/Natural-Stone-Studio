@@ -1,0 +1,70 @@
+{
+  "style": "E",
+  "status": "FAIL",
+  "params": {
+    "style": "E",
+    "seed": 23,
+    "width_mm": 17889.0,
+    "height_mm": 6708.0,
+    "stone_count_target": 700,
+    "area_m2": 119.9994,
+    "accepted_case_mm": [
+      4000,
+      1500
+    ],
+    "accepted_case_stones": 35,
+    "scale_from_accepted_case": 4.472136,
+    "invocation": "single large_sample.generate(), no recover(), no seed scan",
+    "engine": "frozen G0 five-style engine (G0-FIVE-JUNCTIONS/large_sample.py)",
+    "budget_seconds": 900.0
+  },
+  "generator_local_pass": false,
+  "generator_seconds": 199.48399999999674,
+  "stones": 700,
+  "faces": null,
+  "unclosed": null,
+  "duplicate_mm": null,
+  "delta_mm2": null,
+  "failures": null,
+  "net_blocked": null,
+  "dxf_audit_pass": true,
+  "dxf_audit": {
+    "path": "D:\\02Working software\\CHATGPT\\碎拼开发工作\\NSS-support-work\\development\\records\\G4-WORKBUDDY\\G4-01-FIVE-STYLE-120M2-20261217\\runs\\style-E\\construction.dxf",
+    "units": 4,
+    "units_ok": true,
+    "layer_colours": {
+      "0A-景观主线": 4,
+      "OF-填充": 251,
+      "0F-铺装编号": 7
+    },
+    "layer_colours_ok": true,
+    "entity_counts": {
+      "0A-景观主线/LWPOLYLINE": 1,
+      "OF-填充/LWPOLYLINE": 1997,
+      "0F-铺装编号/TEXT": 700
+    },
+    "boundary_entities": 1,
+    "boundary_closed": true,
+    "seam_entities": 1997,
+    "seam_all_open": true,
+    "seam_all_single_part": true,
+    "duplicated_seams": 0,
+    "label_count": 700,
+    "labels_unique": true,
+    "faces": 716,
+    "coverage_delta_mm2": 0.0,
+    "overlap_mm2": 0.0,
+    "unclosed_mm": 0.0,
+    "dxf_audit_errors": 0,
+    "pass": true
+  },
+  "artifacts": [
+    "construction.dxf",
+    "dxf-audit.json",
+    "geometry.json",
+    "network.dxf",
+    "report.json",
+    "run-params.json",
+    "sample.png"
+  ]
+}

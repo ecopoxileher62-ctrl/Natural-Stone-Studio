@@ -1,0 +1,111 @@
+{
+ "A": {
+  "style": "A",
+  "status": "PASS",
+  "source": "accepted G2 basemark (registered, not re-run)",
+  "basemark": "G2-BASEMARK-A-16766x7153-SEED23",
+  "generator_local_pass": true,
+  "stone_count": 761,
+  "evidence": "development/records/G2-WORKBUDDY/G2-120M2-BASEMARK-20261217"
+ },
+ "B": {
+  "style": "B",
+  "status": "FAIL",
+  "generator_local_pass": false,
+  "generator_seconds": 197.34399999999732,
+  "stone_count": 521,
+  "width_mm": 11180.0,
+  "height_mm": 10733.0,
+  "area_m2": 119.995,
+  "effective_edge_histogram": {
+   "5": 37,
+   "6": 68,
+   "7": 99,
+   "8": 313,
+   "9": 4
+  },
+  "failures": {
+   "OUTSIDE_5_TO_8": 4,
+   "CIRCULAR_EDGES": 4,
+   "EFFECTIVE_WIDTH_TOO_SMALL": 1
+  },
+  "four_way": 0,
+  "near_four_way": 0,
+  "cross_or_overlap": 0,
+  "minimum_spacing": 0.3875921943347386,
+  "net_blocked": 0,
+  "dxf_audit": true,
+  "error": null
+ },
+ "C": {
+  "style": "C",
+  "status": "PASS",
+  "generator_local_pass": true,
+  "generator_seconds": 309.68799999999464,
+  "stone_count": 860,
+  "width_mm": 8944.0,
+  "height_mm": 13416.0,
+  "area_m2": 119.993,
+  "effective_edge_histogram": {
+   "5": 70,
+   "6": 158,
+   "7": 245,
+   "8": 387
+  },
+  "failures": {},
+  "four_way": 0,
+  "near_four_way": 0,
+  "cross_or_overlap": 0,
+  "minimum_spacing": 0.4596348118291395,
+  "net_blocked": 0,
+  "dxf_audit": true,
+  "error": null
+ },
+ "D": {
+  "style": "D",
+  "status": "FAIL",
+  "generator_local_pass": false,
+  "generator_seconds": 186.96800000000803,
+  "stone_count": 600,
+  "width_mm": 11180.0,
+  "height_mm": 10733.0,
+  "area_m2": 119.995,
+  "effective_edge_histogram": {
+   "5": 5,
+   "6": 30,
+   "7": 72,
+   "8": 491,
+   "9": 2
+  },
+  "failures": {
+   "OUTSIDE_5_TO_8": 2,
+   "CIRCULAR_EDGES": 2
+  },
+  "four_way": 0,
+  "near_four_way": 0,
+  "cross_or_overlap": 0,
+  "minimum_spacing": 0.4606874897124975,
+  "net_blocked": 0,
+  "dxf_audit": true,
+  "error": null
+ },
+ "E": {
+  "style": "E",
+  "status": "FAIL",
+  "generator_local_pass": false,
+  "generator_seconds": 199.48399999999674,
+  "stone_count": 700,
+  "width_mm": 17889.0,
+  "height_mm": 6708.0,
+  "area_m2": 119.999,
+  "effective_edge_histogram": {},
+  "failures": null,
+  "four_way": 0,
+  "near_four_way": 3,
+  "cross_or_overlap": 16,
+  "minimum_spacing": 0.44819391845740425,
+  "net_blocked": null,
+  "dxf_audit": true,
+  "error": "AssertionError()"
+ }
+}

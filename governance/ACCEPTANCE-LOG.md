@@ -178,3 +178,22 @@ WorkBuddy / WorkBuddy Windows / NSS-WB-20261217-G3-WINDOWS-TRIAL。Issue #62，�
 自检：`research/g2_chatgpt` 全套 303 项 OK（skipped=17）；`tests/application` 17 项 OK（skipped=1）；`tools/verify_governance.py` PASS；署名 1 份 23 路径 PASS。
 
 边界：本项只交付 G3 收尾/G4 开始的第一版实机试用包，**不替代几何 G3 技术门**；`production_released=false`，设计/加工/交付 QA 均 NOT VERIFIED，不是正式施工图。**多区域/多外轮廓原始 CAD 尚不能生成**（冻结原生读取器只接受单一连通区域），该能力已由 G2-26、G2-27 在 `research/g2_chatgpt/` 内实现但尚未接入桌面应用的区域拆分路径，属 G3 后续工作。施工编号、大样、工程统计、批量排样属 G5。G3 整门、G4 视觉、G5、G6 仍未验收；未改冻结 G0/G1/APP、ABCDE 原图、G1 schema、容差政策、质量门槛或已验收布局。
+
+
+## 2026-12-17 G4-01 ABCDE 五风格 120 m² 正式样板与等比例视觉对照（Issue #74）
+
+WorkBuddy / WorkBuddy Windows / NSS-WB-20261217-G4-FIVE-STYLE-120M2。Issue #74，基线 main `548448a42ac3da71a8b1fe52428e32c8b301dc02`，工作分支 `workbuddy/g4-five-style-120m2-20261217`。
+
+范围核对：roadmap Phase 4 要求「五种风格分别在 120 m² 正式样板及多个不同 CAD 边界上验证；输出全图和局部细节」「G4 须逐风格记录 PASS/FAIL/NOT VERIFIED；不得用 A/B 结果推定 C/D/E 通过」。仓库实际状态为 **120 m² 正式样板只有 A 风格**（G2 basemark），B/C/D/E 只有 G0 的 6 m² 小样（26/43/30/35 块），五风格在正式尺度的表现从未执行过，故本项为 G4 新增范围。
+
+实现：复用与 A 风格 basemark 同一台冻结五风格引擎 `development/records/G0-FIVE-JUNCTIONS/large_sample.py`，场地与块数按冻结已验收用例 `five.CASES` 的密度推导（每风格一次 `generate()` 调用，无 seed scan、无重试、无参数扫描、无阈值改动，预算 900 s 仅执行超时）。A 风格未重跑——其 120 m² basemark 已通过，重跑已合格样板属 roadmap 禁止的重复，登记为 A 条目。冻结文件未修改。
+
+结果（技术门 2 PASS / 3 FAIL）：A PASS（761 块，登记自已验收 basemark）；C PASS（860 块，310 s，零形态违反、零四岔、零交叉）；B FAIL（521 块，197 s，4 块有效边 9 + 1 块有效宽 112.8 mm）；D FAIL（600 块，187 s，2 块有效边 9）；E FAIL（700 块，199 s，3 处 near 四岔 + 16 处 cross_or_overlap）。五风格施工 DXF 独立审计全部 PASS。**视觉相似度未判定**：roadmap 明写目标 70%–80% 形态相似度由用户视觉评审确认，机器指标不能冒充人眼相似度。
+
+B/D 的 9 边石块根因已定位，非预算耗尽：以 900 s 预算重跑冻结 `split_overflow_stones` 实际只用 19.7 s，4 块仍全部失败；再遍历冻结 `_try_splits` 的全部 401 个候选切点逐点记录否决原因，200 个被半块不合规否决、201 个被 junction 净距否决、0 个被接受，即真正的几何不可行。这与 G0 已记录结论一致（`LARGE-SAMPLE.md` 第六节：120 m² 9 边砖「每条缝都长于 190 mm，没有任何一条能通过清理采样点变成直线」，「要降到 8 边必须合并两条缝……属于分区与拓扑层，局部选形无法解决」）。本项不改写算法、不放宽阈值，保留最小反例与失败坐标交核心裁定。
+
+视觉材料：`render_style_comparison.py` 从真实生成的 `geometry.json` 重建每块石头轮廓，输出 `full.png`（120 m² 全图）、`detail-1..3.png`（同一真实几何的三处局部）与 `compare.png`（登记原图与软件真实输出的等比例对照，比例基准为该风格已验收用例即原图物理范围；原图只做显示缩放，不裁切、不重绘、不补画；软件侧永远是真实生成几何，非预览图、非档案回放、非 mock）。实现中修正过一次真实错误：首版把两侧各自缩放到同高造成「软件输出石块更小更密」的尺度错觉，逐块核对确认块尺寸本身一致，改为同一 mm/像素后对照才成立。登记原图字节未变（`references/originals/` 零改动）。
+
+自检：五风格共 1083 s 真实执行；冻结 G0/G1/APP、ABCDE 原图零改动；无 seed scan、无重试、无阈值改动、无择优选取；失败风格保留全部失败证据与坐标。
+
+边界：本项只做技术执行与对照材料生成，不判定任何风格的视觉相似度，不代替 G4 用户视觉验收。B/D 的 9 边与 E 的缝交叉属核心几何路线（分区与拓扑层），已把最小反例、逐切点否决原因与失败坐标保留下来交 G3 核心负责人裁定。roadmap Phase 4 要求的「多个不同 CAD 边界」按风格验证尚未执行（G3-28 矩阵已在 120 m² 覆盖 8 类边界，但用的是 A 风格密度），属后续。G4 整门、G5 施工/加工、G6 发布仍未验收。
