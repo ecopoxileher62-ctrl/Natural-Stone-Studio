@@ -7,12 +7,14 @@
   "issue": 62,
   "branch": "workbuddy/g3-multi-region-20261217",
   "base_sha": "2b93b87034d9cb039fcfd5b4c9c472178c70f262",
-  "summary": "打通 G3-28 交付说明里列出的最后一个实际限制：此前桌面应用能导入多区域 CAD 但无法生成（冻结原生读取器只接受单一连通区域，报 SOURCE_TOPOLOGY_INVALID）。现接入 G2-27 已合并的冻结多外轮廓分区能力。导入侧：多外轮廓图纸的预览环改由冻结 multi_outer_source.build_multi_outer_boundaries 产生，每个外环区域用其自己的原生实体。请求侧：单一区域原生读取器拒绝时，改用冻结分区器确定该区域确切的原生实体集合（entity_handles），并逐个候选区域用既有的预览一致性检查筛选，只有一个区域吻合才接受；G1 边界仍绑定原始源摘要，不猜、不静默替换。执行侧：为每个区域写出精确选中原生实体��� native view，工作进程只重新打开本区域的实体。共享缝偏差匹配修正：工作进程在局部坐标（已减图纸原点）报告无法修复的缝，而写出的 DXF 是世界坐标，匹配前按同一原点换算，否则已报告的偏差会被误判为未知缺陷而终止运行。冻结引擎执行预算：curve_trial 写死的 38s/80s 对数百块的大场地不够（107 平方米区域需 465 块即 Shape allocation timeout），与 G3-28 同样做法在 worker 内以显式预算调用同一批冻结函数，不改冻结文件（EXECUTION_BUDGET_SECONDS=900）。实测小型双区域图（2x3000x2000 mm）在清洁环境的包内八项自检全部通过（52 块/118 缝/12.000 平方米/引擎调用 2 次，导出真实 DXF mm），单区域路径不受影响（97 块/244 缝/22.463 平方米）。测试更新：test_multiple_outer_regions_rejected_without_selection_guess 改为断言新的更强契约——多外轮廓被精确选中且只携带该区域实体，匹配不到任何区域时仍被拒绝。",
+  "summary": "打通 G3-28 交付说明里列出的最后一个实际限制：此前桌面应用能导入多区域 CAD 但无法生成（冻结原生读取器只接受单一连通区域，报 SOURCE_TOPOLOGY_INVALID）。现接入 G2-27 已合并的冻结多外轮廓分区能力。导入侧：多外轮廓图纸的预览环改由冻结 multi_outer_source.build_multi_outer_boundaries 产生，每个外环区域用其自己的原生实体。请求侧：单一区域原生读取器拒绝时，改用冻结分区器确定该区域确切的原生实体集合（entity_handles），并逐个候选区域用既有的预览一致性检查筛选，只有一个区域吻合才接受；G1 边界仍绑定原始源摘要，不猜、不静默替换。执行侧：为每个区域写出精确选中原生实体��� native view，工作进程只重新打开本区域的实体。共享缝偏差匹配修正：工作进程在局部坐标（已减图纸原点）报告无法修复的缝，而写出的 DXF 是世界坐标，匹配前按同一原点换算，否则已报告的偏差会被误判为未知缺陷而终止运行。冻结引擎执行预算：curve_trial 写死的 38s/80s 对数百块的大场地不够（107 平方米区域需 465 块即 Shape allocation timeout），与 G3-28 同样做法在 worker 内以显式预算调用同一批冻结函数，不改冻结文件（EXECUTION_BUDGET_SECONDS=900）。实测小型双区域图（2x3000x2000 mm）在清洁环境的包内八项自检全部通过（52 块/118 缝/12.000 平方米/引擎调用 2 次，导出真实 DXF mm），单区域路径不受影响（97 块/244 缝/22.463 平方米）。测试更新：test_multiple_outer_regions_rejected_without_selection_guess 改为断言新的更强契约——多外轮廓被精确选中且只携带该区域实体，匹配不到任何区域时仍被拒绝。 本批同时把试用包内的《使用说明.txt》与 G3-31 交付记录里「多区域尚不能生成」的旧表述更新为当前事实（小型多区域已可生成，极大多区域场地仍受冻结引擎密度上限），并重新发布 Release 资产：Natural-Stone-Studio-0.1.0-trial.zip，212717666 字节，SHA-256 a8e3b4a790e0844851a9f466b2f44f052e3c9d8cfa0cf14b086731942b8efb41（已从远端重新下载并逐字节校验一致，用下载回来的包跑通单区域与多区域两组八项自检）。",
   "files": [
     "CHANGELOG.md",
+    "application/build_windows_trial.py",
     "application/fixtures/two_small_regions.dxf",
     "application/nss_app/services/generation.py",
     "application/verify_trial_package.py",
+    "development/records/G3-WORKBUDDY/G3-31-WINDOWS-TRIAL-20261217/README.md",
     "development/updates/G3-32-MULTI-REGION-WorkBuddy-20261217-01.json",
     "research/g2_chatgpt/managed_g0_generation_runtime.py",
     "research/g2_chatgpt/project_g1_request_adapter.py",
@@ -26,7 +28,8 @@
     "python -m unittest discover -s tests/application -t .: 17 tests OK (skipped=1)",
     "package self test in the clean environment, single region: OVERALL PASS (97 faces/244 seams/22.463 m2)",
     "package self test in the clean environment, two regions: OVERALL PASS (52 faces/118 seams/12.000 m2, 2 engine invocations)",
-    "python tools/verify_governance.py: PASS"
+    "python tools/verify_governance.py: PASS",
+    "Release asset re-downloaded from the remote and verified byte for byte; single-region and multi-region self tests both OVERALL PASS from the downloaded package"
   ],
   "bug_origin": "G3/APP-01 真实交付缺陷修复：桌面应用导入多区域 CAD 后无法生成（冻结原生读取器只接受单一连通区域），接入 G2-27 已合并的冻结分区能力后打通；共享缝偏差匹配未做坐标帧换算，导致已报告偏差被误判为未知缺陷；冻结引擎写死的 80 秒分配超时对数百块的大场地不够，在 worker 内以显式预算调用同一批冻结函数解决。相关失败样本保留在 development/records/G3-WORKBUDDY/ 与应用真实运行证据目录，未伪装 PASS。"
 }
