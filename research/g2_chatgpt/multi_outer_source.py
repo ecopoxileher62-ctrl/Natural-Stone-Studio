@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 import json
 import uuid
+from math import floor
 
 import ezdxf
 import numpy as np
@@ -27,9 +28,12 @@ from ezdxf.lldxf.tagwriter import TagCollector
 from shapely.geometry import Polygon
 from jsonschema import Draft202012Validator, FormatChecker
 
-from fabrication_binding import make_request_envelope
+from fabrication_binding import jcs_sha256, make_request_envelope
+from precision_release import load_approved_policy
+from g0_execution_plan import G0_FIVE, STYLE_PROFILE_NAMESPACE
 from source_cad_ingestion import (
-    SourceCadIngestionError,
+    _policy_values,
+    _units,
     build_source_boundary_payload,
     verify_source_boundary_payload,
     _read_document,
@@ -100,7 +104,7 @@ def verify_region_native_view(
     source_entities = {str(entity.dxf.handle): entity for entity in source.modelspace()}
     view_entities = {str(entity.dxf.handle): entity for entity in view.modelspace()}
     wanted = set(str(handle) for handle in entity_handles)
-    if not wanted or set(view_entities) != wanted or not wanted.issubset(source_entities):
+    if len(wanted) != len(entity_handles) or not wanted or set(view_entities) != wanted or not wanted.issubset(source_entities):
         raise MultiOuterError(
             "REGION_VIEW_ENTITY_SET_MISMATCH",
             "native view entity handle set differs from the selected original handles",
@@ -118,6 +122,8 @@ def verify_region_native_view(
     entities = native.source_entities(selected)
     curves = native.collect(selected)
     if boundary_payload is not None:
+        if boundary_payload.get("source_asset_sha256") != sha256(source_bytes).hexdigest():
+            raise MultiOuterError("REGION_VIEW_SOURCE_MISMATCH", "boundary belongs to a different original DXF")
         expected_entities = sorted(
             ((item["handle"], item["entity_type"], item["layer"]) for item in boundary_payload["source_entities"])
         )
@@ -162,12 +168,13 @@ def partition_source_loops(
     source_units: str | None = None,
     unit_scale_to_mm: float | None = None,
     entity_handles: list[str] | None = None,
+    tolerance_policy: dict | None = None,
 ) -> dict:
     """Find independent outer-region groups in one original DXF.
 
     Returns, for each connected closed loop, its vertices and the set of
     native entity handles that participate. Loops are then classified into
-    outer regions and their contained holes by point-in-polygon. A handle
+    outer regions and their contained holes by strict ring containment. A handle
     shared by two groups is rejected: per-region selection must be exact.
     """
     # Read and select entities directly. _load_source_context calls
@@ -175,6 +182,8 @@ def partition_source_loops(
     # partitioning we must bypass that single-region guard and build the
     # adjacency ourselves below.
     document = _read_document(bytes(source_bytes))
+    units, scale = _units(document, source_units, unit_scale_to_mm)
+    chord, join = _policy_values(load_approved_policy() if tolerance_policy is None else tolerance_policy)
     selected = _select_entities(document, entity_handles)
     native = _native_module()
     try:
@@ -188,19 +197,29 @@ def partition_source_loops(
     segments: list[tuple[int, int, int, float, float]] = []
     neighbors: dict[int, list[int]] = {}
 
+    # Fine curve sampling must not turn endpoint joining into an O(n²) scan.
+    cells = {}
+
     def node(p: np.ndarray) -> int:
-        for i, q in enumerate(points):
-            if np.linalg.norm(p - q) < native.JOIN:
-                return i
+        x, y = floor(p[0] / join), floor(p[1] / join)
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for i in cells.get((x + dx, y + dy), ()):
+                    if np.linalg.norm(p - points[i]) < join:
+                        return i
+        cells.setdefault((x, y), []).append(len(points))
         points.append(p)
         return len(points) - 1
 
+    curved = set()
     for i, curve in enumerate(curves):
-        params = curve.samples(curve.lo, curve.hi, native.COARSE)
-        if len(params) < 5 and np.linalg.norm(curve.at(curve.lo) - curve.at(curve.hi)) < native.JOIN:
+        if curve.radius is not None or curve.control is not None:
+            curved.add(str(curve.handle))
+        params = curve.samples(curve.lo, curve.hi, chord / scale)
+        if len(params) < 5 and np.linalg.norm(curve.at(curve.lo) - curve.at(curve.hi)) * scale < join:
             params = np.linspace(curve.lo, curve.hi, 9).tolist()
         for a, b in zip(params, params[1:]):
-            u, v = node(np.asarray(curve.at(a))), node(np.asarray(curve.at(b)))
+            u, v = node(np.asarray(curve.at(a)) * scale), node(np.asarray(curve.at(b)) * scale)
             if u == v:
                 raise MultiOuterError("ZERO_SPAN", f"curve {i} produced a zero-length span")
             k = len(segments)
@@ -237,33 +256,32 @@ def partition_source_loops(
             raise MultiOuterError("LOOP_INVALID", "a source loop is not a valid positive-area polygon")
         loops.append({"ring": ring, "polygon": poly, "handles": handles, "area": float(poly.area)})
 
-    # Classify loops into outer regions + their holes by containment.
-    # A loop is a hole of the smallest containing loop that is itself an
-    # outer region (not contained by any other). Multi-parent containment
-    # between mutually disjoint outers is ambiguous and fails closed.
+    # An interior point cannot prove the whole ring is inside. Compare entire
+    # boundaries, including the possible chord deviation on either curve.
     order = sorted(range(len(loops)), key=lambda i: -loops[i]["area"])
-
-    def contained_by(i: int, j: int) -> bool:
-        # Only a strictly larger loop can contain a smaller one. Without the
-        # area guard a hole's representative point can coincide with its
-        # enclosing outer's centroid and invert the relation.
-        if i == j or loops[j]["area"] <= loops[i]["area"]:
-            return False
-        return loops[j]["polygon"].contains(loops[i]["polygon"].representative_point())
-
-    outers = [i for i in order if not any(contained_by(i, j) for j in order)]
-    for i in order:
-        parents = [o for o in outers if contained_by(i, o)]
-        if len(parents) > 1:
-            raise MultiOuterError(
-                "NESTED_OUTER_AMBIGUOUS",
-                "a loop lies inside more than one disjoint outer region",
-            )
+    parent, depth = {}, {}
+    for pos, i in enumerate(order):
+        a = loops[i]["polygon"]
+        parent[i] = None
+        for j in order[:pos]:
+            b = loops[j]["polygon"]
+            uncertainty = sum(chord for k in (i, j) if loops[k]["handles"] & curved)
+            if a.boundary.distance(b.boundary) <= uncertainty + join:
+                from shapely.ops import nearest_points
+                point, _ = nearest_points(a.boundary, b.boundary)
+                raise MultiOuterError(
+                    "RINGS_INTERSECT_OR_UNRESOLVED",
+                    f"loops {i}, {j} cross, touch or fall within chord uncertainty at {point.wkt} mm",
+                )
+            if b.contains(a):
+                parent[i] = j  # descending area, last container is the direct parent
+        depth[i] = 0 if parent[i] is None else depth[parent[i]] + 1
+    outers = [i for i in order if depth[i] % 2 == 0]
 
     regions: list[dict] = []
     for oi in sorted(outers):
         outer = loops[oi]
-        holes = sorted(hi for hi in order if hi != oi and contained_by(hi, oi))
+        holes = sorted(hi for hi in order if parent[hi] == oi)
         handles = set(outer["handles"])
         for hi in holes:
             handles |= loops[hi]["handles"]
@@ -294,7 +312,7 @@ def partition_source_loops(
     min_x, min_y = float(all_points[:, 0].min()), float(all_points[:, 1].min())
     return {
         "source_asset_sha256": sha256(bytes(source_bytes)).hexdigest(),
-        "source_units": document.units,
+        "source_units": units,
         "source_origin_mm": [min_x, min_y],
         "loop_count": len(loops),
         "loop_areas_mm2": [round(loop["area"], 6) for loop in loops],
@@ -325,6 +343,7 @@ def build_multi_outer_boundaries(
         bytes(source_bytes),
         source_units=source_units,
         unit_scale_to_mm=unit_scale_to_mm,
+        tolerance_policy=tolerance_policy,
     )
     ns = uuid.UUID(namespace) if namespace else uuid.uuid5(
         uuid.NAMESPACE_URL, "nss://g3/multi-outer-region"
@@ -341,9 +360,9 @@ def build_multi_outer_boundaries(
             origin_mm=partition["source_origin_mm"],
             entity_handles=region["entity_handles"],
         )
-        verification = verify_source_boundary_payload(bytes(source_bytes), payload)
         region_id = str(uuid.uuid5(ns, f"{partition['source_asset_sha256']}:region:{index}"))
         payload["regions"][0]["id"] = region_id
+        verification = verify_source_boundary_payload(bytes(source_bytes), payload)
         built.append({
             "region_index": index,
             "region_id": region_id,
@@ -378,32 +397,56 @@ def build_region_generate_requests(
     constraints: dict | None = None,
     execution: dict | None = None,
     seeds: list[int] | None = None,
+    project_revision: int = 1,
 ) -> dict:
     """Build one schema-valid G1 generate envelope per outer region.
 
     The boundary of every request is taken verbatim from the corresponding
     independently-bound region payload (same original source digest, own
-    entity handles, shared project frame). Style/fabrication/parameters come
-    from the caller (or the frozen valid example) and are identical across
-    regions unless the caller varies them. All requests are diagnostic_only.
+    entity handles, shared project frame). All requests are diagnostic only.
+    With no style argument the diagnostic uses registered A. Without a
+    fabrication argument there are no declared stocks or limits.
     """
     example = json.loads((G1 / "examples" / "generation-request.valid.json").read_text(encoding="utf-8"))
     req_schema = json.loads((G1 / "schemas" / "generation-request.schema.json").read_text(encoding="utf-8"))
     env_schema = json.loads((G1 / "schemas" / "engine-request-envelope.schema.json").read_text(encoding="utf-8"))
     validator = Draft202012Validator(req_schema, format_checker=FormatChecker())
     env_validator = Draft202012Validator(env_schema, format_checker=FormatChecker())
-    seeds = list(seeds) if seeds else [43] * multi_result["region_count"]
-    if len(seeds) != multi_result["region_count"]:
+    regions = multi_result["regions"]
+    if not regions or len(regions) != multi_result["region_count"]:
+        raise MultiOuterError("REGION_COUNT_MISMATCH", "expected a complete, nonempty region batch")
+    seeds = [43] * len(regions) if seeds is None else list(seeds)
+    if len(seeds) != len(regions):
         raise MultiOuterError("SEED_COUNT_MISMATCH", "one seed per region is required")
-    default_style = style or example["style"]
-    default_fab = fabrication or example["fabrication"]
-    default_params = parameters or example["parameters"]
-    default_constraints = constraints or example["constraints"]
-    default_execution = execution or example["execution"]
+    if any(type(seed) is not int for seed in seeds):
+        raise MultiOuterError("INVALID_SEED", "region seeds must be integers")
+    default_style = style
+    if style is None:
+        # The schema example has a synthetic digest that cannot resolve in G0.
+        profiles = json.loads((G0_FIVE / "profiles.json").read_text(encoding="utf-8"))
+        image_sha = profiles["A"]["sha256"].lower()
+        default_style = {
+            **example["style"], "source_image_sha256": image_sha,
+            "profile_id": str(uuid.uuid5(STYLE_PROFILE_NAMESPACE, f"g0-style-profile:{image_sha}")),
+        }
+    default_fab = {"spec_revision": 0, "stock_specs": [], "stone_limits": {}} if fabrication is None else fabrication
+    default_params = example["parameters"] if parameters is None else parameters
+    default_constraints = example["constraints"] if constraints is None else constraints
+    default_execution = example["execution"] if execution is None else execution
 
     requests = []
-    for region, seed in zip(multi_result["regions"], seeds):
+    first = regions[0]["boundary_payload"]
+    seen = set()
+    for index, (region, seed) in enumerate(zip(regions, seeds)):
         bp = region["boundary_payload"]
+        if (region["region_index"] != index or region["region_id"] in seen
+                or len(bp["regions"]) != 1 or bp["regions"][0]["id"] != region["region_id"]
+                or bp["source_asset_sha256"] != multi_result["source_asset_sha256"]
+                or bp["source_asset_sha256"] != region["source_asset_sha256"]
+                or any(bp[k] != first[k] for k in ("project_id", "boundary_revision", "source_units",
+                                                   "source_to_project_transform", "tolerance_policy"))):
+            raise MultiOuterError("REGION_BINDING_MISMATCH", f"inconsistent region at index {index}")
+        seen.add(region["region_id"])
         boundary = {
             "revision": bp["boundary_revision"],
             "source_asset_sha256": bp["source_asset_sha256"],
@@ -415,11 +458,12 @@ def build_region_generate_requests(
             "source_spans": deepcopy(bp["source_spans"]),
         }
         params = deepcopy(default_params)
-        params["seed"] = int(seed)
+        params["seed"] = seed
         params["diagnostic_only"] = True
         payload = {
             "schema_version": "1.0",
-            "project": deepcopy(example["project"]),
+            "project": {"id": bp["project_id"], "revision": project_revision,
+                        "units": "mm", "coordinate_frame": "project-local-xy"},
             "boundary": boundary,
             "style": deepcopy(default_style),
             "fabrication": deepcopy(default_fab),
@@ -435,7 +479,7 @@ def build_region_generate_requests(
             raise MultiOuterError("GENERATE_REQUEST_INVALID", f"{pointer}: {first.message}")
         request_id = str(uuid.uuid5(
             uuid.UUID("7a1e5c3d-9b02-4f18-a7d6-3e51c0b8f4a2"),
-            f"multi-outer|{region['region_id']}|{seed}",
+            "multi-outer|" + jcs_sha256(payload),
         ))
         envelope = make_request_envelope("generate", payload, request_id)
         env_errors = list(env_validator.iter_errors(envelope))
@@ -445,7 +489,7 @@ def build_region_generate_requests(
             "region_index": region["region_index"],
             "region_id": region["region_id"],
             "source_asset_sha256": region["source_asset_sha256"],
-            "seed": int(seed),
+            "seed": seed,
             "generate_request": envelope,
         })
     return {

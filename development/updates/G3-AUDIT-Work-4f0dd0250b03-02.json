@@ -1,0 +1,46 @@
+{
+  "author_name": "ChatGPT Work",
+  "endpoint": "Work",
+  "session_id": "G3-AUDIT-4f0dd0250b03",
+  "timestamp": "2026-12-17T17:13:00+08:00",
+  "task": "G3-AUDIT",
+  "issue": 75,
+  "branch": "work/g3-audit-4f0dd0250b03",
+  "base_sha": "717fbb0d6121eb442e443bc6ed9cd3936af5082d",
+  "summary": "接入实际受管生成的内部共享缝修复和 DXF 曲率回读，独立显示 G2 历史样本的产品阻塞项。",
+  "files": [
+    "development/records/G3-AUDIT/SEAMS.md",
+    "development/records/G3-AUDIT/first/region-001/network.dxf",
+    "development/records/G3-AUDIT/first/region-001/readback.json",
+    "development/records/G3-AUDIT/managed-A43.zip",
+    "development/records/G3-AUDIT/original-seams.jsonl",
+    "development/records/G3-AUDIT/replay-first-failure.log",
+    "development/records/G3-AUDIT/replay/region-001/network.dxf",
+    "development/records/G3-AUDIT/replay/region-001/readback.json",
+    "development/records/G3-AUDIT/replay/region-002/network.dxf",
+    "development/records/G3-AUDIT/replay/region-002/readback.json",
+    "development/records/G3-AUDIT/replay_seams.py",
+    "development/records/G3-AUDIT/run_managed.py",
+    "development/records/G3-AUDIT/scan_originals.py",
+    "development/records/G3-AUDIT/seam-tests.log",
+    "development/updates/G3-AUDIT-Work-4f0dd0250b03-02.json",
+    "research/g2_chatgpt/g0_generation_runtime.py",
+    "research/g2_chatgpt/g2_release.py",
+    "research/g2_chatgpt/managed_g0_generation_runtime.py",
+    "research/g2_chatgpt/shared_seam_runtime.py",
+    "research/g2_chatgpt/stone_limit_worker.py",
+    "research/g2_chatgpt/test_g2_release.py",
+    "research/g2_chatgpt/test_shared_seam_runtime.py"
+  ],
+  "validation": [
+    "#73 归档重放两区 8 条长直段降至 0，64 面、145 内缝、轮廓不变；首次失败和修复记录见 development/records/G3-AUDIT/SEAMS.md。",
+    "同一 A43 第一区真实执行一次，G1 38 面、90 缝，曲率通过，0 四岔、重叠和面积误差。",
+    "受影响模块 28 项中 23 通过、5 跳过。签名与交接关联 #75 #76。"
+  ],
+  "bug_origin": "#56 曲率规则未接入 #73 的受管生成，#72 历史 CAD 仍有 41 条纯直缝，已纳入负回归。",
+  "cost_record": {
+    "extra_paid_resources_started": false,
+    "usage_tokens_credits_cost": "平台未提供真实账单",
+    "execution": "单端，原几何重放及 1 次同 seed 小样，未重跑大样"
+  }
+}

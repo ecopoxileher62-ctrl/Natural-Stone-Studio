@@ -21,11 +21,9 @@ def _seed23():
 
 
 def _user_ok():
-    return {
-        "parameter_origin": "user_declared",
-        "user_input_completeness_status": "PASS",
-        "vendor_data_status": "NOT VERIFIED",
-    }
+    from test_user_declared_input import _declaration
+    from user_declared_input import assess_user_declared_input
+    return assess_user_declared_input(_declaration())
 
 
 class GeometryGateTests(unittest.TestCase):
@@ -62,11 +60,16 @@ class ReleaseDecisionTests(unittest.TestCase):
         return base
 
     def test_full_evidence_passes_g2(self):
-        report, audit = _seed23()
-        decision = evaluate_release(self._basemark(), report, _user_ok(), audit)
+        folder = LARGE.parents[1] / "G2-WORKBUDDY" / "G2-120M2-BASEMARK-20261217"
+        summary, report, audit = (json.loads((folder / name).read_text(encoding="utf-8"))
+                                  for name in ("basemark-summary.json", "report.json", "dxf-audit.json"))
+        decision = evaluate_release(summary, report, _user_ok(), audit)
         self.assertTrue(decision["g2_technical_pass"], decision)
         self.assertEqual(decision["decision"], "PASS")
         self.assertEqual(decision["blockers"], [])
+        self.assertFalse(decision["production_released"])
+        self.assertIn("SHARED_SEAM_QUALITY_NOT_VERIFIED", decision["product_blockers"])
+        self.assertEqual(decision["shared_seam_readback"]["failures"]["PURE_STRAIGHT_SEAM"], 41)
 
     def test_missing_user_input_blocks(self):
         report, audit = _seed23()

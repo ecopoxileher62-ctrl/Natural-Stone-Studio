@@ -1,0 +1,11 @@
+1 43 3 True {'cad_faces': 38, 'cad_delta_mm2': 0.0, 'cad_fragments': 0} {'style': 'A', 'passed': True, 'measured': 90, 'duplicate': 0, 'failures': {}, 'offending_seams': []}
+Traceback (most recent call last):
+  File "development/records/G3-AUDIT/replay_seams.py", line 52, in <module>
+    results = [replay(i, Path(sys.argv[1])) for i in (1, 2)]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "development/records/G3-AUDIT/replay_seams.py", line 29, in replay
+    edges, changes = coordinate(data["edges"], style, profile, seed, net, {})
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "research/g2_chatgpt/shared_seam_runtime.py", line 90, in coordinate
+    raise ValueError(f"Unresolved seam {idx} at {original[0]} mm: {before['failures']}")
+ValueError: Unresolved seam 56 at [718.2302865990085, 892.1079361450195] mm: ['LONG_STRAIGHT_RUN']

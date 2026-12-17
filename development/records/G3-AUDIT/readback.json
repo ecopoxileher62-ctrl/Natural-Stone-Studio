@@ -1,0 +1,72 @@
+{
+  "checks": {
+    "manifest_content": true,
+    "g2_dxf": true,
+    "g3_source": true,
+    "g3_regions": true,
+    "g3_dxf": true,
+    "g3_results": true
+  },
+  "manifests": {
+    "G2-120M2-BASEMARK-20261217": {
+      "matching": {
+        "CRLF": 7,
+        "raw": 2
+      },
+      "unmatched": []
+    },
+    "G2-27-MULTI-OUTER-DIAGNOSTIC-20261217": {
+      "matching": {
+        "CRLF": 134,
+        "raw": 44
+      },
+      "unmatched": []
+    }
+  },
+  "area_m2": 119.927198,
+  "g2_cad": {
+    "units": 4,
+    "units_ok": true,
+    "layer_colours": {
+      "0A-景观主线": 4,
+      "OF-填充": 251,
+      "0F-铺装编号": 7
+    },
+    "layer_colours_ok": true,
+    "entity_counts": {
+      "0A-景观主线/LWPOLYLINE": 1,
+      "OF-填充/LWPOLYLINE": 2177,
+      "0F-铺装编号/TEXT": 761
+    },
+    "boundary_entities": 1,
+    "boundary_closed": true,
+    "seam_entities": 2177,
+    "seam_all_open": true,
+    "seam_all_single_part": true,
+    "duplicated_seams": 0,
+    "label_count": 761,
+    "labels_unique": true,
+    "faces": 761,
+    "coverage_delta_mm2": 0.0,
+    "overlap_mm2": 0.0,
+    "unclosed_mm": 0.0,
+    "dxf_audit_errors": 0,
+    "pass": true
+  },
+  "g3_layers": {
+    "0A-景观主线": 9,
+    "OF-填充": 145
+  },
+  "g3_children": [
+    {
+      "faces": 38,
+      "seams": 90
+    },
+    {
+      "faces": 26,
+      "seams": 55
+    }
+  ],
+  "g3_hole_mm2_before": 190657.801442,
+  "g3_hole_mm2_now": 196339.114167
+}
