@@ -1,0 +1,56 @@
+{
+  "gate": "G2",
+  "decision": "PASS",
+  "g2_technical_pass": true,
+  "blockers": [],
+  "tolerance_policy": {
+    "policy_id": "NSS-G2-PRECISION-APPROVED",
+    "version": "1.0.0",
+    "status": "approved",
+    "key": [
+      "NSS-G2-PRECISION-APPROVED",
+      "1.0.0"
+    ],
+    "sha256": "37688431fb01b5f715cf612b96ee11172107cdda91043e80d410de4575762e56"
+  },
+  "user_input": {
+    "parameter_origin": "user_declared",
+    "completeness": "PASS",
+    "vendor_data_status": "NOT VERIFIED"
+  },
+  "basemark": {
+    "id": "G2-BASEMARK-A-16766x7153-SEED23",
+    "not_seed23": true,
+    "generator_local_pass": true,
+    "dxf_audit_pass": true
+  },
+  "geometry": {
+    "geometry_gates_pass": true,
+    "checks": {
+      "generator_local_pass": true,
+      "closure_zero": true,
+      "area_conservation": true,
+      "no_duplicate_seam": true,
+      "no_four_way_junction": true,
+      "effective_edges_min5": true,
+      "effective_edges_max8": true,
+      "dxf_structural_audit": true
+    },
+    "failed_gates": [],
+    "faces": 761,
+    "effective_edges_histogram": {
+      "8": 328,
+      "7": 207,
+      "6": 162,
+      "5": 64
+    },
+    "over_eight_count": 0,
+    "under_five_count": 0
+  },
+  "not_a_claim": [
+    "No visual acceptance (G4) or construction-use acceptance is claimed.",
+    "Vendor authenticity and engineering fabrication acceptance stay with the user."
+  ],
+  "evaluated_on": "2026-12-17",
+  "evaluator": "WorkBuddy / WorkBuddy Windows / NSS-WB-20261217-G2-FINAL"
+}

@@ -1,0 +1,52 @@
+{
+  "policy_id": "NSS-G2-PRECISION-APPROVED",
+  "version": "1.0.0",
+  "status": "approved",
+  "production_approved": true,
+  "approved_on": "2026-12-17",
+  "approved_by": "WorkBuddy",
+  "endpoint": "WorkBuddy Windows",
+  "session_id": "NSS-WB-20261217-G2-FINAL",
+  "supersedes": {
+    "policy_id": "NSS-G2-PRECISION-CANDIDATES-20261216",
+    "version": "0.1.0"
+  },
+  "policy_contract": "architecture/G1/GEOMETRY-CONTRACT.md",
+  "decision_record": "development/records/G2-WORKBUDDY/G2-PRECISION-ADJUDICATION-20261217.md",
+  "values": {
+    "coordinate_snap_grid_mm": 0.000001,
+    "endpoint_join_tolerance_mm": 0.0000001,
+    "curve_approximation_chord_error_mm": 0.01,
+    "closure_tolerance_mm": 0.000001,
+    "intersection_tolerance_mm": 0.000001,
+    "area_conservation_tolerance_mm2": 0.00001,
+    "semantic_edge_angle_threshold_deg": 0.15,
+    "semantic_edge_merge_window_mm": 140,
+    "minimum_seam_length_mm": 0.01
+  },
+  "approval_basis": {
+    "coordinate_snap_grid_mm": "G2 canonical topology uses exact endpoint identity, no global snapping. Value is the recorded DXF noding grid (G0-GROWTH/rim-fan/dxf-precision.json); adopted unchanged as the canonical snap grid, not applied to G1 topology.",
+    "endpoint_join_tolerance_mm": "1e-7 mm adopted from frozen G0 native curve join (G0-LIVE-REGION/native.py, CURVES.md). Independent G2-04 readback measured max endpoint error 2.73e-12 mm, five orders below the value.",
+    "curve_approximation_chord_error_mm": "0.01 mm unchanged. G2-04 four original CAD 257-point readback max 0.0099683643 mm; G2-13C four-fixture independent audit max 0.004945567 mm; G2-12 optimized request chord <= 0.005 mm. Boundary node movement stays below the same floor after adaptive request-ring subdivision.",
+    "closure_tolerance_mm": "1e-6 mm from frozen G0 boundary drift / seam readback. 120 m2 A seed23 readback reports boundary drift <= 1e-6 mm, coverage delta <= 1e-3 mm2 and overlap <= 1e-3 mm2.",
+    "intersection_tolerance_mm": "1e-6 mm. Five fixed networks (120 m2 A plus four native CAD) have zero non-adjacent edge pairs within 1e-6 mm under exact Shapely STRtree dwithin; shared canonical endpoints excluded.",
+    "area_conservation_tolerance_mm2": "1e-5 mm2 from frozen G0 regions.py local-pass gate. Four-fixture audit and 120 m2 readback report area error 0; value retained as the conservation residual ceiling.",
+    "semantic_edge_angle_threshold_deg": "0.15 deg. Corrected 12-policy full-factorial recomputation on ten immutable G0 geometries is the unique setting preserving the 5-8 genuine-edge gate on both accepted A baselines (120 m2 761/761, 61 m2 389/389).",
+    "semantic_edge_merge_window_mm": "140 mm. Same full-factorial recomputation; 140 mm with 0.15 deg is the unique candidate preserving the hard gate. Not raised or loosened.",
+    "minimum_seam_length_mm": "0.01 mm numerical degeneracy floor for the complete shared seam object between junction nodes; all fixed valid networks exceed it by orders of magnitude. Not a visual short-seam threshold."
+  },
+  "scope_and_limits": {
+    "hard_gates_unchanged": [
+      "genuine_effective_edge_count >= 5 and <= 8 (G0 circular_edges semantics)",
+      "full coverage, overlap 0, non-design holes 0, unique shared seam, closed faces, area conservation, four-way junctions 0, cross seams 0",
+      "frozen G0 profiles, originals, seed policy and geometry unchanged"
+    ],
+    "known_exceptions": [
+      "Original bulge diagnostic face id 10 has 9 circular_edges at 0.15 deg/140 mm; preserved as not promotable under the production gate, never clamped or recounted."
+    ],
+    "not_a_claim": [
+      "This policy does not approve any particular CAD source, vendor stock or fabrication run.",
+      "Approval is of the numeric tolerance policy only; geometry, visual and construction gates are evaluated independently per run."
+    ]
+  }
+}
