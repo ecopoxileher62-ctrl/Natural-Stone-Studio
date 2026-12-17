@@ -116,3 +116,18 @@ ChatGPT / ChatGPT conversation。G0 按用户确认及 PR #58/#59 完成，Issue
 ChatGPT / Chat / G2-CLOSE-FINAL-20261217，#61/#71；main 3843e577d1f578499cb5b7d0bf409ffe37a431a3，已验证候选 6608049c4c70369cedb0d4b946947b9a44d98092。依据 V2.0 及 roadmap Phase 2：G2 limited software implementation and actual desktop diagnostic integration verified; freeze this development scope instead of adding numbered rounds. G2 production gate NOT VERIFIED and G3 BLOCKED according to roadmap Phase 2: no exact historical seed23 input CAD/same-run manifest, no genuine supplier original document and authorized production evidence binding, nine tolerances not production-approved, and no true production execution. Existing app-managed source/style manifest pin is verified; supplier-binding remains incomplete. Do not substitute fabricated records, change frozen G0/G1, register unsupported tolerance, or conflate the 6.097361m² sample with formal 120m². G2-27 multi-outer deferred to G3. Current verified core CI 49958840662, real app CI 49960831941 and evidence-only CI 49961505544 all SUCCESS, actual app 17/17. Consolidate reviewed diagnostic candidate against main with PR #71; no new generator execution. #70 history reproduced in #71, #66 original branch untouched. No production release or G3 permission.
 生产闭环只处理实际缺口：① 保留 seed23 历史来源缺件，停止无新线索的重复搜档；仅接收原输入CAD及同次运行清单，任何新的独立120m²基准必须单独登记并真实运行，绝不冒充seed23。② 取得真实供应商原件与用户实际荒料规格/高度/厚度/净尺寸/锯缝和余量等，绑定到可信主机资产库；不猜填。③ 开发端用已有证据及必要的新边界/生产规模证据完成九项容差、实际生产运行与失败语义，只有证据足够才批准。资料齐备后只做针对缺项的一次集中验证，G2正式技术门PASS再进入G3；G3/G4正式120m²及后续产品硬门仍不能省略。
 不需用户技术审批；真实业务输入缺失另行澄清。只合并限定诊断候选，不晋升版本、不放行G3；保留所有生产/视觉/施工硬门。最终归档检查仅核对变化的治理/署名，等待保护分支PR合并结果。
+
+
+## 2026-12-17 G2 正式技术门验收（同端自审，WorkBuddy 接手收尾）
+WorkBuddy / WorkBuddy Windows / NSS-WB-20261217-G2-FINAL。Issue #61，基线 main `f261eef396fa13eb0a0cf2dc68523c6c34df05e2`，工作分支 `workbuddy/g2-final-closeout-20261217`。依据用户 2026-12-17 裁定（厂家参数用户实际输入、不预置、不作通用软件技术放行前置；seed23 缺件保留、独立登记新120m²基准不冒充；九项容差集中验证；WorkBuddy 自主技术放行后直入 G3）与 V2.0、roadmap Phase 2。
+
+放行三项输入（本轮全部实测）：
+1. 九项生产精度容差批准为版本化政策 `NSS-G2-PRECISION-APPROVED` / 1.0.0 / approved，值与 G2-03 证据候选完全一致，不放宽、不改硬门；依据 G2-03 12组敏感性、G2-04 四原始CAD回读、G2-13A/C 153面审计、120m²761/761与61m²389/389 全5–8边。原始bulge一个9边例外保留为不可晋升。裁定见 `development/records/G2-WORKBUDDY/G2-PRECISION-ADJUDICATION-20261217.md`。
+2. 独立 120m² 基准 `G2-BASEMARK-A-16766x7153-SEED23` 真实运行：冻结 G0 五风格 d15 引擎，A/seed23/16766×7153mm=119.9272m²，单次 generate、无seed scan、budget仅执行超时(450s)。产物全新（construction.dxf SHA 前缀366249b8≠历史0f9cc88b），非历史seed23归档、独立登记。761面/2177唯一共享缝/761编号；circular_edges 5:64/6:162/7:207/8:328全5–8；unclosed=0、delta=0、duplicate=-9.3e-10、四岔0、DXF审计pass。首次 seed20261217 默认budget82s超时失败样本已保留，仅提高执行超时、未改几何/阈值/风格/seed。见 `G2-120M2-BASEMARK-20261217/README.md`。
+3. 用户声明生产参数完整性 PASS（1200×600×100/usable1170×570×60/kerf5/allowance10/厚30/qty240/用户厂家规格/四项stone limits），缺失必填不静默猜填、2D净料超限拒绝；供应商文件字节真实性独立 NOT VERIFIED，不作软件放行前置，真实工程加工认证仍属用户。见 `research/g2_chatgpt/user_declared_input.py`。
+
+放行判定（`research/g2_chatgpt/g2_release.py::evaluate_release`，实测）：decision=PASS，g2_technical_pass=true，blockers=[]；geometry 八项硬门全true；容差政策 sha256=37688431fb01b5f715cf612b96ee11172107cdda91043e80d410de4575762e56。完整证据 `development/records/G2-WORKBUDDY/G2-RELEASE-EVALUATION-20261217.md/.json`。
+
+自检：G2 全套 237 项测试 OK（含本轮新增19项：用户参数12+放行判定7，skip14）；governance 30/30 OK；verify_governance PASS；署名覆盖见 development/updates/G2-FINAL-CLOSEOUT-WorkBuddy-20261217-01.json。
+
+裁定：G2 技术门 **PASS**，据此推进 active_gate=G3。边界：不声称 G4 逐图视觉验收、G5 施工/加工实物验收、G6 发布验收；3D切割与批量排样属G5；厂家实物裂纹色差由厂家检验。G0/G1冻结资产、ABCDE形态、原图、阈值均未改动。G3 按 roadmap Phase 3 与 G2-27（多外轮廓）推进。此为同端自审，不冒充独立复核。
