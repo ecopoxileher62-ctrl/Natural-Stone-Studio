@@ -1,0 +1,29 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-21-CHAT-20261217-CLOSE",
+  "timestamp": "2026-12-17T12:00:00+08:00",
+  "task": "G2-21 closeout and G2-22 project-to-G1 request adapter kickoff",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "base_sha": "fe72c1171b4a8baced4b511d2b0217d52092c961",
+  "issue": 61,
+  "pull_request": 70,
+  "status": "G2_21_DONE_G2_22_IN_PROGRESS",
+  "summary": "Closed G2-21 after CI #865 passed all 15 package bridge tests and full G2/governance checks. Added G2-22 as next task: deterministic .nssproj-to-G1 request mapping and G2 worker native-CAD boundary integration. No APP-01 branch writes, no G0 generation, no ABCDE, no tolerance approval.",
+  "files": [
+    "development/NEXT-ACTIONS.json",
+    "development/records/G2-CHATGPT/G2-21-NSSPROJ-ASSET-BRIDGE.md",
+    "development/records/G2-CHATGPT/G2-13F-FINAL-READINESS-MATRIX.md",
+    "HANDOFF.md",
+    "TASK-BOARD.md",
+    "development/updates/G2-21-Chat-20261217-NSSPROJ-ASSET-BRIDGE.json",
+    "development/updates/G2-21-Chat-20261217-CLOSE.json"
+  ],
+  "validation": [
+    "CI #865 49942520289 SUCCESS: 195 tests in 114.650s, 14 intentional skips; 15 package bridge tests all passed.",
+    "G1 schema, G2-12 native CAD diagnostics, governance, recovery, governance tests 30/30, attribution and uploads passed.",
+    "G2-11/G2-17 positive one-shots remained opt-in; no positive G0 generation occurred.",
+    "G2-21 is DONE as package/asset bridge only; G2 production remains NOT VERIFIED/BLOCKED.",
+    "G2-22 is IN PROGRESS; no APP-01 branch writes."
+  ]
+}

@@ -1,4 +1,4 @@
-> 2026-12-17 当前任务板：G0 #6 / PR #58/#59 PASS；G1 #44 / PR #60 Engine Port v1.0 PASS；G2 #61 由 ChatGPT / Chat 直接执行，禁止重开形态研究/ABCDE生成。G2-20 worker process adapter 已PASS（CI #862：180 tests / 93.124s / 14 skips），G2-11/G2-17正向one-shot改为opt-in；当前G2-21为严格 .nssproj → manifest-pinned G2 asset bundle bridge。APP-01 A1+A2源码在 `app/APP-01-a1-a2` / PR #66，尚未合并，Engine Port仍为Mock且保存/恢复审查问题未修；G2只读引用，不写APP路径。G2生产NOT VERIFIED，G3–G6不得提前放行。
+> 2026-12-17 当前任务板：G0 #6 / PR #58/#59 PASS；G1 #44 / PR #60 Engine Port v1.0 PASS；G2 #61 由 ChatGPT / Chat 直接执行，禁止重开形态研究/ABCDE生成。G2-20 worker process adapter 已PASS（CI #862：180 tests / 93.124s / 14 skips），G2-11/G2-17正向one-shot改为opt-in；G2-21严格 .nssproj → manifest-pinned G2 asset bundle已PASS（CI #865：195 tests / 114.650s / 14 skips，15项专项测试全过）；当前G2-22为 .nssproj → G1 request适配及worker原生CAD边界验证。APP-01 A1+A2源码在 `app/APP-01-a1-a2` / PR #66，尚未合并，Engine Port仍为Mock且保存/恢复审查问题未修；G2只读引用，不写APP路径。G2生产NOT VERIFIED，G3–G6不得提前放行。
 
 # 当前开发任务板
 
@@ -63,3 +63,6 @@ REPO-03署名要求已合入PR #16；REPO-04通用接续与源码恢复见Issue 
 
 
 2026-12-17 G2-13D archive supplement: Codex handoff and M9-07 Stage4 archives independently SHA/ZIP verified (32 and 14 DXFs respectively); no seed23 source or vendor spec found. Two other identified archives remain raw-byte inaccessible. No new production evidence; G2 NOT VERIFIED, G3 BLOCKED.
+
+
+2026-12-17 G2-21 PASS / G2-22 IN PROGRESS：G2-21 strict .nssproj bridge通过CI #865，15项专项测试全过。G2-22将项目包转换为G1请求并通过worker验证CAD边界/来源区间；仅诊断验证和生产负向拦截，不运行正向G0，不写APP-01分支。

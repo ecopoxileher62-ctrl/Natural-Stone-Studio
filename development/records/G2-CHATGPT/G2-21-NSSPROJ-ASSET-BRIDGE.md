@@ -5,7 +5,7 @@ Owner: ChatGPT / Chat
 Issue: #61  
 Branch: `chatgpt/g2-core-20261216-r2`  
 Starting head: `0ab2ae79f1389d756e74d1ea09b9859f48dac0e8`  
-Status: IMPLEMENTED / CI PENDING
+Status: **PASS — CI #865 SUCCESS**
 
 ## 1. Why this package exists
 
@@ -92,3 +92,10 @@ Overall G2 production remains **NOT VERIFIED / BLOCKED**; G3 remains **BLOCKED**
 ## 6. CI fixture correction
 
 First CI attempt #864 (`49941940236`) stopped in the G2 test step. The custom-style negative test supplied PNG bytes but the fixture metadata declared `image/webp`; the bridge correctly rejected the inconsistent file signature/media type with `ASSET_MEDIA_TYPE_MISMATCH` before reaching the expected unlearned-style profile check. This was a test fixture defect, not a package reader defect. The fixture now creates a real 1×1 PNG and declares `image/png`; an additional dedicated negative test preserves the media-type mismatch hard gate. Focused test count is now 15. Follow-up CI is pending.
+
+
+## 7. CI verification
+
+CI #865 (`49942520289`, commit `fe72c1171b4a8baced4b511d2b0217d52092c961`) **SUCCESS**. G2 suite: 195 tests in 114.650s, 14 intentional skips; all 15 `NSSProjectAssetBundleTests` passed. G1 schema validation, G2-12 ARC/SPLINE/bulge/hole native-CAD diagnostics, Governance integrity, Recovery integrity, 30 governance tests, attribution and all configured artifact uploads passed. G2-11/G2-17 positive one-shots remained opt-in and were not run.
+
+G2-21 is closed as a strict package/asset bridge milestone. It does not complete APP-01 UI integration, supplier provenance, production tolerance approval or overall G2 production readiness. Next: G2-22 project-to-G1 request adapter.

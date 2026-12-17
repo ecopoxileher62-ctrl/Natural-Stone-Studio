@@ -1,4 +1,4 @@
-> **当前唯一接续（2026-12-17）**：G0/G1冻结PASS。G2由ChatGPT/Chat直接负责，活动Draft PR #70，分支 `chatgpt/g2-core-20261216-r2`。G2-20 worker process adapter 已由CI #862 PASS（180 tests / 93.124s / 14 skips），常规CI已停止重复执行已封存的G2-11/G2-17正向one-shot；G2-12边界诊断继续。当前执行G2-21：严格读取APP-01 `.nssproj` 项目包并转换为G2 manifest-pinned asset bundle。APP-01 A1+A2源码在独立未合并分支 `app/APP-01-a1-a2` / PR #66，Engine Port仍为Mock且审查指出保存/恢复缺陷；G2只读引用，不写该分支。G2生产仍NOT VERIFIED：seed23原始CAD/同批manifest、真实厂家规格证据、可信生产资产配置、九项生产容差批准未齐；G3 BLOCKED。
+> **当前唯一接续（2026-12-17）**：G0/G1冻结PASS。G2由ChatGPT/Chat直接负责，活动Draft PR #70，分支 `chatgpt/g2-core-20261216-r2`。G2-20 worker process adapter 已由CI #862 PASS（180 tests / 93.124s / 14 skips），常规CI已停止重复执行已封存的G2-11/G2-17正向one-shot；G2-12边界诊断继续。当前执行G2-22：将已验证项目包映射为严格G1请求并通过worker验证原生CAD边界/来源区间。G2-21已PASS（CI #865：195 tests / 114.650s / 14 skips，15项专项测试全过）。此前执行G2-21：严格读取APP-01 `.nssproj` 项目包并转换为G2 manifest-pinned asset bundle。APP-01 A1+A2源码在独立未合并分支 `app/APP-01-a1-a2` / PR #66，Engine Port仍为Mock且审查指出保存/恢复缺陷；G2只读引用，不写该分支。G2生产仍NOT VERIFIED：seed23原始CAD/同批manifest、真实厂家规格证据、可信生产资产配置、九项生产容差批准未齐；G3 BLOCKED。
 
 # 当前交接入口
 
@@ -372,3 +372,9 @@ Next: G2-13 production evidence closure. Build a source-backed precision evidenc
 - G2-21 owner ChatGPT / Chat. Scope: strict read-only .nssproj package reader, verified CAD/reference asset inventory, temporary manifest-pinned NSSAssetResolver root, frozen A-E deterministic profile mapping, and explicit rejection of unverified supplier/tolerance evidence. Only `research/g2_chatgpt/**` and G2 records may be written; no APP-01 branch writes.
 - APP-01 source remains separate branch/PR #66 and mock-only; project asset kinds currently cad/reference; StockSpec does not link supplier evidence. G2-21 will not promote these metadata fields into supplier proof.
 - No G0 positive generation, no ABCDE regeneration, no tolerance approval.
+
+
+## G2-21 closeout / G2-22 start (2026-12-17)
+
+- G2-21 PASS: CI #865 `49942520289`, 195 tests / 114.650s / 14 skips; 15 strict .nssproj package bridge tests all passed; schema, G2-12 native CAD diagnostics, governance, recovery, attribution and uploads passed.
+- G2-22 current: deterministic .nssproj→G1 request adapter and G2 worker native-CAD boundary integration. Use G2-21 bundle only; source spans must be derived from original DXF via native_boundary_runtime. Verify validate_boundary and production negative request. No positive G0 generation, no ABCDE, no tolerance approval, no APP-01 writes.
