@@ -67,7 +67,7 @@ The production negative test uses the existing archived ARC generate request and
 
 ## 6. Verification
 
-CI for this commit: PENDING. Do not mark G2-20 PASS until the current-head Governance workflow completes successfully and the focused process tests pass.
+CI run #860 (`49938537333`) result: the G2 bridge regression plus G2-11/G2-12 fixed diagnostic step **PASS**, all six diagnostic evidence uploads **PASS**, and G1 schema validation **PASS**. The workflow then failed at `tools/verify_governance.py` because two `NEXT-ACTIONS.json` task inputs pointed to files that exist only on the separate APP-01 branch, not in this G2 branch checkout. This was a control-index path error, not a test/code failure. Those cross-branch paths have been removed from the local `inputs` array; their exact branch/commit/file evidence remains documented in this report and owner note. Follow-up current-head CI is pending. Do not mark G2-20 PASS until Governance, recovery, governance unit tests and attribution all complete successfully.
 
 No new G0 invocation, no ABCDE regeneration, no G1 schema modification, no production tolerance approval, and no APP-01 branch write occurred.
 

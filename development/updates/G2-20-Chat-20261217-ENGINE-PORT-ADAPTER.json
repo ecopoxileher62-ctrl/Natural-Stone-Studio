@@ -8,7 +8,7 @@
   "base_sha": "83d43319bdc442053cbaa5ecc3808ae2ad9311a4",
   "issue": 61,
   "pull_request": 70,
-  "status": "IMPLEMENTED_CI_PENDING",
+  "status": "G2_TESTS_PASS_GOVERNANCE_INPUT_FIX_PENDING",
   "summary": "Added a reusable research-only process adapter around the existing G2 NDJSON worker and six focused tests. Corrected G2-19's inaccurate statement about application source absence: APP-01 A1+A2 exists on a separate unmerged branch/PR #66, but its engine remains Mock and its review blockers remain. No app branch write, G0 positive invocation, ABCDE regeneration, G1 schema edit or tolerance approval.",
   "files": [
     "research/g2_chatgpt/g2_worker_process_adapter.py",
@@ -26,6 +26,7 @@
     "New adapter tests cover real capabilities subprocess, candidate-production fail-closed before G0 (zero invocation), unsupported operation no-fallback, invalid JCS before process start, partial host config, malformed stdout.",
     "CI for this commit pending; no pass claim until current-head run completes.",
     "APP-01 branch app/APP-01-a1-a2 @ 815342e25663b4567033a1793e0da497a4ec8002, PR #66 open/unmerged; review #6363903058 records atomic-save and asset recovery/integrity blockers.",
-    "No G0 positive generator invocation, no ABCDE regeneration, no G1 schema change, no tolerance approval, no APP-01 branch write."
+    "No G0 positive generator invocation, no ABCDE regeneration, no G1 schema change, no tolerance approval, no APP-01 branch write.",
+    "CI #860: G2 bridge regression and G2-11/G2-12 diagnostic generation step PASS; six artifact uploads PASS; G1 schema PASS. Governance failed only because NEXT-ACTIONS inputs referenced two APP-01 branch-only paths; follow-up removes those from local inputs while retaining external branch evidence."
   ]
 }
