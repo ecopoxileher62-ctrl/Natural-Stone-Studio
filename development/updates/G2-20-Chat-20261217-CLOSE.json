@@ -1,0 +1,30 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-20-CHAT-20261217-CLOSE",
+  "timestamp": "2026-12-17T10:30:00+08:00",
+  "task": "G2-20 closeout and G2-21 project asset bridge kickoff",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "base_sha": "45e45d1505613472617e37dbbe0f2c277915d1be",
+  "issue": 61,
+  "pull_request": 70,
+  "status": "G2_20_DONE_G2_21_IN_PROGRESS",
+  "summary": "Closed G2-20 after CI #862 success. Added G2-21 as the next ChatGPT-owned task: strict APP-01 .nssproj package reader to a host-pinned G2 managed asset bundle. APP-01 remains read-only/unmerged; no app branch writes. G2 production remains NOT VERIFIED.",
+  "files": [
+    "development/NEXT-ACTIONS.json",
+    "development/records/G2-CHATGPT/G2-20-ENGINE-PORT-PROCESS-ADAPTER.md",
+    "development/records/G2-CHATGPT/G2-13F-FINAL-READINESS-MATRIX.md",
+    "HANDOFF.md",
+    "TASK-BOARD.md",
+    "development/updates/G2-20-Chat-20261217-ENGINE-PORT-ADAPTER.json",
+    "development/updates/G2-20-Chat-20261217-CI-ONE-SHOT-OPT-IN.json",
+    "development/updates/G2-20-Chat-20261217-CLOSE.json"
+  ],
+  "validation": [
+    "CI #862 49940089644 SUCCESS: 180 tests in 93.124s, 14 skips.",
+    "G2-20 six adapter tests passed; G1 schema, G2-12 CAD diagnostics, governance, recovery, governance tests 30/30, attribution and uploads passed.",
+    "G2-11 positive one-shot class skipped by default (9 tests); G2-17 remains opt-in; no positive G0 generation occurred in CI #862.",
+    "G2-21 reads APP-01 .nssproj format from separate branch app/APP-01-a1-a2; only G2 research branch is writable.",
+    "Overall G2 production remains NOT VERIFIED/BLOCKED; G3 BLOCKED."
+  ]
+}

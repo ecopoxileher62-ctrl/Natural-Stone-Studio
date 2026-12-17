@@ -1,4 +1,4 @@
-> 2026-12-17 当前任务板：G0 #6 / PR #58/#59 PASS；G1 #44 / PR #60 Engine Port v1.0 PASS；G2 #61 由 ChatGPT / Chat 直接执行，禁止重开形态研究/ABCDE生成；G2-14～19已有证据，当前G2-20为G1 worker进程适配器与APP-01分支只读核验。APP-01 A1+A2源码在 `app/APP-01-a1-a2` / PR #66，尚未合并，Engine Port仍为Mock且保存/恢复审查问题未修；G2不抢写APP路径。G2生产NOT VERIFIED，G3–G6不得提前放行。
+> 2026-12-17 当前任务板：G0 #6 / PR #58/#59 PASS；G1 #44 / PR #60 Engine Port v1.0 PASS；G2 #61 由 ChatGPT / Chat 直接执行，禁止重开形态研究/ABCDE生成。G2-20 worker process adapter 已PASS（CI #862：180 tests / 93.124s / 14 skips），G2-11/G2-17正向one-shot改为opt-in；当前G2-21为严格 .nssproj → manifest-pinned G2 asset bundle bridge。APP-01 A1+A2源码在 `app/APP-01-a1-a2` / PR #66，尚未合并，Engine Port仍为Mock且保存/恢复审查问题未修；G2只读引用，不写APP路径。G2生产NOT VERIFIED，G3–G6不得提前放行。
 
 # 当前开发任务板
 

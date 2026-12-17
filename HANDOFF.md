@@ -1,4 +1,4 @@
-> **当前唯一接续（2026-12-17）**：G0/G1冻结PASS。G2由ChatGPT/Chat直接负责，活动Draft PR #70，分支 `chatgpt/g2-core-20261216-r2`。最新提交 `83d43319bdc442053cbaa5ecc3808ae2ad9311a4` 的治理CI #859 PASS（G2固定回归/诊断工件、G1 schema、治理30/30、恢复与署名均通过）。G2-14～18软件诊断范围已完成；G2-19补充档案审计完成并已纠正应用源码分支判断；当前执行G2-20：增加G1 NDJSON worker进程适配器与APP-01分支只读核验。APP-01 A1+A2源码在独立未合并分支 `app/APP-01-a1-a2` / PR #66，仍用Mock且审查指出保存/恢复缺陷；G2不写该分支。G2生产仍NOT VERIFIED：seed23原始CAD/同批manifest、真实厂家规格、可信生产资产配置、九项生产容差批准未齐；G3 BLOCKED。
+> **当前唯一接续（2026-12-17）**：G0/G1冻结PASS。G2由ChatGPT/Chat直接负责，活动Draft PR #70，分支 `chatgpt/g2-core-20261216-r2`。G2-20 worker process adapter 已由CI #862 PASS（180 tests / 93.124s / 14 skips），常规CI已停止重复执行已封存的G2-11/G2-17正向one-shot；G2-12边界诊断继续。当前执行G2-21：严格读取APP-01 `.nssproj` 项目包并转换为G2 manifest-pinned asset bundle。APP-01 A1+A2源码在独立未合并分支 `app/APP-01-a1-a2` / PR #66，Engine Port仍为Mock且审查指出保存/恢复缺陷；G2只读引用，不写该分支。G2生产仍NOT VERIFIED：seed23原始CAD/同批manifest、真实厂家规格证据、可信生产资产配置、九项生产容差批准未齐；G3 BLOCKED。
 
 # 当前交接入口
 
@@ -364,3 +364,11 @@ Next: G2-13 production evidence closure. Build a source-backed precision evidenc
 - G2-20 owner: ChatGPT / Chat; issue #61; branch `chatgpt/g2-core-20261216-r2`; no Codex/WorkBuddy delegation.
 - APP-01 A1+A2 is verified on separate branch `app/APP-01-a1-a2` @ `815342e25663b4567033a1793e0da497a4ec8002`, PR #66 open/unmerged. The app Engine Port is still a mock. Review #6363903058 blockers remain; no APP branch write in G2.
 - G2-20 adds `research/g2_chatgpt/g2_worker_process_adapter.py` and its focused process/lifecycle regression. It is research-only, diagnostic-only, and does not claim live progress/cancel or production readiness. CI result must be read from the latest commit before declaring this work package PASS.
+
+
+## 2026-12-17 G2-20 closeout / G2-21 start
+
+- G2-20 PASS: process adapter plus six focused tests; CI #861 and #862 success. Latest policy verification #862: 180 tests in 93.124s, 14 skips; G2-11/G2-17 positive one-shots opt-in only; G2-12 diagnostics retained.
+- G2-21 owner ChatGPT / Chat. Scope: strict read-only .nssproj package reader, verified CAD/reference asset inventory, temporary manifest-pinned NSSAssetResolver root, frozen A-E deterministic profile mapping, and explicit rejection of unverified supplier/tolerance evidence. Only `research/g2_chatgpt/**` and G2 records may be written; no APP-01 branch writes.
+- APP-01 source remains separate branch/PR #66 and mock-only; project asset kinds currently cad/reference; StockSpec does not link supplier evidence. G2-21 will not promote these metadata fields into supplier proof.
+- No G0 positive generation, no ABCDE regeneration, no tolerance approval.

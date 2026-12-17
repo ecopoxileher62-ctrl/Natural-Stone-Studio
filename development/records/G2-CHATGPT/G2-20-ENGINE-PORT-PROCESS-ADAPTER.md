@@ -6,7 +6,7 @@ Issue: #61
 Branch: `chatgpt/g2-core-20261216-r2`  
 Starting head: `83d43319bdc442053cbaa5ecc3808ae2ad9311a4`  
 Scope: G1 NDJSON process bridge; read-only APP-01 branch integration audit  
-Status: IMPLEMENTED / G2-20 CI #861 PASS / routine one-shot policy optimization submitted
+Status: **G2-20 PASS** — worker process adapter and routine CI one-shot policy verified by CI #862
 
 ## 1. Why this package exists
 
@@ -73,9 +73,9 @@ No new G0 invocation, no ABCDE regeneration, no G1 schema modification, no produ
 
 ## 7. Gate decision
 
-G2-20 is a worker process adapter milestone, not production readiness. Overall G2 production remains **NOT VERIFIED / BLOCKED**. G3 remains **BLOCKED**.
+G2-20 is **PASS as a worker process adapter milestone**, not production readiness. The adapter is research-side only and has not been installed in APP-01. Overall G2 production remains **NOT VERIFIED / BLOCKED**. G3 remains **BLOCKED**. Next G2 task is G2-21: strict .nssproj-to-managed-asset bridge, without writing the separate APP-01 branch.
 
 
 ## 8. Routine CI cost control
 
-The fixed G2-11 positive diagnostic one-shot has already been permanently evidenced under `development/records/G2-CHATGPT/G2-11-PASS-RUNS/49746629226/`. Re-running it on every documentation/adapter commit is unnecessary and repeatedly invokes the frozen G0 generator. The test class is now guarded by `NSS_G2_11_RUN_ONE_SHOT=1`; the Governance workflow sets it to `0` by default and changes the G2-11 artifact upload to ignore missing output. G2-17 remains opt-in-only. The four G2-12 native-CAD boundary fixtures remain in routine CI because they validate boundary/source-mapping behavior without a positive G0 generation. A follow-up CI run is required to verify the new skip policy.
+The fixed G2-11 positive diagnostic one-shot has already been permanently evidenced under `development/records/G2-CHATGPT/G2-11-PASS-RUNS/49746629226/`. Re-running it on every documentation/adapter commit is unnecessary and repeatedly invokes the frozen G0 generator. The test class is now guarded by `NSS_G2_11_RUN_ONE_SHOT=1`; the Governance workflow sets it to `0` by default and changes the G2-11 artifact upload to ignore missing output. G2-17 remains opt-in-only. The four G2-12 native-CAD boundary fixtures remain in routine CI because they validate boundary/source-mapping behavior without a positive G0 generation. CI #862 (`49940089644`, head `45e45d1505613472617e37dbbe0f2c277915d1be`) verified this policy: **SUCCESS**, 180 tests in 93.124s, 14 skips. All nine G2-11 positive one-shot class tests were skipped with the explicit opt-in message; G2-17 remained opt-in; G2-12 diagnostics and all G2-20 tests passed.
