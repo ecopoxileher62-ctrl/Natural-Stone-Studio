@@ -56,7 +56,9 @@ def _combined_dxf(root, children):
     counts={OUTER:0,JOINT:0}
     from ezdxf.lldxf.tagwriter import TagCollector
     def signature(entity):
-        writer=TagCollector(dxfversion='AC1032',optional=True)
+        # Compare canonical DXF tags: explicit default elevation/extrusion may
+        # be omitted by serialization, without changing any native geometry.
+        writer=TagCollector(dxfversion='AC1032',optional=False)
         entity.export_dxf(writer)
         return [(t.code,t.value) for t in writer.tags if t.code not in (5,330)]
     expected_geometry=[]
@@ -137,27 +139,7 @@ def generate_project_regions(requests, *, asset_resolver, output_directory):
                 raise ValueError("Unexpected child result region or release status.")
             children.append((request,folder,result))
         stage="compose"
-        for kind in ("nodes","seams","faces","boundary_segments"):
-            ids=[row["id"] for _,_,r in children for row in r["geometry"][kind]]
-            if len(set(ids))!=len(ids):
-                raise ValueError("Cross-region object ID collision: "+kind)
-        counts=_combined_dxf(root,children)
-        rows=[]
-        for request,folder,result in children:
-            geom=result["geometry"]
-            rows.append({"region_id":request["payload"]["boundary"]["regions"][0]["id"],
-                "request_sha256":request["request_sha256"],"source_asset_sha256":request["payload"]["boundary"]["source_asset_sha256"],
-                "style_profile_id":request["payload"]["style"]["profile_id"],"seed":request["payload"]["parameters"]["seed"],
-                "faces":len(geom["faces"]),"seams":len(geom["seams"]),"area_mm2":sum(f["area_mm2"] for f in geom["faces"]),
-                "result_envelope":str((folder/"g1-result-envelope.json").relative_to(root)),
-                "manifest":str((folder/"run-manifest.json").relative_to(root)),
-                "result_hash":_hash(folder/"g1-result-envelope.json")})
-        manifest={"task":"G2-26","status":"PASS_DIAGNOSTIC_SCOPE","production_released":False,"generator_invocation_count":invocation_count,
-            "regions":rows,"faces":sum(r["faces"] for r in rows),"seams":sum(r["seams"] for r in rows),
-            "area_mm2":sum(r["area_mm2"] for r in rows),"combined_dxf":_hash(root/"combined-network.dxf"),"layer_counts":counts,
-            "batch_request_file":_hash(root/"batch-requests.json")}
-        _write_json(root/"batch-manifest.json",manifest)
-        return manifest
+        return _compose_completed_children(root,children,invocation_count)
     except Exception as exc:
         # Do not expose a combined result if any child or composition failed.
         (root/"combined-network.dxf").unlink(missing_ok=True)
@@ -180,3 +162,28 @@ def generate_enabled_project_regions(bundle, *, output_directory, region_ids=Non
         raise ValueError("Select nonempty unique enabled project regions.")
     requests=[build_project_requests(bundle,rid,seed=seed)["generation_request"] for rid in ids]
     return generate_project_regions(requests,asset_resolver=bundle.asset_resolver(),output_directory=output_directory)
+
+
+def _compose_completed_children(root, children, invocation_count):
+    """Compose already completed, independently bound children; no generation."""
+    for kind in ("nodes","seams","faces","boundary_segments"):
+        ids=[row["id"] for _,_,r in children for row in r["geometry"][kind]]
+        if len(set(ids))!=len(ids):
+            raise ValueError("Cross-region object ID collision: "+kind)
+    counts=_combined_dxf(root,children)
+    rows=[]
+    for request,folder,result in children:
+        geom=result["geometry"]
+        rows.append({"region_id":request["payload"]["boundary"]["regions"][0]["id"],
+            "request_sha256":request["request_sha256"],"source_asset_sha256":request["payload"]["boundary"]["source_asset_sha256"],
+            "style_profile_id":request["payload"]["style"]["profile_id"],"seed":request["payload"]["parameters"]["seed"],
+            "faces":len(geom["faces"]),"seams":len(geom["seams"]),"area_mm2":sum(f["area_mm2"] for f in geom["faces"]),
+            "result_envelope":str((folder/"g1-result-envelope.json").relative_to(root)),
+            "manifest":str((folder/"run-manifest.json").relative_to(root)),
+            "result_hash":_hash(folder/"g1-result-envelope.json")})
+    manifest={"task":"G2-26","status":"PASS_DIAGNOSTIC_SCOPE","production_released":False,"generator_invocation_count":invocation_count,
+        "regions":rows,"faces":sum(r["faces"] for r in rows),"seams":sum(r["seams"] for r in rows),
+        "area_mm2":sum(r["area_mm2"] for r in rows),"combined_dxf":_hash(root/"combined-network.dxf"),"layer_counts":counts,
+        "batch_request_file":_hash(root/"batch-requests.json")}
+    _write_json(root/"batch-manifest.json",manifest)
+    return manifest
