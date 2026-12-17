@@ -1,0 +1,23 @@
+{
+  "author_name": "WorkBuddy",
+  "endpoint": "WorkBuddy Windows",
+  "session_id": "NSS-WB-20261217-G3-STATUS-CLOSEOUT",
+  "timestamp": "2026-12-17T18:20:00+08:00",
+  "task": "G3-TASK-STATUS-CLOSEOUT",
+  "issue": 74,
+  "branch": "workbuddy/g3-task-status-closeout-20261217",
+  "base_sha": "c2c739e9307a71a05b53a32c9ef16fbf44c9a6c0",
+  "summary": "把已合并并验证完成的三条 G3 任务从 IN PROGRESS 收口为 DONE，使 GitHub 任务清单与实际完成状态一致。G3-28 边界类别矩阵：24 组真实冻结 G0 执行（8 类×3 种子，120m²/800 块，2.76 小时），16 通过 8 未过；矩形/曲线/L形/U形/狭长(4:1) 五类各 3/3 全通过且多种子稳定，多凹角/树池孔洞/极端长宽比 三类为真实引擎边界并保留失败证据与坐标。G3-29 质量报告维度：补齐空洞检测与失败坐标（G1 schema 未改），真实 120m² 输出 761 面、覆盖差0、重叠0、空洞0、失败0、边数分布与 G2 独立基准逐项一致。G3-30 禁止形态族检测门：九类禁止形态全部有可执行门，阈值全部溯源冻结来源；在多凹角真实失败样本上与冻结引擎结论逐一对应（3 块三角形中心坐标完全一致）。本提交只改任务清单状态，不改任何代码、证据、冻结资产或门状态；G3 整门仍 NOT VERIFIED。 同步 TASK-BOARD.md 的 G3 行与 HANDOFF.md 首行的当前状态描述。",
+  "files": [
+    "HANDOFF.md",
+    "TASK-BOARD.md",
+    "development/NEXT-ACTIONS.json",
+    "development/updates/G3-TASK-STATUS-CLOSEOUT-WorkBuddy-20261217-01.json"
+  ],
+  "validation": [
+    "python tools/verify_governance.py: PASS",
+    "python -m unittest discover -s research/g2_chatgpt: 303 tests OK (skipped=17)",
+    "python -m unittest discover -s tests/governance: 30/30 OK"
+  ],
+  "bug_origin": "任务清单状态同步；无代码缺陷"
+}
