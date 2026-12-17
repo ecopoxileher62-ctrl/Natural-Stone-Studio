@@ -1,0 +1,27 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-26-CHAT-20261217",
+  "timestamp": "2026-12-17T02:09:41.926Z",
+  "task": "G2-26 interpreter isolation bug fix and failed evidence",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "base_sha": "4c3ffea0b6e65c5fd9c8ad1ca2fa9071700e8afa",
+  "issue": 61,
+  "pull_request": 70,
+  "status": "FIX_IMPLEMENTED_ACTUAL_UNVERIFIED",
+  "summary": "CI #874 / run 49956249220 FAIL at 4c3ffea0b6e65c5fd9c8ad1ca2fa9071700e8afa. 218 tests / 201 pass, 16 skipped, 1 error. First child G0 A/43 did execute once in 2.689s internal report: 39 faces, no overlap/area error/four-way, native unchanged, local_pass true. Conversion failed importing frozen regions/five/field_locked.bootstrap in the shared regression interpreter: \"Run in a fresh interpreter\". Zero completed G1 region results; second invocation never started; no combined CAD or batch success. No repeat within the predeclared experiment. Archived actual source/native output/preview/failure (12 files) development/records/G2-CHATGPT/G2-26-FIRST-ATTEMPT-failure.zip, 254412 bytes SHA256 a6658b3e1fa911eb8d9fbf083864cd76c733afd5315f72da0e73cfc7e4c70e74, Git blob 1997f2590c27566d54e9383d9fe6c58c071911fa. Root cause fixed by routing every region through existing G2WorkerProcessAdapter fresh isolated process (including conversion), resolver manifest pin and distinct output directory. No frozen changes. Unknown invocation counts on transport failure marked incomplete. AST PASS; fresh actual batch NOT VERIFIED. Next one bounded new batch after isolation fix, no repeated original failure, inspect exact CI before claim.",
+  "files": [
+    "research/g2_chatgpt/project_region_generation.py",
+    "development/NEXT-ACTIONS.json",
+    "HANDOFF.md",
+    "development/records/G2-CHATGPT/G2-26-MULTI-REGION-GENERATION.md",
+    "development/records/G2-CHATGPT/G2-26-FIRST-ATTEMPT-failure.json",
+    "development/records/G2-CHATGPT/G2-26-FIRST-ATTEMPT-failure.zip",
+    "development/updates/G2-26-Chat-20261217-ISOLATED-WORKER-FIX.json"
+  ],
+  "validation": [
+    "CI #874 FAIL; actual G0 first child local PASS, G1 conversion failed",
+    "AST fix PASS; no second positive attempt",
+    "ZIP SHA and blob verified"
+  ]
+}

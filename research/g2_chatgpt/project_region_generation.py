@@ -2,14 +2,16 @@
 from __future__ import annotations
 from hashlib import sha256
 from pathlib import Path
-from uuid import uuid4
+import os
+import json
 
 import ezdxf
 from shapely.geometry import Polygon
 from managed_g0_generation_runtime import (
-    preflight_managed_g0_generation, execute_managed_g0_generation,
+    preflight_managed_g0_generation,
 )
 from g0_generation_runtime import _write_json, G0GenerationRuntimeError
+from g2_worker_process_adapter import G2WorkerProcessAdapter, G2WorkerTransportError
 
 OUTER = "0A-景观主线"
 JOINT = "OF-填充"
@@ -101,6 +103,7 @@ def generate_project_regions(requests, *, asset_resolver, output_directory):
     _write_json(root/"batch-requests.json",requests)
     children=[]
     invocation_count=0
+    invocation_count_complete=True
     stage="preflight"
     try:
         prepared=_prepare(requests,asset_resolver)
@@ -108,10 +111,26 @@ def generate_project_regions(requests, *, asset_resolver, output_directory):
         for i,(request,region,_) in enumerate(prepared):
             folder=root/f"region-{i+1:03d}"
             try:
-                result,evidence,_=execute_managed_g0_generation(
-                    request,str(uuid4()),asset_resolver=asset_resolver,output_directory=folder)
+                # G0 report conversion imports a locked classifier that requires
+                # a fresh interpreter, as does the native generator itself.
+                env=dict(os.environ)
+                env["NSS_G2_GENERIC_OUTPUT_DIR"]=str(folder)
+                adapter=G2WorkerProcessAdapter(environment=env,
+                    asset_root=asset_resolver.root,asset_manifest_sha256=asset_resolver.manifest_sha256)
+                terminal=adapter.generate(request)
+                if terminal["status"]!="completed":
+                    error=terminal.get("error",{})
+                    raise G0GenerationRuntimeError(error.get("code","REGION_WORKER_FAILED"),
+                        error.get("message","Region worker failed."),error.get("details",{}))
+                result=terminal["payload"]
+                evidence=json.loads((folder/"run-manifest.json").read_text(encoding="utf-8"))
             except G0GenerationRuntimeError as exc:
+                if "generator_invocation_count" not in exc.details:
+                    invocation_count_complete=False
                 invocation_count+=int(exc.details.get("generator_invocation_count",0))
+                raise
+            except (G2WorkerTransportError, OSError, ValueError, KeyError):
+                invocation_count_complete=False
                 raise
             invocation_count+=evidence["generator_invocation_count"]
             if evidence["production_released"] or any(f["region_id"]!=region["id"] for f in result["geometry"]["faces"]):
@@ -144,7 +163,7 @@ def generate_project_regions(requests, *, asset_resolver, output_directory):
         (root/"combined-network.dxf").unlink(missing_ok=True)
         _write_json(root/"batch-failure.json",{"task":"G2-26","status":"FAIL","stage":stage,
             "error_code":getattr(exc,"code",type(exc).__name__),"error":str(exc),
-            "completed_children":len(children),"generator_invocation_count":invocation_count,
+            "completed_children":len(children),"generator_invocation_count":invocation_count,"generator_invocation_count_complete":invocation_count_complete,
             "production_released":False})
         raise
 
