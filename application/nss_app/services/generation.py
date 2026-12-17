@@ -54,6 +54,35 @@ def refine_native_preview(draft, raw):
     return True
 
 
+def _job_progress(directory) -> list:
+    """Read the engine's own job events from the run directory.
+
+    The engine writes ``job-messages.jsonl`` with the real progress
+    fractions of the one-shot generation. The application shows those
+    numbers; it never invents a percentage.
+    """
+    events = []
+    root = Path(directory)
+    for path in root.rglob("job-messages.jsonl"):
+        try:
+            for line in path.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                record = json.loads(line)
+                fraction = record.get("fraction")
+                if fraction is None:
+                    continue
+                events.append({
+                    "fraction": float(fraction),
+                    "stage": record.get("stage") or record.get("event") or "",
+                    "message": record.get("message") or "",
+                })
+        except (OSError, ValueError):
+            continue
+    events.sort(key=lambda item: item["fraction"])
+    return events
+
+
 class RealDiagnosticEngine:
     adapter_id = "G2-REAL-DIAGNOSTIC"
     verification = "NOT VERIFIED"
@@ -92,10 +121,28 @@ class RealDiagnosticEngine:
             if not paths:
                 raise RuntimeError("实际 CAD 无可显示几何。")
             return {"manifest": manifest, "cad": str(cad), "paths": paths,
-                    "snapshot": str(snapshot), "directory": str(root)}
+                    "snapshot": str(snapshot), "directory": str(root),
+                    "progress": _job_progress(root),
+                    "seam_deviations": _seam_deviations(root)}
         except Exception as exc:
+            details = dict(getattr(exc, "details", {}) or {})
             (root / "app-failure.json").write_text(json.dumps({
                 "status": "FAIL", "error_code": getattr(exc, "code", type(exc).__name__),
                 "message": str(exc), "production_released": False,
+                "details": details,
             }, ensure_ascii=False, indent=2), encoding="utf-8")
             raise
+
+
+def _seam_deviations(directory) -> list:
+    """Collect the shared-seam rule deviations the engine reported."""
+    deviations = []
+    root = Path(directory)
+    for path in root.rglob("run-manifest.json"):
+        try:
+            manifest = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for item in manifest.get("shared_seam_deviations") or []:
+            deviations.append(item)
+    return deviations

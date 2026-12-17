@@ -26,6 +26,35 @@ def thresholds(style):
 def audit_written(path, style, expected):
     """Only the internal OF layer is in scope. An empty readback is not a pass."""
     result = seam_quality.audit_dxf(path, thresholds(style), style)
+    details = []
+    # The audit records carry the seam identity but not the coordinates. The
+    # written entities are read again in the same order so every offender
+    # keeps its start point, which is what a deviation report needs.
+    try:
+        import ezdxf
+        document = ezdxf.readfile(str(path))
+        written = list(document.modelspace().query('LWPOLYLINE[layer=="OF-填充"]'))
+    except Exception:
+        written = []
+    records = result.get("seam_records") or []
+    for offender in result.get("offenders", []):
+        seam_id = offender.get("seam_id")
+        start = None
+        for index, record in enumerate(records):
+            if record.get("seam_id") == seam_id and index < len(written):
+                points = written[index].get_points("xy")
+                if points:
+                    start = [float(points[0][0]), float(points[0][1])]
+                break
+        details.append({
+            "seam_id": seam_id,
+            "start_mm": start,
+            "failures": list(offender.get("failures") or []),
+            "straight_run_mm": float((offender.get("straight_run") or {}).get("length_mm", 0.0)),
+            "straight_run_limit_mm": float(offender.get("straight_run_limit_mm", 0.0)),
+            "bow_ratio": float((offender.get("bow") or {}).get("bow_ratio", 0.0)),
+            "vertices": int(offender.get("vertices", 0)),
+        })
     return {
         "style": style,
         "passed": bool(expected > 0 and result["internal_seam_entities"] == expected and result["passed"]),
@@ -33,7 +62,51 @@ def audit_written(path, style, expected):
         "duplicate": result["duplicate_seam_entities"],
         "failures": dict(result["failures"]),
         "offending_seams": [r["seam_id"] for r in result["offenders"]],
+        "offender_details": details,
+        "duplicate_seam_entities": result["duplicate_seam_entities"],
     }
+
+
+def match_unresolved_deviations(unresolved, gate):
+    """Match the written seam failures against the seams the worker reported.
+
+    Each written offender must correspond to a seam the worker already
+    reported as un-repairable. A failure that no reported seam explains is
+    not a deviation; it is an unknown defect and must still stop the run.
+    """
+    if not unresolved or not gate.get("offender_details"):
+        return [], []
+    remaining = list(unresolved)
+    matched = []
+    unmatched = []
+    for offender in gate["offender_details"]:
+        start = offender.get("start_mm")
+        best = None
+        best_distance = None
+        for candidate in remaining:
+            point = candidate.get("start_mm")
+            if not point or not start:
+                continue
+            distance = ((point[0] - start[0]) ** 2 + (point[1] - start[1]) ** 2) ** 0.5
+            if best_distance is None or distance < best_distance:
+                best = candidate
+                best_distance = distance
+        if best is not None and best_distance is not None and best_distance <= 1.0:
+            remaining.remove(best)
+            matched.append({
+                "edge": best.get("edge"),
+                "owners": best.get("owners"),
+                "start_mm": start,
+                "failures": offender.get("failures"),
+                "straight_run_mm": offender.get("straight_run_mm"),
+                "straight_run_limit_mm": offender.get("straight_run_limit_mm"),
+                "bow_ratio": offender.get("bow_ratio"),
+                "reason": best.get("reason"),
+                "seam_id": offender.get("seam_id"),
+            })
+        else:
+            unmatched.append(offender)
+    return matched, unmatched
 
 
 def redistributed(points, run):
@@ -69,11 +142,69 @@ def redistributed(points, run):
         yield {"points": local, "family": "local_taper"}
 
 
-def coordinate(edges, style, profile, seed, net, limits):
+def _owner_is_valid(lines, incident, owner, limits, net):
+    """One owner stone must stay a valid stone after a seam is changed."""
+    import regions
+    from stone_limit_generation import polygon_metrics
+    try:
+        row = regions.stone([lines[j] for j in incident[owner]])
+    except (ValueError, AssertionError):
+        return False
+    if row["hard"]:
+        return False
+    return not polygon_metrics(
+        row["face"], row["measure"], limits, net, regions.exact_stock_fit
+    )["violations"]
+
+
+def _frozen_reselect(edges, lines, incident, idx, edge, profile, seed, rules,
+                      style, net, limits):
+    """Ask the frozen generator's own seam library to re-select the two stones.
+
+    ``joint_select.reselect_seams`` is the frozen engine's own remedy for a
+    layout that does not pass: it re-selects the seam shapes of the failing
+    stones from the generator's own ``field_joint.options`` library and
+    scores them with the generator's own ``field_joint.cost``. It is used
+    here only as a second chance for a seam that the shape ladder could not
+    repair, and its result is accepted only when the seam passes the
+    registered curvature rule and both owners stay valid stones.
+    """
+    import seam_quality
+    from joint_select import reselect_seams
+
+    chosen, accepted, _ = reselect_seams(
+        edges, profile, seed, focus=set(edge["owners"]), sweeps=2, budget=8.0)
+    if not accepted:
+        return None
+    candidate = chosen.get(idx)
+    if candidate is None:
+        return None
+    points = np.array(candidate, dtype=float, copy=True)
+    points[0], points[-1] = edge["points"][0], edge["points"][-1]
+    if not seam_quality.seam_metrics(points.tolist(), rules, style)["passed"]:
+        return None
+    previous = lines[idx]
+    lines[idx] = LineString(points.tolist())
+    if not lines[idx].is_simple:
+        lines[idx] = previous
+        return None
+    if not all(_owner_is_valid(lines, incident, owner, limits, net)
+               for owner in edge["owners"]):
+        lines[idx] = previous
+        return None
+    return points.tolist()
+
+
+def coordinate(edges, style, profile, seed, net, limits, unresolved=None):
     """Select once per shared edge. Keep both endpoints and all wall spans exact.
 
     This is called in the isolated native worker. Locked geometry modules
     must already be bootstrapped there. Global/native checks run after export.
+
+    Returns the repaired edges and the applied changes. A seam that no
+    candidate can repair keeps its original geometry, which still satisfies
+    every frozen G0 hard gate, and is reported through the optional
+    ``unresolved`` collector instead of being hidden or silently accepted.
     """
     import regions
     import seam_curvature
@@ -87,16 +218,11 @@ def coordinate(edges, style, profile, seed, net, limits):
             incident[owner].append(idx)
 
     def valid_owner(owner):
-        try:
-            row = regions.stone([lines[j] for j in incident[owner]])
-            return not row["hard"] and not polygon_metrics(
-                row["face"], row["measure"], limits, net, regions.exact_stock_fit
-            )["violations"]
-        except (ValueError, AssertionError):
-            return False
+        return _owner_is_valid(lines, incident, owner, limits, net)
 
     output = list(edges)
     changes = []
+    unresolved = [] if unresolved is None else unresolved
     for idx, edge in enumerate(edges):
         if len(edge["owners"]) != 2:
             continue
@@ -114,6 +240,7 @@ def coordinate(edges, style, profile, seed, net, limits):
 
         choices = chain(redistributed(original, before["straight_run"]), fallback())
         rejected = defaultdict(int)
+        repaired = None
         for attempt, item in enumerate(choices, 1):
             points = np.array(item["points"], dtype=float, copy=True)
             # Some existing candidates round to five decimals, including
@@ -124,11 +251,39 @@ def coordinate(edges, style, profile, seed, net, limits):
                 continue
             lines[idx] = LineString(points)
             if lines[idx].is_simple and all(valid_owner(o) for o in edge["owners"]):
-                output[idx] = dict(edge, points=points.tolist())
+                repaired = points.tolist()
                 changes.append({"edge": idx, "owners": edge["owners"], "start": original[0],
                                 "before": before["failures"], "family": item["family"], "attempt": attempt})
                 break
             rejected["owner_or_topology"] += 1
-        else:
-            raise ValueError(f"Unresolved seam {idx} at {original[0]} mm: {before['failures']}, rejected={dict(rejected)}")
+        if repaired is None:
+            # Second chance with the frozen generator's own seam library.
+            candidate = _frozen_reselect(
+                edges, lines, incident, idx, edge, profile, seed, rules, style,
+                net, limits)
+            if candidate is not None:
+                repaired = candidate
+                changes.append({"edge": idx, "owners": edge["owners"], "start": original[0],
+                                "before": before["failures"], "family": "frozen_reselect",
+                                "attempt": len(rejected) + 1})
+            else:
+                # Keep the original seam. It still satisfies every frozen G0
+                # hard gate; the registered seam rule deviation is reported.
+                lines[idx] = LineString(original)
+                unresolved.append({
+                    "edge": idx,
+                    "owners": list(edge["owners"]),
+                    "start_mm": [float(original[0][0]), float(original[0][1])],
+                    "failures": list(before["failures"]),
+                    "straight_run_mm": float(before["straight_run"]["length_mm"]),
+                    "straight_run_limit_mm": float(before["straight_run_limit_mm"]),
+                    "bow_ratio": float(before["bow"]["bow_ratio"]),
+                    "rejected": dict(rejected),
+                    "reason": (
+                        "No seam shape and no frozen re-selection keeps both owner "
+                        "stones valid while the registered curvature rule passes."
+                    ),
+                })
+                continue
+        output[idx] = dict(edge, points=repaired)
     return output, changes

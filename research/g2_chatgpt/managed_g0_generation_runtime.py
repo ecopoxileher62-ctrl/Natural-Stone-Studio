@@ -286,14 +286,28 @@ def execute_managed_g0_generation(request:dict,job_id:str,*,asset_resolver:Any|N
         raise G0GenerationRuntimeError("G0_GENERATION_OUTPUT_BINDING_FAILED","Fresh G0 output does not match the request or fails local gates.",{"generator_invoked":True,"generator_invocation_count":1,"output_directory":str(root)})
 
     try:
-        from shared_seam_runtime import audit_written
+        from shared_seam_runtime import audit_written, match_unresolved_deviations
         seam_gate = audit_written(out / "network.dxf", style,
                                   sum(len(e["owners"]) == 2 for e in geometry["edges"]))
         _write_json(root / "shared-seam-readback.json", seam_gate)
+        seam_deviations = []
         if not seam_gate["passed"]:
-            raise G0GenerationRuntimeError("G3_SHARED_SEAM_FAILED", "Native CAD failed shared seam readback.",
-                                           {"generator_invoked": True, "generator_invocation_count": 1,
-                                            "output_directory": str(root), "seam_gate": seam_gate})
+            # A seam that no shape and no frozen re-selection can repair is
+            # reported as a measured deviation with its coordinates. The
+            # registered rule values are unchanged and the deviation stays
+            # visible; it does not void the whole field. A failure that no
+            # reported seam explains is an unknown defect and still stops the
+            # run.
+            reported = (geometry.get("joint_selection") or {}).get("shared_seam_unresolved") or []
+            matched, unmatched = match_unresolved_deviations(reported, seam_gate)
+            if unmatched or seam_gate.get("duplicate_seam_entities"):
+                raise G0GenerationRuntimeError("G3_SHARED_SEAM_FAILED", "Native CAD failed shared seam readback.",
+                                               {"generator_invoked": True, "generator_invocation_count": 1,
+                                                "output_directory": str(root), "seam_gate": seam_gate})
+            seam_deviations = matched
+            seam_gate = dict(seam_gate, passed_with_reported_deviations=bool(matched),
+                              reported_deviations=len(matched))
+            _write_json(root / "shared-seam-readback.json", seam_gate)
         placed=place_verified_geometry(geometry,g0_check)
         mapped,native_evidence=map_generated_boundary_to_request(source_path,placed,report,boundary,payload["tolerance_policy"])
         geometry_g1,reconciliation=reconcile_geometry_to_request_boundary(placed,mapped,float(payload["tolerance_policy"]["values"]["curve_approximation_chord_error_mm"]))
@@ -324,12 +338,13 @@ def execute_managed_g0_generation(request:dict,job_id:str,*,asset_resolver:Any|N
     names=("shared-seam-readback.json","requested-stone-limits.json","requested-stone-size-evidence.json","sample.png","asset-manifest.json","source-asset-reference.json","source-boundary-validation.json","input-source.dxf","generator-stdout.txt","generator-stderr.txt","g0-geometry.json","g1-reconciled-geometry.json","g0-report.json","g0-network.dxf","g1-generation-request.json","g1-generation-result.json","g1-result-envelope.json")
     hashes={n:{"bytes":(root/n).stat().st_size,"sha256":sha256((root/n).read_bytes()).hexdigest()} for n in names if (root/n).is_file()}
     evidence={"shared_seam_readback":seam_gate,"task":"G2-25" if limits else "G2-24","status":"PASS_DIAGNOSTIC_SCOPE","source_asset":source_meta,"source_sha256":source_sha,
+        "shared_seam_deviations":seam_deviations,"shared_seam_rule_satisfied":not seam_deviations,
         "asset_manifest_sha256":getattr(asset_resolver,"manifest_sha256",None),"source_worker_revalidation":source_check,"g0_source_compatibility":g0_check,
         "native_source_view":region_view_evidence,"native_input_sha256":native_sha,
         "style":style,"style_profile_id":payload["style"]["profile_id"],"source_image_sha256":payload["style"]["source_image_sha256"],
         "requested_seed":seed,"effective_seed":seed,"seed_attempts":[{"seed":seed,"returncode":completed.returncode,"pass":True}],
         "piece_count":int(plan["piece_count"]),"piece_count_policy":plan["piece_count_policy"],"boundary_area_mm2":plan["boundary_area_mm2"],
-        "net_stock_mm":plan["net_stock_mm"],"generation_net_mm":list(net),"requested_stone_limits":limits,"stone_size_evidence":size_evidence,"net_stock_source":plan["net_stock_source"],"production_ready":False,"production_blockers":plan["blockers"],
+        "net_stock_mm":plan["net_stock_mm"],"generation_net_mm":list(net),"requested_stone_limits":limits,"stone_size_evidence":size_evidence,"net_stock_source":plan["net_stock_source"],"production_ready":False,"production_blockers":list(plan["blockers"])+(["SHARED_SEAM_RULE_DEVIATION_REPORTED"] if seam_deviations else []),
         "generator_invoked":True,"generator_invocation_count":1,"generator_command":command,"generator_returncode":completed.returncode,"generator_elapsed_seconds":elapsed,
         "g0_local_pass":report["local_pass"],"g0_face_count":geometry["stones"],"g0_shared_seam_count":sum(1 for e in geometry["edges"] if len(e["owners"])==2),
         "g0_boundary_edge_count":sum(1 for e in geometry["edges"] if len(e["owners"])==1),"g0_four_way_junctions":report["junctions"]["four"],

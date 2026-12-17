@@ -713,18 +713,40 @@ def _configured_asset_resolver():
 
 
 def serve() -> None:
-    """Serve newline-delimited G1 request envelopes on stdin/stdout."""
+    """Serve newline-delimited G1 request envelopes on stdin/stdout.
+
+    The protocol is UTF-8. The console code page of a Chinese Windows
+    installation is GBK, not UTF-8, so both directions are read and written
+    as explicit UTF-8 bytes instead of the locale encoding. Reading the
+    request with the code page produced a worker that could not read its own
+    input at all.
+    """
     asset_resolver = _configured_asset_resolver()
-    for line in sys.stdin:
+    stdin = getattr(sys.stdin, "buffer", sys.stdin)
+    stdout = getattr(sys.stdout, "buffer", sys.stdout)
+
+    def emit(payload: dict, stream=None) -> None:
+        target = stream if stream is not None else stdout
+        data = (json.dumps(payload, separators=(",", ":"), ensure_ascii=False,
+                           allow_nan=False) + "\n").encode("utf-8")
+        target.write(data)
+        target.flush()
+
+    for raw in stdin:
+        if isinstance(raw, bytes):
+            line = raw.decode("utf-8", errors="replace")
+        else:
+            line = raw
         if not line.strip():
             continue
         try:
             request = json.loads(line)
             messages = handle_transport_request(request, asset_resolver=asset_resolver)
             for message in messages:
-                print(json.dumps(message, separators=(",", ":"), ensure_ascii=False, allow_nan=False), flush=True)
+                emit(message)
         except Exception as exc:
-            print(json.dumps({"worker_error": str(exc)}, ensure_ascii=False), file=sys.stderr, flush=True)
+            emit({"worker_error": str(exc)},
+                 getattr(sys.stderr, "buffer", sys.stderr))
 
 
 if __name__ == "__main__":
