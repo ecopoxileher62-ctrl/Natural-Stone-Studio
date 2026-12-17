@@ -384,3 +384,8 @@ G2-22 implementation submitted: project_g1_request_adapter.py and nine focused t
 
 
 G2-23: development/records/G2-CHATGPT/G2-23-MANAGED-GENERATION-ADMISSION.md; CI pending. No production release.
+
+
+## G2-24 request-driven interface (2026-12-17)
+
+G2-23 scoped CI success: 49946719956. ChatGPT / Chat G2-24-CHAT-20261217 on chatgpt/g2-core-20261216-r2, base 6e2a113276c081417b6c12fb06d9a0cacb58981e, PR #70. User directs implementation rather than more checks. Managed runtime now invokes G0 using resolved A–E style, requested nonnegative seed and selected net, binds actual resulting metadata and retains preview. Historical fixed fixture regression unchanged; production closed. One new B/44/1180×580 managed hole-derived one-shot ≤90s, no retries, pending CI; read latest head/checks and archive artifacts/failure before claiming success. See development/records/G2-CHATGPT/G2-24-REQUEST-DRIVEN-GENERATION.md. No APP-01 writes. Next genuine limitation: implement generation-stage stone limits/multi-region compatibility, not more checks. Writing scope released after push; next ChatGPT uses this branch and #61/#70.

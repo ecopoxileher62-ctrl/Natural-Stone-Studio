@@ -596,7 +596,7 @@ def handle_transport_request(request: dict, *, asset_resolver=None) -> list[dict
                 },
                 "limits": {
                     "generation": "fixed ARC/SPLINE/bulge/hole source hashes / style A / seed 43 / preflight counts 38/37/39/39 / request chords refined to <=0.005 mm / boundary-node movement <=0.01 mm / one diagnostic attempt per request only",
-                    "managed_generation": "manifest-pinned source_cad only / one connected region with optional holes / millimetres / style A / seed 43 / frozen-density piece count / 1170x570 diagnostic net / one invocation / no retries / production disabled",
+                    "managed_generation": "manifest-pinned source_cad only / one connected region with optional holes / millimetres / one frozen A-E profile / nonnegative seed / frozen-density piece count >=3 / selected rectangular usable net (historical 1170x570 only when absent) / one invocation / no retries / production disabled",
                     "boundary_validation": "one simple normalized region with optional holes; supported native LINE/ARC/CIRCLE/ELLIPSE/SPLINE and 2D POLYLINE/LWPOLYLINE entities",
                     "native_source_resolver_scope": "immutable_g0_live_region_fixtures_plus_manifest_pinned_managed_source_cad_assets",
                 },

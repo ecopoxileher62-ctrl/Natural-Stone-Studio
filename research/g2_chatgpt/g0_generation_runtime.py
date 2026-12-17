@@ -788,7 +788,7 @@ def _engine_identity() -> tuple[dict, list[dict]]:
 def execute_g0_generation(request: dict, job_id: str, *, asset_resolver=None) -> tuple[dict, dict, Path]:
     """Execute a fixed-fixture regression or one exact managed-source diagnostic run."""
     source_sha = str(request["payload"]["boundary"]["source_asset_sha256"]).lower()
-    if source_sha not in FIXED_FIXTURES:
+    if asset_resolver is not None or source_sha not in FIXED_FIXTURES:
         from managed_g0_generation_runtime import execute_managed_g0_generation
         return execute_managed_g0_generation(request, job_id, asset_resolver=asset_resolver)
     try:

@@ -1,0 +1,28 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-24-CHAT-20261217",
+  "timestamp": "2026-12-17T01:15:00Z",
+  "task": "G2-24 request-driven diagnostic generation",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "base_sha": "6e2a113276c081417b6c12fb06d9a0cacb58981e",
+  "issue": 61,
+  "pull_request": 70,
+  "status": "IMPLEMENTED_CI_PENDING",
+  "summary": "Replace fixed tuple with actual resolved style/seed/net in native invocation; verify actual output binding; preserve preview; one bounded positive sample and focused regression.",
+  "files": [
+    "research/g2_chatgpt/managed_g0_generation_runtime.py",
+    "research/g2_chatgpt/native_boundary_runtime.py",
+    "research/g2_chatgpt/test_managed_generation_admission.py",
+    ".github/workflows/governance.yml",
+    "research/g2_chatgpt/g0_generation_runtime.py",
+    "development/NEXT-ACTIONS.json",
+    "development/records/G2-CHATGPT/G2-24-REQUEST-DRIVEN-GENERATION.md",
+    "HANDOFF.md",
+    "development/updates/G2-24-Chat-20261217-REQUEST-DRIVEN-GENERATION.json"
+  ],
+  "validation": [
+    "G2-23 current-head CI 49946719956 SUCCESS.",
+    "G2-24 source edits; positive single-shot and CI pending. No G0/G1 frozen edits."
+  ]
+}

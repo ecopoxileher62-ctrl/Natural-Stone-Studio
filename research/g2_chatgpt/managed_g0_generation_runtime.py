@@ -1,8 +1,8 @@
-"""G2-17 one-shot managed source_cad -> frozen G0 -> G1 v1.0 diagnostic adapter."""
+"""Request-driven one-shot managed source_cad -> frozen G0 -> G1 v1.0 diagnostic adapter."""
 from __future__ import annotations
 from copy import deepcopy
 from hashlib import sha256
-import os, subprocess, sys, tempfile, time
+import math, os, subprocess, sys, tempfile, time
 from pathlib import Path
 from typing import Any
 import ezdxf, numpy as np, rfc8785
@@ -11,7 +11,7 @@ from fabrication_binding import make_result_envelope, verify_envelope_pair
 from g0_bridge import build_g1_result, validate_g1_result_semantics
 from g0_execution_plan import G0ExecutionPlanError, G1, plan_g0_execution, read_source_asset_bytes
 from g0_generation_runtime import (
-    FIXED_STYLE, FIXED_SEED, FIXED_NET_MM, GENERATOR, GENERATOR_TIMEOUT_SECONDS,
+    GENERATOR, GENERATOR_TIMEOUT_SECONDS,
     G0GenerationRuntimeError, _derive_face_metrics, _engine_identity, _read_json,
     _schema_validate, _write_json, map_generated_boundary_to_request,
     reconcile_geometry_to_request_boundary,
@@ -69,8 +69,14 @@ def _verify_g0_compatibility(source_path: Path, boundary: dict):
 
 def _require_managed_diagnostic_scope(plan, payload):
     """Reject constraints that the frozen diagnostic command does not enforce."""
-    if plan["diagnostic_only"] is not True or plan["style_profile"]["style_key"]!=FIXED_STYLE or int(plan["seed"])!=FIXED_SEED or tuple(map(float,plan["net_stock_mm"]))!=tuple(FIXED_NET_MM):
-        raise G0GenerationRuntimeError("G2_17_DIAGNOSTIC_SCOPE_REJECTED","G2-17 permits diagnostic style A, seed 43, frozen-density count and 1170x570 net only; no retry.",{"generator_invoked":False,"generator_invocation_count":0})
+    if plan["diagnostic_only"] is not True:
+        raise G0GenerationRuntimeError("G0_PRODUCTION_NOT_RELEASED", "Managed G0 execution remains diagnostic only.", {"generator_invoked":False,"generator_invocation_count":0})
+    # The native entry point accepts any frozen style, nonnegative seed,
+    # count >=3 and a positive rectangular net; no fixed fixture tuple.
+    if plan["seed"] < 0 or plan["piece_count"] < 3:
+        raise G0GenerationRuntimeError("G0_NATIVE_CONSTRAINTS_INVALID", "G0 requires a nonnegative seed and at least three density-derived pieces.", {"generator_invoked":False,"generator_invocation_count":0})
+    if not all(math.isfinite(v) and v > 0 for v in plan["net_stock_mm"]):
+        raise G0GenerationRuntimeError("G0_NATIVE_CONSTRAINTS_INVALID", "G0 requires finite positive net dimensions.", {"generator_invoked":False,"generator_invocation_count":0})
     params = payload["parameters"]
     fabrication = payload["fabrication"]
     unsupported = []
@@ -86,6 +92,10 @@ def _require_managed_diagnostic_scope(plan, payload):
     if fabrication.get("process_policy_version") is not None:
         unsupported.append("process_policy_version")
     for spec in fabrication["stock_specs"]:
+        for axis in ("length", "width"):
+            net = spec.get("usable_" + axis + "_mm")
+            if net is not None and net > spec[axis + "_mm"]:
+                raise G0GenerationRuntimeError("STOCK_NET_EXCEEDS_RAW", "Requested usable stock dimension exceeds raw stock.", {"generator_invoked":False,"generator_invocation_count":0})
         if spec.get("allow_rotation", True) is not True:
             unsupported.append("stock_specs.allow_rotation")
     if unsupported:
@@ -162,14 +172,18 @@ def execute_managed_g0_generation(request:dict,job_id:str,*,asset_resolver:Any|N
         details.update({"generator_invoked":False,"generator_invocation_count":0,"source_sha256":source_sha,"output_directory":str(root)})
         raise G0GenerationRuntimeError(code,f"Managed CAD preflight failed: {exc}",details) from exc
 
+    style=plan["style_profile"]["style_key"]
+    seed=int(plan["seed"])
+    net=tuple(map(float,plan["net_stock_mm"]))
+    timeout=min(GENERATOR_TIMEOUT_SECONDS, int(payload["execution"]["deadline_seconds"]))
     out=root/"g0-output"; out.mkdir()
-    command=[sys.executable,str(GENERATOR),str(source_path),FIXED_STYLE,str(FIXED_SEED),str(plan["piece_count"]),str(out),"--net",str(FIXED_NET_MM[0]),str(FIXED_NET_MM[1]),"--worker"]
+    command=[sys.executable,str(GENERATOR),str(source_path),style,str(seed),str(plan["piece_count"]),str(out),"--net",str(net[0]),str(net[1]),"--worker"]
     started=time.perf_counter()
     try:
-        completed=subprocess.run(command,cwd=Path(__file__).resolve().parents[2],capture_output=True,text=True,timeout=GENERATOR_TIMEOUT_SECONDS,check=False)
+        completed=subprocess.run(command,cwd=Path(__file__).resolve().parents[2],capture_output=True,text=True,timeout=timeout,check=False)
     except subprocess.TimeoutExpired as exc:
         (root/"generator-stdout.txt").write_text(str(exc.stdout or ""),encoding="utf-8"); (root/"generator-stderr.txt").write_text(str(exc.stderr or ""),encoding="utf-8")
-        raise G0GenerationRuntimeError("G0_GENERATOR_TIMEOUT","Single G2-17 G0 invocation exceeded 90 seconds.",{"generator_invoked":True,"generator_invocation_count":1,"output_directory":str(root)}) from exc
+        raise G0GenerationRuntimeError("G0_GENERATOR_TIMEOUT",f"Single managed G0 invocation exceeded {timeout} seconds.",{"generator_invoked":True,"generator_invocation_count":1,"output_directory":str(root)}) from exc
     elapsed=time.perf_counter()-started
     (root/"generator-stdout.txt").write_text(completed.stdout,encoding="utf-8"); (root/"generator-stderr.txt").write_text(completed.stderr,encoding="utf-8")
     required=("geometry.json","report.json","network.dxf")
@@ -179,7 +193,7 @@ def execute_managed_g0_generation(request:dict,job_id:str,*,asset_resolver:Any|N
         raise G0GenerationRuntimeError("G0_GENERATOR_FAILED","Single managed-source G0 invocation did not produce geometry/report/DXF.",{**failure,"output_directory":str(root)})
     try:
         geometry=_read_json(out/"geometry.json"); report=_read_json(out/"report.json")
-        valid=(geometry.get("input_sha256","").lower()==source_sha and geometry.get("style")==FIXED_STYLE and int(geometry.get("seed",-1))==FIXED_SEED and int(geometry.get("stones",-1))==int(plan["piece_count"]) and report.get("diagnostic_only") is True and report.get("production_released") is False and report.get("local_pass") is True and not report.get("violations") and not report.get("junctions",{}).get("four") and float(report.get("overlap_mm2",float("inf")))<=1e-3 and abs(float(report.get("area_error_mm2",float("inf"))))<=1e-3)
+        valid=(geometry.get("input_sha256","").lower()==source_sha and geometry.get("style")==style and str(geometry.get("style_sha","")).lower()==plan["style_profile"]["source_image_sha256"].lower() and tuple(map(float, geometry.get("net_mm", [])))==net and int(geometry.get("seed",-1))==seed and int(geometry.get("stones",-1))==int(plan["piece_count"]) and report.get("diagnostic_only") is True and report.get("production_released") is False and report.get("local_pass") is True and not report.get("violations") and not report.get("junctions",{}).get("four") and float(report.get("overlap_mm2",float("inf")))<=1e-3 and abs(float(report.get("area_error_mm2",float("inf"))))<=1e-3)
     except Exception as exc:
         raise G0GenerationRuntimeError("G0_GENERATION_OUTPUT_INVALID",f"G0 output parse/binding check failed: {exc}",{"generator_invoked":True,"generator_invocation_count":1,"output_directory":str(root)}) from exc
     if not valid:
@@ -190,7 +204,7 @@ def execute_managed_g0_generation(request:dict,job_id:str,*,asset_resolver:Any|N
         geometry_g1,reconciliation=reconcile_geometry_to_request_boundary(geometry,mapped,float(payload["tolerance_policy"]["values"]["curve_approximation_chord_error_mm"]))
         result_report=deepcopy(report); result_report["stones"]=_derive_face_metrics(geometry,report)
         example=_read_json(G1/"examples"/"generation-result.valid.json"); engine,source_manifest=_engine_identity()
-        seed_execution={"requested_seed":FIXED_SEED,"effective_seed":FIXED_SEED,"recovery_policy_id":"g2-17-managed-single-attempt-v1","seed_attempts":[{"seed":FIXED_SEED,"returncode":completed.returncode,"pass":True}]}
+        seed_execution={"requested_seed":seed,"effective_seed":seed,"recovery_policy_id":"g2-managed-single-attempt-v1","seed_attempts":[{"seed":seed,"returncode":completed.returncode,"pass":True}]}
         result=build_g1_result(geometry_g1,result_report,mapped,payload,example,request_sha256=request["request_sha256"],seed_execution=seed_execution,engine_identity=engine)
         _schema_validate(G1/"schemas"/"generation-result.schema.json",result,"G1 generation result")
         topology=validate_g1_result_semantics(result)
@@ -203,15 +217,15 @@ def execute_managed_g0_generation(request:dict,job_id:str,*,asset_resolver:Any|N
     _write_json(root/"g0-geometry.json",geometry); _write_json(root/"g1-reconciled-geometry.json",geometry_g1)
     _write_json(root/"g0-report.json",report); (root/"g0-network.dxf").write_bytes((out/"network.dxf").read_bytes())
     _write_json(root/"g1-generation-request.json",request); _write_json(root/"g1-generation-result.json",result); _write_json(root/"g1-result-envelope.json",envelope)
-    if (out/"sample.png").exists(): (out/"sample.png").unlink()
-    names=("asset-manifest.json","source-asset-reference.json","source-boundary-validation.json","input-source.dxf","generator-stdout.txt","generator-stderr.txt","g0-geometry.json","g1-reconciled-geometry.json","g0-report.json","g0-network.dxf","g1-generation-request.json","g1-generation-result.json","g1-result-envelope.json")
+    if (out/"sample.png").exists(): (root/"sample.png").write_bytes((out/"sample.png").read_bytes())
+    names=("sample.png","asset-manifest.json","source-asset-reference.json","source-boundary-validation.json","input-source.dxf","generator-stdout.txt","generator-stderr.txt","g0-geometry.json","g1-reconciled-geometry.json","g0-report.json","g0-network.dxf","g1-generation-request.json","g1-generation-result.json","g1-result-envelope.json")
     hashes={n:{"bytes":(root/n).stat().st_size,"sha256":sha256((root/n).read_bytes()).hexdigest()} for n in names if (root/n).is_file()}
-    evidence={"task":"G2-17","status":"PASS_DIAGNOSTIC_SCOPE","source_asset":source_meta,"source_sha256":source_sha,
+    evidence={"task":"G2-24","status":"PASS_DIAGNOSTIC_SCOPE","source_asset":source_meta,"source_sha256":source_sha,
         "asset_manifest_sha256":getattr(asset_resolver,"manifest_sha256",None),"source_worker_revalidation":source_check,"g0_source_compatibility":g0_check,
-        "style":FIXED_STYLE,"style_profile_id":payload["style"]["profile_id"],"source_image_sha256":payload["style"]["source_image_sha256"],
-        "requested_seed":FIXED_SEED,"effective_seed":FIXED_SEED,"seed_attempts":[{"seed":FIXED_SEED,"returncode":completed.returncode,"pass":True}],
+        "style":style,"style_profile_id":payload["style"]["profile_id"],"source_image_sha256":payload["style"]["source_image_sha256"],
+        "requested_seed":seed,"effective_seed":seed,"seed_attempts":[{"seed":seed,"returncode":completed.returncode,"pass":True}],
         "piece_count":int(plan["piece_count"]),"piece_count_policy":plan["piece_count_policy"],"boundary_area_mm2":plan["boundary_area_mm2"],
-        "net_stock_mm":list(FIXED_NET_MM),"net_stock_source":plan["net_stock_source"],"production_ready":False,"production_blockers":plan["blockers"],
+        "net_stock_mm":list(net),"net_stock_source":plan["net_stock_source"],"production_ready":False,"production_blockers":plan["blockers"],
         "generator_invoked":True,"generator_invocation_count":1,"generator_command":command,"generator_returncode":completed.returncode,"generator_elapsed_seconds":elapsed,
         "g0_local_pass":report["local_pass"],"g0_face_count":geometry["stones"],"g0_shared_seam_count":sum(1 for e in geometry["edges"] if len(e["owners"])==2),
         "g0_boundary_edge_count":sum(1 for e in geometry["edges"] if len(e["owners"])==1),"g0_four_way_junctions":report["junctions"]["four"],

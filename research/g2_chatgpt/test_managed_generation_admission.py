@@ -1,5 +1,8 @@
 """G2-23 admission checks only; frozen generator must not be called."""
 from copy import deepcopy
+import json, os
+from uuid import uuid5
+from g0_execution_plan import G0_FIVE, STYLE_PROFILE_NAMESPACE
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -10,7 +13,7 @@ from managed_g0_generation_runtime import (
     G0GenerationRuntimeError, preflight_managed_g0_generation,
     execute_managed_g0_generation,
 )
-from test_g2_managed_generation_runtime import _source, _request, _store
+from test_g2_managed_generation_runtime import _source, _request, _store, _worker, _env, _life
 
 
 class ManagedAdmissionTests(unittest.TestCase):
@@ -60,12 +63,47 @@ class ManagedAdmissionTests(unittest.TestCase):
                         self.assertEqual(caught.exception.details["generator_invocation_count"], 0)
                     run.assert_not_called()
 
-    def test_fixed_seed_scope_remains_closed(self):
-        request = self.modified(lambda p: p["parameters"].update(seed=44))
+    def changed_request(self):
+        profiles = json.loads((G0_FIVE/"profiles.json").read_text())
+        digest = profiles["B"]["sha256"]
+        def change(p):
+            p["style"].update(source_image_sha256=digest, profile_id=str(uuid5(STYLE_PROFILE_NAMESPACE, "g0-style-profile:"+digest.lower())))
+            p["parameters"]["seed"] = 44
+            p["fabrication"]["stock_specs"] = [{"stock_id":"diagnostic-only","length_mm":1200,"width_mm":600,"height_mm":40,"usable_length_mm":1180,"usable_width_mm":580}]
+        return self.modified(change)
+
+    def test_requested_style_seed_and_stock_reach_native_admission(self):
+        result = preflight_managed_g0_generation(self.changed_request(), asset_resolver=self.resolver)
+        plan = result["plan"]
+        self.assertEqual(plan["style_profile"]["style_key"], "B")
+        self.assertEqual(plan["seed"],44)
+        self.assertEqual(plan["net_stock_mm"],[1180.0,580.0])
+        self.assertFalse(result["production_ready"])
+
+    def test_negative_seed_remains_unsupported(self):
+        request = self.modified(lambda p: p["parameters"].update(seed=-1))
         with self.assertRaises(G0GenerationRuntimeError) as caught:
             preflight_managed_g0_generation(request, asset_resolver=self.resolver)
-        self.assertEqual(caught.exception.code, "G2_17_DIAGNOSTIC_SCOPE_REJECTED")
-        self.assertEqual(caught.exception.details["generator_invocation_count"], 0)
+        self.assertEqual(caught.exception.code, "G0_NATIVE_CONSTRAINTS_INVALID")
+
+    def test_single_real_nonfixed_parameter_execution(self):
+        if os.environ.get("NSS_G2_24_RUN_ONE_SHOT","0") != "1":
+            self.skipTest("bounded new interface sample; explicit opt-in only")
+        request = self.changed_request()
+        root = Path(os.environ.get("NSS_G2_GENERIC_OUTPUT_DIR", str(Path(self.temp.name)/"g2-24-output")))
+        root.mkdir(parents=True,exist_ok=True)
+        messages = _worker(request, _env(Path(self.temp.name), self.resolver.manifest_sha256, root))
+        life = _life(request, messages)
+        self.assertEqual(life.state, "completed", json.dumps(messages[-1],ensure_ascii=False))
+        result = messages[-1]["payload"]
+        evidence = json.loads((root/"run-manifest.json").read_text())
+        self.assertEqual(evidence["generator_invocation_count"],1)
+        self.assertEqual(evidence["style"],"B")
+        self.assertEqual(evidence["effective_seed"],44)
+        self.assertEqual(evidence["net_stock_mm"],[1180.0,580.0])
+        self.assertEqual(result["input_binding"]["request_sha256"],request["request_sha256"])
+        self.assertFalse(evidence["production_released"])
+        self.assertTrue((root/"g0-network.dxf").is_file())
 
     def test_unregistered_production_policy_stays_closed(self):
         def change(p):

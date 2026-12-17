@@ -14,6 +14,13 @@ jobs:
           python-version: '3.12'
       - run: python3 -m pip install --disable-pip-version-check "jsonschema==4.24.0" "rfc8785==0.1.4" "shapely==2.1.2" "numpy==2.2.6" "scipy==1.15.3" "Pillow==13.0.0" "ezdxf==1.4.5"
       - run: python3 tools/validate_g1_schemas.py
+      - name: Enable exactly one new managed-parameter sample for the G2-24 implementation commit
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if git log -1 --format=%s "$HEAD_SHA" | grep -Fxq 'G2-24: execute managed requests with requested style seed and net'; then
+            echo "NSS_G2_24_RUN_ONE_SHOT=1" >> "$GITHUB_ENV"
+          fi
       - name: G2 bridge regression plus G2-12 native-CAD diagnostics (G2-11/G2-17 positive one-shots opt-in only)
         env:
           NSS_G2_GENERATION_OUTPUT_DIR: ${{ runner.temp }}/g2-11-arc-seed43
@@ -68,7 +75,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: G2-17-managed-A-seed43-${{ github.sha }}
+          name: G2-managed-one-shot-${{ github.sha }}
           path: ${{ runner.temp }}/g2-17-managed/
           if-no-files-found: ignore
           retention-days: 90

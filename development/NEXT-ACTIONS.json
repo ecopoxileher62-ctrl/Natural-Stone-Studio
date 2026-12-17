@@ -320,15 +320,31 @@
       "issue": 61,
       "priority": 1,
       "gate": "G2",
-      "status": "IN PROGRESS",
+      "status": "DONE",
       "title": "真实生成能力预检及未支持参数拦截",
-      "owner_note": "ChatGPT / Chat. Share actual G2-17 limited diagnostic admission between preflight and execution; verify real CAD compatibility without G0; reject unsupported execution constraints rather than ignoring them. No frozen edits, positive generation or APP branch writes. Four focused tests (six option subcases); one routine CI, no repeated experiments.",
+      "owner_note": "ChatGPT / Chat. Share actual G2-17 limited diagnostic admission between preflight and execution; verify real CAD compatibility without G0; reject unsupported execution constraints rather than ignoring them. No frozen edits, positive generation or APP branch writes. Four focused tests (six option subcases); one routine CI, no repeated experiments. Current head 6e2a113 CI 49946719956 SUCCESS; scoped G2-23 closed. Superseded fixed tuple by G2-24 request-driven execution.",
       "inputs": [
         "research/g2_chatgpt/managed_g0_generation_runtime.py",
         "research/g2_chatgpt/project_g1_request_adapter.py",
         "research/g2_chatgpt/test_managed_generation_admission.py"
       ],
       "done_when": "Shared limited admission check; unsupported options reject before G0 with explicit list and zero calls; native compatibility preflight on archived-shaped input passes; production remains closed; CI passes."
+    },
+    {
+      "id": "G2-24-REQUEST-DRIVEN-MANAGED-GENERATION",
+      "issue": 61,
+      "priority": 1,
+      "gate": "G2",
+      "status": "IN PROGRESS",
+      "title": "解除通用诊断生成固定风格、seed及净料尺寸限制",
+      "owner_note": "ChatGPT/Chat. Request-derived native command, exact output binding, one B/44/1180×580 diagnostic attempt; no retry or new morphology work. CI pending. G2 production still NOT VERIFIED.",
+      "inputs": [
+        "research/g2_chatgpt/managed_g0_generation_runtime.py",
+        "research/g2_chatgpt/g0_generation_runtime.py",
+        "research/g2_chatgpt/native_boundary_runtime.py",
+        "research/g2_chatgpt/test_managed_generation_admission.py"
+      ],
+      "done_when": "Actual nonfixed managed request executes frozen G0 once and returns valid G1 or preserves failure. No production/visual promotion; no ignored unsupported constraints."
     }
   ]
 }
