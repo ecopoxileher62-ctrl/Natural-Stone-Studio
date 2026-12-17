@@ -95,7 +95,7 @@
       "gate": "G2",
       "status": "IN PROGRESS",
       "title": "WorkBuddy：冻结契约驱动的应用层原型与完整使用工作流",
-      "owner_note": "Independent application prototype/mock/fixture work, not production parallel writes or G3 core implementation. Claim paths and coordinate with Codex; see handoff. Pinned A1/A2 original PR #66 reused in combined candidate #71; actual application 17/17 PASS. Original #66 owner branch remains untouched; original mock/future module scope is separate and not production approved. | DONE / DIAGNOSTIC SCOPE PASS. Combined candidate PR #71 merged into main (workBuddy/ChatGPT integration of the pinned A1/A2 code from PR #66); actual application 17/17 tests PASS, real project -> managed worker -> DXF run executed and archived (development/records/G2-CHATGPT/G2-CLOSE-APP.md, real evidence ZIP), CI #879 success and CI #49962539876 PASS on the merged head. Original #66 owner branch and PR remain open and untouched for authorship; its content is already integrated through #71, so #66 does not need to be merged separately. Mock and real-run evidence are distinguished in the record. Production release, core integration and user acceptance stay later gates. | G3-31 第一版 Windows 实机试用包已交付（PR #80，commit eb6e80d；Release v0.1.0-trial，资产 Natural-Stone-Studio-0.1.0-trial.zip 221358933 字节，SHA-256 e61731b092a21e6d73db188417767b222c815b9cd44150d8dca1d64b7a079a48，已从远端重新下载并逐字节校验一致，用下载回来的包跑通八项实机自检）。包自带 Python 3.12.10 运行时与 site-packages、真实生成引擎与全部冻结数据，用户双击 启动软件.vbs 即用，无需安装 Python、命令行或配置环境；构建时用包内解释器验证冻结 A-1.0 锁，不通过即构建失败。八项实机自检全部真实执行通过（97 块/244 缝/22.463 m²/引擎调用 1 次，导出真实 DXF mm）。本轮修复四个真实跑不通的缺陷：共享缝协调器在相邻石块已达 5-8 边上限时使整场生成失败（改为保留原几何并显式记录偏差，shared_seam_rule_satisfied=false，不放宽阈值）、执行超时 90 秒不足以完成真实生成（改为 900/900/由请求 deadline 推导）、冻结工作进程按控制台代码页而非 UTF-8 读 stdin（清洁机中文 Windows 必现）、应用向 GBK 控制台打印单位符号会终止进程。自检：research/g2_chatgpt 303 项 OK、tests/application 17 项 OK、governance PASS、署名 1 份 23 路径 PASS。边界：G3 整门 NOT VERIFIED；多区域/多外轮廓原始 CAD 尚不能生成（已由 G2-26/G2-27 实现但未接入桌面区域拆分路径），属 G3 后续；施工编号/大样/统计属 G5。",
+      "owner_note": "Independent application prototype/mock/fixture work, not production parallel writes or G3 core implementation. Claim paths and coordinate with Codex; see handoff. Pinned A1/A2 original PR #66 reused in combined candidate #71; actual application 17/17 PASS. Original #66 owner branch remains untouched; original mock/future module scope is separate and not production approved. | DONE / DIAGNOSTIC SCOPE PASS. Combined candidate PR #71 merged into main (workBuddy/ChatGPT integration of the pinned A1/A2 code from PR #66); actual application 17/17 tests PASS, real project -> managed worker -> DXF run executed and archived (development/records/G2-CHATGPT/G2-CLOSE-APP.md, real evidence ZIP), CI #879 success and CI #49962539876 PASS on the merged head. Original #66 owner branch and PR remain open and untouched for authorship; its content is already integrated through #71, so #66 does not need to be merged separately. Mock and real-run evidence are distinguished in the record. Production release, core integration and user acceptance stay later gates. | G3-31 第一版 Windows 实机试用包已交付（PR #80，commit eb6e80d；Release v0.1.0-trial，资产 Natural-Stone-Studio-0.1.0-trial.zip 221358933 字节，SHA-256 e61731b092a21e6d73db188417767b222c815b9cd44150d8dca1d64b7a079a48，已从远端重新下载并逐字节校验一致，用下载回来的包跑通八项实机自检）。包自带 Python 3.12.10 运行时与 site-packages、真实生成引擎与全部冻结数据，用户双击 启动软件.vbs 即用，无需安装 Python、命令行或配置环境；构建时用包内解释器验证冻结 A-1.0 锁，不通过即构建失败。八项实机自检全部真实执行通过（97 块/244 缝/22.463 m²/引擎调用 1 次，导出真实 DXF mm）。本轮修复四个真实跑不通的缺陷：共享缝协调器在相邻石块已达 5-8 边上限时使整场生成失败（改为保留原几何并显式记录偏差，shared_seam_rule_satisfied=false，不放宽阈值）、执行超时 90 秒不足以完成真实生成（改为 900/900/由请求 deadline 推导）、冻结工作进程按控制台代码页而非 UTF-8 读 stdin（清洁机中文 Windows 必现）、应用向 GBK 控制台打印单位符号会终止进程。自检：research/g2_chatgpt 303 项 OK、tests/application 17 项 OK、governance PASS、署名 1 份 23 路径 PASS。边界：G3 整门 NOT VERIFIED；多区域/多外轮廓原始 CAD 尚不能生成（已由 G2-26/G2-27 实现但未接入桌面区域拆分路径），属 G3 后续；施工编号/大样/统计属 G5。 | G3-32 多区域 CAD 已接入（G3-32-MULTI-REGION-APP，PR #81）：多区域/多外轮廓 CAD 现可在软件内真实生成。",
       "inputs": [
         "development/records/G1-FINAL-ACCEPTANCE-20261215.md",
         "architecture/G1/WORKBUDDY-APP-HANDOFF.md",
@@ -441,6 +441,22 @@
         "recovery/0.8.6/VERIFICATION.json"
       ],
       "done_when": "roadmap Phase 3 列出的九类禁止形态每类都有可执行检测门，阈值全部溯源到既有冻结来源而非新造数值，正常石块不误报，检测结果进入 G1 诊断并带坐标。"
+    },
+    {
+      "id": "G3-32-MULTI-REGION-APP",
+      "issue": 62,
+      "priority": 1,
+      "gate": "G3",
+      "status": "IN PROGRESS",
+      "title": "多区域/多外轮廓 CAD 接入桌面应用（真实生成）",
+      "owner_note": "WorkBuddy / WorkBuddy Windows, session NSS-WB-20261217-G3-MULTI-REGION, branch workbuddy/g3-multi-region-20261217, base main 2b93b87034d9cb039fcfd5b4c9c472178c70f262, PR #81。打通 G3-28 交付说明里列出的最后一个实际限制：此前桌面应用能导入多区域 CAD 但无法生成（冻结原生读取器只接受单一连通区域，报 SOURCE_TOPOLOGY_INVALID）。导入侧：多外轮廓图纸的预览环改由冻结 multi_outer_source.build_multi_outer_boundaries 产生，每个外环区域用其自己的原生实体；请求侧：单一区域原生读取器拒绝时，改用冻结分区器确定该区域确切的原生实体集合（entity_handles），并逐个候选区域用既有的预览一致性检查筛选，只有一个区域吻合才接受，G1 边界仍绑定原始源摘要；执行侧：为每个区域写出精确选中原生实体�� native view，工作进程只重新打开本区域的实体；共享缝偏差匹配修正：工作进程在局部坐标（已减图纸原点）报告无法修复的缝，而写出的 DXF 是世界坐标，匹配前按同一原点换算；冻结引擎执行预算：curve_trial 写死的 38s/80s 对数百块的大场地不够（107 平方米区域需 465 块即 Shape allocation timeout），在 worker 内以显式预算调用同一批冻结函数，不改冻结文件（EXECUTION_BUDGET_SECONDS=900）。实测清洁环境包内八项自检：单区域 97 块/244 缝/22.463 平方米；双区域（2x3000x2000）52 块/118 缝/12.000 平方米、引擎调用 2 次、导出真实 DXF。测试更新：test_multiple_outer_regions_rejected_without_selection_guess 改为断言新的更强契约（精确选中且只携带该区域实体，匹配不到仍拒绝）。自检：research/g2_chatgpt 304 项 OK（skipped=17）、tests/application 17 项 OK（skipped=1）、governance PASS、署名 1 份 13 路径 PASS。Release v0.1.0-trial 资产已重新发布：212717666 字节、SHA-256 a8e3b4a790e0844851a9f466b2f44f052e3c9d8cfa0cf14b086731942b8efb41，已从远端重新下载逐字节校验一致并跑通两组自检。边界：多区域极大场地（单区 90-107 平方米、390-465 块）仍触发冻结引擎在该密度下的交汇门与分配预算，属冻结引擎密度上限，需核心负责人裁定，未声称通过。",
+      "inputs": [
+        "governance/DEVELOPMENT-ROADMAP-AND-ACCEPTANCE-GATES.md",
+        "research/g2_chatgpt/multi_outer_source.py",
+        "development/records/G3-WORKBUDDY/G2-27-MULTI-OUTER-DIAGNOSTIC-20261217/README.md",
+        "application/nss_app/services/generation.py"
+      ],
+      "done_when": "多区域/多外轮廓 CAD 在桌面应用内可真实生成：每个区域用其自己的原生实体、G1 边界仍绑定原始源摘要、匹配不到任何区域时仍被拒绝；包内清洁环境实测通过并随 Release 发布。"
     }
   ]
 }

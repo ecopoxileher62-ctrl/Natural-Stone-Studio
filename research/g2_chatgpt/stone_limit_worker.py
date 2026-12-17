@@ -8,12 +8,21 @@ import argparse
 import json
 from pathlib import Path
 import sys
+import time
 from unittest.mock import patch
 
 from stone_limit_generation import capped_targets, candidate_penalty, evaluate_edges
 
 ROOT = Path(__file__).resolve().parents[2]
 LIVE = ROOT / "development/records/G0-LIVE-REGION"
+
+# Execution budget of one partition / allocate / joint-selection attempt.
+# The frozen curve_trial entry point hardcodes the small-sample deadlines
+# (38 s / 80 s / 80 s). They are execution timeouts, not geometry
+# parameters: a 120 m2 field needs several hundred stones and cannot be
+# allocated in 80 s. The frozen functions are called unchanged with this
+# budget instead of editing the frozen file.
+EXECUTION_BUDGET_SECONDS = 900.0
 
 
 def run(src, style, seed, count, net, out, limit_path):
@@ -28,8 +37,26 @@ def run(src, style, seed, count, net, out, limit_path):
     from shared_seam_runtime import coordinate
     original_selection = curve_trial.joint_selection
 
+    # The frozen curve_trial entry point hardcodes the small-sample execution
+    # deadlines (38 s partition, 80 s allocate, 80 s joint selection). They
+    # are execution timeouts, not geometry parameters: a 120 m2 field needs
+    # several hundred stones and cannot be allocated in 80 s. The frozen
+    # functions are called unchanged with a larger budget instead of
+    # editing the frozen file.
+    original_partition = curve_trial.partition
+    original_allocate = curve_trial.allocate
+
+    def partition(domain, n, seed, profile, deadline):
+        return original_partition(domain, n, seed, profile, max(deadline, time.monotonic() + EXECUTION_BUDGET_SECONDS))
+
+    def allocate(pts, adj, key, seed, profile, unit, net, deadline, walls=None):
+        return original_allocate(pts, adj, key, seed, profile, unit, net,
+                                max(deadline, time.monotonic() + EXECUTION_BUDGET_SECONDS),
+                                walls)
+
     def select(edges, adj, curves, origin, profile, seed, unit, net, n, deadline):
-        result = original_selection(edges, adj, curves, origin, profile, seed, unit, net, n, deadline)
+        result = original_selection(edges, adj, curves, origin, profile, seed, unit, net, n,
+                                    max(deadline, time.monotonic() + EXECUTION_BUDGET_SECONDS))
         unresolved = []
         repaired, changes = coordinate(result["edges"], style, profile, seed, net, limits, unresolved)
         result["edges"] = repaired
@@ -37,19 +64,31 @@ def run(src, style, seed, count, net, out, limit_path):
         result["summary"]["shared_seam_unresolved"] = unresolved
         return result
 
-    if not limits:
-        # No process defaults or extra size scoring for an unconfigured job.
-        with patch.object(curve_trial, "joint_selection", select):
+    with patch.object(curve_trial, "partition", partition), \
+            patch.object(curve_trial, "allocate", allocate), \
+            patch.object(curve_trial, "joint_selection", select):
+        if not limits:
+            # No process defaults or extra size scoring for an unconfigured job.
             return curve_trial.generate(src, style, seed, count, net, out)
+        trace = {"limits": limits, "effective_net_mm": list(net), "piece_count": count,
+                 "layout_calls": 0, "allocation_candidate_scores": 0,
+                 "joint_candidate_scores": 0, "joint_layout_gate_calls": 0}
+        return _generate_with_limits(
+            curve_trial, src, style, seed, count, net, out, limits, trace)
+
+
+def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits, trace):
+    """The size-limited generation path, unchanged except for its patches."""
+    import regions
+    import joint_select
+    import field_joint
+    from field_sample import GRADER
 
     original_optimize = curve_trial.optimize
     original_score = regions.score
     original_joint_cost = field_joint.cost
     original_layout_report = joint_select.layout_report
     original_check = curve_trial.check
-    trace = {"limits": limits, "effective_net_mm": list(net), "piece_count": count,
-             "layout_calls": 0, "allocation_candidate_scores": 0,
-             "joint_candidate_scores": 0, "joint_layout_gate_calls": 0}
 
     def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain):
         trace["layout_calls"] += 1
@@ -98,8 +137,9 @@ def run(src, style, seed, count, net, out, limit_path):
         return report
 
     try:
-        with patch.object(curve_trial, "joint_selection", select), \
-             patch.object(curve_trial, "optimize", optimize), \
+        # The shared-seam coordination and the execution budget are already
+        # patched by the caller for the whole of this call.
+        with patch.object(curve_trial, "optimize", optimize), \
              patch.object(regions, "score", score), \
              patch.object(field_joint, "cost", joint_cost), \
              patch.object(joint_select, "layout_report", layout_report), \

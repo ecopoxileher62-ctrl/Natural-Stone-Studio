@@ -299,7 +299,8 @@ def execute_managed_g0_generation(request:dict,job_id:str,*,asset_resolver:Any|N
             # reported seam explains is an unknown defect and still stops the
             # run.
             reported = (geometry.get("joint_selection") or {}).get("shared_seam_unresolved") or []
-            matched, unmatched = match_unresolved_deviations(reported, seam_gate)
+            matched, unmatched = match_unresolved_deviations(
+                reported, seam_gate, geometry.get("origin_mm"))
             if unmatched or seam_gate.get("duplicate_seam_entities"):
                 raise G0GenerationRuntimeError("G3_SHARED_SEAM_FAILED", "Native CAD failed shared seam readback.",
                                                {"generator_invoked": True, "generator_invocation_count": 1,

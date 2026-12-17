@@ -16,7 +16,7 @@ from shapely.geometry import Polygon
 from fabrication_binding import make_request_envelope
 from g2_worker_process_adapter import G2WorkerProcessAdapter
 from native_boundary_runtime import _candidate_tolerance_policy
-from source_cad_ingestion import build_source_boundary_from_asset
+from source_cad_ingestion import build_source_boundary_from_asset, SourceCadIngestionError
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = ROOT / "architecture/G1/schemas/generation-request.schema.json"
@@ -114,7 +114,61 @@ def _preview_agreement(boundary, native, matrix, tolerance):
     return float(drift)
 
 
-def build_project_requests(bundle, region_id, *, seed=43, request_id=None):
+def _multi_outer_region_handles(
+    resolver, ref, boundary, matrix, policy, *, source_units, scale, project_id,
+    boundary_revision, origin_mm, tolerance,
+):
+    """Select the native entities of one project region in a multi-outer source.
+
+    A DXF with several disjoint outer regions is rejected by the single
+    region native reader. The frozen multi-outer partitioner (G2-27) splits
+    such a drawing into independent outer regions, each with the exact set
+    of native entities that belong to it. The region of this project is
+    identified by building each candidate region's own G1 boundary and
+    checking it against the project's preview rings with the same agreement
+    test that is used for a single region source. Exactly one candidate may
+    agree; nothing is guessed.
+    """
+    from multi_outer_source import partition_source_loops
+    from source_cad_ingestion import build_source_boundary_payload
+
+    source_bytes = resolver.resolve_bytes_by_sha256(
+        ref.sha256, expected_asset_kind="source_cad")
+    partition = partition_source_loops(
+        source_bytes, source_units=source_units, unit_scale_to_mm=scale)
+    if int(partition.get("region_count", 0)) < 2:
+        return None
+    matched = []
+    for region in partition["regions"]:
+        handles = list(region["entity_handles"])
+        try:
+            candidate = build_source_boundary_payload(
+                source_bytes,
+                project_id=project_id,
+                boundary_revision=boundary_revision,
+                tolerance_policy=policy,
+                source_units=source_units,
+                unit_scale_to_mm=scale,
+                origin_mm=origin_mm,
+                entity_handles=handles,
+            )
+        except SourceCadIngestionError:
+            continue
+        try:
+            _preview_agreement(boundary, candidate["regions"][0], matrix, tolerance)
+        except Exception:
+            continue
+        matched.append(handles)
+    if len(matched) != 1:
+        reject(
+            "PROJECT_MULTI_OUTER_REGION_UNRESOLVED",
+            "the project region does not match exactly one outer region of the source drawing",
+        )
+    return matched[0]
+
+
+def build_project_requests(bundle, region_id, *, seed=43, request_id=None,
+                            native_view_directory=None):
     """Build boundary + generate envelopes, explicitly diagnostic only.
 
     Caller keeps the verified bundle open for the entire worker operation.
@@ -145,12 +199,37 @@ def build_project_requests(bundle, region_id, *, seed=43, request_id=None):
     # A DXF with several disjoint outer regions is rejected by the native
     # reader. Do not guess handles or omit other source entities.
     policy = _candidate_tolerance_policy()
-    native = build_source_boundary_from_asset(
-        resolver, ref.sha256, project_id=bundle.g1_project_id,
-        boundary_revision=project["revision"], tolerance_policy=policy,
-        source_units=boundary["source_units"], unit_scale_to_mm=scale,
-        origin_mm=[-matrix[0][2], -matrix[1][2]],
-    )
+    origin_mm = [-matrix[0][2], -matrix[1][2]]
+    native = None
+    entity_handles = None
+    try:
+        native = build_source_boundary_from_asset(
+            resolver, ref.sha256, project_id=bundle.g1_project_id,
+            boundary_revision=project["revision"], tolerance_policy=policy,
+            source_units=boundary["source_units"], unit_scale_to_mm=scale,
+            origin_mm=origin_mm,
+        )
+    except SourceCadIngestionError as exc:
+        if exc.code != "SOURCE_TOPOLOGY_INVALID":
+            raise
+        # The source drawing holds several disjoint outer regions. The
+        # frozen multi-outer partitioner selects this region's own native
+        # entities; the original source digest stays the bound original.
+        entity_handles = _multi_outer_region_handles(
+            resolver, ref, boundary, matrix, policy,
+            source_units=boundary["source_units"], scale=scale,
+            project_id=bundle.g1_project_id,
+            boundary_revision=project["revision"], origin_mm=origin_mm,
+            tolerance=policy["values"]["curve_approximation_chord_error_mm"],
+        )
+        if not entity_handles:
+            raise
+        native = build_source_boundary_from_asset(
+            resolver, ref.sha256, project_id=bundle.g1_project_id,
+            boundary_revision=project["revision"], tolerance_policy=policy,
+            source_units=boundary["source_units"], unit_scale_to_mm=scale,
+            origin_mm=origin_mm, entity_handles=entity_handles,
+        )
     if native["source_to_project_transform"]["matrix_3x3"] != matrix:
         reject("PROJECT_TRANSFORM_MISMATCH", "reopened CAD transform differs")
     namespace = UUID(bundle.g1_project_id)
@@ -198,11 +277,31 @@ def build_project_requests(bundle, region_id, *, seed=43, request_id=None):
     errors = list(validator.iter_errors(payload))
     if errors:
         reject("PROJECT_GENERATION_SCHEMA_INVALID", errors[0].message)
-    return {
+    native_view = None
+    if entity_handles:
+        # The worker reopens the original bytes itself. For a multi-outer
+        # source it must reopen only this region's own native entities, so
+        # the exact selected-entity view is written and handed to it.
+        from multi_outer_source import build_region_native_view
+        source_bytes = resolver.resolve_bytes_by_sha256(
+            ref.sha256, expected_asset_kind="source_cad")
+        view_bytes = build_region_native_view(source_bytes, entity_handles)
+        if native_view_directory is None:
+            reject("PROJECT_NATIVE_VIEW_DIRECTORY_REQUIRED",
+                   "a multi-outer source needs a directory for the per-region native view")
+        directory = Path(native_view_directory)
+        directory.mkdir(parents=True, exist_ok=True)
+        native_view = directory / (region_uuid + ".dxf")
+        native_view.write_bytes(view_bytes)
+    result = {
         "boundary_request":make_request_envelope("validate_boundary", native, str(uuid4())),
         "generation_request":make_request_envelope("generate", payload, request_id or str(uuid4())),
         "evidence":{"preview_source_drift_mm":drift,"source_asset_sha256":ref.sha256,"style_key":profile["style_key"],"supplier_document_verified":False,"production_ready":False,"blockers":["SUPPLIER_DOCUMENT_NOT_VERIFIED","NO_APPROVED_TOLERANCE_POLICY"],"generator_invoked":False},
     }
+    if native_view is not None:
+        result["native_view_path"] = str(native_view)
+        result["native_view_region_id"] = region_uuid
+    return result
 
 
 def validate_project_boundary(bundle, requests):

@@ -29,15 +29,18 @@ def refine_native_preview(draft, raw):
     from native_boundary_runtime import _candidate_tolerance_policy
     from source_cad_ingestion import build_source_boundary_payload, SourceCadIngestionError
 
+    policy = _candidate_tolerance_policy()
     try:
         native = build_source_boundary_payload(
             raw, project_id=str(uuid4()), boundary_revision=0,
-            tolerance_policy=_candidate_tolerance_policy(),
+            tolerance_policy=policy,
             source_units=draft.source_units, unit_scale_to_mm=draft.scale,
             origin_mm=[0.0, 0.0],
         )
-    except SourceCadIngestionError:
-        return False
+    except SourceCadIngestionError as exc:
+        if exc.code != "SOURCE_TOPOLOGY_INVALID":
+            return False
+        return _refine_multi_outer_preview(draft, raw, policy)
     region = native["regions"][0]
     rings = []
     for role, points in [("outer", region["outer_ring"])] + [
@@ -48,6 +51,48 @@ def refine_native_preview(draft, raw):
             xy.pop()
         rings.append({"role": role, "points": xy,
                       "source_handles": [], "source_kinds": [], "layers": []})
+    draft.rings = rings
+    draft.issues = []
+    draft.unsupported_entities = []
+    return True
+
+
+def _refine_multi_outer_preview(draft, raw, policy):
+    """Refine a drawing with several outer regions using the frozen partitioner.
+
+    The single-region native reader rejects such a drawing. The frozen
+    multi-outer partitioner splits it into independent outer regions, each
+    with its own exact native entities, and every region keeps the original
+    source digest. The preview rings of every region come from that frozen
+    boundary, so the project regions match the original CAD exactly.
+    """
+    engine_path()
+    from multi_outer_source import build_multi_outer_boundaries
+
+    try:
+        multi = build_multi_outer_boundaries(
+            raw, project_id=str(uuid4()), boundary_revision=0,
+            tolerance_policy=policy,
+            source_units=draft.source_units, unit_scale_to_mm=draft.scale,
+        )
+    except Exception:
+        return False
+    rings = []
+    for region in multi["regions"]:
+        payload = region["boundary_payload"]
+        native_region = payload["regions"][0]
+        handles = list(region["entity_handles"])
+        for role, points in [("outer", native_region["outer_ring"])] + [
+            ("hole", points) for points in native_region["holes"]
+        ]:
+            xy = [[p[0] / draft.scale, p[1] / draft.scale] for p in points]
+            if xy and xy[0] == xy[-1]:
+                xy.pop()
+            rings.append({"role": role, "points": xy,
+                          "source_handles": handles,
+                          "source_kinds": [], "layers": []})
+    if not rings:
+        return False
     draft.rings = rings
     draft.issues = []
     draft.unsupported_entities = []
