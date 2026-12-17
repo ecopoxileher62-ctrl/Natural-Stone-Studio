@@ -27,7 +27,11 @@ jobs:
           if git log -1 --format=%s "$HEAD_SHA" | grep -Fxq 'G2-26: execute independent project regions and compose native CAD'; then
             echo "NSS_G2_26_RUN_ONE_SHOT=1" >> "$GITHUB_ENV"
           fi
+          if git log -1 --format=%s "$HEAD_SHA" | grep -Fxq 'G2-26: verify isolated two-region generation once'; then
+            echo "NSS_G2_26_ISOLATED_ONE_SHOT=1" >> "$GITHUB_ENV"
+          fi
       - name: G2 bridge regression plus G2-12 native-CAD diagnostics (G2-11/G2-17 positive one-shots opt-in only)
+        if: env.NSS_G2_26_ISOLATED_ONE_SHOT != '1'
         env:
           NSS_G2_GENERATION_OUTPUT_DIR: ${{ runner.temp }}/g2-11-arc-seed43
           NSS_G2_MULTI_FIXTURE_OUTPUT_DIR: ${{ runner.temp }}/g2-12-multi-fixture
@@ -38,6 +42,14 @@ jobs:
           # G2-17 managed-source positive one-shot evidence is archived; never replay in routine CI.
           NSS_G2_17_RUN_ONE_SHOT: "0"
         run: python3 -m unittest discover -s research/g2_chatgpt -v
+      - name: G2-26 bounded isolated two-region actual generation
+        if: env.NSS_G2_26_ISOLATED_ONE_SHOT == '1'
+        env:
+          NSS_G2_26_RUN_ONE_SHOT: "1"
+          NSS_G2_26_OUTPUT_DIR: ${{ runner.temp }}/g2-26-regions
+          NSS_G2_17_RUN_ONE_SHOT: "0"
+          NSS_G2_11_RUN_ONE_SHOT: "0"
+        run: PYTHONPATH=research/g2_chatgpt python3 -m unittest test_project_region_generation.MultiRegionGenerationTests.test_two_actual_regions -v
       - name: Upload G2-11 fixed ARC diagnostic evidence (opt-in only)
         if: always()
         uses: actions/upload-artifact@v4

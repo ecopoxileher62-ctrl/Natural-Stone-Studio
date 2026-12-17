@@ -1,0 +1,21 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-26-CHAT-20261217-R2",
+  "timestamp": "2026-12-17T02:11:55.854Z",
+  "task": "G2-26 bounded real post-isolation batch",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "base_sha": "4db21b0f6317fad91d0bc7b46313c09de7f9999f",
+  "issue": 61,
+  "pull_request": 70,
+  "status": "ACTUAL_PENDING",
+  "summary": "Bounded G2-26 recovery sample: existing worker isolation fix at 4db21b0f6317fad91d0bc7b46313c09de7f9999f; one two-region A43/B44 real batch, maximum two invocations each ≤90s, no retries. Existing normal regression run 49956927827 covers same code; this exact-title commit runs only the positive batch plus schema/governance, no duplicate G2 regression. Actual result pending.",
+  "files": [
+    ".github/workflows/governance.yml",
+    "HANDOFF.md",
+    "development/updates/G2-26-Chat-20261217-ISOLATED-ONE-SHOT.json"
+  ],
+  "validation": [
+    "Prior failure evidence retained; root-cause correction already committed; no generator code changed in this push."
+  ]
+}
