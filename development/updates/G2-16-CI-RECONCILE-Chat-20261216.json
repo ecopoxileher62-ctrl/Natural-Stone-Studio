@@ -1,0 +1,22 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-16-CI-RECONCILE-CHAT-20261216",
+  "task": "G2-16 capability test expectation reconciliation",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "summary": "Updated the existing G1 worker capability test to match the expanded, explicitly bounded native source resolver scope: frozen fixtures plus manifest-pinned managed source_cad assets. Generation remains fixed to four immutable diagnostic fixtures; no production generation capability is advertised.",
+  "issue": 61,
+  "pull_request": 70,
+  "base_sha": "3843e577d1f578499cb5b7d0bf409ffe37a431a3",
+  "timestamp": "2026-12-16T12:07:13.690Z",
+  "files": [
+    "research/g2_chatgpt/test_native_boundary_runtime.py",
+    "development/updates/G2-16-CI-RECONCILE-Chat-20261216.json"
+  ],
+  "validation": [
+    "Capability assertion now matches the exact worker capabilities payload",
+    "No G0/G1 schema or generator change",
+    "Full CI pending"
+  ],
+  "note": "The expanded resolver scope applies only to source CAD validation; diagnostic paving generation remains limited to the four immutable G0 fixtures."
+}

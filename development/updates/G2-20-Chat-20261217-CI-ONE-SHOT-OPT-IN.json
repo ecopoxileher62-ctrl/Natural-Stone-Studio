@@ -1,0 +1,30 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-20-CHAT-20261217-CI-OPTIN",
+  "timestamp": "2026-12-17T10:00:00+08:00",
+  "task": "G2-20 routine CI positive one-shot opt-in policy",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "base_sha": "e5055ec730419f8ac068ec13a2e03bceb3689b97",
+  "issue": 61,
+  "pull_request": 70,
+  "status": "PASS_CI_862",
+  "summary": "After CI #861 fully passed, changed routine Governance CI so the already archived fixed G2-11 ARC/style-A/seed-43 positive G0 one-shot and G2-17 managed positive one-shot are opt-in only. G2-12 native CAD boundary/source mapping regression remains routine. This avoids replaying the frozen G0 generator on every adapter/documentation commit.",
+  "files": [
+    ".github/workflows/governance.yml",
+    "research/g2_chatgpt/test_g0_generation_runtime.py",
+    "development/records/G2-CHATGPT/G2-20-ENGINE-PORT-PROCESS-ADAPTER.md",
+    "development/records/G2-CHATGPT/G2-13F-FINAL-READINESS-MATRIX.md",
+    "development/NEXT-ACTIONS.json",
+    "development/updates/G2-20-Chat-20261217-ENGINE-PORT-ADAPTER.json",
+    "development/updates/G2-20-Chat-20261217-GOVERNANCE-INPUT-FIX.json",
+    "development/updates/G2-20-Chat-20261217-CI-ONE-SHOT-OPT-IN.json"
+  ],
+  "validation": [
+    "CI #861 49939282642 SUCCESS: 180 tests in 124.392s, 4 intentional skips; G1 schema, Governance, Recovery, 30 governance tests, attribution and uploads PASS.",
+    "G2-11 canonical fixed PASS evidence already exists under development/records/G2-CHATGPT/G2-11-PASS-RUNS/49746629226/; its one-shot is now explicit opt-in only.",
+    "G2-17 remains opt-in-only; G2-12 native CAD boundary/source mapping tests remain routine.",
+    "Follow-up CI pending; no production promotion.",
+    "CI #862 (49940089644) SUCCESS: 180 tests in 93.124s, 14 skips. Nine G2-11 positive one-shot tests were skipped by default; G2-17 stayed opt-in; G2-12 diagnostics passed."
+  ]
+}

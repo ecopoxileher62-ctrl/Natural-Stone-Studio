@@ -1,4 +1,5 @@
-> **当前唯一接续（2026-12-15）**：G0 已关闭 PASS；G1 架构/契约在 PR #60 集成后 PASS。正式证据 [G1 验收]( development/records/G1-FINAL-ACCEPTANCE-20261215.md )。Codex #61 继续 G2 数学与最小原型；WorkBuddy #62 按 architecture/G1/WORKBUDDY-APP-HANDOFF.md 完成独立应用原型/契约适配；普通并行产品写入未放行。0.8.6-dev 已放弃，仅归档；下列历史接续内容不再作为当前任务。最新状态以 PROJECT-STATE 与 NEXT-ACTIONS 为准。
+> **当前唯一接续 2026-12-17｜G2收尾**：G0/G1 PASS；G2软件接口及实际诊断桌面链路已经验证完成，冻结本范围，不再追加 G2 编号。候选 PR #71（含 #70 的已测核心），已测头 6608049c4c70369cedb0d4b946947b9a44d98092；原作者 PR #66 保留。核心 CI 49958840662、真实应用 CI 49960831941（17/17，实际 B44 26块55缝6.097361m²）、归档 CI 49961505544 均 SUCCESS。默认 main 以最终合并状态为准；本批仅收敛候选、更新当前索引与证据，不重放。**G2生产NOT VERIFIED，G3 BLOCKED**。生产闭环只处理实际缺口：① 保留 seed23 历史来源缺件，停止无新线索的重复搜档；仅接收原输入CAD及同次运行清单，任何新的独立120m²基准必须单独登记并真实运行，绝不冒充seed23。② 取得真实供应商原件与用户实际荒料规格/高度/厚度/净尺寸/锯缝和余量等，绑定到可信主机资产库；不猜填。③ 开发端用已有证据及必要的新边界/生产规模证据完成九项容差、实际生产运行与失败语义，只有证据足够才批准。资料齐备后只做针对缺项的一次集中验证，G2正式技术门PASS再进入G3；G3/G4正式120m²及后续产品硬门仍不能省略。 使用入口 application/README.md；证据 development/records/G2-CHATGPT/G2-CLOSE-APP.md。写入权释放。
+
 
 # 当前交接入口
 
@@ -122,3 +123,301 @@ PR #43 已收到 A/B 历史源码原包，三张验收图严格同源，包内�
 PR #43 已按交付分卷恢复 2026-12-08 原包并校验，排除其中 STYLE_DENSE/STYLE_LARGE 为三张确认图的输出；见 [大型交接包取证](development/records/AB-VISUAL-RESTORE/README.md)。
 
 跨端续接从 [PR #43 A/B 取证入口](development/records/AB-VISUAL-RESTORE/README.md) 获取已验收图、平衡版历史源码及 59 项 12 月 8 日早期 CAD/代码/运行记录。原始后期运行参数和 CAD 仍待追溯。
+
+
+## 2026-12-16，G2-06 集成回归与异步生命周期完成
+
+ChatGPT / Chat / 会话 `ChatGPT-Chat-G2-20261216-02`，分支 `chatgpt/g2-core-20261216`。首批 `research/g2_chatgpt/test_g2_integrated_regression.py` 10项固定输入集成测试与 `research/g2_chatgpt/job_lifecycle.py` / `test_g2_job_lifecycle.py` 的17项异步生命周期测试均已通过。PR #67 的最终 GitHub Actions Run #49719472091 SUCCESS：G2总回归76/76（G2-06新增27/27）、G1 schema、治理完整性、恢复完整性、治理测试30/30、署名覆盖21份日志/52路径全部通过。运行时长：G2回归22.360秒、治理单测1.588秒。未调用G0生成器、未重生成ABCDE、未修改G0/G1冻结资产。报告：`development/records/G2-CHATGPT/G2-06-INTEGRATED-REGRESSION-REPORT.md`。G2-06 DONE/PASS。G2总体仍NOT VERIFIED：生产精度未批准、120m²原始CAD provenance缺失、真实供应商证明与生产G0→G1 runtime/实际加工未验证；G3继续BLOCKED。下一步应继续处理G2总体生产级缺口，不重复跑已通过的G2-06回归，不重开形态研究。
+
+
+## 2026-12-16，G2-07 原生 CAD → G1 validate_boundary 本地运行时
+
+报告：`development/records/G2-CHATGPT/G2-NATIVE-BOUNDARY-RUNTIME-REPORT.md`。PR #70（Draft）：https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/pull/70
+
+GitHub Actions Run #49725257405 在 commit `9310e7dc5f6e31875ab8e0a38c5a048ae857f23d` 成功：
+- G2 回归 83/83 PASS（26.531s）。
+- G1 schema PASS；governance integrity PASS；recovery integrity PASS（CRC、223 source-manifest entries、64 wheel package files）。
+- Governance tests 30/30 PASS（1.149s）。
+- Named attribution 25 logs / 58 changed paths PASS。
+
+原始 ARC/SPLINE/bulge/hole CAD 的 source SHA 与 G0 geometry.input_sha256 一致；G0 每类38 faces、四岔0。修复后的适配器按每个 G1 normalized ring segment 输出一条 native source mapping，四类分别144/311/237/482条，完整覆盖 source parameter intervals。每个 chord 的 257 点测量误差在原始0.01mm候选界限内。
+
+该 Worker 仅支持 G1 capabilities 与 validate_boundary；generate 明确不支持，不调用 G0 generator。四类样例仍为 diagnostic_only，不替代120m²原始CAD输入，也不代表生产生成/加工通过。
+
+### G2 后续真实生产阻断
+1. 九项生产 tolerance 尚未正式批准。
+2. 120m² seed23 原始 CAD 输入/provenance 尚未恢复。
+3. 真实厂家 stock 规格缺失；G1 evaluate_piece_fit 要求正数 height_mm，禁止虚构厚度/厂家。
+4. 生产 G0→G1 generate worker/runtime 尚未实现并验证。
+
+3D切割和批量排样属于G5，不应继续列为G2阻断。G2总体仍NOT VERIFIED，G3继续BLOCKED。
+
+
+## 2026-12-16，G2 PR 收敛
+
+- 唯一活动 G2 PR：#70（Draft，CI #49725960135 当前头部全通过）。
+- 旧 PR #67 与 PR #69 已关闭，均未合并；它们的 G2 工作历史已由 PR #70 分支保留。
+- G2-01～07限定工作包均完成；整体 G2 仍 NOT VERIFIED，G3继续 BLOCKED。
+
+
+## 2026-12-16，G2-08 120m²归档单块二维原料适配复核
+
+报告：`development/records/G2-CHATGPT/G2-08-ARCHIVED-2D-PIECE-FIT-REPORT.md`。  
+CI Run #49727002407，commit `ebd86087547f5d75abb5ed5368826eda9f200bc5` SUCCESS：
+- G2 89/89 PASS（40.305s）；G2-08新增6/6 PASS。
+- G1 schema、治理完整性、恢复完整性 PASS。
+- Governance tests 30/30 PASS（2.040s）。
+- Attribution 29 logs / 66 changed paths PASS。
+
+761块封存面全部重建并与报告顺序匹配；原料1200×600、历史净尺寸1170×570均761/761通过；200mm有效宽度761/761通过，最小203.394023mm。原始stock fit指标761/761复现，误差≤1e-7。
+
+**边界**：此为封存几何的二维复核，不代表原始CAD来源已恢复；原始120m² CAD input SHA/entities/spans仍缺失。G1 stockSpec要求正数height_mm，归档无厂家厚度/供应商证明，故真实G1 evaluate_piece_fit仍未准备好。G2总体仍NOT VERIFIED，G3继续BLOCKED。
+
+
+## 2026-12-16，G2-09 原生 CAD → G1 generate 请求绑定
+
+报告：`development/records/G2-CHATGPT/G2-09-NATIVE-GENERATE-REQUEST-BINDING-REPORT.md`。  
+CI Run #49729069166，commit `d97af78393b188c74721a35f71ccea6215a911c8` SUCCESS：
+- G2 90/90 PASS（59.791s）。
+- G1 schema、治理完整性、恢复完整性 PASS。
+- Governance tests 30/30 PASS（2.795s）。
+- Attribution 34 logs / 72 changed paths PASS。
+
+四类原始CAD均构建完整G1 generate request envelope；source_asset_sha256、source_image_sha256和per-chord mappings（144/311/237/482）绑定正确。修复了G1 style.profile_id必须为UUID的格式问题，使用源图SHA派生稳定UUIDv5；generation-request与engine request envelope启用FormatChecker。
+
+**边界**：本轮只验证generate请求契约，不执行G0 generator。Worker仍仅支持capabilities/validate_boundary，generate明确不支持。无真实供应商stock规格/厚度，不能构造生产加工请求。
+
+### G2-10 下一步
+实现冻结G0 generator的只读执行适配器：content-addressed source asset resolver、style profile UUID/source image SHA映射、由G1请求和冻结G0参考数据确定性导出piece count与stock net尺寸、单次固定seed执行、实际G0 geometry/report转G1 generation-result。不得修改G0、不做seed扫描；无法唯一确定的参数必须拒绝，不猜。生产门槛仍包括九项容差批准、120m²原始CAD来源恢复、真实stock height/vendor规格。
+
+
+## 2026-12-16，G2-10 冻结 G0 执行预检计划器
+
+报告：`development/records/G2-CHATGPT/G2-10-G0-EXECUTION-PREFLIGHT-REPORT.md`。  
+CI Run #49730563588，commit `eb5e5115b081eae3de937450e15a9ea2537a0049` SUCCESS：
+- G2 100/100 PASS（41.084s），G2-10新测试9/9 PASS。
+- G1 schema、治理完整性、恢复完整性 PASS。
+- Governance tests 30/30 PASS（2.026s）。
+- Attribution 37 logs / 78 changed paths PASS。
+
+预检器现可按原始CAD SHA解析G0 ZIP中的原始DXF并复算SHA；按source_image_sha映射冻结A-E profile并校验UUIDv5；按实际边界面积与冻结G0 A-E基准面积/块数密度派生piece_count；诊断模式仅可用历史net 1170×570；生产模式必须有approved注册容差及真实vendor/spec、height、kerf/allowance、usable rectangle，否则fail-closed。
+
+四个原生A风格样本的派生count为ARC38（归档38）、SPLINE37（归档38）、BULGE39（归档38）、HOLE39（归档38）。该数量政策是确定性候选，尚未通过真实G0生成执行验证；不能把它宣称为生产批准值。
+
+**G2-10 DONE/PASS仅限预检。** 本轮未调用G0 generator。下一步G2-11：固定一个原始CAD样本和固定seed，调用冻结G0 generator一次，检查实际G0 geometry/report，再转换为G1 generation-result并通过schema/语义/单终态验证。禁止seed扫描和修改G0源码。G2总体仍NOT VERIFIED，G3继续BLOCKED。
+
+
+## 2026-12-16 G2-07 Worker 来源复核硬化
+
+活动分支 `chatgpt/g2-core-20261216-r2` / PR #70。Worker 已从固定 CAD SHA catalogue 重开原始 DXF，并在 Worker 内重新计算 native spans、参数区间、transform、每弦误差和完整 mappings，再以 JCS 比较请求；两个 adversarial tests 检查重新计算外层 request digest 后仍拒绝伪造 chord error/transform。当前 CI 待执行，未提前宣称通过。该修复仅限四份固定诊断 CAD，不代表通用资产解析或生产 generate。
+
+
+## 2026-12-16 — G2-11 PASS / G2-12 接续
+
+G2-11 固定 ARC 原生 CAD 单次 G0→G1 诊断集成已完成并通过：
+- CI #49746629226，commit `b01f3ce479a7c36824ff6cc10e12388df52ee45d` SUCCESS；
+- G2 112/112、G1 schema/完整语义/来源映射/JCS请求绑定 PASS；
+- G0 单次调用，local gate PASS；38 faces、90 unique two-sided seams；
+- 123 source-only request mappings → 144 result boundary segments；
+- 29 boundary nodes/edges reconciled，21 shared-seam endpoints updated；最大位移0.009892469947861846mm ≤0.01mm；
+- Governance/recovery PASS，governance 30/30，attribution 44 logs / 101 paths PASS。
+
+唯一证据报告：`development/records/G2-CHATGPT/G2-11-FIXED-G0-GENERATION-REPORT.md`；artifact manifest：`G2-11-PASS-RUNS/49746629226/artifact-manifest.json`。这只是固定ARC诊断集成通过，不是生产发布。
+
+### 当前 G2-12 执行状态
+
+四类固定生成覆盖的代码与CI artifact路径已实现，等待本次 PR #70 head CI 实跑：
+- ARC/SPLINE/bulge/hole 原始CAD SHA固定，style A、seed43、数量38/37/39/39、1170×570诊断net；
+- G2-11仍ARC-only；G2-12任务单独放行四 fixture 白名单；
+- 每类仅一次冻结G0调用；每类独立artifact；任一失败保留证据并阻断，不调seed/数量；
+- 要求 source-only boundary、boundary reconciliation、G1 schema/semantic/source mapping、topology/area/JCS与唯一terminal全通过。
+
+实施报告：`development/records/G2-CHATGPT/G2-12-MULTI-FIXTURE-GENERATION-REPORT.md`。
+
+### 120m² CAD provenance 追溯结果
+
+从Library的2026-12-08 Codex handoff archive找回M9-07矩形12000×10000mm原始CAD（SHA-256 `58f1e4b856f9778d9f917e8a5b12ad255ce7f325387750c1a96e8f8fe3dff2d0`），其外轮廓与对应冻结基准输出完全相同。但这不是A-120m2-seed23（输出尺寸16766×7153mm）的原始输入；该文件仍NOT RECOVERED。禁止将矩形输入冒充seed23来源。完整证据见 `G2-12-120M2-SOURCE-PROVENANCE-AUDIT.md/.json`。
+
+生产容差未批准、A-120m2-seed23原始CAD仍缺、真实厂家stock/height证据仍缺。G2整体NOT VERIFIED，G3继续BLOCKED。G2仍由ChatGPT/Chat直接执行，不委派Codex或WorkBuddy。
+
+
+## 2026-12-16 — G2-12 首轮四类诊断实跑与SPLINE修正
+
+CI Run #49751575362，commit `eb3044a7c9756c8c92daf9669074cb53c67c7841`：G0四类全部单次调用且local_pass；G1 ARC/bulge/hole通过；SPLINE在一条source mapping chord-error比较上失败。SPLINE G0实跑37块，四岔/近四岔0、面积误差0、重叠9.31e-10mm²、CAD delta 0；child采样弦差0.00271027210404524mm，parent映射采样最大值0.0027102601509304152mm，差1.1953e-8mm，均低于原0.01mm候选限值。
+
+根因为父映射和子段使用不同相位的257点采样网格，parent sampled max不是保守上界。代码修正给request mapping的报告上界增加最多1e-7mm采样网格余量并封顶原0.01mm；实际child error仍无余量地受原0.01mm限值约束。同步修正G0调用后错误元数据，避免将已发生的一次生成误报为未调用。
+
+四份首轮artifact ID：ARC 16977345921、SPLINE 16977350851、bulge 16976093568、hole 16977325867；ZIP SHA、文件SHA及SPLINE失败明细在 `G2-12-FIRST-RUNS/49751575362/`。G2-12仍未PASS，需新HEAD完整CI复跑。
+
+## 2026-12-16 — G2-12 第二轮发现真实边界近似超限
+
+CI #49752920527（119 tests，6个失败子断言均来自SPLINE）：parent/child 257点弦差比较已通过；ARC/bulge/hole再次G0→G1通过；SPLINE G0通过37块，但G1边界节点23需移动0.0113152654mm，超过原0.01mm限值。G0调用真实发生一次，返回码0；失败证据已如实保留。
+
+第三轮修正不提高容差：原生CAD request ring调用冻结的native Span.samples算法，目标0.005mm（圆弧解析曲率细分、样条控制多边形Bezier误差界），新点直接在原CAD曲线上求值；沿用native自身递归/段数上限失败关闭。实际边界节点协调门槛仍为0.01mm，G0不改。测试核验细分目标、实际最大误差、细分次数和最终G1边界协调。
+
+第二轮artifact IDs：ARC 16976543486、SPLINE 16976803866、bulge 16976977353、hole 16977087023；SHA及SPLINE失败证据在 `G2-12-FIRST-RUNS/49752920527/`。G2-12仍未PASS，第三轮完整CI待跑。
+
+## 2026-12-16 — G2-12优化版四夹具功能诊断通过，剩署名纠正
+
+CI #49755082597：G2 119/119 PASS；G1 schema/semantic/source mapping/JCS PASS；ARC/SPLINE/bulge/hole四类G0单次运行及G1转换全部通过；source mapping chord误差≤0.005mm；最大边界节点位移分别0.004928/0.002331/0.004626/0.002998mm，均小于0.01mm。治理完整性、恢复完整性及30/30治理测试通过。唯一失败是署名审计列出5份历史文件未被之前日志覆盖，已新增Chat-50纠正日志，不改历史日志，待完整CI复跑。四份artifact IDs：16976834822、16978645719、16976884717、16976719879；SHA在 `G2-12-PASS-RUNS/49755082597/`。G2-12功能诊断PASS，整体G2仍NOT VERIFIED，G3 BLOCKED。
+
+## 2026-12-16 G2-12 final full-workflow closure
+
+ChatGPT / Chat，branch `chatgpt/g2-core-20261216-r2`，PR #70 Draft。
+
+Final CI Run #49756121762 on commit `e6690c8f564fd48961105bf8815ac60fbdbf4487` SUCCESS: G2 119/119; four fixed native CAD fixtures each invoked G0 exactly once and completed G1 generation-result schema/semantics/source mapping/JCS/reconciliation; governance integrity and recovery integrity PASS; governance tests 30/30; named attribution 49 logs / 120 changed paths PASS. Exact artifact IDs, sizes and ZIP hashes: `development/records/G2-CHATGPT/G2-12-PASS-RUNS/49756121762/artifact-manifest.json`.
+
+G2-12 DONE/PASS for diagnostic scope only. G2 overall remains NOT VERIFIED. Production blockers: nine tolerance values remain candidate/not approved; A-120m2-seed23 original CAD input/provenance remains NOT RECOVERED; real supplier stock specification/height/usable dimensions remain missing. M9-07 12000×10000 rectangle is not a substitute. G3 remains BLOCKED.
+
+Next: G2-13 production evidence closure. Build a source-backed precision evidence matrix across existing fixed CAD results, preserve candidate status absent formal approval, continue targeted source-provenance search for seed23, and require actual vendor documents rather than inferred dimensions. No G0 edits, no ABCDE regeneration, no visual-shape research.
+
+
+## 2026-12-16 G2-17 接续检查点（ChatGPT / Chat）
+
+- 会话：`G2-17-CHAT-20261216`；分支：`chatgpt/g2-core-20261216-r2`；起始 HEAD：`d52b2eeb3d65b3e2d0ae49727eb1b404b33490f2`；PR #70 Draft。
+- 已复核 START-HERE、V2.0 完整总纲、COST-AND-AUTONOMY、PROJECT-STATE、CURRENT-VERSION、NEXT-ACTIONS、任务板、决策/治理文件、Issue #61 评论及 PR #70 状态。
+- G2-16 已通过限定范围；G2-17 是通用 managed DXF 单次 G0 生成与实际 G1 generation-result 转换。现有运行时仍只允许四个固定哈希，不能声称已支持通用生成。
+- 当前 HEAD CI #49826918820：G2 生成回归步骤成功，但治理检查因 NEXT-ACTIONS 的 G2-17 条目缺少必填 `inputs` 而失败（`FAIL: 'inputs'`）。本检查点补回该字段。
+- 下一步：在隔离 G2 模块/测试内增加 managed source_cad 的通用诊断单次执行路径；固定 G2-11/12 回归不得退化；只允许一个非固定 fixture、A/seed43、按 G0 面积密度派生块数、1170×570 诊断净尺寸、90秒单次、无重试。生产条件不齐时必须零生成调用并失败关闭。
+- 当前 G2-17 尚未完成通用生成代码及运行验证，**NOT PASS**；总体 G2 NOT VERIFIED，G3 BLOCKED。生产阻断：seed23 原始 CAD provenance 缺失、真实供应商规格缺失、九项容差未批准。
+- 无本地执行证据：当前容器无法解析 github.com，故不得宣称本地运行测试通过；推送后以 Actions 当前 HEAD 结果为准。
+
+
+## 2026-12-16 G2-17 managed-source runtime — ARC one-shot evidence and HOLE follow-up
+
+- PR #70 branch `chatgpt/g2-core-20261216-r2`, code head `4efb9822033f004900768afcacea6ba00d0f0070`.
+- The isolated generic managed-source runtime executed one new-SHA ARC-derived managed DXF through G0 exactly once and converted the actual result to G1 v1.0. CI G2 regression: 173 tests passed (1 optional skip); governance 30/30 passed. Final attribution step failed only because the two new module/test paths were not in the signed log. Do not call the run fully green until this is repaired.
+- ARC artifact ZIP ID 17015883819, 423,677 bytes, SHA-256 `49ad17002644a9167c37d93618245d5d5aace734f1e83288315b8208e297cb9f`; artifact link in G2-17 report. Independent audit verified output hashes, G0 38 faces/90 shared seams/four-way 0/area error0/overlap9.3e-10, G1 topology PASS, native chord max0.004945567mm, boundary movement max0.004927760mm. QA remains NOT VERIFIED.
+- ARC sample has no hole. The bounded next diagnostic is one distinct managed HOLE-derived source with one contained hole, style A/seed43/count39/net1170×570, one invocation/90s/no retries. Current test has been switched to that one-shot sample; do not rerun ARC.
+- Add the missing signed attribution log for `managed_g0_generation_runtime.py` and `test_g2_managed_generation_runtime.py`; this is the sole failure in CI #49834115522.
+- Production blockers unchanged; G2 NOT VERIFIED and G3 BLOCKED.
+
+
+## 2026-12-16 G2-17 diagnostic runtime completed
+
+- G2-17 is DONE for software diagnostic scope. Generic manifest-pinned managed source_cad → frozen G0 single invocation → G1 v1.0 result conversion passed on two distinct managed source hashes: ARC-derived (no hole) and HOLE-derived (one contained hole).
+- ARC artifact #17015883819, SHA-256 `49ad17002644a9167c37d93618245d5d5aace734f1e83288315b8208e297cb9f`; HOLE artifact #17017652629, SHA-256 `dff675df6fb37393f8ffc7a668ae2e6110cb7c37e2ea47cfda6dc391952abc26`. Both artifacts were downloaded, extracted, and every run-manifest output hash independently matched.
+- HOLE: 39 faces, 87 two-sided seams, four-way0, one contained hole, 650 source mappings, max chord0.0047300295mm, max boundary displacement0.0047218684mm, one G0 call 5.259s; G1 39 faces/728 nodes/87 seams/680 boundary segments; unique face IDs and grade area conservation PASS.
+- ARC: 38 faces, 90 two-sided seams, four-way0, 173 mappings, max chord0.0049455667mm, max boundary displacement0.0049277602mm, one G0 call 3.223s; G1 38 faces/247 nodes/90 seams/194 boundary segments.
+- Final CI #49835402064 SUCCESS on `28677ef57e6e346c10d60790ce1461e3c46a2c5f`: 173 G2 tests OK (1 optional skip), G1 schema/governance/recovery PASS, governance30/30, attribution66 logs/171 paths PASS.
+- Future routine CI disables positive one-shot replay via `NSS_G2_17_RUN_ONE_SHOT=0`; negative fail-closed tests remain active. Do not rerun either ARC or HOLE managed source.
+- Production remains NOT VERIFIED: seed23 original CAD provenance, genuine supplier stock/height document and nine approved tolerances are still missing. G3 remains BLOCKED.
+
+
+## 2026-12-16 G2-18 接续快照（ChatGPT / Chat）
+
+- 任务：通用生成入口生产失败关闭回归加固；Issue #61 / PR #70 Draft。
+- 会话：`G2-18-CHAT-20261216`；分支 `chatgpt/g2-core-20261216-r2`；基线 `85344e4e32037498230f741f4968d8dfecf942e0`。
+- G2-17 已完成诊断软件范围（ARC 与一个孔洞的 HOLE 两个不同 managed source_cad SHA），当前基线 CI #49836645233 SUCCESS；不要重放两个 one-shot。
+- G2-18发现：原候选 tolerance 生产测试未配置 managed resolver，实际可能只触发 resolver 缺失；同时 approved tolerance registry lookup 读取了不存在的 `policy_version`，而冻结 G1 v1.0 字段是 `version`。
+- 本轮只修复字段读取并添加两个负向 transport 测试：有效 resolver + candidate policy → `UNAPPROVED_TOLERANCE_POLICY`；有效 resolver + approved但未注册 policy → `TOLERANCE_POLICY_NOT_REGISTERED`。均必须证明 G0调用0。
+- 无正向生成、无种子扫描、无G0/G1 schema修改、无生产容差批准。当前尚待远端CI，不得宣称通过。
+- 外部生产阻断仍为 seed23 原始 CAD/same-run manifest 缺失、真实厂家荒料/厚度文件缺失、九项生产容差未批准；G2生产 NOT VERIFIED，G3 BLOCKED。
+
+
+## 2026-12-16 G2-18 CI失败诊断续接
+
+- 当前提交 `b5daf1d813aee5a1ea758d4642c5259257533ece` 的 CI #49838451618（run #854）失败：G1 schema通过，G2测试174项中1项失败、4项可选跳过。唯一失败为候选容差生产拦截 transport test：有效 resolver 条件下 worker 返回 `G0_GENERATION_FAILED`，而不是 `UNAPPROVED_TOLERANCE_POLICY`。G2-11/G2-12历史诊断产物上传成功；后续 governance/recovery/attribution 因测试失败被跳过。
+- 不得放宽断言。新诊断提交在相同有效 resolver 上先直接调用 `plan_g0_execution` 并断言精确 G0ExecutionPlanError，再检查 transport terminal，并在断言失败时输出完整 terminal JSON，隔离 planner 与 transport 错误传播。
+- 不重跑正向G0生成，不重放 ARC/HOLE，不做种子扫描。待下一轮当前 HEAD CI。
+- G2生产仍 NOT VERIFIED，G3 BLOCKED。
+
+
+## 2026-12-16 G2-18 schema-first错误分类根因与修复
+
+- 已确认冻结 G1 `generation-request.schema.json` 的 if/then 规则：当 `parameters.diagnostic_only=false` 时，`tolerance_policy.status` 必须为 `approved`。候选容差生产请求会先被 G1 Schema 拒绝，早于 `plan_g0_execution` 的 UNAPPROVED 分支；planner直接调用应返回 `SCHEMA_INVALID`。
+- 原 worker 将 Schema validator 的普通 ValueError 映射为通用 `G0_GENERATION_FAILED`，这是本轮实际 BUG。修复为 typed `GENERATION_REQUEST_SCHEMA_INVALID` 终态，并明确 `generator_invoked=false` / invocation_count=0。
+- 另一个 approved-but-unregistered 请求通过 G1 Schema 后进入 planner，使用 G1 v1.0 `version` 字段查注册表并返回 `TOLERANCE_POLICY_NOT_REGISTERED`。
+- 不修改 G1 Schema，不批准任何容差，不运行正向 G0，不重放 G2-17 ARC/HOLE。等待新提交完整 CI。
+
+
+## 2026-12-16 G2-18 最终接续快照 — DONE
+
+- G2-18（通用生成入口生产失败关闭回归加固）已完成，CI #856 / run #49840376176 SUCCESS，最终代码头 `b30189dae68c7f84c15d03e88f8117065a22974c`，PR #70 仍为 Draft。
+- G2回归174项：170通过、4个有意跳过（3项G2-17历史one-shot不重放，1项未随checkout vendoring的immutable G2-12 ZIP审计）。G1 schema、既有G2-11/G2-12固定诊断矩阵与产物上传、G2-17归档证据步骤、governance/recovery、治理30/30、署名70日志/176路径全部PASS。
+- G2-18修复：冻结G1 schema的if/then先拒绝 `diagnostic_only=false + candidate tolerance`，worker现返回typed `GENERATION_REQUEST_SCHEMA_INVALID`，并明确G0调用0；approved-but-unregistered通过schema后由planner返回 `TOLERANCE_POLICY_NOT_REGISTERED`，G0调用0。registry读取G1 v1.0字段 `version`，不是不存在的 `policy_version`。无G1 schema修改、无容差批准。
+- G2-17仍仅诊断范围PASS（ARC与one-hole HOLE两个不同managed source，每个单次G0）；生产不放行。
+- G2总体仍NOT VERIFIED / BLOCKED；G3 BLOCKED。生产缺口：seed23原始CAD/same-run manifest、真实供应商原始规格书/文件bytes、生产host资产库绑定、九项生产容差正式批准。不得用生成输出或synthetic fixture替代。
+- 最终矩阵：`development/records/G2-CHATGPT/G2-13F-FINAL-READINESS-MATRIX.md`；G2-18报告：`development/records/G2-CHATGPT/G2-18-PRODUCTION-FAIL-CLOSED-REGRESSION.md`。
+- 当前没有可以安全宣称生产PASS的后续G2代码任务；收到真实外部输入并接入生产host资产存储后，才继续定点生产闭环。不要启动G3。
+
+
+## 2026-12-17 G2-13D archive audit supplement
+
+- Materialized and independently SHA-256/ZIP-tested the 279.5MB Codex handoff archive: SHA `5bfc5a6512542238fbe356b0ebf293cc8803e05e3d44deb2210170b3e0628c2c`, 337 entries, 32 DXFs. Hash matches the prior manifest; prior 32-DXF extent sweep found no seed23 source.
+- Materialized and independently checked M9-07 Stage4 archive: 42,123,367 bytes, SHA `0ddc888f790dc851a914b8042ecf9d23f40cdf308150c8bfb305de86ddba6b69`, 167 entries, 14 DXFs; no seed23 or supplier spec filename hits.
+- The two specifically named additional Library archives remain inaccessible to raw-byte materialization; do not claim their contents.
+- G2 production blockers unchanged: seed23 original CAD/same-run manifest, supplier-issued specification bytes, production host asset binding and nine approved tolerances. G3 remains BLOCKED.
+- Supplemental evidence is recorded in `development/records/G2-CHATGPT/G2-13D-SOURCE-AND-SUPPLIER-PROVENANCE-AUDIT.md/.json`.
+
+
+## 2026-12-17 G2-13D补充档案核验与宿主集成审计
+
+- 新检查两份可物化Library归档：`NSS-native-AB-CAD-recovery-checkpoint.zip`（3,245,879 bytes，SHA-256 fd53a40b4a1ff692ebc07ade937592f67289ee2b55fa4abe6b7974f6c2d099db，117 entries，0个DXF/DWG/PDF；仅提到86.265m²的异形铺装111.dxf）；`NSS-0.8.3-dev-generic-layout-optimizer.zip`（1,750,085 bytes，SHA-256 2ea821ecdcc1768e5eceb68686e0e5549a84178a97d1562242363e4ee988173d，207 entries；唯一DXF为0.7.2生成的实验性120sqm-global-optimizer-draft.dxf；0.8.2 preflight是86.265m²异形铺装111.dxf）。两包全字节扫描未发现seed23或supplier/vendor/thickness/kerf关键词；不构成seed23源文件。
+- `NSS-20261208-irregular-evidence-and-derived-CAD.zip` 与 `NSS-AB-historical-source.zip` 再次尝试raw materialization仍被拒绝，继续标记UNINSPECTED，不对内部内容作否定声明。
+- 当前GitHub分支没有应用源码目录（src/app/frontend/backend等）；G2只包含research adapter/worker。当前worker从NSS_ASSET_ROOT + NSS_ASSET_MANIFEST_SHA256读取离线resolver配置，不能据此宣称真实桌面应用资产库/host pin已连接。没有真实应用代码时不创建假host registry。
+- 新报告：`development/records/G2-CHATGPT/G2-13D-SUPPLEMENTAL-ARCHIVE-AND-HOST-AUDIT-20261217.md`。G2生产仍NOT VERIFIED/BLOCKED，G3 BLOCKED。
+
+
+## 2026-12-17 G2-20 接续
+
+- G2-19 supplemental audit commit: `83d43319bdc442053cbaa5ecc3808ae2ad9311a4`; Governance CI #859 SUCCESS.
+- G2-20 owner: ChatGPT / Chat; issue #61; branch `chatgpt/g2-core-20261216-r2`; no Codex/WorkBuddy delegation.
+- APP-01 A1+A2 is verified on separate branch `app/APP-01-a1-a2` @ `815342e25663b4567033a1793e0da497a4ec8002`, PR #66 open/unmerged. The app Engine Port is still a mock. Review #6363903058 blockers remain; no APP branch write in G2.
+- G2-20 adds `research/g2_chatgpt/g2_worker_process_adapter.py` and its focused process/lifecycle regression. It is research-only, diagnostic-only, and does not claim live progress/cancel or production readiness. CI result must be read from the latest commit before declaring this work package PASS.
+
+
+## 2026-12-17 G2-20 closeout / G2-21 start
+
+- G2-20 PASS: process adapter plus six focused tests; CI #861 and #862 success. Latest policy verification #862: 180 tests in 93.124s, 14 skips; G2-11/G2-17 positive one-shots opt-in only; G2-12 diagnostics retained.
+- G2-21 owner ChatGPT / Chat. Scope: strict read-only .nssproj package reader, verified CAD/reference asset inventory, temporary manifest-pinned NSSAssetResolver root, frozen A-E deterministic profile mapping, and explicit rejection of unverified supplier/tolerance evidence. Only `research/g2_chatgpt/**` and G2 records may be written; no APP-01 branch writes.
+- APP-01 source remains separate branch/PR #66 and mock-only; project asset kinds currently cad/reference; StockSpec does not link supplier evidence. G2-21 will not promote these metadata fields into supplier proof.
+- No G0 positive generation, no ABCDE regeneration, no tolerance approval.
+
+
+## G2-21 closeout / G2-22 start (2026-12-17)
+
+- G2-21 PASS: CI #865 `49942520289`, 195 tests / 114.650s / 14 skips; 15 strict .nssproj package bridge tests all passed; schema, G2-12 native CAD diagnostics, governance, recovery, attribution and uploads passed.
+- G2-22 current: deterministic .nssproj→G1 request adapter and G2 worker native-CAD boundary integration. Use G2-21 bundle only; source spans must be derived from original DXF via native_boundary_runtime. Verify validate_boundary and production negative request. No positive G0 generation, no ABCDE, no tolerance approval, no APP-01 writes.
+
+
+G2-22 implementation submitted: project_g1_request_adapter.py and nine focused tests; CI pending. See development/records/G2-CHATGPT/G2-22-PROJECT-G1-REQUEST-ADAPTER.md. No production release.
+
+
+G2-23: development/records/G2-CHATGPT/G2-23-MANAGED-GENERATION-ADMISSION.md; CI pending. No production release.
+
+
+## G2-24 request-driven interface (2026-12-17)
+
+G2-23 scoped CI success: 49946719956. ChatGPT / Chat G2-24-CHAT-20261217 on chatgpt/g2-core-20261216-r2, base 6e2a113276c081417b6c12fb06d9a0cacb58981e, PR #70. User directs implementation rather than more checks. Managed runtime now invokes G0 using resolved A–E style, requested nonnegative seed and selected net, binds actual resulting metadata and retains preview. Historical fixed fixture regression unchanged; production closed. One new B/44/1180×580 managed hole-derived one-shot ≤90s, no retries, pending CI; read latest head/checks and archive artifacts/failure before claiming success. See development/records/G2-CHATGPT/G2-24-REQUEST-DRIVEN-GENERATION.md. No APP-01 writes. Next genuine limitation: implement generation-stage stone limits/multi-region compatibility, not more checks. Writing scope released after push; next ChatGPT uses this branch and #61/#70.
+
+G2-24 closed scoped diagnostic: implementation 705ecc1ea414e3263b9bbb27a75e85debdd05556, CI #869 49947890823 all PASS, actual B/44/1180×580 on managed hole CAD once in 3.995s, 26 faces /55 shared seams, G1 terminal completed. Evidence ZIP development/records/G2-CHATGPT/G2-24-B44-1180x580-evidence.zip, SHA256 507a9ab50fea0802af48ecb3a2d7200d2080f2ee77115e58940a16bc370fd448; manifest development/records/G2-CHATGPT/G2-24-RUN-MANIFEST.json. Grade distribution does not meet product target; not visual or production pass. Next G2-25 generator-stage stone limits; current branch retained #70 Draft. No repeat G2-24 one-shot; written scope released, follow issue #61.
+
+## G2-25 size-aware actual generation (2026-12-17)
+
+ChatGPT / Chat; chatgpt/g2-core-20261216-r2; base c5c088a2c3fa2af49120b9a746c50d1a44c1178f; draft #70; #61. G2-24 current-head CI green. G2-25 implementation submitted: real capacity-controlled piece count, capped layout area targets, requested stock net tightening, both-owner candidate and joint-selection enforcement on actual geometry. No edits to G0/G1 frozen files. New isolated worker tests one B/44 managed hole cap300000mm², net1100×570, width≥200, aspect≤2.6; ≤90s no retry. Next inspect exact CI and archive evidence/failure; no claim until pass. Neck width, multi-region, nonzero joint and production remain not verified. See development/records/G2-CHATGPT/G2-25-GENERATION-STONE-LIMITS.md.
+
+G2-25 scoped DONE. CI #872 49951048986 SUCCESS at 651132879abcf0e930b3eab8aa6164773f5fe828; G2 215 tests, 200 passed/15 skipped, governance 30/30, G1 schema/recovery/attribution passed. One B/44 native invocation 12.045s; 6.097353m² managed hole source; 26 faces, 55 seams; G0/G1 topology, zero area error, overlap and four-way; actual reconciled max area 296966.060 mm², min effective width 312.350 mm, max aspect 2.258044, all 26 fit 1100×570 and no size violations. Original stock 1180×580. 1320 allocation scores, layout_calls=1, joint_layout_gate_calls=1, joint_candidate_scores=0 (joint score hook NOT exercised in this sample; do not assert it was). Grade M 93.537%, S 6.463%, P 0; not target. No neck width, 120m², visual, production or app release. 17 manifest/transport hashes verified. ZIP development/records/G2-CHATGPT/G2-25-B44-size-limits-evidence.zip 800282 bytes SHA-256 024267fe5aed54ca874046c1bdc693e23a2f071b32da3ffb8f80f3a6a0b9a827, Git blob fe6d3de3a6208729a43e4a68249ea7e4bc0844e9.
+Next G2-26: real multi-region generation, not new checking-only tasks. Writing lease released after evidence push; resume from latest PR #70 and issue #61. No default-branch merge or APP writes.
+
+
+## G2-26 independent project region generation
+
+ChatGPT / Chat; G2-26-CHAT-20261217; base dde1ec6a23a04f95d6942c3cf028370225dd66da; main 3843e577d1f578499cb5b7d0bf409ffe37a431a3; issue #61, PR #70. G2-25 evidence checkpoint CI 49951973896 SUCCESS.
+
+G1 v1.0 binds exactly one source digest, transform, style and seed per request/result. Do not fabricate one envelope for independently configured regions. Implement project-level batch entry generate_enabled_project_regions (verified .nssproj) and generate_project_regions (individual G1 requests). Validate all before execution; serial isolated native invocation with actual per-region parameters, separate retained request/result/manifest. Batch rejects duplicate region IDs, differing project revisions, overlap/touch and unsupported multi-outer CAD per child. G0 naturally computes in native-local origin; verify actual native origin and translate a copy to project coordinates before existing source re-evaluation/reconciliation; native output remains unchanged. Combine actual native DXF entities in the project frame, retaining exact translated geometry and layer colors; verify serialization and seam count. Index per-region G1 result envelopes and aggregate counts/area; no synthetic G1 result or production release. Partial failures preserve child evidence and fail closed. Bound 32 independent regions per diagnostic batch; no parallel execution.
+
+Experiment: one two-region batch, same verified managed hole CAD reused with explicit second placement +5000 mm X, A/43 and B/44 independently selected; max two native calls each <=90s, no retry/seed scan. Success requires both original local gates, translated G1 results, disjoint positions, exact composed CAD read-back and matching seam counts. No formal 120m², grade, visual or production approval. Not a demonstration of importing one multi-outer DXF; that is a separate remaining limitation. Local AST four files and local ezdxf primitive copied-entity translation sanity passed. Full CI pending (local shapely/rfc8785 absent).
+
+Next inspect CI and permanently preserve batch evidence or failure. No APP/G0/G1 writes.
+
+
+G2-26 first attempt and root cause correction: CI #874 / run 49956249220 FAIL at 4c3ffea0b6e65c5fd9c8ad1ca2fa9071700e8afa. 218 tests / 201 pass, 16 skipped, 1 error. First child G0 A/43 did execute once in 2.689s internal report: 39 faces, no overlap/area error/four-way, native unchanged, local_pass true. Conversion failed importing frozen regions/five/field_locked.bootstrap in the shared regression interpreter: "Run in a fresh interpreter". Zero completed G1 region results; second invocation never started; no combined CAD or batch success. No repeat within the predeclared experiment. Archived actual source/native output/preview/failure (12 files) development/records/G2-CHATGPT/G2-26-FIRST-ATTEMPT-failure.zip, 254412 bytes SHA256 a6658b3e1fa911eb8d9fbf083864cd76c733afd5315f72da0e73cfc7e4c70e74, Git blob 1997f2590c27566d54e9383d9fe6c58c071911fa. Root cause fixed by routing every region through existing G2WorkerProcessAdapter fresh isolated process (including conversion), resolver manifest pin and distinct output directory. No frozen changes. Unknown invocation counts on transport failure marked incomplete. AST PASS; fresh actual batch NOT VERIFIED. Next one bounded new batch after isolation fix, no repeated original failure, inspect exact CI before claim.
+Write scope released after checkpoint; resume on PR #70, issue #61; G2-26 remains IN PROGRESS. Next explicitly opt into one isolated two-region sample; do not rerun G2-25.
+
+
+G2-26 R2: Bounded G2-26 recovery sample: existing worker isolation fix at 4db21b0f6317fad91d0bc7b46313c09de7f9999f; one two-region A43/B44 real batch, maximum two invocations each ≤90s, no retries. Existing normal regression run 49956927827 covers same code; this exact-title commit runs only the positive batch plus schema/governance, no duplicate G2 regression. Actual result pending.
+
+
+G2-26 R2 scoped actual generation and recovered composition evidence PASS; final routine CI pending. R2: normal isolation-fix CI 49956927827 SUCCESS, 218 tests 201 passed/17 skipped, governance 30/30. Targeted positive CI #876 49957245271 failed only at combined DXF serialization: both child isolated worker G1 completed, 39/87 A43 and 26/55 B44 faces/seams; native generator 2.695s and 1.903s; both zero overlap, area error and four-way and local PASS; G1 translated disjoint placement. Source same verified hole asset in two explicit locations. Each child output hash and job-message hash verified (30). 146 DXF entities, 4 native boundary objects (2 outer polylines and 2 circular holes), 142 single shared seams. Root cause: optional DXF default zero elevation and (0,0,1) extrusion omitted during serializer; all 146 canonical entity signatures exactly match with optional=False (nondefault geometry retained). Fixed composition and separated helper; directly ran exact revised composition on archived child outputs, no new generator invocation; actual combined DXF readback PASS, 65 faces, 12.194706m², 142 seams. Local recovery script extracts exact pure composition functions only due missing shapely/rfc8785. Preview drawn from actual result geometry, not formal visual acceptance. Original failing CI archive development/records/G2-CHATGPT/G2-26-R2-actual-children-and-composition-failure.zip, 1861373 bytes SHA256 9a2ce07cab4e6f1f795145c07b0298160cfe5b92af1869967b7dc04d8a7000de; corrected CAD development/records/G2-CHATGPT/G2-26-R2-combined-network.dxf, 131584 bytes SHA256 7053932afa4d844cdcd0628e178cadf1171286a0b7945aaec565c1c7cd2460c8; preview development/records/G2-CHATGPT/G2-26-R2-combined-preview.png, 17904 bytes SHA256 2a54454ee46ea1d5faf4345e97e1aa94bc0eb91b411f5222c3ae9a3fbc6227f7; manifest development/records/G2-CHATGPT/G2-26-R2-batch-manifest.json. Final routine CI pending; no new generation. Grade targets, 120m², visual, installation and production NOT VERIFIED. Current batch capability supported for disjoint placements; one multi-outer CAD import remains unsupported. No G0/G1/APP modifications.
+Next check current-head CI; close G2-26 if green then G2-27 actual multi-outer input. Write scope released after checkpoint.

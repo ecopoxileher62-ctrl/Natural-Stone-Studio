@@ -1,0 +1,71 @@
+{
+  "task": "G2-12",
+  "run_id": 49752920527,
+  "commit": "7c8a3628cba84001a6b84d53170b31ae64bc789c",
+  "retention_days": 90,
+  "artifacts": [
+    {
+      "fixture": "arc",
+      "artifact_id": 16976543486,
+      "bytes": 386892,
+      "sha256": "c140c3111bcf477c1112cdb156b7d19fc9ad5946781341ea85eddbb5e54e5392",
+      "url": "https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49752920527/artifacts/16976543486"
+    },
+    {
+      "fixture": "spline",
+      "artifact_id": 16976803866,
+      "bytes": 156015,
+      "sha256": "372630d6c3c8aeda6908fa483a367a3703e20d210282c4468c88fe10595b5989",
+      "url": "https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49752920527/artifacts/16976803866",
+      "artifact_files": {
+        "failure.json": {
+          "bytes": 408,
+          "sha256": "d00ee4792ef4d7e383f0656b3e67879ffb26f8d791f78da9adf82cbea019b9af"
+        },
+        "g0-output/geometry.json": {
+          "bytes": 73631,
+          "sha256": "79240cca9246246e1d5aae159257932396ca8495b797a1717eb762f6335e526e"
+        },
+        "g0-output/report.json": {
+          "bytes": 519,
+          "sha256": "e89686293a69483df3ea57569dbeec7e50fbe7ef5bbe9c25ab185bf4779c69ea"
+        },
+        "g0-output/network.dxf": {
+          "bytes": 85976,
+          "sha256": "8207ca87ffa3631ae94f752fcf744de70268b99858a6a39a768161e85aa7d437"
+        },
+        "input-source.dxf": {
+          "bytes": 19076,
+          "sha256": "1bc2532ddcec3a89d3d4721c19a4269d0458fa294f20b0c2f6f70e6e63b1db87"
+        },
+        "generator-stdout.txt": {
+          "bytes": 142,
+          "sha256": "a807d30c67f5b67ef4325a70f4555b04a6e06d9b2b5c4ee609d62cc332e17580"
+        },
+        "generator-stderr.txt": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "job-messages.jsonl": {
+          "bytes": 1473,
+          "sha256": "8cf303332eae933dfd6b4ce36ca0332da66f9400202fb8f785d32b64b07d4ea7"
+        }
+      }
+    },
+    {
+      "fixture": "bulge",
+      "artifact_id": 16976977353,
+      "bytes": 469810,
+      "sha256": "3c1ed5acc833067daa149f4089f7a0e739fce38d9d65c750284d6134faa66bdc",
+      "url": "https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49752920527/artifacts/16976977353"
+    },
+    {
+      "fixture": "hole",
+      "artifact_id": 16977087023,
+      "bytes": 606264,
+      "sha256": "5f90b3d13605e8f22d7e1756a60b0692dceded732ebdcc2bf87a512c10bc2a79",
+      "url": "https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49752920527/artifacts/16977087023"
+    }
+  ],
+  "notes": "All four artifacts were uploaded with if: always(). SPLINE G0 outputs and truthful generator_invoked=true metadata are preserved. The SPLINE artifact does not contain a G1 result because boundary reconciliation correctly rejected node 23 at 0.0113152654 mm > 0.01 mm. The three other fixtures have complete G0→G1 success manifests."
+}

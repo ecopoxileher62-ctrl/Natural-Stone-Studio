@@ -1,0 +1,108 @@
+"""Isolated request-aware native worker; no modification of frozen G0 files.
+
+The frozen orchestration receives the constrained net/count and invokes local
+capacity/score/report hooks. Hooks exist only inside this child interpreter.
+"""
+from __future__ import annotations
+import argparse
+import json
+from pathlib import Path
+import sys
+from unittest.mock import patch
+
+from stone_limit_generation import capped_targets, candidate_penalty, evaluate_edges
+
+ROOT = Path(__file__).resolve().parents[2]
+LIVE = ROOT / "development/records/G0-LIVE-REGION"
+
+
+def run(src, style, seed, count, net, out, limit_path):
+    limits = json.loads(limit_path.read_text())
+    sys.path.insert(0, str(LIVE))
+    import curve_trial
+    import regions
+    import joint_select
+    import field_joint
+    from field_sample import GRADER
+
+    original_optimize = curve_trial.optimize
+    original_score = regions.score
+    original_joint_cost = field_joint.cost
+    original_layout_report = joint_select.layout_report
+    original_check = curve_trial.check
+    trace = {"limits": limits, "effective_net_mm": list(net), "piece_count": count,
+             "layout_calls": 0, "allocation_candidate_scores": 0,
+             "joint_candidate_scores": 0, "joint_layout_gate_calls": 0}
+
+    def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain):
+        trace["layout_calls"] += 1
+        if "maximum_area_mm2" in limits:
+            target = capped_targets(target, domain.area / unit**2,
+                                    limits["maximum_area_mm2"] / unit**2)
+        trace["maximum_layout_target_mm2"] = float(max(target) * unit**2)
+        return original_optimize(pts, adj, w, h, n, unit, target, clearance, net, domain)
+
+    def penalty(lines):
+        return candidate_penalty(lines, limits, net, grader=GRADER,
+                                 stock_fit=regions.exact_stock_fit)
+
+    def score(lines, net):
+        trace["allocation_candidate_scores"] += 1
+        return original_score(lines, net) + penalty(lines)
+
+    def joint_cost(lines):
+        trace["joint_candidate_scores"] += 1
+        return original_joint_cost(lines) + penalty(lines)
+
+    def layout_report(edges, adj, unit, net, n):
+        trace["joint_layout_gate_calls"] += 1
+        report = original_layout_report(edges, adj, unit, net, n)
+        try:
+            additional = evaluate_edges(edges, n, limits, net)
+            known = {v["id"] for v in report["violations"]}
+            report["violations"].extend(
+                {"id": v["face_index"], "requested_limit_violations": v["violations"]}
+                for v in additional["violations"] if v["face_index"] not in known)
+        except ValueError:
+            # Broken loops are already rejected by the frozen layout gate.
+            if not report["violations"]:
+                raise
+        return report
+
+    def check(domain, lines, adj, n, net):
+        report = original_check(domain, lines, adj, n, net)
+        edges = [{"owners": owners, "points": list(line.coords)}
+                 for line, owners in zip(lines, adj.values())]
+        measurements = evaluate_edges(edges, n, limits, net)
+        report["requested_stone_limits"] = measurements
+        if measurements["violations"]:
+            report["local_pass"] = False
+        trace["actual_generated_faces"] = measurements
+        return report
+
+    try:
+        with patch.object(curve_trial, "optimize", optimize), \
+             patch.object(regions, "score", score), \
+             patch.object(field_joint, "cost", joint_cost), \
+             patch.object(joint_select, "layout_report", layout_report), \
+             patch.object(curve_trial, "check", check):
+            return curve_trial.generate(src, style, seed, count, net, out)
+    finally:
+        (out / "size-generation-trace.json").write_text(json.dumps(trace, indent=2), encoding="utf-8")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("src", type=Path)
+    parser.add_argument("style", choices=list("ABCDE"))
+    parser.add_argument("seed", type=int)
+    parser.add_argument("count", type=int)
+    parser.add_argument("out", type=Path)
+    parser.add_argument("--net", nargs=2, type=float, required=True)
+    parser.add_argument("--limits", type=Path, required=True)
+    args = parser.parse_args()
+    return 0 if run(args.src, args.style, args.seed, args.count, tuple(args.net),
+                    args.out, args.limits) else 2
+
+if __name__ == "__main__":
+    sys.exit(main())

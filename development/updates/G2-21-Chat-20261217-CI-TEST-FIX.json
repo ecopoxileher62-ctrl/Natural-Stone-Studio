@@ -1,0 +1,27 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-21-CHAT-20261217-TEST-FIX",
+  "timestamp": "2026-12-17T11:30:00+08:00",
+  "task": "G2-21 correct image fixture MIME and add MIME mismatch regression",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "base_sha": "cb2b46fbea1f20d54518d1a78a6714667f854953",
+  "issue": 61,
+  "pull_request": 70,
+  "status": "FIXED_CI_PENDING",
+  "summary": "CI #864 found the custom style negative fixture contained PNG bytes but declared image/webp. The bridge correctly failed closed. Updated fixture to create a real 1x1 PNG with image/png and added a separate negative regression asserting media type mismatch rejection. Focused tests now 15.",
+  "files": [
+    "research/g2_chatgpt/test_nssproj_asset_bundle.py",
+    "development/records/G2-CHATGPT/G2-21-NSSPROJ-ASSET-BRIDGE.md",
+    "development/records/G2-CHATGPT/G2-13F-FINAL-READINESS-MATRIX.md",
+    "development/NEXT-ACTIONS.json",
+    "development/updates/G2-21-Chat-20261217-CI-TEST-FIX.json"
+  ],
+  "validation": [
+    "CI #864 run 49941940236 failed only at the G2 suite due fixture media_type=image/webp for PNG bytes; bridge returned ASSET_MEDIA_TYPE_MISMATCH as designed.",
+    "13/14 original G2-21 tests passed; one custom-style test fixture corrected.",
+    "Added 15th test for media-type mismatch fail-closed behavior.",
+    "No G0 generator, no ABCDE, no APP-01 write, no tolerance approval.",
+    "Follow-up CI pending."
+  ]
+}

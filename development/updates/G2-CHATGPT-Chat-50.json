@@ -1,0 +1,37 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat / GPT-6",
+  "session_id": "ChatGPT-Chat-G2-20261216-14",
+  "task": "G2 historical evidence path attribution correction and optimized G2-12 four-fixture diagnostic evidence",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "issue": 61,
+  "pr": 70,
+  "base_sha": "3843e577d1f578499cb5b7d0bf409ffe37a431a3",
+  "timestamp": "2026-12-16T08:43:01.046Z",
+  "summary": "Add a new named correction log to cover five historical G2 evidence files that the attribution verifier found absent from the union of previous update-log files arrays. The files were already present in the repository and their contents are unchanged; earlier update logs omitted their paths. Do not edit historical logs. This commit also records the optimized native-sampler G2-12 four-fixture diagnostic PASS evidence and updates the current status/handoff to distinguish functional diagnostic PASS from the still-pending attribution rerun and broader production gates.",
+  "files": [
+    "development/records/G2-CHATGPT/G2-11-PASS-RUNS/49746629226/README.md",
+    "development/records/G2-CHATGPT/G2-11-PASS-RUNS/49746629226/artifact-manifest.json",
+    "development/records/G2-CHATGPT/G2-12-120M2-SOURCE-PROVENANCE-AUDIT.json",
+    "development/records/G2-CHATGPT/G2-12-120M2-SOURCE-PROVENANCE-AUDIT.md",
+    "development/records/G2-CHATGPT/G2-12-MULTI-FIXTURE-GENERATION-PLAN.md",
+    "development/records/G2-CHATGPT/G2-12-PASS-RUNS/49755082597/README.md",
+    "development/records/G2-CHATGPT/G2-12-PASS-RUNS/49755082597/artifact-manifest.json",
+    "development/records/G2-CHATGPT/G2-12-MULTI-FIXTURE-GENERATION-REPORT.md",
+    "research/g2_chatgpt/README.md",
+    "development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md",
+    "HANDOFF.md",
+    "development/NEXT-ACTIONS.json",
+    "governance/PROJECT-STATE.json",
+    "development/updates/G2-CHATGPT-Chat-50.json"
+  ],
+  "validation": [
+    "Attribution verifier on optimized run #49755082597 identified exactly five missing paths: G2-11 PASS run README/artifact manifest, G2-12 source-provenance audit JSON/MD, and the G2-12 multi-fixture generation plan. This correction lists all five; no historical update log is edited.",
+    "Optimized native-sampler CI run #49755082597: 119/119 G2 tests PASS; G1 schema/semantic/source mapping/JCS PASS; ARC/SPLINE/bulge/hole each invoked G0 once, returned code0, and passed local gates and G1 conversion.",
+    "All four source-only request boundaries meet the 0.005 mm target; maximum boundary-node movements are 0.0049277602, 0.0023307856, 0.0046263686 and 0.0029980518 mm, all below the unchanged 0.01 mm gate.",
+    "Governance integrity PASS, recovery integrity PASS, governance tests 30/30 PASS. Only attribution audit failed on the five historical paths.",
+    "Four optimized-run artifacts are indexed in G2-12-PASS-RUNS/49755082597 with artifact IDs, ZIP SHA-256 and run-manifest SHA-256.",
+    "This is a retrospective attribution correction for omitted path coverage, not a claim that these five files were modified in this commit. Their contents remain unchanged. The new log itself is included in its file scope.",
+    "A new full-head CI run is required to prove the attribution correction. G2-12 functional diagnostic scope is PASS; overall G2 remains NOT VERIFIED because production tolerances, seed23 source provenance and vendor stock/height evidence remain open; G3 BLOCKED."
+  ]
+}

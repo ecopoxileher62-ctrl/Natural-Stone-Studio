@@ -1,0 +1,41 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-13C-CHAT-20261216",
+  "task": "G2-13C four-fixture precision artifact audit",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "summary": "Audited four fixed G2-12 Actions artifacts by ZIP/source/eight inner-file hashes and independently reconstructed topology, face cycles, seam ownership, area and native curve/node metrics. Added auditor, regression and machine-readable result. Local test harness against the four downloaded ZIPs passed 2/2.",
+  "issue": 61,
+  "pull_request": 70,
+  "base_sha": "3843e577d1f578499cb5b7d0bf409ffe37a431a3",
+  "timestamp": "2026-12-16T10:08:29.770Z",
+  "files": [
+    "research/g2_chatgpt/precision_artifact_audit.py",
+    "research/g2_chatgpt/test_precision_artifact_audit.py",
+    "development/records/G2-CHATGPT/G2-13C-FOUR-FIXTURE-PRECISION-AUDIT.md",
+    "development/records/G2-CHATGPT/G2-13C-FOUR-FIXTURE-PRECISION-AUDIT.json",
+    "development/NEXT-ACTIONS.json",
+    "development/records/G2-CHATGPT/G2-13C-SESSION-HANDOFF-20261216.md",
+    "development/updates/G2-13C-Chat-20261216.json"
+  ],
+  "validation": [
+    "PASS: four fixed Actions ZIP SHA-256, source CAD SHA-256 binding and eight inner output hashes per fixture",
+    "PASS: 153 faces all 5–8 genuine edges; 357 two-sided opposite-direction seams; canonical endpoint residual 0mm",
+    "PASS: max native chord error 0.004945567mm; max boundary node movement 0.004927760mm; no nonadjacent seam pairs within 0.001mm",
+    "PASS: local exact-artifact harness 2/2; GitHub CI #49769511697 passed on earlier code/test head 2e331de3d94c25b4891f79baa6fa0aa3972778d0",
+    "NOT APPROVED: all nine production tolerances remain candidate_not_approved; G2 NOT VERIFIED"
+  ],
+  "commits": [
+    "aafe69d189cf4073ea6490f8914e77c520002c7b",
+    "af9d4bd893fb6eba14d37aec3d4313d9ee13cba4",
+    "73a540603dfbd6abb097b33ab154f9b44fafa4be",
+    "194f3babc67c997935060d46d724280225a54d51",
+    "60bac7f86cfc900fd7cac5921fc62b202e7230cc",
+    "e4566897c599297dd1ee59cbfa488dc43f739853",
+    "a375161d8d26a627fdd5af2231867b732a83263a",
+    "bfecb61fedee51e98e85a79c5939eb63cd14d32d",
+    "2e331de3d94c25b4891f79baa6fa0aa3972778d0",
+    "45bb7fed1ad62e6ba1590574d0efabc1b8d1a6ff"
+  ],
+  "note": "Four Actions ZIPs are retained by immutable artifact IDs and SHA-256; no durable ZIP copy was uploaded to the repository."
+}

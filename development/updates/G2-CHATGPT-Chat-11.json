@@ -1,0 +1,21 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-01",
+  "task": "G2-04 use exact archived native CAD source bytes",
+  "branch": "chatgpt/g2-core-20261216",
+  "summary": "Replace regenerated DXF fixture bytes with exact original curve-inputs DXF members extracted from the committed G0 samples/curves archives; verify their SHA-256 against curve-members.json and geometry.input_sha256.",
+  "issue": 61,
+  "base_sha": "260e1203e338d7c08b46dbf0266ff9d30426854b",
+  "timestamp": "2026-12-16T03:33:10Z",
+  "files": [
+    "research/g2_chatgpt/native_curve_audit.py",
+    "development/updates/G2-CHATGPT-Chat-11.json"
+  ],
+  "validation": [
+    "The exact original source DXFs are stored in G0-LIVE-REGION ZIP archives; regenerated DXF bytes could vary with header timestamps.",
+    "Audit now extracts the original archive member and verifies exact SHA-256 before opening it with ezdxf.",
+    "No G0 paving generator is called; native CAD curve evaluation remains read-only.",
+    "CI rerun pending."
+  ]
+}

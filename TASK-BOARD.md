@@ -1,4 +1,4 @@
-> 2026-12-15 当前任务板（覆盖下方历史快照）：G0 #6 已关闭 PASS；G1 #44 / PR #60 架构 PASS（合并后生效）；G2 #61 OPEN，Codex 主责数学模型/最小原型；APP-01 #62 OPEN，WorkBuddy 独立应用原型/Mock 及适配，正式并行产品写入仍 HOLD；G3–G6 依赖未通过。历史旧 P0/0.8.6 任务不重新领取。Issue #7 独立端点同步仍需证据。详见 development/NEXT-ACTIONS.json 与 development/records/G1-FINAL-ACCEPTANCE-20261215.md。
+> 2026-12-17 当前任务板：G0 #6 / #58/#59 PASS；G1 #44 / #60 PASS；G2 #61 软件诊断接入完成，#71统一候选，正式生产NOT VERIFIED/G3 BLOCKED。无新增G2编号。真实应用17/17，归档CI通过；下一操作见HANDOFF。
 
 # 当前开发任务板
 
@@ -15,7 +15,7 @@
 | MIG-006 保护与真实多端同步 | #7 | PARTIAL | main保护已实测PASS（PR/直推拒绝证据见governance/BRANCH-PROTECTION-VERIFICATION.md）；治理CI已通过；三端独立接入仍未验证 |
 | REPO-02 治理加固 | #13 | PASS（PR #14） | 校验反例、状态清理、端点登记和接续指令 |
 | G1 架构与接口 | 待G0放行后建任务 | BLOCKED | 总工整体验收 |
-| G2 数学模型与原型 | 待G1放行 | BLOCKED | 总工整体验收 |
+| G2：G0→G1 Engine Port 桥接 | #61 | BLOCKED（软件诊断范围已完成，生产NOT VERIFIED） | 核心及实际项目→worker→DXF已验证；PR #71统一候选。仅剩真实来源/厂家证明、生产公差与实际生产运行证据；不新开G2编号、不重复样板。 |
 | G3 通用生成与几何 | 待G2放行 | BLOCKED | 多边界、120m²及固定回归集 |
 | G4 五图独立视觉 | 待G3放行 | BLOCKED | 逐图用户视觉批准 |
 | G5 加工与施工图 | 待G4放行 | BLOCKED | 单块/批量加工、编号大样DXF统计一致 |
@@ -39,3 +39,30 @@ REPO-03署名要求已合入PR #16；REPO-04通用接续与源码恢复见Issue 
 2026-12-13，#6 / draft PR #43：A 锁原三板，仅释放 P4/M8 的最好回放有 14 块合格板，未填 0.366819 m²。B 五板轮廓及邻接保留，G011 尺寸合格、有 11 边。整图硬门待验证。见 [局部重划](development/records/G0-PIN-CORNERS/frontier/LOCAL-JOINTS.md)。
 
 2026-12-15，#6：G0 技术收尾 PASS。曲线固定集 48/48、大样 3 case 与施工 DXF 全通过；AutoCAD 2024 回读证据入库。G0 11 项完成标准全部 PASS，详见 [G0 收尾证据](development/records/G0-CLOSURE/README.md)。该结论不放行 G1–G6，也不代替总工整体验收或用户基线批准。
+
+
+2026-12-16，G2-17 领取（ChatGPT / Chat）：PR #70 Draft，分支 `chatgpt/g2-core-20261216-r2`，起始 SHA `d52b2eeb3d65b3e2d0ae49727eb1b404b33490f2`。G2-16通用原生CAD读取/来源映射诊断已完成；G2-17目标是通用 managed DXF→冻结G0单次诊断生成→G1实际generation-result转换。先修复当前CI治理错误（NEXT-ACTIONS缺少必填inputs），再做一个非固定哈希托管DXF正向端到端样例及生产fail-closed负向回归。固定边界：A/seed43、按冻结G0密度派生count、1170×570仅诊断、单次调用90秒、不扫描seed、不改G0/G1冻结基线。当前尚未实现/运行通用生成，G2-17 NOT PASS；生产阻断及G3 BLOCKED保持不变。详见 `development/records/G2-CHATGPT/G2-17-GENERIC-GENERATE-AND-RESULT-RUNTIME.md`。
+
+
+2026-12-16 G2-17 ARC managed-source one-shot: CI #49834115522 completed 173 G2 tests OK (1 optional skip), governance 30/30 OK; final attribution failed only because two new paths lacked a signed log. Artifact ZIP #17015883819 independently hash-audited (SHA-256 49ad17002644a9167c37d93618245d5d5aace734f1e83288315b8208e297cb9f). One actual managed G0 invocation: A/seed43/38 faces/90 shared seams/four-way 0/area error0/overlap9.31e-10; G1 topology PASS; chord max0.004945567mm; boundary movement0.004927760mm. ARC sample contains no hole, so G2-17 remains IN PROGRESS; next is one distinct managed HOLE sample, one hole, A/seed43/count39/net1170×570, one G0 call/90s/no retries. Production blockers unchanged.
+
+
+2026-12-16 G2-17 DONE（仅软件诊断运行时范围）：通用managed source_cad→冻结G0单次生成→G1 v1.0实际结果转换，已通过ARC与含一个孔洞的HOLE两种独立托管SHA样例。最终CI #49835402064 SUCCESS：G2 173 tests OK（1可选跳过），G1 schema、治理、恢复完整性PASS，治理30/30，署名66日志/171路径PASS。ARC与HOLE两个Actions artifact已独立下载并核对run-manifest全部输出SHA。HOLE样例39块、87条共享缝、四岔0、650条来源映射、最大弦误差0.00473003mm、边界调整0.00472187mm；G0只调用一次。未来常规CI关闭one-shot重跑，负向fail-closed测试保留。生产仍NOT VERIFIED，G3 BLOCKED（seed23原始CAD、真实厂家荒料/厚度、九项生产容差批准仍缺）。
+
+
+2026-12-16，G2-18（ChatGPT / Chat）：PR #70 Draft，分支 `chatgpt/g2-core-20261216-r2`。G2-17诊断运行时已完成，当前头部 CI #49836645233 SUCCESS。G2-18正在加固生产失败关闭回归：修复 G1 tolerancePolicy `version` 与 runtime 注册键字段不一致；使用有效 managed resolver 验证候选 tolerance 与 approved-but-unregistered tolerance 两个生产请求均在 G0调用前明确拒绝。仅两个负向测试、无新G0生成、无 one-shot 重放。详情见 `development/records/G2-CHATGPT/G2-18-PRODUCTION-FAIL-CLOSED-REGRESSION.md`。总体 G2生产仍NOT VERIFIED，G3 BLOCKED。
+
+
+2026-12-16 G2-18 CI #854 失败诊断：候选容差生产拦截的 worker terminal 返回 G0_GENERATION_FAILED（期望 UNAPPROVED_TOLERANCE_POLICY），174项中1失败、4可选跳过。已增加直接 planner 断言与完整 terminal 诊断，不降低断言，不执行G0生成；等待一次修复验证 CI。报告见 development/records/G2-CHATGPT/G2-18-PRODUCTION-FAIL-CLOSED-REGRESSION.md。
+
+
+2026-12-16 G2-18根因已确认：G1冻结 generation-request schema先于 planner拦截候选容差生产请求（SCHEMA_INVALID），原 worker将 ValueError误标为G0_GENERATION_FAILED。现修复为GENERATION_REQUEST_SCHEMA_INVALID并记录G0调用0；approved-but-unregistered继续由planner返回TOLERANCE_POLICY_NOT_REGISTERED。G1 schema不改，等待CI验证。
+
+
+2026-12-16 G2-18 DONE / CI #856 PASS。软件侧fail-closed诊断门已通过；G2整体生产仍NOT VERIFIED，G3 BLOCKED。后续生产闭环必须等待seed23原始CAD、真实供应商规格bytes、host资产库绑定和九项容差正式批准，不得使用合成材料替代。
+
+
+2026-12-17 G2-13D archive supplement: Codex handoff and M9-07 Stage4 archives independently SHA/ZIP verified (32 and 14 DXFs respectively); no seed23 source or vendor spec found. Two other identified archives remain raw-byte inaccessible. No new production evidence; G2 NOT VERIFIED, G3 BLOCKED.
+
+
+2026-12-17 G2-21 PASS / G2-22 IN PROGRESS：G2-21 strict .nssproj bridge通过CI #865，15项专项测试全过。G2-22将项目包转换为G1请求并通过worker验证CAD边界/来源区间；仅诊断验证和生产负向拦截，不运行正向G0，不写APP-01分支。

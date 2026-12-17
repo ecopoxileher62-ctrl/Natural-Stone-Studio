@@ -1,0 +1,39 @@
+{
+  "area_mm2": 6097361.0808233665,
+  "batch_request_file": {
+    "bytes": 276423,
+    "sha256": "906ea1dc0cb14b8102a366fad8574d92f98683d79204b73381c4d9fc83251c00"
+  },
+  "combined_dxf": {
+    "bytes": 59504,
+    "sha256": "9f41c4ed2c52e2f73e0d6cf20980bc32d20046544d5d08dec69c3a478d7e8ad1"
+  },
+  "faces": 26,
+  "generator_invocation_count": 1,
+  "layer_counts": {
+    "0A-景观主线": 2,
+    "OF-填充": 55
+  },
+  "production_released": false,
+  "regions": [
+    {
+      "area_mm2": 6097361.0808233665,
+      "faces": 26,
+      "manifest": "region-001/run-manifest.json",
+      "region_id": "b1f379dc-1b0c-52f3-841d-72ded0daf173",
+      "request_sha256": "415d0c9a894c62771b022696ab41a7fa2489da3116ae31446f1a8f84f20d0e48",
+      "result_envelope": "region-001/g1-result-envelope.json",
+      "result_hash": {
+        "bytes": 793001,
+        "sha256": "b3ba246104d541bbb35e204074454710329b9a506e2fc1a6b8f4831bc0c5e226"
+      },
+      "seams": 55,
+      "seed": 44,
+      "source_asset_sha256": "86a1c8301abfeb6a1576aa42ba5174b88921bb160f1cfc674a3822a9dc07316f",
+      "style_profile_id": "da6f6840-266d-5655-98ea-b0312542c05f"
+    }
+  ],
+  "seams": 55,
+  "status": "PASS_DIAGNOSTIC_SCOPE",
+  "task": "G2-26"
+}

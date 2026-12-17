@@ -1,0 +1,28 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-03",
+  "task": "G2-08 archived 120m2 2D fit evidence and project-state synchronization",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "issue": 61,
+  "base_sha": "3843e577d1f578499cb5b7d0bf409ffe37a431a3",
+  "timestamp": "2026-12-16T05:33:24.823Z",
+  "timestamp_utc": "2026-12-16T05:33:24.823Z",
+  "summary": "Record the completed read-only 120m² single-piece 2D stock-fit revalidation and synchronize G2 plan, task board, project state, current version, next actions and handoff while retaining the overall G2 production gate as NOT VERIFIED.",
+  "files": [
+    "development/records/G2-CHATGPT/G2-08-ARCHIVED-2D-PIECE-FIT-REPORT.md",
+    "development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md",
+    "TASK-BOARD.md",
+    "governance/PROJECT-STATE.json",
+    "CURRENT-VERSION.json",
+    "development/NEXT-ACTIONS.json",
+    "HANDOFF.md",
+    "development/updates/G2-CHATGPT-Chat-31.json"
+  ],
+  "validation": [
+    "CI Run #49727002407 SUCCESS on commit ebd86087547f5d75abb5ed5368826eda9f200bc5: G2 suite 89/89 PASS in 40.305s, including G2-08 6/6; G1 schema/governance/recovery PASS; governance tests 30/30 PASS in 2.040s; attribution 29 logs / 66 changed paths PASS.",
+    "All 761 archived 120m² faces reconstructed and bound to report order by area; 761/761 raw 1200×600 fits, 761/761 historical 1170×570 net fits, 761/761 effective width >=200mm (minimum 203.394023mm); stored raw fit metrics reproduce within 1e-7.",
+    "Original 120m² CAD provenance remains NOT VERIFIED and G1 stockSpec height_mm remains absent; no production evaluate_piece_fit request is created and no dummy thickness/vendor data is introduced.",
+    "No G0 generator invocation, no ABCDE regeneration, no G0/G1 frozen source/asset/schema changes, no tolerance promotion. 3D cutting and batch nesting remain G5."
+  ]
+}

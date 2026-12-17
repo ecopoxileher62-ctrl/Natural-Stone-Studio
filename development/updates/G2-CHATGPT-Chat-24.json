@@ -1,0 +1,33 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-03",
+  "task": "G2-07 worker-side native CAD source integrity hardening",
+  "branch": "chatgpt/g2-core-20261216",
+  "issue": 61,
+  "base_sha": "9747005829b0c6b7b5b9fdd46df4e219b9a1c586",
+  "timestamp": "2026-12-16T07:20:00Z",
+  "summary": "Hardened the active PR #70 native boundary worker so it reopens hash-pinned original CAD bytes inside the worker and independently reconstructs native source mappings, parameter intervals, affine transform and chord-error evidence; added two adversarial rehashed-request tests. Updated README, G2 report/plan, handoff, next-actions, task board and project state. Current-head CI pending.",
+  "files": [
+    "research/g2_chatgpt/native_boundary_runtime.py",
+    "research/g2_chatgpt/test_native_boundary_runtime.py",
+    "research/g2_chatgpt/README.md",
+    "development/records/G2-CHATGPT/G2-NATIVE-BOUNDARY-RUNTIME-REPORT.md",
+    "development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md",
+    "HANDOFF.md",
+    "development/NEXT-ACTIONS.json",
+    "TASK-BOARD.md",
+    "governance/PROJECT-STATE.json",
+    "development/updates/G2-CHATGPT-Chat-24.json"
+  ],
+  "validation": [
+    "Complete mappings are resolved only against the immutable G0-LIVE-REGION source catalogue; original DXF bytes are reopened from archived ZIP and source SHA is checked against both catalogue and G0 geometry.",
+    "Worker independently re-evaluates native entities/spans/parameter intervals/chord errors and rebuilds G1 mappings; request source SHA, units, transform, entities, spans and regions are compared using RFC 8785 JCS.",
+    "Two adversarial tests modify chord error or affine transform and recompute the outer request digest; the worker must still reject both with correlated failed terminals.",
+    "Incomplete mappings remain needs_review; unknown source hashes fail closed.",
+    "The resolver is limited to four fixed diagnostic CAD fixtures (ARC/SPLINE/bulge/hole), not a general managed-asset resolver. Worker still does not implement generate.",
+    "No G0 generator invocation, no ABCDE regeneration, no G0/G1 frozen asset/schema modifications and no production tolerance approval.",
+    "Current PR #70 head CI for this extension is pending; no PASS is claimed."
+  ],
+  "timestamp_utc": "2026-12-16T07:20:00Z"
+}

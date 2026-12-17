@@ -1,0 +1,13 @@
+{
+  "fixture_id": "G2-120M2-SYNTHETIC-RECTANGLE-BOUNDARY-v1",
+  "source_kind": "synthetic_diagnostic_only",
+  "source_units": "mm",
+  "derived_from": "development/records/G0-FIVE-JUNCTIONS/large/A-120m2-seed23-geometry.json",
+  "bounds": [0.0, 0.0, 16766.0, 7153.0],
+  "entities": [
+    {"handle": "G2-SYN-LINE-0001", "type": "LINE", "layer": "G2-DIAGNOSTIC-BOUNDARY", "start": [0.0, 0.0], "end": [16766.0, 0.0]},
+    {"handle": "G2-SYN-LINE-0002", "type": "LINE", "layer": "G2-DIAGNOSTIC-BOUNDARY", "start": [16766.0, 0.0], "end": [16766.0, 7153.0]},
+    {"handle": "G2-SYN-LINE-0003", "type": "LINE", "layer": "G2-DIAGNOSTIC-BOUNDARY", "start": [16766.0, 7153.0], "end": [0.0, 7153.0]},
+    {"handle": "G2-SYN-LINE-0004", "type": "LINE", "layer": "G2-DIAGNOSTIC-BOUNDARY", "start": [0.0, 7153.0], "end": [0.0, 0.0]}
+  ]
+}

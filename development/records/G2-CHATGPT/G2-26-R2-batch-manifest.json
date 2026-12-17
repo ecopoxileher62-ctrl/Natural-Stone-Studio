@@ -1,0 +1,70 @@
+{
+  "area_mm2": 12194706.201288514,
+  "batch_request_file": {
+    "bytes": 776332,
+    "sha256": "987b64c491a27586050ca9bc103d2cb0090b9b8e20928a7fb7b819d4c542e974"
+  },
+  "combined_dxf": {
+    "bytes": 131584,
+    "sha256": "7053932afa4d844cdcd0628e178cadf1171286a0b7945aaec565c1c7cd2460c8"
+  },
+  "composition_recovery": {
+    "combined_preview": {
+      "bytes": 17904,
+      "sha256": "2a54454ee46ea1d5faf4345e97e1aa94bc0eb91b411f5222c3ae9a3fbc6227f7"
+    },
+    "method": "canonical DXF tags, exact entity read-back",
+    "new_generator_invocations": 0,
+    "source_artifact_id": 17072657053,
+    "source_workflow_run": 49957245271,
+    "verified_child_file_hashes": 30,
+    "child_artifact": "development/records/G2-CHATGPT/G2-26-R2-actual-children-and-composition-failure.zip",
+    "child_artifact_sha256": "9a2ce07cab4e6f1f795145c07b0298160cfe5b92af1869967b7dc04d8a7000de",
+    "combined_dxf_path": "development/records/G2-CHATGPT/G2-26-R2-combined-network.dxf",
+    "combined_preview_path": "development/records/G2-CHATGPT/G2-26-R2-combined-preview.png"
+  },
+  "faces": 65,
+  "generator_invocation_count": 2,
+  "layer_counts": {
+    "0A-景观主线": 4,
+    "OF-填充": 142
+  },
+  "production_released": false,
+  "regions": [
+    {
+      "area_mm2": 6097353.100644258,
+      "faces": 39,
+      "manifest": "region-001/run-manifest.json",
+      "region_id": "7e6d7e34-d1b9-58fc-ac1d-3e830c1c2a82",
+      "request_sha256": "39a2b9ffd329a94bf1aa7c321f0f346947b96b675abddd9d99151e7fe24659ce",
+      "result_envelope": "region-001/g1-result-envelope.json",
+      "result_hash": {
+        "bytes": 1142283,
+        "sha256": "3ea7973d826333d8111936c99fd9ce2ae6f860e7480a5346831c476bec381d66"
+      },
+      "seams": 87,
+      "seed": 43,
+      "source_asset_sha256": "68cf1cd7507d5ffb9d9703edba965689a52783eb68bd69660bf592e91dd7c3ce",
+      "style_profile_id": "ed4b35c1-333d-5d61-a3c8-021b428b40fe"
+    },
+    {
+      "area_mm2": 6097353.100644257,
+      "faces": 26,
+      "manifest": "region-002/run-manifest.json",
+      "region_id": "d4be3771-45e3-5b5c-a81f-3c86777dc399",
+      "request_sha256": "de7af1ae8f8a159a7faace7459ab8ef9c46f2aa36eedbf4a244cee8640120915",
+      "result_envelope": "region-002/g1-result-envelope.json",
+      "result_hash": {
+        "bytes": 1027138,
+        "sha256": "48322f787945cc0356a8d2348860427381fe73d6a3812bdcdeceddbf450b7d4e"
+      },
+      "seams": 55,
+      "seed": 44,
+      "source_asset_sha256": "68cf1cd7507d5ffb9d9703edba965689a52783eb68bd69660bf592e91dd7c3ce",
+      "style_profile_id": "da6f6840-266d-5655-98ea-b0312542c05f"
+    }
+  ],
+  "seams": 142,
+  "status": "PASS_DIAGNOSTIC_SCOPE",
+  "task": "G2-26"
+}

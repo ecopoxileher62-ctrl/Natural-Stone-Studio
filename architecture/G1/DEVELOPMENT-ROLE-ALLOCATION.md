@@ -1,4 +1,4 @@
-> Current release: G0/G1 complete on PR #60 integration. See development/records/G1-FINAL-ACCEPTANCE-20261215.md. Codex leads G2 #61 and G3 core; WorkBuddy owns bounded app track #62 and supports Codex. G1 same-endpoint review is complete, not pending a repeated independent review. Ordinary concurrent product writes remain disallowed until governance prerequisites pass.
+> **Current control 2026-12-16:** G0/G1 are PASS. G2 is directly owned by ChatGPT / Chat; no G2 tasks are delegated to Codex or WorkBuddy. G2 reuses the G0 generator and G1 Engine Port; no morphology re-research or ABCDE regeneration. Codex remains G3 core owner after G2 PASS. See Issue #61 and development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md.
 
 # Development Role Allocation and Codex Quota Policy
 
@@ -8,7 +8,7 @@ Owner instruction recorded: 2026-12-14.
 
 **Codex is the primary development endpoint and core technical lead** for Natural Stone Studio. Codex leads:
 - G0 is complete; no further G0 execution is assigned.
-- G2 mathematical models, algorithm route evaluation and minimum feasibility prototypes.
+- G2 is directly executed by ChatGPT / Chat under the owner's 2026-12-16 instruction; Codex is not the G2 owner.
 - G3 general core generation engine and visual-critical geometry.
 - Subsequent core algorithm integration and technical decisions.
 
@@ -42,9 +42,9 @@ WorkBuddy may be the writing owner of a bounded app-layer task on its own Issue/
 
 If Codex quota is temporarily unavailable, WorkBuddy may continue only already-scoped low-risk support work. It must preserve the approved algorithm and hard constraints; it cannot treat Codex unavailability as authority to choose a new route.
 
-## 4. ChatGPT G1 architecture role
+## 4. ChatGPT G1 architecture and G2 execution role
 
-ChatGPT owns the current G1 architecture/documentation task:
+ChatGPT owns G1 architecture/contracts and directly executes G2 under the owner's 2026-12-16 instruction:
 - Application and engine separation.
 - Canonical domain model and geometry/topology contracts.
 - Versioned engine request/result/event API.
@@ -52,7 +52,9 @@ ChatGPT owns the current G1 architecture/documentation task:
 - Project persistence, workflow and invalidation.
 - QA matrix, traceability and G3 handoff documents.
 
-Codex reviews the G1 contract for compatibility with the selected G2 model before the interface is treated as frozen for G2/G3 implementation. ChatGPT does not create a competing production generation algorithm.
+G2 scope is limited to the G0→G1 Engine Port bridge, source provenance, topology semantics, production tolerance evidence, fabrication request binding and contract regression. It must not reopen morphology or repeat ABCDE generation. No Codex or WorkBuddy delegation is permitted for G2.
+
+G1 Engine Port v1.0 is frozen by PR #60. Codex remains the G3 core owner after G2 passes. ChatGPT does not create a competing production generation algorithm.
 
 ## 5. Single-writer and handoff rules
 
@@ -69,5 +71,8 @@ Codex reviews the G1 contract for compatibility with the selected G2 model befor
 Codex and WorkBuddy remain responsible for all technical verification. The owner continues to judge only the visual output and the complete user-facing software functions, operation sequence and practical design/construction use. Machine metrics and internal technical PASS cannot replace owner visual/use acceptance.
 
 
-## 2026-12-15 current stage correction
-G0 execution is complete and merged to main (PR #58; closure record 11/11 PASS). The active split is now: ChatGPT closes G1; Codex leads G2/G3 core generation; WorkBuddy moves to application-layer implementation after G1 formal release and Engine Port freeze.
+## 2026-12-15 historical stage correction (superseded)
+G0 execution is complete and merged to main (PR #58; closure record 11/11 PASS). The 2026-12-15 allocation of G2 to Codex is historical and was superseded by the owner's direct 2026-12-16 instruction.
+
+## 2026-12-16 current stage correction
+G0/G1 are PASS. ChatGPT / Chat directly owns G2; Codex owns G3 after G2 PASS. WorkBuddy's APP-01 #62 is separate and is not assigned any G2 work.

@@ -1,0 +1,26 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-03",
+  "task": "G2 native CAD to G1 validate_boundary diagnostic runtime",
+  "branch": "chatgpt/g2-core-20261216",
+  "issue": 61,
+  "base_sha": "3843e577d1f578499cb5b7d0bf409ffe37a431a3",
+  "timestamp": "2026-12-16T05:17:31.977Z",
+  "summary": "Add a real local G1 NDJSON capabilities/validate_boundary worker and subprocess regression using the four original ARC/SPLINE/bulge/hole CAD inputs, their hash-verified archived G0 outputs, complete source spans, and topology audits. The worker explicitly refuses generate and keeps candidate tolerance results at needs_review.",
+  "files": [
+    "research/g2_chatgpt/native_boundary_runtime.py",
+    "research/g2_chatgpt/test_native_boundary_runtime.py",
+    "research/g2_chatgpt/README.md",
+    "development/updates/G2-CHATGPT-Chat-23.json"
+  ],
+  "validation": [
+    "The new runtime validates G1 request/result and async accepted/event/terminal envelopes, RFC 8785 request digest, source entity/span mappings, ring closure, self-intersection, duplicate boundary segments and hole containment.",
+    "Four original G0-LIVE-REGION CAD inputs are independently re-read through native_curve_audit and correlated to the same G0 geometry input_sha256; archived G0 face/seam topology is audited without generator invocation.",
+    "The worker advertises only capabilities and validate_boundary. It returns needs_review for candidate precision and fails generate with OPERATION_NOT_SUPPORTED; it does not mock or invoke G0 generation.",
+    "Added 7 tests including four native CAD cases through a separate Python worker process, capabilities non-promotion, unsupported generate, incomplete mapping, self-intersection, stale request digest and candidate policy non-promotion.",
+    "GitHub Actions for the new runtime tests is pending; no PASS is claimed yet.",
+    "No G0 generator invocation, no ABCDE regeneration, no G0/G1 frozen source/schema/asset modification, no production tolerance approval and no vendor stock claim."
+  ],
+  "timestamp_utc": "2026-12-16T05:17:31.977Z"
+}

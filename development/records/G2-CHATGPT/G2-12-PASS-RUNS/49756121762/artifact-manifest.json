@@ -1,0 +1,112 @@
+{
+  "task": "G2-12",
+  "status": "PASS — four fixed native CAD diagnostic generation fixtures and complete governance workflow",
+  "run_id": 49756121762,
+  "job_id": 153279253897,
+  "commit": "e6690c8f564fd48961105bf8815ac60fbdbf4487",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "pr": 70,
+  "workflow_url": "https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49756121762",
+  "results": {
+    "g2_regression": "119/119 PASS",
+    "g1_schema": "PASS",
+    "g1_semantic_source_mapping_jcs": "PASS",
+    "governance_integrity": "PASS",
+    "recovery_integrity": "PASS",
+    "governance_tests": "30/30 PASS",
+    "attribution": "49 named update logs / 120 changed paths PASS",
+    "duration_seconds": 89.111
+  },
+  "execution_matrix": [
+    {
+      "fixture": "ARC",
+      "source_sha256": "c70e1f0f650975ea86ce1889e54f1e3fc47b80bfed29128f61f711940ffa8837",
+      "style": "A",
+      "seed": 43,
+      "pieces": 38,
+      "net_mm": [
+        1170,
+        570
+      ],
+      "generator_invocations": 1
+    },
+    {
+      "fixture": "SPLINE",
+      "source_sha256": "1bc2532ddcec3a89d3d4721c19a4269d0458fa294f20b0c2f6f70e6e63b1db87",
+      "style": "A",
+      "seed": 43,
+      "pieces": 37,
+      "net_mm": [
+        1170,
+        570
+      ],
+      "generator_invocations": 1
+    },
+    {
+      "fixture": "bulge",
+      "source_sha256": "b32bcf447b31c89d9712c3dbb7f4492245cae195c39911d91db94163d3067b61",
+      "style": "A",
+      "seed": 43,
+      "pieces": 39,
+      "net_mm": [
+        1170,
+        570
+      ],
+      "generator_invocations": 1
+    },
+    {
+      "fixture": "hole",
+      "source_sha256": "7ed6b68bac0a855be42d5628d6435e1bcd0cdc748848317227728a29d100cd48",
+      "style": "A",
+      "seed": 43,
+      "pieces": 39,
+      "net_mm": [
+        1170,
+        570
+      ],
+      "generator_invocations": 1
+    }
+  ],
+  "artifacts": [
+    {
+      "fixture": "ARC",
+      "id": 16978792263,
+      "size": 420816,
+      "sha256": "87c9e8202177e42bcd8ff41f63478771127fc1300ea592b67b6666f4f40a52ad",
+      "url": "https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49756121762/artifacts/16978792263",
+      "retention_days": 90
+    },
+    {
+      "fixture": "SPLINE",
+      "id": 16978127969,
+      "size": 564444,
+      "sha256": "4b7dae6718623b7b6ab39714cb77f78d5d0ebb0a56f50b1703d49a77802bcc92",
+      "url": "https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49756121762/artifacts/16978127969",
+      "retention_days": 90
+    },
+    {
+      "fixture": "bulge",
+      "id": 16979471316,
+      "size": 530294,
+      "sha256": "d21b338dfa39e6e15c5a8cc473299b89c2a503acc0ee59df3a4183ad7fbd55a2",
+      "url": "https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49756121762/artifacts/16979471316",
+      "retention_days": 90
+    },
+    {
+      "fixture": "hole",
+      "id": 16979546123,
+      "size": 739976,
+      "sha256": "f9ec1171de90750d22dbb241a26c619c54993ae1967f0b2608745ee345a53bbd",
+      "url": "https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49756121762/artifacts/16979546123",
+      "retention_days": 90
+    }
+  ],
+  "g2_11_artifact": {
+    "id": 16978467146,
+    "size": 420804,
+    "sha256": "c08a65e5c55ad2b5abe1b787d4af3aa94bc4a818a9508378432a869a33b3edb8",
+    "url": "https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49756121762/artifacts/16978467146",
+    "retention_days": 90
+  },
+  "scope_limit": "Fixed diagnostic fixtures only. Does not approve production tolerances, establish arbitrary customer CAD support, recover A-120m2-seed23 source provenance, certify vendor stock/height, or release production."
+}

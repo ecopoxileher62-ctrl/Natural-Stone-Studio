@@ -1,0 +1,30 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-26-CHAT-20261217",
+  "timestamp": "2026-12-17T02:04:56.977Z",
+  "task": "G2-26 independent project region generation",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "base_sha": "dde1ec6a23a04f95d6942c3cf028370225dd66da",
+  "issue": 61,
+  "pull_request": 70,
+  "status": "IMPLEMENTED_CI_PENDING",
+  "summary": "Run per-region verified G1 requests, translate native geometry to common project frame, compose actual DXF; retain child source bindings, no frozen edits.",
+  "files": [
+    "research/g2_chatgpt/managed_g0_generation_runtime.py",
+    "research/g2_chatgpt/project_region_generation.py",
+    "research/g2_chatgpt/test_project_region_generation.py",
+    "research/g2_chatgpt/g0_generation_runtime.py",
+    ".github/workflows/governance.yml",
+    "development/NEXT-ACTIONS.json",
+    "HANDOFF.md",
+    "development/records/G2-CHATGPT/G2-26-MULTI-REGION-GENERATION.md",
+    "development/updates/G2-26-Chat-20261217-MULTI-REGION-EXECUTION.json"
+  ],
+  "validation": [
+    "Local AST 4/4 PASS",
+    "ezdxf translated LWPOLYLINE/CIRCLE/ARC copy sanity PASS",
+    "G2-25 final CI 49951973896 SUCCESS",
+    "G2-26 real batch CI pending"
+  ]
+}

@@ -1,4 +1,4 @@
-> 2026-12-15 G1 接续：当前技术研究线为 main 中 PR #58/#59 的五风格候选引擎，0.8.6-dev 仅归档，不再恢复安装。G1 契约检查使用隔离 Python 环境：python -m pip install jsonschema==4.24.0 rfc8785==0.1.4 shapely==2.1.2；python tools/validate_g1_schemas.py。G2 #61 / APP-01 #62 按各自新分支和契约运行，正式应用依赖锁、安装与真实运行后续验证。
+> 2026-12-17 G2 收尾接续：G0/G1 PASS；真实诊断桌面候选使用 `application/README.md` 的 Python 3.12/依赖/启动方式，实际 CI 49960831941 17/17，归档 CI 49961505544 SUCCESS。PR #71 合并后从 main 接手；不从旧0.8.6恢复安装、不重放诊断样板。正式生产、公差、Windows安装及G3未放行。
 
 # 环境与材料起步
 

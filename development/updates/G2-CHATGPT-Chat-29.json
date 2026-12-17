@@ -1,0 +1,25 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-03",
+  "task": "G2-08 archived 120m2 single-piece 2D fit revalidation",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "issue": 61,
+  "base_sha": "3843e577d1f578499cb5b7d0bf409ffe37a431a3",
+  "timestamp": "2026-12-16T05:28:51.964Z",
+  "timestamp_utc": "2026-12-16T05:28:51.964Z",
+  "summary": "Add a read-only G2 audit that reconstructs the 761 archived 120m² faces, re-runs the frozen continuous-rotation 2D stock fit for 1200×600 raw and 1170×570 net dimensions, compares per-face metrics to the stored G0 report, and fail-closes G1 piece-fit readiness because the archived stock height/vendor source is absent.",
+  "files": [
+    "research/g2_chatgpt/piece_fit_audit.py",
+    "research/g2_chatgpt/test_piece_fit_audit.py",
+    "research/g2_chatgpt/README.md",
+    "development/updates/G2-CHATGPT-Chat-29.json"
+  ],
+  "validation": [
+    "The audit reads only A-120m2-seed23 geometry/report and the archived exact_stock_fit helper; it does not call the G0 generator or change geometry.",
+    "It reconstructs face polygons by owner ID, verifies per-face report ordering using area correspondence, re-evaluates 1200×600 raw stock and 1170×570 historical net stock, and compares fit metrics and 200mm effective-width floor.",
+    "The archived geometry has no original CAD input SHA/entities/spans; provenance remains NOT VERIFIED.",
+    "Frozen G1 stockSpec requires positive height_mm; the archive contains no stock height or vendor specification, so G1 evaluate_piece_fit readiness remains false and no placeholder is introduced.",
+    "GitHub Actions for this new 2D fit audit is pending; no PASS is claimed yet."
+  ]
+}

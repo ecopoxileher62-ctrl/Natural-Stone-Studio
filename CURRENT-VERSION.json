@@ -2,10 +2,10 @@
   "project": "Natural Stone Studio",
   "repository": "ecopoxileher62-ctrl/Natural-Stone-Studio",
   "default_branch": "main",
-  "record_updated": "2026-12-15",
+  "record_updated": "2026-12-17",
   "repository_visibility": "public",
   "integrated_source_version": null,
-  "integrated_source_status": "G0 five-style candidate engine is the current technical research line (PR #58/#59); 0.8.6-dev retained as audit archive only. No formal installed application baseline promoted.",
+  "integrated_source_status": "G0 five-style frozen candidate; G2 core and real desktop diagnostic candidate assembled in PR #71, default branch integration subject to PR status (not a formal installed/product baseline). Historical 0.8.6-dev archive only.",
   "latest_documented_candidate": "0.8.6-dev",
   "candidate_evidence": {
     "source_archive": "NSS-0.8.6-dev-reference-routing-fix.zip",
@@ -25,16 +25,19 @@
       "recovery/0.8.6/natural_stone_studio-0.8.6.dev0-py3-none-any.whl"
     ]
   },
-  "candidate_status": "Historical 0.8.6-dev rejected/archived by owner 2026-12-15; do not resume P0 old route. G0 PASS; G1 architecture PASS on PR #60 integration; G2-G6 NOT VERIFIED.",
+  "candidate_status": "G0/G1 PASS; all G2 numbered software packages through G2-26 DONE within diagnostic/contract scope; actual desktop project→verified bundle→worker→native DXF and 17/17 application tests pass; G2 production NOT VERIFIED, G3–G6 blocked. No formal release/visual acceptance.",
   "formal_release": null,
   "active_gate": "G2",
-  "next_gate": "G2 Codex mathematical model and minimum feasibility; APP-01 bounded mock application work per Issue #62; G3 blocked until G2 PASS. G1 release evidence: development/records/G1-FINAL-ACCEPTANCE-20261215.md",
+  "next_gate": "G2 software scope frozen; no new numbered extensions. 生产闭环只处理实际缺口：① 保留 seed23 历史来源缺件，停止无新线索的重复搜档；仅接收原输入CAD及同次运行清单，任何新的独立120m²基准必须单独登记并真实运行，绝不冒充seed23。② 取得真实供应商原件与用户实际荒料规格/高度/厚度/净尺寸/锯缝和余量等，绑定到可信主机资产库；不猜填。③ 开发端用已有证据及必要的新边界/生产规模证据完成九项容差、实际生产运行与失败语义，只有证据足够才批准。资料齐备后只做针对缺项的一次集中验证，G2正式技术门PASS再进入G3；G3/G4正式120m²及后续产品硬门仍不能省略。",
   "do_not_infer": [
     "Recovery archives are available; do not confuse restored bytes with an approved active application baseline.",
     "Do not treat 0.8.6-dev as visually accepted or production-ready.",
     "Do not choose a baseline by version number alone.",
     "Do not reintroduce seamless base-unit generation; V2.0 explicitly cancels it.",
-    "Do not start large-scale G3 generator implementation before G2 PASS."
+    "Do not start large-scale G3 generator implementation before G2 PASS.",
+    "A 1200×600 two-dimensional design constraint is not a complete vendor stock specification; do not invent stock height or vendor identity.",
+    "3D cutting and batch nesting are G5 scope, not G2 acceptance blockers.",
+    "The actual diagnostic engine supports selected registered styles, independent connected CAD regions, 0mm joint and supported stone constraints; production, grade-target enforcement, one-source multi-outer CAD, full construction drawing and Windows install are not verified."
   ],
   "reference_assets": {
     "A": "USER-APPROVED REPLACEMENT A-r2-20261212; image(10).webp, SHA256 be5fdd0e020b0efdae0ac217a2d3fe7cf11ced568c83d04f2cf8da9cd729cc52; exact upload bytes. Old A retired; current-A profile/routing/generation not verified.",
@@ -55,5 +58,8 @@
     "main_line": "五风格候选引擎（G0-FIVE-JUNCTIONS + AB-VISUAL-RESTORE）",
     "product_line": "0.8.6-dev 按项目负责人 2026-12-15 裁定放弃：补丁已并入 product-source/ 只作存档，不再投入工作量",
     "repair_policy": "只改共享缝形状，不移动交汇点、不重新分配砖块；曲率规则落到选形层：候选集合删除裸弦，肩形两节点之间改为切线连续曲线，候选评分计入有效边数、节点间距与原料验算"
-  }
+  },
+  "active_gate_owner": "ChatGPT / Chat (user instruction 2026-12-16; no Codex or WorkBuddy delegation for G2)",
+  "active_branch": "chatgpt/g2-app-integration-20261217",
+  "active_pr": 71
 }

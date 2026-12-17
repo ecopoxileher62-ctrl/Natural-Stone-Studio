@@ -1,0 +1,26 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-03",
+  "task": "G2-10 frozen G0 execution preflight planner",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "issue": 61,
+  "base_sha": "3843e577d1f578499cb5b7d0bf409ffe37a431a3",
+  "timestamp": "2026-12-16T05:53:49.915Z",
+  "timestamp_utc": "2026-12-16T05:53:49.915Z",
+  "summary": "Add a fail-closed G2 preflight planner for the frozen G0 native-CAD generator. It verifies content-addressed source assets, maps original style image SHA to the locked A-E profile, derives a deterministic piece count from the G0 style baseline density and actual boundary area, and maps diagnostic or real stock net dimensions without invoking the generator.",
+  "files": [
+    "research/g2_chatgpt/g0_execution_plan.py",
+    "research/g2_chatgpt/test_g0_execution_plan.py",
+    "research/g2_chatgpt/README.md",
+    "development/updates/G2-CHATGPT-Chat-37.json"
+  ],
+  "validation": [
+    "Source asset resolver reads the frozen G0 curve-members.json and ZIP archives, then independently recomputes SHA-256 of the exact DXF bytes.",
+    "Style resolver requires a unique A-E profile match by original source_image_sha256 and checks the deterministic UUIDv5 profile_id.",
+    "Piece count is derived from the frozen G0 five.py CASES baseline area/count density and the actual G1 boundary polygon area; no untrusted target_piece_count override is accepted by the frozen G1 schema.",
+    "Diagnostic-only requests without stock_specs may use the explicitly labeled G0 historical 1170×570 net. Production requires an approved registered tolerance policy and a real stock spec with vendor/specification identity, positive height, kerf/allowance and a usable rectangular net; otherwise fail closed.",
+    "The planner never invokes the G0 generator and always returns production_ready=false until verified supplier documents and approved production policy exist.",
+    "CI for G2-10 is pending; no PASS is claimed yet."
+  ]
+}

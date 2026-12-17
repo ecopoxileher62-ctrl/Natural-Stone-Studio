@@ -1,0 +1,27 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-15-CHAT-20261216",
+  "task": "G2-15 managed source-CAD resolution by exact SHA and G0 preflight binding",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "summary": "Extended the manifest-pinned NSS asset resolver with exact-SHA lookup constrained by asset_kind=source_cad. Added an optional managed asset resolver to G0 execution preflight and exact-byte source reading. When a managed resolver is supplied it is authoritative; failure does not fall back to frozen G0 fixture archives. Existing frozen archive behavior remains the default. This is source-byte resolution/preflight only, not generic CAD parsing or generation.",
+  "issue": 61,
+  "pull_request": 70,
+  "base_sha": "3843e577d1f578499cb5b7d0bf409ffe37a431a3",
+  "timestamp": "2026-12-16T11:49:07.656Z",
+  "files": [
+    "research/g2_chatgpt/vendor_asset_resolver.py",
+    "research/g2_chatgpt/test_vendor_asset_resolver.py",
+    "research/g2_chatgpt/g0_execution_plan.py",
+    "research/g2_chatgpt/test_g0_execution_plan.py",
+    "development/updates/G2-15-Chat-20261216.json"
+  ],
+  "validation": [
+    "Added 3 resolver tests for source_cad exact SHA/kind matching, wrong-kind rejection and ambiguous digest rejection",
+    "Added 4 G0 preflight tests for managed source binding, exact original-byte read, no fallback to fixture archives, wrong asset kind and ambiguous SHA",
+    "No G0 generator invocation; no ABCDE regeneration or new seed sweep",
+    "No changes to frozen G0 generator assets or G1 v1.0 schemas",
+    "CI pending on current branch head; no PASS claim until full workflow completes"
+  ],
+  "note": "The resolver verifies byte identity and source_cad registration only. It does not parse arbitrary CAD geometry, prove source ownership, or establish production readiness."
+}

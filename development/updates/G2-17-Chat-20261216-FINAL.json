@@ -1,0 +1,36 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-17-CHAT-20261216",
+  "task": "G2-17 generic managed source CAD to frozen G0 one-shot generation and G1 v1.0 result runtime — final diagnostic completion",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "base_sha": "28677ef57e6e346c10d60790ce1461e3c46a2c5f",
+  "issue": 61,
+  "pull_request": 70,
+  "timestamp": "2026-12-16T16:25:00Z",
+  "summary": "Closed G2-17 software diagnostic scope after two independently managed non-fixed source_cad assets (ARC and one-hole HOLE) each passed one exact G0 invocation and actual G1 v1.0 conversion. Both artifact ZIPs were downloaded and independently hash-audited. Final CI #49835402064 succeeded across G2, G1 schema, governance, recovery and attribution. Production gates remain blocked and are not promoted.",
+  "files": [
+    ".github/workflows/governance.yml",
+    "development/NEXT-ACTIONS.json",
+    "HANDOFF.md",
+    "TASK-BOARD.md",
+    "development/records/G2-CHATGPT/G2-17-GENERIC-GENERATE-AND-RESULT-RUNTIME.md",
+    "development/updates/G2-17-Chat-20261216-FINAL.json"
+  ],
+  "validation": [
+    "ARC managed asset SHA b8349f7bd1ea743eeef0f4ea05ee15a9cd36ee803fca2a6beab4c10e85fcc380: one G0 call, 38 faces, 90 shared seams, four-way0, 173 mappings, max chord0.004945566673mm, max boundary displacement0.004927760179mm.",
+    "HOLE managed asset SHA 8f42424acaf13a48d1ac645342bc7eaa7be62ad2ffca16486e5a549ac947d20b: one region/one hole, one G0 call, 39 faces, 87 shared seams, four-way0, 650 mappings, max chord0.004730029498mm, max boundary displacement0.004721868387mm.",
+    "Both G1 v1.0 results passed schema/semantics/topology/area/source mapping/JCS request-result binding; face IDs unique; all output hashes in both run-manifests independently matched downloaded artifacts.",
+    "ARC artifact 17015883819: 423677 bytes, SHA-256 49ad17002644a9167c37d93618245d5d5aace734f1e83288315b8208e297cb9f.",
+    "HOLE artifact 17017652629: 742670 bytes, SHA-256 dff675df6fb37393f8ffc7a668ae2e6110cb7c37e2ea47cfda6dc391952abc26.",
+    "Final CI #49835402064 SUCCESS: G2 173 tests OK (1 optional skip), G1 schema PASS, governance/recovery integrity PASS, governance tests30/30, attribution66 logs/171 changed paths PASS.",
+    "Production QA deliberately remains NOT VERIFIED; exact seed23 CAD provenance, genuine supplier stock/height and nine approved production tolerances are still missing."
+  ],
+  "status": "DONE_DIAGNOSTIC_SOFTWARE_SCOPE_PRODUCTION_NOT_VERIFIED",
+  "known_blockers": [
+    "Exact A-120m2-seed23 original CAD provenance missing",
+    "Genuine supplier stock/height evidence missing",
+    "Nine production tolerances remain unapproved"
+  ],
+  "next_action": "Do not replay either managed one-shot. Continue G2 only against the remaining production evidence blockers; keep G3 blocked until those external prerequisites and the production runtime checks are satisfied."
+}

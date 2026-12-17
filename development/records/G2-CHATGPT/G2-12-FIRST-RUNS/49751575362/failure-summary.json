@@ -1,0 +1,171 @@
+{
+  "task": "G2-12",
+  "run_id": 49751575362,
+  "job_id": 153264021403,
+  "tested_commit": "eb3044a7c9756c8c92daf9669074cb53c67c7841",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "workflow_url": "https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49751575362",
+  "ci_result": "FAILURE — one fixture failed the G1 source-mapping chord-bound check",
+  "tests": {
+    "total": 119,
+    "failures": 6,
+    "failed_fixture": "spline",
+    "failed_subtests": 6,
+    "root_cause_count": 1
+  },
+  "fixture_results": {
+    "arc": {
+      "status": "PASS_DIAGNOSTIC_SCOPE",
+      "source_sha256": "c70e1f0f650975ea86ce1889e54f1e3fc47b80bfed29128f61f711940ffa8837",
+      "style": "A",
+      "seed": 43,
+      "piece_count": 38,
+      "generator_invocations": 1,
+      "generator_returncode": 0,
+      "g0_local_pass": true,
+      "faces": 38,
+      "shared_seams": 90,
+      "boundary_edges": 29,
+      "g1_request_mappings": 123,
+      "g1_result_segments": 144,
+      "unique_two_sided_seams": true,
+      "boundary_single_owner": true,
+      "four_way": 0,
+      "near_four_way": 0,
+      "area_error_mm2": 0,
+      "overlap_mm2": 9.313225746154785e-10,
+      "boundary_max_displacement_mm": 0.009892469947861846,
+      "boundary_limit_mm": 0.01,
+      "artifact_id": 16977345921,
+      "artifact_bytes": 386832,
+      "artifact_zip_sha256": "7a7c97e81d7aedc30b08d1ab93d99cbe6f65ed5450d6ee1d5b385f7eb0531936",
+      "artifact_url": "https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49751575362/artifacts/16977345921"
+    },
+    "spline": {
+      "status": "G0_PASS_G1_CONVERSION_FAILED",
+      "source_sha256": "1bc2532ddcec3a89d3d4721c19a4269d0458fa294f20b0c2f6f70e6e63b1db87",
+      "style": "A",
+      "seed": 43,
+      "piece_count": 37,
+      "generator_invocations": 1,
+      "generator_returncode": 0,
+      "g0_local_pass": true,
+      "faces": 37,
+      "four_way": 0,
+      "near_four_way": 0,
+      "area_error_mm2": 0,
+      "overlap_mm2": 9.313225746154785e-10,
+      "cad_delta_mm2": 0,
+      "wall_drift_mm": 0,
+      "generator_elapsed_seconds": 3.650328306999995,
+      "failure_code": "G0_NATIVE_CHORD_ERROR",
+      "failure_mapping_id": "1eb26f20-3740-551a-9788-1fff0ccca0f0",
+      "measured_segment_chord_error_mm": 0.00271027210404524,
+      "request_mapping_sampled_chord_error_mm": 0.0027102601509304152,
+      "sample_grid_difference_mm": 1.19531148248e-8,
+      "effective_policy_limit_mm": 0.01,
+      "policy_limit_exceeded": false,
+      "artifact_id": 16977350851,
+      "artifact_bytes": 156030,
+      "artifact_zip_sha256": "8f1593c126eb88cde16e50a7336d37464a7383bc3ede09ec972f976c6c1d92ed",
+      "artifact_url": "https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49751575362/artifacts/16977350851",
+      "g0_files": {
+        "input-source.dxf": {
+          "bytes": 19076,
+          "sha256": "1bc2532ddcec3a89d3d4721c19a4269d0458fa294f20b0c2f6f70e6e63b1db87"
+        },
+        "geometry.json": {
+          "bytes": 73631,
+          "sha256": "79240cca9246246e1d5aae159257932396ca8495b797a1717eb762f6335e526e"
+        },
+        "report.json": {
+          "bytes": 519,
+          "sha256": "2cdd057ef75122aa24d7933f6dcbd1f06f7aad33da9830862835182a1797b3ac"
+        },
+        "network.dxf": {
+          "bytes": 85974,
+          "sha256": "8aecbfc4e72ef05f66aca545435e89cc11b25ad3035907f5d91d8ccebd214732"
+        },
+        "generator-stdout.txt": {
+          "bytes": 142,
+          "sha256": "a807d30c67f5b67ef4325a70f4555b04a6e06d9b2b5c4ee609d62cc332e17580"
+        },
+        "generator-stderr.txt": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "failure.json": {
+          "bytes": 421,
+          "sha256": "28d175d136747e053f52a1abe456ea962a04972644492e784a13e17dcc82005a"
+        },
+        "job-messages.jsonl": {
+          "bytes": 1474,
+          "sha256": "87dc082de00ca2c2d82e068df79e49d7fe69cb259284175a04154fe18ab196cf"
+        }
+      },
+      "failure_metadata_bug": "The failed terminal/failure.json incorrectly said generator_invoked=false. This is contradicted by the preserved original input, fresh geometry/report/DXF and generator stdout. The generator did execute once and returned 0. A post-generator error-attribution correction is included in the next commit."
+    },
+    "bulge": {
+      "status": "PASS_DIAGNOSTIC_SCOPE",
+      "source_sha256": "b32bcf447b31c89d9712c3dbb7f4492245cae195c39911d91db94163d3067b61",
+      "style": "A",
+      "seed": 43,
+      "piece_count": 39,
+      "generator_invocations": 1,
+      "generator_returncode": 0,
+      "g0_local_pass": true,
+      "faces": 39,
+      "shared_seams": 93,
+      "boundary_edges": 32,
+      "g1_request_mappings": 218,
+      "g1_result_segments": 239,
+      "unique_two_sided_seams": true,
+      "boundary_single_owner": true,
+      "four_way": 0,
+      "near_four_way": 0,
+      "area_error_mm2": 0,
+      "overlap_mm2": 9.313225746154785e-10,
+      "boundary_max_displacement_mm": 0.00990224560859037,
+      "boundary_limit_mm": 0.01,
+      "artifact_id": 16976093568,
+      "artifact_bytes": 469780,
+      "artifact_zip_sha256": "01ec9556f38a4a650b193610af2145ad5b6932e392bf796d6964b946bf711e1f",
+      "artifact_url": "https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49751575362/artifacts/16976093568"
+    },
+    "hole": {
+      "status": "PASS_DIAGNOSTIC_SCOPE",
+      "source_sha256": "7ed6b68bac0a855be42d5628d6435e1bcd0cdc748848317227728a29d100cd48",
+      "style": "A",
+      "seed": 43,
+      "piece_count": 39,
+      "generator_invocations": 1,
+      "generator_returncode": 0,
+      "g0_local_pass": true,
+      "faces": 39,
+      "shared_seams": 87,
+      "boundary_edges": 53,
+      "g1_request_mappings": 460,
+      "g1_result_segments": 490,
+      "unique_two_sided_seams": true,
+      "boundary_single_owner": true,
+      "four_way": 0,
+      "near_four_way": 0,
+      "area_error_mm2": 0,
+      "overlap_mm2": 0,
+      "boundary_max_displacement_mm": 0.003708507472642938,
+      "boundary_limit_mm": 0.01,
+      "artifact_id": 16977325867,
+      "artifact_bytes": 606196,
+      "artifact_zip_sha256": "fee9ed4d20e2afd0c42c9bb09bc4a542f79722cec711a108a20e2a443033265c",
+      "artifact_url": "https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49751575362/artifacts/16977325867"
+    }
+  },
+  "governance": {
+    "g1_schema_step": "PASS",
+    "governance_integrity": "SKIPPED_AFTER_G2_TEST_FAILURE",
+    "recovery_integrity": "SKIPPED_AFTER_G2_TEST_FAILURE",
+    "governance_unit_tests": "SKIPPED_AFTER_G2_TEST_FAILURE",
+    "attribution": "SKIPPED_AFTER_G2_TEST_FAILURE"
+  },
+  "disposition": "The first G2-12 run proves G0 local generation passed for all four fixed cases and G1 generation conversion passed for ARC, bulge and hole. SPLINE G1 conversion was blocked by a 1.1953e-8 mm discrepancy between two independently sampled chord-error maxima, while both remained below the unchanged 0.01 mm policy limit. The strict mapping bound must be made conservative for sample-grid phase differences; no geometric tolerance is being raised. G2-12 remains IN PROGRESS and NOT PASS."
+}

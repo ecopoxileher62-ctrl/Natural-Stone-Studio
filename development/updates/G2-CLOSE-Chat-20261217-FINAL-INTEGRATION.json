@@ -1,0 +1,32 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-CLOSE-FINAL-20261217",
+  "timestamp": "2026-12-17T02:49:12.612Z",
+  "task": "G2 consolidated verified diagnostic candidate; close implementation scope without production promotion",
+  "branch": "chatgpt/g2-app-integration-20261217",
+  "base_sha": "6608049c4c70369cedb0d4b946947b9a44d98092",
+  "issue": 61,
+  "pull_request": 71,
+  "status": "SOFTWARE_SCOPE_CLOSED_PRODUCTION_BLOCKED_INTEGRATION_CI_PENDING",
+  "summary": "G2 limited software implementation and actual desktop diagnostic integration verified; freeze this development scope instead of adding numbered rounds. G2 production gate NOT VERIFIED and G3 BLOCKED according to roadmap Phase 2: no exact historical seed23 input CAD/same-run manifest, no genuine supplier original document and authorized production evidence binding, nine tolerances not production-approved, and no true production execution. Existing app-managed source/style manifest pin is verified; supplier-binding remains incomplete. Do not substitute fabricated records, change frozen G0/G1, register unsupported tolerance, or conflate the 6.097361m² sample with formal 120m². G2-27 multi-outer deferred to G3. Current verified core CI 49958840662, real app CI 49960831941 and evidence-only CI 49961505544 all SUCCESS, actual app 17/17. Consolidate reviewed diagnostic candidate against main with PR #71; no new generator execution. #70 history reproduced in #71, #66 original branch untouched. No production release or G3 permission.",
+  "files": [
+    "governance/PROJECT-STATE.json",
+    "CURRENT-VERSION.json",
+    "development/NEXT-ACTIONS.json",
+    "HANDOFF.md",
+    "TASK-BOARD.md",
+    "README.md",
+    "BOOTSTRAP.md",
+    "governance/ACCEPTANCE-LOG.md",
+    "development/records/G2-CHATGPT/G2-CLOSE-APP.md",
+    ".github/workflows/governance.yml",
+    "development/updates/G2-CLOSE-Chat-20261217-FINAL-INTEGRATION.json"
+  ],
+  "validation": [
+    "Core CI 49958840662 SUCCESS at 4f954244d40e559bf16841984e857e7221a72f75",
+    "Actual app CI 49960831941 SUCCESS at cdea7137c10106181b8b574461663c7b0607730d; 17/17 tests, one actual invocation",
+    "Evidence-only CI 49961505544 SUCCESS at 6608049c4c70369cedb0d4b946947b9a44d98092; governance/recovery/named attribution PASS",
+    "No changed engine, app, assets, tolerance registry or geometry; no new generator runs. Final PR integration check pending."
+  ]
+}

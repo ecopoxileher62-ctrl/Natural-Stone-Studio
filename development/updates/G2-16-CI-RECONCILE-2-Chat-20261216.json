@@ -1,0 +1,22 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-16-CI-RECONCILE-2-CHAT-20261216",
+  "task": "G2-16 worker result-envelope test correction",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "summary": "Corrected the generic source CAD worker test to read the G1 terminal result from the transport envelope's documented payload field. The worker had completed successfully; the test incorrectly expected a nested result.payload object.",
+  "issue": 61,
+  "pull_request": 70,
+  "base_sha": "3843e577d1f578499cb5b7d0bf409ffe37a431a3",
+  "timestamp": "2026-12-16T12:09:15.126Z",
+  "files": [
+    "research/g2_chatgpt/test_source_cad_ingestion.py",
+    "development/updates/G2-16-CI-RECONCILE-2-Chat-20261216.json"
+  ],
+  "validation": [
+    "The test now reads terminal['payload'] in line with make_result_envelope and existing native boundary runtime tests",
+    "No runtime behavior change",
+    "CI pending"
+  ],
+  "note": "The prior CI #49792611601 had 2 test issues: capability assertion was stale and has been corrected in the preceding commit; this test was only using the wrong result-envelope field. No generic worker failure was observed."
+}

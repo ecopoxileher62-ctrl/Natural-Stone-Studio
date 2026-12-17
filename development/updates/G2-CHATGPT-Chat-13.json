@@ -1,0 +1,23 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-01",
+  "task": "G2-03 resolve intersection and seam-length candidate evidence",
+  "branch": "chatgpt/g2-core-20261216",
+  "summary": "Audit non-adjacent edge clearances and complete shared-seam lengths on the fixed 120m² G0 network plus four fixed CAD fixtures; add candidate semantics without changing visual hard gates.",
+  "issue": 61,
+  "base_sha": "260e1203e338d7c08b46dbf0266ff9d30426854b",
+  "timestamp": "2026-12-16T03:36:00Z",
+  "files": [
+    "research/g2_chatgpt/test_tolerance_geometry_sensitivity.py",
+    "research/g2_chatgpt/precision-candidate-evidence.json",
+    "development/records/G2-CHATGPT/G2-03-PRECISION-EVIDENCE-MATRIX.md",
+    "development/updates/G2-CHATGPT-Chat-13.json"
+  ],
+  "validation": [
+    "Fixed archived geometry only; no generator invocation and no ABCDE style tests.",
+    "Intersection candidate 1e-6mm and minimum complete seam object floor 0.01mm are tested against five fixed networks; CI pending.",
+    "0.01mm minimum seam floor is explicitly numerical degeneracy only, not a visual short-seam threshold.",
+    "All nine tolerance values remain candidate_not_approved until G2-06 integrated regression."
+  ]
+}

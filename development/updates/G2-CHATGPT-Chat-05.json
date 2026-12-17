@@ -1,0 +1,20 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-01",
+  "task": "G2-02 correct G1 request mapping fields",
+  "branch": "chatgpt/g2-core-20261216",
+  "summary": "Correct the G1 boundary request mapping to match the frozen schema: transform ID is boundary-level and belongs on result BoundarySegments, not SourceSegmentMappings.",
+  "issue": 61,
+  "base_sha": "260e1203e338d7c08b46dbf0266ff9d30426854b",
+  "timestamp": "2026-12-16T03:22:10Z",
+  "files": [
+    "research/g2_chatgpt/g0_bridge.py",
+    "development/updates/G2-CHATGPT-Chat-05.json"
+  ],
+  "validation": [
+    "CI run 49709308322 confirmed the G1 request schema rejects project_transform_id as an extra property on source_segment_mappings.",
+    "Removed that non-contract property from request mapping records; retained project_transform_id from the top-level transform when creating result BoundarySegments.",
+    "G2-02 CI rerun pending; no G2 PASS claimed."
+  ]
+}

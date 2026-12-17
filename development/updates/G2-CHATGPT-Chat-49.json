@@ -1,0 +1,32 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-13",
+  "task": "G2-12 replace custom request-ring recursion with the frozen native adaptive CAD sampler",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "issue": 61,
+  "pr": 70,
+  "base_sha": "f09d4e59e7efec0489bd530800deaa2f0062965b",
+  "timestamp": "2026-12-16T08:36:53.811Z",
+  "timestamp_utc": "2026-12-16T08:36:53.811Z",
+  "summary": "Optimize G2-12 source-only request boundary refinement. The custom recursive implementation re-evaluated 257 sample points and GEOS distances at every recursion level and risked unnecessary runtime. Replace it with the archived G0 native.py Span.samples at the stricter 0.005 mm target; arcs use analytic curvature subdivision, splines use the Bezier control-polygon flatness bound, and the native sampler already fails closed at its depth/segment caps. Retain independent 257-sample actual chord-error measurement, 1e-7 mm conservative parent/child sampling-grid bound margin capped at the unchanged 0.01 mm limit, and the final 0.01 mm node movement gate. Record added sample vertices and refinement pass; add regression checks.",
+  "files": [
+    "research/g2_chatgpt/g0_generation_runtime.py",
+    "research/g2_chatgpt/test_g0_generation_runtime.py",
+    "research/g2_chatgpt/README.md",
+    "development/records/G2-CHATGPT/G2-12-MULTI-FIXTURE-GENERATION-REPORT.md",
+    "development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md",
+    "HANDOFF.md",
+    "development/NEXT-ACTIONS.json",
+    "governance/PROJECT-STATE.json",
+    "development/updates/G2-CHATGPT-Chat-49.json"
+  ],
+  "validation": [
+    "Run #49752920527 established the SPLINE G0 local pass but a 0.0113152654 mm node movement >0.01 mm. This is why source-only request chords are now sampled at half-limit 0.005 mm.",
+    "The frozen G0 native Span.samples is the authoritative curve-aware sampler: exact analytic curvature-based arc subdivision and Bezier control-polygon flatness subdivision for splines. Reusing it avoids a second custom subdivision algorithm and repeated GEOS point-distance work.",
+    "The new source-only mapping stores coarse native.FINE sample count and refined 0.005 mm sample count, records added vertices, and measures actual chord error over 257 points for each refined chord.",
+    "Tests require source_mapping_refinement_algorithm=native-span-adaptive-sampling-v1, target=min(0.005, limit/2), actual max error <=target+1e-9, mapping upper bound <=unchanged limit, and positive SPLINE added vertices/pass.",
+    "The G1 boundary-node reconciliation gate remains 0.01 mm; G0 source/generator, original CAD geometry, seed43, counts38/37/39/39, diagnostic net and production gates are unchanged.",
+    "Run #49754357999 was triggered on the custom-recursion commit and is superseded by this optimized implementation. New full-head CI is required; no G2-12 PASS is claimed."
+  ]
+}

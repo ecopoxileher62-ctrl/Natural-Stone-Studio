@@ -1,0 +1,33 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-13D-CHAT-20261216",
+  "task": "G2-13D exact seed23 provenance and supplier document inventory",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "summary": "Completed a bounded repository/Library inventory. Exact seed23 original input CAD and same-run manifest remain not recovered; generated construction DXF, seed1022 same-extents report and M9-07 rectangles are explicitly rejected as substitutes. Two additional Library ZIPs remain uninspected because raw-byte materialization was denied. No genuine supplier-issued stock specification was found.",
+  "issue": 61,
+  "pull_request": 70,
+  "base_sha": "3843e577d1f578499cb5b7d0bf409ffe37a431a3",
+  "timestamp": "2026-12-16T10:08:29.770Z",
+  "files": [
+    "development/records/G2-CHATGPT/G2-13D-SOURCE-AND-SUPPLIER-PROVENANCE-AUDIT.md",
+    "development/records/G2-CHATGPT/G2-13D-SOURCE-AND-SUPPLIER-PROVENANCE-AUDIT.json",
+    "development/records/G2-CHATGPT/G2-13D-SESSION-HANDOFF-20261216.md",
+    "development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md",
+    "development/NEXT-ACTIONS.json",
+    "TASK-BOARD.md",
+    "governance/PROJECT-STATE.json",
+    "HANDOFF.md",
+    "development/updates/G2-13C-Chat-20261216.json",
+    "development/updates/G2-13D-Chat-20261216.json"
+  ],
+  "validation": [
+    "PASS: recursive repository tree inventory of 1,374 entries, not truncated; no separate seed23 source CAD/same-run manifest",
+    "PASS: seed23 AutoCAD readback input hash identifies generated construction.dxf, not original boundary CAD",
+    "PASS: 12/8 handoff archive manifest reconciled to 14 parts/279,512,487 bytes; prior G2-12 inventory of 32 DXFs remains authoritative",
+    "NOT RECOVERED: exact seed23 original input CAD, original source SHA, native source entities/spans and same-run manifest",
+    "UNINSPECTED: NSS-20261208-irregular-evidence-and-derived-CAD.zip and NSS-AB-historical-source.zip due platform raw-byte materialization denial",
+    "NOT RECOVERED: supplier identity/spec code/raw LWH/finished thickness/kerf/allowance/usable LWH/cutting directions and genuine supplier document"
+  ],
+  "note": "Do not substitute seed1022, M9-07, generated construction/network DXFs, or historical 1200x600/1170x570 diagnostic dimensions."
+}

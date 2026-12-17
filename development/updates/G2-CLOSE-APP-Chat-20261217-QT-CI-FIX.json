@@ -1,0 +1,26 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-CLOSE-APP-20261217",
+  "timestamp": "2026-12-17T02:37:00.120Z",
+  "task": "Fix directly observed missing Qt OS runtime dependency; first actual sample remains unexecuted",
+  "branch": "chatgpt/g2-app-integration-20261217",
+  "base_sha": "8fad210005be1353de20183c08f16e9e64dac015",
+  "issue": 61,
+  "pull_request": 71,
+  "status": "CI_ENVIRONMENT_FIX_PENDING",
+  "summary": "CI #878 run 49960630691 at 8fad210005be1353de20183c08f16e9e64dac015: G1 schema PASS; 17 app tests, 15 passed, one Qt module skipped and one import error (libEGL.so.1 missing). No actual UI entry or G0 invocation; artifact upload had no files. Persistence regressions passed. Correct runner OS dependencies; same one-shot initial sample still unexecuted (max one native invocation, no parameter/seed change).",
+  "files": [
+    ".github/workflows/governance.yml",
+    "development/records/G2-CHATGPT/G2-CLOSE-APP.md",
+    "development/records/G2-CHATGPT/G2-CLOSE-APP-CI878-failure.log",
+    "HANDOFF.md",
+    "development/NEXT-ACTIONS.json",
+    "development/updates/G2-CLOSE-APP-Chat-20261217-QT-CI-FIX.json"
+  ],
+  "validation": [
+    "CI #878 G1 schema PASS and 15 app tests passed, 1 skipped, 1 import error before generator invocation",
+    "No actual source, result or screenshot generated",
+    "Runner dependency fix only; no seed scan, no G0/G1 changes"
+  ]
+}

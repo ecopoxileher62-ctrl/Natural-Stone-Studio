@@ -1,0 +1,35 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-08",
+  "task": "G2-11 source-only native CAD boundary mapping and exact G1 request-ring reconciliation",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "issue": 61,
+  "pr": 70,
+  "base_sha": "f1d5952d8af364a60a04f3c14863ca02eea762f0",
+  "timestamp": "2026-12-16T07:40:05.030Z",
+  "timestamp_utc": "2026-12-16T07:40:05.030Z",
+  "summary": "Replace the invalid archived-G0-edge mapping dependency with an immutable source-only G1 request boundary rebuilt from original native CAD. Map each fresh G0 boundary interval onto request chord mappings, split result segments at generated face contacts, reconcile G1 boundary geometry to the exact request ring by canonical node updates shared with all incident seams, and preserve original G0 artifacts. Add full source mapping, G1 topology/coverage/area/digest assertions. Archive Run #497417 failure transcript and artifact manifest.",
+  "files": [
+    "research/g2_chatgpt/g0_generation_runtime.py",
+    "research/g2_chatgpt/g0_bridge.py",
+    "research/g2_chatgpt/test_g0_generation_runtime.py",
+    "research/g2_chatgpt/README.md",
+    "development/records/G2-CHATGPT/G2-11-FIXED-G0-GENERATION-REPORT.md",
+    "development/records/G2-CHATGPT/G2-NATIVE-BOUNDARY-RUNTIME-REPORT.md",
+    "development/records/G2-CHATGPT/G2-11-FAILED-RUNS/49741752559/README.md",
+    "development/records/G2-CHATGPT/G2-11-FAILED-RUNS/49741752559/failure.json",
+    "development/records/G2-CHATGPT/G2-11-FAILED-RUNS/49741752559/job-messages.jsonl",
+    "development/records/G2-CHATGPT/G2-11-FAILED-RUNS/49741752559/artifact-manifest.json",
+    "development/updates/G2-CHATGPT-Chat-44.json"
+  ],
+  "validation": [
+    "Run #49741752559 tested commit f1d5952, which predates this source-only reconciliation implementation. It invoked G0 once, passed G0 local quality gates, and failed only at the old archived segmentation equality check (request mappings 144 versus fresh boundary chords 142). Its exact Actions artifact ID 16972922122, ZIP SHA-256 9c394e096dffca65825c9f85fc17e7528cf04b560d7e644537440d6529a9caf4, failure JSON, job transcript and per-file hashes are recorded in the repository.",
+    "G1 request boundary is now reconstructed from the exact original ARC CAD bytes, native entities/spans and native FINE sampling; project-local origin is derived from the source outline. Source transform output is limited to the two properties allowed by the frozen G1 request schema.",
+    "Fresh G0 boundary intervals are intersected with immutable request mappings. Every request mapping interval must be covered exactly once; result pieces carry native source span, parameter direction and independently measured 257-sample chord error.",
+    "Each result boundary segment is constructed on its exact request-ring chord. G1 geometry is reconciled through canonical boundary node IDs; every incident shared-seam endpoint is updated, every boundary edge is rebuilt from request chord pieces, and maximum node movement is limited by the request chord-error tolerance.",
+    "Original G0 geometry/report/DXF remain unchanged and are stored separately from g1-reconciled-geometry.json. G1 result uses the reconciled copy and retains the frozen 1e-5 mm2 area-conservation gate.",
+    "Integration tests now require source-only reconstruction, exact mapping interval coverage, request-chord endpoint equality, boundary reconciliation displacement bounds, complete G1 schema/semantic/source-mapping checks, unique two-sided seams, polygon coverage/overlap/area and RFC 8785 request-envelope binding.",
+    "No full-head CI run has executed this commit yet. G2-11 remains NOT VERIFIED; no generation PASS, production QA PASS or overall G2 PASS is claimed."
+  ]
+}

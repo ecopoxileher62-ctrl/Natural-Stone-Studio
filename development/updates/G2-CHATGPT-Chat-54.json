@@ -1,0 +1,29 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-13",
+  "task": "G2-13B supplier evidence search and expanded seed23 CAD provenance sweep",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "issue": 61,
+  "pr": 70,
+  "base_sha": "06ce2f62e96c672010c7dfe782f59ddee32fb0c8",
+  "timestamp": "2026-12-16T17:08:00+08:00",
+  "timestamp_utc": "2026-12-16T17:08:00+08:00",
+  "summary": "Extend the seed23 provenance search to all 32 DXF members in the 2026-12-08 handoff archive; no source with extents close to the generated 16766×7153mm output was found. Confirm the two M9-07 rectangular sources are 12000×10000 and 15000×8000mm, not seed23. Search Library for real supplier stock documents; only general user requirements/historical notes were found, no actual vendor-issued spec. Record fail-closed status and do not invent stock height/vendor inputs.",
+  "files": [
+    "development/records/G2-CHATGPT/G2-12-120M2-SOURCE-PROVENANCE-AUDIT.md",
+    "development/records/G2-CHATGPT/G2-12-120M2-SOURCE-PROVENANCE-AUDIT.json",
+    "development/records/G2-CHATGPT/G2-13B-VENDOR-STOCK-EVIDENCE-AUDIT.md",
+    "development/records/G2-CHATGPT/G2-13B-VENDOR-STOCK-EVIDENCE-AUDIT.json",
+    "development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md",
+    "research/g2_chatgpt/README.md",
+    "development/updates/G2-CHATGPT-Chat-54.json"
+  ],
+  "validation": [
+    "Full 2026-12-08 handoff archive contains 32 DXF members totaling 26,925,353 bytes; entity extents inspected programmatically. No DXF within 1,500mm on either axis of the 16,766×7,153mm target bounds.",
+    "M9-07 original rectangles are 12,000×10,000mm and 15,000×8,000mm; neither is the seed23 source.",
+    "Library search found general product requirements but no real vendor-issued spec, vendor identity, specification code, raw stock height, finished thickness, kerf, allowance or usable dimensions.",
+    "Seed23 original CAD remains NOT RECOVERED; vendor stock data remains NOT RECOVERED; G1 fabrication remains NOT VERIFIED.",
+    "No generated construction DXF or unrelated M9-07 rectangle was substituted."
+  ]
+}

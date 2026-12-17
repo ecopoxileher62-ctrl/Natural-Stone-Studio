@@ -1,0 +1,31 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-26-CHAT-20261217-R2",
+  "timestamp": "2026-12-17T02:22:58.318Z",
+  "task": "G2-26 actual isolated regions, DXF composition normalization fix, permanent evidence",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "base_sha": "9af0941f927e03bf2e70b9e590db7b97731bf9dc",
+  "issue": 61,
+  "pull_request": 70,
+  "status": "SCOPED_ACTUAL_PASS_FINAL_CI_PENDING",
+  "summary": "R2: normal isolation-fix CI 49956927827 SUCCESS, 218 tests 201 passed/17 skipped, governance 30/30. Targeted positive CI #876 49957245271 failed only at combined DXF serialization: both child isolated worker G1 completed, 39/87 A43 and 26/55 B44 faces/seams; native generator 2.695s and 1.903s; both zero overlap, area error and four-way and local PASS; G1 translated disjoint placement. Source same verified hole asset in two explicit locations. Each child output hash and job-message hash verified (30). 146 DXF entities, 4 native boundary objects (2 outer polylines and 2 circular holes), 142 single shared seams. Root cause: optional DXF default zero elevation and (0,0,1) extrusion omitted during serializer; all 146 canonical entity signatures exactly match with optional=False (nondefault geometry retained). Fixed composition and separated helper; directly ran exact revised composition on archived child outputs, no new generator invocation; actual combined DXF readback PASS, 65 faces, 12.194706m², 142 seams. Local recovery script extracts exact pure composition functions only due missing shapely/rfc8785. Preview drawn from actual result geometry, not formal visual acceptance. Original failing CI archive development/records/G2-CHATGPT/G2-26-R2-actual-children-and-composition-failure.zip, 1861373 bytes SHA256 9a2ce07cab4e6f1f795145c07b0298160cfe5b92af1869967b7dc04d8a7000de; corrected CAD development/records/G2-CHATGPT/G2-26-R2-combined-network.dxf, 131584 bytes SHA256 7053932afa4d844cdcd0628e178cadf1171286a0b7945aaec565c1c7cd2460c8; preview development/records/G2-CHATGPT/G2-26-R2-combined-preview.png, 17904 bytes SHA256 2a54454ee46ea1d5faf4345e97e1aa94bc0eb91b411f5222c3ae9a3fbc6227f7; manifest development/records/G2-CHATGPT/G2-26-R2-batch-manifest.json. Final routine CI pending; no new generation. Grade targets, 120m², visual, installation and production NOT VERIFIED. Current batch capability supported for disjoint placements; one multi-outer CAD import remains unsupported. No G0/G1/APP modifications.",
+  "files": [
+    "research/g2_chatgpt/project_region_generation.py",
+    "development/NEXT-ACTIONS.json",
+    "HANDOFF.md",
+    "development/records/G2-CHATGPT/G2-26-MULTI-REGION-GENERATION.md",
+    "development/records/G2-CHATGPT/G2-26-R2-batch-manifest.json",
+    "development/records/G2-CHATGPT/G2-26-R2-recompose.py",
+    "development/records/G2-CHATGPT/G2-26-R2-actual-children-and-composition-failure.zip",
+    "development/records/G2-CHATGPT/G2-26-R2-combined-network.dxf",
+    "development/records/G2-CHATGPT/G2-26-R2-combined-preview.png",
+    "development/updates/G2-26-Chat-20261217-ISOLATED-RESULT-COMPOSITION-FIX.json"
+  ],
+  "validation": [
+    "Normal isolation-fix CI 49956927827 SUCCESS",
+    "Targeted CI 49957245271 FAIL at composition only, both G1 children completed",
+    "30 actual output hashes verified; 146 canonical exact native DXF entities readback locally PASS; no extra generation",
+    "Archive Git blob and combined DXF/PNG blobs verified against local git hash-object"
+  ]
+}

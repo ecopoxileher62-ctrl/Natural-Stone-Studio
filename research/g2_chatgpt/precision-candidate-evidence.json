@@ -1,0 +1,376 @@
+{
+  "policy_id": "NSS-G2-PRECISION-CANDIDATES-20261216",
+  "version": "0.1.0",
+  "status": "candidate_not_approved",
+  "production_approved": false,
+  "policy_contract": "architecture/G1/GEOMETRY-CONTRACT.md",
+  "fields": {
+    "coordinate_snap_grid_mm": {
+      "candidate": 0.000001,
+      "status": "diagnostic_only",
+      "evidence": [
+        "development/records/G0-GROWTH/rim-fan/dxf-precision.json"
+      ],
+      "limitation": "One 6m² noding-grid diagnostic only; G2 canonical topology uses exact endpoint identity and no global snapping."
+    },
+    "endpoint_join_tolerance_mm": {
+      "candidate": 1e-7,
+      "status": "candidate",
+      "evidence": [
+        "development/records/G0-LIVE-REGION/native.py",
+        "development/records/G0-LIVE-REGION/CURVES.md"
+      ],
+      "limitation": "Native source-curve endpoint join tolerance; not yet proven as a universal G1 runtime node-join tolerance."
+    },
+    "curve_approximation_chord_error_mm": {
+      "candidate": 0.01,
+      "status": "candidate",
+      "evidence": [
+        "development/records/G0-LIVE-REGION/native.py",
+        "development/records/G0-LIVE-REGION/CURVES.md",
+        "development/records/G0-LIVE-REGION/verify_curve_contacts.py"
+      ],
+      "limitation": "Four exact original CAD source DXFs were independently re-evaluated at 257 samples per boundary segment in G2-04; maximum measured deviation was 0.0099683643 mm. Still candidate only: fixed fixture set, not arbitrary production CAD."
+    },
+    "closure_tolerance_mm": {
+      "candidate": 0.000001,
+      "status": "candidate",
+      "evidence": [
+        "development/records/G0-LIVE-REGION/regions.py",
+        "development/records/G0-LIVE-REGION/verify_curve_contacts.py"
+      ],
+      "limitation": "Existing boundary wall drift and seam contact checks; production runtime/target CAD readback still required."
+    },
+    "intersection_tolerance_mm": {
+      "candidate": 0.000001,
+      "status": "candidate",
+      "evidence": [
+        "research/g2_chatgpt/test_tolerance_geometry_sensitivity.py",
+        "development/records/G2-CHATGPT/G2-03-PRECISION-EVIDENCE-MATRIX.md"
+      ],
+      "limitation": "No non-adjacent edge pairs fell within 1e-6 mm in these fixed samples; not a proof for arbitrary CAD or runtime geometry."
+    },
+    "area_conservation_tolerance_mm2": {
+      "candidate": 0.00001,
+      "status": "candidate",
+      "evidence": [
+        "development/records/G0-LIVE-REGION/regions.py"
+      ],
+      "limitation": "Existing local-pass threshold on fixed CAD fixtures; requires production-scale and CAD readback evidence before approval."
+    },
+    "semantic_edge_angle_threshold_deg": {
+      "candidate": 0.15,
+      "status": "candidate",
+      "evidence": [
+        "development/records/AB-VISUAL-RESTORE/ring_edges.py",
+        "research/g2_chatgpt/recompute_edge_sensitivity.py",
+        "development/records/G2-CHATGPT/G2-03-EFFECTIVE-EDGE-SENSITIVITY.json"
+      ],
+      "limitation": "Corrected 12-policy full-factorial recomputation on ten immutable G0 geometries. 0.15°/140mm is the unique candidate preserving the 5–8 gate on both accepted A baselines; one original bulge diagnostic face remains 9 edges. Fixed fixtures only; candidate, not production-approved."
+    },
+    "semantic_edge_merge_window_mm": {
+      "candidate": 140,
+      "status": "candidate",
+      "evidence": [
+        "development/records/AB-VISUAL-RESTORE/ring_edges.py",
+        "research/g2_chatgpt/recompute_edge_sensitivity.py",
+        "development/records/G2-CHATGPT/G2-03-EFFECTIVE-EDGE-SENSITIVITY.json"
+      ],
+      "limitation": "Corrected 3×4 full-factorial recomputation confirms 140mm with 0.15° is the only candidate preserving the 5–8 gate on both accepted A baselines. The original bulge 9-edge exception is retained. Fixed fixtures only; candidate, not production-approved."
+    },
+    "minimum_seam_length_mm": {
+      "candidate": 0.01,
+      "status": "candidate",
+      "evidence": [
+        "research/g2_chatgpt/test_tolerance_geometry_sensitivity.py",
+        "development/records/G2-CHATGPT/G2-03-PRECISION-EVIDENCE-MATRIX.md"
+      ],
+      "semantics": "Numerical degeneracy floor for the complete shared seam object between junction nodes; not a visual short-line threshold.",
+      "limitation": "All fixed valid samples exceed this floor; it does not replace the separate style/visual short-seam quality gate."
+    }
+  },
+  "supporting_observations": {
+    "source_curve_projection_tolerance_mm": {
+      "value": 0.00002,
+      "status": "source_mapping_only",
+      "evidence": [
+        "development/records/G0-LIVE-REGION/regions.py"
+      ],
+      "not_a_replacement_for": "endpoint_join_tolerance_mm"
+    },
+    "source_interval_parameter_gap_tolerance": {
+      "value": 1e-9,
+      "status": "dimensionless_parameter_domain_only",
+      "evidence": [
+        "development/records/G0-LIVE-REGION/curve_trial.py"
+      ]
+    },
+    "coarse_outline_sampling_mm": {
+      "value": 6,
+      "status": "initial_partition_only",
+      "evidence": [
+        "development/records/G0-LIVE-REGION/CURVES.md"
+      ],
+      "not_a_replacement_for": "curve_approximation_chord_error_mm"
+    },
+    "native_curve_readback": {
+      "status": "independently_rechecked",
+      "ci_run": 49711005491,
+      "source_archive": "development/records/G0-LIVE-REGION/curves.zip",
+      "cases": {
+        "arc": {
+          "max_chord_error_mm": 0.009968364306614947,
+          "max_vertex_error_mm": 2.0463630789890885e-12,
+          "boundary_edges": 30
+        },
+        "bulge": {
+          "max_chord_error_mm": 0.009912418427973777,
+          "max_vertex_error_mm": 2.9558577807620168e-12,
+          "boundary_edges": 32
+        },
+        "hole": {
+          "max_chord_error_mm": 0.009934731468790946,
+          "max_vertex_error_mm": 5.084229945850415e-13,
+          "boundary_edges": 50
+        },
+        "spline": {
+          "max_chord_error_mm": 0.007429618524608897,
+          "max_vertex_error_mm": 6.431098710768743e-13,
+          "boundary_edges": 38
+        }
+      },
+      "max_endpoint_error_mm": 2.7284841053187847e-12,
+      "all_original_sha256_match": true,
+      "all_source_intervals_covered": true,
+      "production_approved": false
+    }
+  },
+  "semantic_edge_sensitivity": {
+    "legacy_six_policy_report_valid": false,
+    "legacy_report_reason": "The legacy runner mutates semantic_geometry defaults after ring_edges has captured WINDOW/TURN at import time, but does not patch those module-level globals. The six identical histograms are invalid sensitivity evidence.",
+    "recomputed_policy_count": 12,
+    "candidate_pairs": [
+      [
+        100,
+        0.1
+      ],
+      [
+        120,
+        0.1
+      ],
+      [
+        140,
+        0.1
+      ],
+      [
+        160,
+        0.1
+      ],
+      [
+        100,
+        0.15
+      ],
+      [
+        120,
+        0.15
+      ],
+      [
+        140,
+        0.15
+      ],
+      [
+        160,
+        0.15
+      ],
+      [
+        100,
+        0.2
+      ],
+      [
+        120,
+        0.2
+      ],
+      [
+        140,
+        0.2
+      ],
+      [
+        160,
+        0.2
+      ]
+    ],
+    "stored_geometry_cases": [
+      "G0-A-120m2-seed23",
+      "G0-A-61m2-seed23",
+      "curve-arc-corrected",
+      "curve-arc-solved",
+      "curve-bulge-corrected",
+      "curve-bulge-solved",
+      "curve-hole-corrected",
+      "curve-hole-solved",
+      "curve-spline-corrected",
+      "curve-spline-solved"
+    ],
+    "baseline_policy": {
+      "merge_window_mm": 140,
+      "min_turn_deg": 0.15
+    },
+    "baseline_A_120m2": {
+      "faces": 761,
+      "circular_edges_histogram": {
+        "5": 64,
+        "6": 162,
+        "7": 207,
+        "8": 328
+      },
+      "grade_effective_edges_histogram": {
+        "5": 58,
+        "6": 152,
+        "7": 191,
+        "8": 360
+      },
+      "matches_stored_circular_edges": true,
+      "all_faces_5_to_8": true
+    },
+    "baseline_A_61m2": {
+      "faces": 389,
+      "circular_edges_histogram": {
+        "5": 35,
+        "6": 81,
+        "7": 110,
+        "8": 163
+      },
+      "grade_effective_edges_histogram": {
+        "5": 34,
+        "6": 77,
+        "7": 104,
+        "8": 174
+      },
+      "matches_stored_circular_edges": true,
+      "all_faces_5_to_8": true
+    },
+    "baseline_curve_cases": {
+      "arc": {
+        "histogram": {
+          "5": 5,
+          "6": 5,
+          "7": 13,
+          "8": 15
+        },
+        "pass": true
+      },
+      "bulge_original": {
+        "histogram": {
+          "5": 4,
+          "6": 6,
+          "7": 5,
+          "8": 22,
+          "9": 1
+        },
+        "over_eight_count": 1,
+        "max_edges": 9,
+        "pass": false
+      },
+      "bulge_solved": {
+        "histogram": {
+          "5": 4,
+          "6": 7,
+          "7": 6,
+          "8": 21
+        },
+        "over_eight_count": 0,
+        "max_edges": 8,
+        "pass": true
+      },
+      "hole": {
+        "histogram": {
+          "5": 6,
+          "6": 12,
+          "7": 7,
+          "8": 13
+        },
+        "pass": true
+      },
+      "spline": {
+        "histogram": {
+          "5": 9,
+          "6": 6,
+          "7": 10,
+          "8": 13
+        },
+        "pass": true
+      }
+    },
+    "other_policy_violation_totals": [
+      {
+        "window_mm": 100,
+        "angle_deg": 0.1,
+        "violations": 711
+      },
+      {
+        "window_mm": 120,
+        "angle_deg": 0.1,
+        "violations": 408
+      },
+      {
+        "window_mm": 140,
+        "angle_deg": 0.1,
+        "violations": 5
+      },
+      {
+        "window_mm": 160,
+        "angle_deg": 0.1,
+        "violations": 17
+      },
+      {
+        "window_mm": 100,
+        "angle_deg": 0.15,
+        "violations": 699
+      },
+      {
+        "window_mm": 120,
+        "angle_deg": 0.15,
+        "violations": 405
+      },
+      {
+        "window_mm": 160,
+        "angle_deg": 0.15,
+        "violations": 17
+      },
+      {
+        "window_mm": 100,
+        "angle_deg": 0.2,
+        "violations": 695
+      },
+      {
+        "window_mm": 120,
+        "angle_deg": 0.2,
+        "violations": 400
+      },
+      {
+        "window_mm": 140,
+        "angle_deg": 0.2,
+        "violations": 2
+      },
+      {
+        "window_mm": 160,
+        "angle_deg": 0.2,
+        "violations": 17
+      }
+    ],
+    "g1_field_source": "G0 report stones[].circular_edges",
+    "distinct_grade_metric": "G0 report stones[].effective_edges (GradeClassifier); it is not interchangeable with circular_edges.",
+    "g1_adapter_behavior": "build_g1_result maps genuine_effective_edge_count from circular_edges and hard-rejects a missing circular_edges field; no fallback to GradeClassifier effective_edges.",
+    "ci_run": 49712609867,
+    "production_approved": false
+  },
+  "hard_gate": {
+    "effective_edge_count_minimum": 5,
+    "effective_edge_count_maximum": 8,
+    "g1_schema_maximum": 8,
+    "action_for_archived_nine_edge_exception": "Preserve original geometry and record as not promotable under the current production gate; never clamp the count or silently change the threshold.",
+    "g1_field_source": "G0 report stones[].circular_edges (the convex-turn semantic counter using the named angle/window policy)",
+    "distinct_grade_metric": "stones[].effective_edges is the separate GradeClassifier metric; it must not be substituted for circular_edges."
+  },
+  "decision": "G2-03 candidate evidence package is complete and regression-tested. The nine values remain candidate_not_approved; no production request may use them until G2-06 integrated runtime regression and technical owner sign-off."
+}

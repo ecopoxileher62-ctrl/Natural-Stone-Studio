@@ -1,0 +1,37 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-11",
+  "task": "G2-12 SPLINE sampled chord-error bound and post-generator failure attribution correction",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "issue": 61,
+  "pr": 70,
+  "base_sha": "eb3044a7c9756c8c92daf9669074cb53c67c7841",
+  "timestamp": "2026-12-16T08:24:08.162Z",
+  "timestamp_utc": "2026-12-16T08:24:08.162Z",
+  "summary": "Analyze first G2-12 four-fixture CI. ARC, bulge and hole G0→G1 passed. SPLINE G0 ran once and passed local quality (37 faces, zero junctions, area error 0, overlap 9.31e-10 mm2, CAD delta 0), but G1 mapping rejected one child chord-error sample 0.00271027210404524 mm against parent mapping's 257-point sampled maximum 0.0027102601509304152 mm (difference 1.1953e-8 mm; both below unchanged 0.01 mm policy). Add a conservative parent mapping sample-grid upper-bound margin up to 1e-7 mm, capped at unchanged 0.01 mm; actual child segment error remains directly checked against original limit with no margin. Correct post-G0 exception metadata to preserve generator_invoked=true, count=1, fixture/source/seed/count/output path. Add tests for margin cap and update first-run evidence records.",
+  "files": [
+    "research/g2_chatgpt/g0_generation_runtime.py",
+    "research/g2_chatgpt/test_g0_generation_runtime.py",
+    "research/g2_chatgpt/README.md",
+    "development/records/G2-CHATGPT/G2-12-MULTI-FIXTURE-GENERATION-REPORT.md",
+    "development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md",
+    "HANDOFF.md",
+    "development/NEXT-ACTIONS.json",
+    "governance/PROJECT-STATE.json",
+    "development/records/G2-CHATGPT/G2-12-FIRST-RUNS/49751575362/README.md",
+    "development/records/G2-CHATGPT/G2-12-FIRST-RUNS/49751575362/artifact-manifest.json",
+    "development/records/G2-CHATGPT/G2-12-FIRST-RUNS/49751575362/failure-summary.json",
+    "development/updates/G2-CHATGPT-Chat-47.json"
+  ],
+  "validation": [
+    "Run #49751575362: 119 tests, 6 failing subtests all due the same SPLINE terminal status. G1 schema passed; governance/recovery/attribution steps skipped after G2 test failure.",
+    "ARC: 38 faces, G0 local pass, 90 seams, 29 boundary edges, 123 request mappings to 144 result segments; G1 pass.",
+    "SPLINE: one G0 invocation, code0, local pass; 37 faces, zero four-way/near-four-way, area error0, overlap9.313225746154785e-10 mm2, CAD delta0, wall drift0. G1 conversion rejected the child mapping chord-error comparison only.",
+    "Bulge: 39 faces, G0 local pass, 93 seams, 32 boundary edges, 218 mappings to 239 result segments; G1 pass.",
+    "Hole: 39 faces, G0 local pass, 87 seams, 53 boundary edges, 460 mappings to 490 result segments; G1 pass.",
+    "All four separate GitHub Actions artifacts were uploaded and their ZIP SHA-256 and per-file hashes archived in G2-12-FIRST-RUNS/49751575362.",
+    "The 1e-7 mm value is a conservative bound margin for parent/child 257-sample grid phase, not an increase to the 0.01 mm tolerance. The mapping bound is capped at the unchanged policy limit, and actual segment error remains independently checked against that same limit.",
+    "No full-head CI has yet run this correction. G2-12 remains IN PROGRESS / NOT VERIFIED; overall G2 remains NOT VERIFIED; G3 blocked."
+  ]
+}

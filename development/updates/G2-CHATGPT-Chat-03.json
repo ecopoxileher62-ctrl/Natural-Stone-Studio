@@ -1,0 +1,27 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-01",
+  "task": "G2-01 read-only adapter and provenance audit closure",
+  "branch": "chatgpt/g2-core-20261216",
+  "summary": "Close G2-01 using existing G0 archives: topology audit, canonical endpoint identity, native CAD source mapping and G1 diagnostic request schema regression.",
+  "issue": 61,
+  "base_sha": "260e1203e338d7c08b46dbf0266ff9d30426854b",
+  "timestamp": "2026-12-16T03:14:12Z",
+  "files": [
+    "development/records/G2-CHATGPT/G2-01-READONLY-ADAPTER-REPORT.md",
+    "development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md",
+    "TASK-BOARD.md",
+    "governance/PROJECT-STATE.json",
+    "development/NEXT-ACTIONS.json",
+    "development/updates/G2-CHATGPT-Chat-03.json"
+  ],
+  "validation": [
+    "G2 bridge regression 6/6 PASS in GitHub Actions run 49708215220.",
+    "G1 schema validator, governance integrity, recovery integrity and 30 governance unit tests PASS.",
+    "G0 120m² archived output topology audit passed; canonical node IDs are derived from exact endpoint coordinates, with no coordinate snapping or G0 mutation.",
+    "Existing A seed43 ARC/SPLINE/bulge/hole provenance fixtures all converted to schema-valid diagnostic G1 boundary requests.",
+    "Missing provenance and malformed source mapping negative cases were rejected as expected.",
+    "G2-01 PASS only; G2 overall remains NOT VERIFIED."
+  ]
+}

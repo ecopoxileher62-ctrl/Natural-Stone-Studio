@@ -1,0 +1,29 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-03",
+  "task": "G2-09 native CAD G1 generate-request contract report and status synchronization",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "issue": 61,
+  "base_sha": "3843e577d1f578499cb5b7d0bf409ffe37a431a3",
+  "timestamp": "2026-12-16T05:49:11.320Z",
+  "timestamp_utc": "2026-12-16T05:49:11.320Z",
+  "summary": "Record G2-09 native CAD→G1 generate request contract PASS and synchronize the plan, task board, project state, current version, next actions and handoff. G2 remains NOT VERIFIED because the actual production generate worker and external production evidence remain outstanding.",
+  "files": [
+    "development/records/G2-CHATGPT/G2-09-NATIVE-GENERATE-REQUEST-BINDING-REPORT.md",
+    "development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md",
+    "TASK-BOARD.md",
+    "governance/PROJECT-STATE.json",
+    "CURRENT-VERSION.json",
+    "development/NEXT-ACTIONS.json",
+    "HANDOFF.md",
+    "development/updates/G2-CHATGPT-Chat-36.json"
+  ],
+  "validation": [
+    "CI Run #49729069166 SUCCESS on commit d97af78393b188c74721a35f71ccea6215a911c8: G2 90/90 PASS in 59.791s; G1 schema PASS; governance/recovery integrity PASS; governance tests 30/30 PASS in 2.795s; attribution 34 logs / 72 changed paths PASS.",
+    "Four original native CAD cases build complete G1 generate request envelopes with source_asset_sha256, source_image_sha256, exact per-chord mapping counts 144/311/237/482, deterministic UUIDv5 style.profile_id and FormatChecker validation.",
+    "The G1 style.profile_id format defect was corrected; the actual G1 generate worker is still not implemented and the current worker continues to reject generate explicitly.",
+    "No G0 generator invocation, no ABCDE regeneration, no G0/G1 frozen source/asset/schema modifications, no tolerance promotion and no vendor stock data invention.",
+    "G2-01～09 scoped packages are complete; G2 overall remains NOT VERIFIED. G2-10 next is a read-only frozen-G0 execution adapter with content-addressed source resolver, deterministic count/net mapping and G1 generation-result conversion, failing closed if required inputs cannot be derived."
+  ]
+}

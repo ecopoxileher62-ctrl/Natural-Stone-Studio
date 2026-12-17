@@ -1,0 +1,21 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-02",
+  "task": "G2-06 failure-item evidence preservation assertion",
+  "branch": "chatgpt/g2-core-20261216",
+  "issue": 61,
+  "base_sha": "260e1203e338d7c08b46dbf0266ff9d30426854b",
+  "timestamp": "2026-12-16T06:20:00Z",
+  "summary": "Hardened G2-06 async lifecycle regression to assert that job.failed_item entity IDs and failed coordinates are retained in the receiver's event evidence.",
+  "files": [
+    "research/g2_chatgpt/test_g2_job_lifecycle.py",
+    "development/updates/G2-CHATGPT-Chat-21.json"
+  ],
+  "validation": [
+    "Added an assertion that two failed face IDs and their failed_coordinates_mm are retained unchanged from a G1 job.failed_item event.",
+    "No production source, G0/G1 frozen assets, schemas or generator code changed.",
+    "Latest code change requires one targeted CI rerun; no result is claimed for this commit yet."
+  ],
+  "timestamp_utc": "2026-12-16T06:20:00Z"
+}

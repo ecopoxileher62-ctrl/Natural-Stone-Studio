@@ -1,0 +1,55 @@
+2026-12-17T02:38:47.9722727Z test_ambiguous_units_require_explicit_choice (tests.application.test_cad.CadImportTests.test_ambiguous_units_require_explicit_choice) ... ok
+2026-12-17T02:38:47.9769564Z test_open_ring_is_blocking (tests.application.test_cad.CadImportTests.test_open_ring_is_blocking) ... ok
+2026-12-17T02:38:47.9860349Z test_two_regions_holes_obstacles_and_unit_conversion (tests.application.test_cad.CadImportTests.test_two_regions_holes_obstacles_and_unit_conversion) ... ok
+2026-12-17T02:38:47.9861404Z test_canonicalization_identity_is_disclosed (tests.application.test_engine_port.EnginePortTests.test_canonicalization_identity_is_disclosed) ... ok
+2026-12-17T02:38:47.9862490Z test_mock_never_claims_real_results (tests.application.test_engine_port.EnginePortTests.test_mock_never_claims_real_results) ... ok
+2026-12-17T02:38:47.9863569Z test_request_digest_binding (tests.application.test_engine_port.EnginePortTests.test_request_digest_binding) ... ok
+2026-12-17T02:38:47.9919619Z test_autosave_recovery_checkpoint (tests.application.test_project.ProjectPersistenceTests.test_autosave_recovery_checkpoint) ... ok
+2026-12-17T02:38:47.9947874Z test_autosave_retains_new_original_asset (tests.application.test_project.ProjectPersistenceTests.test_autosave_retains_new_original_asset) ... ok
+2026-12-17T02:38:47.9955092Z test_command_undo_redo_and_version_rollback (tests.application.test_project.ProjectPersistenceTests.test_command_undo_redo_and_version_rollback) ... ok
+2026-12-17T02:38:48.5524992Z test_failed_final_replace_preserves_committed_project (tests.application.test_project.ProjectPersistenceTests.test_failed_final_replace_preserves_committed_project) ... ok
+2026-12-17T02:38:48.5568000Z test_nssproj_roundtrip_and_backup (tests.application.test_project.ProjectPersistenceTests.test_nssproj_roundtrip_and_backup) ... ok
+2026-12-17T02:38:48.5569999Z test_original_asset_mutation_is_rejected (tests.application.test_project.ProjectPersistenceTests.test_original_asset_mutation_is_rejected) ... ok
+2026-12-17T02:38:49.0475540Z test_project_to_actual_cad (tests.application.test_real_generation.RealGenerationTests.test_project_to_actual_cad) ... This plugin does not support propagateSizeHints()
+2026-12-17T02:38:59.7888927Z ok
+2026-12-17T02:38:59.7890585Z test_missing_vendor_data_never_becomes_pass (tests.application.test_styles_stock.StockInputTests.test_missing_vendor_data_never_becomes_pass) ... ok
+2026-12-17T02:38:59.7899445Z test_add_original_duplicate_rejection_and_archive (tests.application.test_styles_stock.StyleLibraryTests.test_add_original_duplicate_rejection_and_archive) ... ok
+2026-12-17T02:38:59.7900643Z test_registered_originals_are_byte_verified (tests.application.test_styles_stock.StyleLibraryTests.test_registered_originals_are_byte_verified) ... ok
+2026-12-17T02:39:00.2740563Z test_full_a1_a2_workflow_offscreen (tests.application.test_ui_smoke.DesktopWorkflowTests.test_full_a1_a2_workflow_offscreen) ... ok
+2026-12-17T02:39:00.2741820Z Ran 17 tests in 17.040s
+2026-12-17T02:39:00.2741997Z OK
+2026-12-17T02:39:02.4831864Z Artifact G2-app-real-ba5475bd6cac660a22e808da8f5c18238036dbcb.zip successfully finalized. Artifact ID 17074011416
+2026-12-17T02:39:02.4832854Z Artifact G2-app-real-ba5475bd6cac660a22e808da8f5c18238036dbcb has been successfully uploaded! Final size is 881933 bytes. Artifact ID is 17074011416
+2026-12-17T02:39:02.4838902Z Artifact download URL: https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/actions/runs/49960831941/artifacts/17074011416
+2026-12-17T02:39:02.6764798Z test_alias_keys_accepted (test_attribution.AttributionTests.test_alias_keys_accepted) ... ok
+2026-12-17T02:39:02.6766114Z test_missing_name (test_attribution.AttributionTests.test_missing_name) ... ok
+2026-12-17T02:39:02.6769905Z test_named (test_attribution.AttributionTests.test_named) ... ok
+2026-12-17T02:39:02.6770994Z test_no_new_log (test_attribution.AttributionTests.test_no_new_log) ... ok
+2026-12-17T02:39:02.6774481Z test_old_log_edited (test_attribution.AttributionTests.test_old_log_edited) ... ok
+2026-12-17T02:39:02.6779903Z test_placeholder_alias_rejected (test_attribution.AttributionTests.test_placeholder_alias_rejected) ... ok
+2026-12-17T02:39:02.6780462Z test_timezone_required (test_attribution.AttributionTests.test_timezone_required) ... ok
+2026-12-17T02:39:02.6780889Z test_uncovered_file (test_attribution.AttributionTests.test_uncovered_file) ... ok
+2026-12-17T02:39:02.7741394Z test_broken_entry_link (test_integrity.IntegrityTests.test_broken_entry_link) ... ok
+2026-12-17T02:39:02.8748670Z test_clean (test_integrity.IntegrityTests.test_clean) ... ok
+2026-12-17T02:39:02.9693703Z test_crlf_does_not_hide_lock_change (test_integrity.IntegrityTests.test_crlf_does_not_hide_lock_change) ... ok
+2026-12-17T02:39:03.0662751Z test_early_parallel_writes (test_integrity.IntegrityTests.test_early_parallel_writes) ... ok
+2026-12-17T02:39:03.1625260Z test_inconsistent_gate (test_integrity.IntegrityTests.test_inconsistent_gate) ... ok
+2026-12-17T02:39:03.2575021Z test_lock_replaced_with_manifest (test_integrity.IntegrityTests.test_lock_replaced_with_manifest) ... ok
+2026-12-17T02:39:03.3534596Z test_manifest_path_escape (test_integrity.IntegrityTests.test_manifest_path_escape) ... ok
+2026-12-17T02:39:03.4490448Z test_manifest_relabelled (test_integrity.IntegrityTests.test_manifest_relabelled) ... ok
+2026-12-17T02:39:03.5437383Z test_original_changed (test_integrity.IntegrityTests.test_original_changed) ... ok
+2026-12-17T02:39:03.6392585Z test_pass_without_evidence (test_integrity.IntegrityTests.test_pass_without_evidence) ... ok
+2026-12-17T02:39:03.7383582Z test_premature_gate_with_matching_version (test_integrity.IntegrityTests.test_premature_gate_with_matching_version) ... ok
+2026-12-17T02:39:03.8389100Z test_spec_changed (test_integrity.IntegrityTests.test_spec_changed) ... ok
+2026-12-17T02:39:03.9440135Z test_windows_crlf_checkout (test_integrity.IntegrityTests.test_windows_crlf_checkout) ... ok
+2026-12-17T02:39:03.9440915Z test_blocked_and_owned_tasks_are_not_suggested (test_onboarding.OnboardingTests.test_blocked_and_owned_tasks_are_not_suggested) ... ok
+2026-12-17T02:39:03.9444015Z test_corrupt_artifact_rejected (test_onboarding.OnboardingTests.test_corrupt_artifact_rejected) ... ok
+2026-12-17T02:39:03.9863119Z test_extraction_refuses_existing_workspace (test_onboarding.OnboardingTests.test_extraction_refuses_existing_workspace) ... ok
+2026-12-17T02:39:03.9864174Z test_prompt_has_no_frozen_gate_or_version (test_onboarding.OnboardingTests.test_prompt_has_no_frozen_gate_or_version) ... ok
+2026-12-17T02:39:04.0237003Z test_recovered_artifact_identity (test_onboarding.OnboardingTests.test_recovered_artifact_identity) ... ok
+2026-12-17T02:39:04.0237884Z test_task_selection_uses_current_gate (test_onboarding.OnboardingTests.test_task_selection_uses_current_gate) ... ok
+2026-12-17T02:39:04.0244485Z test_alias_keys_are_accepted (test_startup.StartupLogTests.test_alias_keys_are_accepted) ... ok
+2026-12-17T02:39:04.0248722Z test_incomplete_log_is_reported (test_startup.StartupLogTests.test_incomplete_log_is_reported) ... ok
+2026-12-17T02:39:04.0252476Z test_unreadable_log_is_reported_not_fatal (test_startup.StartupLogTests.test_unreadable_log_is_reported_not_fatal) ... ok
+2026-12-17T02:39:04.0254521Z Ran 30 tests in 1.349s
+2026-12-17T02:39:04.0254919Z OK

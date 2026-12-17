@@ -1,0 +1,35 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-10",
+  "task": "G2-12 four-fixture fixed native-CAD G0→G1 diagnostic generation coverage",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "issue": 61,
+  "pr": 70,
+  "base_sha": "1750470a75ebbc651f8d092931913522267dad8b",
+  "timestamp": "2026-12-16T08:16:11.026Z",
+  "timestamp_utc": "2026-12-16T08:16:11.026Z",
+  "summary": "Extend the fixed G0→G1 diagnostic generate path from G2-11 ARC-only to the exact G2-12 ARC/SPLINE/bulge/hole source-hash allowlist. Preserve style A, seed43, frozen preflight counts 38/37/39/39 and 1170x570 diagnostic net. G2-11 remains ARC-only under its own task ID. Add a four-case harness that executes each fixture once, continues after failures, verifies source-only G1 request rebuild, G0 local gates, result schema/semantics/topology/source interval coverage/request-ring reconciliation/JCS/one terminal, and saves per-fixture evidence. Upload four independent CI artifacts. No G0/G1 frozen source or tolerance policy changes; no production promotion.",
+  "files": [
+    "research/g2_chatgpt/g0_generation_runtime.py",
+    "research/g2_chatgpt/native_boundary_runtime.py",
+    "research/g2_chatgpt/test_g0_generation_runtime.py",
+    ".github/workflows/governance.yml",
+    "research/g2_chatgpt/README.md",
+    "development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md",
+    "HANDOFF.md",
+    "development/records/G2-CHATGPT/G2-12-MULTI-FIXTURE-GENERATION-REPORT.md",
+    "development/NEXT-ACTIONS.json",
+    "governance/PROJECT-STATE.json",
+    "development/updates/G2-CHATGPT-Chat-46.json"
+  ],
+  "validation": [
+    "G2-12 plan matrix is exact: ARC SHA c70e... count38; SPLINE SHA 1bc... count37; bulge SHA b32... count39; hole SHA 7ed... count39; style A, seed43, diagnostic net1170x570.",
+    "The runtime resolves fixture identity solely by exact source SHA. G2-11 task scope rejects non-ARC before generator invocation; G2-12 admits only the four frozen fixtures.",
+    "One-shot behavior retained: fixed seed, fixed count, fixed diagnostic net, 90-second timeout, no retry or seed scan. The worker records task and fixture in run-manifest.",
+    "The G2-12 test harness invokes each fixture once and continues through all four even if a fixture fails; seven new test methods validate request source reconstruction, local G0 gates, result schema/semantics/topology, mapping interval coverage, boundary reconciliation, JCS binding, exactly-one terminal, per-file hashes and QA non-promotion.",
+    "Governance workflow now uploads separate ARC/SPLINE/bulge/hole artifacts with if: always() so partial/failure evidence is retained.",
+    "Existing archived outputs all contain 38 pieces; the G2-10 preflight matrix intentionally asks 37/39/39 for SPLINE/bulge/hole. Archived exact replay is informational and not a gate; fixed requested count and fresh G0 local gates determine acceptance. Any failure blocks without changing count/seed.",
+    "No G2-12 CI has run on this commit yet. Status remains IMPLEMENTED / CI PENDING; G2-12 is not declared PASS. Overall G2 remains NOT VERIFIED, G3 remains BLOCKED."
+  ]
+}

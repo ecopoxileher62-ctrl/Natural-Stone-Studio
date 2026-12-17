@@ -1,0 +1,21 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-03",
+  "task": "G2 strict generation-request test import correction",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "issue": 61,
+  "base_sha": "3843e577d1f578499cb5b7d0bf409ffe37a431a3",
+  "timestamp": "2026-12-16T05:45:35.035Z",
+  "timestamp_utc": "2026-12-16T05:45:35.035Z",
+  "summary": "Add missing Draft202012Validator and FormatChecker imports to the G2 generated-request strict-format test. The prior CI run had 89 passing tests and one test setup NameError; the implementation itself was not reached.",
+  "files": [
+    "research/g2_chatgpt/test_g0_bridge.py",
+    "development/updates/G2-CHATGPT-Chat-35.json"
+  ],
+  "validation": [
+    "CI Run #49728734408: 89 G2 tests passed; the newly added strict-format test failed only because its test module lacked imports for Draft202012Validator and FormatChecker.",
+    "Added the two explicit imports. No production code, schemas, source assets or tolerances changed in this correction.",
+    "Follow-up CI is pending; no PASS is claimed for the strict-format addition yet."
+  ]
+}

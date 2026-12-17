@@ -1,0 +1,23 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-03",
+  "task": "G2-10 style profile UUID namespace correction",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "issue": 61,
+  "base_sha": "3843e577d1f578499cb5b7d0bf409ffe37a431a3",
+  "timestamp": "2026-12-16T05:56:41.298Z",
+  "timestamp_utc": "2026-12-16T05:56:41.298Z",
+  "summary": "Correct G2-10 style profile UUIDv5 verification to use the exact frozen G0 bridge namespace UUID (e81a43ce-9021-4f10-b96b-820e0ecfbf19), rather than UUID.NAMESPACE_URL.",
+  "files": [
+    "research/g2_chatgpt/g0_execution_plan.py",
+    "research/g2_chatgpt/test_g0_execution_plan.py",
+    "development/updates/G2-CHATGPT-Chat-38.json"
+  ],
+  "validation": [
+    "CI Run #49730265271: all 90 pre-existing G2 tests passed; G2-10 test setUpClass failed only because the planner independently used UUID.NAMESPACE_URL while build_diagnostic_request uses the repository's fixed custom G0 bridge namespace.",
+    "Planner and A-E profile mapping test now use the exact same custom namespace as g0_bridge.py.",
+    "No source asset resolver, count formula, stock net, G0/G1 schema or production tolerance changed.",
+    "Follow-up CI is pending; no G2-10 PASS is claimed yet."
+  ]
+}

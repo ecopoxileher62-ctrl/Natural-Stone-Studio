@@ -1,0 +1,31 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-02",
+  "task": "G2-06 asynchronous job lifecycle extension",
+  "branch": "chatgpt/g2-core-20261216",
+  "issue": 61,
+  "base_sha": "260e1203e338d7c08b46dbf0266ff9d30426854b",
+  "timestamp": "2026-12-16T06:00:00Z",
+  "summary": "Extended G2-06 after rechecking the complete Issue #61 scope: add receiver-side G1 async job lifecycle guard and fixed tests for accepted/event/terminal/error/cancel correlation; update report, plan and handoff to keep G2-06 open until second CI passes.",
+  "files": [
+    "research/g2_chatgpt/job_lifecycle.py",
+    "research/g2_chatgpt/test_g2_job_lifecycle.py",
+    "research/g2_chatgpt/README.md",
+    "development/records/G2-CHATGPT/G2-06-INTEGRATED-REGRESSION-REPORT.md",
+    "development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md",
+    "TASK-BOARD.md",
+    "development/NEXT-ACTIONS.json",
+    "governance/PROJECT-STATE.json",
+    "HANDOFF.md",
+    "development/updates/G2-CHATGPT-Chat-20.json"
+  ],
+  "validation": [
+    "First G2-06 integration batch remains validated by CI #49718517010: 10/10 new integration tests, 59/59 G2 suite, 30/30 governance tests, G1 schema, governance/recovery integrity and attribution PASS.",
+    "Added EngineJobLifecycle receiver guard using frozen G1 transport schemas and RFC 8785 JCS digest verification; it enforces accepted-job correlation, event identity, duplicate-start rejection, exactly-one terminal, no post-terminal events, required job_id on async terminals, and independent cancel request/ack semantics.",
+    "Added 16 deterministic async lifecycle tests covering acceptance identity/digest, duplicate acceptance, event/job binding, duplicate started, completed/failed/cancelled terminal, duplicate terminal, post-terminal event, missing async job_id, cancel target/request identity, replay rejection and cancellation acknowledgement not replacing original terminal.",
+    "Second CI for the lifecycle extension is pending; no G2-06 final PASS is claimed yet.",
+    "No G0 generator invocation, no ABCDE regeneration, no G0/G1 frozen source/asset/schema modification, and no production tolerance change. This is a G2-06 transport-contract diagnostic guard, not a deployed worker/queue or production geometry runtime."
+  ],
+  "timestamp_utc": "2026-12-16T06:00:00Z"
+}

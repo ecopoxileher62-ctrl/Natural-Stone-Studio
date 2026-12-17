@@ -1,0 +1,24 @@
+2026-12-17T02:36:21.3404732Z test_ambiguous_units_require_explicit_choice (tests.application.test_cad.CadImportTests.test_ambiguous_units_require_explicit_choice) ... ok
+2026-12-17T02:36:21.3452880Z test_open_ring_is_blocking (tests.application.test_cad.CadImportTests.test_open_ring_is_blocking) ... ok
+2026-12-17T02:36:21.3568928Z test_two_regions_holes_obstacles_and_unit_conversion (tests.application.test_cad.CadImportTests.test_two_regions_holes_obstacles_and_unit_conversion) ... ok
+2026-12-17T02:36:21.3570210Z test_canonicalization_identity_is_disclosed (tests.application.test_engine_port.EnginePortTests.test_canonicalization_identity_is_disclosed) ... ok
+2026-12-17T02:36:21.3571869Z test_mock_never_claims_real_results (tests.application.test_engine_port.EnginePortTests.test_mock_never_claims_real_results) ... ok
+2026-12-17T02:36:21.3572985Z test_request_digest_binding (tests.application.test_engine_port.EnginePortTests.test_request_digest_binding) ... ok
+2026-12-17T02:36:21.3634002Z test_autosave_recovery_checkpoint (tests.application.test_project.ProjectPersistenceTests.test_autosave_recovery_checkpoint) ... ok
+2026-12-17T02:36:21.3667018Z test_autosave_retains_new_original_asset (tests.application.test_project.ProjectPersistenceTests.test_autosave_retains_new_original_asset) ... ok
+2026-12-17T02:36:21.3677226Z test_command_undo_redo_and_version_rollback (tests.application.test_project.ProjectPersistenceTests.test_command_undo_redo_and_version_rollback) ... ok
+2026-12-17T02:36:21.8085795Z test_failed_final_replace_preserves_committed_project (tests.application.test_project.ProjectPersistenceTests.test_failed_final_replace_preserves_committed_project) ... ok
+2026-12-17T02:36:21.8137328Z test_nssproj_roundtrip_and_backup (tests.application.test_project.ProjectPersistenceTests.test_nssproj_roundtrip_and_backup) ... ok
+2026-12-17T02:36:21.8140141Z test_original_asset_mutation_is_rejected (tests.application.test_project.ProjectPersistenceTests.test_original_asset_mutation_is_rejected) ... ok
+2026-12-17T02:36:21.8141927Z tests.application.test_real_generation (unittest.loader._FailedTest.tests.application.test_real_generation) ... ERROR
+2026-12-17T02:36:21.8142839Z test_missing_vendor_data_never_becomes_pass (tests.application.test_styles_stock.StockInputTests.test_missing_vendor_data_never_becomes_pass) ... ok
+2026-12-17T02:36:21.8166569Z test_add_original_duplicate_rejection_and_archive (tests.application.test_styles_stock.StyleLibraryTests.test_add_original_duplicate_rejection_and_archive) ... ok
+2026-12-17T02:36:21.8170713Z test_registered_originals_are_byte_verified (tests.application.test_styles_stock.StyleLibraryTests.test_registered_originals_are_byte_verified) ... ok
+2026-12-17T02:36:21.8172094Z tests.application.test_ui_smoke (unittest.loader.ModuleSkipped.tests.application.test_ui_smoke) ... skipped 'PySide6 unavailable: libEGL.so.1: cannot open shared object file: No such file or directory'
+2026-12-17T02:36:21.8173447Z ERROR: tests.application.test_real_generation (unittest.loader._FailedTest.tests.application.test_real_generation)
+2026-12-17T02:36:21.8174332Z ImportError: Failed to import test module: tests.application.test_real_generation
+2026-12-17T02:36:21.8182233Z   File "/home/runner/work/Natural-Stone-Studio/Natural-Stone-Studio/tests/application/test_real_generation.py", line 10, in <module>
+2026-12-17T02:36:21.8183069Z ImportError: libEGL.so.1: cannot open shared object file: No such file or directory
+2026-12-17T02:36:21.8183768Z Ran 17 tests in 1.081s
+2026-12-17T02:36:21.8183982Z FAILED (errors=1, skipped=1)
+2026-12-17T02:36:22.0411566Z No files were found with the provided path: /home/runner/work/_temp/g2-app-real/. No artifacts will be uploaded.

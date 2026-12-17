@@ -1,0 +1,23 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-01",
+  "task": "G2-03 close stale status wording in project handoff",
+  "branch": "chatgpt/g2-core-20261216",
+  "summary": "Align the plan, task board and G2-02 handoff with the verified G2-03 candidate evidence package and G2-04 fixed-CAD readback status.",
+  "issue": 61,
+  "base_sha": "260e1203e338d7c08b46dbf0266ff9d30426854b",
+  "timestamp": "2026-12-16T03:53:00Z",
+  "files": [
+    "development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md",
+    "TASK-BOARD.md",
+    "development/records/G2-CHATGPT/G2-02-G1-TOPOLOGY-CONVERSION-REPORT.md",
+    "development/updates/G2-CHATGPT-Chat-16.json"
+  ],
+  "validation": [
+    "G2-03 candidate evidence package completed; production tolerance policy remains candidate_not_approved.",
+    "G2-04 fixed four-format original CAD readback passed in its diagnostic scope.",
+    "G2-05 and G2-06 remain pending; overall G2 remains NOT VERIFIED.",
+    "CI run 49713455287 SUCCESS after the G2-03 records and named update log were committed."
+  ]
+}

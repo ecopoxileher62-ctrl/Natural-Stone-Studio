@@ -1,0 +1,31 @@
+{
+  "author_name": "ChatGPT",
+  "session_id": "ChatGPT-Chat-G2-20261216-01",
+  "date": "2026-12-16",
+  "task": "G2 scope reset and G0/G1 baseline-gap audit",
+  "files": [
+    "development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md",
+    "development/updates/G2-CHATGPT-Chat-01.json",
+    "HANDOFF.md",
+    "TASK-BOARD.md",
+    "development/NEXT-ACTIONS.json",
+    "governance/PROJECT-STATE.json",
+    "architecture/G1/DEVELOPMENT-ROLE-ALLOCATION.md",
+    "architecture/G1/README.md",
+    "architecture/G1/G3-CODEX-LEAD-HANDOFF.md"
+  ],
+  "validation": [
+    "Verified G0 PR #58/#59 merged and G0-CLOSURE 11/11 PASS evidence.",
+    "Verified G1 PR #60 merged and Engine Port v1.0 acceptance record.",
+    "Updated Issue #61 controlling scope; PR #63/#65 annotated as historical, not G2 release evidence.",
+    "Updated task board, next actions, project state, handoff and role allocation.",
+    "No ABCDE regeneration, style comparison, G0 generator rerun or G2 PASS claimed."
+  ],
+  "notes": "G2 is narrowed to the G0→G1 Engine Port bridge and remaining technical contract gaps. G0 morphology and accepted outputs remain frozen.",
+  "endpoint": "ChatGPT / Chat",
+  "branch": "chatgpt/g2-core-20261216",
+  "summary": "Reset G2 scope to G0→G1 Engine Port bridge; freeze accepted G0/G1 baselines and update remote task/role controls.",
+  "issue": 61,
+  "base_sha": "260e1203e338d7c08b46dbf0266ff9d30426854b",
+  "timestamp": "2026-12-16T03:05:37Z"
+}

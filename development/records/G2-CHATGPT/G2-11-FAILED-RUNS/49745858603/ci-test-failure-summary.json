@@ -1,0 +1,53 @@
+{
+  "run_id": 49745858603,
+  "tested_commit": "ca282821736e3427704006063d12dd5b50b304b2",
+  "ci_result": "FAILURE",
+  "suite_tests": 112,
+  "failed_tests": 2,
+  "failing_assertion": "tools/validate_g1_schemas.py:128 — result chord error exceeds mapping",
+  "failing_tests": [
+    "test_actual_g0_geometry_and_report_convert_to_schema_valid_g1_generation_result",
+    "test_g1_result_boundary_segments_cover_each_native_request_mapping_exactly_once"
+  ],
+  "root_cause": "Three LINE source mapping result segments produced GEOS floating-point distance noise while their mathematically exact request mapping bound was zero.",
+  "measured_values": [
+    {
+      "result_segment_id": "05bfabe0-33dc-5e46-a910-3f38c43e940c",
+      "source_mapping_id": "8c39f43b-5797-593f-866b-b99e49611676",
+      "result_error_mm": 2.0463630789890885e-12,
+      "mapping_bound_mm": 0
+    },
+    {
+      "result_segment_id": "cdfb6a55-9356-5f9a-b284-8eda7edb9429",
+      "source_mapping_id": "8c39f43b-5797-593f-866b-b99e49611676",
+      "result_error_mm": 1.6366404353466431e-12,
+      "mapping_bound_mm": 0
+    },
+    {
+      "result_segment_id": "e282a065-fb89-5d2f-b261-564cc0643bb6",
+      "source_mapping_id": "8c39f43b-5797-593f-866b-b99e49611676",
+      "result_error_mm": 1.15984316530463e-12,
+      "mapping_bound_mm": 0
+    }
+  ],
+  "fix": {
+    "constant": "NUMERICAL_CHORD_ZERO_FLOOR_MM",
+    "value_mm": 1e-10,
+    "behavior": "Normalize only measured values at or below 1e-10 mm to exact zero.",
+    "policy_changed": false,
+    "geometry_changed": false,
+    "schema_changed": false
+  },
+  "independent_geometry_recheck": {
+    "method": "Shapely reconstruction from exact CI artifact",
+    "face_polygons_valid": 38,
+    "face_area_readback_mismatches": 0,
+    "sum_face_area_mm2": 5985493.793577252,
+    "union_area_mm2": 5985493.793577252,
+    "request_region_area_mm2": 5985493.793577251,
+    "overlap_area_mm2": 0,
+    "uncovered_area_mm2": 0,
+    "outside_area_mm2": 0,
+    "status": "Independent artifact check only; does not override CI failure."
+  }
+}

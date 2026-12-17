@@ -1,0 +1,27 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-14-CHAT-20261216",
+  "task": "G2-14 manifest-pinned nss-asset resolver core and fabrication gate integration",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "summary": "Implemented a manifest-pinned, offline nss-asset resolver with a trusted manifest SHA-256 pin, strict URI and relative-path validation, duplicate-key/duplicate-entry rejection, symlink/path-escape rejection, bounded regular-file reads, and independent asset-byte SHA-256 verification. Integrated the resolver into assess_fabrication_request so resolution failures remain NOT VERIFIED. This is resolver core only; no real application asset registry, supplier document, supplier authenticity proof, seed23 source CAD, or approved tolerance policy is claimed.",
+  "issue": 61,
+  "pull_request": 70,
+  "base_sha": "3843e577d1f578499cb5b7d0bf409ffe37a431a3",
+  "timestamp": "2026-12-16T11:40:03.758Z",
+  "files": [
+    "research/g2_chatgpt/vendor_asset_resolver.py",
+    "research/g2_chatgpt/test_vendor_asset_resolver.py",
+    "research/g2_chatgpt/fabrication_binding.py",
+    "research/g2_chatgpt/test_fabrication_binding.py",
+    "development/updates/G2-14-Chat-20261216.json"
+  ],
+  "validation": [
+    "PASS: 13 resolver security tests cover pinned manifest, exact URI, unknown URI, network/file URI rejection, URI/path traversal, symlink, changed bytes, expected digest, asset kind, duplicate URI and duplicate JSON keys",
+    "PASS: 3 fabrication-binding integration tests cover resolver-supplied exact bytes, hash-mismatch fail-closed and mixed resolver/raw-byte rejection",
+    "PASS: first CI G2 suite 143 tests (142 passed, 1 optional immutable artifact test skipped)",
+    "PASS: G1 schema validation, governance integrity, recovery verification and governance tests 30/30",
+    "FIRST CI #49787350973 failed only named attribution because the two new resolver paths lacked a signed update-log entry; this log adds explicit coverage. Fresh CI required."
+  ],
+  "note": "The resolver requires expected_manifest_sha256 from trusted host configuration. Hash identity does not prove that the supplier issued the document or that the document contents are accurate. G2 production remains NOT VERIFIED; G3 remains BLOCKED."
+}

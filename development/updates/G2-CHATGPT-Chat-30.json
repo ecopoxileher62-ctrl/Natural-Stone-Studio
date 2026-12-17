@@ -1,0 +1,23 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-03",
+  "task": "G2-08 archived face reconstruction call correction",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "issue": 61,
+  "base_sha": "3843e577d1f578499cb5b7d0bf409ffe37a431a3",
+  "timestamp": "2026-12-16T05:30:25.323Z",
+  "timestamp_utc": "2026-12-16T05:30:25.323Z",
+  "summary": "Correct the G2-08 read-only 120m² face reconstruction to use the actual frozen G0 bridge _walk_cycle(edge_indices, edges) signature. Face edge ownership is indexed once, then each face cycle is reconstructed without generator execution.",
+  "files": [
+    "research/g2_chatgpt/piece_fit_audit.py",
+    "research/g2_chatgpt/test_piece_fit_audit.py",
+    "development/updates/G2-CHATGPT-Chat-30.json"
+  ],
+  "validation": [
+    "CI Run #49726786592: existing 83 G2 tests passed; new G2-08 setUpClass failed immediately because the adapter called _walk_cycle with the wrong argument signature.",
+    "Corrected the call by building edge-index lists from the archived G0 owner IDs and calling _walk_cycle(face_edge_indices[face_id], normalized_edges), which matches the frozen helper contract.",
+    "No stock-fit algorithm, dimensions, tolerance, G0/G1 assets or schemas changed. The fix is a read-only archive adapter correction.",
+    "Follow-up CI is pending; no G2-08 PASS is claimed."
+  ]
+}

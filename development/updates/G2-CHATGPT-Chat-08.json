@@ -1,0 +1,24 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / Chat",
+  "session_id": "ChatGPT-Chat-G2-20261216-01",
+  "task": "G2-03 production tolerance and effective-edge evidence matrix",
+  "branch": "chatgpt/g2-core-20261216",
+  "summary": "Audit only the existing G0 precision constants and stored edge-policy sensitivity; preserve the 5–8 hard gate and leave unsupported production values unresolved.",
+  "issue": 61,
+  "base_sha": "260e1203e338d7c08b46dbf0266ff9d30426854b",
+  "timestamp": "2026-12-16T03:28:00Z",
+  "files": [
+    "research/g2_chatgpt/test_precision_policy.py",
+    "research/g2_chatgpt/precision-candidate-evidence.json",
+    "development/records/G2-CHATGPT/G2-03-PRECISION-EVIDENCE-MATRIX.md",
+    "development/records/G2-CHATGPT/G2-SCOPE-RESET-AND-PLAN-20261216.md",
+    "development/updates/G2-CHATGPT-Chat-08.json"
+  ],
+  "validation": [
+    "Static evidence audit only; no generator invocation or new paving layout.",
+    "Six stored edge-policy candidate sets and eight stored CAD cases are compared without regeneration.",
+    "G1 5–8 effective-edge hard gate remains unchanged; the original nine-edge case is not clamped or promoted.",
+    "Two precision fields remain unresolved; production policy is not approved."
+  ]
+}
