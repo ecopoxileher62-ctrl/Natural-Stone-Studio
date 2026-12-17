@@ -8,7 +8,7 @@
   "base_sha": "83d43319bdc442053cbaa5ecc3808ae2ad9311a4",
   "issue": 61,
   "pull_request": 70,
-  "status": "G2_TESTS_PASS_GOVERNANCE_INPUT_FIX_PENDING",
+  "status": "G2_20_CI_861_PASS_ONE_SHOT_POLICY_FOLLOWUP",
   "summary": "Added a reusable research-only process adapter around the existing G2 NDJSON worker and six focused tests. Corrected G2-19's inaccurate statement about application source absence: APP-01 A1+A2 exists on a separate unmerged branch/PR #66, but its engine remains Mock and its review blockers remain. No app branch write, G0 positive invocation, ABCDE regeneration, G1 schema edit or tolerance approval.",
   "files": [
     "research/g2_chatgpt/g2_worker_process_adapter.py",
@@ -27,6 +27,10 @@
     "CI for this commit pending; no pass claim until current-head run completes.",
     "APP-01 branch app/APP-01-a1-a2 @ 815342e25663b4567033a1793e0da497a4ec8002, PR #66 open/unmerged; review #6363903058 records atomic-save and asset recovery/integrity blockers.",
     "No G0 positive generator invocation, no ABCDE regeneration, no G1 schema change, no tolerance approval, no APP-01 branch write.",
-    "CI #860: G2 bridge regression and G2-11/G2-12 diagnostic generation step PASS; six artifact uploads PASS; G1 schema PASS. Governance failed only because NEXT-ACTIONS inputs referenced two APP-01 branch-only paths; follow-up removes those from local inputs while retaining external branch evidence."
+    "CI #860: G2 bridge regression and G2-11/G2-12 diagnostic generation step PASS; six artifact uploads PASS; G1 schema PASS. Governance failed only because NEXT-ACTIONS inputs referenced two APP-01 branch-only paths; follow-up removes those from local inputs while retaining external branch evidence.",
+    "CI #861 (49939282642) SUCCESS: 180 tests in 124.392s, 4 intentional skips; six G2-20 adapter tests passed; G1 schema, governance, recovery, governance tests, attribution and artifact uploads passed.",
+    "CI #861 ran the pre-existing G2-11 fixed ARC/style-A/seed-43 diagnostic G0 one-shot exactly once: generator_invocation_count=1, returncode=0, 38 pieces, local_pass=true, diagnostic_only=true, production_released=false. This fixed PASS evidence is already archived at G2-11-PASS-RUNS/49746629226.",
+    "G2-17 managed-source positive one-shot remained disabled; no ABCDE regeneration.",
+    "Routine CI policy now sets NSS_G2_11_RUN_ONE_SHOT=0 and NSS_G2_17_RUN_ONE_SHOT=0; G2-11 is opt-in only. Follow-up CI pending."
   ]
 }

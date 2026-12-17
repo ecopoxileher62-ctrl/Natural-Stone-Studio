@@ -72,6 +72,10 @@ def _request_with_payload(base: dict, payload: dict) -> dict:
     return make_request_envelope("generate", payload, base["request_id"])
 
 
+@unittest.skipUnless(
+    os.environ.get("NSS_G2_11_RUN_ONE_SHOT") == "1",
+    "Archived G2-11 ARC/style-A/seed-43 positive one-shot; set NSS_G2_11_RUN_ONE_SHOT=1 to rerun explicitly",
+)
 class G211FixedG0GenerationRuntimeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

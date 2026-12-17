@@ -8,7 +8,7 @@
   "base_sha": "06e041d1714404dd1c5c239d76dfe49a7533b1a6",
   "issue": 61,
   "pull_request": 70,
-  "status": "FIXED_CI_PENDING",
+  "status": "RESOLVED_CI_861_PASS",
   "summary": "CI #860 proved G2 regression, six artifact uploads and G1 schema pass. Governance failed because NEXT-ACTIONS inputs referenced two files present only on the separate APP-01 branch. Removed those paths from local task inputs; retained exact external branch/commit evidence in owner note and G2-20 report. No code, G0/G1, or APP-01 branch changes.",
   "files": [
     "development/NEXT-ACTIONS.json",
@@ -20,6 +20,8 @@
     "CI #860 run 49938537333: G2 bridge regression step PASS; G2-11/G2-12 artifacts uploaded; G1 schema PASS.",
     "Failure cause: governance verifier requires every NEXT-ACTIONS.inputs path to exist in the checked-out branch; APP-01-only paths were listed as local task inputs.",
     "Correction removes those APP-01-only paths from inputs; external evidence remains in owner_note/report.",
-    "Follow-up CI pending; no G2-20 overall PASS claim yet."
+    "Follow-up CI pending; no G2-20 overall PASS claim yet.",
+    "CI #861 run 49939282642 passed after the task-input path correction; all governance, recovery, tests and attribution checks passed.",
+    "Routine CI one-shot policy is being updated separately: archived G2-11 fixed positive generation becomes opt-in only."
   ]
 }

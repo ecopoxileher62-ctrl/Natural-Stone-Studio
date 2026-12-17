@@ -6,7 +6,7 @@ Issue: #61
 Branch: `chatgpt/g2-core-20261216-r2`  
 Starting head: `83d43319bdc442053cbaa5ecc3808ae2ad9311a4`  
 Scope: G1 NDJSON process bridge; read-only APP-01 branch integration audit  
-Status at commit preparation: IMPLEMENTED / CI PENDING
+Status: IMPLEMENTED / G2-20 CI #861 PASS / routine one-shot policy optimization submitted
 
 ## 1. Why this package exists
 
@@ -55,7 +55,7 @@ Six tests were added:
 - Partial host asset configuration is rejected before subprocess launch.
 - Malformed worker stdout is rejected.
 
-The production negative test uses the existing archived ARC generate request and flips only the request's diagnostic flag; it does not call G0. No positive one-shot generation was replayed.
+The production negative test uses the existing archived ARC generate request and flips only the request's diagnostic flag; that test itself does not call G0. The standard Governance workflow also runs the pre-existing fixed G2-11 ARC/style-A/seed-43 diagnostic one-shot: CI #861 invoked G0 exactly once, return code 0, 38 pieces, local PASS, `diagnostic_only=true`, `production_released=false`. This is the established fixed-case regression, not a new exploratory run. Its PASS evidence is already archived in `development/records/G2-CHATGPT/G2-11-PASS-RUNS/49746629226/`. G2-17 managed-source positive one-shot remained disabled; no ABCDE regeneration occurred.
 
 ## 5. Explicit limits
 
@@ -74,3 +74,8 @@ No new G0 invocation, no ABCDE regeneration, no G1 schema modification, no produ
 ## 7. Gate decision
 
 G2-20 is a worker process adapter milestone, not production readiness. Overall G2 production remains **NOT VERIFIED / BLOCKED**. G3 remains **BLOCKED**.
+
+
+## 8. Routine CI cost control
+
+The fixed G2-11 positive diagnostic one-shot has already been permanently evidenced under `development/records/G2-CHATGPT/G2-11-PASS-RUNS/49746629226/`. Re-running it on every documentation/adapter commit is unnecessary and repeatedly invokes the frozen G0 generator. The test class is now guarded by `NSS_G2_11_RUN_ONE_SHOT=1`; the Governance workflow sets it to `0` by default and changes the G2-11 artifact upload to ignore missing output. G2-17 remains opt-in-only. The four G2-12 native-CAD boundary fixtures remain in routine CI because they validate boundary/source-mapping behavior without a positive G0 generation. A follow-up CI run is required to verify the new skip policy.
