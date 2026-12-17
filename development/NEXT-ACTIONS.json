@@ -351,9 +351,9 @@
       "issue": 61,
       "priority": 1,
       "gate": "G2",
-      "status": "OPEN",
+      "status": "IN PROGRESS",
       "title": "实际生成阶段接入可执行单块尺寸条件（非仅校验）",
-      "owner_note": "ChatGPT / Chat; user direction: lift real execution limits first. Preserve G0 frozen files; design isolated request-aware native generator adaptation with actual area/length/width/min width constraints. Do not claim G0 geometry quality for unverified runs. Plan bounded experiments first; no ABCDE re-research; do not silently drop limits; production remains blocked.",
+      "owner_note": "ChatGPT / Chat; user direction: lift real execution limits first. Preserve G0 frozen files; design isolated request-aware native generator adaptation with actual area/length/width/min width constraints. Do not claim G0 geometry quality for unverified runs. Plan bounded experiments first; no ABCDE re-research; do not silently drop limits; production remains blocked. Implemented isolated size-aware native worker: request count with capacity headroom, capped layout targets, rectangular net tightening, both-owner candidate and joint gate penalties, actual G0/reconciled result checks. Explicit neck-width unsupported. One B/44 diagnostic cap 300000 mm², net1100×570, min width200, aspect≤2.6; CI pending. No G0/G1 edits.",
       "inputs": [
         "research/g2_chatgpt/managed_g0_generation_runtime.py",
         "development/records/G0-LIVE-REGION/curve_trial.py",

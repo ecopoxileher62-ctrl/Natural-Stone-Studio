@@ -1,0 +1,31 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-25-CHAT-20261217",
+  "timestamp": "2026-12-17T01:25:00Z",
+  "task": "Generation-stage user stone limits",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "base_sha": "c5c088a2c3fa2af49120b9a746c50d1a44c1178f",
+  "issue": 61,
+  "pull_request": 70,
+  "status": "IMPLEMENTED_CI_PENDING",
+  "summary": "Request size capacity and true shared-seam candidate scoring with an isolated native child; no frozen edits.",
+  "files": [
+    "research/g2_chatgpt/stone_limit_generation.py",
+    "research/g2_chatgpt/stone_limit_worker.py",
+    "research/g2_chatgpt/managed_g0_generation_runtime.py",
+    "research/g2_chatgpt/g0_generation_runtime.py",
+    "research/g2_chatgpt/native_boundary_runtime.py",
+    "research/g2_chatgpt/test_managed_generation_admission.py",
+    "research/g2_chatgpt/test_stone_limit_generation.py",
+    ".github/workflows/governance.yml",
+    "development/NEXT-ACTIONS.json",
+    "development/records/G2-CHATGPT/G2-25-GENERATION-STONE-LIMITS.md",
+    "HANDOFF.md",
+    "development/updates/G2-25-Chat-20261217-STONE-LIMIT-EXECUTION.json"
+  ],
+  "validation": [
+    "G2-24 final CI 49949038318 SUCCESS.",
+    "Local AST all seven Python files, 3/3 pure planning unit tests PASS; actual worker/CI pending."
+  ]
+}

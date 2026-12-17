@@ -21,6 +21,9 @@ jobs:
           if git log -1 --format=%s "$HEAD_SHA" | grep -Fxq 'G2-24: execute managed requests with requested style seed and net'; then
             echo "NSS_G2_24_RUN_ONE_SHOT=1" >> "$GITHUB_ENV"
           fi
+          if git log -1 --format=%s "$HEAD_SHA" | grep -Fxq 'G2-25: integrate size constraints into managed native generation'; then
+            echo "NSS_G2_25_RUN_ONE_SHOT=1" >> "$GITHUB_ENV"
+          fi
       - name: G2 bridge regression plus G2-12 native-CAD diagnostics (G2-11/G2-17 positive one-shots opt-in only)
         env:
           NSS_G2_GENERATION_OUTPUT_DIR: ${{ runner.temp }}/g2-11-arc-seed43

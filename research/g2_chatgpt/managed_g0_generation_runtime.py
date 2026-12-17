@@ -18,6 +18,7 @@ from g0_generation_runtime import (
 )
 from native_curve_audit import _load_module
 from source_cad_ingestion import SourceCadIngestionError, verify_source_boundary_payload
+from stone_limit_generation import SUPPORTED, apply_limits, evaluate_edges
 
 OUTPUT_ENV = "NSS_G2_GENERIC_OUTPUT_DIR"
 
@@ -88,7 +89,7 @@ def _require_managed_diagnostic_scope(plan, payload):
         unsupported.append("style_strength")
     if params.get("boundary_reorganization", "balanced") != "balanced":
         unsupported.append("boundary_reorganization")
-    unsupported.extend("stone_limits." + key for key, value in fabrication["stone_limits"].items() if value is not None)
+    unsupported.extend("stone_limits." + key for key, value in fabrication["stone_limits"].items() if value is not None and key not in SUPPORTED)
     if fabrication.get("process_policy_version") is not None:
         unsupported.append("process_policy_version")
     for spec in fabrication["stock_specs"]:
@@ -105,6 +106,10 @@ def _require_managed_diagnostic_scope(plan, payload):
             {"unsupported_options": sorted(set(unsupported)),
              "generator_invoked": False, "generator_invocation_count": 0},
         )
+    try:
+        apply_limits(plan, fabrication["stone_limits"])
+    except ValueError as exc:
+        raise G0GenerationRuntimeError("G0_SIZE_LIMIT_INFEASIBLE", str(exc), {"generator_invoked":False,"generator_invocation_count":0}) from exc
 
 
 def preflight_managed_g0_generation(request, *, asset_resolver):
@@ -174,10 +179,15 @@ def execute_managed_g0_generation(request:dict,job_id:str,*,asset_resolver:Any|N
 
     style=plan["style_profile"]["style_key"]
     seed=int(plan["seed"])
-    net=tuple(map(float,plan["net_stock_mm"]))
+    net=tuple(map(float,plan["generation_net_mm"]))
+    limits=plan["stone_limits"]
     timeout=min(GENERATOR_TIMEOUT_SECONDS, int(payload["execution"]["deadline_seconds"]))
     out=root/"g0-output"; out.mkdir()
     command=[sys.executable,str(GENERATOR),str(source_path),style,str(seed),str(plan["piece_count"]),str(out),"--net",str(net[0]),str(net[1]),"--worker"]
+    if limits:
+        limit_path=root/"requested-stone-limits.json"
+        _write_json(limit_path,limits)
+        command=[sys.executable,str(Path(__file__).with_name("stone_limit_worker.py")),str(source_path),style,str(seed),str(plan["piece_count"]),str(out),"--net",str(net[0]),str(net[1]),"--limits",str(limit_path)]
     started=time.perf_counter()
     try:
         completed=subprocess.run(command,cwd=Path(__file__).resolve().parents[2],capture_output=True,text=True,timeout=timeout,check=False)
@@ -203,6 +213,14 @@ def execute_managed_g0_generation(request:dict,job_id:str,*,asset_resolver:Any|N
         mapped,native_evidence=map_generated_boundary_to_request(source_path,geometry,report,boundary,payload["tolerance_policy"])
         geometry_g1,reconciliation=reconcile_geometry_to_request_boundary(geometry,mapped,float(payload["tolerance_policy"]["values"]["curve_approximation_chord_error_mm"]))
         result_report=deepcopy(report); result_report["stones"]=_derive_face_metrics(geometry,report)
+        size_evidence=None
+        if limits:
+            trace=_read_json(out/"size-generation-trace.json")
+            measured=evaluate_edges(geometry_g1["edges"],int(geometry_g1["stones"]),limits,net)
+            size_evidence={"limits":limits,"stock_net_mm":plan["net_stock_mm"],"generation_net_mm":list(net),"trace":trace,"reconciled_faces":measured}
+            _write_json(root/"requested-stone-size-evidence.json",size_evidence)
+            if measured["violations"] or trace["actual_generated_faces"]["violations"] or trace["layout_calls"]!=1 or trace["allocation_candidate_scores"]<=0 or trace["joint_layout_gate_calls"]<=0:
+                raise G0GenerationRuntimeError("G0_REQUESTED_STONE_LIMIT_FAILED","Actual generated or reconciled stone limits failed.",{"generator_invoked":True,"generator_invocation_count":1})
         example=_read_json(G1/"examples"/"generation-result.valid.json"); engine,source_manifest=_engine_identity()
         seed_execution={"requested_seed":seed,"effective_seed":seed,"recovery_policy_id":"g2-managed-single-attempt-v1","seed_attempts":[{"seed":seed,"returncode":completed.returncode,"pass":True}]}
         result=build_g1_result(geometry_g1,result_report,mapped,payload,example,request_sha256=request["request_sha256"],seed_execution=seed_execution,engine_identity=engine)
@@ -218,14 +236,14 @@ def execute_managed_g0_generation(request:dict,job_id:str,*,asset_resolver:Any|N
     _write_json(root/"g0-report.json",report); (root/"g0-network.dxf").write_bytes((out/"network.dxf").read_bytes())
     _write_json(root/"g1-generation-request.json",request); _write_json(root/"g1-generation-result.json",result); _write_json(root/"g1-result-envelope.json",envelope)
     if (out/"sample.png").exists(): (root/"sample.png").write_bytes((out/"sample.png").read_bytes())
-    names=("sample.png","asset-manifest.json","source-asset-reference.json","source-boundary-validation.json","input-source.dxf","generator-stdout.txt","generator-stderr.txt","g0-geometry.json","g1-reconciled-geometry.json","g0-report.json","g0-network.dxf","g1-generation-request.json","g1-generation-result.json","g1-result-envelope.json")
+    names=("requested-stone-limits.json","requested-stone-size-evidence.json","sample.png","asset-manifest.json","source-asset-reference.json","source-boundary-validation.json","input-source.dxf","generator-stdout.txt","generator-stderr.txt","g0-geometry.json","g1-reconciled-geometry.json","g0-report.json","g0-network.dxf","g1-generation-request.json","g1-generation-result.json","g1-result-envelope.json")
     hashes={n:{"bytes":(root/n).stat().st_size,"sha256":sha256((root/n).read_bytes()).hexdigest()} for n in names if (root/n).is_file()}
-    evidence={"task":"G2-24","status":"PASS_DIAGNOSTIC_SCOPE","source_asset":source_meta,"source_sha256":source_sha,
+    evidence={"task":"G2-25" if limits else "G2-24","status":"PASS_DIAGNOSTIC_SCOPE","source_asset":source_meta,"source_sha256":source_sha,
         "asset_manifest_sha256":getattr(asset_resolver,"manifest_sha256",None),"source_worker_revalidation":source_check,"g0_source_compatibility":g0_check,
         "style":style,"style_profile_id":payload["style"]["profile_id"],"source_image_sha256":payload["style"]["source_image_sha256"],
         "requested_seed":seed,"effective_seed":seed,"seed_attempts":[{"seed":seed,"returncode":completed.returncode,"pass":True}],
         "piece_count":int(plan["piece_count"]),"piece_count_policy":plan["piece_count_policy"],"boundary_area_mm2":plan["boundary_area_mm2"],
-        "net_stock_mm":list(net),"net_stock_source":plan["net_stock_source"],"production_ready":False,"production_blockers":plan["blockers"],
+        "net_stock_mm":plan["net_stock_mm"],"generation_net_mm":list(net),"requested_stone_limits":limits,"stone_size_evidence":size_evidence,"net_stock_source":plan["net_stock_source"],"production_ready":False,"production_blockers":plan["blockers"],
         "generator_invoked":True,"generator_invocation_count":1,"generator_command":command,"generator_returncode":completed.returncode,"generator_elapsed_seconds":elapsed,
         "g0_local_pass":report["local_pass"],"g0_face_count":geometry["stones"],"g0_shared_seam_count":sum(1 for e in geometry["edges"] if len(e["owners"])==2),
         "g0_boundary_edge_count":sum(1 for e in geometry["edges"] if len(e["owners"])==1),"g0_four_way_junctions":report["junctions"]["four"],

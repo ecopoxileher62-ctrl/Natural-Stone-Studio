@@ -45,7 +45,7 @@ class ManagedAdmissionTests(unittest.TestCase):
             ("grade_control_mode", lambda p: p["parameters"].update(grade_control_mode="enforce_targets")),
             ("style_strength", lambda p: p["parameters"].update(style_strength=0.5)),
             ("boundary_reorganization", lambda p: p["parameters"].update(boundary_reorganization="adaptive")),
-            ("stone_limits.maximum_area_mm2", lambda p: p["fabrication"]["stone_limits"].update(maximum_area_mm2=500000)),
+            ("stone_limits.minimum_neck_width_mm", lambda p: p["fabrication"]["stone_limits"].update(minimum_neck_width_mm=180)),
             ("process_policy_version", lambda p: p["fabrication"].update(process_policy_version="unverified")),
         )
         for expected, change in cases:
@@ -104,6 +104,38 @@ class ManagedAdmissionTests(unittest.TestCase):
         self.assertEqual(result["input_binding"]["request_sha256"],request["request_sha256"])
         self.assertFalse(evidence["production_released"])
         self.assertTrue((root/"g0-network.dxf").is_file())
+
+    def limited_request(self):
+        p=deepcopy(self.changed_request()["payload"])
+        p["fabrication"]["stone_limits"]={"maximum_area_mm2":300000,"maximum_length_mm":1100,"maximum_width_mm":570,"minimum_effective_width_mm":200,"maximum_aspect_ratio":2.6}
+        return make_request_envelope("generate",p,self.request["request_id"])
+
+    def test_requested_limits_change_actual_planning(self):
+        plan=preflight_managed_g0_generation(self.limited_request(), asset_resolver=self.resolver)["plan"]
+        self.assertEqual(plan["generation_net_mm"],[1100.,570.])
+        self.assertEqual(plan["piece_count_policy"],"G2_SIZE_CAPACITY_WITH_STYLE_DENSITY_V1")
+        self.assertEqual(plan["stone_limits"]["maximum_area_mm2"],300000.)
+
+    def test_single_real_size_limited_generation(self):
+        if os.environ.get("NSS_G2_25_RUN_ONE_SHOT","0") != "1":
+            self.skipTest("bounded G2-25 real sample; explicit opt-in only")
+        request=self.limited_request()
+        root=Path(os.environ.get("NSS_G2_GENERIC_OUTPUT_DIR",str(Path(self.temp.name)/"g2-25-output")))
+        root.mkdir(parents=True,exist_ok=True)
+        messages=_worker(request,_env(Path(self.temp.name),self.resolver.manifest_sha256,root))
+        life=_life(request,messages)
+        self.assertEqual(life.state,"completed",json.dumps(messages[-1],ensure_ascii=False))
+        evidence=json.loads((root/"run-manifest.json").read_text())
+        self.assertEqual(evidence["generator_invocation_count"],1)
+        self.assertEqual(evidence["generation_net_mm"],[1100.,570.])
+        size=evidence["stone_size_evidence"]
+        self.assertEqual(size["trace"]["layout_calls"],1)
+        self.assertGreater(size["trace"]["allocation_candidate_scores"],0)
+        self.assertGreater(size["trace"]["joint_layout_gate_calls"],0)
+        self.assertFalse(size["trace"]["actual_generated_faces"]["violations"])
+        self.assertFalse(size["reconciled_faces"]["violations"])
+        self.assertLessEqual(size["reconciled_faces"]["maximum_area_mm2"],300000.)
+        self.assertFalse(evidence["production_released"])
 
     def test_unregistered_production_policy_stays_closed(self):
         def change(p):

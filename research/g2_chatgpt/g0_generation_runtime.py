@@ -94,6 +94,8 @@ def _source_manifest() -> tuple[list[dict], str, dict]:
         "research/g2_chatgpt/native_boundary_runtime.py",
         "research/g2_chatgpt/g0_generation_runtime.py",
         "research/g2_chatgpt/managed_g0_generation_runtime.py",
+        "research/g2_chatgpt/stone_limit_generation.py",
+        "research/g2_chatgpt/stone_limit_worker.py",
         "research/g2_chatgpt/g0_execution_plan.py",
         "research/g2_chatgpt/source_cad_ingestion.py",
         "research/g2_chatgpt/vendor_asset_resolver.py",
