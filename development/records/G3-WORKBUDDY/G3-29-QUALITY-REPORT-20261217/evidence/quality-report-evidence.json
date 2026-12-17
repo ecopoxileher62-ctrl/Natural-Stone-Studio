@@ -1,0 +1,86 @@
+{
+  "task": "G3-29-QUALITY-REPORT",
+  "source": "archived real 120 m2 A-style G0 output, G0 -> G1 conversion",
+  "face_count": 761,
+  "quality_report_digest_sha256": "50304aae40a6177951be16dee2505659576285fa2c4e0f546fd60b05d5cc8be1",
+  "dimensions": {
+    "coverage": {
+      "source_area_mm2": 119927198.00000001,
+      "paved_area_mm2": 119927198.0,
+      "coverage_delta_mm2": 0.0,
+      "area_conservation_tolerance_mm2": 1.0,
+      "area_conservation_pass": true
+    },
+    "overlap": {
+      "overlap_mm2": 0.0,
+      "pass": true
+    },
+    "void": {
+      "count": 0,
+      "total_area_mm2": 0,
+      "regions": [],
+      "pass": true
+    },
+    "edge_count": {
+      "histogram": {
+        "5": 64,
+        "6": 162,
+        "7": 207,
+        "8": 328
+      },
+      "minimum": 5,
+      "maximum": 8,
+      "all_within_5_to_8": true,
+      "frozen_count_semantics": "genuine_effective_edge_count"
+    },
+    "nodes": {
+      "face_count": 761,
+      "shared_seam_count": 2177,
+      "four_way": null,
+      "near_four_way": null,
+      "cross_or_overlap": null
+    },
+    "shared_edge": {
+      "shared_seam_count": 2177,
+      "unique_by_reference": true
+    },
+    "boundary": {
+      "boundary_cut_face_count": 103
+    },
+    "grade": {
+      "M": 0.6567927872267718,
+      "S": 0.34320721277322813
+    },
+    "size_band_by_grade": {
+      "P": {
+        "S": 0,
+        "M": 0,
+        "P": 0,
+        "outside_bands": 0
+      },
+      "M": {
+        "S": 101,
+        "M": 40,
+        "P": 0,
+        "outside_bands": 248
+      },
+      "S": {
+        "S": 51,
+        "M": 0,
+        "P": 0,
+        "outside_bands": 321
+      }
+    }
+  },
+  "mechanical_grid": {
+    "detected": false,
+    "repeat_share": 0.010512483574244415,
+    "repeated_major_length_mm": 61.0,
+    "face_count": 761,
+    "threshold": 0.55
+  },
+  "through_seam_count": 0,
+  "failure_count": 0,
+  "failure_sample": [],
+  "quality_report_pass": true
+}

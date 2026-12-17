@@ -980,6 +980,74 @@ def build_g1_result(
     project = request["project"]
     style = request["style"]
     parameters = request["parameters"]
+
+    # Phase 3 quality report. The report is measured from the converted
+    # geometry and the frozen G0 per-face metrics; it never changes the
+    # geometry and never relaxes a threshold.
+    from geometry_quality_report import analyse_quality
+    quality_rings = _boundary_rings(edges)
+    domain_polygon = Polygon(
+        quality_rings[0]["coords"], [r["coords"] for r in quality_rings[1:]])
+    seam_lines = {
+        seam_ids[index]: LineString(edges[index]["points"])
+        for index, edge in enumerate(edges) if len(edge["owners"]) == 2
+    }
+    # The frozen engine's own genuine corner count per face. The G0->G1
+    # adapter always materialises ``report["stones"]`` with the frozen
+    # ``circular_edges`` value (``g0_generation_runtime`` computes it with
+    # the frozen ``regions.stone``); the raw ``curve_trial`` report only
+    # carries the offending faces in ``violations``.
+    #
+    # The G1 face value is the same frozen counter result, so it is the
+    # authoritative fallback. A locally recomputed vertex count is never
+    # substituted: that is not the frozen semantic counter and would
+    # misread a curved stone.
+    frozen_counts: list[int] = []
+    frozen_metrics: list[dict] = []
+    stones = report.get("stones")
+    violations = report.get("violations")
+    for index in range(len(faces)):
+        count = -1
+        metrics = {}
+        if isinstance(stones, list) and index < len(stones):
+            entry = stones[index]
+            if "circular_edges" in entry:
+                count = int(entry["circular_edges"])
+            metrics = entry
+        elif isinstance(violations, list):
+            for item in violations:
+                if int(item.get("id", -1)) == index:
+                    edges = item.get("edges") or []
+                    if len(edges) >= 2:
+                        count = int(edges[1])
+                    metrics = item
+                    break
+        if count < 0:
+            count = int(faces[index]["genuine_effective_edge_count"])
+        frozen_counts.append(count)
+        frozen_metrics.append(metrics)
+
+    quality = analyse_quality(
+        faces,
+        domain_polygon=domain_polygon,
+        face_polygons=[face_polygons[i] for i in range(len(faces))],
+        seam_lines=seam_lines,
+        junction_report=geometry.get("_g0_junction_report"),
+        tolerance_values=tolerance.get("values"),
+        face_edge_counts=frozen_counts,
+        face_metrics=frozen_metrics,
+    )
+    quality_failures = [
+        {
+            "code": item["code"],
+            "severity": item.get("severity", "error"),
+            "message": item["message"],
+            "entity_ids": item.get("entity_ids") or [],
+            "center_mm": item.get("center_mm"),
+        }
+        for item in quality.get("failure_coordinates", [])
+    ]
+
     native_reverified = boundary.get("_diagnostic_evidence", {}).get("native_curve_re_evaluation_performed") is True
     fresh_generation = seed_execution is not None
     diagnostics = []
@@ -1074,7 +1142,7 @@ def build_g1_result(
         },
         "diagnostics": {
             "warnings": diagnostics,
-            "failures": [],
+            "failures": quality_failures,
             "metrics": {
                 "face_count": len(faces),
                 "shared_seam_count": len(seams),
@@ -1083,6 +1151,7 @@ def build_g1_result(
                 "region_area_mm2": float(region_area),
                 "legacy_node_id_collisions": legacy_collisions,
                 "source_provenance_mode": "native_original_cad" if native_reverified else "synthetic_diagnostic_fixture",
+                "quality_report": quality,
             },
         },
         "artifacts": [],

@@ -1,4 +1,4 @@
-> 2026-12-17 当前任务板：G0 #6 / #58/#59 PASS；G1 #44 / #60 PASS；G2 #61 软件诊断接入完成，#71统一候选，正式生产NOT VERIFIED/G3 BLOCKED。无新增G2编号。真实应用17/17，归档CI通过；下一操作见HANDOFF。
+> 2026-12-17 当前任务板：G0 #6 / #58/#59 PASS；G1 #44 / #60 PASS；G2 #61 技术门正式 PASS（PR #72，容差批准 v1.0 + 独立 120m² 基准真实运行 + 用户声明输入），active_gate=G3。G3 首个任务 G2-27 已合并（PR #73）；当前 G3-28 边界类别矩阵在执行中（Issue #74）。真实应用17/17，归档CI通过；下一操作见HANDOFF。
 
 # 当前开发任务板
 
@@ -15,8 +15,8 @@
 | MIG-006 保护与真实多端同步 | #7 | PARTIAL | main保护已实测PASS（PR/直推拒绝证据见governance/BRANCH-PROTECTION-VERIFICATION.md）；治理CI已通过；三端独立接入仍未验证 |
 | REPO-02 治理加固 | #13 | PASS（PR #14） | 校验反例、状态清理、端点登记和接续指令 |
 | G1 架构与接口 | 待G0放行后建任务 | BLOCKED | 总工整体验收 |
-| G2：G0→G1 Engine Port 桥接 | #61 | BLOCKED（软件诊断范围已完成，生产NOT VERIFIED） | 核心及实际项目→worker→DXF已验证；PR #71统一候选。仅剩真实来源/厂家证明、生产公差与实际生产运行证据；不新开G2编号、不重复样板。 |
-| G3 通用生成与几何 | 待G2放行 | BLOCKED | 多边界、120m²及固定回归集 |
+| G2：G0→G1 Engine Port 桥接 | #61 | PASS（技术门，2026-12-17） | 九项生产容差批准 `NSS-G2-PRECISION-APPROVED` v1.0（未放宽）；独立 120m² 基准真实运行 PASS（761面/2177缝/119.9272m²，非历史 seed23 归档）；用户声明生产参数完整性 PASS，厂家认证独立仍 NOT VERIFIED 且不作为通用软件技术放行前置。`g2_release.evaluate_release` decision=PASS、blockers=[]。G2 软件范围关闭，不新开 G2 编号、不重复样板。 |
+| G3 通用生成与几何 | #74（进行中） | IN PROGRESS | G2-27 多外轮廓已合并（PR #73）；当前 G3-28 roadmap Phase 3 边界类别矩阵回归（矩形/曲线/L/U/狭长/多凹角/树池孔洞/多区域 @120㎡ × 多随机种子）执行中。G3 整门仍 NOT VERIFIED。 |
 | G4 五图独立视觉 | 待G3放行 | BLOCKED | 逐图用户视觉批准 |
 | G5 加工与施工图 | 待G4放行 | BLOCKED | 单块/批量加工、编号大样DXF统计一致 |
 | G6 完整软件发布 | 待G5放行 | BLOCKED | 整体验收及用户发布批准 |

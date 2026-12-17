@@ -1,0 +1,16 @@
+{
+  "class": "narrow_extreme",
+  "failure": {
+    "elapsed_seconds": 944.5160000000033,
+    "error": "Open or intersecting stone",
+    "error_code": "ValueError",
+    "traceback": "Traceback (most recent call last):\n  File \"D:\\02Working software\\CHATGPT\\碎拼开发工作\\NSS-support-work\\research\\g2_chatgpt\\_boundary_class_runner.py\", line 170, in main\n    report = check(region_read, world, adj, args.count, net)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\02Working software\\CHATGPT\\碎拼开发工作\\NSS-support-work\\development\\records\\G0-LIVE-REGION\\regions.py\", line 181, in check\n    state=stone([l for l,owners in zip(lines,adj.values()) if i in owners])\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\02Working software\\CHATGPT\\碎拼开发工作\\NSS-support-work\\development\\records\\AB-VISUAL-RESTORE\\field_limits.py\", line 22, in stone\n    raise ValueError('Open or intersecting stone')\nValueError: Open or intersecting stone\n"
+  },
+  "returncode": 2,
+  "seed": 45,
+  "source_bytes": 15457,
+  "source_sha256": "7411fc95cc80ef0c05b94d7ba0f31192362a4fe090e84a80f78fffda367e1b78",
+  "stderr": "{\"error_code\": \"ValueError\", \"error\": \"Open or intersecting stone\", \"traceback\": \"Traceback (most recent call last):\\n  File \\\"D:\\\\02Working software\\\\CHATGPT\\\\碎拼开发工作\\\\NSS-support-work\\\\research\\\\g2_chatgpt\\\\_boundary_class_runner.py\\\", line 170, in main\\n    report = check(region_read, world, adj, args.count, net)\\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \\\"D:\\\\02Working software\\\\CHATGPT\\\\碎拼开发工作\\\\NSS-support-work\\\\development\\\\records\\\\G0-LIVE-REGION\\\\regions.py\\\", line 181, in check\\n    state=stone([l for l,owners in zip(lines,adj.values()) if i in owners])\\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \\\"D:\\\\02Working software\\\\CHATGPT\\\\碎拼开发工作\\\\NSS-support-work\\\\development\\\\records\\\\AB-VISUAL-RESTORE\\\\field_limits.py\\\", line 22, in stone\\n    raise ValueError('Open or intersecting stone')\\nValueError: Open or intersecting stone\\n\", \"elapsed_seconds\": 944.5160000000033}\n",
+  "stdout": "",
+  "stone_count": 800
+}
