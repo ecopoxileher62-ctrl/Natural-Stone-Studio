@@ -1,4 +1,4 @@
-> 2026-12-17 当前任务板：G0 #6 / PR #58/#59 PASS；G1 #44 / PR #60 Engine Port v1.0 PASS；G2 #61 由 ChatGPT / Chat 直接执行，禁止重开形态研究/ABCDE生成。G2-20 worker process adapter 已PASS（CI #862：180 tests / 93.124s / 14 skips），G2-11/G2-17正向one-shot改为opt-in；G2-21严格 .nssproj → manifest-pinned G2 asset bundle已PASS（CI #865：195 tests / 114.650s / 14 skips，15项专项测试全过）；当前G2-22为 .nssproj → G1 request适配及worker原生CAD边界验证。APP-01 A1+A2源码在 `app/APP-01-a1-a2` / PR #66，尚未合并，Engine Port仍为Mock且保存/恢复审查问题未修；G2只读引用，不写APP路径。G2生产NOT VERIFIED，G3–G6不得提前放行。
+> 2026-12-17 当前任务板：G0 #6 / #58/#59 PASS；G1 #44 / #60 PASS；G2 #61 软件诊断接入完成，#71统一候选，正式生产NOT VERIFIED/G3 BLOCKED。无新增G2编号。真实应用17/17，归档CI通过；下一操作见HANDOFF。
 
 # 当前开发任务板
 
@@ -15,7 +15,7 @@
 | MIG-006 保护与真实多端同步 | #7 | PARTIAL | main保护已实测PASS（PR/直推拒绝证据见governance/BRANCH-PROTECTION-VERIFICATION.md）；治理CI已通过；三端独立接入仍未验证 |
 | REPO-02 治理加固 | #13 | PASS（PR #14） | 校验反例、状态清理、端点登记和接续指令 |
 | G1 架构与接口 | 待G0放行后建任务 | BLOCKED | 总工整体验收 |
-| G2：G0→G1 Engine Port 桥接 | #61 | IN PROGRESS（G2-17通用managed CAD→G0→G1诊断PASS；G2-18生产fail-closed回归PASS；整体生产仍NOT VERIFIED） | G2-17已完成两个独立托管source_cad样例（ARC与one-hole HOLE），各调用冻结G0一次并转换G1 v1.0实际结果；G2-18 CI #49840376176 SUCCESS：174项G2测试170通过/4有意跳过，G1 schema、G2-11/G2-12固定诊断产物、G2-17归档证据、governance/recovery、治理30/30、署名70日志/176路径PASS。候选容差生产请求在G1 schema层明确拒绝为GENERATION_REQUEST_SCHEMA_INVALID；approved但未注册请求由planner拒绝为TOLERANCE_POLICY_NOT_REGISTERED；两者G0调用0。生产仍阻断：seed23原始CAD/same-run manifest未恢复、真实供应商规格原件/bytes缺失、生产host资产存储未接入、九项容差未正式批准；G2生产NOT VERIFIED，G3 BLOCKED。详情见G2-13F最终矩阵与G2-18报告。
+| G2：G0→G1 Engine Port 桥接 | #61 | BLOCKED（软件诊断范围已完成，生产NOT VERIFIED） | 核心及实际项目→worker→DXF已验证；PR #71统一候选。仅剩真实来源/厂家证明、生产公差与实际生产运行证据；不新开G2编号、不重复样板。 |
 | G3 通用生成与几何 | 待G2放行 | BLOCKED | 多边界、120m²及固定回归集 |
 | G4 五图独立视觉 | 待G3放行 | BLOCKED | 逐图用户视觉批准 |
 | G5 加工与施工图 | 待G4放行 | BLOCKED | 单块/批量加工、编号大样DXF统计一致 |

@@ -32,7 +32,7 @@ jobs:
           if git log -1 --format=%s "$HEAD_SHA" | grep -Fxq 'G2-26: execute independent project regions and compose native CAD'; then
             echo "NSS_G2_26_RUN_ONE_SHOT=1" >> "$GITHUB_ENV"
           fi
-          if git log -1 --format=%s "$HEAD_SHA" | grep -Fxq 'G2 closeout: archive actual desktop diagnostic evidence'; then
+          if git log -1 --format=%s "$HEAD_SHA" | grep -Fxq -e 'G2 closeout: archive actual desktop diagnostic evidence' -e 'G2 closeout: consolidate verified integration candidate'; then
             echo "NSS_G2_APP_EVIDENCE_ONLY=1" >> "$GITHUB_ENV"
           fi
           if git log -1 --format=%s "$HEAD_SHA" | grep -Fxq -e 'G2 closeout: integrate desktop with real diagnostic generator' -e 'G2 closeout: resolve Qt runtime dependency before first actual generation'; then
