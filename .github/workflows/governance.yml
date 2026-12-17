@@ -13,6 +13,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 -m pip install --disable-pip-version-check "jsonschema==4.24.0" "rfc8785==0.1.4" "shapely==2.1.2" "numpy==2.2.6" "scipy==1.15.3" "Pillow==13.0.0" "ezdxf==1.4.5"
+      - name: Install Qt offscreen system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libegl1 libgl1 libxkbcommon0 libfontconfig1
       - run: python3 -m pip install --disable-pip-version-check -r application/requirements.txt
       - run: python3 tools/validate_g1_schemas.py
       - name: Enable exactly one new managed-parameter sample for the G2-24 implementation commit
@@ -28,7 +32,7 @@ jobs:
           if git log -1 --format=%s "$HEAD_SHA" | grep -Fxq 'G2-26: execute independent project regions and compose native CAD'; then
             echo "NSS_G2_26_RUN_ONE_SHOT=1" >> "$GITHUB_ENV"
           fi
-          if git log -1 --format=%s "$HEAD_SHA" | grep -Fxq 'G2 closeout: integrate desktop with real diagnostic generator'; then
+          if git log -1 --format=%s "$HEAD_SHA" | grep -Fxq -e 'G2 closeout: integrate desktop with real diagnostic generator' -e 'G2 closeout: resolve Qt runtime dependency before first actual generation'; then
             echo "NSS_G2_APP_REAL_ONE_SHOT=1" >> "$GITHUB_ENV"
           fi
           if git log -1 --format=%s "$HEAD_SHA" | grep -Fxq 'G2-26: verify isolated two-region generation once'; then

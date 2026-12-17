@@ -1,4 +1,4 @@
-> **当前接续 2026-12-17（G2 收尾批次）**：G2-26 最终 CI 49958840662 SUCCESS，诊断范围已闭合。独立集成分支 `chatgpt/g2-app-integration-20261217`，基线 `4f954244d40e559bf16841984e857e7221a72f75`（PR #70），复用 WorkBuddy PR #66 @ 815342e25663b4567033a1793e0da497a4ec8002；原作者分支未改。实际桌面生成接入候选已提交，CI/正式样板未验证。下一步读取本分支 CI；保存一次实际样本（成功或失败）与署名记录，定位必要的直接阻塞，再收尾 G2；不新增长串 G2 子轮次。多外轮廓源 CAD 留 G3，G3 仍未放行，生产 NOT VERIFIED。详见 development/records/G2-CHATGPT/G2-CLOSE-APP.md。
+> **当前接续 2026-12-17（G2 收尾批次）**：G2-26 最终 CI 49958840662 SUCCESS，诊断范围已闭合。独立集成分支 `chatgpt/g2-app-integration-20261217`，基线 `4f954244d40e559bf16841984e857e7221a72f75`（PR #70），复用 WorkBuddy PR #66 @ 815342e25663b4567033a1793e0da497a4ec8002；原作者分支未改。实际桌面生成接入候选已提交，首次 CI #878 因运行机缺 libEGL.so.1（15 通过、1 skip、1 import error，无原生调用）；已补 Qt 运行库，实际样本仍仅执行一次，CI/正式样板待验证。下一步读取本分支 CI；保存一次实际样本（成功或失败）与署名记录，定位必要的直接阻塞，再收尾 G2；不新增长串 G2 子轮次。多外轮廓源 CAD 留 G3，G3 仍未放行，生产 NOT VERIFIED。详见 development/records/G2-CHATGPT/G2-CLOSE-APP.md。
 
 > **当前唯一接续（2026-12-17）**：G0/G1冻结PASS；G2由ChatGPT/Chat直接负责，Draft PR #70；G2-22 CI #867 PASS（204项，190通过/14跳过），已关闭诊断请求桥接。G2-23已提交生成能力预检和未支持参数拦截，等待CI。生产NOT VERIFIED，G3 BLOCKED；不写APP-01分支、不重复G0 one-shot。
 
