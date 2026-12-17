@@ -30,9 +30,11 @@ def run(src, style, seed, count, net, out, limit_path):
 
     def select(edges, adj, curves, origin, profile, seed, unit, net, n, deadline):
         result = original_selection(edges, adj, curves, origin, profile, seed, unit, net, n, deadline)
-        repaired, changes = coordinate(result["edges"], style, profile, seed, net, limits)
+        unresolved = []
+        repaired, changes = coordinate(result["edges"], style, profile, seed, net, limits, unresolved)
         result["edges"] = repaired
         result["summary"]["shared_seam_changes"] = changes
+        result["summary"]["shared_seam_unresolved"] = unresolved
         return result
 
     if not limits:

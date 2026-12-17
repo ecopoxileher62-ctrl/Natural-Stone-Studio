@@ -161,3 +161,20 @@ WorkBuddy / WorkBuddy Windows / NSS-WB-20261217-G3-QUALITY-REPORT。Issue #74，
 自检：`research/g2_chatgpt` 全套 283 项 OK（skipped=17）；质量报告专项 21/21 OK；G1 schema、governance、recovery 与 governance 30/30 通过。
 
 边界：本项只做测量与检测，不改几何、不改算法路线、不放宽阈值；未改冻结 G0/G1/APP、ABCDE 原图、G1 schema、容差政策、质量门槛或已验收布局。禁止形态族的视觉判定（卵石化、机械感、凸凹互补）属 G4 用户视觉验收，不在本项范围。G3 整门、G4、G5、G6 仍未验收。
+
+
+## 2026-12-17 第一版 Windows 实机试用包交付（G3-31，Issue #62 / PLAN-V2.0.3 §3.1）
+
+WorkBuddy / WorkBuddy Windows / NSS-WB-20261217-G3-WINDOWS-TRIAL。Issue #62，基线 main `277c3ea3849ae3a3c41e8d5790b7a6a1d35a88f7`，工作分支 `workbuddy/g3-windows-trial-20261217`，提交 `eb6e80d09a3ee3d948599717946e14027d317048`，PR #80。
+
+交付物：Release `v0.1.0-trial`（prerelease），资产 `Natural-Stone-Studio-0.1.0-trial.zip`，221 358 933 字节，SHA-256 `e61731b092a21e6d73db188417767b222c815b9cd44150d8dca1d64b7a079a48`。**已从远端重新下载并逐字节校验 SHA-256 一致，并用下载回来的包跑通八项实机自检**。
+
+包结构与验证：自带 Python 3.12.10 运行时与 site-packages（numpy 2.2.6 / scipy 1.15.3 / shapely 2.1.2 / Pillow 13.0.0 / ezdxf 1.4.5，与冻结 A-1.0 锁逐项一致）、应用、真实生成引擎与全部冻结数据；用户双击 `启动软件.vbs` 即用，无需安装 Python、命令行或配置环境。构建脚本 `application/build_windows_trial.py` 可重复构建，**构建时用包内自己的解释器验证冻结锁**（导入冻结引擎并校验 A–E 五张登记原图），不通过即构建失败；输出逐文件 SHA-256 清单 `PACKAGE-MANIFEST.json` 与 `PACKAGE-VERIFICATION.json`。
+
+八项实机自检（`application/verify_trial_package.py`，走软件按钮同一条调用路径，全部真实执行）：新建项目 PASS；导入真实 CAD 边界 PASS；绑定已登记意向图 PASS；用户自行录入荒料与加工参数 PASS（不预置厂家数据）；调用真实生成引擎 PASS（97 块 / 244 缝 / 22.463 m² / 引擎调用 1 次）；查看实际铺装效果 PASS；导出真实 DXF PASS（mm，图层 0A-景观主线 2 + OF-填充 244）；保存并重新打开项目 PASS。包内连续三次清洁环境（PATH 上无 Python、无 PYTHONUTF8）均 OVERALL PASS；GUI 窗口在清洁环境真实创建并正常退出事件循环。
+
+本轮修复的四个真实跑不通的缺陷（均有可复现证据）：① 共享缝协调器在相邻石块有效边已达冻结契约上限 8 时，任何使缝不再是长直线段的弯曲都会把该石块推到 9 条边并触发 5–8 边硬门，31 个候选全败，使整场生成失败（G3-28 矩阵在多凹角边界实测产出 3 块有效边为 3 的三角板）；现改为保留原几何（仍满足全部冻结 G0 硬门）并显式记录偏差，`shared_seam_rule_satisfied=false`、`production_blockers` 增加 `SHARED_SEAM_RULE_DEVIATION_REPORTED`，未放宽任何阈值，无法被任何缝形状解释的失败仍终止运行；② 执行超时 90 秒不足以完成一次真实生成（已验收证据：120㎡ 基准需 450 秒、两区域真实运行 196–268 秒），改为 900/900/由请求 deadline 推导，属执行超时非几何参数；③ 冻结工作进程按控制台代码页而非 UTF-8 读 stdin，清洁机中文 Windows 必然报 `input contains non-UTF-8 codepoints` 且无任何输出，改为显式 UTF-8 字节读写；④ 应用向 GBK 控制台打印 `m²` 会终止进程，入口改为 UTF-8 errors=replace。
+
+自检：`research/g2_chatgpt` 全套 303 项 OK（skipped=17）；`tests/application` 17 项 OK（skipped=1）；`tools/verify_governance.py` PASS；署名 1 份 23 路径 PASS。
+
+边界：本项只交付 G3 收尾/G4 开始的第一版实机试用包，**不替代几何 G3 技术门**；`production_released=false`，设计/加工/交付 QA 均 NOT VERIFIED，不是正式施工图。**多区域/多外轮廓原始 CAD 尚不能生成**（冻结原生读取器只接受单一连通区域），该能力已由 G2-26、G2-27 在 `research/g2_chatgpt/` 内实现但尚未接入桌面应用的区域拆分路径，属 G3 后续工作。施工编号、大样、工程统计、批量排样属 G5。G3 整门、G4 视觉、G5、G6 仍未验收；未改冻结 G0/G1/APP、ABCDE 原图、G1 schema、容差政策、质量门槛或已验收布局。

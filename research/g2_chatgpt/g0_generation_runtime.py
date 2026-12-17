@@ -47,7 +47,11 @@ FIXED_FIXTURES = {
 FIXED_STYLE = "A"
 FIXED_SEED = 43
 FIXED_NET_MM = (1170.0, 570.0)
-GENERATOR_TIMEOUT_SECONDS = 90
+# Execution budget of the single permitted generator attempt. It is a
+# timeout, not a geometry parameter: the accepted 120 m2 basemark needed a
+# 450 s budget and the two-region run took 196-268 s, so a 90 s budget cut
+# a real generation short and the worker died before it could report.
+GENERATOR_TIMEOUT_SECONDS = 900
 NUMERICAL_CHORD_ZERO_FLOOR_MM = 1e-10
 SOURCE_CHORD_ERROR_BOUND_MARGIN_MM = 1e-7
 GENERATOR = G0 / "curve_trial.py"

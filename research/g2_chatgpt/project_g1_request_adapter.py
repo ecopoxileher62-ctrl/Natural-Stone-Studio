@@ -191,7 +191,7 @@ def build_project_requests(bundle, region_id, *, seed=43, request_id=None):
         "fabrication":{"spec_revision":project["revision"],"stock_specs":[stock],"stone_limits":{"maximum_area_mm2":max_area},"process_policy_version":None},
         "parameters":{"joint_width_mm":joint,"grade_area_targets":{"target":{"P":0.35,"M":0.50,"S":0.15},"accepted_ranges":{"P":[0.30,0.40],"M":[0.45,0.55],"S":[0.10,0.20]}},"seed":seed,"diagnostic_only":True,"grade_control_mode":params["grade_control_mode"]},
         "constraints":{"min_genuine_edges":5,"preferred_genuine_edges":[5,7],"max_genuine_edges":8,"forbid_triangles":True,"forbid_regular_quadrilaterals":True,"forbid_four_way_junctions":True,"forbid_long_continuous_seams":True},
-        "execution":{"deadline_seconds":90,"diagnostic_level":"standard","keep_partial_diagnostics":True},
+        "execution":{"deadline_seconds":900,"diagnostic_level":"standard","keep_partial_diagnostics":True},
         "tolerance_policy":policy,
     }
     validator = Draft202012Validator(json.loads(SCHEMA.read_text(encoding="utf-8")), format_checker=FormatChecker())

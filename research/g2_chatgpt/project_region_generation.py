@@ -144,7 +144,13 @@ def generate_project_regions(requests, *, asset_resolver, output_directory, nati
                 env.pop(NATIVE_VIEW_ENV,None)
                 if native_source_views is not None:
                     env[NATIVE_VIEW_ENV]=Path(native_views[region["id"]]["path"]).as_posix()
+                # The worker process must outlive the generator attempt that
+                # runs inside it, otherwise the parent kills a worker that is
+                # still producing real geometry.
+                deadline_seconds = int(
+                    request.get("payload", {}).get("execution", {}).get("deadline_seconds", 900))
                 adapter=G2WorkerProcessAdapter(environment=env,
+                    timeout_seconds=float(deadline_seconds) + 120.0,
                     asset_root=asset_resolver.root,asset_manifest_sha256=asset_resolver.manifest_sha256)
                 terminal=adapter.generate(request)
                 if terminal["status"]!="completed":
