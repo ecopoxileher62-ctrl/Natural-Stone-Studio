@@ -13,6 +13,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 -m pip install --disable-pip-version-check "jsonschema==4.24.0" "rfc8785==0.1.4" "shapely==2.1.2" "numpy==2.2.6" "scipy==1.15.3" "Pillow==13.0.0" "ezdxf==1.4.5"
+      - run: python3 -m pip install --disable-pip-version-check -r application/requirements.txt
       - run: python3 tools/validate_g1_schemas.py
       - name: Enable exactly one new managed-parameter sample for the G2-24 implementation commit
         env:
@@ -27,11 +28,14 @@ jobs:
           if git log -1 --format=%s "$HEAD_SHA" | grep -Fxq 'G2-26: execute independent project regions and compose native CAD'; then
             echo "NSS_G2_26_RUN_ONE_SHOT=1" >> "$GITHUB_ENV"
           fi
+          if git log -1 --format=%s "$HEAD_SHA" | grep -Fxq 'G2 closeout: integrate desktop with real diagnostic generator'; then
+            echo "NSS_G2_APP_REAL_ONE_SHOT=1" >> "$GITHUB_ENV"
+          fi
           if git log -1 --format=%s "$HEAD_SHA" | grep -Fxq 'G2-26: verify isolated two-region generation once'; then
             echo "NSS_G2_26_ISOLATED_ONE_SHOT=1" >> "$GITHUB_ENV"
           fi
       - name: G2 bridge regression plus G2-12 native-CAD diagnostics (G2-11/G2-17 positive one-shots opt-in only)
-        if: env.NSS_G2_26_ISOLATED_ONE_SHOT != '1'
+        if: env.NSS_G2_26_ISOLATED_ONE_SHOT != '1' && env.NSS_G2_APP_REAL_ONE_SHOT != '1'
         env:
           NSS_G2_GENERATION_OUTPUT_DIR: ${{ runner.temp }}/g2-11-arc-seed43
           NSS_G2_MULTI_FIXTURE_OUTPUT_DIR: ${{ runner.temp }}/g2-12-multi-fixture
@@ -104,6 +108,19 @@ jobs:
         with:
           name: G2-26-regions-${{ github.sha }}
           path: ${{ runner.temp }}/g2-26-regions/
+          if-no-files-found: ignore
+          retention-days: 90
+      - name: Desktop application regression and opt-in actual generation
+        env:
+          QT_QPA_PLATFORM: offscreen
+          NSS_G2_APP_OUTPUT_DIR: ${{ runner.temp }}/g2-app-real
+        run: python3 -m unittest discover -s tests/application -t . -v
+      - name: Upload actual desktop generation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: G2-app-real-${{ github.sha }}
+          path: ${{ runner.temp }}/g2-app-real/
           if-no-files-found: ignore
           retention-days: 90
       - run: python3 tools/verify_governance.py
