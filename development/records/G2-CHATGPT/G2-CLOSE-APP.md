@@ -9,3 +9,15 @@ ChatGPT / Chat / G2-CLOSE-APP-20261217。Issue #61/#62；G2 PR #70；APP PR #66 
 实际验证：7 个改动 Python 文件 AST PASS；本环境没有 PySide6/Shapely/rfc8785，尚未真实运行 GUI/worker。CI 以指定提交标题启用 one-shot，归档项目/实际 CAD/截图或错误。CI 结果待回填。G3 BLOCKED，未变更权限；同一源多外轮廓、正式施工功能、生产公差、供应商原始证据、正式120m²仍未验收。无需用户技术审批。
 
 CI #878 run 49960630691 at 8fad210005be1353de20183c08f16e9e64dac015: G1 schema PASS; 17 app tests, 15 passed, one Qt module skipped and one import error (libEGL.so.1 missing). No actual UI entry or G0 invocation; artifact upload had no files. Persistence regressions passed. Correct runner OS dependencies; same one-shot initial sample still unexecuted (max one native invocation, no parameter/seed change).
+
+## 实际结果（收尾批次一）
+CI #879 run 49960831941 SUCCESS on cdea7137c10106181b8b574461663c7b0607730d; application 17/17 PASS (including actual GUI invocation and prior A1/A2 UI), G1 schemas/governance/recovery/named attribution PASS, governance 30/30. Actual desktop project snapshot with registered B-r2 original SHA b0d1d9787763bc02966dd958c4c178f46a91b864f63fcd876a5af6bdaad20416 and explicit managed diagnostic hole CAD source SHA 86a1c8301abfeb6a1576aa42ba5174b88921bb160f1cfc674a3822a9dc07316f, B/44 net1180×580, one actual invocation, native 1.745s, 26 faces, 55 shared seams, 6.097361m², 2 native boundary entities, CAD delta/overlap/area error 0, four-way 0, source span and native reevaluation PASS, max chord error 0.009492888mm below unchanged 0.01mm candidate. G1 diagnostics completed and DXF readback with 55 seams PASS. 17 batch/child output hashes plus 2 input original asset hashes verified locally. Grade P0%, M93.854%, S6.146%, not target. Actual screenshot captured by offscreen GUI; runner lacks Chinese glyph font, no image editing, not representative of Windows UI text. Not formal 120m² or production/visual/installation acceptance.
+
+### 永久证据（实际原始运行，不重放）
+- development/records/G2-CHATGPT/G2-CLOSE-APP-real-evidence.zip — 881933 bytes, SHA-256 d0852fa90e899a4b2e3612aa509344dccaf89aedda194ec0ccb3cb0335d3234c, Git blob 6304763a02e73ee969de581badcc64682921bee4, CI artifact 17074011416，关联运行 commit cdea7137c10106181b8b574461663c7b0607730d；含 26 文件及全部原始项目、源 CAD、运行材料、报告、原生 CAD、实际截图。
+- development/records/G2-CHATGPT/G2-CLOSE-APP-actual-workspace.png — 95508 bytes, SHA-256 6786f085830cf3b968da82d5ba897e97817bc41dcef8200549fd839265804df6, Git blob 9c058afebc025a63b33c4abf96aac4fabf3d07de。
+- development/records/G2-CHATGPT/G2-CLOSE-APP-actual-network.dxf — 59504 bytes, SHA-256 9f41c4ed2c52e2f73e0d6cf20980bc32d20046544d5d08dec69c3a478d7e8ad1, Git blob 0af137ef45d61cf2ecfd98c6ea3037d485dbb88f。
+- development/records/G2-CHATGPT/G2-CLOSE-APP-actual-input.nssproj — 77890 bytes, SHA-256 655c5e06da971dbca6b8e007d96adea64ffae505c434b602c96ab53f4a09abb2, Git blob 64daddd3ace293b2f042ef75c4b13fd7eb146932。
+- development/records/G2-CHATGPT/G2-CLOSE-APP-batch-manifest.json — 1214 bytes, SHA-256 bb22b96f3d7267452abf1eb40232b0b9a8db2f8601092bc48dbe8c8481aca711, Git blob 865f15b1e7f55ecf6b317991435056fd28d2f35f。
+
+结论：应用→真实 G2 工作者→实际 CAD 的限定诊断链路完成。保留正式生产阻断项及 G3 未放行；不再新增 G2 编号。下一批集中整理技术结论、确定生产证据闭合路线并仅做必要未通过项。本次不申请用户技术审批。PR #71 draft，不合并或覆盖其他分支；远端写入权在记录后释放。

@@ -1,0 +1,31 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-CLOSE-APP-20261217",
+  "timestamp": "2026-12-17T02:41:59.227Z",
+  "task": "G2 closeout batch 1: archive actual desktop diagnostic execution",
+  "branch": "chatgpt/g2-app-integration-20261217",
+  "base_sha": "cdea7137c10106181b8b574461663c7b0607730d",
+  "issue": 61,
+  "pull_request": 71,
+  "status": "SCOPED_ACTUAL_PASS_ARCHIVE_CI_PENDING",
+  "summary": "CI #879 run 49960831941 SUCCESS on cdea7137c10106181b8b574461663c7b0607730d; application 17/17 PASS (including actual GUI invocation and prior A1/A2 UI), G1 schemas/governance/recovery/named attribution PASS, governance 30/30. Actual desktop project snapshot with registered B-r2 original SHA b0d1d9787763bc02966dd958c4c178f46a91b864f63fcd876a5af6bdaad20416 and explicit managed diagnostic hole CAD source SHA 86a1c8301abfeb6a1576aa42ba5174b88921bb160f1cfc674a3822a9dc07316f, B/44 net1180×580, one actual invocation, native 1.745s, 26 faces, 55 shared seams, 6.097361m², 2 native boundary entities, CAD delta/overlap/area error 0, four-way 0, source span and native reevaluation PASS, max chord error 0.009492888mm below unchanged 0.01mm candidate. G1 diagnostics completed and DXF readback with 55 seams PASS. 17 batch/child output hashes plus 2 input original asset hashes verified locally. Grade P0%, M93.854%, S6.146%, not target. Actual screenshot captured by offscreen GUI; runner lacks Chinese glyph font, no image editing, not representative of Windows UI text. Not formal 120m² or production/visual/installation acceptance. \n### 永久证据（实际原始运行，不重放）\n- development/records/G2-CHATGPT/G2-CLOSE-APP-real-evidence.zip — 881933 bytes, SHA-256 d0852fa90e899a4b2e3612aa509344dccaf89aedda194ec0ccb3cb0335d3234c, Git blob 6304763a02e73ee969de581badcc64682921bee4, CI artifact 17074011416，关联运行 commit cdea7137c10106181b8b574461663c7b0607730d；含 26 文件及全部原始项目、源 CAD、运行材料、报告、原生 CAD、实际截图。\n- development/records/G2-CHATGPT/G2-CLOSE-APP-actual-workspace.png — 95508 bytes, SHA-256 6786f085830cf3b968da82d5ba897e97817bc41dcef8200549fd839265804df6, Git blob 9c058afebc025a63b33c4abf96aac4fabf3d07de。\n- development/records/G2-CHATGPT/G2-CLOSE-APP-actual-network.dxf — 59504 bytes, SHA-256 9f41c4ed2c52e2f73e0d6cf20980bc32d20046544d5d08dec69c3a478d7e8ad1, Git blob 0af137ef45d61cf2ecfd98c6ea3037d485dbb88f。\n- development/records/G2-CHATGPT/G2-CLOSE-APP-actual-input.nssproj — 77890 bytes, SHA-256 655c5e06da971dbca6b8e007d96adea64ffae505c434b602c96ab53f4a09abb2, Git blob 64daddd3ace293b2f042ef75c4b13fd7eb146932。\n- development/records/G2-CHATGPT/G2-CLOSE-APP-batch-manifest.json — 1214 bytes, SHA-256 bb22b96f3d7267452abf1eb40232b0b9a8db2f8601092bc48dbe8c8481aca711, Git blob 865f15b1e7f55ecf6b317991435056fd28d2f35f。\n",
+  "files": [
+    "development/records/G2-CHATGPT/G2-CLOSE-APP.md",
+    "development/records/G2-CHATGPT/G2-CLOSE-APP-CI879-success.log",
+    "development/NEXT-ACTIONS.json",
+    "HANDOFF.md",
+    ".github/workflows/governance.yml",
+    "development/records/G2-CHATGPT/G2-CLOSE-APP-real-evidence.zip",
+    "development/records/G2-CHATGPT/G2-CLOSE-APP-actual-workspace.png",
+    "development/records/G2-CHATGPT/G2-CLOSE-APP-actual-network.dxf",
+    "development/records/G2-CHATGPT/G2-CLOSE-APP-actual-input.nssproj",
+    "development/records/G2-CHATGPT/G2-CLOSE-APP-batch-manifest.json",
+    "development/updates/G2-CLOSE-APP-Chat-20261217-ACTUAL-PASS.json"
+  ],
+  "validation": [
+    "CI #879 SUCCESS, 17/17 app and 30/30 governance; actual one native invocation",
+    "17 output hashes and 2 input asset hashes validated, ZIP CRC PASS; actual artifact and separately addressable CAD/screenshot/project/manifest Git blobs matched local git hash-object",
+    "Do not replay unchanged positive sample or G2 regression on evidence-only commit; governance integrity remains required."
+  ]
+}
