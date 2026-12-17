@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from hashlib import sha256
+import io
 import json
 from pathlib import Path
 import stat
@@ -8,6 +9,8 @@ import tempfile
 import unittest
 import warnings
 import zipfile
+
+from PIL import Image
 
 from nssproj_asset_bundle import (
     EXPECTED_DIRECTORY_MEMBERS,
@@ -47,6 +50,12 @@ class NSSProjectAssetBundleTests(unittest.TestCase):
         normalized_directory_collision: bool = False,
     ) -> tuple[Path, dict]:
         style_bytes = self.style_a_bytes if style_bytes is None else style_bytes
+        if style_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+            style_media_type = "image/png"
+        elif len(style_bytes) >= 12 and style_bytes[:4] == b"RIFF" and style_bytes[8:12] == b"WEBP":
+            style_media_type = "image/webp"
+        else:
+            style_media_type = "application/octet-stream"
         raw_by_id = {
             "SRC-CAD-001": cad_bytes,
             "SRC-STYLE-001": style_bytes,
@@ -70,7 +79,7 @@ class NSSProjectAssetBundleTests(unittest.TestCase):
                 "sha256": sha256(style_bytes).hexdigest(),
                 "byte_size": len(style_bytes),
                 "package_path": "source/references/style-reference.webp",
-                "media_type": "image/webp",
+                "media_type": style_media_type,
                 "provenance": "user-imported",
                 "immutable": True,
             },
@@ -250,7 +259,9 @@ class NSSProjectAssetBundleTests(unittest.TestCase):
             self.assertEqual(style["source_image_sha256"], sha256(self.style_a_bytes).hexdigest())
 
     def test_custom_unlearned_style_fails_closed(self):
-        custom_png = b"\x89PNG\r\n\x1a\ncustom-unlearned-image"
+        buffer = io.BytesIO()
+        Image.new("RGB", (1, 1), (30, 60, 90)).save(buffer, format="PNG")
+        custom_png = buffer.getvalue()
         path, _ = self._make_package(style_bytes=custom_png)
         with NSSProjectAssetBundle(path) as bundle:
             with self.assertRaises(NSSProjectAssetBundleError) as ctx:
@@ -272,6 +283,21 @@ class NSSProjectAssetBundleTests(unittest.TestCase):
             with NSSProjectAssetBundle(path):
                 pass
         self.assertEqual(ctx.exception.code, "PROJECT_MANIFEST_ASSET_INVENTORY_MISMATCH")
+
+
+    def test_style_media_type_mismatch_is_rejected(self):
+        buffer = io.BytesIO()
+        Image.new("RGB", (1, 1), (10, 20, 30)).save(buffer, format="PNG")
+        png_bytes = buffer.getvalue()
+
+        def mutate(project):
+            project["source_assets"]["SRC-STYLE-001"]["media_type"] = "image/webp"
+
+        path, _ = self._make_package(style_bytes=png_bytes, project_mutator=mutate)
+        with self.assertRaises(NSSProjectAssetBundleError) as ctx:
+            with NSSProjectAssetBundle(path):
+                pass
+        self.assertEqual(ctx.exception.code, "ASSET_MEDIA_TYPE_MISMATCH")
 
     def test_duplicate_zip_members_are_rejected(self):
         path, _ = self._make_package(duplicate_manifest=True)

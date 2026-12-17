@@ -54,7 +54,7 @@ Added:
 
 ## 3. Focused tests
 
-14 tests cover:
+15 tests cover:
 1. Valid .nssproj package builds a pinned resolver root and resolves exact CAD bytes.
 2. Exact repository A reference image maps to frozen G0 style A, not the APP random profile ID.
 3. Custom/unlearned style image fails closed.
@@ -69,6 +69,7 @@ Added:
 12. Package QA/Mock engine claims remain untrusted.
 13. Journal/project snapshot mismatch rejection.
 14. Temporary asset root is removed after context exit.
+15. A PNG whose declared media type incorrectly says WebP is rejected.
 
 The CAD bytes are a minimal package-integrity fixture, not a production geometry sample. The style image used in the positive mapping test is the exact repository A original. No geometry generation is run.
 
@@ -86,3 +87,8 @@ The CAD bytes are a minimal package-integrity fixture, not a production geometry
 Focused tests and current-head Governance CI are pending. Do not mark G2-21 PASS until package tests, G2 suite, schema, governance, recovery and attribution checks pass.
 
 Overall G2 production remains **NOT VERIFIED / BLOCKED**; G3 remains **BLOCKED**.
+
+
+## 6. CI fixture correction
+
+First CI attempt #864 (`49941940236`) stopped in the G2 test step. The custom-style negative test supplied PNG bytes but the fixture metadata declared `image/webp`; the bridge correctly rejected the inconsistent file signature/media type with `ASSET_MEDIA_TYPE_MISMATCH` before reaching the expected unlearned-style profile check. This was a test fixture defect, not a package reader defect. The fixture now creates a real 1×1 PNG and declares `image/png`; an additional dedicated negative test preserves the media-type mismatch hard gate. Focused test count is now 15. Follow-up CI is pending.
