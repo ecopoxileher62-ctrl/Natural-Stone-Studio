@@ -67,6 +67,62 @@ def _verify_g0_compatibility(source_path: Path, boundary: dict):
         "note":"G0 outline is a coarse native-domain scaffold; source mappings are independently re-evaluated by source_cad_ingestion and the result mapper."}
 
 
+def _require_managed_diagnostic_scope(plan, payload):
+    """Reject constraints that the frozen diagnostic command does not enforce."""
+    if plan["diagnostic_only"] is not True or plan["style_profile"]["style_key"]!=FIXED_STYLE or int(plan["seed"])!=FIXED_SEED or tuple(map(float,plan["net_stock_mm"]))!=tuple(FIXED_NET_MM):
+        raise G0GenerationRuntimeError("G2_17_DIAGNOSTIC_SCOPE_REJECTED","G2-17 permits diagnostic style A, seed 43, frozen-density count and 1170x570 net only; no retry.",{"generator_invoked":False,"generator_invocation_count":0})
+    params = payload["parameters"]
+    fabrication = payload["fabrication"]
+    unsupported = []
+    if params["joint_width_mm"] != 0:
+        unsupported.append("joint_width_mm")
+    if params["grade_control_mode"] != "style_priority":
+        unsupported.append("grade_control_mode")
+    if params.get("style_strength") is not None:
+        unsupported.append("style_strength")
+    if params.get("boundary_reorganization", "balanced") != "balanced":
+        unsupported.append("boundary_reorganization")
+    unsupported.extend("stone_limits." + key for key, value in fabrication["stone_limits"].items() if value is not None)
+    if fabrication.get("process_policy_version") is not None:
+        unsupported.append("process_policy_version")
+    for spec in fabrication["stock_specs"]:
+        if spec.get("allow_rotation", True) is not True:
+            unsupported.append("stock_specs.allow_rotation")
+    if unsupported:
+        raise G0GenerationRuntimeError(
+            "G0_DIAGNOSTIC_OPTIONS_UNSUPPORTED",
+            "The frozen diagnostic generator cannot enforce the requested options.",
+            {"unsupported_options": sorted(set(unsupported)),
+             "generator_invoked": False, "generator_invocation_count": 0},
+        )
+
+
+def preflight_managed_g0_generation(request, *, asset_resolver):
+    """Check diagnostic admission and native compatibility, without G0 execution."""
+    if asset_resolver is None:
+        raise G0GenerationRuntimeError("MANAGED_SOURCE_RESOLVER_REQUIRED", "Trusted managed resolver required.", {"generator_invoked": False, "generator_invocation_count": 0})
+    payload = request["payload"]
+    boundary = payload["boundary"]
+    try:
+        plan = plan_g0_execution(request, source_asset_resolver=asset_resolver)
+        _require_managed_diagnostic_scope(plan, payload)
+        _, raw = read_source_asset_bytes(boundary["source_asset_sha256"].lower(), asset_resolver=asset_resolver)
+        source_check = verify_source_boundary_payload(raw, _validation_payload(request))
+        with tempfile.TemporaryDirectory(prefix="nss-g2-preflight-") as directory:
+            path = Path(directory) / "source.dxf"
+            path.write_bytes(raw)
+            compatibility = _verify_g0_compatibility(path, boundary)
+    except (G0ExecutionPlanError, SourceCadIngestionError, G0GenerationRuntimeError, ValueError, OSError) as exc:
+        details = dict(getattr(exc, "details", {}) or {})
+        details.update({"generator_invoked": False, "generator_invocation_count": 0})
+        raise G0GenerationRuntimeError(getattr(exc, "code", "G0_PREFLIGHT_FAILED"), str(exc), details) from exc
+    return {"diagnostic_admission": "PASS", "production_ready": False,
+            "generator_invoked": False, "generator_invocation_count": 0,
+            "request_sha256": request["request_sha256"], "plan": plan,
+            "source_verification": source_check, "compatibility": compatibility,
+            "fabrication_verification": "NOT VERIFIED"}
+
+
 def _output_root():
     value=os.environ.get(OUTPUT_ENV)
     if value:
@@ -84,8 +140,7 @@ def execute_managed_g0_generation(request:dict,job_id:str,*,asset_resolver:Any|N
     try: plan=plan_g0_execution(request,source_asset_resolver=asset_resolver)
     except G0ExecutionPlanError as exc:
         raise G0GenerationRuntimeError(exc.code,str(exc),{"generator_invoked":False,"generator_invocation_count":0,"source_sha256":source_sha}) from exc
-    if plan["diagnostic_only"] is not True or plan["style_profile"]["style_key"]!=FIXED_STYLE or int(plan["seed"])!=FIXED_SEED or tuple(map(float,plan["net_stock_mm"]))!=tuple(FIXED_NET_MM):
-        raise G0GenerationRuntimeError("G2_17_DIAGNOSTIC_SCOPE_REJECTED","G2-17 permits diagnostic style A, seed 43, frozen-density count and 1170x570 net only; no retry.",{"generator_invoked":False,"generator_invocation_count":0})
+    _require_managed_diagnostic_scope(plan, payload)
     try: source_meta,source_bytes=read_source_asset_bytes(source_sha,asset_resolver=asset_resolver)
     except G0ExecutionPlanError as exc:
         raise G0GenerationRuntimeError(exc.code,str(exc),{"generator_invoked":False,"generator_invocation_count":0}) from exc

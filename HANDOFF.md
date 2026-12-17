@@ -1,4 +1,4 @@
-> **当前唯一接续（2026-12-17）**：G0/G1冻结PASS。G2由ChatGPT/Chat直接负责，活动Draft PR #70，分支 `chatgpt/g2-core-20261216-r2`。G2-20 worker process adapter 已由CI #862 PASS（180 tests / 93.124s / 14 skips），常规CI已停止重复执行已封存的G2-11/G2-17正向one-shot；G2-12边界诊断继续。当前执行G2-22：将已验证项目包映射为严格G1请求并通过worker验证原生CAD边界/来源区间。G2-21已PASS（CI #865：195 tests / 114.650s / 14 skips，15项专项测试全过）。此前执行G2-21：严格读取APP-01 `.nssproj` 项目包并转换为G2 manifest-pinned asset bundle。APP-01 A1+A2源码在独立未合并分支 `app/APP-01-a1-a2` / PR #66，Engine Port仍为Mock且审查指出保存/恢复缺陷；G2只读引用，不写该分支。G2生产仍NOT VERIFIED：seed23原始CAD/同批manifest、真实厂家规格证据、可信生产资产配置、九项生产容差批准未齐；G3 BLOCKED。
+> **当前唯一接续（2026-12-17）**：G0/G1冻结PASS；G2由ChatGPT/Chat直接负责，Draft PR #70；G2-22 CI #867 PASS（204项，190通过/14跳过），已关闭诊断请求桥接。G2-23已提交生成能力预检和未支持参数拦截，等待CI。生产NOT VERIFIED，G3 BLOCKED；不写APP-01分支、不重复G0 one-shot。
 
 # 当前交接入口
 
@@ -381,3 +381,6 @@ Next: G2-13 production evidence closure. Build a source-backed precision evidenc
 
 
 G2-22 implementation submitted: project_g1_request_adapter.py and nine focused tests; CI pending. See development/records/G2-CHATGPT/G2-22-PROJECT-G1-REQUEST-ADAPTER.md. No production release.
+
+
+G2-23: development/records/G2-CHATGPT/G2-23-MANAGED-GENERATION-ADMISSION.md; CI pending. No production release.

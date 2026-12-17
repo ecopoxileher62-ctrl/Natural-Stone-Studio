@@ -300,9 +300,9 @@
       "issue": 61,
       "priority": 1,
       "gate": "G2",
-      "status": "IN PROGRESS",
+      "status": "DONE",
       "title": "APP-01 project → strict G1 generation request and G2 worker adapter",
-      "owner_note": "ChatGPT / Chat owns this task. Use the G2-21 NSSProjectAssetBundle as the only source of CAD/style asset bytes and host manifest pin. Implement a strict G2-side request builder that maps APP-01 project, boundaries, regions, style entries and StockSpec metadata into the current G1 generation-request schema. Project/boundary/region IDs must be deterministic UUIDs; use units/transforms exactly, do not silently assume units. Derive source_asset_sha256 from the verified bundle; build native source entity/span mappings from the actual DXF via native_boundary_runtime, never fabricate mappings from project rings. Use frozen A-E profile mapping from G2-21; custom styles fail closed. Map stock dimensions only for diagnostic request shape; supplier evidence remains NOT VERIFIED and production blocker must survive. Validate with G1 schema and call G2WorkerProcessAdapter for native boundary validation plus production-request negative fail-closed test. Do not run positive G0 generation, do not regenerate ABCDE, do not approve tolerances, and do not write APP-01 branch.\nImplementation submitted: project_g1_request_adapter.py plus nine tests. Exact native DXF, explicit transform and units; preview agreement, deterministic IDs, stock metadata only, real boundary worker and negative production path. CI pending; multi-outer original DXF and coarse incompatible previews explicitly reject.",
+      "owner_note": "ChatGPT / Chat owns this task. Use the G2-21 NSSProjectAssetBundle as the only source of CAD/style asset bytes and host manifest pin. Implement a strict G2-side request builder that maps APP-01 project, boundaries, regions, style entries and StockSpec metadata into the current G1 generation-request schema. Project/boundary/region IDs must be deterministic UUIDs; use units/transforms exactly, do not silently assume units. Derive source_asset_sha256 from the verified bundle; build native source entity/span mappings from the actual DXF via native_boundary_runtime, never fabricate mappings from project rings. Use frozen A-E profile mapping from G2-21; custom styles fail closed. Map stock dimensions only for diagnostic request shape; supplier evidence remains NOT VERIFIED and production blocker must survive. Validate with G1 schema and call G2WorkerProcessAdapter for native boundary validation plus production-request negative fail-closed test. Do not run positive G0 generation, do not regenerate ABCDE, do not approve tolerances, and do not write APP-01 branch.\nImplementation submitted: project_g1_request_adapter.py plus nine tests. Exact native DXF, explicit transform and units; preview agreement, deterministic IDs, stock metadata only, real boundary worker and negative production path. CI pending; multi-outer original DXF and coarse incompatible previews explicitly reject.\nClosure: CI #867 (49944810051) SUCCESS at f5b4a34372e5fc12b6758f2e4129613242e7bd7a, 204 tests / 190 pass / 14 planned skips, all nine focused tests PASS, governance 30/30, schema/recovery/attribution PASS. Diagnostic request mapping and native boundary verification only; not general generation.",
       "inputs": [
         "research/g2_chatgpt/nssproj_asset_bundle.py",
         "research/g2_chatgpt/g2_worker_process_adapter.py",
@@ -314,6 +314,21 @@
         "research/g2_chatgpt/test_project_g1_request_adapter.py"
       ],
       "done_when": "A deterministic project→G1 request adapter maps verified .nssproj metadata and asset references into a schema-valid request. CAD SHA and resolver pin come only from G2-21 bundle. Boundary IDs and geometry transforms are deterministic and unit-explicit; native source entities/spans are derived from original DXF bytes and validated by native_boundary_runtime, never synthesized. Built-in A-E profile mapping is exact; custom styles reject. Stock specs are mapped only as unverified diagnostic metadata; SUPPLIER_DOCUMENT_NOT_VERIFIED and missing approved tolerance policy remain blocking. Focused tests prove request schema, source-span provenance, worker validate_boundary call, and production generate negative rejection before G0. No positive G0 invocation, no ABCDE, no tolerance approval, no APP-01 write; current-head CI passes."
+    },
+    {
+      "id": "G2-23-MANAGED-GENERATION-ADMISSION",
+      "issue": 61,
+      "priority": 1,
+      "gate": "G2",
+      "status": "IN PROGRESS",
+      "title": "真实生成能力预检及未支持参数拦截",
+      "owner_note": "ChatGPT / Chat. Share actual G2-17 limited diagnostic admission between preflight and execution; verify real CAD compatibility without G0; reject unsupported execution constraints rather than ignoring them. No frozen edits, positive generation or APP branch writes. Four focused tests (six option subcases); one routine CI, no repeated experiments.",
+      "inputs": [
+        "research/g2_chatgpt/managed_g0_generation_runtime.py",
+        "research/g2_chatgpt/project_g1_request_adapter.py",
+        "research/g2_chatgpt/test_managed_generation_admission.py"
+      ],
+      "done_when": "Shared limited admission check; unsupported options reject before G0 with explicit list and zero calls; native compatibility preflight on archived-shaped input passes; production remains closed; CI passes."
     }
   ]
 }

@@ -209,3 +209,11 @@ def validate_project_boundary(bundle, requests):
     """Run the real worker, pinned to the open verified project asset bundle."""
     adapter = G2WorkerProcessAdapter(asset_root=bundle.asset_root, asset_manifest_sha256=bundle.manifest_sha256)
     return adapter.validate_boundary(requests["boundary_request"])
+
+
+def preflight_project_generation(bundle, requests):
+    """Check real G0 compatibility without invoking the paving generator."""
+    from managed_g0_generation_runtime import preflight_managed_g0_generation
+    return preflight_managed_g0_generation(
+        requests["generation_request"], asset_resolver=bundle.asset_resolver()
+    )

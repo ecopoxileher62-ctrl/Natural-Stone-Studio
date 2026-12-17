@@ -1,0 +1,27 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "Chat",
+  "session_id": "G2-23-CHAT-20261217",
+  "timestamp": "2026-12-17T01:00:30.167Z",
+  "task": "Close G2-22 and implement G2-23 actual managed diagnostic admission",
+  "branch": "chatgpt/g2-core-20261216-r2",
+  "base_sha": "f5b4a34372e5fc12b6758f2e4129613242e7bd7a",
+  "issue": 61,
+  "pull_request": 70,
+  "status": "IMPLEMENTED_CI_PENDING",
+  "summary": "Shared limited runtime admission, dry source/native compatibility preflight, unsupported parameter guards and focused tests; no frozen edits.",
+  "files": [
+    "research/g2_chatgpt/managed_g0_generation_runtime.py",
+    "research/g2_chatgpt/project_g1_request_adapter.py",
+    "research/g2_chatgpt/test_managed_generation_admission.py",
+    "development/NEXT-ACTIONS.json",
+    "HANDOFF.md",
+    "development/records/G2-CHATGPT/G2-22-PROJECT-G1-REQUEST-ADAPTER.md",
+    "development/records/G2-CHATGPT/G2-23-MANAGED-GENERATION-ADMISSION.md",
+    "development/updates/G2-23-Chat-20261217-MANAGED-ADMISSION.json"
+  ],
+  "validation": [
+    "G2-22 CI #867 SUCCESS (204 tests, 14 planned skips); nine focused tests PASS.",
+    "G2-23 new CI pending. No positive G0 execution in new tests. Production remains NOT VERIFIED."
+  ]
+}
