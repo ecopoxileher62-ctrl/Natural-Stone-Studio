@@ -8,6 +8,21 @@ from stone_limit_worker import LIVE
 import planar_speed as fast
 
 
+def load_tests(loader, tests, pattern):
+    # Discovery may have imported another generation of the grading code.
+    # The frozen engine explicitly requires a clean interpreter.
+    if __name__ == "__main__":
+        return tests
+    import subprocess
+
+    def run_isolated():
+        result = subprocess.run([sys.executable, __file__, "-v"], capture_output=True,
+                                text=True, timeout=120)
+        if result.returncode:
+            raise AssertionError(result.stdout + result.stderr)
+    return unittest.TestSuite([unittest.FunctionTestCase(run_isolated)])
+
+
 class EquivalenceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
