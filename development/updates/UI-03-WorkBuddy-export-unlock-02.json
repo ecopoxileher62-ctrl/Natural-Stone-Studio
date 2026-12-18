@@ -1,0 +1,29 @@
+{
+  "timestamp": "2026-12-18T11:30:00+08:00",
+  "session_id": "aac542ab-cc37-4213-a54c-37893209dd12",
+  "branch": "workbuddy/fix-export-unlock-20261218",
+  "summary": "UI-03 #91 batch 2: publish the 0.2.1 trial package and the 0.2.0 patch as Release assets, and record the before/after evidence taken on the real 0.2.0 release package.",
+  "endpoint": "WorkBuddy Desktop Windows",
+  "validation": [
+    "Official v0.2.0-trial package downloaded from the repository Release: 233022821 bytes, SHA-256 7f0d3a76ed3d814c3427cefa70041c82f21f85fd005d5f7e82d16e5c07ea0697, identical to the value registered in the repository.",
+    "Before the patch, inside the untouched 0.2.0 package with its own interpreter: export button disabled, result line reads 禁止导出, export_plan raised 分缝仍有偏差，已拦截导出.",
+    "After overwriting the patch, same machine and same data: export button enabled, result line reads 可导出，请自行确认, export succeeded with 52 faces / 118 seams and 2 deviations reported as warnings, DXF readback units 4 mm with 52 texts.",
+    "Build of the 0.2.1 package: 7534 files / 561044731 bytes; the package verifies itself against the frozen A-1.0 lock and its own interpreter runs the smoke check with status PASS.",
+    "Release v0.2.1-trial created with two assets. Both assets were downloaded again from the remote URLs: Natural-Stone-Studio-0.2.1-trial.zip 212460804 bytes SHA-256 41a4fbaa...a9bf MATCH, UI03-export-unlock-patch.zip 12825 bytes SHA-256 5862519b...38ee MATCH.",
+    "python tools/verify_attribution.py --base 914ec7b0fb0d1c5fcf735ea78a2b7de1fc652320 : PASS."
+  ],
+  "author_name": "WorkBuddy",
+  "task": "UI-03",
+  "issue": 91,
+  "bug_origin": "同一批次的前一半，见 development/updates/UI-03-WorkBuddy-export-unlock.json。本批只补交付证据与发布资产，未再改产品代码。",
+  "base_sha": "f63273b98dbb4f3504a82b7dccb25e5362e5ddca",
+  "files": [
+    "development/records/UI-03-export-unlock/README.md",
+    "development/records/UI-03-export-unlock/package-verification.log",
+    "development/records/UI-03-export-unlock/patched-0.2.0-workspace.png",
+    "development/updates/UI-03-WorkBuddy-export-unlock-02.json",
+    "CHANGELOG.md",
+    "HANDOFF.md",
+    "TASK-BOARD.md"
+  ]
+}

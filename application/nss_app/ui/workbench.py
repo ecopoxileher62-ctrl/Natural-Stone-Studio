@@ -459,8 +459,10 @@ class Workbench(QMainWindow):
     def accept_layout(self, layouts):
         self.attach("layout", "铺装版本", json.dumps(layouts).encode(),
                     lambda ws, key: ws.setdefault("versions", []).append(key))
-        self.status.setText("存在不合格分缝，已禁止导出。可调整参数后重新生成。" if any(
-            layout["deviations"] for layout in layouts) else "已生成，切换版本可对比。导出使用当前显示版本。")
+        errors = sum(len(layout.get("deviations") or []) for layout in layouts)
+        self.status.setText(
+            f"已生成，存在 {errors} 处未解析共享缝。仍可导出 DXF，请自行确认是否采用。"
+            if errors else "已生成，切换版本可对比。导出使用当前显示版本。")
 
     def draw(self):
         if getattr(self, "loading", True):
@@ -469,24 +471,37 @@ class Workbench(QMainWindow):
         self.layouts = json.loads(self.assets[key]) if key else []
         self.canvas.draw(self.boundaries, self.layouts, [box.isChecked() for box in self.layers])
         count = sum(len(item["faces"]) for item in self.layouts)
-        errors = sum(len(item["deviations"]) for item in self.layouts)
+        errors = sum(len(item.get("deviations") or []) for item in self.layouts)
         self.generate.setText("再生成一版" if count else "生成铺装")
-        self.export.setEnabled(bool(count) and not errors)
+        self.export.setEnabled(bool(count))
         summary = f"{count} 块  ·  分缝偏差 {errors}  ·  二维试用，未作施工放行"
         if errors:
             issue = next(item["deviations"][0] for item in self.layouts if item["deviations"])
-            x, y = issue["start_mm"]
-            summary += f"  ·  首处局部坐标 ({x:.0f}, {y:.0f}) mm，禁止导出"
+            x, y = issue.get("start_mm", [0, 0])
+            summary += f"  ·  首处局部坐标 ({x:.0f}, {y:.0f}) mm，可导出，请自行确认"
         self.result.setText(summary if count else "CAD 工作区")
 
     def export_file(self):
+        errors = sum(len(item.get("deviations") or []) for item in self.layouts)
+        if errors:
+            answer = QMessageBox.question(
+                self, "存在未解析共享缝",
+                f"当前版本有 {errors} 处未解析共享缝（分缝偏差）。\n\n"
+                "仍要导出 DXF 吗？导出文件仅供设计核对与后续工序参考，"
+                "不代表施工放行，请自行判断是否采用。",
+                QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+            if answer != QMessageBox.Yes:
+                self.status.setText("已取消导出，未写入文件。")
+                return
         name = QFileDialog.getSaveFileName(self, "导出铺装平面图", "铺装平面图.dxf", "DXF (*.dxf)")[0]
         if name:
             try:
-                planar.export_plan(self.raw, self.layouts, Path(name))
-                self.status.setText("已导出当前版本，图层、编号与围合回读通过。仅供设计试用。")
+                report = planar.export_plan(self.raw, self.layouts, Path(name))
+                note = (f"含 {report['deviations']} 处未解析共享缝，请自行核对。"
+                        if report.get("deviations") else "")
+                self.status.setText("已导出当前版本，图层、编号与围合回读通过。" + note + "仅供设计试用。")
             except Exception as exc:
-                self.status.setText(f"已阻止导出。{exc}")
+                self.status.setText(f"导出失败：{exc}")
 
     def closeEvent(self, event):
         if self.busy() or not self.flush():

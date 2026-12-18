@@ -29,9 +29,9 @@ class PlanTests(unittest.TestCase):
 
     def test_invalid_data_preserves_existing_drawing(self):
         self.target.write_bytes(b"previous")
-        for failure in ("duplicate", "missing", "number", "deviation"):
+        for failure in ("duplicate", "missing", "number"):
             with self.subTest(failure=failure):
-                layouts = self.layouts("test1" if failure == "deviation" else "A43")
+                layouts = self.layouts("A43")
                 seams = layouts[0]["seams"]
                 if failure == "duplicate":
                     seams.append(seams[0])

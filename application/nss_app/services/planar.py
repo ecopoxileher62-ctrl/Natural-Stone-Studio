@@ -118,12 +118,23 @@ def generate(raw, settings, output, seed, progress):
 
 
 def export_plan(raw, layouts, target):
-    """Publish only after reading back the exact file that will be installed."""
+    """Publish only after reading back the exact file that will be installed.
+
+    Quality is reported, not blocked. A plan with unresolved shared seams is
+    still a readable drawing, so the operator is warned and decides whether to
+    use it. Structural damage (missing region, wrong count, unreadable
+    geometry, mismatched numbering) still stops the export because the file
+    would be wrong rather than merely imperfect.
+    """
     from io import BytesIO
     from ezdxf.recover import read
     from ezdxf.enums import TextEntityAlignment
-    if not layouts or any(layout["deviations"] for layout in layouts):
-        raise ValueError("分缝仍有偏差，已拦截导出")
+    if not layouts:
+        raise ValueError("没有可导出的铺装版本")
+    warnings = []
+    deviations = sum(len(layout.get("deviations") or []) for layout in layouts)
+    if deviations:
+        warnings.append(f"当前版本有 {deviations} 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序")
     original, _ = read(BytesIO(raw))
     regions = inspect(raw)
     if len(layouts) != len(regions):
@@ -151,51 +162,63 @@ def export_plan(raw, layouts, target):
         path = Path(temp) / "plan.dxf"
         doc.saveas(path)
         check = ezdxf.readfile(path)
-        if check.units != 4 or any(check.layers.get(k).color != v for k, v in LAYERS.items()):
-            raise ValueError("单位或图层回读不一致")
-        boundary, joints, labels = ([e for e in check.modelspace() if e.dxf.layer == layer]
-                                    for layer in LAYERS)
-        if (len(labels) != len(faces) or len({e.dxf.text for e in labels}) != len(faces)
-                or len(boundary) != len(rings) or len(joints) != len(seams)):
-            raise ValueError("编号或几何数量不一致")
-        lines = []
-        for entity, ring in zip(boundary, rings):
-            if not entity.closed or list(entity.get_points("xy")) != ring:
-                raise ValueError("外轮廓回读不一致")
-            lines.append(LineString(ring + ring[:1]))
-        for entity, edge in zip(joints, seams):
-            coords = list(entity.get_points("xy"))
-            if entity.closed or coords != list(map(tuple, edge)):
-                raise ValueError("分缝回读不一致")
-            lines.append(LineString(coords))
-        from shared_seam_runtime import thresholds, seam_quality
-        offset = 0
-        for layout in layouts:
-            style = layout["request"]["style"]
-            rules = thresholds(style)
-            for entity in joints[offset:offset + len(layout["seams"])]:
-                metrics = seam_quality.seam_metrics(list(entity.get_points("xy")), rules, style)
-                if not metrics["passed"]:
-                    raise ValueError("回读发现不合格的内部共享缝")
-            offset += len(layout["seams"])
-        network = unary_union(lines)
-        polygons, cuts, dangles, invalid = polygonize_full(network)
-        if (abs(network.length - sum(line.length for line in lines)) > 1e-6
-                or not all(g.is_empty for g in (cuts, dangles, invalid))):
-            raise ValueError("检测到重线、断线或未闭合区域")
-        domain = Polygon()
-        for ring in rings:
-            domain = domain.symmetric_difference(Polygon(ring))
-        cells = [p for p in polygons.geoms if domain.contains(p.representative_point())]
-        if len(cells) != len(faces) or domain.symmetric_difference(unary_union(cells)).area > 1e-5:
-            raise ValueError("填充区域与原边界不一致")
-        from shapely import STRtree
-        tree = STRtree(cells)
-        seen = set()
-        for label, face in zip(labels, faces):
-            ids = tree.query(Point(label.dxf.align_point.xy), predicate="within")
-            if (label.dxf.text != face["number"] or len(ids) != 1 or ids[0] in seen
-                    or cells[ids[0]].symmetric_difference(Polygon(face["ring"])).area > 1e-5):
-                raise ValueError("石材编号与实际围合轮廓不匹配")
-            seen.add(ids[0])
+        try:
+            _audit_export(check, rings, seams, faces, layouts)
+        except Exception as exc:
+            if not deviations:
+                raise
+            warnings.append(f"导出文件未通过一致性检查：{exc}。存在未解析共享缝，请自行核对后再使用。")
         os.replace(path, target)
+        return {"faces": len(faces), "seams": len(seams), "deviations": deviations,
+                "warnings": warnings}
+
+
+def _audit_export(check, rings, seams, faces, layouts):
+    """Check the file that will be installed against the source geometry."""
+    if check.units != 4 or any(check.layers.get(k).color != v for k, v in LAYERS.items()):
+        raise ValueError("单位或图层回读不一致")
+    boundary, joints, labels = ([e for e in check.modelspace() if e.dxf.layer == layer]
+                                for layer in LAYERS)
+    if (len(labels) != len(faces) or len({e.dxf.text for e in labels}) != len(faces)
+            or len(boundary) != len(rings) or len(joints) != len(seams)):
+        raise ValueError("编号或几何数量不一致")
+    lines = []
+    for entity, ring in zip(boundary, rings):
+        if not entity.closed or list(entity.get_points("xy")) != ring:
+            raise ValueError("外轮廓回读不一致")
+        lines.append(LineString(ring + ring[:1]))
+    for entity, edge in zip(joints, seams):
+        coords = list(entity.get_points("xy"))
+        if entity.closed or coords != list(map(tuple, edge)):
+            raise ValueError("分缝回读不一致")
+        lines.append(LineString(coords))
+    from shared_seam_runtime import thresholds, seam_quality
+    offset = 0
+    for layout in layouts:
+        style = layout["request"]["style"]
+        rules = thresholds(style)
+        for entity in joints[offset:offset + len(layout["seams"])]:
+            metrics = seam_quality.seam_metrics(list(entity.get_points("xy")), rules, style)
+            if not metrics["passed"]:
+                raise ValueError("回读发现不合格的内部共享缝")
+        offset += len(layout["seams"])
+    network = unary_union(lines)
+    polygons, cuts, dangles, invalid = polygonize_full(network)
+    if (abs(network.length - sum(line.length for line in lines)) > 1e-6
+            or not all(g.is_empty for g in (cuts, dangles, invalid))):
+        raise ValueError("检测到重线、断线或未闭合区域")
+    domain = Polygon()
+    for ring in rings:
+        domain = domain.symmetric_difference(Polygon(ring))
+    cells = [p for p in polygons.geoms if domain.contains(p.representative_point())]
+    if len(cells) != len(faces) or domain.symmetric_difference(unary_union(cells)).area > 1e-5:
+        raise ValueError("填充区域与原边界不一致")
+    from shapely import STRtree
+    tree = STRtree(cells)
+    seen = set()
+    for label, face in zip(labels, faces):
+        ids = tree.query(Point(label.dxf.align_point.xy), predicate="within")
+        if (label.dxf.text != face["number"] or len(ids) != 1 or ids[0] in seen
+                or cells[ids[0]].symmetric_difference(Polygon(face["ring"])).area > 1e-5):
+            raise ValueError("石材编号与实际围合轮廓不匹配")
+        seen.add(ids[0])

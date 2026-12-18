@@ -1,0 +1,42 @@
+test_ambiguous_units_require_explicit_choice (tests.application.test_cad.CadImportTests.test_ambiguous_units_require_explicit_choice) ... ok
+test_open_ring_is_blocking (tests.application.test_cad.CadImportTests.test_open_ring_is_blocking) ... ok
+test_two_regions_holes_obstacles_and_unit_conversion (tests.application.test_cad.CadImportTests.test_two_regions_holes_obstacles_and_unit_conversion) ... ok
+test_canonicalization_identity_is_disclosed (tests.application.test_engine_port.EnginePortTests.test_canonicalization_identity_is_disclosed) ... ok
+test_mock_never_claims_real_results (tests.application.test_engine_port.EnginePortTests.test_mock_never_claims_real_results) ... ok
+test_request_digest_binding (tests.application.test_engine_port.EnginePortTests.test_request_digest_binding) ... ok
+test_button_stays_enabled_with_deviations (tests.application.test_export_unlock.ExportButtonTests.test_button_stays_enabled_with_deviations) ... ok
+test_broken_geometry_is_still_refused (tests.application.test_export_unlock.ExportUnlockTests.test_broken_geometry_is_still_refused) ... D:\WorkBuddy\2026-12-18-10-29-42\Natural-Stone-Studio\development\records\NSS-NATURAL-SEAM-QUALITY-001\seam_quality.py:124: DeprecationWarning: Arrays of 2-dimensional vectors are deprecated. Use arrays of 3-dimensional vectors instead. (deprecated in NumPy 2.0)
+  drift = abs(float(np.cross(p[k + 1] - reference, direction)))
+ok
+test_clean_plan_exports_without_warnings (tests.application.test_export_unlock.ExportUnlockTests.test_clean_plan_exports_without_warnings) ... D:\WorkBuddy\2026-12-18-10-29-42\Natural-Stone-Studio\development\records\NSS-NATURAL-SEAM-QUALITY-001\seam_quality.py:124: DeprecationWarning: Arrays of 2-dimensional vectors are deprecated. Use arrays of 3-dimensional vectors instead. (deprecated in NumPy 2.0)
+  drift = abs(float(np.cross(p[k + 1] - reference, direction)))
+ok
+test_deviated_plan_still_exports_and_reports (tests.application.test_export_unlock.ExportUnlockTests.test_deviated_plan_still_exports_and_reports) ... D:\WorkBuddy\2026-12-18-10-29-42\Natural-Stone-Studio\development\records\NSS-NATURAL-SEAM-QUALITY-001\seam_quality.py:124: DeprecationWarning: Arrays of 2-dimensional vectors are deprecated. Use arrays of 3-dimensional vectors instead. (deprecated in NumPy 2.0)
+  drift = abs(float(np.cross(p[k + 1] - reference, direction)))
+ok
+test_empty_plan_is_refused (tests.application.test_export_unlock.ExportUnlockTests.test_empty_plan_is_refused) ... ok
+test_unitless_closed_loop_and_repeated_endpoint (tests.application.test_import88.ImportTests.test_unitless_closed_loop_and_repeated_endpoint) ... ok
+test_autosave_recovery_checkpoint (tests.application.test_project.ProjectPersistenceTests.test_autosave_recovery_checkpoint) ... ok
+test_autosave_retains_new_original_asset (tests.application.test_project.ProjectPersistenceTests.test_autosave_retains_new_original_asset) ... ok
+test_command_undo_redo_and_version_rollback (tests.application.test_project.ProjectPersistenceTests.test_command_undo_redo_and_version_rollback) ... ok
+test_failed_final_replace_preserves_committed_project (tests.application.test_project.ProjectPersistenceTests.test_failed_final_replace_preserves_committed_project) ... ok
+test_nssproj_roundtrip_and_backup (tests.application.test_project.ProjectPersistenceTests.test_nssproj_roundtrip_and_backup) ... ok
+test_original_asset_mutation_is_rejected (tests.application.test_project.ProjectPersistenceTests.test_original_asset_mutation_is_rejected) ... ok
+test_project_to_actual_cad (tests.application.test_real_generation.RealGenerationTests.test_project_to_actual_cad) ... skipped 'real generation is a bounded, explicit experiment'
+test_missing_vendor_data_never_becomes_pass (tests.application.test_styles_stock.StockInputTests.test_missing_vendor_data_never_becomes_pass) ... ok
+test_add_original_duplicate_rejection_and_archive (tests.application.test_styles_stock.StyleLibraryTests.test_add_original_duplicate_rejection_and_archive) ... ok
+test_registered_originals_are_byte_verified (tests.application.test_styles_stock.StyleLibraryTests.test_registered_originals_are_byte_verified) ... ok
+test_actual_plan (tests.application.test_ui02.PlanTests.test_actual_plan) ... D:\WorkBuddy\2026-12-18-10-29-42\Natural-Stone-Studio\development\records\NSS-NATURAL-SEAM-QUALITY-001\seam_quality.py:124: DeprecationWarning: Arrays of 2-dimensional vectors are deprecated. Use arrays of 3-dimensional vectors instead. (deprecated in NumPy 2.0)
+  drift = abs(float(np.cross(p[k + 1] - reference, direction)))
+ok
+test_invalid_data_preserves_existing_drawing (tests.application.test_ui02.PlanTests.test_invalid_data_preserves_existing_drawing) ... D:\WorkBuddy\2026-12-18-10-29-42\Natural-Stone-Studio\development\records\NSS-NATURAL-SEAM-QUALITY-001\seam_quality.py:124: DeprecationWarning: Arrays of 2-dimensional vectors are deprecated. Use arrays of 3-dimensional vectors instead. (deprecated in NumPy 2.0)
+  drift = abs(float(np.cross(p[k + 1] - reference, direction)))
+D:\WorkBuddy\2026-12-18-10-29-42\Natural-Stone-Studio\development\records\NSS-NATURAL-SEAM-QUALITY-001\seam_quality.py:124: DeprecationWarning: Arrays of 2-dimensional vectors are deprecated. Use arrays of 3-dimensional vectors instead. (deprecated in NumPy 2.0)
+  drift = abs(float(np.cross(p[k + 1] - reference, direction)))
+ok
+test_full_a1_a2_workflow_offscreen (tests.application.test_ui_smoke.DesktopWorkflowTests.test_full_a1_a2_workflow_offscreen) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 11.806s
+
+OK (skipped=1)
