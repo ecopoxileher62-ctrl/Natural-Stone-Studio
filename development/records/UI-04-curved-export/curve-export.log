@@ -1,0 +1,25 @@
+曲线边界导出实测记录（真实引擎生成 + 导出）
+================================================
+
+一、仓库曲线样例的真实生成与导出
+--- arc（源图 development/records/G0-CURVE-SUPPORT/work/curve-inputs/arc.dxf）
+导出报告: {"faces": 38, "seams": 90, "deviations": 0, "curved_boundary": true, "warnings": []}
+图层内容: {'0A-景观主线': {'LINE': 3, 'ARC': 1}, 'OF-填充': {'LWPOLYLINE': 90}, '0F-铺装编号': {'TEXT': 38}} | units 4 | bytes 111359
+
+--- bulge（源图 development/records/G0-CURVE-SUPPORT/work/curve-inputs/bulge.dxf）
+导出报告: {"faces": 39, "seams": 93, "deviations": 1, "curved_boundary": true, "warnings": ["当前版本有 1 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序", "区域 1 分缝闭合后得到 35 个区域，与 39 块石材不一致（边界存在丁字接点），请自行核对", "区域 1 分缝与边界有 1304.3 mm 未闭合间隙（丁字接点），请自行核对"]}
+图层内容: {'0A-景观主线': {'LWPOLYLINE': 1}, 'OF-填充': {'LWPOLYLINE': 93}, '0F-铺装编号': {'TEXT': 39}} | units 4 | bytes 131407
+
+--- hole（源图 development/records/G0-CURVE-SUPPORT/work/curve-inputs/hole.dxf）
+导出报告: {"faces": 39, "seams": 87, "deviations": 0, "curved_boundary": true, "warnings": ["区域 1 分缝闭合后得到 37 个区域，与 39 块石材不一致（边界存在丁字接点），请自行核对", "区域 1 分缝与边界有 610.2 mm 未闭合间隙（丁字接点），请自行核对"]}
+图层内容: {'0A-景观主线': {'LWPOLYLINE': 1, 'CIRCLE': 1}, 'OF-填充': {'LWPOLYLINE': 87}, '0F-铺装编号': {'TEXT': 39}} | units 4 | bytes 109786
+
+二、0.2.2 正式包内（包自带解释器）复测
+arc 导出成功 38 块 | curved True | 字节 111360
+bulge 导出成功 39 块 | curved True | 字节 131413
+    提醒: 当前版本有 1 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序
+    提醒: 区域 1 分缝闭合后得到 35 个区域，与 39 块石材不一致（边界存在丁字接点），请自行核对
+    提醒: 区域 1 分缝与边界有 1304.3 mm 未闭合间隙（丁字接点），请自行核对
+hole 导出成功 39 块 | curved True | 字节 109784
+    提醒: 区域 1 分缝闭合后得到 37 个区域，与 39 块石材不一致（边界存在丁字接点），请自行核对
+    提醒: 区域 1 分缝与边界有 610.2 mm 未闭合间隙（丁字接点），请自行核对
