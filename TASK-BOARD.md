@@ -1,3 +1,7 @@
+## 2026-12-18 · #88 闭合 CAD 导入
+
+Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99，分支 codex/dxf-import-01a28436，基线 b6080ee。0.2.0 导入补丁和实测见 development/records/UI-02-import88。毫米经确认，两图识别 1/25 区域，保存重开通过。未验证大场生成和带弧编号导出。应用路径推送后释放。下一步执行 python -m unittest tests.application.test_import88，再验证带弧生成。#87 为独立历史交接草稿。
+
 > 2026-12-17 当前任务板：G0 #6 / #58/#59 PASS；G1 #44 / #60 PASS；G2 #61 技术门正式 PASS（PR #72，容差批准 v1.0 + 独立 120m² 基准真实运行 + 用户声明输入），active_gate=G3。G3 首个任务 G2-27 已合并（PR #73）；当前 G3-28 边界类别矩阵在执行中（Issue #74）。真实应用17/17，归档CI通过；下一操作见HANDOFF。
 
 # 当前开发任务板

@@ -9,7 +9,7 @@ from PySide6.QtCore import Qt, QSize, QThread, Signal, QTimer, QStandardPaths
 from PySide6.QtGui import QColor, QPen, QPainter, QPainterPath, QIcon, QPixmap, QFont
 from PySide6.QtWidgets import (QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, QLabel,
     QPushButton, QGraphicsView, QGraphicsScene, QComboBox, QCheckBox, QGridLayout,
-    QFileDialog, QDoubleSpinBox, QSplitter, QButtonGroup, QToolButton)
+    QFileDialog, QMessageBox, QDoubleSpinBox, QSplitter, QButtonGroup, QToolButton)
 from ..services import planar, project_store
 from ..domain.project import Project, SourceAsset, new_id
 from ..domain.commands import CommandStack
@@ -236,7 +236,8 @@ class Workbench(QMainWindow):
     def refresh(self):
         self.loading = True
         self.title.setText("   " + self.project.name[:25])
-        self.raw = self.assets.get(self.project.workspace.get("cad"))
+        original = self.assets.get(self.project.workspace.get("cad"))
+        self.raw = planar.calculation_view(original, self.project.workspace.get("confirmed_mm", False)) if original else None
         self.boundaries = planar.inspect(self.raw) if self.raw else []
         self.region.clear()
         self.region.addItem("全部区域共用设置")
@@ -323,15 +324,30 @@ class Workbench(QMainWindow):
         if name:
             self.import_path(Path(name))
 
+    def prepare_cad(self, raw, confirmed=False):
+        try:
+            view = planar.calculation_view(raw, confirmed)
+        except planar.UnitConfirmationRequired as exc:
+            answer = QMessageBox.question(self, "确认图纸单位", str(exc),
+                                          QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+            if answer != QMessageBox.Yes:
+                raise ValueError("已取消。请核实单位后再导入。")
+            view = planar.calculation_view(raw, True)
+        try:
+            planar.inspect(view)
+        except ValueError as exc:
+            raise ValueError(f"边界检查未通过，请检查重叠、自交或断点。{exc}") from exc
+
     def import_path(self, path):
         try:
             raw = path.read_bytes()
-            planar.inspect(raw)
+            self.prepare_cad(raw)
             config = self.settings()["all"]
-            self.attach("cad", path.name, raw, lambda ws, key: ws.update(cad=key, versions=[], settings={"all": config}))
+            self.attach("cad", path.name, raw, lambda ws, key: ws.update(
+                cad=key, confirmed_mm=True, versions=[], settings={"all": config}))
             self.status.setText(f"{path.name}   ·   原始边界已锁定")
         except Exception as exc:
-            self.status.setText("导入失败，请检查毫米单位、封闭轮廓、重线和自交。")
+            self.status.setText(f"导入失败。{exc}")
 
     def dragEnterEvent(self, event):
         if not self.busy() and event.mimeData().hasUrls() and event.mimeData().urls()[0].toLocalFile().lower().endswith(".dxf"):
@@ -388,7 +404,8 @@ class Workbench(QMainWindow):
                     project.workspace = {"cad": cad}
                     name = None
                 if project.workspace.get("cad"):
-                    planar.inspect(assets[project.workspace["cad"]])
+                    self.prepare_cad(assets[project.workspace["cad"]], project.workspace.get("confirmed_mm", False))
+                    project.workspace["confirmed_mm"] = True
                 self.reset(project, assets, Path(name) if name else None)
             except Exception as exc:
                 self.status.setText(f"打开失败。{exc}")
