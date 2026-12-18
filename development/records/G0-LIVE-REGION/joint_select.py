@@ -252,8 +252,9 @@ def reselect_seams(edges, profile, seed, focus=None, sweeps=3, budget=30.0):
                 if value < best - 1e-9:
                     best, best_pts = value, pts
             if best_pts is not chosen[j]:
+                best_line = line_for(j, best_pts)
                 chosen[j] = best_pts
-                chosen_lines[j] = line_for(j, best_pts)
+                chosen_lines[j] = best_line
                 accepted.append({"sweep": sweep, "seam": j,
                                  "owner_score": round(float(best), 4)})
     return chosen, accepted, False
