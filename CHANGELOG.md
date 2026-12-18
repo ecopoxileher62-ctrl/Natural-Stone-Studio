@@ -1,3 +1,9 @@
+## UI-02 / #85 / #86
+
+2026-12-18 · Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99
+#85 UI-02 单窗口设计试用，分支 codex/ui02-01a28436，基线 afd40afba29a67b5462abdea63c9aa7654981633，源码 733cdd73084dede29718366b2cb25e4c1261ed8c，PR #86。#83 启动修复已由 #84 合并。按用户接管令 Codex 负责集成，单写入。G0–2 PASS，G3 仍 NOT VERIFIED。
+[Windows 0.2.0 试用](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/releases/tag/v0.2.0-trial) 已重新下载，233022821 字节，SHA-256 7f0d3a76ed3d814c3427cefa70041c82f21f85fd005d5f7e82d16e5c07ea0697。逐项核验 8487 文件。双区实际 12㎡、76 面、180 缝、76 唯一编号，DXF 回读与保存重开通过。远端包复用同一真实几何验证。应用测试 21 项，20 通过，1 跳过。见 development/records/UI-02/。编号仅限设计试用，施工、三维加工、用户视觉均未验收。
+
 # Changelog
 
 ## 2026-12-17 — G4-01 ABCDE 五风格 120㎡ 正式样板与等比例视觉对照（Issue #74）

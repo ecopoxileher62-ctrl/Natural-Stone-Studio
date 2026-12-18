@@ -1,3 +1,12 @@
+## UI-02 / #85 / #86
+
+2026-12-18 · Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99
+#85 UI-02 单窗口设计试用，分支 codex/ui02-01a28436，基线 afd40afba29a67b5462abdea63c9aa7654981633，源码 733cdd73084dede29718366b2cb25e4c1261ed8c，PR #86。#83 启动修复已由 #84 合并。按用户接管令 Codex 负责集成，单写入。G0–2 PASS，G3 仍 NOT VERIFIED。
+[Windows 0.2.0 试用](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/releases/tag/v0.2.0-trial) 已重新下载，233022821 字节，SHA-256 7f0d3a76ed3d814c3427cefa70041c82f21f85fd005d5f7e82d16e5c07ea0697。逐项核验 8487 文件。双区实际 12㎡、76 面、180 缝、76 唯一编号，DXF 回读与保存重开通过。远端包复用同一真实几何验证。应用测试 21 项，20 通过，1 跳过。见 development/records/UI-02/。编号仅限设计试用，施工、三维加工、用户视觉均未验收。
+
+PR #86 于 CI 50200839711 成功后并入 b6080eebedd7003b7c6debd9ccd63d07d0d31de6。续接分支 codex/ui02-evidence-01a28436，远端包复验见 download.log 与 remote/。本批验证后释放路径，接管前先读 #85、#74 和当前 PR。WorkBuddy 9eab098 为独立历史交接。程序和试用包取 #86，无需旧聊天。
+树池 43、45 的近四岔均来自两个节点困在同一短壁段。首次试验漏接原中段导致 Source curve gap，纠正后回读均 800 面、面积差 0、碎片 0、无四岔和交叉。见 development/records/UI-02/tree43-r2 与 tree45。仅矩阵验证，尚未接入桌面 worker。下一步先执行 python -m unittest tests.application.test_ui02 tests.application.test_ui02_workflow，再把 contact_layout.distribute_contacts 接入 stone_limit_worker 的初始布局并对照已保存结果验证。多凹角、极狭长、B/D 超边、E 交叉、大区域、高层控制与正式验收仍未完成。
+
 > **当前唯一接续 2026-12-17｜G2技术门PASS→G3**：G0/G1/G2 技术门均 PASS；active_gate=G3。G2 正式技术门由 WorkBuddy 于 2026-12-17 放行（PR #72，merge main 784d830；证据 `development/records/G2-WORKBUDDY/G2-RELEASE-EVALUATION-20261217.md/.json`）：九项生产容差批准为 `NSS-G2-PRECISION-APPROVED` v1.0（值与候选一致，未放宽）；独立 120m² 基准 `G2-BASEMARK-A-16766x7153-SEED23` 真实运行（761面/2177唯一共享缝/119.9272m²，全几何硬门 PASS，新 SHA 非历史 seed23 归档）；用户声明生产参数完整性 PASS，厂家文件字节真实性独立仍 NOT VERIFIED，且不作为通用软件技术放行前置。`g2_release.evaluate_release` decision=PASS、blockers=[]。**G2 软件范围关闭，不再追加 G2 编号。** G3 首个任务 G2-27 已完成有界真实诊断并合并（PR #73，merge e433287）：同一原始多外轮廓 DXF → 两个独立 G1 区域、两次冻结 G0 调用、组合 DXF readback PASS、原始 source digest 保持、production_released=false。当前进行中：G3-28 roadmap Phase 3 边界类别矩阵回归、G3-29 质量报告维度补齐、G3-30 禁止形态族检测门已由 PR #78 合并（merge commit c2c739e；矩阵 24 组真实 120m²×3 种子执行，矩形/曲线/L形/U形/狭长五类全通过且多种子稳定，多凹角/树池孔洞/极端长宽比三类为真实引擎边界并保留失败证据；质量报告补齐空洞检测与失败坐标，九类禁止形态全部有可执行门且阈值全部溯源冻结来源）。**G3 整门仍 NOT VERIFIED；G4 视觉、G5 施工/加工、G6 发布是独立后续门。** 不重测 ABCDE、不重复 G2 已验证内容、不改冻结 G0/G1/APP/容差/质量门槛。生产闭环遗留项仍保留但按用户裁定不阻塞 G3：① seed23 历史来源缺件保留，停止无新线索的重复搜档；② 真实供应商原件与实际荒料参数由用户在使用时输入，不预置、不猜填。
 
 
