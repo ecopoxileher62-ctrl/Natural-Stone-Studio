@@ -1,0 +1,20 @@
+{
+  "timestamp": "2026-12-18T11:42:00+08:00",
+  "session_id": "aac542ab-cc37-4213-a54c-37893209dd12",
+  "branch": "workbuddy/fix-export-unlock-20261218-evidence",
+  "summary": "UI-03 #91 batch 4: replace the patched-package screenshot with the readable Chinese rendering taken inside the patched 0.2.0 package.",
+  "endpoint": "WorkBuddy Desktop Windows",
+  "validation": [
+    "Screenshot taken inside the patched official 0.2.0 package with its own interpreter and the Chinese font registration the application uses: export enabled = True, result line reads 52 块 · 分缝偏差 2 · 可导出，请自行确认.",
+    "The previous file rendered the same window without the Chinese font registration, so the interface text was unreadable; only the image was replaced, no product code and no measurement changed."
+  ],
+  "author_name": "WorkBuddy",
+  "task": "UI-03",
+  "issue": 91,
+  "bug_origin": "非缺陷修正，仅替换证据图片的字体呈现。",
+  "base_sha": "57b52bf0a67510c99aab509a5defc96bdfbd6553",
+  "files": [
+    "development/records/UI-03-export-unlock/patched-0.2.0-workspace.png",
+    "development/updates/UI-03-WorkBuddy-export-unlock-04.json"
+  ]
+}
