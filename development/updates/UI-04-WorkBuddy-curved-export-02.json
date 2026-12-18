@@ -1,0 +1,27 @@
+{
+  "timestamp": "2026-12-18T13:56:00+08:00",
+  "session_id": "aac542ab-cc37-4213-a54c-37893209dd12",
+  "branch": "workbuddy/fix-curved-export-20261218-release",
+  "summary": "UI-04 #97 batch 2: publish the 0.2.2 trial package and the patch as Release assets, and record the delivered state.",
+  "endpoint": "WorkBuddy Desktop Windows",
+  "validation": [
+    "Build of the 0.2.2 package: 7534 files / 561051135 bytes; the package verifies itself against the frozen A-1.0 lock with its own interpreter.",
+    "Inside the 0.2.2 package, with its own interpreter, the three curve exports (arc, bulge, hole) all succeed and the boundary layer keeps its true geometry: LINE x3 + ARC x1, LWPOLYLINE with bulge, LWPOLYLINE + CIRCLE.",
+    "Release v0.2.2-trial created with two assets. Both were downloaded again from the remote URLs: Natural-Stone-Studio-0.2.2-trial.zip 212462475 bytes SHA-256 efcf0e30...d03b MATCH, UI04-curved-export-patch.zip 14432 bytes SHA-256 e5bf57ba...8e6 MATCH.",
+    "PR #98 merged into main: merge commit 73fd272; the governance check finished success before the merge. Tag v0.2.2-trial was retargeted to that commit so the source downloaded by the tag matches the published package.",
+    "The delivered log development/records/UI-04-curved-export/curve-export.log holds the real generation and export output of the three curve cases plus the in-package repeat."
+  ],
+  "author_name": "WorkBuddy",
+  "task": "UI-04",
+  "issue": 97,
+  "bug_origin": "同一任务收尾批次，代码改动已在 PR #98 合并；本批只补交付证据与发布资产，未再改产品代码。",
+  "base_sha": "73fd272c59f9590ee6162b640de2e75f1839ae17",
+  "files": [
+    "development/records/UI-04-curved-export/README.md",
+    "development/records/UI-04-curved-export/curve-export.log",
+    "development/updates/UI-04-WorkBuddy-curved-export-02.json",
+    "CHANGELOG.md",
+    "HANDOFF.md",
+    "TASK-BOARD.md"
+  ]
+}

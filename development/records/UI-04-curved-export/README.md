@@ -43,3 +43,16 @@
 - 导出仍然只是二维设计试用文件；施工放行、加工编号层、大样、统计属 G5，本次未触及。
 - 曲线的"丁字接点"提醒来自冻结引擎的缝网拓扑，本次只如实报告，没有改引擎。
 - 引擎本身不接受带标注文字（TEXT/DIM）的图纸（生成阶段即拒绝），导出沿用同一约束。
+
+## 交付物（Release v0.2.2-trial）
+
+| 文件 | 大小（字节） | SHA-256 |
+|---|---|---|
+| `Natural-Stone-Studio-0.2.2-trial.zip`（完整包，解压即用） | 212462475 | `efcf0e30f0c713d0d33de6ece5ef4c34db8608780155b6111b874c86d11dd03b` |
+| `UI04-curved-export-patch.zip`（给 0.2.0 / 0.2.1 已装用户的补丁） | 14432 | `e5bf57ba4cad62cdc050d21f7956f032ec05a9f7d87d4d96caaa3cd12386a8e6` |
+
+获取位置：仓库 Release `v0.2.2-trial`（https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/releases/tag/v0.2.2-trial）。关联源码 commit `73fd272`（PR #98 合并提交，标签已指向该提交），分支 `workbuddy/fix-curved-export-20261218`，Issue #97。
+
+补丁包只含 `repo/application/nss_app/services/planar.py` 与 `repo/application/nss_app/ui/workbench.py` 两个文件（已含 #88 导入修复与 #91 导出解锁），解压到「启动软件.vbs」所在文件夹并覆盖同名文件即可。
+
+实测日志见 `curve-export.log`。
