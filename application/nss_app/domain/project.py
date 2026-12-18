@@ -191,6 +191,7 @@ class Project:
     style_entries: List[StyleEntry] = field(default_factory=list)
     stock_specs: List[StockSpec] = field(default_factory=list)
     source_assets: Dict[str, SourceAsset] = field(default_factory=dict)
+    workspace: Dict[str, Any] = field(default_factory=dict)
     journal: List[Dict[str, Any]] = field(default_factory=list)
 
     @classmethod
@@ -225,6 +226,7 @@ class Project:
         obj.style_entries = [StyleEntry.from_dict(s) for s in data.get("style_entries", [])]
         obj.stock_specs = [StockSpec.from_dict(s) for s in data.get("stock_specs", [])]
         obj.source_assets = {k: SourceAsset.from_dict(v) for k, v in data.get("source_assets", {}).items()}
+        obj.workspace = dict(data.get("workspace", {}))
         obj.journal = list(data.get("journal", []))
         return obj
 
