@@ -35,12 +35,15 @@ def main() -> int:
     report_path = (args.report or profile_path.with_suffix(".json")).resolve()
     report_path.parent.mkdir(parents=True, exist_ok=True)
     profiler = cProfile.Profile()
+    exit_code = 0
     previous_argv = sys.argv[:]
     started = time.perf_counter()
     try:
         sys.argv = [str(worker), *worker_args]
         profiler.enable()
         runpy.run_path(str(worker), run_name="__main__")
+    except SystemExit as exc:
+        exit_code = exc.code or 0
     finally:
         profiler.disable()
         sys.argv = previous_argv
@@ -57,6 +60,7 @@ def main() -> int:
         })
     rows.sort(key=lambda row: (row["cumulative_seconds"], row["self_seconds"]), reverse=True)
     payload = {
+        "worker_exit": exit_code,
         "schema": "nss-stone-limit-worker-profile-v1",
         "warning": "cProfile overhead is included; elapsed_seconds_profiled is diagnostic, not the official baseline.",
         "worker": str(worker), "worker_args": worker_args,
@@ -74,7 +78,7 @@ def main() -> int:
         "total_calls": payload["total_calls"],
         "top_cumulative": rows[:min(20, max(1, args.top))],
     }, ensure_ascii=False, indent=2))
-    return 0
+    return exit_code
 
 
 if __name__ == "__main__":

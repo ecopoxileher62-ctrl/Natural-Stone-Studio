@@ -1,3 +1,7 @@
+## PERF-01 · #95 PR #96
+
+2026-12-18 Codex Desktop Windows · Codex 01a28436-2ed9-7bc3-9884-557d52154e99 · #95 PR #96 chatgpt/perf01-baseline-instrumentation 基于 1744c17 + main 258da1a。恢复冻结文件，保留完整移动与质量检查，接入空间索引、分缝并行、可取消进度。120㎡ A43 首轮 68.51s，第二轮首测 59.76s，7 处偏差，原版仍在运行，尚未放行。证据 development/records/PERF-01。Codex 持有本专项写入权，下一步比较 base 和 r1 至 r3。
+
 ## 2026-12-18 · #97 曲线边界导出（UI-04）· 第二批：发布与合并
 
 WorkBuddy / WorkBuddy Desktop Windows / aac542ab-cc37-4213-a54c-37893209dd12，分支 workbuddy/fix-curved-export-20261218-release，基线 73fd272。**PR #98 已合并到 main（merge commit 73fd272），governance 检查通过。** Release `v0.2.2-trial` 已发布：完整包 `Natural-Stone-Studio-0.2.2-trial.zip`（212462475 字节，SHA-256 efcf0e30f0c713d0d33de6ece5ef4c34db8608780155b6111b874c86d11dd03b）与补丁 `UI04-curved-export-patch.zip`（14432 字节，SHA-256 e5bf57ba4cad62cdc050d21f7956f032ec05a9f7d87d4d96caaa3cd12386a8e6），两件均已从远端重新下载并核对哈希一致；标签已指向合并提交。**下一步：用户实机重试该图纸的导出**；丁字接点提醒来自冻结引擎缝网拓扑，只如实报告未改引擎。

@@ -205,36 +205,9 @@ def reselect_seams(edges, profile, seed, focus=None, sweeps=3, budget=30.0):
 
     chosen = {i: e["points"] for i, e in enumerate(edges)}
 
-    # The coordinate-descent loop scores many alternatives for one seam.
-    # Previously every score rebuilt every LineString for each owning stone
-    # and rescanned the complete edge list to discover that stone's edges.
-    # Geometry objects are immutable here: candidate points are never edited
-    # after construction. Reuse the exact same LineString objects and preserve
-    # the original owner-edge order and coordinates.
-    owner_edges = defaultdict(list)
-    for edge_index, edge in enumerate(edges):
-        for owner in edge["owners"]:
-            owner_edges[owner].append(edge_index)
-    chosen_lines = [LineString(chosen[i]) for i in range(len(edges))]
-    candidate_lines = {}
-
-    def line_for(edge_index, pts):
-        if pts is chosen[edge_index]:
-            return chosen_lines[edge_index]
-        key = (edge_index, id(pts))
-        line = candidate_lines.get(key)
-        if line is None:
-            line = LineString(pts)
-            candidate_lines[key] = line
-        return line
-
     def lines_of(stone_id, override=None):
-        indices = owner_edges[stone_id]
-        if override is None:
-            return [chosen_lines[k] for k in indices]
-        j, pts = override
-        return [line_for(k, pts) if k == j else chosen_lines[k]
-                for k in indices]
+        return [LineString(override[1] if override and k == override[0] else chosen[k])
+                for k, e in enumerate(edges) if stone_id in e["owners"]]
 
     def owner_score(j, pts):
         return sum(cost(lines_of(i, (j, pts))) for i in edges[j]["owners"])
@@ -252,49 +225,35 @@ def reselect_seams(edges, profile, seed, focus=None, sweeps=3, budget=30.0):
                 if value < best - 1e-9:
                     best, best_pts = value, pts
             if best_pts is not chosen[j]:
-                best_line = line_for(j, best_pts)
                 chosen[j] = best_pts
-                chosen_lines[j] = best_line
                 accepted.append({"sweep": sweep, "seam": j,
                                  "owner_score": round(float(best), 4)})
     return chosen, accepted, False
 
 
-def apply_move(edges, curves, origin, node, param, span_index,
-               incident_indices=None):
-    """Return a copy with one contact moved, cloning only incident edges.
+def apply_move(edges, curves, origin, node, param, span_index):
+    """Return a copy of the edges with one contact moved along its span.
 
-    Edge dictionaries and point arrays outside the moved node are immutable
-    inputs to this operation. Sharing those unchanged objects is safe and
-    avoids a full JSON serialize/parse of the entire layout for every trial.
+    The order matters. Every edge that touches the moved contact first gets
+    the new shared endpoint, so the seam and the wall still meet exactly.
+    Only then are the source-bound walls re-sampled from the immutable
+    source curve between the new and the unchanged end, and the internal
+    seams are softened towards the new contact.
     """
-    if incident_indices is None:
-        incident_indices = [i for i, edge in enumerate(edges)
-                            if node in edge["nodes"]]
-    out = list(edges)
-    for i in incident_indices:
-        edge = dict(edges[i])
-        edge["points"] = [list(point) for point in edge["points"]]
-        if edge.get("source_interval"):
-            edge["source_interval"] = list(edge["source_interval"])
-        out[i] = edge
-
+    out = json.loads(json.dumps(edges))
     span = curves[span_index]
     target = np.asarray(span.at(param)) - origin
 
     # Step one: give every incident edge the same new endpoint.
-    for i in incident_indices:
-        e = out[i]
+    for e in out:
         pts_e = [np.asarray(p) for p in e["points"]]
         for side, node_e in enumerate(e["nodes"]):
             if node_e == node:
                 pts_e[0 if side == 0 else -1] = target.copy()
         e["points"] = [p.tolist() for p in pts_e]
 
-    # Step two: re-sample only incident source-bound walls from the immutable
-    # source curve. Non-incident edges on this span are exactly unchanged.
-    for i in incident_indices:
-        e = out[i]
+    # Step two: re-sample the source-bound walls from the immutable curve.
+    for e in out:
         ref = e.get("source_interval")
         if not ref or ref[0] != span_index:
             continue
@@ -312,8 +271,7 @@ def apply_move(edges, curves, origin, node, param, span_index,
 
     # Step three: soften the internal seams towards the new contact.
     taper = 6
-    for i in incident_indices:
-        e = out[i]
+    for e in out:
         if e.get("source_interval"):
             continue
         pts_e = [np.asarray(p) for p in e["points"]]
@@ -380,42 +338,6 @@ def layout_report(edges, adj, unit, net, n):
             "cross": len(junc.get("intersections", []))}
 
 
-def violating_owners_for(edges, owner_ids, net):
-    """Return exact layout-gate violators among selected owners only.
-
-    This is used only to choose which stones receive seam reselection after a
-    contact move. The final candidate is still passed through the original
-    full-layout report, including the global junction audit. Unchanged owners
-    retain their previous violation state, so rescanning the entire field for
-    this intermediate focus calculation is unnecessary.
-    """
-    from field_limits import stone
-    from field_sample import exact_stock_fit
-    from ring_edges import count
-
-    wanted = set(owner_ids)
-    own = {}
-    for edge in edges:
-        for owner in edge["owners"]:
-            if owner in wanted:
-                own.setdefault(owner, []).append(LineString(edge["points"]))
-    violations = set()
-    for owner in wanted:
-        try:
-            state = stone(own.get(owner, []))
-        except (ValueError, AssertionError):
-            violations.add(owner)
-            continue
-        face = state["face"]
-        c1 = count(face)
-        c2 = state["measure"].effective_edge_count
-        fit = exact_stock_fit(list(face.exterior.coords)[:-1],
-                              *net, tolerance=0)
-        if state["hard"] or not fit.fits or max(c1, c2) > 8:
-            violations.add(owner)
-    return violations
-
-
 def quick_counts(edges, affected, net):
     """Edge counts of the affected stones only.
 
@@ -457,12 +379,6 @@ def solve_joint(edges, adj, curves, origin, profile, seed, unit, net, n,
     """
     offenders = plan_slides(edges, curves)
     report = layout_report(edges, adj, unit, net, n)
-    # Build the contact-to-edge index once. Candidate slides then clone and
-    # update only the edges incident to the moved node.
-    node_edges = defaultdict(list)
-    for edge_index, edge in enumerate(edges):
-        for edge_node in edge["nodes"]:
-            node_edges[edge_node].append(edge_index)
     trials = []
     if not report["violations"]:
         return {"edges": edges, "report": report, "trials": trials,
@@ -485,9 +401,6 @@ def solve_joint(edges, adj, curves, origin, profile, seed, unit, net, n,
                     "trials": trials, "offenders": offenders,
                     "accepted": trials[-1], "slides": []}
         edges = reselected
-        # The seam reselection may change stones adjacent to the original
-        # failing set. Base all subsequent local checks on this actual state.
-        report = cand_report
 
     # Second: walk a movable contact and re-select again for each candidate.
     # The offenders that belong to a failing stone are tried first, so the
@@ -506,19 +419,10 @@ def solve_joint(edges, adj, curves, origin, profile, seed, unit, net, n,
                 for param in candidate_params(span, lo, hi, current):
                     if time.monotonic() - start > budget:
                         break
-                    moved = apply_move(
-                        edges, curves, origin, node, param, span_index,
-                        incident_indices=node_edges[node])
-                    # Only stones incident to the moved contact can change.
-                    # Preserve all pre-existing failures for untouched stones,
-                    # and recompute the exact original per-stone violation test
-                    # for affected owners. The full global gate still runs
-                    # after seam reselection below.
-                    affected = {owner for edge in moved
-                                if node in edge["nodes"]
-                                for owner in edge["owners"]}
-                    focus = (failing - affected) | violating_owners_for(
-                        moved, affected, net)
+                    moved = apply_move(edges, curves, origin, node, param,
+                                       span_index)
+                    focus = {v["id"] for v in
+                             layout_report(moved, adj, unit, net, n)["violations"]}
                     focus |= set(off["owners"]) & failing
                     if not focus:
                         focus = set(off["owners"])

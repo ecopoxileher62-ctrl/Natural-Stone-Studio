@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 
 import ezdxf
 from shapely.geometry import LineString, Polygon, Point
@@ -79,13 +80,16 @@ def inspect(raw):
     return regions
 
 
-def generate(raw, settings, output, seed, progress):
+def generate(raw, settings, output, seed, progress, cancelled=lambda: False):
+    started = time.monotonic()
     engine = engine_path()
     from multi_outer_source import build_region_native_view
     regions = inspect(raw)
     styles = references()
     layouts = []
     for index, region in enumerate(regions, 1):
+        if cancelled():
+            raise InterruptedError("已取消生成，原有版本保留。")
         progress(f"正在生成区域 {index} / {len(regions)}")
         folder = output / str(index)
         folder.mkdir(parents=True)
@@ -100,9 +104,40 @@ def generate(raw, settings, output, seed, progress):
         if python.name.lower() == "pythonw.exe":
             python = python.with_name("python.exe")
         with (folder / "worker.log").open("wb") as log:
-            result = subprocess.run([str(python), str(engine / "planar_worker.py"), str(folder)],
-                                    stdout=log, stderr=subprocess.STDOUT, timeout=1020,
-                                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            with subprocess.Popen([str(python), str(engine / "planar_worker.py"), str(folder)],
+                                  stdout=log, stderr=subprocess.STDOUT,
+                                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)) as result:
+                deadline = time.monotonic() + 1020
+                phases = folder / "phases.log"
+                previous = None
+                try:
+                    while result.poll() is None:
+                        if cancelled():
+                            raise InterruptedError("已取消生成，原有版本保留。")
+                        if time.monotonic() >= deadline:
+                            raise TimeoutError(f"区域 {index} 生成超时，原有版本保留。")
+                        elapsed = int(time.monotonic() - started)
+                        stage = "启动计算"
+                        try:
+                            stage = phases.read_text(encoding="utf8").splitlines()[-1].split()[-1]
+                        except (OSError, IndexError, UnicodeError):
+                            pass
+                        message = f"区域 {index}/{len(regions)}  ·  {stage}  ·  已用 {elapsed} 秒"
+                        if message != previous:
+                            progress(message)
+                            previous = message
+                        try:
+                            result.wait(timeout=.15)
+                        except subprocess.TimeoutExpired:
+                            pass
+                finally:
+                    if result.poll() is None:
+                        if os.name == "nt":
+                            subprocess.run(["taskkill", "/PID", str(result.pid), "/T", "/F"],
+                                           creationflags=subprocess.CREATE_NO_WINDOW,
+                                           stdout=log, stderr=subprocess.STDOUT)
+                        if result.poll() is None:
+                            result.kill()
         if result.returncode:
             report = folder / "actual/report.json"
             if report.exists():

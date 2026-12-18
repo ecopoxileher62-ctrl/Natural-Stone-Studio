@@ -98,6 +98,12 @@ def candidate_penalty(lines, limits, net, *, grader, stock_fit):
     face = polygons.geoms[0]
     if not face.is_valid or face.interiors:
         return 1e7
+    if limits.keys() <= {"maximum_length_mm", "maximum_width_mm"}:
+        # A strict axis-aligned fit witnesses zero penalty. All other
+        # orientations still go through the continuous solver.
+        x, y, u, v = face.bounds
+        if max(u-x, v-y) < net[0]-1e-6 and min(u-x, v-y) < net[1]-1e-6:
+            return 0.
     m = grader.classify("g2-size-candidate", face).measure
     area_cap = limits.get("maximum_area_mm2", math.inf)
     min_width = limits.get("minimum_effective_width_mm", 0)

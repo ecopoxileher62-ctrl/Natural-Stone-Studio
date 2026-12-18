@@ -10,6 +10,8 @@ from stone_limit_worker import run
 
 
 def generate(folder):
+    from planar_speed import phase
+    phase(folder, "读取边界")
     request = json.loads((folder / "request.json").read_bytes())
     style = request["style"]
     if request["joint_mm"] != 0 or request["version"] != "planar-v1":
@@ -25,11 +27,12 @@ def generate(folder):
     out = folder / "actual"
     out.mkdir()
     if not run(folder / "source.dxf", style, request["seed"], plan["piece_count"],
-               tuple(plan["generation_net_mm"]), out, limits):
+               tuple(plan["generation_net_mm"]), out, limits, desktop=True):
         raise ValueError("Geometry failed")
     from shapely.geometry import LineString
     from regions import stone
 
+    phase(folder, "石材编号")
     data = json.loads((out / "geometry.json").read_bytes())
     report = json.loads((out / "report.json").read_bytes())
     if data["style_sha"] != request["reference"] or not report["local_pass"]:

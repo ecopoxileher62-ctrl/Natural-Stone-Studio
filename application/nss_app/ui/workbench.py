@@ -25,7 +25,8 @@ class Job(QThread):
 
     def run(self):
         try:
-            self.ready.emit(planar.generate(*self.args, self.status.emit))
+            layouts = planar.generate(*self.args, self.status.emit, self.isInterruptionRequested)
+            self.ready.emit(layouts)
         except Exception as exc:
             self.status.emit(str(exc))
 
@@ -128,9 +129,12 @@ class Workbench(QMainWindow):
         self.title = QLabel()
         self.title.setMinimumWidth(205)
         self.export = button("导出铺装平面图 DXF", self.export_file)
-        row(base, self.title, button("新建", self.new), button("打开", self.open_file),
-            button("保存项目", self.save_file), button("撤销", lambda: self.restore(self.commands.undo)),
-            button("重做", lambda: self.restore(self.commands.redo)), button("导入 CAD", self.import_file), self.export)
+        self.mutations = [button("新建", self.new), button("打开", self.open_file),
+                          button("撤销", lambda: self.restore(self.commands.undo)),
+                          button("重做", lambda: self.restore(self.commands.redo)),
+                          button("导入 CAD", self.import_file)]
+        row(base, self.title, *self.mutations[:2],
+            button("保存项目", self.save_file), *self.mutations[2:], self.export)
         split = QSplitter()
         base.addWidget(split, 1)
         panel = QWidget()
@@ -196,6 +200,8 @@ class Workbench(QMainWindow):
             combo.setEnabled(False)
             row(left, QLabel(text), combo)
         row(left, button("保存方案", self.save_preset), button("加载方案", self.load_preset))
+        self.mutations.extend(panel.findChildren(QPushButton))
+        self.mutations.extend([self.region, *self.cards.values(), *self.sizes])
         left.addStretch()
         self.generate = button("生成铺装", self.start)
         self.generate.setObjectName("primary")
@@ -433,9 +439,15 @@ class Workbench(QMainWindow):
                 self.status.setText("方案无效，请检查风格和尺寸。")
 
     def busy(self):
-        return self.job is not None and self.job.isRunning()
+        return self.job is not None
 
     def start(self):
+        if self.busy():
+            self.cancelled = True
+            self.job.requestInterruption()
+            self.generate.setEnabled(False)
+            self.generate.setText("正在取消…")
+            return
         settings = self.settings()
         if not self.raw or any(min(c["size"]) <= 0 for c in settings.values()):
             self.status.setText("请导入边界并填写荒料最大长度和宽度。")
@@ -444,21 +456,36 @@ class Workbench(QMainWindow):
             return
         out = self.path.parent / "runs" / uuid4().hex
         seed = self.project.workspace.get("next_seed", 43)
-        self.change("预留生成版本", lambda p: p.workspace.update(next_seed=seed + 1))
+        self.cancelled = False
         self.job = Job(self.raw, settings, out, seed)
         self.job.status.connect(self.status.setText)
         self.job.ready.connect(self.accept_layout)
         self.job.finished.connect(self.job_finished)
-        self.centralWidget().setEnabled(False)
+        for widget in self.mutations:
+            widget.setEnabled(False)
+        self.generate.setText("取消生成")
+        self.status.setText("正在准备铺装，计算期间可操作画布或查看历史版本。")
         self.job.start()
 
     def job_finished(self):
-        self.centralWidget().setEnabled(True)
+        self.job.wait()
+        self.job = None
+        for widget in self.mutations:
+            widget.setEnabled(True)
+        if self.cancelled:
+            self.status.setText("已取消生成，原有版本保留。")
+        self.generate.setEnabled(True)
         self.draw()
 
     def accept_layout(self, layouts):
-        self.attach("layout", "铺装版本", json.dumps(layouts).encode(),
-                    lambda ws, key: ws.setdefault("versions", []).append(key))
+        if self.busy() and self.cancelled:
+            return
+
+        def commit(ws, key):
+            ws.setdefault("versions", []).append(key)
+            ws["next_seed"] = layouts[0]["request"]["seed"] + 1
+
+        self.attach("layout", "铺装版本", json.dumps(layouts).encode(), commit)
         errors = sum(len(layout.get("deviations") or []) for layout in layouts)
         self.status.setText(
             f"已生成，存在 {errors} 处未解析共享缝。仍可导出 DXF，请自行确认是否采用。"
@@ -472,7 +499,8 @@ class Workbench(QMainWindow):
         self.canvas.draw(self.boundaries, self.layouts, [box.isChecked() for box in self.layers])
         count = sum(len(item["faces"]) for item in self.layouts)
         errors = sum(len(item.get("deviations") or []) for item in self.layouts)
-        self.generate.setText("再生成一版" if count else "生成铺装")
+        if not self.busy():
+            self.generate.setText("再生成一版" if count else "生成铺装")
         self.export.setEnabled(bool(count))
         summary = f"{count} 块  ·  分缝偏差 {errors}  ·  二维试用，未作施工放行"
         if errors:

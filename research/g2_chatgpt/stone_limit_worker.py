@@ -27,7 +27,7 @@ LIVE = ROOT / "development/records/G0-LIVE-REGION"
 EXECUTION_BUDGET_SECONDS = 900.0
 
 
-def run(src, style, seed, count, net, out, limit_path):
+def run(src, style, seed, count, net, out, limit_path, desktop=False):
     limits = json.loads(limit_path.read_text()) if limit_path is not None else {}
     sys.path.insert(0, str(LIVE))
     import curve_trial
@@ -37,6 +37,16 @@ def run(src, style, seed, count, net, out, limit_path):
     from field_sample import GRADER
 
     from shared_seam_runtime import coordinate
+    def stage(name):
+        if desktop:
+            from planar_speed import phase
+            phase(out.parent, name)
+
+    if desktop:
+        from planar_speed import install
+        import planar_speed
+        install()
+        curve_trial.optimize = planar_speed.optimize
     original_selection = curve_trial.joint_selection
 
     # The frozen curve_trial entry point hardcodes the small-sample execution
@@ -49,21 +59,31 @@ def run(src, style, seed, count, net, out, limit_path):
     original_allocate = curve_trial.allocate
 
     def partition(domain, n, seed, profile, deadline):
+        stage("区域划分")
         return original_partition(domain, n, seed, profile, max(deadline, time.monotonic() + EXECUTION_BUDGET_SECONDS))
 
     def allocate(pts, adj, key, seed, profile, unit, net, deadline, walls=None):
+        stage("分缝计算")
+        if desktop and len(adj) >= 400 and limits and os.name == "nt":
+            from planar_speed import allocate as parallel_allocate
+            return parallel_allocate(pts, adj, key, seed, profile, unit, net,
+                                     max(deadline, time.monotonic()+EXECUTION_BUDGET_SECONDS),
+                                     walls, limits, trace, out.parent)
         return original_allocate(pts, adj, key, seed, profile, unit, net,
                                 max(deadline, time.monotonic() + EXECUTION_BUDGET_SECONDS),
                                 walls)
 
     def select(edges, adj, curves, origin, profile, seed, unit, net, n, deadline):
+        stage("交点优化")
         result = original_selection(edges, adj, curves, origin, profile, seed, unit, net, n,
                                     max(deadline, time.monotonic() + EXECUTION_BUDGET_SECONDS))
+        stage("共享缝校核")
         unresolved = []
         repaired, changes = coordinate(result["edges"], style, profile, seed, net, limits, unresolved)
         result["edges"] = repaired
         result["summary"]["shared_seam_changes"] = changes
         result["summary"]["shared_seam_unresolved"] = unresolved
+        stage("几何检验")
         return result
 
     with patch.object(curve_trial, "partition", partition), \
@@ -76,10 +96,10 @@ def run(src, style, seed, count, net, out, limit_path):
                  "layout_calls": 0, "allocation_candidate_scores": 0,
                  "joint_candidate_scores": 0, "joint_layout_gate_calls": 0}
         return _generate_with_limits(
-            curve_trial, src, style, seed, count, net, out, limits, trace)
+            curve_trial, src, style, seed, count, net, out, limits, trace, stage)
 
 
-def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits, trace):
+def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits, trace, stage):
     """The size-limited generation path, unchanged except for its patches."""
     import regions
     import joint_select
@@ -98,6 +118,7 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
             target = capped_targets(target, domain.area / unit**2,
                                     limits["maximum_area_mm2"] / unit**2)
         trace["maximum_layout_target_mm2"] = float(max(target) * unit**2)
+        stage("布局优化")
         return original_optimize(pts, adj, w, h, n, unit, target, clearance, net, domain)
 
     # Candidate scoring is invoked from both allocation and joint seam
@@ -115,10 +136,7 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
         if not penalty_cache_enabled:
             return candidate_penalty(lines, limits, net, grader=GRADER,
                                      stock_fit=regions.exact_stock_fit)
-        signature = tuple(
-            tuple(tuple(float(value) for value in point) for point in line.coords)
-            for line in lines
-        )
+        signature = tuple(line.wkb for line in lines)
         if signature in penalty_cache:
             penalty_cache_stats["hits"] += 1
             value = penalty_cache.pop(signature)
