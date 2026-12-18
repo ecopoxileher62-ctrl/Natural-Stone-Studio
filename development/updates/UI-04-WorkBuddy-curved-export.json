@@ -1,0 +1,36 @@
+{
+  "timestamp": "2026-12-18T13:52:00+08:00",
+  "session_id": "aac542ab-cc37-4213-a54c-37893209dd12",
+  "branch": "workbuddy/fix-curved-export-20261218",
+  "summary": "UI-04 #97: DXF export supports curved boundaries. The boundary is taken from the source entities the engine used for the paving, so arcs, bulges, circles, splines and holes survive unchanged; curved sources are audited with the curve tolerance and report what they found instead of blocking the export.",
+  "endpoint": "WorkBuddy Desktop Windows",
+  "validation": [
+    "python -m unittest discover -s tests/application -t . : 30 tests OK (skipped=1). The five new tests in tests/application/test_curved_export.py use the registered G0 curve drawings and the real engine output recorded for them.",
+    "Real generation and export on the three registered curve cases: arc (LINE x3 + ARC x1) 38 stones, export clean, boundary layer keeps 3 lines and 1 arc; bulge (LWPOLYLINE with bulge) 39 stones, export succeeds, the bulge survives; hole (LWPOLYLINE + CIRCLE) 39 stones, export succeeds, the hole circle is kept.",
+    "The 0.2.2 package re-ran the same three curve exports with its own interpreter: all succeeded with the same boundary layer content.",
+    "Straight drawings keep the previous strict audit: the original 25 tests still pass, including the ones that must refuse a duplicated seam, a missing seam and a duplicated number.",
+    "The curve findings are quantified, not assumed: the hole case differs by 144.2 mm2 against a 129.1 mm2 discretisation tolerance, stone overlap is 0.0000 mm2 and every number sits inside its own stone.",
+    "The 0.2.1 package that the user reported was downloaded and reproduced: the same curved export path is what failed there."
+  ],
+  "author_name": "WorkBuddy",
+  "task": "UI-04",
+  "issue": 97,
+  "bug_origin": "#97 用户实机截图：v0.2.1-trial 导出报「当前编号导出支持闭合直边轻量多段线。曲线和其他实体仅供预览。」根因是 export_plan 要求原图全部实体都是闭合直边 LWPOLYLINE；引擎侧 native.collect 早已支持 LINE/ARC/CIRCLE/ELLIPSE/SPLINE/POLYLINE/LWPOLYLINE，只有导出侧落后。",
+  "base_sha": "11a25abff0a0b143975f26c8a083993b16bc39b9",
+  "files": [
+    "application/nss_app/services/planar.py",
+    "application/nss_app/ui/workbench.py",
+    "application/build_windows_trial.py",
+    "tests/application/test_curved_export.py",
+    "tests/application/fixtures/curved/arc_layout.json",
+    "tests/application/fixtures/curved/bulge_layout.json",
+    "tests/application/fixtures/curved/hole_layout.json",
+    "development/records/UI-04-curved-export/README.md",
+    "development/records/UI-04-curved-export/curve-export.log",
+    "development/updates/UI-04-WorkBuddy-curved-export.json",
+    "CHANGELOG.md",
+    "HANDOFF.md",
+    "TASK-BOARD.md",
+    "DECISIONS.md"
+  ]
+}
