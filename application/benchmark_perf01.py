@@ -27,8 +27,6 @@ w.sizes[0].setValue(size[0])
 w.sizes[1].setValue(size[1])
 style = os.environ.get("NSS_BENCH_STYLE","A")
 w.cards[style].click()
-if os.environ.get("NSS_BENCH_LAYOUT") == "legacy":
-    w.distribution.setCurrentIndex(1)
 if "NSS_BENCH_SEED" in os.environ:
     w.project.workspace["next_seed"] = int(os.environ["NSS_BENCH_SEED"])
 app.processEvents()

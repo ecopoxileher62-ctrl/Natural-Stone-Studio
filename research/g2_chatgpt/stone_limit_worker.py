@@ -53,6 +53,10 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False, reference_
         curve_trial.optimize = planar_speed.optimize
     pool = None
     original_selection = curve_trial.joint_selection
+    # Shared between the joint selection and the final check: a merge of
+    # two stones changes how many stones the layout has, and the check
+    # must measure the layout that was actually produced.
+    state = {"stone_count": None, "narrow_merges": []}
 
     # The frozen curve_trial entry point hardcodes the small-sample execution
     # deadlines (38 s partition, 80 s allocate, 80 s joint selection). They
@@ -83,6 +87,21 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False, reference_
         if desktop:
             from planar_joint import clean_edges
             edges = clean_edges(edges)
+            # A region that tapers to a narrow tip cannot be paved with two
+            # stones there: each of them is narrower than the minimum
+            # effective width and no seam shape can widen them, because
+            # their width is the width of the region. One elongated stone
+            # along the tip does reach the minimum width, so the narrow
+            # stones are merged into their neighbour before the search
+            # starts. The merge keeps the whole gate set.
+            from narrow_stone_repair import merge_narrow_stones
+            edges, count_now, merges = merge_narrow_stones(edges, adj, net,
+                                                            limits)
+            if merges:
+                stage(f"窄石合并（{len(merges)}处，{count_now}块）")
+                state["stone_count"] = count_now
+                state["narrow_merges"] = merges
+                n = count_now
         if pool is not None:
             prepare(pool, edges, net)
         report = None
@@ -110,7 +129,19 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False, reference_
             patch.object(curve_trial, "joint_selection", select):
         if not limits:
             # No process defaults or extra size scoring for an unconfigured job.
-            return curve_trial.generate(src, style, seed, count, net, out)
+            report = curve_trial.generate(src, style, seed, count, net, out)
+            produced = state.get("stone_count")
+            if produced and produced != count:
+                # The merge of two stones leaves one stone fewer. The
+                # geometry file has to say how many stones it actually
+                # holds, so the file and the layout agree.
+                path = out / "geometry.json"
+                data = json.loads(path.read_text(encoding="utf-8"))
+                data["requested_stones"] = count
+                data["stones"] = produced
+                path.write_text(json.dumps(data, ensure_ascii=False, indent=2),
+                                encoding="utf-8")
+            return report
         trace = {"limits": limits, "effective_net_mm": list(net), "piece_count": count,
                  "layout_calls": 0, "allocation_candidate_scores": 0,
                  "joint_candidate_scores": 0, "joint_layout_gate_calls": 0}
@@ -125,13 +156,15 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False, reference_
                 for _ in range(workers):
                     pool.submit(os.getpid)
             return _generate_with_limits(
-                curve_trial, src, style, seed, count, net, out, limits, trace, stage, desktop)
+                curve_trial, src, style, seed, count, net, out, limits, trace, stage,
+                desktop, state)
         finally:
             if pool is not None:
                 pool.shutdown(cancel_futures=True)
 
 
-def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits, trace, stage, desktop):
+def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits,
+                       trace, stage, desktop, state):
     """The size-limited generation path, unchanged except for its patches."""
     import regions
     import joint_select
@@ -142,6 +175,7 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
     original_score = regions.score
     original_joint_cost = field_joint.cost
     original_layout_report = joint_select.layout_report
+    original_readback = curve_trial.readback
     original_check = curve_trial.check
 
     def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain):
@@ -231,7 +265,22 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
                  "requested_limit_violations": v["violations"]}
                 for v in evaluate_owners(edges, owners, limits, net)]
 
+    def readback(decoded, domain, origin, n):
+        # The merge of two stones leaves one stone fewer, so the CAD
+        # read-back has to count the faces of the layout that was
+        # produced rather than the number that was asked for.
+        produced = state.get("stone_count")
+        if produced:
+            n = produced
+        return original_readback(decoded, domain, origin, n)
+
     def check(domain, lines, adj, n, net):
+        # A merge of two stones leaves one stone fewer. The check must
+        # measure the layout that was produced, not the count that was
+        # asked for.
+        produced = state.get("stone_count")
+        if produced:
+            n = produced
         report = original_check(domain, lines, adj, n, net)
         edges = [{"owners": owners, "points": list(line.coords)}
                  for line, owners in zip(lines, adj.values())]
@@ -251,8 +300,21 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
              patch.object(joint_select, "layout_report", layout_report), \
              patch.object(joint_select, "LIMIT_GATE", limit_gate), \
              patch.object(joint_select, "REPORT_HOOK", report_hook), \
-             patch.object(curve_trial, "check", check):
-            return curve_trial.generate(src, style, seed, count, net, out)
+             patch.object(curve_trial, "check", check), \
+             patch.object(curve_trial, "readback", readback):
+            report = curve_trial.generate(src, style, seed, count, net, out)
+            produced = state.get("stone_count")
+            if produced and produced != count:
+                # The merge of two stones leaves one stone fewer. The
+                # geometry file has to say how many stones it actually
+                # holds, so the file and the layout agree.
+                path = out / "geometry.json"
+                data = json.loads(path.read_text(encoding="utf-8"))
+                data["requested_stones"] = count
+                data["stones"] = produced
+                path.write_text(json.dumps(data, ensure_ascii=False, indent=2),
+                                encoding="utf-8")
+            return report
     finally:
         trace["candidate_penalty_cache"] = {
             "enabled": penalty_cache_enabled,
@@ -260,6 +322,8 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
             "max_entries": penalty_cache_limit,
             "entries_at_finish": len(penalty_cache),
         }
+        trace["narrow_stone_merges"] = state.get("narrow_merges") or []
+        trace["produced_stone_count"] = state.get("stone_count")
         (out / "size-generation-trace.json").write_text(json.dumps(trace, indent=2), encoding="utf-8")
 
 

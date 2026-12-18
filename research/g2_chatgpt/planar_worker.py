@@ -51,7 +51,10 @@ def generate(folder):
         else:
             seams.append(list(line.coords))
     faces = []
-    for owner in range(data["stones"]):
+    # The stone count is the number of owners the layout really has. A
+    # merge of two stones leaves one stone fewer, and the file has to
+    # agree with the layout it describes.
+    for owner in sorted({o for edge in data["edges"] for o in edge["owners"]}):
         result = stone(links[owner])
         polygon = result["face"]
         grade = result["grade"].value

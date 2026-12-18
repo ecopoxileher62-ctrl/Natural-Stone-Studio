@@ -199,11 +199,12 @@ class Workbench(QMainWindow):
             combo.addItems([opt + "（暂不可调）" for opt in options])
             combo.setEnabled(False)
             row(left, QLabel(text), combo)
-        self.distribution = QComboBox()
-        self.distribution.addItems(["按原图分布（G0）", "兼容旧版布局"])
-        self.distribution.currentIndexChanged.connect(self.edit)
-        row(left, QLabel("大小分布"), self.distribution)
-        self.mutations.append(self.distribution)
+        # The size distribution follows the registered original (G0). The
+        # legacy layout path now uses the same frozen distribution, so a
+        # second choice would not offer a second distribution; the legacy
+        # code path stays in the repository, the application always asks
+        # for the G0 one.
+        row(left, QLabel("大小分布"), QLabel("按原图分布（G0）"))
         row(left, button("保存方案", self.save_preset), button("加载方案", self.load_preset))
         self.mutations.extend(panel.findChildren(QPushButton))
         self.mutations.extend([self.region, *self.cards.values(), *self.sizes])
@@ -288,7 +289,6 @@ class Workbench(QMainWindow):
         settings = self.settings()
         config = settings.get(str(self.region.currentIndex()), settings["all"])
         self.cards[config["style"]].setChecked(True)
-        self.distribution.setCurrentIndex(0 if config.get("layout")=="reference" else 1)
         for spin, value in zip(self.sizes, config["size"]):
             spin.setValue(value)
         self.loading = False
@@ -302,7 +302,7 @@ class Workbench(QMainWindow):
             return
         settings = deepcopy(self.settings())
         config = dict(style=self.group.checkedButton().text(), size=[s.value() for s in self.sizes],
-                      layout="reference" if self.distribution.currentIndex()==0 else "legacy")
+                      layout="reference")
         index = self.region.currentIndex()
         if index:
             settings[str(index)] = config

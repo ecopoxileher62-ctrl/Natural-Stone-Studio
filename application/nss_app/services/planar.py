@@ -100,8 +100,11 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False):
         request = dict(version="planar-v1", region=index, seed=seed, joint_mm=0,
                        reference=styles[config["style"]][1], style=config["style"],
                        size=config["size"], area=region["outer_area_mm2"] - region["hole_area_mm2"])
-        if config.get("layout") == "reference":
-            request["layout"] = "reference"
+        # The size distribution is always the G0 one. A project saved
+        # before the legacy path adopted the same distribution still
+        # asks for it, so an old project cannot silently fall back to a
+        # layout that is no longer the accepted one.
+        request["layout"] = "reference"
         (folder / "request.json").write_text(json.dumps(request))
         python = Path(sys.executable)
         if python.name.lower() == "pythonw.exe":
