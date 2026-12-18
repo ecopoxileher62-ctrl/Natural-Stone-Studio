@@ -148,18 +148,67 @@ def install():
     import field_limits, field_sample, regions
     from functools import lru_cache
     import prototype, joint_select, field_joint
+    install_seam_math()
     joint_select.reselect_seams = reselect_seams
     prototype.power_cells = regions.power_cells = power_cells
     regions.scaffold = scaffold
     regions.extract = extract
+    # Retain only this region's exact ordered input rings. Polygons and
+    # grade measures are immutable. Give each caller a private state dict.
+    original_stone = field_limits.stone
+    states = {}
+    fits = {}
+
+    def stone(lines):
+        key = tuple(line.wkb for line in lines)
+        state = states.get(key)
+        if state is None:
+            state = original_stone(lines)
+            if len(states) < 4096:
+                states[key] = state
+        return state.copy()
+
+    def prepare(pool, edges, net):
+        from collections import defaultdict
+        links = defaultdict(list)
+        for edge in edges:
+            encoded = LineString(edge["points"]).wkb
+            for owner in edge["owners"]:
+                links[owner].append(encoded)
+        pending = [tuple(lines) for lines in links.values() if tuple(lines) not in states]
+        for key, result in zip(pending, pool.map(
+                _measure_face, ((key, net) for key in pending), chunksize=8)):
+            if result is None:
+                continue  # normal gate reproduces the failure at its call site
+            state, points, fit_result = result
+            if len(states) < 4096:
+                states[key] = state
+                fits[(points,*net,0)] = fit_result
+
+    field_limits.stone = regions.stone = stone
     original = batched_fit
     cached = lru_cache(maxsize=4096)(original)
 
     def fit(points, length=1200., width=600., tolerance=1e-7):
-        return cached(tuple(map(tuple, points)), length, width, tolerance)
+        key = (tuple(map(tuple, points)), length, width, tolerance)
+        return fits.get(key) or cached(*key)
 
     field_joint.exact_stock_fit = fit
     regions.exact_stock_fit = field_sample.exact_stock_fit = field_limits.exact_stock_fit = fit
+    return prepare
+
+
+def _measure_face(task):
+    from shapely import from_wkb
+    import field_limits
+    key, net = task
+    try:
+        state = field_limits.stone([from_wkb(wkb) for wkb in key])
+        points = tuple(state["face"].exterior.coords)[:-1]
+        return state, points, batched_fit(points, *net, tolerance=0)
+    except (ValueError, AssertionError):
+        return None
+
 
 def reselect_seams(edges, profile, seed, focus=None, sweeps=3, budget=30.0):
     """Coordinate descent over the generator's own seam variant library.
@@ -194,7 +243,8 @@ def reselect_seams(edges, profile, seed, focus=None, sweeps=3, budget=30.0):
     for edge_index, edge in enumerate(edges):
         for owner in edge["owners"]:
             owner_edges[owner].append(edge_index)
-    chosen_lines = [LineString(chosen[i]) for i in range(len(edges))]
+    relevant = {i for j in internal for owner in edges[j]["owners"] for i in owner_edges[owner]}
+    chosen_lines = {i: LineString(chosen[i]) for i in relevant}
     candidate_lines = {}
 
     def line_for(edge_index, pts):
@@ -244,12 +294,12 @@ def _init_score():
     from stone_limit_worker import LIVE
     sys.path.insert(0, str(LIVE))
     import curve_trial  # bootstrap frozen dependency paths
+    import field_limits
+    field_limits.exact_stock_fit = batched_fit
+    install_seam_math()
 
 
 def _score_seam(task):
-    from regions import score
-    from field_sample import GRADER
-    from stone_limit_generation import candidate_penalty
     j, alternatives, sides, key, net, limits = task
     cpu_start = time.process_time()
     preferences = [0,.03,.8,1.8,9,{'A':2.,'B':1.2,'C':.35,'D':-.4,'E':-.2}[key]]
@@ -259,18 +309,16 @@ def _score_seam(task):
         scores = []
         for side in sides:
             face = [line if edge is None else edge for edge in side]
-            scores.append(score(face, net) + candidate_penalty(
-                face, limits, net, grader=GRADER, stock_fit=batched_fit))
+            scores.append(combined_score(face, net, limits))
         values.append(sum(scores) + preference)
     return j, int(np.argmin(values)), len(values)*len(sides), time.process_time()-cpu_start
 
 
 # Same RNG calls as regions.allocate. Edges sharing an owner are ordered
 # exactly as before. Each batch contains only mutually independent edits.
-def allocate(pts,adj,key,seed,style,unit,net,deadline,walls, limits, trace, folder):
+def allocate(pts,adj,key,seed,style,unit,net,deadline,walls, limits, trace, folder, pool):
     from regions import bend, options, flowing
-    from concurrent.futures import ProcessPoolExecutor
-    import os
+
     rng=np.random.default_rng(seed)
     lines=[];links=defaultdict(list);variants={}
     for j,((a,b),owners) in enumerate(adj.items()):
@@ -284,31 +332,50 @@ def allocate(pts,adj,key,seed,style,unit,net,deadline,walls, limits, trace, fold
                 variant[[0,-1]]=pts[[a,b]]
         lines.append(walls[(a,b)] if walls and (a,b) in walls else LineString(xy))
     owners=list(adj.values())
-    workers = min(6, max(1, (os.cpu_count() or 2)//2))
-    trace["processes"] = workers
-    with ProcessPoolExecutor(workers, initializer=_init_score) as pool:
-        for sweep, order in enumerate((list(variants), list(variants)[::-1])):
-            levels = defaultdict(list)
-            last = defaultdict(int)
-            for j in order:
-                level = 1 + max(last[i] for i in owners[j])
-                levels[level].append(j)
-                for owner in owners[j]:
-                    last[owner] = level
-            done = 0
-            for group in levels.values():
-                if time.monotonic() > deadline:
-                    raise TimeoutError("Shape allocation timeout")
-                tasks = []
-                for j in group:
-                    sides = [[None if t == j else lines[t] for t in links[i]] for i in owners[j]]
-                    tasks.append((j, variants[j], sides, key, net, limits))
-                for j, k, calls, cpu in pool.map(_score_seam, tasks):
-                    trace["score_cpu"] = trace.get("score_cpu", 0.) + cpu
-                    lines[j] = LineString(variants[j][k])
-                    trace["allocation_candidate_scores"] += calls
-                done += len(group)
-                phase(folder, f"分缝{1+sweep}/2（{done}/{len(variants)}）")
+    from concurrent.futures import FIRST_COMPLETED, wait
+    from heapq import heappop, heappush
+
+    for sweep, order in enumerate((list(variants), list(variants)[::-1])):
+        # Release a task as soon as both owners are ready. A slow seam
+        # cannot hold up unrelated owners. Prefer longer downstream chains.
+        successors = defaultdict(list)
+        waiting, last = {}, {}
+        for j in order:
+            deps = {last[i] for i in owners[j] if i in last}
+            waiting[j] = len(deps)
+            for prev in deps:
+                successors[prev].append(j)
+            for i in owners[j]:
+                last[i] = j
+        depth, ready = {}, []
+        for j in reversed(order):
+            depth[j] = 1 + max((depth[t] for t in successors[j]), default=0)
+            if not waiting[j]:
+                heappush(ready, (-depth[j], j))
+        pending = set()
+        done = 0
+        while ready or pending:
+            if time.monotonic() > deadline:
+                raise TimeoutError("Shape allocation timeout")
+            while ready and len(pending) < 2*trace["processes"]:
+                _, j = heappop(ready)
+                sides = [[None if t == j else lines[t] for t in links[i]] for i in owners[j]]
+                pending.add(pool.submit(_score_seam,(j, variants[j], sides, key, net, limits)))
+            completed, pending = wait(pending, return_when=FIRST_COMPLETED)
+            for future in completed:
+                j, k, calls, cpu = future.result()
+                trace["score_cpu"] = trace.get("score_cpu", 0.) + cpu
+                lines[j] = LineString(variants[j][k])
+                trace["allocation_candidate_scores"] += calls
+                done += 1
+                for t in successors[j]:
+                    waiting[t] -= 1
+                    if not waiting[t]:
+                        heappush(ready, (-depth[t], t))
+                if done % 48 == 0 or done == len(order):
+                    phase(folder, f"分缝{1+sweep}/2（{done}/{len(variants)}）")
+        if done != len(order):
+            raise RuntimeError("Incomplete seam sweep")
     return lines
 
 
@@ -497,3 +564,175 @@ def batched_fit(points, length=1200.0, width=600.0, tolerance=1e-7):
     violation = float(errors[idx])
     return FitResult(violation<=tolerance, violation, angles[idx]*180/pi,
                      float(widths[idx]), float(heights[idx]), len(angles))
+
+
+def both_counts(face):
+    # Both edge counts share the oriented measurement copy but retain
+    # distinct clustering rules and starting vertices.
+    from ring_edges import geometry, WINDOW, TURN, orient
+    coords = np.asarray(orient(face, 1.).exterior.coords).tolist()
+    points = geometry._collapse_collinear(geometry._clean_ring(coords))
+    turns, perimeter = geometry._vertex_turns(points)
+    canonical = sum(sum(row[1] for row in group)+1.e-12 >= TURN
+                    for group in geometry._cluster_convex_turns(turns, perimeter, WINDOW))
+    barriers = [i for i, (_, t, _) in enumerate(turns) if t < -TURN]
+    if barriers:
+        anchor = min(barriers, key=lambda i: turns[i][1:])
+    else:
+        # With no barrier, begin after the longest gap between convex samples.
+        positive = [i for i, (_, t, _) in enumerate(turns) if t > 0]
+        gaps = [(round((turns[j][0]-turns[i][0]) % perimeter, 9),
+                 turns[j][1], turns[j][2], j) for i,j in zip(positive[-1:]+positive, positive)]
+        anchor = max(gaps)[-1]
+    # Recalculate lengths from that physical origin to remove summation-order noise.
+    from math import hypot
+    rotated = turns[anchor:]+turns[:anchor]
+    turns, lengths, position = [], [], 0.
+    for (_, angle, xy), (_, _, nxt) in zip(rotated, rotated[1:]+rotated[:1]):
+        turns.append((position, angle, xy))
+        length = hypot(nxt[0]-xy[0], nxt[1]-xy[1])
+        position += length
+        lengths.append(length)
+    perimeter = sum(lengths)
+    if not barriers:
+        clusters = geometry._cluster_convex_turns(turns, perimeter, WINDOW)
+    else:
+        clusters = []
+        group = []
+        for s, angle, xy in turns:
+            if angle < -TURN:
+                group = []
+            elif angle > 0:
+                if not group or s-group[0][0] > WINDOW+1e-9:
+                    group = []
+                    clusters.append(group)
+                group.append((s, angle, xy))
+    return canonical, sum(sum(t for _,t,_ in group)+1e-12 >= TURN for group in clusters)
+
+
+
+def combined_score(lines, net, limits):
+    # pair.score plus candidate_penalty using one polygonization.
+    from shapely.ops import polygonize_full
+    from field_sample import GRADER
+    from pair import score
+    from stone_limit_generation import candidate_penalty
+    from natural_stone_studio.core.grading import _measure_stone_with_canonical_edges
+    polys,c,d,u = polygonize_full(lines)
+    f = polys.geoms[0] if len(polys.geoms)==1 else None
+    if (f is None or not (c.is_empty and d.is_empty and u.is_empty)
+            or not f.is_valid or f.interiors or
+            limits.keys() - {"maximum_length_mm","maximum_width_mm"}):
+        return score(lines,net)+candidate_penalty(lines,limits,net,grader=GRADER,stock_fit=batched_fit)
+    canonical, circular = both_counts(f)
+    m = _measure_stone_with_canonical_edges('trial',f,canonical)
+    x,y,x1,y1 = f.bounds
+    penalty = 0.
+    if max(x1-x,y1-y) >= net[0]-1e-6 or min(x1-x,y1-y) >= net[1]-1e-6:
+        penalty = candidate_penalty(lines,limits,net,grader=GRADER,stock_fit=batched_fit)
+    invalid=sum(max(0,5-k,k-8) for k in (circular,m.effective_edge_count))
+    width=max(0,200-m.effective_width_mm)
+    aspect=max(0,m.aspect_ratio-2.6)
+    q=np.asarray(f.exterior.coords)[:-1]
+    v=np.roll(q,-1,axis=0)-q
+    v/=np.linalg.norm(v,axis=1)[:,None]
+    sharp=np.max(-np.sum(v*np.roll(v,1,axis=0),axis=1))
+    # Convex support directions only for ranking. Final tests use continuous rotation.
+    hull=np.array(f.convex_hull.exterior.coords)
+    t=np.diff(hull,axis=0)
+    t/=np.linalg.norm(t,axis=1)[:,None]
+    along=np.ptp(hull@t.T,axis=0)
+    across=np.ptp(hull@np.stack([-t[:,1],t[:,0]]),axis=0)
+    stock=max(0,min(np.maximum(np.maximum(along,across)-net[0],np.minimum(along,across)-net[1])))
+    return (400*invalid+60*(width+aspect+stock>0)+width+80*aspect+stock+
+            1500*max(0,sharp-.40)**2+26*max(0,sharp-.28)**2) + penalty
+
+
+def measure_seam(args):
+    from shared_seam_runtime import seam_quality
+    return seam_quality.seam_metrics(*args)
+
+
+# Equivalent two-vector determinant without np.cross dispatch. The original
+# segment lengths, drift, cosine, comparisons and output fields are retained.
+def straight_run(p, angle_tol, drift_tol):
+    """Longest visually straight run of one seam.
+
+    A run is a maximal chain of segments that keeps the same direction within
+    ``angle_tol`` and never drifts more than ``drift_tol`` sideways from the
+    direction the run started with.  Several collinear short segments therefore
+    count as one long straight line, which is what the eye sees.
+    """
+    from math import degrees, acos
+    from seam_quality import _array, _dedupe, _lengths
+    p = _dedupe(_array(p))
+    seg = np.diff(p, axis=0) if len(p) > 1 else np.zeros((0, 2))
+    lengths = _lengths(p)
+    total = float(lengths.sum())
+    best = dict(length_mm=0.0, start=0, end=0, fraction=0.0)
+    if len(lengths) == 0:
+        return best
+    run_len = 0.0
+    run_start = 0
+    direction = None
+    reference = None
+    for k in range(len(lengths)):
+        if lengths[k] <= 0:
+            continue
+        unit = seg[k] / lengths[k]
+        if direction is None:
+            direction = unit
+            reference = p[k]
+            run_len = float(lengths[k])
+            run_start = k
+        else:
+            cos = min(max(float(direction @ unit), -1.), 1.)
+            turn = degrees(acos(cos))
+            dx, dy = p[k + 1] - reference
+            drift = abs(float(dx*direction[1] - dy*direction[0]))
+            if turn <= angle_tol and drift <= drift_tol:
+                run_len += float(lengths[k])
+            else:
+                direction = unit
+                reference = p[k]
+                run_len = float(lengths[k])
+                run_start = k
+        if run_len > best["length_mm"]:
+            best = dict(length_mm=run_len, start=int(run_start), end=int(k + 1),
+                        fraction=(run_len / total) if total > 0 else 0.0)
+    if best["length_mm"] > 0:
+        best["start_point"] = [float(v) for v in p[best["start"]]]
+        best["end_point"] = [float(v) for v in p[min(best["end"], len(p) - 1)]]
+    return best
+
+
+
+def install_seam_math():
+    from shared_seam_runtime import seam_quality as rule
+    def run(p, angle_tol=rule.ANGLE_TOL_DEG, drift_tol=rule.DRIFT_TOL_MM):
+        return straight_run(p, angle_tol, drift_tol)
+    rule.straight_run = run
+    # The nested profile functions keep re-validating identical arrays.
+    # Reuse only the immediately preceding exact deduplication and curvature.
+    old_dedupe, old_curve = rule._dedupe, rule.curvature_stats
+    last_key = last_clean = curve_key = curve = None
+
+    def dedupe(p, tol=1e-6):
+        nonlocal last_key, last_clean
+        key = (p.shape, p.dtype, p.tobytes(), tol)
+        if key != last_key:
+            last_clean = old_dedupe(p, tol)
+            last_key = key
+        return last_clean.copy()
+
+    def curvature(p):
+        nonlocal curve_key, curve
+        data = rule._array(p)
+        key = (data.shape, data.tobytes())
+        if key != curve_key:
+            curve = old_curve(data)
+            curve_key = key
+        return curve.copy()
+
+    rule._dedupe = dedupe
+    rule.curvature_stats = curvature

@@ -45,8 +45,9 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False):
     if desktop:
         from planar_speed import install
         import planar_speed
-        install()
+        prepare = install()
         curve_trial.optimize = planar_speed.optimize
+    pool = None
     original_selection = curve_trial.joint_selection
 
     # The frozen curve_trial entry point hardcodes the small-sample execution
@@ -64,22 +65,24 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False):
 
     def allocate(pts, adj, key, seed, profile, unit, net, deadline, walls=None):
         stage("分缝计算")
-        if desktop and len(adj) >= 400 and limits and os.name == "nt":
+        if pool is not None:
             from planar_speed import allocate as parallel_allocate
             return parallel_allocate(pts, adj, key, seed, profile, unit, net,
                                      max(deadline, time.monotonic()+EXECUTION_BUDGET_SECONDS),
-                                     walls, limits, trace, out.parent)
+                                     walls, limits, trace, out.parent, pool)
         return original_allocate(pts, adj, key, seed, profile, unit, net,
                                 max(deadline, time.monotonic() + EXECUTION_BUDGET_SECONDS),
                                 walls)
 
     def select(edges, adj, curves, origin, profile, seed, unit, net, n, deadline):
         stage("交点优化")
+        if pool is not None:
+            prepare(pool, edges, net)
         result = original_selection(edges, adj, curves, origin, profile, seed, unit, net, n,
                                     max(deadline, time.monotonic() + EXECUTION_BUDGET_SECONDS))
         stage("共享缝校核")
         unresolved = []
-        repaired, changes = coordinate(result["edges"], style, profile, seed, net, limits, unresolved)
+        repaired, changes = coordinate(result["edges"], style, profile, seed, net, limits, unresolved, pool=pool)
         result["edges"] = repaired
         result["summary"]["shared_seam_changes"] = changes
         result["summary"]["shared_seam_unresolved"] = unresolved
@@ -95,11 +98,24 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False):
         trace = {"limits": limits, "effective_net_mm": list(net), "piece_count": count,
                  "layout_calls": 0, "allocation_candidate_scores": 0,
                  "joint_candidate_scores": 0, "joint_layout_gate_calls": 0}
-        return _generate_with_limits(
-            curve_trial, src, style, seed, count, net, out, limits, trace, stage)
+        try:
+            if desktop and count >= 140 and os.name == "nt":
+                from concurrent.futures import ProcessPoolExecutor
+                from planar_speed import _init_score
+                workers = min(8, max(1, (os.cpu_count() or 2)//2))
+                trace["processes"] = workers
+                pool = ProcessPoolExecutor(workers, initializer=_init_score)
+                # Spawn while the main process partitions the region.
+                for _ in range(workers):
+                    pool.submit(os.getpid)
+            return _generate_with_limits(
+                curve_trial, src, style, seed, count, net, out, limits, trace, stage, desktop)
+        finally:
+            if pool is not None:
+                pool.shutdown(cancel_futures=True)
 
 
-def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits, trace, stage):
+def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits, trace, stage, desktop):
     """The size-limited generation path, unchanged except for its patches."""
     import regions
     import joint_select
@@ -155,9 +171,20 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
         trace["allocation_candidate_scores"] += 1
         return original_score(lines, net) + penalty(lines)
 
+    joint_cache = {}
+
     def joint_cost(lines):
         trace["joint_candidate_scores"] += 1
-        return original_joint_cost(lines) + penalty(lines)
+        if not desktop:
+            return original_joint_cost(lines) + penalty(lines)
+        # Entire ordered rings, fixed constraints, one request only.
+        key = tuple(line.wkb for line in lines)
+        if key in joint_cache:
+            return joint_cache[key]
+        value = original_joint_cost(lines) + penalty(lines)
+        if len(joint_cache) < 4096:
+            joint_cache[key] = value
+        return value
 
     def layout_report(edges, adj, unit, net, n):
         trace["joint_layout_gate_calls"] += 1

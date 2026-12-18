@@ -20,8 +20,11 @@ w.path = output / "perf.nssproj"
 t = time.perf_counter()
 w.import_path(source)
 assert w.boundaries, w.status.text()
-w.sizes[0].setValue(1200)
-w.sizes[1].setValue(600)
+if len(sys.argv) not in (3,5):
+    raise ValueError("Expected output directory, CAD file and optional length width")
+size = (1200,600) if len(sys.argv) == 3 else tuple(map(float,sys.argv[3:5]))
+w.sizes[0].setValue(size[0])
+w.sizes[1].setValue(size[1])
 w.cards["A"].click()
 app.processEvents()
 clicked = time.perf_counter()

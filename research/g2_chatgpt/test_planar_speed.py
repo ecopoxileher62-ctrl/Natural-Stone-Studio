@@ -30,6 +30,28 @@ class EquivalenceTests(unittest.TestCase):
         import curve_trial
         cls.engine = curve_trial
 
+    def test_complete_scores_and_seam_measurements(self):
+        import json
+        from shapely.geometry import LineString
+        from field_sample import GRADER
+        from pair import score
+        from shared_seam_runtime import seam_quality, thresholds
+        from stone_limit_generation import candidate_penalty
+        raw = (LIVE.parent / "UI-02/A43/1/actual/geometry.json").read_bytes()
+        edges = json.loads(raw)["edges"]
+        rules = thresholds("A")
+        seams = [e["points"] for e in edges if len(e["owners"]) == 2]
+        expected = [seam_quality.seam_metrics(p, rules, "A") for p in seams]
+        fast.install_seam_math()
+        self.assertEqual(expected, [seam_quality.seam_metrics(p, rules, "A") for p in seams])
+        for owner in sorted({i for e in edges for i in e["owners"]}):
+            lines = [LineString(e["points"]) for e in edges if owner in e["owners"]]
+            for net in ((1200.,600.),(330.,220.)):
+                limits = dict(maximum_length_mm=net[0], maximum_width_mm=net[1])
+                expected = score(lines,net)+candidate_penalty(
+                    lines,limits,net,grader=GRADER,stock_fit=fast.batched_fit)
+                self.assertEqual(expected, fast.combined_score(lines,net,limits))
+
     def test_power_clip_order(self):
         from prototype import power_cells
         domain = Polygon([(0,0),(12,0),(12,8),(7,8),(7,5),(0,5)])

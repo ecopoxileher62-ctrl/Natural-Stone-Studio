@@ -202,7 +202,7 @@ def _frozen_reselect(edges, lines, incident, idx, edge, profile, seed, rules,
     return points.tolist()
 
 
-def coordinate(edges, style, profile, seed, net, limits, unresolved=None):
+def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, pool=None):
     """Select once per shared edge. Keep both endpoints and all wall spans exact.
 
     This is called in the isolated native worker. Locked geometry modules
@@ -227,6 +227,13 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None):
     def valid_owner(owner):
         return _owner_is_valid(lines, incident, owner, limits, net)
 
+    # Only original independent geometry is measured concurrently.
+    # Both owners and each edit are checked in the original order.
+    original_metrics = None
+    if pool is not None:
+        from planar_speed import measure_seam
+        tasks = ((edge["points"], rules, style) for edge in edges if len(edge["owners"]) == 2)
+        original_metrics = pool.map(measure_seam, tasks, chunksize=16)
     output = list(edges)
     changes = []
     unresolved = [] if unresolved is None else unresolved
@@ -234,7 +241,8 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None):
         if len(edge["owners"]) != 2:
             continue
         original = edge["points"]
-        before = seam_quality.seam_metrics(original, rules, style)
+        before = (next(original_metrics) if original_metrics is not None
+                  else seam_quality.seam_metrics(original, rules, style))
         if before["passed"]:
             continue
         if edge.get("source_interval") is not None:
