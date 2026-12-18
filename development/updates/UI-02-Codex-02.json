@@ -1,0 +1,42 @@
+{
+  "bug_origin": "#83 启动问题修复 PR #84；#74 树池初次区间断开为本批接点分配遗漏中段区间，已修正；#85 为功能需求",
+  "branch": "codex/ui02-evidence-01a28436",
+  "base_sha": "b6080eebedd7003b7c6debd9ccd63d07d0d31de6",
+  "endpoint": "Codex Desktop Windows",
+  "timestamp": "2026-12-18T09:30:49.7807702+08:00",
+  "summary": "UI-02 #85 #86: verify downloaded build, legacy projects, region settings and tree-hole regressions #74",
+  "author_name": "Codex",
+  "files": [
+    "CHANGELOG.md",
+    "CURRENT-VERSION.json",
+    "HANDOFF.md",
+    "TASK-BOARD.md",
+    "development/NEXT-ACTIONS.json",
+    "development/records/UI-02/application-full.log",
+    "development/records/UI-02/download.log",
+    "development/records/UI-02/remote/UI02.nssproj",
+    "development/records/UI-02/remote/input.png",
+    "development/records/UI-02/remote/plan.dxf",
+    "development/records/UI-02/remote/workspace.png",
+    "development/records/UI-02/single.dxf",
+    "development/records/UI-02/single.log",
+    "development/records/UI-02/single.nssproj",
+    "development/records/UI-02/tree43-r2/geometry.json",
+    "development/records/UI-02/tree43-r2/network.dxf",
+    "development/records/UI-02/tree43-r2/report.json",
+    "development/records/UI-02/tree43-r2/sample.png",
+    "development/records/UI-02/tree45/geometry.json",
+    "development/records/UI-02/tree45/network.dxf",
+    "development/records/UI-02/tree45/report.json",
+    "development/records/UI-02/tree45/sample.png",
+    "development/records/UI-02/workflow.log",
+    "tests/application/test_ui02_workflow.py",
+    "development/updates/UI-02-Codex-02.json"
+  ],
+  "task": "UI-02",
+  "validation": [
+    "20 applications PASS, 1 optional skip, 8487 downloaded files match, WScript window responsive, 2 x 120m2 A tree hole seed 43/45 local_pass, 800 faces each. G3 NOT VERIFIED. PR #86 CI 50200839711 PASS."
+  ],
+  "issue": 85,
+  "session_id": "01a28436-2ed9-7bc3-9884-557d52154e99"
+}
