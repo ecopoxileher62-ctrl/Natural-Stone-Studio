@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+from collections import OrderedDict
 import sys
 import time
 from unittest.mock import patch
@@ -98,9 +99,34 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
         trace["maximum_layout_target_mm2"] = float(max(target) * unit**2)
         return original_optimize(pts, adj, w, h, n, unit, target, clearance, net, domain)
 
+    # Candidate scoring is invoked from both allocation and joint seam
+    # selection. The exact same immutable candidate geometry can be scored
+    # more than once in one generation. Memoize only exact coordinate matches,
+    # scoped to this one run and its fixed limits/net/profile dependencies.
+    # This does not prune candidates or change any score; cache misses call the
+    # original scorer unchanged.
+    penalty_cache = OrderedDict()
+    penalty_cache_limit = 4096
+    penalty_cache_stats = {"hits": 0, "misses": 0}
+
     def penalty(lines):
-        return candidate_penalty(lines, limits, net, grader=GRADER,
-                                 stock_fit=regions.exact_stock_fit)
+        signature = tuple(
+            tuple(tuple(float(value) for value in point) for point in line.coords)
+            for line in lines
+        )
+        if signature in penalty_cache:
+            penalty_cache_stats["hits"] += 1
+            value = penalty_cache.pop(signature)
+            penalty_cache[signature] = value
+            return value
+
+        penalty_cache_stats["misses"] += 1
+        value = candidate_penalty(lines, limits, net, grader=GRADER,
+                                  stock_fit=regions.exact_stock_fit)
+        penalty_cache[signature] = value
+        if len(penalty_cache) > penalty_cache_limit:
+            penalty_cache.popitem(last=False)
+        return value
 
     def score(lines, net):
         trace["allocation_candidate_scores"] += 1
@@ -146,6 +172,11 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
              patch.object(curve_trial, "check", check):
             return curve_trial.generate(src, style, seed, count, net, out)
     finally:
+        trace["candidate_penalty_cache"] = {
+            **penalty_cache_stats,
+            "max_entries": penalty_cache_limit,
+            "entries_at_finish": len(penalty_cache),
+        }
         (out / "size-generation-trace.json").write_text(json.dumps(trace, indent=2), encoding="utf-8")
 
 
