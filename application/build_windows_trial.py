@@ -59,7 +59,7 @@ REPO_DATA = (
 # kept: ezdxf imports fontTools, and the catalogues carry the Chinese text
 # of the standard file dialogs.
 SKIP_SITE_PACKAGES = ("pip", "setuptools", "wheel", "pkg_resources")
-SKIP_SITE_GLOBS = ("PySide6/qml",)
+SKIP_SITE_DIRS = {"PySide6": ("qml",)}
 SKIP_BASE = ("Lib/site-packages", "Scripts", "Doc", "NEWS.txt", "include", "share",
              "tcl/tcl8.6", "tcl/tk8.6", "tcl/tk8.6")
 
@@ -122,17 +122,11 @@ def _copy_site_packages(source: Path, target: Path) -> int:
         if item.name.endswith(".dist-info") and item.name.startswith(("pip", "setuptools", "fonttools")):
             continue
         if item.is_dir():
-            copied += _copy_tree(item, target / item.name)
+            copied += _copy_tree(item, target / item.name,
+                                 skip_dirs=SKIP_SITE_DIRS.get(item.name, ()))
         else:
             shutil.copy2(item, target / item.name)
             copied += 1
-    # Trim the Qt payloads the application never loads.
-    for relative in SKIP_SITE_GLOBS:
-        victim = target / relative
-        if victim.is_dir():
-            shutil.rmtree(victim, ignore_errors=True)
-        elif victim.is_file():
-            victim.unlink(missing_ok=True)
     return copied
 
 
@@ -253,14 +247,14 @@ def build(output: Path, base_python: Path, venv: Path) -> dict:
             "bytes": sum(item["bytes"] for item in manifest)}
 
 
-USAGE = """Natural Stone Studio 0.2.0  ·  Windows 二维设计试用版
+USAGE = """Natural Stone Studio 0.2.1  ·  Windows 二维设计试用版
 解压整个文件夹，双击「启动软件.vbs」。如有问题，用「启动软件_带控制台.bat」查看运行日志。
 拖入毫米 DXF，或导入 repo/application/fixtures/two_small_regions.dxf。
 样例选 A，输入 1170 和 570 mm，密拼 0 mm，点击生成铺装。项目实际尺寸请按工程输入。
 左键平移，滚轮缩放。版本下拉框切换历史。P 青绿、M 沙色、S 棕色，w 标记围边。
 保存项目可指定位置，首次自动保存位置在文档/Natural Stone Studio/项目 ID 下。
 导出铺装平面图 DXF 使用所选版本和全部区域，显示开关仅影响预览。
-仅支持闭合直边轻量多段线编号导出。质量校验失败会阻止导出。
+仅支持闭合直边轻量多段线编号导出。存在未解析共享缝时导出会先提示，由你决定是否导出。
 自定义图可随项目保存，尚未支持生成。仅密拼，尺度及风格保持暂不可调。
 复杂边界、大场地可能失败。二维尺寸检查不代表三维加工、排样、正式施工放行。
 """

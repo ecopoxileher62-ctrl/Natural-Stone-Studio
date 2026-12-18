@@ -1,3 +1,7 @@
+## 2026-12-18 · #91 导出解锁（UI-03）
+
+WorkBuddy / WorkBuddy Desktop Windows / aac542ab-cc37-4213-a54c-37893209dd12，分支 workbuddy/fix-export-unlock-20261218，基线 914ec7b。生成铺装存在分缝偏差（未解析共享缝）时，导出 DXF 按钮不再锁死：取消 `setEnabled(..., not errors)` 的硬锁，导出服务不再以「分缝仍有偏差」直接抛错，改为质量提醒 + 导出前确认框，由用户自行决定；结构性错误（区域数量、编号/几何数量、回读不一致、重线断线未闭合、填充区域不一致、编号与围合不匹配、空方案）仍然拒绝导出。未放宽任何几何阈值，未改生成门，施工放行结论不变。测试 `tests/application` 25 项 OK（skipped=1）；带 2 处偏差的真实记录版本实机导入→生成→重开→导出 PASS，证据见 development/records/UI-03-export-unlock。试用包与补丁见 Releases v0.2.1-trial。下一步：用户实机试用该导出行为；视觉与施工功能验收仍按原门进行。
+
 ## 2026-12-18 · #88 闭合 CAD 导入
 
 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99，分支 codex/dxf-import-01a28436，基线 b6080ee。0.2.0 导入补丁和实测见 development/records/UI-02-import88。毫米经确认，两图识别 1/25 区域，保存重开通过。未验证大场生成和带弧编号导出。应用路径推送后释放。下一步执行 python -m unittest tests.application.test_import88，再验证带弧生成。#87 为独立历史交接草稿。

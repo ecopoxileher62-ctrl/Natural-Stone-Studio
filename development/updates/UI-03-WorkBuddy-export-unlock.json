@@ -1,0 +1,34 @@
+{
+  "timestamp": "2026-12-18T11:26:00+08:00",
+  "session_id": "aac542ab-cc37-4213-a54c-37893209dd12",
+  "branch": "workbuddy/fix-export-unlock-20261218",
+  "summary": "UI-03 #91: the DXF export button is no longer locked when the plan has unresolved shared seams. Quality problems are reported as warnings and the operator decides; structural damage still stops the export.",
+  "endpoint": "WorkBuddy Desktop Windows",
+  "validation": [
+    "python -m unittest discover -s tests/application -t . : 25 tests OK (skipped=1, the real generation experiment stays disabled by default). Log: development/records/UI-03-export-unlock/test-suite.log",
+    "New tests/application/test_export_unlock.py: the recorded plan development/records/UI-02/test1 (52 faces, 2 deviations) exports successfully, report.deviations=2 and report.warnings non empty, DXF readback in millimetres with one TEXT per face; the clean plan A43 (76 faces) exports without warnings; an empty plan is still refused; duplicated seam geometry is still refused and does not overwrite the previous file; offscreen UI asserts the export button stays enabled and the result line reads 可导出.",
+    "application/verify_ui02.py on the same deviated version: import -> generate -> save -> reopen -> export PASS, window line reads 52 块 · 分缝偏差 2 · 可导出，请自行确认, plan.dxf 144562 bytes written and read back.",
+    "Build: application/build_windows_trial.py produced the 0.2.1 Windows trial package; the package verifies itself against the frozen A-1.0 lock with its own interpreter. The QML payload is now skipped while copying instead of being deleted afterwards, so the build performs no bulk delete."
+  ],
+  "author_name": "WorkBuddy",
+  "task": "UI-03",
+  "issue": 91,
+  "bug_origin": "#91 用户裁定，来源为 v0.2.0-trial 实机使用：733cdd 引入的 setEnabled(bool(count) and not errors) 与 export_plan 的「分缝仍有偏差，已拦截导出」共同把导出锁死。",
+  "base_sha": "914ec7b0fb0d1c5fcf735ea78a2b7de1fc652320",
+  "files": [
+    "application/nss_app/ui/workbench.py",
+    "application/nss_app/services/planar.py",
+    "application/build_windows_trial.py",
+    "tests/application/test_export_unlock.py",
+    "tests/application/test_ui02.py",
+    "development/records/UI-03-export-unlock/README.md",
+    "development/records/UI-03-export-unlock/test-suite.log",
+    "development/records/UI-03-export-unlock/workspace-with-deviations.png",
+    "development/records/UI-03-export-unlock/plan-with-deviations.dxf",
+    "development/updates/UI-03-WorkBuddy-export-unlock.json",
+    "CHANGELOG.md",
+    "HANDOFF.md",
+    "TASK-BOARD.md",
+    "DECISIONS.md"
+  ]
+}
