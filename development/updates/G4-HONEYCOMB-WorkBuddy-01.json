@@ -1,0 +1,51 @@
+{
+  "author_name": "WorkBuddy",
+  "endpoint": "WorkBuddy Windows",
+  "session_id": "NSS-WB-20261218-G4-HONEYCOMB",
+  "timestamp": "2026-12-18T22:50:00+08:00",
+  "task": "G4-HONEYCOMB",
+  "issue": 95,
+  "pull_request": 96,
+  "branch": "work/perf01-g3",
+  "base_sha": "c7b9c1485d9a07a14da591273a61838d70fb0389",
+  "summary": "G4 蜂窝感与大小均质根因修复：定位容量求解的雅可比矩阵用边界交长作耦合度，在高密度下太弱（步长均值 2244 vs 应有量级），所有阻尼试算被拒、求解一轮退出，布局退回均匀幂图 —— legacy 布局路径只保留目标面积离散度的 20%（CV 0.089 vs 目标 0.439），即用户所见的蜂窝六边形铺砌；改用冻结 G0 生成器自己的共享节点图度量 + 保留最佳迭代 + 按(拓扑缺陷数,面积误差)排序 + 拒绝分裂单元的试算后，三条布局路径全部恢复到 98%（CV 0.430）且彼此完全一致；冻结单测 15 PASS，concave_hole 四种子全部 PASS 且耗时与修复前一致，120 平米基准输出逐字节不变",
+  "files": [
+    "development/records/G0-BOUNDARY-PROTOTYPE/prototype.py",
+    "research/g2_chatgpt/planar_speed.py",
+    "development/records/G4-WORKBUDDY/G4-02-HONEYCOMB-UNIFORMITY-20261218/README.md",
+    "development/records/G4-WORKBUDDY/G4-02-HONEYCOMB-UNIFORMITY-20261218/legacy-before.png",
+    "development/records/G4-WORKBUDDY/G4-02-HONEYCOMB-UNIFORMITY-20261218/legacy-after.png",
+    "development/updates/G4-HONEYCOMB-WorkBuddy-01.json"
+  ],
+  "validation": [
+    "根因量化：应用自己的区域(12000x10000mm,760块,A风格)上，legacy 路径面积 CV=0.089 只保留目标离散度的 20%，reference 路径 0.430 为 98%",
+    "矩阵对照实测：边界交长矩阵首步误差 165->575236（全部阻尼被拒，CV 0.089）；共享节点图矩阵首步误差 165->4.7（接受，CV 0.481）",
+    "蜂窝形态学判据（修复前）：单元格 6 边形占比 0.526、内角均值 120.0°(标准差 8.4)、邻居度数 6.47±0.69、最近邻距离 CV 0.112",
+    "修复后：prototype.scaffold / planar_speed.scaffold legacy / planar_speed.scaffold reference 三条路径均为 CV 0.430、p5 0.504、p95 1.846（目标的 98%），结果完全一致",
+    "冻结单测 test_joint_select/test_native/test_regions: 15 PASS (469.6s)",
+    "test_planar_speed（含把 regions.scaffold 与 fast.scaffold 逐字节对比的 test_full_scaffold）: PASS",
+    "concave_hole.dxf 种子 3/23/43/59: 全部 PASS，耗时与修复前一致（seed 23 前后均 2m53s）",
+    "120 平米桌面基准: 760 块 / 15 偏差不变, 点击渲染 685.7s->51.6s, layout.json 语义相同、workspace.png 字节相同、plan.dxf 2933 实体全部一致",
+    "对照：已验收 G2 basemark 面积 CV 0.391、应用输出 0.359 —— 蜂窝感是既有属性而非本次引入"
+  ],
+  "quality_gates": {
+    "final_full_audit": "保留：验收仍以完整违规集合为准",
+    "search_order": "未削减：候选枚举顺序、参数网格、预算全部保留",
+    "retries": "未堆叠：单次搜索，无重试、无 seed 扫描",
+    "thresholds": "未放宽：边数 5-8、长宽比 2.6、有效宽 200、裁切判定全部原值",
+    "failure_reason": "保留：违规记录格式不变",
+    "locked_files": "未改：G0-FIVE-JUNCTIONS/* 与 AB-VISUAL-RESTORE/* 全部哈希锁定文件原样"
+  },
+  "bug_origin": "非新增BUG修复。本轮为 Codex 停止开发后接续 G4：定位并修复既有蜂窝感与大小均质缺陷（容量求解灵敏度矩阵过弱导致布局离散度塌缩），并量化确认该属性在已验收 basemark 中同样存在。",
+  "cost_record": {
+    "extra_paid_resources_started": false,
+    "usage_tokens_credits_cost": "未提供；平台未暴露实际账单，不编造",
+    "execution": "单一执行端；无子代理并发；生成尝试为逐用例一次，无扫参数或 seed"
+  },
+  "not_done": [
+    "客户南京原图不在本机，未做客户图实跑",
+    "未改分区/拓扑层：junction 密集处的 9 边石块仍不可行（属仓库既有已知限制）",
+    "未做视觉验收（G4 五风格由用户判定）、未做加工施工图、未做正式发布",
+    "未重验五风格（预算所限，先交付根因与修复）"
+  ]
+}

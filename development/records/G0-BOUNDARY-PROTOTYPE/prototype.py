@@ -114,6 +114,41 @@ def scaffold(domain, n, seed, style, deadline):
                        style['area_quantiles'])
     rng.shuffle(target)
     target *= n/target.sum()
+    # A stone smaller than the 200 mm minimum width cannot pass the width
+    # gate whatever shape it takes, so the smallest targets are not
+    # feasible. The reference layout clamps them for the same reason.
+    floor = min(1., 2.*200**2/unit**2)
+    target = np.maximum(target, floor)
+    target *= n/target.sum()
+    # The capacity solve turns the power weights into cell areas. Its
+    # sensitivity matrix has to describe how a weight moves the area of a
+    # cell, and the boundary-length measure was far too weak here: for a
+    # field of this density the cells share a boundary over only a small
+    # part of their perimeter, so the step that the solve computed was
+    # orders of magnitude too large and every damped trial was rejected.
+    # The result was a layout that kept none of the requested size
+    # variation: the area spread collapsed to about a fifth of the
+    # profile's own spread, which is the "honeycomb" the paving shows.
+    #
+    # The shared-node graph is the measure the frozen G0 generator uses:
+    # two cells are neighbours when they share a node, and the distance
+    # between those nodes measures how strongly their areas are coupled.
+    # With that matrix the same step lands the error at a small value and
+    # the requested spread survives.
+    from field_generator import graph
+    def defects(polys):
+        if any(p.geom_type!='Polygon' or p.interiors for p in polys):
+            return n*10
+        _,neighbours = graph(polys)
+        degree = np.bincount([i for pair in neighbours.values() for i in pair],minlength=n)
+        return int(np.maximum(4-degree,0).sum()+np.maximum(degree-8,0).sum())
+    initial = power_cells(centres,weights,normalized)
+    # The iterate is ranked the way the reference layout ranks it: the
+    # number of topological defects first, the area error second. A layout
+    # whose cells form a valid neighbour graph matters more than one that
+    # is slightly closer to the requested areas, because the graph is what
+    # the generator builds the seams from.
+    best=(defects(initial),float("inf"),initial)
     for iteration in range(20):
         if monotonic() > deadline:
             raise TimeoutError('Scaffold budget')
@@ -121,26 +156,47 @@ def scaffold(domain, n, seed, style, deadline):
         actual = np.array([p.area for p in cells])
         if min(actual) <= 1e-7:
             raise ValueError('Empty scaffold cell')
+        error = sum((p.area-t)**2 for p,t in zip(cells,target))
+        # The shared-node graph is only defined for simple cells. A cell
+        # that the power diagram split into pieces cannot be measured that
+        # way, so such an iteration is not a candidate; the layout of the
+        # previous iteration is kept and the solve stops there.
+        whole = all(p.geom_type=='Polygon' and not p.interiors for p in cells)
+        if whole:
+            rank = (defects(cells),error)
+            if rank < best[:2]:
+                best = (*rank,cells)
+        else:
+            break
+        pts,adj = graph(cells)
         jac = np.eye(n)*.0001
-        for i in range(n):
-            for j in range(i):
-                length = cells[i].boundary.intersection(cells[j].boundary).length
-                if length == 0:
-                    continue
-                conductance = length/(2*np.linalg.norm(centres[i]-centres[j]))
-                jac[i,i] += conductance
-                jac[j,j] += conductance
-                jac[i,j] -= conductance
-                jac[j,i] -= conductance
+        for (a,b),pair in adj.items():
+            if len(pair)!=2:
+                continue
+            i,j = pair
+            conductance = np.linalg.norm(pts[a]-pts[b])/(2*np.linalg.norm(centres[i]-centres[j]))
+            jac[i,i] += conductance
+            jac[j,j] += conductance
+            jac[i,j] -= conductance
+            jac[j,i] -= conductance
         step = np.linalg.solve(jac,target-actual)
         for damping in (1.,.5,.25,.125):
             trial = power_cells(centres,weights+damping*step,normalized)
-            if min(p.area for p in trial) > .02 and sum((p.area-t)**2 for p,t in zip(trial,target)) < sum((actual-target)**2):
+            # A trial that splits a cell is not a layout: the shared-node
+            # measure cannot be evaluated on it and the cell cannot be
+            # built. Such a trial is rejected even when its areas are
+            # closer to the target.
+            whole = all(p.geom_type=='Polygon' and not p.interiors for p in trial)
+            if whole and min(p.area for p in trial) > .02 and sum((p.area-t)**2 for p,t in zip(trial,target)) < error:
                 weights += damping*step
                 break
         else:
             break
-    cells = power_cells(centres,weights,normalized)
+    # Keep the best iterate, not the last one: a damped step that only
+    # makes the error slightly worse is still accepted by the loop above,
+    # and the last iterate can be further from the target than an earlier
+    # one.
+    cells = best[2]
     if any(p.geom_type != 'Polygon' or p.interiors for p in cells):
         raise ValueError('Disconnected or holed scaffold cell')
     return [translate(scale(p,unit,unit,origin=(0,0)),x0,y0) for p in cells], unit

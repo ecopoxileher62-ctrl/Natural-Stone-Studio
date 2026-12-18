@@ -71,8 +71,24 @@ def scaffold(domain, n, seed, style, deadline, reference_layout=False):
                        style['area_quantiles'])
     rng.shuffle(target)
     target *= n/target.sum()
+    # A stone smaller than the 200 mm minimum width cannot pass the width
+    # gate whatever shape it takes, so the smallest targets are not
+    # feasible. The reference branch clamps them for the same reason, and
+    # the legacy branch has to do the same: without the floor the solve
+    # produces stones that are too narrow, and the joint search then
+    # spends its whole budget trying to repair them.
+    floor = min(1., 2.*200**2/unit**2)
+    target = np.maximum(target, floor)
+    target *= n/target.sum()
+    from field_generator import graph
+    def defects(polys):
+        if any(c.geom_type != "Polygon" or c.interiors for c in polys):
+            return n*10
+        _, neighbours = graph(polys)
+        degree = np.bincount([i for pair in neighbours.values() for i in pair],minlength=n)
+        return int(np.maximum(4-degree,0).sum()+np.maximum(degree-8,0).sum())
     if reference_layout:
-        from field_generator import distribution, graph
+        from field_generator import distribution
         initial = power_cells(centres,weights,normalized)
         if any(c.geom_type != 'Polygon' or c.interiors for c in initial):
             raise ValueError('Disconnected or holed scaffold cell')
@@ -82,12 +98,19 @@ def scaffold(domain, n, seed, style, deadline, reference_layout=False):
         floor = min(1., 2.*200**2/unit**2)
         target = np.maximum(target, floor)
         target *= n/target.sum()
-        def defects(polys):
-            if any(c.geom_type != "Polygon" or c.interiors for c in polys):
-                return n*10
-            _, neighbours = graph(polys)
-            degree = np.bincount([i for pair in neighbours.values() for i in pair],minlength=n)
-            return int(np.maximum(4-degree,0).sum()+np.maximum(degree-8,0).sum())
+        best = (defects(initial),float("inf"),initial)
+    else:
+        # Keep the best iterate of the capacity solve, not the last one:
+        # a damped step that only makes the error slightly worse is still
+        # accepted by the loop below, and the last iterate can sit further
+        # from the requested areas than an earlier one.
+        #
+        # The iterate is ranked the way the reference branch ranks it: the
+        # number of topological defects first, the area error second. A
+        # layout whose cells form a valid neighbour graph matters more than
+        # one that is slightly closer to the requested areas, because the
+        # graph is what the generator builds the seams from.
+        initial = power_cells(centres,weights,normalized)
         best = (defects(initial),float("inf"),initial)
     for iteration in range(20):
         if monotonic() > deadline:
@@ -115,35 +138,47 @@ def scaffold(domain, n, seed, style, deadline, reference_layout=False):
                 jac[i,j] -= conductance
                 jac[j,i] -= conductance
         else:
-            boundaries = [cell.boundary for cell in cells]
-            tree = STRtree(boundaries)
-            for i in range(n):
-                # Preserve the original summation order, skipping disjoint boxes.
-                for j in sorted(int(k) for k in tree.query(boundaries[i]) if k < i):
-                    length = boundaries[i].intersection(boundaries[j]).length
-                    if length == 0:
-                        continue
-                    conductance = length/(2*np.linalg.norm(centres[i]-centres[j]))
-                    jac[i,i] += conductance
-                    jac[j,j] += conductance
-                    jac[i,j] -= conductance
-                    jac[j,i] -= conductance
+            # The same shared-node measure the reference branch uses. The
+            # boundary-length measure it replaced was far too weak at this
+            # density: the cells share a boundary over only a small part of
+            # their perimeter, so the step the solve computed was orders
+            # of magnitude too large, every damped trial was rejected and
+            # the layout kept none of the requested size variation. That
+            # is the "honeycomb" the paving shows.
+            #
+            # The graph is only defined for simple cells, so a layout with
+            # a split cell stops the solve and the caller falls back to
+            # the relax path, exactly as before.
+            if any(c.geom_type != 'Polygon' or c.interiors for c in cells):
+                break
+            pts, adj = graph(cells)
+            for (a,b), pair in adj.items():
+                if len(pair) != 2:
+                    continue
+                i,j = pair
+                conductance = np.linalg.norm(pts[a]-pts[b])/(2*np.linalg.norm(centres[i]-centres[j]))
+                jac[i,i] += conductance
+                jac[j,j] += conductance
+                jac[i,j] -= conductance
+                jac[j,i] -= conductance
         step = np.linalg.solve(jac,target-actual)
         for damping in (1.,.5,.25,.125):
             trial = power_cells(centres,weights+damping*step,normalized)
-            if min(p.area for p in trial) > .02 and sum((p.area-t)**2 for p,t in zip(trial,target)) < sum((actual-target)**2):
-                if reference_layout:
-                    if any(c.geom_type != 'Polygon' or c.interiors for c in trial):
-                        continue
-                    error = sum((p.area-t)**2 for p,t in zip(trial,target))
-                    rank = (defects(trial),error)
-                    if rank < best[:2]:
-                        best = (*rank,trial)
+            # A trial that splits a cell is not a layout: the shared-node
+            # measure cannot be evaluated on it and the cell cannot be
+            # built. Such a trial is rejected even when its areas are
+            # closer to the target.
+            whole = all(c.geom_type=='Polygon' and not c.interiors for c in trial)
+            if whole and min(p.area for p in trial) > .02 and sum((p.area-t)**2 for p,t in zip(trial,target)) < sum((actual-target)**2):
+                error = sum((p.area-t)**2 for p,t in zip(trial,target))
+                rank = (defects(trial),error)
+                if rank < best[:2]:
+                    best = (*rank,trial)
                 weights += damping*step
                 break
         else:
             break
-    cells = best[2] if reference_layout else power_cells(centres,weights,normalized)
+    cells = best[2] if best[2] is not None else power_cells(centres,weights,normalized)
     if any(p.geom_type != 'Polygon' or p.interiors for p in cells):
         raise ValueError('Disconnected or holed scaffold cell')
     return [translate(scale(p,unit,unit,origin=(0,0)),x0,y0) for p in cells], unit
