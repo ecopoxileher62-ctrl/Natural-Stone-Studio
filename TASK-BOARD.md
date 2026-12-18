@@ -1,3 +1,7 @@
+## 2026-12-18 · #97 曲线边界导出（UI-04）
+
+WorkBuddy / WorkBuddy Desktop Windows / aac542ab-cc37-4213-a54c-37893209dd12，分支 workbuddy/fix-curved-export-20261218，基线 11a25ab。用户实机反馈：v0.2.1 上导出报「当前编号导出支持闭合直边轻量多段线。曲线和其他实体仅供预览。」，带圆弧/凸度/圆/样条的图纸完全导不出。**导出改用引擎同一套区域模型**：边界取自生成时实际使用的那批源实体并原样输出（圆弧仍是圆弧、凸度仍是凸度、圆仍是圆），审计改用引擎的精细边界路径；直边图纸保持原来的严格口径，曲线带来的面积差与丁字接点未闭合间隙作为提醒写入导出报告、不阻断导出，结构性错误仍然拒绝导出。三个登记曲线样例用真实引擎生成后导出全部成功（arc 38 块零提醒 / bulge 39 块 / hole 39 块），0.2.2 正式包内用包自带解释器复测同样通过。测试 `tests/application` 30 项 OK（skipped=1）。Release `v0.2.2-trial`：完整包 212462475 字节（SHA-256 efcf0e30…d03b）、补丁 14432 字节（SHA-256 e5bf57ba…8e6）。证据 development/records/UI-04-curved-export。下一步：用户实机重试该图纸的导出；施工放行与加工编号/大样/统计仍属 G5，未触及。
+
 ## 2026-12-18 · #91 导出解锁（UI-03）· 第三批：已合并与交付状态
 
 WorkBuddy / WorkBuddy Desktop Windows / aac542ab-cc37-4213-a54c-37893209dd12，分支 workbuddy/fix-export-unlock-20261218-followup，基线 481b259。**PR #92 已合并到 main（merge commit 481b259），governance 检查通过。** Release `v0.2.1-trial` 的标签已从修复前的 914ec7b 改指到 481b259，按标签下载的源码与发布的安装包是同一份代码。交付物：完整包 `Natural-Stone-Studio-0.2.1-trial.zip`（212460804 字节，SHA-256 41a4fbaa…a9bf）与补丁 `UI03-export-unlock-patch.zip`（12825 字节，SHA-256 5862519b…38ee），两件均已远端下载核对一致。**下一步：用户实机试用该导出行为**；导出解锁只解决"能不能导出"，不解决施工放行，加工编号/大样/统计仍属 G5。

@@ -497,9 +497,10 @@ class Workbench(QMainWindow):
         if name:
             try:
                 report = planar.export_plan(self.raw, self.layouts, Path(name))
-                note = (f"含 {report['deviations']} 处未解析共享缝，请自行核对。"
-                        if report.get("deviations") else "")
-                self.status.setText("已导出当前版本，图层、编号与围合回读通过。" + note + "仅供设计试用。")
+                notes = list(report.get("warnings") or [])
+                note = ("　".join(notes[:3]) + ("　……" if len(notes) > 3 else "")) if notes else ""
+                self.status.setText("已导出当前版本，图层、编号与围合回读通过。"
+                                    + (note + "　" if note else "") + "仅供设计试用。")
             except Exception as exc:
                 self.status.setText(f"导出失败：{exc}")
 

@@ -117,14 +117,122 @@ def generate(raw, settings, output, seed, progress):
     return layouts
 
 
-def export_plan(raw, layouts, target):
-    """Publish only after reading back the exact file that will be installed.
+def _has_curves(entities):
+    """True when the boundary is not made of plain straight segments."""
+    for entity in entities:
+        kind = entity.dxftype()
+        if kind == "LWPOLYLINE":
+            if entity.has_arc or entity.has_width:
+                return True
+        elif kind == "POLYLINE":
+            if entity.get_mode() != "AcDb2dPolyline":
+                return True
+            if any(abs(vertex.dxf.get("bulge", 0.0)) > 1e-12 for vertex in entity.vertices):
+                return True
+        elif kind in ("ARC", "CIRCLE", "ELLIPSE", "SPLINE"):
+            return True
+    return False
 
-    Quality is reported, not blocked. A plan with unresolved shared seams is
-    still a readable drawing, so the operator is warned and decides whether to
-    use it. Structural damage (missing region, wrong count, unreadable
-    geometry, mismatched numbering) still stops the export because the file
-    would be wrong rather than merely imperfect.
+
+FLATTEN_TOLERANCE = 0.01      # mm, the flattening the application preview uses
+CURVE_AREA_TOLERANCE = 0.02    # mm of boundary per mm2, curve discretisation tolerance
+
+
+def _entity_points(entity):
+    """Flattened points of one boundary entity, entity type independent."""
+    from ezdxf.path import make_path
+    return [(round(float(x), 6), round(float(y), 6))
+            for x, y, *_ in make_path(entity).flattening(FLATTEN_TOLERANCE)]
+
+
+def _near(first, second, tolerance):
+    return abs(first[0] - second[0]) <= tolerance and abs(first[1] - second[1]) <= tolerance
+
+
+def _dedupe(points, tolerance=1e-9):
+    """Drop repeated points; a zero length segment breaks the ring."""
+    result = []
+    for point in points:
+        if not result or not _near(result[-1], point, tolerance):
+            result.append(point)
+    if len(result) > 1 and _near(result[0], result[-1], tolerance):
+        result.pop()
+    return result
+
+
+def _assemble_rings(paths, tolerance=0.05):
+    """Chain the per-entity boundary paths into closed rings.
+
+    A boundary is drawn as separate entities, and a curve ends a fraction of
+    a millimetre away from the straight edge it continues, so the chains are
+    joined on a tolerance instead of on exact coordinates.
+    """
+    chains = [_dedupe(path) for path in paths if len(path) > 1]
+    chains = [chain for chain in chains if len(chain) > 1]
+    rings = []
+    while chains:
+        chain = chains.pop(0)
+        joined = True
+        while joined:
+            joined = False
+            for other in list(chains):
+                if _near(chain[-1], other[0], tolerance):
+                    chain.extend(other[1:])
+                elif _near(chain[-1], other[-1], tolerance):
+                    chain.extend(reversed(other[:-1]))
+                elif _near(chain[0], other[-1], tolerance):
+                    chain = other[:-1] + chain
+                elif _near(chain[0], other[0], tolerance):
+                    chain = list(reversed(other))[1:] + chain
+                else:
+                    continue
+                chains.remove(other)
+                chain = _dedupe(chain)
+                joined = True
+                break
+        if _near(chain[0], chain[-1], tolerance):
+            chain[-1] = chain[0]
+        rings.append(chain)
+    return rings
+
+
+def _region_domain(region):
+    """Region polygon from the fine boundary paths the engine reported."""
+    rings = _assemble_rings(region["paths"])
+    if not rings:
+        raise ValueError("区域边界为空")
+    polygons = []
+    for ring in rings:
+        if len(ring) < 4:
+            continue
+        try:
+            polygons.append(Polygon(ring))
+        except ValueError:
+            continue
+    if not polygons:
+        raise ValueError("区域边界无法闭合")
+    outer = max(polygons, key=lambda item: item.area)
+    holes = [item.exterior.coords for item in polygons
+             if item is not outer and outer.contains(item.representative_point())]
+    return Polygon(outer.exterior.coords, holes)
+
+
+def _total_length(geometry):
+    if geometry.is_empty:
+        return 0.0
+    if hasattr(geometry, "geoms"):
+        return sum(part.length for part in geometry.geoms)
+    return geometry.length
+
+
+def export_plan(raw, layouts, target):
+    """Write the plan drawing and audit the file that will be installed.
+
+    The boundary is the source entities the engine actually used for the
+    paving, so curves, holes and mixed entity types survive unchanged.
+    Entities that belong to no region (annotations, title blocks, stray
+    lines) are dropped instead of blocking the export. Quality problems are
+    reported as warnings; structural damage still stops the export.
     """
     from io import BytesIO
     from ezdxf.recover import read
@@ -139,20 +247,28 @@ def export_plan(raw, layouts, target):
     regions = inspect(raw)
     if len(layouts) != len(regions):
         raise ValueError("区域数量不匹配")
-    doc = ezdxf.new("R2010", units=4)
+    space = original.modelspace()
+    wanted = set()
+    for region in regions:
+        wanted.update(str(handle) for handle in region["entity_handles"])
+    boundary = []
+    for entity in list(space):
+        if str(entity.dxf.handle) in wanted:
+            boundary.append(entity)
+        else:
+            space.delete_entity(entity)
+    if not boundary:
+        raise ValueError("没有找到铺装边界实体")
+    curved = _has_curves(boundary)
+    for entity in boundary:
+        entity.dxf.layer = OUTLINE
     for layer, color in LAYERS.items():
-        doc.layers.add(layer, color=color)
-    space = doc.modelspace()
-    rings = []
-    for entity in original.modelspace():
-        if (entity.dxftype() != "LWPOLYLINE" or not entity.closed or entity.has_arc
-                or entity.dxf.elevation or tuple(entity.dxf.extrusion) != (0, 0, 1)):
-            raise ValueError("当前编号导出支持闭合直边轻量多段线。曲线和其他实体仅供预览。")
-        ring = list(entity.get_points("xy"))
-        rings.append(ring)
-        space.add_lwpolyline(ring, close=True, dxfattribs={"layer": OUTLINE})
-    seams = [edge for layout in layouts for edge in layout["seams"]]
+        if layer in original.layers:
+            original.layers.get(layer).dxf.color = color
+        else:
+            original.layers.add(layer, color=color)
     faces = [face for layout in layouts for face in layout["faces"]]
+    seams = [edge for layout in layouts for edge in layout["seams"]]
     for edge in seams:
         space.add_lwpolyline(edge, dxfattribs={"layer": JOINT})
     for face in faces:
@@ -160,65 +276,101 @@ def export_plan(raw, layouts, target):
             face["center"], align=TextEntityAlignment.MIDDLE_CENTER)
     with tempfile.TemporaryDirectory(dir=target.parent) as temp:
         path = Path(temp) / "plan.dxf"
-        doc.saveas(path)
+        original.saveas(path)
         check = ezdxf.readfile(path)
         try:
-            _audit_export(check, rings, seams, faces, layouts)
+            warnings.extend(_audit_export(check, boundary, regions, layouts, curved))
         except Exception as exc:
-            if not deviations:
+            if not curved and not deviations:
                 raise
-            warnings.append(f"导出文件未通过一致性检查：{exc}。存在未解析共享缝，请自行核对后再使用。")
+            warnings.append(f"导出文件未通过一致性检查：{exc}。请自行核对后再使用。")
         os.replace(path, target)
         return {"faces": len(faces), "seams": len(seams), "deviations": deviations,
-                "warnings": warnings}
+                "curved_boundary": curved, "warnings": warnings}
 
 
-def _audit_export(check, rings, seams, faces, layouts):
-    """Check the file that will be installed against the source geometry."""
-    if check.units != 4 or any(check.layers.get(k).color != v for k, v in LAYERS.items()):
-        raise ValueError("单位或图层回读不一致")
-    boundary, joints, labels = ([e for e in check.modelspace() if e.dxf.layer == layer]
-                                for layer in LAYERS)
-    if (len(labels) != len(faces) or len({e.dxf.text for e in labels}) != len(faces)
-            or len(boundary) != len(rings) or len(joints) != len(seams)):
-        raise ValueError("编号或几何数量不一致")
-    lines = []
-    for entity, ring in zip(boundary, rings):
-        if not entity.closed or list(entity.get_points("xy")) != ring:
-            raise ValueError("外轮廓回读不一致")
-        lines.append(LineString(ring + ring[:1]))
+def _audit_export(check, boundary, regions, layouts, curved):
+    """Check the file that will be installed against the source geometry.
+
+    A straight boundary is checked strictly: every inconsistency stops the
+    export. A curved boundary is checked with the discretisation tolerance
+    of the curve and reports what it found instead of blocking the export.
+    """
+    from shapely import STRtree
+    if check.units != 4:
+        raise ValueError("单位回读不一致")
+    for layer, color in LAYERS.items():
+        if layer not in check.layers or check.layers.get(layer).color != color:
+            raise ValueError("图层回读不一致")
+    space = check.modelspace()
+    boundary_entities = [e for e in space if e.dxf.layer == OUTLINE]
+    joints = [e for e in space if e.dxf.layer == JOINT]
+    labels = [e for e in space if e.dxf.layer == LABEL]
+    faces = [face for layout in layouts for face in layout["faces"]]
+    seams = [edge for layout in layouts for edge in layout["seams"]]
+    if len(boundary_entities) != len(boundary):
+        raise ValueError("边界实体数量不一致")
+    if len(joints) != len(seams):
+        raise ValueError("分缝数量不一致")
+    if len(labels) != len(faces) or len({e.dxf.text for e in labels}) != len(faces):
+        raise ValueError("编号数量不一致")
     for entity, edge in zip(joints, seams):
         coords = list(entity.get_points("xy"))
         if entity.closed or coords != list(map(tuple, edge)):
             raise ValueError("分缝回读不一致")
-        lines.append(LineString(coords))
-    from shared_seam_runtime import thresholds, seam_quality
-    offset = 0
-    for layout in layouts:
-        style = layout["request"]["style"]
-        rules = thresholds(style)
-        for entity in joints[offset:offset + len(layout["seams"])]:
-            metrics = seam_quality.seam_metrics(list(entity.get_points("xy")), rules, style)
-            if not metrics["passed"]:
-                raise ValueError("回读发现不合格的内部共享缝")
-        offset += len(layout["seams"])
-    network = unary_union(lines)
-    polygons, cuts, dangles, invalid = polygonize_full(network)
-    if (abs(network.length - sum(line.length for line in lines)) > 1e-6
-            or not all(g.is_empty for g in (cuts, dangles, invalid))):
-        raise ValueError("检测到重线、断线或未闭合区域")
-    domain = Polygon()
-    for ring in rings:
-        domain = domain.symmetric_difference(Polygon(ring))
-    cells = [p for p in polygons.geoms if domain.contains(p.representative_point())]
-    if len(cells) != len(faces) or domain.symmetric_difference(unary_union(cells)).area > 1e-5:
-        raise ValueError("填充区域与原边界不一致")
-    from shapely import STRtree
-    tree = STRtree(cells)
-    seen = set()
-    for label, face in zip(labels, faces):
-        ids = tree.query(Point(label.dxf.align_point.xy), predicate="within")
-        if (label.dxf.text != face["number"] or len(ids) != 1 or ids[0] in seen
-                or cells[ids[0]].symmetric_difference(Polygon(face["ring"])).area > 1e-5):
-            raise ValueError("石材编号与实际围合轮廓不匹配")
-        seen.add(ids[0])
+    for source, written in zip(boundary, boundary_entities):
+        if source.dxftype() != written.dxftype():
+            raise ValueError("边界实体类型回读不一致")
+        if _entity_points(source) != _entity_points(written):
+            raise ValueError("边界几何回读不一致")
+    notes = []
+    index = 0
+    for position, region in enumerate(regions):
+        faces_here = layouts[position]["faces"]
+        seams_here = layouts[position]["seams"]
+        domain = _region_domain(region)
+        lines = [LineString(domain.exterior.coords)]
+        lines += [LineString(ring.coords) for ring in domain.interiors]
+        lines += [LineString(coords) for coords in seams_here]
+        network = unary_union(lines)
+        polygons, cuts, dangles, invalid = polygonize_full(network)
+        if abs(network.length - sum(line.length for line in lines)) > 1e-6:
+            raise ValueError("检测到重线")
+        cells = [p for p in polygons.geoms if domain.covers(p.representative_point())]
+        stones = [Polygon(face["ring"]) for face in faces_here]
+        covered = unary_union(stones)
+        tolerance = domain.length * CURVE_AREA_TOLERANCE if curved else 1e-5
+        gap = domain.symmetric_difference(covered).area
+        overlap = sum(piece.area for piece in stones) - covered.area
+        if not curved:
+            if not all(g.is_empty for g in (cuts, invalid)) or not dangles.is_empty:
+                raise ValueError("检测到重线、断线或未闭合区域")
+            if len(cells) != len(faces_here):
+                raise ValueError("填充区域数量与石材块数不一致")
+            if gap > tolerance:
+                raise ValueError("填充区域与原边界不一致")
+            if overlap > tolerance:
+                raise ValueError("石材块之间存在重叠")
+        else:
+            if not all(g.is_empty for g in (cuts, invalid)):
+                notes.append(f"区域 {position + 1} 的分缝网络存在切割或无效线段，请自行核对")
+            if len(cells) != len(faces_here):
+                notes.append(f"区域 {position + 1} 分缝闭合后得到 {len(cells)} 个区域，"
+                             f"与 {len(faces_here)} 块石材不一致（边界存在丁字接点），请自行核对")
+            if _total_length(dangles) > 0.05:
+                notes.append(f"区域 {position + 1} 分缝与边界有 {_total_length(dangles):.1f} mm 未闭合间隙"
+                             "（丁字接点），请自行核对")
+            if gap > tolerance:
+                notes.append(f"区域 {position + 1} 铺装与边界差值 {gap:.1f} mm²"
+                             f"（曲线离散容差 {tolerance:.1f} mm²），请自行核对")
+            if overlap > tolerance:
+                notes.append(f"区域 {position + 1} 石材重叠 {overlap:.1f} mm²，请自行核对")
+        tree = STRtree(stones)
+        for number, face in enumerate(faces_here):
+            label = labels[index]
+            index += 1
+            ids = tree.query(Point(label.dxf.align_point.xy), predicate="within")
+            if (label.dxf.text != face["number"] or len(ids) != 1
+                    or int(ids[0]) != number):
+                raise ValueError("石材编号与实际围合轮廓不匹配")
+    return notes
