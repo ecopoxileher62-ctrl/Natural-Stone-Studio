@@ -1,3 +1,7 @@
+## 2026-12-18 · #88 闭合 CAD 导入
+
+Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99，分支 codex/dxf-import-01a28436，基线 b6080ee。0.2.0 导入补丁和实测见 development/records/UI-02-import88。毫米经确认，两图识别 1/25 区域，保存重开通过。未验证大场生成和带弧编号导出。应用路径推送后释放。下一步执行 python -m unittest tests.application.test_import88，再验证带弧生成。#87 为独立历史交接草稿。
+
 # Changelog
 
 ## 2026-12-17 — G4-01 ABCDE 五风格 120㎡ 正式样板与等比例视觉对照（Issue #74）

@@ -28,6 +28,41 @@ def references():
     return result
 
 
+class UnitConfirmationRequired(ValueError):
+    """An unlabelled model needs an explicit scale before area calculations."""
+
+
+def calculation_view(raw, confirmed_mm=False):
+    """Keep the original project asset untouched, including dormant closing bulges."""
+    from io import BytesIO, StringIO
+    from ezdxf.recover import read
+    doc, audit = read(BytesIO(raw))
+    if audit.has_errors or audit.has_fixes:
+        raise ValueError("文件需要修复，请在 CAD 中执行 AUDIT 后另存。")
+    if doc.units == 0 and not confirmed_mm:
+        raise UnitConfirmationRequired("此图没有声明单位。确认 1 个图形单位等于 1 毫米吗？")
+    if doc.units not in (0, 4):
+        raise ValueError("图纸声明了其他单位，请在 CAD 中按实际比例转换为毫米。")
+    changed = doc.units == 0
+    if changed:
+        doc.units = 4
+    for entity in doc.modelspace().query("LWPOLYLINE"):
+        # A closed polyline already includes the last-to-first segment.
+        # Remove only its zero-length tail. The preceding bulge owns the arc.
+        if entity.closed:
+            vertices = list(entity.get_points())
+            while len(vertices) > 2 and vertices[0][:2] == vertices[-1][:2]:
+                vertices.pop()
+            if len(vertices) != len(entity):
+                entity.set_points(vertices)
+                changed = True
+    if not changed:
+        return raw
+    stream = StringIO()
+    doc.write(stream)
+    return stream.getvalue().encode(doc.output_encoding, errors="dxfreplace")
+
+
 def inspect(raw):
     engine_path()
     from multi_outer_source import partition_source_loops

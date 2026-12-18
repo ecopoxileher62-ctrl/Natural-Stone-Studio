@@ -1,0 +1,28 @@
+{
+  "timestamp": "2026-12-18T09:45:46.5940566+08:00",
+  "session_id": "01a28436-2ed9-7bc3-9884-557d52154e99",
+  "branch": "codex/dxf-import-01a28436",
+  "summary": "Fix #88: confirm unitless DXF scale and normalize redundant closing vertices in derived view",
+  "endpoint": "Codex Desktop Windows",
+  "validation": [
+    "Desktop 0.2.0 two actual imports 1/25 regions, original bytes and arcs preserved, reopened, native subsets verified. 20 tests OK including 1 optional skip."
+  ],
+  "author_name": "Codex",
+  "task": "UI-02",
+  "issue": 88,
+  "bug_origin": "#88 用户截图和两份闭合工程图，733cdd7 的毫米硬拒与重复闭合点不兼容",
+  "base_sha": "b6080eebedd7003b7c6debd9ccd63d07d0d31de6",
+  "files": [
+    "CHANGELOG.md",
+    "HANDOFF.md",
+    "TASK-BOARD.md",
+    "application/nss_app/services/planar.py",
+    "application/nss_app/ui/workbench.py",
+    "development/records/UI-02-import88/README.md",
+    "development/records/UI-02-import88/UI02-import88.zip",
+    "development/records/UI-02-import88/regression.log",
+    "development/records/UI-02-import88/windows.log",
+    "tests/application/test_import88.py",
+    "development/updates/UI-02-Codex-import88.json"
+  ]
+}
