@@ -260,29 +260,41 @@ def reselect_seams(edges, profile, seed, focus=None, sweeps=3, budget=30.0):
     return chosen, accepted, False
 
 
-def apply_move(edges, curves, origin, node, param, span_index):
-    """Return a copy of the edges with one contact moved along its span.
+def apply_move(edges, curves, origin, node, param, span_index,
+               incident_indices=None):
+    """Return a copy with one contact moved, cloning only incident edges.
 
-    The order matters. Every edge that touches the moved contact first gets
-    the new shared endpoint, so the seam and the wall still meet exactly.
-    Only then are the source-bound walls re-sampled from the immutable
-    source curve between the new and the unchanged end, and the internal
-    seams are softened towards the new contact.
+    Edge dictionaries and point arrays outside the moved node are immutable
+    inputs to this operation. Sharing those unchanged objects is safe and
+    avoids a full JSON serialize/parse of the entire layout for every trial.
     """
-    out = json.loads(json.dumps(edges))
+    if incident_indices is None:
+        incident_indices = [i for i, edge in enumerate(edges)
+                            if node in edge["nodes"]]
+    out = list(edges)
+    for i in incident_indices:
+        edge = dict(edges[i])
+        edge["points"] = [list(point) for point in edge["points"]]
+        if edge.get("source_interval"):
+            edge["source_interval"] = list(edge["source_interval"])
+        out[i] = edge
+
     span = curves[span_index]
     target = np.asarray(span.at(param)) - origin
 
     # Step one: give every incident edge the same new endpoint.
-    for e in out:
+    for i in incident_indices:
+        e = out[i]
         pts_e = [np.asarray(p) for p in e["points"]]
         for side, node_e in enumerate(e["nodes"]):
             if node_e == node:
                 pts_e[0 if side == 0 else -1] = target.copy()
         e["points"] = [p.tolist() for p in pts_e]
 
-    # Step two: re-sample the source-bound walls from the immutable curve.
-    for e in out:
+    # Step two: re-sample only incident source-bound walls from the immutable
+    # source curve. Non-incident edges on this span are exactly unchanged.
+    for i in incident_indices:
+        e = out[i]
         ref = e.get("source_interval")
         if not ref or ref[0] != span_index:
             continue
@@ -300,7 +312,8 @@ def apply_move(edges, curves, origin, node, param, span_index):
 
     # Step three: soften the internal seams towards the new contact.
     taper = 6
-    for e in out:
+    for i in incident_indices:
+        e = out[i]
         if e.get("source_interval"):
             continue
         pts_e = [np.asarray(p) for p in e["points"]]
@@ -444,6 +457,12 @@ def solve_joint(edges, adj, curves, origin, profile, seed, unit, net, n,
     """
     offenders = plan_slides(edges, curves)
     report = layout_report(edges, adj, unit, net, n)
+    # Build the contact-to-edge index once. Candidate slides then clone and
+    # update only the edges incident to the moved node.
+    node_edges = defaultdict(list)
+    for edge_index, edge in enumerate(edges):
+        for edge_node in edge["nodes"]:
+            node_edges[edge_node].append(edge_index)
     trials = []
     if not report["violations"]:
         return {"edges": edges, "report": report, "trials": trials,
@@ -466,6 +485,9 @@ def solve_joint(edges, adj, curves, origin, profile, seed, unit, net, n,
                     "trials": trials, "offenders": offenders,
                     "accepted": trials[-1], "slides": []}
         edges = reselected
+        # The seam reselection may change stones adjacent to the original
+        # failing set. Base all subsequent local checks on this actual state.
+        report = cand_report
 
     # Second: walk a movable contact and re-select again for each candidate.
     # The offenders that belong to a failing stone are tried first, so the
@@ -484,8 +506,9 @@ def solve_joint(edges, adj, curves, origin, profile, seed, unit, net, n,
                 for param in candidate_params(span, lo, hi, current):
                     if time.monotonic() - start > budget:
                         break
-                    moved = apply_move(edges, curves, origin, node, param,
-                                       span_index)
+                    moved = apply_move(
+                        edges, curves, origin, node, param, span_index,
+                        incident_indices=node_edges[node])
                     # Only stones incident to the moved contact can change.
                     # Preserve all pre-existing failures for untouched stones,
                     # and recompute the exact original per-stone violation test

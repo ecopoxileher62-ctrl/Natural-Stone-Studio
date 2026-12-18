@@ -1,0 +1,22 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / GitHub connector",
+  "session_id": "Not exposed by execution environment",
+  "task": "PERF-01 avoid full-layout deepcopy in every contact-slide candidate",
+  "branch": "chatgpt/perf01-baseline-instrumentation",
+  "issue": 95,
+  "pr": 96,
+  "base_sha": "8565babb06424a9a06c01ae3fd2aead3419ac984",
+  "timestamp": "2026-12-18T15:05:00+08:00",
+  "timestamp_utc": "2026-12-18T07:05:00Z",
+  "summary": "Replace apply_move's full JSON serialize/parse clone of every edge with a shallow list copy and deep copies only of edges incident to the moved contact. Precompute node-to-edge adjacency once per solve_joint and pass incident edge indices to each candidate trial. Non-incident edges are immutable and shared; incident point arrays/source intervals are cloned before mutation. Also refresh the failing-owner baseline from the post-reselection full report before using affected-owner-only checks, so local checks compare against the actual current layout.",
+  "files": [
+    "development/records/G0-LIVE-REGION/joint_select.py",
+    "development/updates/PERF-01-ChatGPT-06.json"
+  ],
+  "validation": [
+    "No geometry formulas, source-curve sampling step, seam taper, candidate parameters, search order, or final full layout/junction gate changed.",
+    "Non-incident edge dictionaries are shared read-only; only incident edges are cloned and mutated.",
+    "Fixed native-curve tests and CI must pass before merge; no 120 m² performance gain claimed until benchmark."
+  ]
+}
