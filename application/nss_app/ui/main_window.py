@@ -365,6 +365,7 @@ def run(argv: Optional[list[str]] = None) -> int:
     app = QApplication(argv if argv is not None else sys.argv)
     app.setStyle("Fusion")
     install_chinese_font(app)
-    window = MainWindow()
+    from .workbench import Workbench
+    window = Workbench()
     window.show()
     return app.exec()

@@ -1,0 +1,477 @@
+"""UI-02 desktop workspace."""
+from copy import deepcopy
+from hashlib import sha256
+import json
+from pathlib import Path
+from uuid import uuid4
+
+from PySide6.QtCore import Qt, QSize, QThread, Signal, QTimer, QStandardPaths
+from PySide6.QtGui import QColor, QPen, QPainter, QPainterPath, QIcon, QPixmap, QFont
+from PySide6.QtWidgets import (QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, QLabel,
+    QPushButton, QGraphicsView, QGraphicsScene, QComboBox, QCheckBox, QGridLayout,
+    QFileDialog, QDoubleSpinBox, QSplitter, QButtonGroup, QToolButton)
+from ..services import planar, project_store
+from ..domain.project import Project, SourceAsset, new_id
+from ..domain.commands import CommandStack
+
+
+class Job(QThread):
+    status = Signal(str)
+    ready = Signal(object)
+
+    def __init__(self, *args):
+        super().__init__()
+        self.args = args
+
+    def run(self):
+        try:
+            self.ready.emit(planar.generate(*self.args, self.status.emit))
+        except Exception as exc:
+            self.status.emit(str(exc))
+
+
+class Canvas(QGraphicsView):
+    def __init__(self):
+        super().__init__()
+        self.setScene(QGraphicsScene(self))
+        self.setRenderHint(QPainter.Antialiasing)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.setDragMode(QGraphicsView.ScrollHandDrag)
+        self.setTransformationAnchor(QGraphicsView.AnchorUnderMouse)
+        self.setBackgroundBrush(QColor("#19282e"))
+
+    def wheelEvent(self, event):
+        factor = 1.2 if event.angleDelta().y() > 0 else 1 / 1.2
+        self.scale(factor, factor)
+
+    def fit(self):
+        rect = self.scene().itemsBoundingRect()
+        if not rect.isEmpty():
+            self.setSceneRect(rect.adjusted(-rect.width(), -rect.height(), rect.width(), rect.height()))
+            self.fitInView(rect, Qt.KeepAspectRatio)
+            self.scale(.93, .93)
+
+    def draw(self, boundaries, layouts, flags):
+        scene = self.scene()
+        scene.clear()
+        colors = {"P": "#89b6ae", "M": "#d1c5a5", "S": "#ae9181"}
+
+        def line(points, color, width=0, fill=None):
+            path = QPainterPath()
+            for i, (x, y) in enumerate(points):
+                (path.lineTo if i else path.moveTo)(x, -y)
+            pen = QPen(QColor(color), width)
+            pen.setCosmetic(True)
+            item = scene.addPath(path, pen)
+            if fill:
+                item.setBrush(QColor(fill))
+
+        for layout in layouts:
+            for face in layout["faces"]:
+                if flags[3]:
+                    line(face["ring"], "transparent", fill=colors[face["grade"]])
+                if flags[2]:
+                    label = scene.addSimpleText(face["number"], QFont("Arial", 32))
+                    label.setBrush(QColor("#13232b" if flags[3] else "#f4dcab"))
+                    x, y = face["center"]
+                    box = label.boundingRect()
+                    label.setPos(x - box.width()/2, -y - box.height()/2)
+            if flags[1]:
+                for seam in layout["seams"]:
+                    line(seam, "#162329" if flags[3] else "#cadbd9", 1)
+        if flags[0]:
+            for region in boundaries:
+                for ring in region["paths"]:
+                    line(ring, "#55e4cb", 2)
+
+
+def button(label, action):
+    widget = QPushButton(label)
+    widget.clicked.connect(action)
+    return widget
+
+
+def row(layout, *widgets):
+    group = QHBoxLayout()
+    layout.addLayout(group)
+    for widget in widgets:
+        group.addWidget(widget)
+
+
+class Workbench(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Natural Stone Studio  ·  碎拼设计")
+        self.resize(1280, 704)
+        self.setAcceptDrops(True)
+        self.setStyleSheet("""
+        QWidget {color:#203338;background:#f1f4f3;font:10pt 'Microsoft YaHei';}
+        QPushButton,QToolButton,QComboBox,QDoubleSpinBox {border:1px solid #cdd7d5;
+          background:white;padding:5px;border-radius:5px;min-height:20px}
+        QPushButton:hover,QToolButton:hover {border-color:#0c8579}
+        QToolButton:checked {background:#ccebe3;border:2px solid #08786a}
+        *:disabled {color:#788989;background:#e6ebea}
+        QLabel#heading {font-weight:600;color:#294944;padding-top:4px}
+        QPushButton#primary {background:#08796b;color:white;font-weight:600;min-height:32px}
+        QGraphicsView {border:0}
+        """)
+        self.styles = planar.references()
+        self.commands = CommandStack()
+        self.job = None
+        self.root = Path(QStandardPaths.writableLocation(QStandardPaths.DocumentsLocation)) / "Natural Stone Studio"
+        self.timer = QTimer(self, singleShot=True, interval=800)
+        self.timer.timeout.connect(self.persist)
+        body = QWidget()
+        self.setCentralWidget(body)
+        base = QVBoxLayout(body)
+        self.title = QLabel()
+        self.title.setMinimumWidth(205)
+        self.export = button("导出铺装平面图 DXF", self.export_file)
+        row(base, self.title, button("新建", self.new), button("打开", self.open_file),
+            button("保存项目", self.save_file), button("撤销", lambda: self.restore(self.commands.undo)),
+            button("重做", lambda: self.restore(self.commands.redo)), button("导入 CAD", self.import_file), self.export)
+        split = QSplitter()
+        base.addWidget(split, 1)
+        panel = QWidget()
+        panel.setMinimumWidth(322)
+        panel.setMaximumWidth(440)
+        split.addWidget(panel)
+        left = QVBoxLayout(panel)
+        left.setSpacing(6)
+
+        def heading(text):
+            label = QLabel(text)
+            label.setObjectName("heading")
+            left.addWidget(label)
+
+        heading("CAD 边界")
+        self.info = QLabel()
+        self.info.setWordWrap(True)
+        left.addWidget(self.info)
+        self.region = QComboBox()
+        self.region.currentIndexChanged.connect(self.sync)
+        left.addWidget(self.region)
+        heading("铺装风格")
+        cards = QGridLayout()
+        left.addLayout(cards)
+        self.group = QButtonGroup(self)
+        self.cards = {}
+        for i, (key, (path, digest)) in enumerate(self.styles.items()):
+            card = QToolButton()
+            card.setText(key)
+            card.setIcon(QIcon(str(path)))
+            card.setIconSize(QSize(72, 44))
+            card.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+            card.setCheckable(True)
+            self.group.addButton(card)
+            self.cards[key] = card
+            cards.addWidget(card, i//3, i%3)
+            card.clicked.connect(self.edit)
+        cards.addWidget(button("＋ 存入图库", self.custom), 1, 2)
+        self.library = QComboBox()
+        self.library.setIconSize(QSize(74, 42))
+        self.library.setToolTip("已存图片可随项目重开查看，暂不参与生成")
+        left.addWidget(self.library)
+        heading("荒料最大尺寸  ·  mm")
+        self.sizes = []
+        for prefix in ["长  ", "宽  "]:
+            spin = QDoubleSpinBox()
+            spin.setRange(0, 100000)
+            spin.setPrefix(prefix)
+            spin.setSpecialValueText(prefix + "待输入")
+            spin.setKeyboardTracking(False)
+            spin.valueChanged.connect(self.edit)
+            self.sizes.append(spin)
+        row(left, *self.sizes)
+        heading("接缝")
+        joint = QComboBox()
+        joint.addItems(["密拼   ·   0 mm", "等宽缝（暂未支持）", "不等宽缝（暂未支持）"])
+        for i in (1, 2):
+            joint.model().item(i).setEnabled(False)
+        left.addWidget(joint)
+        for text, options in [("石材尺度", ["标准", "偏小", "偏大"]), ("风格保持", ["均衡", "更贴近意向图", "更多自然变化"])]:
+            combo = QComboBox()
+            combo.addItems([opt + "（暂不可调）" for opt in options])
+            combo.setEnabled(False)
+            row(left, QLabel(text), combo)
+        row(left, button("保存方案", self.save_preset), button("加载方案", self.load_preset))
+        left.addStretch()
+        self.generate = button("生成铺装", self.start)
+        self.generate.setObjectName("primary")
+        left.addWidget(self.generate)
+        right = QWidget()
+        split.addWidget(right)
+        split.setSizes([346, 920])
+        area = QVBoxLayout(right)
+        area.setContentsMargins(0, 0, 0, 0)
+        self.canvas = Canvas()
+        self.layers = [QCheckBox(name) for name in ["外轮廓", "分缝", "编号", "分级颜色"]]
+        for layer in self.layers:
+            layer.setChecked(True)
+            layer.toggled.connect(self.draw)
+        self.history = QComboBox()
+        self.history.currentIndexChanged.connect(self.draw)
+        row(area, *self.layers, self.history, button("适应窗口", self.canvas.fit))
+        area.addWidget(self.canvas, 1)
+        self.result = QLabel()
+        area.addWidget(self.result)
+        self.status = QLabel()
+        self.status.setWordWrap(True)
+        base.addWidget(self.status)
+        self.reset(Project.create("未命名项目"), {}, None)
+
+    def reset(self, project, assets, path):
+        self.timer.stop()
+        self.dirty = False
+        self.project, self.assets, self.path = project, assets, path
+        self.commands.clear()
+        self.loading = True
+        self.region.clear()
+        self.history.clear()
+        self.loading = False
+        self.refresh()
+        self.status.setText("滚轮缩放，按住左键平移   ·   选择历史版本对比   ·   仅供二维设计试用" if self.raw else "拖入毫米 DXF 开始设计   ·   滚轮缩放，按住左键平移")
+
+    def refresh(self):
+        self.loading = True
+        self.title.setText("   " + self.project.name[:25])
+        self.raw = self.assets.get(self.project.workspace.get("cad"))
+        self.boundaries = planar.inspect(self.raw) if self.raw else []
+        self.region.clear()
+        self.region.addItem("全部区域共用设置")
+        for i in range(len(self.boundaries)):
+            self.region.addItem(f"单独设置区域 {i+1}")
+        area = sum(r["outer_area_mm2"] - r["hole_area_mm2"] for r in self.boundaries)
+        self.info.setText(f"{self.project.source_assets[self.project.workspace['cad']].name[:24]}\n{len(self.boundaries)} 个区域  ·  {area/1e6:.3f} m²  ·  mm  ·  边界已识别"
+                          if self.raw else "尚未导入 DXF")
+        self.history.clear()
+        self.history.addItem("原始边界")
+        for i, key in enumerate(self.project.workspace.get("versions", [])):
+            self.history.addItem(f"版本 {i+1}", key)
+        self.history.setCurrentIndex(self.history.count()-1)
+        self.library.clear()
+        self.library.addItem("自定义图库 · 可保存，生成暂未支持")
+        for asset in self.project.source_assets.values():
+            if asset.kind == "reference":
+                self.library.addItem(QIcon(self.thumbnail(self.assets[asset.asset_id])), asset.name)
+        self.loading = False
+        self.sync()
+        self.draw()
+        self.canvas.fit()
+
+    @staticmethod
+    def thumbnail(raw):
+        image = QPixmap()
+        image.loadFromData(raw)
+        return image.scaledToHeight(64, Qt.SmoothTransformation)
+
+    def settings(self):
+        return self.project.workspace.get("settings", {"all": {"style": "A", "size": [0, 0]}})
+
+    def sync(self):
+        if self.loading:
+            return
+        self.loading = True
+        settings = self.settings()
+        config = settings.get(str(self.region.currentIndex()), settings["all"])
+        self.cards[config["style"]].setChecked(True)
+        for spin, value in zip(self.sizes, config["size"]):
+            spin.setValue(value)
+        self.loading = False
+
+    def change(self, label, fn):
+        self.project = self.commands.apply(self.project, label, fn, actor="UI-02")
+        self.schedule_save()
+
+    def edit(self):
+        if self.loading:
+            return
+        settings = deepcopy(self.settings())
+        config = dict(style=self.group.checkedButton().text(), size=[s.value() for s in self.sizes])
+        index = self.region.currentIndex()
+        if index:
+            settings[str(index)] = config
+        else:
+            settings = {"all": config}
+        self.change("设置铺装", lambda p: p.workspace.update(settings=settings))
+        self.status.setText("参数已更新，已有版本保留原参数。点击生成以应用新设置。")
+
+    def restore(self, operation):
+        project = operation(self.project)
+        if project:
+            self.project = project
+            self.refresh()
+            self.schedule_save()
+
+    def attach(self, kind, name, raw, update):
+        key = new_id("FILE")
+        self.assets[key] = raw
+        def mutate(project):
+            project.source_assets[key] = SourceAsset(key, kind, name, sha256(raw).hexdigest(),
+                                                    len(raw), f"model/{key}.bin")
+            update(project.workspace, key)
+        self.change(name, mutate)
+        self.refresh()
+
+    def new(self):
+        if self.flush():
+            self.reset(Project.create("未命名项目"), {}, None)
+
+    def import_file(self):
+        name = QFileDialog.getOpenFileName(self, "导入 CAD", "", "DXF (*.dxf)")[0]
+        if name:
+            self.import_path(Path(name))
+
+    def import_path(self, path):
+        try:
+            raw = path.read_bytes()
+            planar.inspect(raw)
+            config = self.settings()["all"]
+            self.attach("cad", path.name, raw, lambda ws, key: ws.update(cad=key, versions=[], settings={"all": config}))
+            self.status.setText(f"{path.name}   ·   原始边界已锁定")
+        except Exception as exc:
+            self.status.setText("导入失败，请检查毫米单位、封闭轮廓、重线和自交。")
+
+    def dragEnterEvent(self, event):
+        if not self.busy() and event.mimeData().hasUrls() and event.mimeData().urls()[0].toLocalFile().lower().endswith(".dxf"):
+            event.acceptProposedAction()
+
+    def dropEvent(self, event):
+        self.import_path(Path(event.mimeData().urls()[0].toLocalFile()))
+
+    def custom(self):
+        name = QFileDialog.getOpenFileName(self, "保存自定义意向图", "", "图片 (*.png *.jpg *.webp)")[0]
+        if name and not QPixmap(name).isNull():
+            self.attach("reference", Path(name).name, Path(name).read_bytes(), lambda ws, key: None)
+            self.status.setText("已保存原图及摘要到项目。自定义风格学习尚未开放。")
+
+    def schedule_save(self):
+        self.dirty = True
+        self.timer.start()
+
+    def persist(self):
+        try:
+            if not self.path:
+                self.path = self.root / self.project.project_id / "设计.nssproj"
+            project_store.save_project(self.project, self.path, self.assets)
+            self.dirty = False
+            self.timer.stop()
+            self.title.setText("   " + self.project.name[:22] + "  ·  已保存")
+            return True
+        except Exception as exc:
+            self.status.setText(f"保存失败，请另存项目。{exc}")
+            return False
+
+    def flush(self):
+        if self.dirty:
+            self.timer.stop()
+            return self.persist()
+        return True
+
+    def save_file(self):
+        name = QFileDialog.getSaveFileName(self, "保存项目", str(self.path or "设计.nssproj"), "项目 (*.nssproj)")[0]
+        if name:
+            self.path = Path(name)
+            self.project.name = self.path.stem
+            self.persist()
+
+    def open_file(self):
+        name = QFileDialog.getOpenFileName(self, "打开项目", "", "项目 (*.nssproj)")[0]
+        if name and self.flush():
+            try:
+                project, assets, warnings = project_store.open_project(name)
+                if warnings:
+                    raise ValueError("项目资产不完整")
+                if not project.workspace:
+                    cad = next((a.asset_id for a in project.source_assets.values() if a.kind == "cad"), None)
+                    project.workspace = {"cad": cad}
+                    name = None
+                if project.workspace.get("cad"):
+                    planar.inspect(assets[project.workspace["cad"]])
+                self.reset(project, assets, Path(name) if name else None)
+            except Exception as exc:
+                self.status.setText(f"打开失败。{exc}")
+
+    def save_preset(self):
+        name = QFileDialog.getSaveFileName(self, "保存参数方案", "铺装.json", "方案 (*.json)")[0]
+        if name:
+            try:
+                config = self.settings().get(str(self.region.currentIndex()), self.settings()["all"])
+                Path(name).write_text(json.dumps(dict(config, joint_mm=0)))
+            except OSError as exc:
+                self.status.setText(f"方案保存失败。{exc}")
+
+    def load_preset(self):
+        name = QFileDialog.getOpenFileName(self, "加载参数方案", "", "方案 (*.json)")[0]
+        if name:
+            try:
+                data = json.loads(Path(name).read_bytes())
+                if (data.get("joint_mm", 0) != 0 or data["style"] not in self.cards or len(data["size"]) != 2 or
+                        not all(0 < v <= 100000 for v in data["size"])):
+                    raise ValueError()
+                self.change("加载方案", lambda p: p.workspace.update(settings={"all": data}))
+                self.refresh()
+            except Exception:
+                self.status.setText("方案无效，请检查风格和尺寸。")
+
+    def busy(self):
+        return self.job is not None and self.job.isRunning()
+
+    def start(self):
+        settings = self.settings()
+        if not self.raw or any(min(c["size"]) <= 0 for c in settings.values()):
+            self.status.setText("请导入边界并填写荒料最大长度和宽度。")
+            return
+        if not self.persist():
+            return
+        out = self.path.parent / "runs" / uuid4().hex
+        seed = self.project.workspace.get("next_seed", 43)
+        self.change("预留生成版本", lambda p: p.workspace.update(next_seed=seed + 1))
+        self.job = Job(self.raw, settings, out, seed)
+        self.job.status.connect(self.status.setText)
+        self.job.ready.connect(self.accept_layout)
+        self.job.finished.connect(self.job_finished)
+        self.centralWidget().setEnabled(False)
+        self.job.start()
+
+    def job_finished(self):
+        self.centralWidget().setEnabled(True)
+        self.draw()
+
+    def accept_layout(self, layouts):
+        self.attach("layout", "铺装版本", json.dumps(layouts).encode(),
+                    lambda ws, key: ws.setdefault("versions", []).append(key))
+        self.status.setText("存在不合格分缝，已禁止导出。可调整参数后重新生成。" if any(
+            layout["deviations"] for layout in layouts) else "已生成，切换版本可对比。导出使用当前显示版本。")
+
+    def draw(self):
+        if getattr(self, "loading", True):
+            return
+        key = self.history.currentData()
+        self.layouts = json.loads(self.assets[key]) if key else []
+        self.canvas.draw(self.boundaries, self.layouts, [box.isChecked() for box in self.layers])
+        count = sum(len(item["faces"]) for item in self.layouts)
+        errors = sum(len(item["deviations"]) for item in self.layouts)
+        self.generate.setText("再生成一版" if count else "生成铺装")
+        self.export.setEnabled(bool(count) and not errors)
+        summary = f"{count} 块  ·  分缝偏差 {errors}  ·  二维试用，未作施工放行"
+        if errors:
+            issue = next(item["deviations"][0] for item in self.layouts if item["deviations"])
+            x, y = issue["start_mm"]
+            summary += f"  ·  首处局部坐标 ({x:.0f}, {y:.0f}) mm，禁止导出"
+        self.result.setText(summary if count else "CAD 工作区")
+
+    def export_file(self):
+        name = QFileDialog.getSaveFileName(self, "导出铺装平面图", "铺装平面图.dxf", "DXF (*.dxf)")[0]
+        if name:
+            try:
+                planar.export_plan(self.raw, self.layouts, Path(name))
+                self.status.setText("已导出当前版本，图层、编号与围合回读通过。仅供设计试用。")
+            except Exception as exc:
+                self.status.setText(f"已阻止导出。{exc}")
+
+    def closeEvent(self, event):
+        if self.busy() or not self.flush():
+            event.ignore()
+            self.status.setText("请等待生成完成或保存项目后关闭。")

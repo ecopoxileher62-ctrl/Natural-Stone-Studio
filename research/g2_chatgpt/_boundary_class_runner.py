@@ -102,8 +102,10 @@ def main() -> int:
         refs = bind(pts, adj, segments, origin)
         project(pts, curves, refs, origin)
         separate(pts, adj, curves, refs, origin, unit)
+        from contact_layout import distribute_contacts
+        distribute_contacts(pts, adj, curves, refs, origin, unit)
         walls, _ = project(pts, curves, refs, origin)
-        lines = allocate(pts, adj, args.style, args.seed, profile, unit, net, deadline)
+        lines = allocate(pts, adj, args.style, args.seed, profile, unit, net, deadline, walls)
 
         edges = [dict(nodes=edge, owners=adj[edge], source_interval=refs.get(edge),
                       points=list(line.coords))
