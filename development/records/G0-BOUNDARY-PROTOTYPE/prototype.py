@@ -114,6 +114,11 @@ def scaffold(domain, n, seed, style, deadline):
                        style['area_quantiles'])
     rng.shuffle(target)
     target *= n/target.sum()
+    initial = power_cells(centres,weights,normalized)
+    if any(p.geom_type != 'Polygon' or p.interiors for p in initial):
+        raise ValueError('Disconnected or holed scaffold cell')
+    from field_generator import distribution
+    target = distribution(initial,style,rng)
     # A stone smaller than the 200 mm minimum width cannot pass the width
     # gate whatever shape it takes, so the smallest targets are not
     # feasible. The reference layout clamps them for the same reason.
@@ -142,7 +147,6 @@ def scaffold(domain, n, seed, style, deadline):
         _,neighbours = graph(polys)
         degree = np.bincount([i for pair in neighbours.values() for i in pair],minlength=n)
         return int(np.maximum(4-degree,0).sum()+np.maximum(degree-8,0).sum())
-    initial = power_cells(centres,weights,normalized)
     # The iterate is ranked the way the reference layout ranks it: the
     # number of topological defects first, the area error second. A layout
     # whose cells form a valid neighbour graph matters more than one that

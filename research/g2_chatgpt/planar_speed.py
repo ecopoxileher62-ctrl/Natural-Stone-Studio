@@ -80,7 +80,7 @@ def scaffold(domain, n, seed, style, deadline, reference_layout=False):
     floor = min(1., 2.*200**2/unit**2)
     target = np.maximum(target, floor)
     target *= n/target.sum()
-    from field_generator import graph
+    from field_generator import graph, distribution
     def defects(polys):
         if any(c.geom_type != "Polygon" or c.interiors for c in polys):
             return n*10
@@ -88,7 +88,6 @@ def scaffold(domain, n, seed, style, deadline, reference_layout=False):
         degree = np.bincount([i for pair in neighbours.values() for i in pair],minlength=n)
         return int(np.maximum(4-degree,0).sum()+np.maximum(degree-8,0).sum())
     if reference_layout:
-        from field_generator import distribution
         initial = power_cells(centres,weights,normalized)
         if any(c.geom_type != 'Polygon' or c.interiors for c in initial):
             raise ValueError('Disconnected or holed scaffold cell')
@@ -100,17 +99,19 @@ def scaffold(domain, n, seed, style, deadline, reference_layout=False):
         target *= n/target.sum()
         best = (defects(initial),float("inf"),initial)
     else:
-        # Keep the best iterate of the capacity solve, not the last one:
-        # a damped step that only makes the error slightly worse is still
-        # accepted by the loop below, and the last iterate can sit further
-        # from the requested areas than an earlier one.
-        #
-        # The iterate is ranked the way the reference branch ranks it: the
-        # number of topological defects first, the area error second. A
-        # layout whose cells form a valid neighbour graph matters more than
-        # one that is slightly closer to the requested areas, because the
-        # graph is what the generator builds the seams from.
+        # The legacy layout uses the same frozen G0 assignment the reference
+        # layout uses: the ranked distribution gives the largest requested
+        # area to the largest cell. A random assignment of the same areas
+        # asks a small cell to grow and a large cell to shrink, the power
+        # diagram distorts them, and the joints between them come out long
+        # and straight - which the shared-seam rule then reports as a
+        # deviation.
         initial = power_cells(centres,weights,normalized)
+        if any(c.geom_type != 'Polygon' or c.interiors for c in initial):
+            raise ValueError('Disconnected or holed scaffold cell')
+        target = distribution(initial,style,rng)
+        target = np.maximum(target,floor)
+        target *= n/target.sum()
         best = (defects(initial),float("inf"),initial)
     for iteration in range(20):
         if monotonic() > deadline:

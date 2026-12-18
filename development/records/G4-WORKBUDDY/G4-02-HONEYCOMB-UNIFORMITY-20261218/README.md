@@ -78,8 +78,16 @@ conductance = length / (2*np.linalg.norm(centres[i]-centres[j]))
 三条路径现在**结果完全一致**（CV 0.430 / p5 0.504 / p95 1.846），
 legacy 路径不再与 reference 路径分岔。
 
-渲染对比 `legacy-before.png` / `legacy-after.png`：蜂窝六边形铺砌消失，
-石块尺寸恢复登记原图（`REF-A-original.webp`）那种大小相间的自然感。
+渲染对比 `legacy-before.png` / `legacy-after.png`：**这两张画的是脚手架单元
+（幂图本身），不是软件最终输出的铺装**，只能用来观察脚手架的形态，
+不能用来判断铺装效果。
+
+> **更正（G4-03）**：本项曾用这两张脚手架图说明「蜂窝六边形铺砌消失」，
+> 说法不严谨 —— 脚手架图不等于铺装图。
+> 软件**真实输出**的同尺度对照见
+> `../G4-03-VISUAL-ACCEPTANCE-20261218/legacy-before-after.png`
+> （传统布局修复前 ｜ 修复后 ｜ 软件默认路径，120 m² 真实铺装同尺度截取），
+> 以及同目录的 `three-panel-120m2.png`（已验收 120 m² 样板 ｜ 默认 ｜ 传统）。
 
 ### 3.3 修复过程中踩到的两个坑（都已修正）
 

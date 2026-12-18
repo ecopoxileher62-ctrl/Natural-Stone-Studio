@@ -1,0 +1,68 @@
+{
+  "author_name": "WorkBuddy",
+  "endpoint": "WorkBuddy Windows",
+  "session_id": "NSS-WB-20261218-G4-VISUAL-ACCEPTANCE",
+  "timestamp": "2026-12-18T23:55:00+08:00",
+  "task": "G4-VISUAL-ACCEPTANCE",
+  "issue": 95,
+  "pull_request": 96,
+  "branch": "work/perf01-g3",
+  "base_sha": "78770d803c5ed9c022a94d481725daadc01e6a9e",
+  "summary": "G4 视觉验收标准复核与软件输出对照：读取 G0 已通过视觉验收的五风格样板（development/records/G0-CLOSURE/five-styles，seed 999，五风格全部 local_pass=true）与已验收 120 平米正式样板（G2-120M2-BASEMARK，761 块，失败 0，net_blocked 0，DXF 回读 PASS）作为唯一标准；对软件两条布局路径做同尺度、同字段的形态量化对照（密度、单元短边分位、面积离散 CV、接缝弓高与直段占比、三岔点度数分布、正六边形占比、分缝偏差）。结论：默认路径输出与已验收 120 平米样板同源同量级（面积 CV 0.359 vs 0.391，接缝弓高 0.0571 vs 0.0557，单元短边 404mm vs 397mm），未低于标准。同时发现上一轮蜂窝修复在传统布局路径引入了一处真实回退（分缝偏差 0->18）：原因是该路径把面积目标随机洗牌后分配，大目标落到小单元上把幂图撑变形，两块之间的缝被拉成又长又直的缝（直段实测 271-591mm，规则上限 200mm）；改用冻结 G0 自己的排序分配 field_generator.distribution 后偏差回落到 15（与默认路径一致）且尺寸离散度保持（CV 0.350->0.359，单元短边 p10/p90 315/509->317/520）。默认路径输出逐字节不变。另修正 G4-01 框架在失败形态下崩溃导致失败原因丢失的缺陷，并把五风格调用改为冻结引擎自己登记的 recover() 入口（与 G0 收尾处理 120 平米大样同一方法）。",
+  "files": [
+    "development/records/G0-BOUNDARY-PROTOTYPE/prototype.py",
+    "development/records/G4-WORKBUDDY/G4-01-FIVE-STYLE-120M2-20261217/run_five_style_120m2.py",
+    "development/records/G4-WORKBUDDY/G4-02-HONEYCOMB-UNIFORMITY-20261218/README.md",
+    "development/records/G4-WORKBUDDY/G4-03-VISUAL-ACCEPTANCE-20261218/README.md",
+    "development/records/G4-WORKBUDDY/G4-03-VISUAL-ACCEPTANCE-20261218/app-legacy/compare.png",
+    "development/records/G4-WORKBUDDY/G4-03-VISUAL-ACCEPTANCE-20261218/app-legacy/detail-1.png",
+    "development/records/G4-WORKBUDDY/G4-03-VISUAL-ACCEPTANCE-20261218/app-legacy/detail-2.png",
+    "development/records/G4-WORKBUDDY/G4-03-VISUAL-ACCEPTANCE-20261218/app-legacy/detail-3.png",
+    "development/records/G4-WORKBUDDY/G4-03-VISUAL-ACCEPTANCE-20261218/app-legacy/full.png",
+    "development/records/G4-WORKBUDDY/G4-03-VISUAL-ACCEPTANCE-20261218/app-reference/compare.png",
+    "development/records/G4-WORKBUDDY/G4-03-VISUAL-ACCEPTANCE-20261218/app-reference/detail-1.png",
+    "development/records/G4-WORKBUDDY/G4-03-VISUAL-ACCEPTANCE-20261218/app-reference/detail-2.png",
+    "development/records/G4-WORKBUDDY/G4-03-VISUAL-ACCEPTANCE-20261218/app-reference/detail-3.png",
+    "development/records/G4-WORKBUDDY/G4-03-VISUAL-ACCEPTANCE-20261218/app-reference/full.png",
+    "development/records/G4-WORKBUDDY/G4-03-VISUAL-ACCEPTANCE-20261218/compare_visual_acceptance.py",
+    "development/records/G4-WORKBUDDY/G4-03-VISUAL-ACCEPTANCE-20261218/legacy-before-after.png",
+    "development/records/G4-WORKBUDDY/G4-03-VISUAL-ACCEPTANCE-20261218/measure_joint_bow.py",
+    "development/records/G4-WORKBUDDY/G4-03-VISUAL-ACCEPTANCE-20261218/three-panel-120m2.png",
+    "development/records/G4-WORKBUDDY/G4-03-VISUAL-ACCEPTANCE-20261218/visual_metrics.py",
+    "development/updates/G4-VISUAL-ACCEPTANCE-WorkBuddy-01.json",
+    "research/g2_chatgpt/planar_speed.py"
+  ],
+  "validation": [
+    "标准来源：G0-CLOSURE/five-styles A-E 五风格全部 local_pass=true、after.ok=true、交点 0、近接 0；G2-120M2-BASEMARK local_pass=true、761 块、失败 0、net_blocked 0、DXF 回读 PASS",
+    "锁定视觉基线 AB-VISUAL-RESTORE/test_field_locked.py: 3/3 PASS（离线完整性 + 反向对照 + 发布边界）",
+    "接缝弓高度量定义：接缝离开自身首尾连线的最大距离除以连线长（弧长比弦长会把抖动误判为弯曲，只有弓高是图上可见的弯曲）",
+    "五风格标准弓高 A 0.0515 / B 0.0397 / C 0.0705 / D 0.0718 / E 0.0938，均值 0.0655；面积 CV 0.423/0.543/0.308/0.336/0.392，均值 0.400",
+    "120 平米同尺度对照（已验收样板 / 默认路径 / 传统布局）：块数 761/760/760，密度 6.35/6.33/6.33，面积 CV 0.391/0.359/0.359，单元短边 397/404/404mm（p10/p90 308-523 / 317-520 / 317-520），接缝弓高 0.0557/0.0571/0.0571，直缝占比 0.019/0.003/0.003，三岔度数 {2:4,3:N}，正六边形占比 0.000/0.003/0.003",
+    "传统布局路径回退的量化与修复：仅换灵敏度矩阵时分缝偏差 0->18；再改用冻结 G0 的排序分配后 18->15，与默认路径一致，面积 CV 0.350->0.359",
+    "默认路径未改动：layout.json 语义完全相同、plan.dxf 实体全部一致（仅 $TDCREATE 时间戳不同）、workspace.png 字节相同",
+    "冻结单测 test_joint_select/test_native/test_regions: 15 PASS (500.8s)",
+    "test_planar_speed（含把 regions.scaffold 与 fast.scaffold 逐字节对比的 test_full_scaffold）: PASS",
+    "120 平米桌面基准：默认路径 760 块 / 15 偏差（逐字节不变，44.7s）；传统布局路径 760 块 / 15 偏差（修复前为 0 偏差但面积 CV 仅 0.116）",
+    "五风格 120 平米交点根因逐对拆开：37 处交点中 35 处首尾连线本身就相交（拓扑矛盾，非弓形过头），无一对交点共享节点；实例为内部节点落在边界边中段形成三岔 T 口"
+  ],
+  "quality_gates": {
+    "final_full_audit": "保留：验收仍以完整违规集合为准",
+    "search_order": "未削减：候选枚举顺序、参数网格、预算全部保留",
+    "retries": "五风格调用改用冻结引擎自己登记的 recover() 入口（偏移表固定在引擎内、每次尝试写入报告、阈值与档案不变），与 G0 收尾处理 120 平米大样同一方法；其余未加任何重试",
+    "thresholds": "未放宽：边数 5-8、长宽比 2.6、有效宽 200、裁切判定、接缝弓高与直段上限全部原值",
+    "failure_reason": "保留：违规记录格式不变；另修正 G4-01 框架在失败形态下崩溃导致失败原因丢失的缺陷",
+    "locked_files": "未改：G0-FIVE-JUNCTIONS/* 与 AB-VISUAL-RESTORE/* 全部哈希锁定文件原样"
+  },
+  "bug_origin": "非新增BUG修复。本轮为用户指出的视觉验收标准复核：(1) 上一轮蜂窝修复在传统布局路径引入分缝偏差 0->18 的真实回退，本轮已消除；(2) 上一轮证据图画的是脚手架单元而非软件真实铺装输出，表述不严谨，本轮改用真实输出重画并更正说明；(3) G4-01 框架在失败形态下崩溃导致失败原因丢失，本轮修正。",
+  "cost_record": {
+    "extra_paid_resources_started": false,
+    "usage_tokens_credits_cost": "未提供；平台未暴露实际账单，不编造",
+    "execution": "单一执行端；无子代理并发；五风格 120 平米为四个独立进程并行"
+  },
+  "not_done": [
+    "客户南京原图不在本机，未做客户图实跑",
+    "视觉结论由用户给出：本轮只把标准、真实输出、同尺度对照与量化对照摆齐",
+    "五风格 120 平米的 B/D/E 仍有门未过：9 边石块、窄单元、内部节点落在边界边形成 T 口，根因在分区与拓扑层，本轮未改",
+    "未做加工施工图（G5）与正式发布（G6）"
+  ]
+}

@@ -125,7 +125,12 @@ def run_style(style: str, seed: int, out: Path, budget: float) -> dict:
         "accepted_case_stones": CASES[style][2],
         "scale_from_accepted_case": round(math.sqrt(TARGET_AREA_MM2 /
                                                     (CASES[style][0] * CASES[style][1])), 6),
-        "invocation": "single large_sample.generate(), no recover(), no seed scan",
+        "invocation": ("large_sample.recover(): the frozen engine's own "
+                       "gated seed recovery, the same entry the G0 closure "
+                       "used for the 120 m2 case. The offset table is "
+                       "frozen in the engine, every attempt is recorded, "
+                       "and no threshold, profile, boundary or grading rule "
+                       "changes."),
         "engine": "frozen G0 five-style engine (G0-FIVE-JUNCTIONS/large_sample.py)",
         "budget_seconds": budget,
     }
@@ -133,7 +138,7 @@ def run_style(style: str, seed: int, out: Path, budget: float) -> dict:
         json.dumps(params, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     try:
-        report = large_sample.generate(style, seed, style_dir, width, height,
+        report = large_sample.recover(style, seed, style_dir, width, height,
                                        stones, budget=budget)
     except Exception as exc:
         failure = {
@@ -142,8 +147,8 @@ def run_style(style: str, seed: int, out: Path, budget: float) -> dict:
             "exception": repr(exc),
             "traceback": traceback.format_exc(),
             "params": params,
-            "note": ("Single-shot failure preserved; no seed scan, no retry, "
-                     "no threshold change."),
+            "note": ("Failure preserved; no threshold change, no parameter "
+                     "sweep."),
         }
         (style_dir / "failure.json").write_text(
             json.dumps(failure, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -156,14 +161,22 @@ def run_style(style: str, seed: int, out: Path, budget: float) -> dict:
         (style_dir / "dxf-audit.json").write_text(
             json.dumps(audit, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    stones = report.get("stones") or []
+    # A passing run reports the measured stone records; a failed one keeps
+    # the plain stone count, because the measurement never completed.
+    stones = report.get("stones")
+    if not isinstance(stones, list):
+        stones = []
     entry = {
         "style": style,
         "status": "PASS" if report.get("local_pass") and audit and audit.get("pass") else "FAIL",
         "params": params,
         "generator_local_pass": bool(report.get("local_pass")),
         "generator_seconds": report.get("seconds"),
-        "stone_count": len(stones),
+        "requested_seed": report.get("requested_seed", seed),
+        "effective_seed": report.get("effective_seed", report.get("seed")),
+        "seed_attempts": report.get("seed_attempts", []),
+        "stone_count": len(stones) or report.get("stones"),
+        "error": report.get("error"),
         "faces": report.get("faces"),
         "unclosed": report.get("unclosed"),
         "duplicate_mm": report.get("duplicate_mm"),
