@@ -27,7 +27,7 @@ LIVE = ROOT / "development/records/G0-LIVE-REGION"
 EXECUTION_BUDGET_SECONDS = 900.0
 
 
-def run(src, style, seed, count, net, out, limit_path, desktop=False):
+def run(src, style, seed, count, net, out, limit_path, desktop=False, reference_layout=False):
     limits = json.loads(limit_path.read_text()) if limit_path is not None else {}
     sys.path.insert(0, str(LIVE))
     import curve_trial
@@ -46,6 +46,9 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False):
         from planar_speed import install
         import planar_speed
         prepare = install()
+        if reference_layout:
+            from functools import partial
+            regions.scaffold = partial(planar_speed.scaffold, reference_layout=True)
         curve_trial.optimize = planar_speed.optimize
     pool = None
     original_selection = curve_trial.joint_selection
@@ -76,13 +79,25 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False):
 
     def select(edges, adj, curves, origin, profile, seed, unit, net, n, deadline):
         stage("交点优化")
+        if desktop:
+            from planar_joint import clean_edges
+            edges = clean_edges(edges)
         if pool is not None:
             prepare(pool, edges, net)
-        result = original_selection(edges, adj, curves, origin, profile, seed, unit, net, n,
-                                    max(deadline, time.monotonic() + EXECUTION_BUDGET_SECONDS))
+        report = None
+        if desktop:
+            from planar_joint import resolve_local
+            edges, report = resolve_local(edges, adj, unit, net, n, style, limits)
+        if report is not None:
+            result = dict(edges=edges, slides=[], summary=dict(
+                offenders=len(joint_select.plan_slides(edges, curves)), trials=0,
+                accepted=None, slides=[], violations_after=0, near=report["near"], four=report["four"]))
+        else:
+            result = original_selection(edges, adj, curves, origin, profile, seed, unit, net, n,
+                                        max(deadline, time.monotonic() + EXECUTION_BUDGET_SECONDS))
         stage("共享缝校核")
         unresolved = []
-        repaired, changes = coordinate(result["edges"], style, profile, seed, net, limits, unresolved, pool=pool)
+        repaired, changes = coordinate(result["edges"], style, profile, seed, net, limits, unresolved, pool=pool, desktop=desktop)
         result["edges"] = repaired
         result["summary"]["shared_seam_changes"] = changes
         result["summary"]["shared_seam_unresolved"] = unresolved
@@ -199,6 +214,11 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
             # Broken loops are already rejected by the frozen layout gate.
             if not report["violations"]:
                 raise
+        if desktop and report["violations"]:
+            path = out/"joint-first.json"
+            if not path.exists():
+                path.write_text(json.dumps(dict(edges=edges, report=report)))
+            stage(f"交点优化（第{trace['joint_layout_gate_calls']}次，{len(report['violations'])}块待校核）")
         return report
 
     def check(domain, lines, adj, n, net):

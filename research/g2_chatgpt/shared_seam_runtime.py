@@ -202,7 +202,7 @@ def _frozen_reselect(edges, lines, incident, idx, edge, profile, seed, rules,
     return points.tolist()
 
 
-def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, pool=None):
+def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, pool=None, desktop=False):
     """Select once per shared edge. Keep both endpoints and all wall spans exact.
 
     This is called in the isolated native worker. Locked geometry modules
@@ -254,6 +254,9 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, poo
             yield from candidates[-6:]
 
         choices = chain(redistributed(original, before["straight_run"]), fallback())
+        if desktop:
+            from planar_joint import shoulders
+            choices = chain(choices, shoulders(original, rules))
         rejected = defaultdict(int)
         repaired = None
         for attempt, item in enumerate(choices, 1):
@@ -261,6 +264,8 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, poo
             # Some existing candidates round to five decimals, including
             # junctions. Restore exact contacts before evaluating either owner.
             points[0], points[-1] = original[0], original[-1]
+            if desktop:
+                points = points[np.r_[True, np.any(np.diff(points,axis=0) != 0, axis=1)]]
             if not seam_quality.seam_metrics(points, rules, style)["passed"]:
                 rejected["curvature"] += 1
                 continue

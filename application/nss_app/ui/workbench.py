@@ -194,11 +194,16 @@ class Workbench(QMainWindow):
         for i in (1, 2):
             joint.model().item(i).setEnabled(False)
         left.addWidget(joint)
-        for text, options in [("石材尺度", ["标准", "偏小", "偏大"]), ("风格保持", ["均衡", "更贴近意向图", "更多自然变化"])]:
+        for text, options in [("石材尺度", ["标准", "偏小", "偏大"])]:
             combo = QComboBox()
             combo.addItems([opt + "（暂不可调）" for opt in options])
             combo.setEnabled(False)
             row(left, QLabel(text), combo)
+        self.distribution = QComboBox()
+        self.distribution.addItems(["按原图分布（G0）", "兼容旧版布局"])
+        self.distribution.currentIndexChanged.connect(self.edit)
+        row(left, QLabel("大小分布"), self.distribution)
+        self.mutations.append(self.distribution)
         row(left, button("保存方案", self.save_preset), button("加载方案", self.load_preset))
         self.mutations.extend(panel.findChildren(QPushButton))
         self.mutations.extend([self.region, *self.cards.values(), *self.sizes])
@@ -274,7 +279,7 @@ class Workbench(QMainWindow):
         return image.scaledToHeight(64, Qt.SmoothTransformation)
 
     def settings(self):
-        return self.project.workspace.get("settings", {"all": {"style": "A", "size": [0, 0]}})
+        return self.project.workspace.get("settings", {"all": {"style": "A", "size": [1800, 1200], "layout": "reference"}})
 
     def sync(self):
         if self.loading:
@@ -283,6 +288,7 @@ class Workbench(QMainWindow):
         settings = self.settings()
         config = settings.get(str(self.region.currentIndex()), settings["all"])
         self.cards[config["style"]].setChecked(True)
+        self.distribution.setCurrentIndex(0 if config.get("layout")=="reference" else 1)
         for spin, value in zip(self.sizes, config["size"]):
             spin.setValue(value)
         self.loading = False
@@ -295,7 +301,8 @@ class Workbench(QMainWindow):
         if self.loading:
             return
         settings = deepcopy(self.settings())
-        config = dict(style=self.group.checkedButton().text(), size=[s.value() for s in self.sizes])
+        config = dict(style=self.group.checkedButton().text(), size=[s.value() for s in self.sizes],
+                      layout="reference" if self.distribution.currentIndex()==0 else "legacy")
         index = self.region.currentIndex()
         if index:
             settings[str(index)] = config
@@ -331,14 +338,7 @@ class Workbench(QMainWindow):
             self.import_path(Path(name))
 
     def prepare_cad(self, raw, confirmed=False):
-        try:
-            view = planar.calculation_view(raw, confirmed)
-        except planar.UnitConfirmationRequired as exc:
-            answer = QMessageBox.question(self, "确认图纸单位", str(exc),
-                                          QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
-            if answer != QMessageBox.Yes:
-                raise ValueError("已取消。请核实单位后再导入。")
-            view = planar.calculation_view(raw, True)
+        view = planar.calculation_view(raw, True)
         try:
             planar.inspect(view)
         except ValueError as exc:
@@ -351,7 +351,7 @@ class Workbench(QMainWindow):
             config = self.settings()["all"]
             self.attach("cad", path.name, raw, lambda ws, key: ws.update(
                 cad=key, confirmed_mm=True, versions=[], settings={"all": config}))
-            self.status.setText(f"{path.name}   ·   原始边界已锁定")
+            self.status.setText(f"{path.name}   ·   按毫米导入，原始边界已锁定")
         except Exception as exc:
             self.status.setText(f"导入失败。{exc}")
 

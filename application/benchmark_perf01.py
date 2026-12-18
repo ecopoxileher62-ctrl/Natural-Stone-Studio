@@ -25,7 +25,12 @@ if len(sys.argv) not in (3,5):
 size = (1200,600) if len(sys.argv) == 3 else tuple(map(float,sys.argv[3:5]))
 w.sizes[0].setValue(size[0])
 w.sizes[1].setValue(size[1])
-w.cards["A"].click()
+style = os.environ.get("NSS_BENCH_STYLE","A")
+w.cards[style].click()
+if os.environ.get("NSS_BENCH_LAYOUT") == "legacy":
+    w.distribution.setCurrentIndex(1)
+if "NSS_BENCH_SEED" in os.environ:
+    w.project.workspace["next_seed"] = int(os.environ["NSS_BENCH_SEED"])
 app.processEvents()
 clicked = time.perf_counter()
 w.generate.click()

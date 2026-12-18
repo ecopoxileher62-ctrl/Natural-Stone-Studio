@@ -25,7 +25,8 @@ def power_cells(centres, weights, domain):
                 guard = 1e-7 * max(1.,abs(lo),abs(bottom),abs(hi),abs(top),np.sqrt(abs(maximum)))
                 if np.sqrt(distances[j]) > radius + np.sqrt(radius**2 + (maximum-weights[i])) + guard:
                     break
-            vertices = clip(vertices, *(centres[j]-centre), planes[j]-planes[i])
+            vertices = clip(vertices, float(centres[j,0]-centre[0]), float(centres[j,1]-centre[1]),
+                            float(planes[j]-planes[i]))
             if len(vertices) < 3:
                 break
         result.append(Polygon(vertices).intersection(domain) if len(vertices)>=3 else Polygon())
@@ -40,7 +41,7 @@ def phase(folder, name):
 
 # Based on frozen prototype.scaffold and regions.extract. Spatial queries
 # only filter candidates. Exact boundary predicates and ordering are retained.
-def scaffold(domain, n, seed, style, deadline):
+def scaffold(domain, n, seed, style, deadline, reference_layout=False):
     from math import sqrt
     from time import monotonic
     from prototype import relax_centres
@@ -63,12 +64,31 @@ def scaffold(domain, n, seed, style, deadline):
         else:
             centres.append(pool[0])
     centres = np.array(centres)
-    centres = relax_centres(centres,weights=np.zeros(n),region=normalized,deadline=deadline)
+    centres = relax_centres(centres,weights=np.zeros(n),region=normalized,deadline=deadline,
+                            rounds=12)
     weights = np.zeros(n)
     target = np.interp(np.linspace(.065,.955,n), np.linspace(0,1,len(style['area_quantiles'])),
                        style['area_quantiles'])
     rng.shuffle(target)
     target *= n/target.sum()
+    if reference_layout:
+        from field_generator import distribution, graph
+        initial = power_cells(centres,weights,normalized)
+        if any(c.geom_type != 'Polygon' or c.interiors for c in initial):
+            raise ValueError('Disconnected or holed scaffold cell')
+        target = distribution(initial,style,rng)
+        # A small target needs room for the 200 mm minimum width on
+        # both sides. Keep ranks and normalize only the feasible range.
+        floor = min(1., 2.*200**2/unit**2)
+        target = np.maximum(target, floor)
+        target *= n/target.sum()
+        def defects(polys):
+            if any(c.geom_type != "Polygon" or c.interiors for c in polys):
+                return n*10
+            _, neighbours = graph(polys)
+            degree = np.bincount([i for pair in neighbours.values() for i in pair],minlength=n)
+            return int(np.maximum(4-degree,0).sum()+np.maximum(degree-8,0).sum())
+        best = (defects(initial),float("inf"),initial)
     for iteration in range(20):
         if monotonic() > deadline:
             raise TimeoutError('Scaffold budget')
@@ -77,28 +97,53 @@ def scaffold(domain, n, seed, style, deadline):
         if min(actual) <= 1e-7:
             raise ValueError('Empty scaffold cell')
         jac = np.eye(n)*.0001
-        boundaries = [cell.boundary for cell in cells]
-        tree = STRtree(boundaries)
-        for i in range(n):
-            # Preserve the original summation order, skipping disjoint boxes.
-            for j in sorted(int(k) for k in tree.query(boundaries[i]) if k < i):
-                length = boundaries[i].intersection(boundaries[j]).length
-                if length == 0:
+        if reference_layout:
+            if any(c.geom_type != 'Polygon' or c.interiors for c in cells):
+                raise ValueError('Disconnected or holed scaffold cell')
+            # Frozen G0 shared-node graph. Independent segment intersections
+            # can lose the entire common edge to floating-point differences.
+            if np.max(abs(actual-target)) < .002:
+                break  # same convergence criterion as field_generator.balance
+            pts, adj = graph(cells)
+            for (a,b), pair in adj.items():
+                if len(pair) != 2:
                     continue
-                conductance = length/(2*np.linalg.norm(centres[i]-centres[j]))
+                i,j = pair
+                conductance = np.linalg.norm(pts[a]-pts[b])/(2*np.linalg.norm(centres[i]-centres[j]))
                 jac[i,i] += conductance
                 jac[j,j] += conductance
                 jac[i,j] -= conductance
                 jac[j,i] -= conductance
+        else:
+            boundaries = [cell.boundary for cell in cells]
+            tree = STRtree(boundaries)
+            for i in range(n):
+                # Preserve the original summation order, skipping disjoint boxes.
+                for j in sorted(int(k) for k in tree.query(boundaries[i]) if k < i):
+                    length = boundaries[i].intersection(boundaries[j]).length
+                    if length == 0:
+                        continue
+                    conductance = length/(2*np.linalg.norm(centres[i]-centres[j]))
+                    jac[i,i] += conductance
+                    jac[j,j] += conductance
+                    jac[i,j] -= conductance
+                    jac[j,i] -= conductance
         step = np.linalg.solve(jac,target-actual)
         for damping in (1.,.5,.25,.125):
             trial = power_cells(centres,weights+damping*step,normalized)
             if min(p.area for p in trial) > .02 and sum((p.area-t)**2 for p,t in zip(trial,target)) < sum((actual-target)**2):
+                if reference_layout:
+                    if any(c.geom_type != 'Polygon' or c.interiors for c in trial):
+                        continue
+                    error = sum((p.area-t)**2 for p,t in zip(trial,target))
+                    rank = (defects(trial),error)
+                    if rank < best[:2]:
+                        best = (*rank,trial)
                 weights += damping*step
                 break
         else:
             break
-    cells = power_cells(centres,weights,normalized)
+    cells = best[2] if reference_layout else power_cells(centres,weights,normalized)
     if any(p.geom_type != 'Polygon' or p.interiors for p in cells):
         raise ValueError('Disconnected or holed scaffold cell')
     return [translate(scale(p,unit,unit,origin=(0,0)),x0,y0) for p in cells], unit

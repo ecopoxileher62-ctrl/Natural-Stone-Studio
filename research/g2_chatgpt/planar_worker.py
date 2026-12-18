@@ -27,7 +27,8 @@ def generate(folder):
     out = folder / "actual"
     out.mkdir()
     if not run(folder / "source.dxf", style, request["seed"], plan["piece_count"],
-               tuple(plan["generation_net_mm"]), out, limits, desktop=True):
+               tuple(plan["generation_net_mm"]), out, limits, desktop=True,
+               reference_layout=request.get("layout") == "reference"):
         raise ValueError("Geometry failed")
     from shapely.geometry import LineString
     from regions import stone
@@ -63,6 +64,9 @@ def generate(folder):
     deviations = data["joint_selection"].get("shared_seam_unresolved", [])
     (folder / "layout.json").write_text(json.dumps(dict(
         faces=faces, seams=seams, deviations=deviations, request=request,
+        origin=data["origin_mm"], wall_spans=[
+            (edge["nodes"], edge["source_interval"]) for edge in data["edges"]
+            if len(edge["owners"]) == 1],
         production_released=False)), encoding="utf8")
 
 
