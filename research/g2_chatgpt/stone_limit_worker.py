@@ -14,6 +14,7 @@ import time
 from unittest.mock import patch
 
 from stone_limit_generation import capped_targets, candidate_penalty, evaluate_edges
+from stone_limit_generation import evaluate_owners
 
 ROOT = Path(__file__).resolve().parents[2]
 LIVE = ROOT / "development/records/G0-LIVE-REGION"
@@ -203,23 +204,32 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
 
     def layout_report(edges, adj, unit, net, n):
         trace["joint_layout_gate_calls"] += 1
+        # The requested stone limits are part of the gate itself now, so the
+        # complete report already carries them for every stone.
         report = original_layout_report(edges, adj, unit, net, n)
-        try:
-            additional = evaluate_edges(edges, n, limits, net)
-            known = {v["id"] for v in report["violations"]}
-            report["violations"].extend(
-                {"id": v["face_index"], "requested_limit_violations": v["violations"]}
-                for v in additional["violations"] if v["face_index"] not in known)
-        except ValueError:
-            # Broken loops are already rejected by the frozen layout gate.
-            if not report["violations"]:
-                raise
         if desktop and report["violations"]:
             path = out/"joint-first.json"
             if not path.exists():
                 path.write_text(json.dumps(dict(edges=edges, report=report)))
             stage(f"交点优化（第{trace['joint_layout_gate_calls']}次，{len(report['violations'])}块待校核）")
         return report
+
+    def report_hook(failing):
+        """Report the gate progress of the joint search."""
+        trace["joint_layout_gate_calls"] += 1
+        stage(f"交点优化（第{trace['joint_layout_gate_calls']}次，{failing}块待校核）")
+
+    def limit_gate(edges, owners, net):
+        """The requested stone limits of the given owners only.
+
+        The joint search measures only the stones whose edges the moved
+        contact touches. This hook applies the same requested limits to
+        exactly those stones, so a candidate is never accepted because its
+        size limit was not checked.
+        """
+        return [{"id": v["face_index"],
+                 "requested_limit_violations": v["violations"]}
+                for v in evaluate_owners(edges, owners, limits, net)]
 
     def check(domain, lines, adj, n, net):
         report = original_check(domain, lines, adj, n, net)
@@ -239,6 +249,8 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
              patch.object(regions, "score", score), \
              patch.object(field_joint, "cost", joint_cost), \
              patch.object(joint_select, "layout_report", layout_report), \
+             patch.object(joint_select, "LIMIT_GATE", limit_gate), \
+             patch.object(joint_select, "REPORT_HOOK", report_hook), \
              patch.object(curve_trial, "check", check):
             return curve_trial.generate(src, style, seed, count, net, out)
     finally:

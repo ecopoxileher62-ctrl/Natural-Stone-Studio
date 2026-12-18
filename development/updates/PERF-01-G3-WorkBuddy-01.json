@@ -1,0 +1,51 @@
+{
+  "author_name": "WorkBuddy",
+  "endpoint": "WorkBuddy Windows",
+  "session_id": "NSS-WB-20261218-G3-JOINT-SEARCH",
+  "timestamp": "2026-12-18T18:56:00+08:00",
+  "task": "PERF-01-G3",
+  "issue": 95,
+  "pull_request": 96,
+  "branch": "work/perf01-g3",
+  "base_sha": "3feffcc033aefbbc17ddf560890e90d7a5834960",
+  "summary": "PERF-01/G3 交点优化停滞修复：定位 solve_joint 每候选重算全场门为根因（bulge n=30 复现南京 9 边石块失败签名，全场门 109 次→2 次，该用例由 FAIL 83.6s 转 PASS 53.9s）；实施逐石局部门判定、apply_move 增量克隆、重选结果按焦点几何记忆化三项行为等价优化；桌面路径由 600 秒无产出变为 304 秒产出完整报告，并定位剩余失败为相邻约束冲突（滑移修好 11 号却把违规转移给共边的 10 号），属分区与拓扑层；120 平米桌面基准 760 块/15 偏差不变且 layout.json、workspace.png、plan.dxf 2933 实体逐字节一致，点击渲染 685.7s→59.4s",
+  "files": [
+    "development/records/G0-LIVE-REGION/joint_select.py",
+    "research/g2_chatgpt/stone_limit_generation.py",
+    "research/g2_chatgpt/stone_limit_worker.py",
+    "development/records/PERF-01/g3-joint-search/README.md",
+    "development/records/PERF-01/g3-joint-search/benchmark-120m2-after.json",
+    "development/updates/PERF-01-G3-WorkBuddy-01.json"
+  ],
+  "validation": [
+    "冻结单测 test_joint_select/test_native/test_regions: 15 PASS (406.9s)",
+    "南京同签名复现: bulge.dxf n=30 桌面真实路径, 修复前 600 秒超时无产出, 修复后 304 秒产出完整报告",
+    "根因量化: 全场门调用 109 次→2 次, 该用例 FAIL(83.6s)→PASS(53.9s)",
+    "局部门等价性实测: 真实失败用例逐候选比对『局部门+基线合并』与『完整全场门』, 违规集合 0 处不一致",
+    "apply_move 几何等价性实测: 1104 个候选逐个比对原实现与新实现的坐标/节点/归属/源区间, 0 处不一致; 两端 solve_joint 找到同一个被接受滑移",
+    "重选记忆化等价性实测: 260 个候选(80 次缓存命中)逐个与独立重选比对, 0 处不一致; 截断结果不入缓存",
+    "曲线样例回归: arc/bulge/hole/spline n=39 全部 PASS (5.5-6.9s)",
+    "120 平米桌面基准: 760 块 / 15 偏差, 点击渲染 685.7s→59.4s",
+    "120 平米输出逐字节: layout.json 语义完全相同 (faces 760/seams 2172/deviations 15), workspace.png 字节相同, plan.dxf 2933 实体全部一致 (仅 $TDCREATE 时间戳不同)"
+  ],
+  "quality_gates": {
+    "final_full_audit": "保留：候选验收仍以完整违规集合为准",
+    "search_order": "未削减：候选枚举顺序、参数网格、预算全部保留",
+    "retries": "未堆叠：单次搜索，无重试、无 seed 扫描",
+    "thresholds": "未放宽：边数 5-8、长宽比 2.6、有效宽 200、裁切判定全部原值",
+    "failure_reason": "保留：违规记录格式不变",
+    "cancelability": "保留：预算检查仍在候选循环内"
+  },
+  "bug_origin": "非新增BUG修复。本轮为 Codex 停止开发后接续 PERF-01/G3：定位并修复既有交点优化停滞缺陷（每候选重算全场门），并将南京现场失败签名在仓库自带样例上完整复现。",
+  "cost_record": {
+    "extra_paid_resources_started": false,
+    "usage_tokens_credits_cost": "未提供；平台未暴露实际账单，不编造",
+    "execution": "单一执行端；无子代理并发；生成尝试为逐用例一次，无扫参数或 seed"
+  },
+  "not_done": [
+    "客户南京原图不在本机，以上为同签名复现，非客户图实跑",
+    "未改分区/拓扑层，故 junction 处 9 边石块仍不可行（属仓库既有已知限制）",
+    "未做视觉验收、未做加工施工图、未做正式发布",
+    "未动 G0-FIVE-JUNCTIONS 冻结文件"
+  ]
+}
