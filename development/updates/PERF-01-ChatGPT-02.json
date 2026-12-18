@@ -1,0 +1,23 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / GitHub connector",
+  "session_id": "Not exposed by execution environment",
+  "task": "PERF-01 worker profiling follow-up",
+  "branch": "chatgpt/perf01-baseline-instrumentation",
+  "issue": 95,
+  "pr": 96,
+  "base_sha": "d662355eda81e7079dedd1bf523f49924eb25fc9",
+  "timestamp": "2026-12-18T14:00:00+08:00",
+  "timestamp_utc": "2026-12-18T06:00:00Z",
+  "summary": "Add an opt-in cProfile wrapper for the exact existing stone_limit_worker CLI and document the current benchmark evidence boundary. The archived G3-83 diagnostic run reports 7.075 seconds for one 6 m² / 26-face region; this is not the 120 m² benchmark. Its worker command did not include --limits, so the candidate-score cache experiment in this PR is not exercised by that sample and must not be claimed as a speedup.",
+  "files": [
+    "research/g2_chatgpt/profile_stone_limit_worker.py",
+    "development/records/PERF-01/README.md",
+    "development/updates/PERF-01-ChatGPT-02.json"
+  ],
+  "validation": [
+    "The profiler is opt-in and wraps the existing worker CLI without changing generation arguments or algorithm.",
+    "No 120 m² Windows benchmark or profiler output is currently available; no performance gain is claimed.",
+    "The prior candidate-score cache remains opt-in and only applies when a non-empty --limits file is supplied."
+  ]
+}
