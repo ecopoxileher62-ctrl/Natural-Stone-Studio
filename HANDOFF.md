@@ -1,5 +1,9 @@
 ## PERF-01 · 深度优化与曲线导出
 
+2026-12-18 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · #95 Draft PR #96 chatgpt/perf01-baseline-instrumentation。源码 51e794f 已通过 CI 50242443085。Release v0.2.4-perf01-51e794f，远端 SHA-256 已核对。120㎡ 三次中位 32.77 秒，独立包 32.86 秒，未达 10 秒。已验证 WorkBuddy 曲线导出及真实样板，凸度和孔洞仍有围合警告。下一步先读 DEEP.md，分析 52128 次候选评分的几何计算与传输。 证据 development/records/PERF-01。Codex 保留本专项写入权，未作施工放行。
+
+## PERF-01 · 深度优化与曲线导出
+
 2026-12-18 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · #95 Draft PR #96 chatgpt/perf01-baseline-instrumentation。基线 d1afff3，已包含 WorkBuddy 0.2.2 #98。复用候选测量、并行原缝及石材检查、按双方依赖调度。A43 120㎡ deep3 首测 32.67 秒，输出与原版字节相同。下一步复测并验证新包弧线、凸度和孔洞导出。 证据 development/records/PERF-01。Codex 保留本专项写入权，未作施工放行。
 
 ## PERF-01 · Windows 实测与试用包
