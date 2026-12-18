@@ -205,9 +205,36 @@ def reselect_seams(edges, profile, seed, focus=None, sweeps=3, budget=30.0):
 
     chosen = {i: e["points"] for i, e in enumerate(edges)}
 
+    # The coordinate-descent loop scores many alternatives for one seam.
+    # Previously every score rebuilt every LineString for each owning stone
+    # and rescanned the complete edge list to discover that stone's edges.
+    # Geometry objects are immutable here: candidate points are never edited
+    # after construction. Reuse the exact same LineString objects and preserve
+    # the original owner-edge order and coordinates.
+    owner_edges = defaultdict(list)
+    for edge_index, edge in enumerate(edges):
+        for owner in edge["owners"]:
+            owner_edges[owner].append(edge_index)
+    chosen_lines = [LineString(chosen[i]) for i in range(len(edges))]
+    candidate_lines = {}
+
+    def line_for(edge_index, pts):
+        if pts is chosen[edge_index]:
+            return chosen_lines[edge_index]
+        key = (edge_index, id(pts))
+        line = candidate_lines.get(key)
+        if line is None:
+            line = LineString(pts)
+            candidate_lines[key] = line
+        return line
+
     def lines_of(stone_id, override=None):
-        return [LineString(override[1] if override and k == override[0] else chosen[k])
-                for k, e in enumerate(edges) if stone_id in e["owners"]]
+        indices = owner_edges[stone_id]
+        if override is None:
+            return [chosen_lines[k] for k in indices]
+        j, pts = override
+        return [line_for(k, pts) if k == j else chosen_lines[k]
+                for k in indices]
 
     def owner_score(j, pts):
         return sum(cost(lines_of(i, (j, pts))) for i in edges[j]["owners"])
@@ -226,6 +253,7 @@ def reselect_seams(edges, profile, seed, focus=None, sweeps=3, budget=30.0):
                     best, best_pts = value, pts
             if best_pts is not chosen[j]:
                 chosen[j] = best_pts
+                chosen_lines[j] = line_for(j, best_pts)
                 accepted.append({"sweep": sweep, "seam": j,
                                  "owner_score": round(float(best), 4)})
     return chosen, accepted, False
