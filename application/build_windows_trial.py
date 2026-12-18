@@ -39,6 +39,7 @@ REPO = HERE.parents[0]
 # The frozen generator reads these repository paths at run time.
 REPO_DATA = (
     "application",
+    "tests/application/fixtures/sample_two_regions.dxf",
     "architecture/G1",
     "research/g2_chatgpt",
     "development/records/G0-LIVE-REGION",
@@ -64,25 +65,30 @@ SKIP_BASE = ("Lib/site-packages", "Scripts", "Doc", "NEWS.txt", "include", "shar
 
 LAUNCHER_VBS = '''\
 ' Natural Stone Studio - Windows trial launcher (no console window).
-Set WshShell.CurrentDirectory to the package root, then start the GUI.
+Option Explicit
 Dim shell, fso, here
 Set shell = CreateObject("WScript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")
 here = fso.GetParentFolderName(WScript.ScriptFullName)
 shell.CurrentDirectory = here
-shell.Run """" & here & "\\runtime\\Scripts\\pythonw.exe"" -m nss_app", 0, False
+If WScript.Arguments.Count = 1 Then
+    If WScript.Arguments(0) = "--check" Then WScript.Quit 0
+End If
+shell.Run """" & here & "\\python\\pythonw.exe"" -m nss_app", 1, False
 '''
 
 LAUNCHER_BAT = '''\
 @echo off
 rem Natural Stone Studio - Windows trial launcher with console and log.
-setlocal
-set "HERE=%~dp0"
-cd /d "%HERE%"
-"%HERE%runtime\\Scripts\\python.exe" -m nss_app %* 2>&1 | tee -a "%HERE%运行日志.txt"
-echo.
-echo 运行结束，日志见 运行日志.txt
-pause
+setlocal DisableDelayedExpansion
+chcp 65001 >nul
+pushd "%~dp0" || exit /b 1
+"python\\python.exe" -m nss_app %* >> "运行日志.txt" 2>&1
+set "result=%errorlevel%"
+type "运行日志.txt"
+popd
+if not "%result%"=="0" pause
+exit /b %result%
 '''
 
 
@@ -139,7 +145,7 @@ def verify_package(package: Path) -> dict:
     interpreter, is the only way to know the package will work on a clean
     machine before the user finds out.
     """
-    python = package / "runtime" / "Scripts" / "python.exe"
+    python = package / "python" / "python.exe"
     repo = package / "repo"
     script = (
         "import sys\n"
@@ -156,6 +162,13 @@ def verify_package(package: Path) -> dict:
     )
     completed = subprocess.run([str(python), "-c", script], cwd=str(repo),
                                capture_output=True, text=True, timeout=600)
+    if completed.returncode == 0:
+        import tempfile
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run([str(python), "-m", "nss_app", "--smoke", output],
+                           cwd=package, check=True, timeout=90)
+            subprocess.run(["cscript.exe", "//nologo", str(package / "启动软件.vbs"), "--check"],
+                           cwd=package, check=True, timeout=30)
     passed = completed.returncode == 0 and "FROZEN_LOCK_OK" in completed.stdout
     return {
         "passed": passed,
@@ -190,17 +203,11 @@ def build(output: Path, base_python: Path, venv: Path) -> dict:
 
     print("[2/5] copying the isolated site-packages")
     runtime = package / "runtime"
-    (runtime / "Scripts").mkdir(parents=True, exist_ok=True)
-    for name in ("python.exe", "pythonw.exe"):
-        source = venv / "Scripts" / name
-        if source.is_file():
-            shutil.copy2(source, runtime / "Scripts" / name)
     _copy_site_packages(venv / "Lib" / "site-packages", runtime / "Lib" / "site-packages")
-    (runtime / "pyvenv.cfg").write_text(
-        "home = %s\ninclude-system-site-packages = false\nversion = %s\n"
-        % ((package / "python").as_posix().replace("/", "\\"),
-           sys.version.split()[0]),
-        encoding="utf-8")
+    # Resolve paths from the shipped DLL, including child worker processes.
+    (python_dir / "python312._pth").write_text(
+        ".\nLib\nDLLs\n../runtime/Lib/site-packages\n../repo\n"
+        "../repo/application\n../repo/research/g2_chatgpt\n", encoding="ascii")
 
     print("[3/5] copying the application and the frozen engine data")
     repo_dir = package / "repo"

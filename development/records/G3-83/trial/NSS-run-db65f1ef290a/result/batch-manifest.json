@@ -1,0 +1,59 @@
+{
+  "area_mm2": 12000000.0,
+  "batch_request_file": {
+    "bytes": 15145,
+    "sha256": "8981d60ab2abca58edec74473a87d8e562200ec2fc0e035fb0c988fb1d280419"
+  },
+  "combined_dxf": {
+    "bytes": 131548,
+    "sha256": "1641e90129949211d7355152422f7a07399d4f04a1617d33aa8fecf191815cb5"
+  },
+  "faces": 52,
+  "generator_invocation_count": 2,
+  "layer_counts": {
+    "0A-景观主线": 2,
+    "OF-填充": 118
+  },
+  "native_source_views": {
+    "bytes": 681,
+    "sha256": "6ed7880785aeb3372571090a388dc069d41da1be4ced8a13013343ccc9c692d0"
+  },
+  "production_released": false,
+  "regions": [
+    {
+      "area_mm2": 6000000.000000001,
+      "faces": 26,
+      "manifest": "region-001\\run-manifest.json",
+      "region_id": "88088b29-97ea-5bd0-8724-f681094a89e3",
+      "request_sha256": "2c5c572ac80eb435f363ce858592650ccab4eac0d795c4bcd68c13f5fbb1e8d7",
+      "result_envelope": "region-001\\g1-result-envelope.json",
+      "result_hash": {
+        "bytes": 252629,
+        "sha256": "28f51fa079ac7749ae937de424c7b910c83e4fe3cc38ca41ad5b469babf7caef"
+      },
+      "seams": 59,
+      "seed": 44,
+      "source_asset_sha256": "a0515b6269bcab1e1e4517e4ff8d58f60c6fe6c1d89aae78a1000eb5c0167b2a",
+      "style_profile_id": "da6f6840-266d-5655-98ea-b0312542c05f"
+    },
+    {
+      "area_mm2": 6000000.0,
+      "faces": 26,
+      "manifest": "region-002\\run-manifest.json",
+      "region_id": "b9aff7a3-1670-50ca-9886-75e562cf3ce3",
+      "request_sha256": "731e7cbb353c7f60408a9a282a5651d907c5854cdf2ec2ba7906cbfe9ba71655",
+      "result_envelope": "region-002\\g1-result-envelope.json",
+      "result_hash": {
+        "bytes": 254135,
+        "sha256": "6e761d5706cf30f94cb7ee713cfab3dfe66e68fedc498428f5c25a2cba2fbb6a"
+      },
+      "seams": 59,
+      "seed": 44,
+      "source_asset_sha256": "a0515b6269bcab1e1e4517e4ff8d58f60c6fe6c1d89aae78a1000eb5c0167b2a",
+      "style_profile_id": "da6f6840-266d-5655-98ea-b0312542c05f"
+    }
+  ],
+  "seams": 118,
+  "status": "PASS_DIAGNOSTIC_SCOPE",
+  "task": "G2-26"
+}

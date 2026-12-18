@@ -1,0 +1,134 @@
+{
+  "package": "E:\\桌面\\Natural-Stone-Studio-0.1.0-trial\\Natural-Stone-Studio\\repo",
+  "status": "PASS",
+  "steps": [
+    {
+      "step": "1 新建项目",
+      "ok": true,
+      "detail": "project_id=PRJ-915d26f385e9"
+    },
+    {
+      "step": "2 导入真实 CAD 边界",
+      "ok": true,
+      "detail": "区域数=2，源文件=two_small_regions.dxf"
+    },
+    {
+      "step": "3 绑定已登记意向图",
+      "ok": true,
+      "detail": "意向图条目=1"
+    },
+    {
+      "step": "4 用户自行录入荒料与加工参数",
+      "ok": true,
+      "detail": "荒料规格=1"
+    },
+    {
+      "step": "5 调用真实生成引擎",
+      "ok": true,
+      "detail": "面数=52，缝数=118，面积=12.000 m²，引擎调用次数=2"
+    },
+    {
+      "step": "6 查看实际铺装效果",
+      "ok": true,
+      "detail": "实际 CAD 折线数=120"
+    },
+    {
+      "step": "7 导出真实 DXF 图纸",
+      "ok": true,
+      "detail": "单位=4，图层={'0A-景观主线': 2, 'OF-填充': 118}，字节=131548"
+    },
+    {
+      "step": "8 保存并重新打开项目",
+      "ok": true,
+      "detail": "重新打开后区域数=2，资产数=2"
+    }
+  ],
+  "engine": "G2-REAL-DIAGNOSTIC / NOT VERIFIED",
+  "engine_progress": [
+    {
+      "fraction": 0.0,
+      "stage": "g2-g0-g1-generation",
+      "message": "Started the one-shot diagnostic G0 generation and G1 result conversion."
+    },
+    {
+      "fraction": 0.0,
+      "stage": "g2-g0-g1-generation",
+      "message": "Started the one-shot diagnostic G0 generation and G1 result conversion."
+    },
+    {
+      "fraction": 0.82,
+      "stage": "g0-generator-complete",
+      "message": "The single permitted G0 diagnostic invocation completed and passed its local gates."
+    },
+    {
+      "fraction": 0.82,
+      "stage": "g0-generator-complete",
+      "message": "The single permitted G0 diagnostic invocation completed and passed its local gates."
+    },
+    {
+      "fraction": 0.97,
+      "stage": "g1-result-conversion-complete",
+      "message": "The actual G0 geometry/report were converted and validated against the G1 generation-result contract."
+    },
+    {
+      "fraction": 0.97,
+      "stage": "g1-result-conversion-complete",
+      "message": "The actual G0 geometry/report were converted and validated against the G1 generation-result contract."
+    }
+  ],
+  "shared_seam_deviations": [
+    {
+      "bow_ratio": 1.5396210734258398e-18,
+      "edge": 64,
+      "failures": [
+        "PURE_STRAIGHT_SEAM",
+        "LONG_STRAIGHT_RUN",
+        "BOW_BELOW_STYLE_RANGE"
+      ],
+      "local_start_mm": [
+        2092.972032866302,
+        1190.8152886253677
+      ],
+      "owners": [
+        23,
+        25
+      ],
+      "reason": "No seam shape and no frozen re-selection keeps both owner stones valid while the registered curvature rule passes.",
+      "seam_id": "B-DXF-0044",
+      "start_mm": [
+        2092.972032866302,
+        1190.8152886253677
+      ],
+      "straight_run_limit_mm": 200.0,
+      "straight_run_mm": 331.5426026627161
+    },
+    {
+      "bow_ratio": 4.182622123025173e-17,
+      "edge": 64,
+      "failures": [
+        "PURE_STRAIGHT_SEAM",
+        "LONG_STRAIGHT_RUN",
+        "BOW_BELOW_STYLE_RANGE"
+      ],
+      "local_start_mm": [
+        2092.972032866302,
+        1190.8152886253677
+      ],
+      "owners": [
+        23,
+        25
+      ],
+      "reason": "No seam shape and no frozen re-selection keeps both owner stones valid while the registered curvature rule passes.",
+      "seam_id": "B-DXF-0044",
+      "start_mm": [
+        6092.9720328663025,
+        1190.8152886253677
+      ],
+      "straight_run_limit_mm": 200.0,
+      "straight_run_mm": 331.54260266271586
+    }
+  ],
+  "production_released": false,
+  "qa": "design/fabrication/delivery = NOT VERIFIED",
+  "generated_at": "2026-12-17T21:43:15+0800"
+}

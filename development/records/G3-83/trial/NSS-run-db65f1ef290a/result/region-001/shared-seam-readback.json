@@ -1,0 +1,35 @@
+{
+  "duplicate": 0,
+  "duplicate_seam_entities": 0,
+  "failures": {
+    "BOW_BELOW_STYLE_RANGE": 1,
+    "LONG_STRAIGHT_RUN": 1,
+    "PURE_STRAIGHT_SEAM": 1
+  },
+  "measured": 59,
+  "offender_details": [
+    {
+      "bow_ratio": 1.5396210734258398e-18,
+      "failures": [
+        "PURE_STRAIGHT_SEAM",
+        "LONG_STRAIGHT_RUN",
+        "BOW_BELOW_STYLE_RANGE"
+      ],
+      "seam_id": "B-DXF-0044",
+      "start_mm": [
+        2092.972032866302,
+        1190.8152886253677
+      ],
+      "straight_run_limit_mm": 200.0,
+      "straight_run_mm": 331.5426026627161,
+      "vertices": 2
+    }
+  ],
+  "offending_seams": [
+    "B-DXF-0044"
+  ],
+  "passed": false,
+  "passed_with_reported_deviations": true,
+  "reported_deviations": 1,
+  "style": "B"
+}
