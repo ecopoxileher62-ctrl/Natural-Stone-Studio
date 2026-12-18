@@ -1,0 +1,50 @@
+真实 v0.2.0 官方包上的改前 / 改后对照
+=====================================
+
+环境：Windows，本机 WorkBuddy Desktop；官方包从 GitHub Release v0.2.0-trial 下载，
+下载后 SHA-256 = 7f0d3a76ed3d814c3427cefa70041c82f21f85fd005d5f7e82d16e5c07ea0697
+与仓库登记值一致，233022821 字节。
+
+数据：仓库真实记录版本 development/records/UI-02/test1（52 块、2 处未解析共享缝），
+底图 application/fixtures/two_small_regions.dxf。两次运行使用同一份数据、同一台机器。
+
+---------------------------------------------------------------
+A. 未打补丁的官方 0.2.0（原样解压，包内自带解释器运行）
+---------------------------------------------------------------
+ORIGINAL export enabled = False
+ORIGINAL result = 52 块  ·  分缝偏差 2  ·  二维试用，未作施工放行  ·  首处局部坐标 (2093, 1191) mm，禁止导出
+ORIGINAL export_plan raised: 分缝仍有偏差，已拦截导出
+
+即：按钮锁死，导出服务直接抛错，用户完全无法导出。
+
+---------------------------------------------------------------
+B. 打上 UI03-export-unlock-patch.zip 之后（同一份数据）
+---------------------------------------------------------------
+PATCHED export enabled = True
+PATCHED result = 52 块  ·  分缝偏差 2  ·  二维试用，未作施工放行  ·  首处局部坐标 (2093, 1191) mm，可导出，请自行确认
+EXPORT_OK {'faces': 52, 'seams': 118, 'deviations': 2,
+           'warnings': ['当前版本有 2 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序',
+                        '导出文件未通过一致性检查：回读发现不合格的内部共享缝。存在未解析共享缝，请自行核对后再使用。']}
+readback units 4 texts 52 bytes 144560
+
+即：按钮可用，导出成功并带回偏差数量与警告，DXF 回读单位 mm、编号数与块数一致。
+
+截图：patched-workspace.png（打补丁后的真实界面）。
+
+---------------------------------------------------------------
+C. 发布的 0.2.1 完整包
+---------------------------------------------------------------
+构建：application/build_windows_trial.py → 7534 个文件 / 561044731 字节，
+包内自带解释器通过冻结 A-1.0 锁校验（PACKAGE-VERIFICATION.json passed=true），
+并用包内解释器跑通 --smoke（status PASS）。
+压缩包：Natural-Stone-Studio-0.2.1-trial.zip
+       212460804 字节
+       SHA-256 41a4fbaa75010b66732ee0ef6d39041fdd8f8dd5ce0b2a614034d18fada6a9bf
+补丁包：UI03-export-unlock-patch.zip
+       12825 字节
+       SHA-256 5862519b3dde657ff1f12c28b63e38f29cad283dc357d3d23d7810a5a9fa38ee
+
+发布位置：Release v0.2.1-trial（仓库内可下载），对应源码 commit f63273b、PR #92、Issue #91。
+
+备注：打包脚本本次把 PySide6/qml 改为复制时直接跳过，不再复制后批量删除；
+产物内容与原逻辑一致，差别只在不再产生大批量删除动作。

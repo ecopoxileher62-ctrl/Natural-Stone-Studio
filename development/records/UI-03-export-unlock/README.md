@@ -32,6 +32,21 @@
 3. 实机流程 `application/verify_ui02.py` 跑真实导入 → 生成 → 保存重开 → 导出：**PASS**，窗口状态行为 `52 块 · 分缝偏差 2 · 二维试用，未作施工放行 · 首处局部坐标 (2093, 1191) mm，可导出，请自行确认`，导出 `plan.dxf` 144562 字节并回读通过。
 4. 证据文件：`workspace-with-deviations.png`（带偏差时的真实界面截图）、`plan-with-deviations.dxf`（实际导出的图纸）、`test-suite.log`。
 
+## 交付物（Release v0.2.1-trial）
+
+| 文件 | 大小（字节） | SHA-256 |
+|---|---|---|
+| `Natural-Stone-Studio-0.2.1-trial.zip`（完整包，解压即用） | 212460804 | `41a4fbaa75010b66732ee0ef6d39041fdd8f8dd5ce0b2a614034d18fada6a9bf` |
+| `UI03-export-unlock-patch.zip`（给已在用 0.2.0 的补丁） | 12825 | `5862519b3dde657ff1f12c28b63e38f29cad283dc357d3d23d7810a5a9fa38ee` |
+
+获取位置：仓库 Release `v0.2.1-trial`（https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/releases/tag/v0.2.1-trial）。关联源码 commit `f63273b`，分支 `workbuddy/fix-export-unlock-20261218`，PR #92，Issue #91。
+
+补丁包内容为 `repo/application/nss_app/ui/workbench.py` 与 `repo/application/nss_app/services/planar.py`（均已含 #88 导入修复）加一份中文说明；解压到「启动软件.vbs」所在文件夹并覆盖同名文件即可。
+
+## 真实 0.2.0 官方包上的改前 / 改后对照
+
+见 `package-verification.log`：官方 v0.2.0-trial 下载包（SHA-256 与仓库登记值一致）原样解压后按钮 disabled、提示「禁止导出」、导出服务抛「分缝仍有偏差，已拦截导出」；覆盖补丁后同一台机器同一份数据，按钮 enabled、提示「可导出，请自行确认」、导出成功（52 块 / 118 缝 / 2 处偏差写入警告），DXF 回读单位 mm、编号数一致。界面截图为 `patched-0.2.0-workspace.png`。
+
 ## 边界
 
 - 只改二维试用版（UI-02 单窗口工作台）的导出行为，不涉及加工编号层、大样、统计等 G5 能力。
