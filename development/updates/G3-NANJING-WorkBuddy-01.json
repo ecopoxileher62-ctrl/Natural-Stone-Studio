@@ -10,14 +10,16 @@
   "base_sha": "7309022f4e1dba901720584fe37fcc22de28dbf4",
   "summary": "G3 客户南京原图实跑与 4 区修复：客户原图 SHA-256 66178121...93c9 与 field-handoff.json 登记值完全一致；按软件自己的方式提取出 25 个外轮廓区，1/2/3/5 区面积与交接记录逐区相同，1/2/3/5 区的 layout_sha256 与交接记录逐字节相同。4 区此前在「交点优化（第 1039 次，2 块待校核）」停止、538 s 预算耗尽而失败；根因是该区是一条渐窄的弯月形带状区域，尖端区域宽度本身只有 170.7 mm，低于分级规则 200 mm 的有效宽下限，分区在尖端放了两块各 177.03 / 164.96 mm 的石块，而这两块的窄边两侧都是区域边界边，宽度就是该处的区域宽度，任何缝形与接触点滑动都改不动（实测全部 25 个接缝变体逐一试算，宽度与边数纹丝不动）。修法是在交点搜索之前做「窄石合并」：只对窄边两侧均为区域边界边、因此交点搜索也救不了的过窄石，尝试与邻石合并，且仅当合并后那块与邻石同时通过整门（有效边数 5-8、有效宽 >= 200、长宽比 <= 2.6、裁切判定、等级）时保留；删除两块之间那条缝、邻石编号并入、其余缝的所有者同步更新、编号无空缺重排，面积守恒。4 区结果：由失败（538 s 不收敛）转为通过（42 块、0 分缝偏差、交点门调用 7523+ 次降为 1 次、违例 0、junction 四岔 0 近接 0 交叉 0、CAD 回读 42 面且覆盖差 0.0 mm2、42 个唯一编号），耗时 6.2 s。窄边一侧是内部缝的石块不在合并之列，交点搜索自行修好，2 区因此保持 359 块 5 处偏差不变。6 区仍未通过：10 号只有 7 条原始边但被分级规则算成 9 条有效边，换全部接缝变体也不降（与冻结五风格引擎自己的结论一致：超过八条边的石块拥有的是真实的边），18 号长宽比 2.801；解法是把石块切成两块，而本路径的边界边绑定在原始曲线的参数区间上，切开一条边界边必须把参数区间一分为二并让新节点精确落回原始曲线（回读容差 1e-6 mm），属后续项，本轮未做，失败原因保持可见。另按用户授权决定大小分布选项：两条路径现在用同一套冻结 G0 分配，界面上的「兼容旧版布局」已不对应不同分布，故去掉该选项，应用固定使用 G0 分布，并把请求字段 layout 恒定写为 reference，使旧存档项目不会悄悄回落到已不被接受的布局。",
   "files": [
-    "research/g2_chatgpt/narrow_stone_repair.py",
-    "research/g2_chatgpt/stone_limit_worker.py",
-    "research/g2_chatgpt/planar_worker.py",
-    "application/nss_app/ui/workbench.py",
-    "application/nss_app/services/planar.py",
     "application/benchmark_perf01.py",
+    "application/nss_app/services/planar.py",
+    "application/nss_app/ui/workbench.py",
     "development/records/G3-WORKBUDDY/NANJING-REGION4-20261219/README.md",
-    "development/updates/G3-NANJING-WorkBuddy-01.json"
+    "development/records/G3-WORKBUDDY/NANJING-REGION4-20261219/region4-after.png",
+    "development/records/G3-WORKBUDDY/NANJING-REGION4-20261219/region4-before.png",
+    "development/updates/G3-NANJING-WorkBuddy-01.json",
+    "research/g2_chatgpt/narrow_stone_repair.py",
+    "research/g2_chatgpt/planar_worker.py",
+    "research/g2_chatgpt/stone_limit_worker.py"
   ],
   "validation": [
     "客户原图 SHA-256 66178121fd7e1dd47d383ca1061a6aca7061b3093dc4a6012eed078947df93c9，与 PERF-01/field-handoff.json 登记值一致",
