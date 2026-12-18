@@ -6,6 +6,7 @@ capacity/score/report hooks. Hooks exist only inside this child interpreter.
 from __future__ import annotations
 import argparse
 import json
+import os
 from pathlib import Path
 from collections import OrderedDict
 import sys
@@ -105,11 +106,15 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
     # scoped to this one run and its fixed limits/net/profile dependencies.
     # This does not prune candidates or change any score; cache misses call the
     # original scorer unchanged.
+    penalty_cache_enabled = os.environ.get("NSS_ENABLE_CANDIDATE_PENALTY_CACHE", "0") == "1"
     penalty_cache = OrderedDict()
     penalty_cache_limit = 4096
     penalty_cache_stats = {"hits": 0, "misses": 0}
 
     def penalty(lines):
+        if not penalty_cache_enabled:
+            return candidate_penalty(lines, limits, net, grader=GRADER,
+                                     stock_fit=regions.exact_stock_fit)
         signature = tuple(
             tuple(tuple(float(value) for value in point) for point in line.coords)
             for line in lines
@@ -173,6 +178,7 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
             return curve_trial.generate(src, style, seed, count, net, out)
     finally:
         trace["candidate_penalty_cache"] = {
+            "enabled": penalty_cache_enabled,
             **penalty_cache_stats,
             "max_entries": penalty_cache_limit,
             "entries_at_finish": len(penalty_cache),
