@@ -1,0 +1,23 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / GitHub connector",
+  "session_id": "Not exposed by execution environment",
+  "task": "PERF-01 exact candidate penalty memoization experiment",
+  "branch": "chatgpt/perf01-baseline-instrumentation",
+  "issue": 95,
+  "pr": 96,
+  "base_sha": "11a25abff0a0b143975f26c8a083993b16bc39b9",
+  "timestamp": "2026-12-18T13:10:00+08:00",
+  "timestamp_utc": "2026-12-18T05:10:00Z",
+  "summary": "Add an opt-in per-generation LRU cache for exact duplicate candidate penalty scores in the existing size-limited worker. Cache is disabled by default; exact coordinate tuples are the only cache key, and cache misses call the unchanged scoring function. No candidate pruning, score formula change, iteration reduction, geometry change or quality-gate bypass. Real Windows A/B timing remains pending.",
+  "files": [
+    "research/g2_chatgpt/stone_limit_worker.py",
+    "development/updates/PERF-01-ChatGPT-01.json"
+  ],
+  "validation": [
+    "Python syntax compilation passed for the modified worker.",
+    "Governance CI: all tests and governance/recovery checks passed; attribution check failed because this new named update log was missing at the time of the run. A new log is now being added; CI must be rerun.",
+    "No Windows trial runtime or fixed 120m2 request bundle was available in this execution, so no performance gain is claimed.",
+    "Cache remains opt-in via NSS_ENABLE_CANDIDATE_PENALTY_CACHE=1; compare identical request, style, seed, stock constraints and runtime with cache off/on."
+  ]
+}

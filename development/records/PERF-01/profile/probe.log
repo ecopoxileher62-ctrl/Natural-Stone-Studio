@@ -1,0 +1,189 @@
+source.dxf True {'native_entities': 1, 'native_unchanged': True, 'contacts': 21, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [] True
+{
+  "profile": "E:\\文档\\ChatGPT\\碎拼软件开发\\g3-83\\development\\records\\PERF-01\\profile\\worker.prof",
+  "report": "E:\\文档\\ChatGPT\\碎拼软件开发\\g3-83\\development\\records\\PERF-01\\profile\\worker.json",
+  "elapsed_seconds_profiled": 12.504777,
+  "total_calls": 13588942,
+  "top_cumulative": [
+    {
+      "file": "<frozen runpy>",
+      "line": 262,
+      "function": "run_path",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 2.9e-05,
+      "cumulative_seconds": 12.504709
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<built-in method builtins.exec>",
+      "primitive_calls": 2,
+      "calls": 1053,
+      "self_seconds": 0.023044,
+      "cumulative_seconds": 12.499223
+    },
+    {
+      "file": "<frozen runpy>",
+      "line": 91,
+      "function": "_run_module_code",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 1.7e-05,
+      "cumulative_seconds": 12.499027
+    },
+    {
+      "file": "<frozen runpy>",
+      "line": 65,
+      "function": "_run_code",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 4e-06,
+      "cumulative_seconds": 12.498993
+    },
+    {
+      "file": "E:\\文档\\ChatGPT\\碎拼软件开发\\g3-83\\research\\g2_chatgpt\\stone_limit_worker.py",
+      "line": 1,
+      "function": "<module>",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 5.4e-05,
+      "cumulative_seconds": 12.49898
+    },
+    {
+      "file": "E:\\文档\\ChatGPT\\碎拼软件开发\\g3-83\\research\\g2_chatgpt\\stone_limit_worker.py",
+      "line": 207,
+      "function": "main",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 2.5e-05,
+      "cumulative_seconds": 12.301229
+    },
+    {
+      "file": "E:\\文档\\ChatGPT\\碎拼软件开发\\g3-83\\research\\g2_chatgpt\\stone_limit_worker.py",
+      "line": 30,
+      "function": "run",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 0.000257,
+      "cumulative_seconds": 12.299554
+    },
+    {
+      "file": "E:\\文档\\ChatGPT\\碎拼软件开发\\g3-83\\development\\records\\G0-LIVE-REGION\\curve_trial.py",
+      "line": 164,
+      "function": "generate",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 0.00214,
+      "cumulative_seconds": 11.244185
+    },
+    {
+      "file": "E:\\文档\\ChatGPT\\碎拼软件开发\\g3-83\\research\\g2_chatgpt\\stone_limit_worker.py",
+      "line": 65,
+      "function": "allocate",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 0.000162,
+      "cumulative_seconds": 6.854029
+    },
+    {
+      "file": "E:\\文档\\ChatGPT\\碎拼软件开发\\g3-83\\development\\records\\G0-LIVE-REGION\\regions.py",
+      "line": 98,
+      "function": "allocate",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 0.015516,
+      "cumulative_seconds": 6.853865
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<built-in method builtins.sum>",
+      "primitive_calls": 2850,
+      "calls": 40947,
+      "self_seconds": 0.074257,
+      "cumulative_seconds": 6.578184
+    },
+    {
+      "file": "E:\\文档\\ChatGPT\\碎拼软件开发\\g3-83\\development\\records\\G0-LIVE-REGION\\regions.py",
+      "line": 119,
+      "function": "<genexpr>",
+      "primitive_calls": 3240,
+      "calls": 3240,
+      "self_seconds": 0.016012,
+      "cumulative_seconds": 6.566158
+    },
+    {
+      "file": "E:\\文档\\ChatGPT\\碎拼软件开发\\g3-83\\development\\records\\G0-FIVE-JUNCTIONS\\pair.py",
+      "line": 19,
+      "function": "score",
+      "primitive_calls": 2160,
+      "calls": 2160,
+      "self_seconds": 0.219517,
+      "cumulative_seconds": 6.550146
+    },
+    {
+      "file": "E:\\文档\\ChatGPT\\碎拼软件开发\\g3-83\\development\\records\\AB-VISUAL-RESTORE\\ring_edges.py",
+      "line": 50,
+      "function": "count",
+      "primitive_calls": 2280,
+      "calls": 2280,
+      "self_seconds": 0.022153,
+      "cumulative_seconds": 2.768217
+    },
+    {
+      "file": "E:\\文档\\ChatGPT\\碎拼软件开发\\g3-83\\development\\records\\AB-VISUAL-RESTORE\\ring_edges.py",
+      "line": 11,
+      "function": "ring_groups",
+      "primitive_calls": 2280,
+      "calls": 2280,
+      "self_seconds": 0.129055,
+      "cumulative_seconds": 2.745478
+    },
+    {
+      "file": "E:\\文档\\ChatGPT\\碎拼软件开发\\g3-83\\recovery\\0.8.6\\NSS-0.8.6-dev-reference-routing-fix.zip\\NaturalStoneStudio-0.8.6-dev\\natural_stone_studio\\core\\grading.py",
+      "line": 176,
+      "function": "classify",
+      "primitive_calls": 2242,
+      "calls": 2242,
+      "self_seconds": 0.018831,
+      "cumulative_seconds": 2.690316
+    },
+    {
+      "file": "E:\\文档\\ChatGPT\\碎拼软件开发\\g3-83\\recovery\\0.8.6\\NSS-0.8.6-dev-reference-routing-fix.zip\\NaturalStoneStudio-0.8.6-dev\\natural_stone_studio\\core\\grading.py",
+      "line": 165,
+      "function": "measure_stone",
+      "primitive_calls": 2242,
+      "calls": 2242,
+      "self_seconds": 0.006318,
+      "cumulative_seconds": 2.659229
+    },
+    {
+      "file": "E:\\文档\\ChatGPT\\碎拼软件开发\\g3-83\\recovery\\0.8.6\\NSS-0.8.6-dev-reference-routing-fix.zip\\NaturalStoneStudio-0.8.6-dev\\natural_stone_studio\\core\\semantic_geometry.py",
+      "line": 173,
+      "function": "semantic_edge_count",
+      "primitive_calls": 2242,
+      "calls": 2242,
+      "self_seconds": 0.023224,
+      "cumulative_seconds": 2.165344
+    },
+    {
+      "file": "E:\\文档\\ChatGPT\\碎拼软件开发\\g3-83\\recovery\\0.8.6\\NSS-0.8.6-dev-reference-routing-fix.zip\\NaturalStoneStudio-0.8.6-dev\\natural_stone_studio\\core\\semantic_geometry.py",
+      "line": 132,
+      "function": "semantic_corners",
+      "primitive_calls": 2242,
+      "calls": 2242,
+      "self_seconds": 0.049012,
+      "cumulative_seconds": 2.14151
+    },
+    {
+      "file": "E:\\文档\\ChatGPT\\碎拼软件开发\\g3-83\\development\\records\\AB-VISUAL-RESTORE\\stock_fit_continuous.py",
+      "line": 60,
+      "function": "exact_stock_fit",
+      "primitive_calls": 164,
+      "calls": 164,
+      "self_seconds": 0.415502,
+      "cumulative_seconds": 1.88946
+    }
+  ]
+}

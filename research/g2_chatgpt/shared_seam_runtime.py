@@ -202,7 +202,7 @@ def _frozen_reselect(edges, lines, incident, idx, edge, profile, seed, rules,
     return points.tolist()
 
 
-def coordinate(edges, style, profile, seed, net, limits, unresolved=None):
+def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, pool=None, desktop=False):
     """Select once per shared edge. Keep both endpoints and all wall spans exact.
 
     This is called in the isolated native worker. Locked geometry modules
@@ -227,6 +227,13 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None):
     def valid_owner(owner):
         return _owner_is_valid(lines, incident, owner, limits, net)
 
+    # Only original independent geometry is measured concurrently.
+    # Both owners and each edit are checked in the original order.
+    original_metrics = None
+    if pool is not None:
+        from planar_speed import measure_seam
+        tasks = ((edge["points"], rules, style) for edge in edges if len(edge["owners"]) == 2)
+        original_metrics = pool.map(measure_seam, tasks, chunksize=16)
     output = list(edges)
     changes = []
     unresolved = [] if unresolved is None else unresolved
@@ -234,7 +241,8 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None):
         if len(edge["owners"]) != 2:
             continue
         original = edge["points"]
-        before = seam_quality.seam_metrics(original, rules, style)
+        before = (next(original_metrics) if original_metrics is not None
+                  else seam_quality.seam_metrics(original, rules, style))
         if before["passed"]:
             continue
         if edge.get("source_interval") is not None:
@@ -246,6 +254,9 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None):
             yield from candidates[-6:]
 
         choices = chain(redistributed(original, before["straight_run"]), fallback())
+        if desktop:
+            from planar_joint import shoulders
+            choices = chain(choices, shoulders(original, rules))
         rejected = defaultdict(int)
         repaired = None
         for attempt, item in enumerate(choices, 1):
@@ -253,6 +264,8 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None):
             # Some existing candidates round to five decimals, including
             # junctions. Restore exact contacts before evaluating either owner.
             points[0], points[-1] = original[0], original[-1]
+            if desktop:
+                points = points[np.r_[True, np.any(np.diff(points,axis=0) != 0, axis=1)]]
             if not seam_quality.seam_metrics(points, rules, style)["passed"]:
                 rejected["curvature"] += 1
                 continue

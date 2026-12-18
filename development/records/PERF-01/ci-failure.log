@@ -1,0 +1,15 @@
+2026-12-18T06:28:27.4549514Z ======================================================================
+2026-12-18T06:28:27.4549828Z ERROR: setUpClass (test_planar_speed.EquivalenceTests)
+2026-12-18T06:28:27.4550173Z ----------------------------------------------------------------------
+2026-12-18T06:28:27.4550527Z Traceback (most recent call last):
+2026-12-18T06:28:27.4557995Z   File "/home/runner/work/Natural-Stone-Studio/Natural-Stone-Studio/research/g2_chatgpt/test_planar_speed.py", line 15, in setUpClass
+2026-12-18T06:28:27.4558500Z     import curve_trial
+2026-12-18T06:28:27.4558961Z   File "/home/runner/work/Natural-Stone-Studio/Natural-Stone-Studio/development/records/G0-LIVE-REGION/curve_trial.py", line 14, in <module>
+2026-12-18T06:28:27.4559514Z     from regions import (LOCKED,source,partition,optimize,allocate,ALIGNED,OUTER,JOINT,
+2026-12-18T06:28:27.4560077Z   File "/home/runner/work/Natural-Stone-Studio/Natural-Stone-Studio/development/records/G0-LIVE-REGION/regions.py", line 20, in <module>
+2026-12-18T06:28:27.4560621Z     from five import CASES,source,bend,options,flowing,score,save,preview,audit,ALIGNED
+2026-12-18T06:28:27.4561172Z   File "/home/runner/work/Natural-Stone-Studio/Natural-Stone-Studio/development/records/G0-FIVE-JUNCTIONS/five.py", line 12, in <module>
+2026-12-18T06:28:27.4561591Z     bootstrap()
+2026-12-18T06:28:27.4562008Z   File "/home/runner/work/Natural-Stone-Studio/Natural-Stone-Studio/development/records/AB-VISUAL-RESTORE/field_locked.py", line 37, in bootstrap
+2026-12-18T06:28:27.4580623Z ##[error]    raise RuntimeError('Run in a fresh interpreter')
+2026-12-18T06:28:27.4585249Z RuntimeError: Run in a fresh interpreter

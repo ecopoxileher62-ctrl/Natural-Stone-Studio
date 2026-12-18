@@ -1,3 +1,23 @@
+## PERF-01 · 深度优化与曲线导出
+
+2026-12-18 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · #95 Draft PR #96 chatgpt/perf01-baseline-instrumentation。用户指定交接 WorkBuddy。Codex 停止开发并释放专项源码写入权，WorkBuddy 为下一位唯一写入人，待登记。基线 cff789a，未发布检查点。先读 development/records/PERF-01/WORKBUDDY.md 和 field-handoff.json，先复现南京 4、6 区，再按 G3、G4、G5、G6 顺序推进。 证据 development/records/PERF-01。已交接，未作施工放行。
+
+## PERF-01 · 深度优化与曲线导出
+
+2026-12-18 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · #95 Draft PR #96 chatgpt/perf01-baseline-instrumentation。源码 51e794f 已通过 CI 50242443085。Release v0.2.4-perf01-51e794f，远端 SHA-256 已核对。120㎡ 三次中位 32.77 秒，独立包 32.86 秒，未达 10 秒。已验证 WorkBuddy 曲线导出及真实样板，凸度和孔洞仍有围合警告。下一步先读 DEEP.md，分析 52128 次候选评分的几何计算与传输。 证据 development/records/PERF-01。Codex 保留本专项写入权，未作施工放行。
+
+## PERF-01 · 深度优化与曲线导出
+
+2026-12-18 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · #95 Draft PR #96 chatgpt/perf01-baseline-instrumentation。基线 d1afff3，已包含 WorkBuddy 0.2.2 #98。复用候选测量、并行原缝及石材检查、按双方依赖调度。A43 120㎡ deep3 首测 32.67 秒，输出与原版字节相同。下一步复测并验证新包弧线、凸度和孔洞导出。 证据 development/records/PERF-01。Codex 保留本专项写入权，未作施工放行。
+
+## PERF-01 · Windows 实测与试用包
+
+Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · 2026-12-18 · #95 Draft PR #96 chatgpt/perf01-baseline-instrumentation，源码 878d351，Release v0.2.3-perf01-878d351。120㎡ A43 原版 685.71 秒，三次中位 64.74 秒，发布包 67.69 秒，输出逐块相同，7 处原有偏差。10 秒和施工放行未通过。测试、失败与下载清单见 development/records/PERF-01/WINDOWS.md。首轮 CI 因测试进程复用失败，已隔离。下一步先核对 #96 最新检查，再分析分缝评分与共享缝协调。Codex 保留专项写入权，未并入 main。
+
+## PERF-01 · #95 PR #96
+
+2026-12-18 Codex Desktop Windows · Codex 01a28436-2ed9-7bc3-9884-557d52154e99 · #95 PR #96 chatgpt/perf01-baseline-instrumentation 基于 1744c17 + main 258da1a。恢复冻结文件，保留完整移动与质量检查，接入空间索引、分缝并行、可取消进度。120㎡ A43 首轮 68.51s，第二轮首测 59.76s，7 处偏差，原版仍在运行，尚未放行。证据 development/records/PERF-01。Codex 持有本专项写入权，下一步比较 base 和 r1 至 r3。
+
 ## 2026-12-18 · #97 曲线边界导出（UI-04）· 第二批：发布与合并
 
 WorkBuddy / WorkBuddy Desktop Windows / aac542ab-cc37-4213-a54c-37893209dd12，分支 workbuddy/fix-curved-export-20261218-release，基线 73fd272。**PR #98 已合并到 main（merge commit 73fd272），governance 检查通过。** Release `v0.2.2-trial` 已发布：完整包 `Natural-Stone-Studio-0.2.2-trial.zip`（212462475 字节，SHA-256 efcf0e30f0c713d0d33de6ece5ef4c34db8608780155b6111b874c86d11dd03b）与补丁 `UI04-curved-export-patch.zip`（14432 字节，SHA-256 e5bf57ba4cad62cdc050d21f7956f032ec05a9f7d87d4d96caaa3cd12386a8e6），两件均已从远端重新下载并核对哈希一致；标签已指向合并提交。**下一步：用户实机重试该图纸的导出**；丁字接点提醒来自冻结引擎缝网拓扑，只如实报告未改引擎。

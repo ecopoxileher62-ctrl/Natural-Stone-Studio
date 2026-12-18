@@ -1,0 +1,22 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / GitHub connector",
+  "session_id": "Not exposed by execution environment",
+  "task": "PERF-01 local geometry-object reuse in joint seam reselection",
+  "branch": "chatgpt/perf01-baseline-instrumentation",
+  "issue": 95,
+  "pr": 96,
+  "base_sha": "f93cadc397a206077a82cf155f70a0fd9ec13f2c",
+  "timestamp": "2026-12-18T14:20:00+08:00",
+  "timestamp_utc": "2026-12-18T06:20:00Z",
+  "summary": "Optimize the existing joint seam reselection hot loop by precomputing owner-to-edge adjacency and reusing immutable Shapely LineString objects for unchanged edges. Cache each candidate seam LineString once and reuse it across both owners' score calls. Preserve original owner edge order, exact coordinate arrays, candidate list, score function, sweep count, acceptance comparison and final full quality gate. This is a local execution/data-structure optimization, not a new generator.",
+  "files": [
+    "development/records/G0-LIVE-REGION/joint_select.py",
+    "development/updates/PERF-01-ChatGPT-03.json"
+  ],
+  "validation": [
+    "Static diff confirms candidate generation, candidate order, scoring calls and acceptance rule unchanged.",
+    "Existing test_joint_select.py fixed bulge regression and full G0-LIVE-REGION suite must pass in CI before merge.",
+    "No 120 m² Windows benchmark or before/after wall-time result yet; speed gain is not claimed."
+  ]
+}

@@ -6,7 +6,9 @@ capacity/score/report hooks. Hooks exist only inside this child interpreter.
 from __future__ import annotations
 import argparse
 import json
+import os
 from pathlib import Path
+from collections import OrderedDict
 import sys
 import time
 from unittest.mock import patch
@@ -25,7 +27,7 @@ LIVE = ROOT / "development/records/G0-LIVE-REGION"
 EXECUTION_BUDGET_SECONDS = 900.0
 
 
-def run(src, style, seed, count, net, out, limit_path):
+def run(src, style, seed, count, net, out, limit_path, desktop=False, reference_layout=False):
     limits = json.loads(limit_path.read_text()) if limit_path is not None else {}
     sys.path.insert(0, str(LIVE))
     import curve_trial
@@ -35,6 +37,20 @@ def run(src, style, seed, count, net, out, limit_path):
     from field_sample import GRADER
 
     from shared_seam_runtime import coordinate
+    def stage(name):
+        if desktop:
+            from planar_speed import phase
+            phase(out.parent, name)
+
+    if desktop:
+        from planar_speed import install
+        import planar_speed
+        prepare = install()
+        if reference_layout:
+            from functools import partial
+            regions.scaffold = partial(planar_speed.scaffold, reference_layout=True)
+        curve_trial.optimize = planar_speed.optimize
+    pool = None
     original_selection = curve_trial.joint_selection
 
     # The frozen curve_trial entry point hardcodes the small-sample execution
@@ -47,21 +63,45 @@ def run(src, style, seed, count, net, out, limit_path):
     original_allocate = curve_trial.allocate
 
     def partition(domain, n, seed, profile, deadline):
+        stage("区域划分")
         return original_partition(domain, n, seed, profile, max(deadline, time.monotonic() + EXECUTION_BUDGET_SECONDS))
 
     def allocate(pts, adj, key, seed, profile, unit, net, deadline, walls=None):
+        stage("分缝计算")
+        if pool is not None:
+            from planar_speed import allocate as parallel_allocate
+            return parallel_allocate(pts, adj, key, seed, profile, unit, net,
+                                     max(deadline, time.monotonic()+EXECUTION_BUDGET_SECONDS),
+                                     walls, limits, trace, out.parent, pool)
         return original_allocate(pts, adj, key, seed, profile, unit, net,
                                 max(deadline, time.monotonic() + EXECUTION_BUDGET_SECONDS),
                                 walls)
 
     def select(edges, adj, curves, origin, profile, seed, unit, net, n, deadline):
-        result = original_selection(edges, adj, curves, origin, profile, seed, unit, net, n,
-                                    max(deadline, time.monotonic() + EXECUTION_BUDGET_SECONDS))
+        stage("交点优化")
+        if desktop:
+            from planar_joint import clean_edges
+            edges = clean_edges(edges)
+        if pool is not None:
+            prepare(pool, edges, net)
+        report = None
+        if desktop:
+            from planar_joint import resolve_local
+            edges, report = resolve_local(edges, adj, unit, net, n, style, limits)
+        if report is not None:
+            result = dict(edges=edges, slides=[], summary=dict(
+                offenders=len(joint_select.plan_slides(edges, curves)), trials=0,
+                accepted=None, slides=[], violations_after=0, near=report["near"], four=report["four"]))
+        else:
+            result = original_selection(edges, adj, curves, origin, profile, seed, unit, net, n,
+                                        max(deadline, time.monotonic() + EXECUTION_BUDGET_SECONDS))
+        stage("共享缝校核")
         unresolved = []
-        repaired, changes = coordinate(result["edges"], style, profile, seed, net, limits, unresolved)
+        repaired, changes = coordinate(result["edges"], style, profile, seed, net, limits, unresolved, pool=pool, desktop=desktop)
         result["edges"] = repaired
         result["summary"]["shared_seam_changes"] = changes
         result["summary"]["shared_seam_unresolved"] = unresolved
+        stage("几何检验")
         return result
 
     with patch.object(curve_trial, "partition", partition), \
@@ -73,11 +113,24 @@ def run(src, style, seed, count, net, out, limit_path):
         trace = {"limits": limits, "effective_net_mm": list(net), "piece_count": count,
                  "layout_calls": 0, "allocation_candidate_scores": 0,
                  "joint_candidate_scores": 0, "joint_layout_gate_calls": 0}
-        return _generate_with_limits(
-            curve_trial, src, style, seed, count, net, out, limits, trace)
+        try:
+            if desktop and count >= 140 and os.name == "nt":
+                from concurrent.futures import ProcessPoolExecutor
+                from planar_speed import _init_score
+                workers = min(8, max(1, (os.cpu_count() or 2)//2))
+                trace["processes"] = workers
+                pool = ProcessPoolExecutor(workers, initializer=_init_score)
+                # Spawn while the main process partitions the region.
+                for _ in range(workers):
+                    pool.submit(os.getpid)
+            return _generate_with_limits(
+                curve_trial, src, style, seed, count, net, out, limits, trace, stage, desktop)
+        finally:
+            if pool is not None:
+                pool.shutdown(cancel_futures=True)
 
 
-def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits, trace):
+def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits, trace, stage, desktop):
     """The size-limited generation path, unchanged except for its patches."""
     import regions
     import joint_select
@@ -96,19 +149,57 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
             target = capped_targets(target, domain.area / unit**2,
                                     limits["maximum_area_mm2"] / unit**2)
         trace["maximum_layout_target_mm2"] = float(max(target) * unit**2)
+        stage("布局优化")
         return original_optimize(pts, adj, w, h, n, unit, target, clearance, net, domain)
 
+    # Candidate scoring is invoked from both allocation and joint seam
+    # selection. The exact same immutable candidate geometry can be scored
+    # more than once in one generation. Memoize only exact coordinate matches,
+    # scoped to this one run and its fixed limits/net/profile dependencies.
+    # This does not prune candidates or change any score; cache misses call the
+    # original scorer unchanged.
+    penalty_cache_enabled = os.environ.get("NSS_ENABLE_CANDIDATE_PENALTY_CACHE", "0") == "1"
+    penalty_cache = OrderedDict()
+    penalty_cache_limit = 4096
+    penalty_cache_stats = {"hits": 0, "misses": 0}
+
     def penalty(lines):
-        return candidate_penalty(lines, limits, net, grader=GRADER,
-                                 stock_fit=regions.exact_stock_fit)
+        if not penalty_cache_enabled:
+            return candidate_penalty(lines, limits, net, grader=GRADER,
+                                     stock_fit=regions.exact_stock_fit)
+        signature = tuple(line.wkb for line in lines)
+        if signature in penalty_cache:
+            penalty_cache_stats["hits"] += 1
+            value = penalty_cache.pop(signature)
+            penalty_cache[signature] = value
+            return value
+
+        penalty_cache_stats["misses"] += 1
+        value = candidate_penalty(lines, limits, net, grader=GRADER,
+                                  stock_fit=regions.exact_stock_fit)
+        penalty_cache[signature] = value
+        if len(penalty_cache) > penalty_cache_limit:
+            penalty_cache.popitem(last=False)
+        return value
 
     def score(lines, net):
         trace["allocation_candidate_scores"] += 1
         return original_score(lines, net) + penalty(lines)
 
+    joint_cache = {}
+
     def joint_cost(lines):
         trace["joint_candidate_scores"] += 1
-        return original_joint_cost(lines) + penalty(lines)
+        if not desktop:
+            return original_joint_cost(lines) + penalty(lines)
+        # Entire ordered rings, fixed constraints, one request only.
+        key = tuple(line.wkb for line in lines)
+        if key in joint_cache:
+            return joint_cache[key]
+        value = original_joint_cost(lines) + penalty(lines)
+        if len(joint_cache) < 4096:
+            joint_cache[key] = value
+        return value
 
     def layout_report(edges, adj, unit, net, n):
         trace["joint_layout_gate_calls"] += 1
@@ -123,6 +214,11 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
             # Broken loops are already rejected by the frozen layout gate.
             if not report["violations"]:
                 raise
+        if desktop and report["violations"]:
+            path = out/"joint-first.json"
+            if not path.exists():
+                path.write_text(json.dumps(dict(edges=edges, report=report)))
+            stage(f"交点优化（第{trace['joint_layout_gate_calls']}次，{len(report['violations'])}块待校核）")
         return report
 
     def check(domain, lines, adj, n, net):
@@ -146,6 +242,12 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
              patch.object(curve_trial, "check", check):
             return curve_trial.generate(src, style, seed, count, net, out)
     finally:
+        trace["candidate_penalty_cache"] = {
+            "enabled": penalty_cache_enabled,
+            **penalty_cache_stats,
+            "max_entries": penalty_cache_limit,
+            "entries_at_finish": len(penalty_cache),
+        }
         (out / "size-generation-trace.json").write_text(json.dumps(trace, indent=2), encoding="utf-8")
 
 

@@ -1,0 +1,93 @@
+"""Differential checks against frozen routines, with fixed inputs only."""
+import sys
+import unittest
+from time import monotonic
+import numpy as np
+from shapely.geometry import Polygon
+from stone_limit_worker import LIVE
+import planar_speed as fast
+
+
+def load_tests(loader, tests, pattern):
+    # Discovery may have imported another generation of the grading code.
+    # The frozen engine explicitly requires a clean interpreter.
+    if __name__ == "__main__":
+        return tests
+    import subprocess
+
+    def run_isolated():
+        result = subprocess.run([sys.executable, __file__, "-v"], capture_output=True,
+                                text=True, timeout=120)
+        if result.returncode:
+            raise AssertionError(result.stdout + result.stderr)
+    return unittest.TestSuite([unittest.FunctionTestCase(run_isolated)])
+
+
+class EquivalenceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(LIVE))
+        import curve_trial
+        cls.engine = curve_trial
+
+    def test_complete_scores_and_seam_measurements(self):
+        import json
+        from shapely.geometry import LineString
+        from field_sample import GRADER
+        from pair import score
+        from shared_seam_runtime import seam_quality, thresholds
+        from stone_limit_generation import candidate_penalty
+        raw = (LIVE.parent / "UI-02/A43/1/actual/geometry.json").read_bytes()
+        edges = json.loads(raw)["edges"]
+        rules = thresholds("A")
+        seams = [e["points"] for e in edges if len(e["owners"]) == 2]
+        expected = [seam_quality.seam_metrics(p, rules, "A") for p in seams]
+        fast.install_seam_math()
+        self.assertEqual(expected, [seam_quality.seam_metrics(p, rules, "A") for p in seams])
+        for owner in sorted({i for e in edges for i in e["owners"]}):
+            lines = [LineString(e["points"]) for e in edges if owner in e["owners"]]
+            for net in ((1200.,600.),(330.,220.)):
+                limits = dict(maximum_length_mm=net[0], maximum_width_mm=net[1])
+                expected = score(lines,net)+candidate_penalty(
+                    lines,limits,net,grader=GRADER,stock_fit=fast.batched_fit)
+                self.assertEqual(expected, fast.combined_score(lines,net,limits))
+
+    def test_power_clip_order(self):
+        from prototype import power_cells
+        domain = Polygon([(0,0),(12,0),(12,8),(7,8),(7,5),(0,5)])
+        rng = np.random.default_rng(43)
+        sites = rng.uniform(0,8,(90,2))
+        for weights in [np.zeros(90), rng.uniform(-1,1,90)]:
+            args = sites, weights, domain
+            self.assertEqual([c.wkb for c in power_cells(*args)],
+                             [c.wkb for c in fast.power_cells(*args)])
+
+    def test_fit_all_fields(self):
+        from stock_fit_continuous import exact_stock_fit
+        for pts in [[(0,0),(1200,0),(1200,600),(0,600)],
+                    [(100,1),(1020,20),(1150,670),(99,500),(10,200)],
+                    [(0,0),(1300,1),(1501,1200),(200,1400)]]:
+            for net in [(1170,570),(1200,600)]:
+                self.assertEqual(exact_stock_fit(pts,*net,tolerance=0),
+                                 fast.batched_fit(pts,*net,tolerance=0))
+
+    def test_full_scaffold(self):
+        import json
+        import regions
+        profile = json.loads((regions.LOCKED/"profiles.json").read_bytes())["A"]
+        domain = Polygon([(0,0),(3000,0),(3000,2000),(0,2000)])
+        args = domain,38,43,profile,monotonic()+60
+        cells, unit = regions.scaffold(*args)
+        actual, _ = fast.scaffold(*args)
+        self.assertEqual([c.wkb for c in cells],[c.wkb for c in actual])
+        pts,adj,areas = regions.extract(cells,domain,38)
+        other,links,values = fast.extract(actual,domain,38)
+        self.assertEqual(list(adj.items()),list(links.items()))
+        np.testing.assert_array_equal(pts,other)
+        np.testing.assert_array_equal(areas,values)
+        params = pts,adj,3000,2000,38,unit,areas/unit**2,regions.ALIGNED,(1170,570),domain
+        np.testing.assert_array_equal(regions.optimize(*params),fast.optimize(*params))
+
+
+if __name__ == "__main__":
+    unittest.main()
