@@ -367,6 +367,42 @@ def layout_report(edges, adj, unit, net, n):
             "cross": len(junc.get("intersections", []))}
 
 
+def violating_owners_for(edges, owner_ids, net):
+    """Return exact layout-gate violators among selected owners only.
+
+    This is used only to choose which stones receive seam reselection after a
+    contact move. The final candidate is still passed through the original
+    full-layout report, including the global junction audit. Unchanged owners
+    retain their previous violation state, so rescanning the entire field for
+    this intermediate focus calculation is unnecessary.
+    """
+    from field_limits import stone
+    from field_sample import exact_stock_fit
+    from ring_edges import count
+
+    wanted = set(owner_ids)
+    own = {}
+    for edge in edges:
+        for owner in edge["owners"]:
+            if owner in wanted:
+                own.setdefault(owner, []).append(LineString(edge["points"]))
+    violations = set()
+    for owner in wanted:
+        try:
+            state = stone(own.get(owner, []))
+        except (ValueError, AssertionError):
+            violations.add(owner)
+            continue
+        face = state["face"]
+        c1 = count(face)
+        c2 = state["measure"].effective_edge_count
+        fit = exact_stock_fit(list(face.exterior.coords)[:-1],
+                              *net, tolerance=0)
+        if state["hard"] or not fit.fits or max(c1, c2) > 8:
+            violations.add(owner)
+    return violations
+
+
 def quick_counts(edges, affected, net):
     """Edge counts of the affected stones only.
 
@@ -450,8 +486,16 @@ def solve_joint(edges, adj, curves, origin, profile, seed, unit, net, n,
                         break
                     moved = apply_move(edges, curves, origin, node, param,
                                        span_index)
-                    focus = {v["id"] for v in
-                             layout_report(moved, adj, unit, net, n)["violations"]}
+                    # Only stones incident to the moved contact can change.
+                    # Preserve all pre-existing failures for untouched stones,
+                    # and recompute the exact original per-stone violation test
+                    # for affected owners. The full global gate still runs
+                    # after seam reselection below.
+                    affected = {owner for edge in moved
+                                if node in edge["nodes"]
+                                for owner in edge["owners"]}
+                    focus = (failing - affected) | violating_owners_for(
+                        moved, affected, net)
                     focus |= set(off["owners"]) & failing
                     if not focus:
                         focus = set(off["owners"])

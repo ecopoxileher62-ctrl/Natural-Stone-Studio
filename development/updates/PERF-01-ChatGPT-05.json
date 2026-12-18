@@ -1,0 +1,22 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / GitHub connector",
+  "session_id": "Not exposed by execution environment",
+  "task": "PERF-01 remove repeated full-field intermediate layout scan during contact search",
+  "branch": "chatgpt/perf01-baseline-instrumentation",
+  "issue": 95,
+  "pr": 96,
+  "base_sha": "8867547239a4d76d65a21faf2de9855cf3ed3a5f",
+  "timestamp": "2026-12-18T14:35:00+08:00",
+  "timestamp_utc": "2026-12-18T06:35:00Z",
+  "summary": "Optimize joint contact search: for each moved contact candidate, the old code ran layout_report across every stone and the global junction audit solely to determine the set of stones needing seam reselection. Since only edges incident to the moved node change, calculate the exact same per-stone violation predicate for affected owners only and carry forward previous failures for untouched owners. The candidate still receives the original full layout_report and global junction audit after reselection; no final quality gate is removed.",
+  "files": [
+    "development/records/G0-LIVE-REGION/joint_select.py",
+    "development/updates/PERF-01-ChatGPT-05.json"
+  ],
+  "validation": [
+    "Static equivalence reasoning: unaffected owners' edges are unchanged; affected owners use the same stone(), count(), exact_stock_fit(), hard/edge-count predicates as layout_report().",
+    "Existing full-field final layout_report and global junction audit remain unchanged.",
+    "Fixed bulge and complete G0-LIVE-REGION tests plus CI are required; no timing claim until benchmark."
+  ]
+}
