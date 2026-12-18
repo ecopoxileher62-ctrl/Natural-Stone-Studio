@@ -1,3 +1,7 @@
+## 2026-12-18 · #91 导出解锁（UI-03）· 第三批：已合并与交付状态
+
+WorkBuddy / WorkBuddy Desktop Windows / aac542ab-cc37-4213-a54c-37893209dd12，分支 workbuddy/fix-export-unlock-20261218-followup，基线 481b259。**PR #92 已合并到 main（merge commit 481b259），governance 检查通过。** Release `v0.2.1-trial` 的标签已从修复前的 914ec7b 改指到 481b259，按标签下载的源码与发布的安装包是同一份代码。交付物：完整包 `Natural-Stone-Studio-0.2.1-trial.zip`（212460804 字节，SHA-256 41a4fbaa…a9bf）与补丁 `UI03-export-unlock-patch.zip`（12825 字节，SHA-256 5862519b…38ee），两件均已远端下载核对一致。**下一步：用户实机试用该导出行为**；导出解锁只解决"能不能导出"，不解决施工放行，加工编号/大样/统计仍属 G5。
+
 ## 2026-12-18 · #91 导出解锁（UI-03）· 第二批：发布与证据
 
 WorkBuddy / WorkBuddy Desktop Windows / aac542ab-cc37-4213-a54c-37893209dd12，分支 workbuddy/fix-export-unlock-20261218，基线 f63273b。Release `v0.2.1-trial` 已发布：完整包 `Natural-Stone-Studio-0.2.1-trial.zip`（212460804 字节，SHA-256 41a4fbaa75010b66732ee0ef6d39041fdd8f8dd5ce0b2a614034d18fada6a9bf）与给现有 0.2.0 的补丁 `UI03-export-unlock-patch.zip`（12825 字节，SHA-256 5862519b3dde657ff1f12c28b63e38f29cad283dc357d3d23d7810a5a9fa38ee），两件均已从远端重新下载并核对哈希一致。真实 0.2.0 官方包改前/改后对照见 development/records/UI-03-export-unlock/package-verification.log：改前按钮锁死并抛「分缝仍有偏差，已拦截导出」，覆盖补丁后按钮可用、导出成功并写出 2 处偏差警告。PR #92 待合并，源码 commit f63273b。

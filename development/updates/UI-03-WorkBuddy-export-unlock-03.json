@@ -1,0 +1,23 @@
+{
+  "timestamp": "2026-12-18T11:36:00+08:00",
+  "session_id": "aac542ab-cc37-4213-a54c-37893209dd12",
+  "branch": "workbuddy/fix-export-unlock-20261218-followup",
+  "summary": "UI-03 #91 batch 3: PR #92 is merged (481b259), the v0.2.1-trial tag now points at the merge commit, and the snapshots record the delivered state.",
+  "endpoint": "WorkBuddy Desktop Windows",
+  "validation": [
+    "PR #92 merged into main: merge commit 481b259b80c53e25fdc861e4fef74814df131424; the required governance check ran on the head commit and finished success before the merge.",
+    "Tag v0.2.1-trial was retargeted from the pre-fix commit 914ec7b to 481b259 so that the source downloaded by the tag matches the published package.",
+    "Release v0.2.1-trial body updated with the merge state; assets unchanged: Natural-Stone-Studio-0.2.1-trial.zip 212460804 bytes, UI03-export-unlock-patch.zip 12825 bytes, both already downloaded from the remote and hash matched."
+  ],
+  "author_name": "WorkBuddy",
+  "task": "UI-03",
+  "issue": 91,
+  "bug_origin": "同一任务的收尾批次，代码改动已在 PR #92 合并；本批只同步快照与发布状态，未再改产品代码。",
+  "base_sha": "481b259b80c53e25fdc861e4fef74814df131424",
+  "files": [
+    "development/updates/UI-03-WorkBuddy-export-unlock-03.json",
+    "CHANGELOG.md",
+    "HANDOFF.md",
+    "TASK-BOARD.md"
+  ]
+}
