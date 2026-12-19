@@ -53,14 +53,25 @@ def main():
     region = sys.argv[6] if len(sys.argv) > 6 else "1"
 
     import planar_worker
+    from multi_outer_source import build_region_native_view, partition_source_loops
 
     out.mkdir(parents=True, exist_ok=True)
+    raw = source.read_bytes()
+    groups = partition_source_loops(raw)["regions"]
+    if not groups:
+        raise ValueError("No region found in source DXF")
+    index = int(region)
+    if not 1 <= index <= len(groups):
+        raise ValueError(f"Region {index} is outside the {len(groups)} region(s) of this drawing")
+    group = groups[index - 1]
+    # The region view keeps the original handles and coordinates, exactly as
+    # the desktop does before it hands one region to the worker.
+    source_bytes = build_region_native_view(raw, group["entity_handles"])
     source_dxf = out / "source.dxf"
-    if not source_dxf.exists():
-        source_dxf.write_bytes(source.read_bytes())
+    source_dxf.write_bytes(source_bytes)
 
-    area = _boundary_area(source_dxf)
-    request = build_request(style, length, width, area, region)
+    area = float(group["outer_area_mm2"]) - float(group["hole_area_mm2"])
+    request = build_request(style, length, width, area, str(index))
     (out / "request.json").write_text(json.dumps(request, indent=2), encoding="utf-8")
 
     started = time.perf_counter()

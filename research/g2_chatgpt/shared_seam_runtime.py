@@ -124,8 +124,14 @@ def shallow_bow(points, rules, style):
     stays collinear. The style's own seam shapes bend much deeper than the
     rule needs, and a deep bow changes the two owner stones so much that
     they no longer pass the frozen stone gates. This family searches for the
-    shallowest sine bow that satisfies the registered rule, so the owners
-    keep as much of their original shape as possible.
+    shallowest bow that satisfies the registered rule, so the owners keep as
+    much of their original shape as possible.
+
+    A long seam has to spread its bend over its whole length, so the bow is
+    not a single hump but a wave whose period is set by the length. Both
+    directions are tried, because a bow towards one owner enlarges that
+    stone and shrinks the other, and the direction that keeps both owners
+    legal depends on the seam.
 
     The endpoints stay exactly where they were and the sine envelope leaves
     the chord tangentially, so no new corner appears at either junction.
@@ -139,32 +145,39 @@ def shallow_bow(points, rules, style):
     if length <= 1e-6:
         return
     normal = np.array([-chord[1], chord[0]]) / length
-    steps = max(9, min(25, int(length // 60) + 9))
+    steps = max(9, min(31, int(length // 45) + 9))
     t = np.linspace(0.0, 1.0, steps)
-    envelope = np.sin(np.pi * t) ** 2
     minimum = float(rules.get("min_bow_ratio", 0.0) or 0.0)
     ceiling = float(rules.get("bow_ratio_p50", 0.0) or 0.0)
-    # The two bow directions are tried in turn: a bow towards one owner
-    # enlarges that stone and shrinks the other, so the direction that
-    # keeps both owners legal depends on the seam.
+    # The rule caps the straight run both in millimetres and as a fraction
+    # of the seam. A long seam therefore needs its bend spread over more
+    # ground, which a single hump cannot deliver.
+    straight_limit = float(rules.get("long_straight_min_mm", 200.0) or 200.0)
+    ratio_limit = float(rules.get("max_straight_run_ratio", 1.0) or 1.0)
+    runs = max(1.0, length / max(1.0, min(straight_limit, ratio_limit * length)))
+    lobes = max(1, int(round(runs)))
+    ratios = [minimum + step for step in
+              (0.002, 0.004, 0.006, 0.009, 0.013, 0.019, 0.027, 0.037, 0.050)]
+    ratios = [r for r in ratios if r <= max(ceiling, minimum) + 0.02]
+    if ceiling:
+        ratios.append(ceiling * 0.6)
+        ratios.append(ceiling)
     for sign in (1.0, -1.0):
-        # Search from just above the rule's own minimum upwards. The first
-        # ratio that passes is the one that disturbs the owners least.
-        ratios = [minimum + step for step in
-                  (0.002, 0.004, 0.007, 0.011, 0.016, 0.023, 0.032, 0.044, 0.058)]
-        ratios = [r for r in ratios if r <= max(ceiling, minimum) + 0.02]
-        if ceiling:
-            ratios.append(ceiling * 0.5)
-            ratios.append(ceiling)
-        for ratio in ratios:
-            if ratio <= 0:
+        for lobes_used in sorted({lobes, max(1, lobes - 1), lobes + 1}):
+            if lobes_used <= 0:
                 continue
-            bow = sign * ratio * length
-            candidate = a + np.outer(t, chord) + np.outer(envelope * bow, normal)
-            candidate[0] = a
-            candidate[-1] = b
-            yield {"points": candidate, "family": "shallow_bow", "ratio": ratio,
-                   "sign": sign}
+            shape = np.sin(np.pi * lobes_used * t)
+            if lobes_used % 2 == 0:
+                shape = np.sin(np.pi * (lobes_used + 1) * t)
+            for ratio in ratios:
+                if ratio <= 0:
+                    continue
+                bow = sign * ratio * length
+                candidate = a + np.outer(t, chord) + np.outer(shape * bow, normal)
+                candidate[0] = a
+                candidate[-1] = b
+                yield {"points": candidate, "family": "shallow_bow", "ratio": ratio,
+                       "sign": sign, "lobes": lobes_used}
 
 
 def redistributed(points, run):

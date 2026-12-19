@@ -155,6 +155,14 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
                 plan = patch.object(joint_select, "plan_slides",
                                     partial(contact_plan, failing=failing, original=joint_select.plan_slides))
             with plan:
+                # The search is stopped early when the violation count stops
+                # falling. The layout it returns is the best one it found
+                # and the region can then try another seed, instead of the
+                # budget being spent on a layout that will never pass.
+                joint_budget = max(deadline, time.monotonic() + budget) - time.monotonic()
+                if desktop:
+                    from joint_stall_watch import StallBudget
+                    state["joint_budget"] = StallBudget(joint_budget, patience=45.0)
                 result = original_selection(edges, adj, curves, origin, profile, seed, unit, net, n,
                                             max(deadline, time.monotonic() + budget))
         stage("共享缝校核")
@@ -219,6 +227,31 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
     original_layout_report = joint_select.layout_report
     original_readback = curve_trial.readback
     original_check = curve_trial.check
+    original_solve_joint = curve_trial.solve_joint
+
+    def stalled_solve_joint(edges, adj, curves, origin, profile, seed, unit,
+                            net, n, budget=None):
+        """The frozen joint search with a budget that can also expire early.
+
+        The search asks its budget whether it is finished. A budget that
+        answers "yes" when the violation count has stopped falling ends the
+        search in the same way its own limit does, and the region can then
+        try another seed. What the search accepts is not changed: the
+        frozen gate set still decides every candidate.
+        """
+        watch = state.get("joint_budget")
+        if watch is None:
+            return original_solve_joint(edges, adj, curves, origin, profile,
+                                         seed, unit, net, n, budget)
+        # The caller passes the number of seconds the search may use. The
+        # watch starts its own clock here, because the frozen search
+        # measures from the moment it starts.
+        watch.seconds = float(budget) if budget is not None else watch.seconds
+        watch.start = time.monotonic()
+        watch.best = None
+        watch.best_at = watch.start
+        return original_solve_joint(edges, adj, curves, origin, profile, seed,
+                                    unit, net, n, watch)
 
     def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain):
         trace["layout_calls"] += 1
@@ -288,6 +321,11 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
             if not path.exists():
                 path.write_text(json.dumps(dict(edges=edges, report=report)))
             stage(f"交点优化（第{trace['joint_layout_gate_calls']}次，{len(report['violations'])}块待校核）")
+        # A search that stops improving is stopped early, so the region can
+        # try another seed instead of spending its whole budget.
+        watch = state.get("joint_budget")
+        if watch is not None:
+            watch.note(report.get("violations"))
         return report
 
     def report_hook(failing):
@@ -343,7 +381,8 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
              patch.object(joint_select, "LIMIT_GATE", limit_gate), \
              patch.object(joint_select, "REPORT_HOOK", report_hook), \
              patch.object(curve_trial, "check", check), \
-             patch.object(curve_trial, "readback", readback):
+             patch.object(curve_trial, "readback", readback), \
+             patch.object(curve_trial, "solve_joint", stalled_solve_joint):
             report = curve_trial.generate(src, style, seed, count, net, out)
             produced = state.get("stone_count")
             if produced and produced != count:
