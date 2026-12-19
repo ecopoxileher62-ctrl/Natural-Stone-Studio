@@ -1,0 +1,192 @@
+{
+  "package": "D:\\02Working software\\CHATGPT\\碎拼开发工作\\_nss_release_v2\\Natural-Stone-Studio\\repo",
+  "status": "PASS",
+  "steps": [
+    {
+      "step": "1 新建项目",
+      "ok": true,
+      "detail": "project_id=PRJ-4a44aca87824"
+    },
+    {
+      "step": "2 导入真实 CAD 边界",
+      "ok": true,
+      "detail": "区域数=1，源文件=single_region_with_hole.dxf"
+    },
+    {
+      "step": "3 绑定已登记意向图",
+      "ok": true,
+      "detail": "意向图条目=1"
+    },
+    {
+      "step": "4 用户自行录入荒料与加工参数",
+      "ok": true,
+      "detail": "荒料规格=1"
+    },
+    {
+      "step": "5 调用真实生成引擎",
+      "ok": true,
+      "detail": "面数=97，缝数=244，面积=22.463 m²，引擎调用次数=1"
+    },
+    {
+      "step": "6 查看实际铺装效果",
+      "ok": true,
+      "detail": "实际 CAD 折线数=246"
+    },
+    {
+      "step": "7 导出真实 DXF 图纸",
+      "ok": true,
+      "detail": "单位=4，图层={'0A-景观主线': 2, 'OF-填充': 244}，字节=252624"
+    },
+    {
+      "step": "8 保存并重新打开项目",
+      "ok": true,
+      "detail": "重新打开后区域数=1，资产数=2"
+    }
+  ],
+  "engine": "G2-REAL-DIAGNOSTIC / NOT VERIFIED",
+  "engine_progress": [
+    {
+      "fraction": 0.0,
+      "stage": "g2-g0-g1-generation",
+      "message": "Started the one-shot diagnostic G0 generation and G1 result conversion."
+    },
+    {
+      "fraction": 0.82,
+      "stage": "g0-generator-complete",
+      "message": "The single permitted G0 diagnostic invocation completed and passed its local gates."
+    },
+    {
+      "fraction": 0.97,
+      "stage": "g1-result-conversion-complete",
+      "message": "The actual G0 geometry/report were converted and validated against the G1 generation-result contract."
+    }
+  ],
+  "shared_seam_deviations": [
+    {
+      "bow_ratio": 1.2275536940161684e-17,
+      "edge": 157,
+      "failures": [
+        "PURE_STRAIGHT_SEAM",
+        "LONG_STRAIGHT_RUN",
+        "BOW_BELOW_STYLE_RANGE"
+      ],
+      "local_start_mm": [
+        1311.2122846367906,
+        3034.355359272236
+      ],
+      "owners": [
+        53,
+        54
+      ],
+      "reason": "No seam shape and no frozen re-selection keeps both owner stones valid while the registered curvature rule passes.",
+      "seam_id": "B-DXF-0042",
+      "start_mm": [
+        1311.2122846367906,
+        3034.355359272236
+      ],
+      "straight_run_limit_mm": 200.0,
+      "straight_run_mm": 389.12124196179724
+    },
+    {
+      "bow_ratio": 0.023102710167842145,
+      "edge": 191,
+      "failures": [
+        "LONG_STRAIGHT_RUN"
+      ],
+      "local_start_mm": [
+        2306.069226546651,
+        3077.8884613948503
+      ],
+      "owners": [
+        29,
+        58
+      ],
+      "reason": "No seam shape and no frozen re-selection keeps both owner stones valid while the registered curvature rule passes.",
+      "seam_id": "B-DXF-0076",
+      "start_mm": [
+        2306.069226546651,
+        3077.8884613948503
+      ],
+      "straight_run_limit_mm": 200.0,
+      "straight_run_mm": 292.8226872336556
+    },
+    {
+      "bow_ratio": 2.2522561274294246e-18,
+      "edge": 205,
+      "failures": [
+        "PURE_STRAIGHT_SEAM",
+        "LONG_STRAIGHT_RUN",
+        "BOW_BELOW_STYLE_RANGE"
+      ],
+      "local_start_mm": [
+        2729.028295109549,
+        1241.7047912757976
+      ],
+      "owners": [
+        9,
+        31
+      ],
+      "reason": "No seam shape and no frozen re-selection keeps both owner stones valid while the registered curvature rule passes.",
+      "seam_id": "B-DXF-0090",
+      "start_mm": [
+        2729.028295109549,
+        1241.7047912757976
+      ],
+      "straight_run_limit_mm": 200.0,
+      "straight_run_mm": 424.383154219442
+    },
+    {
+      "bow_ratio": 1.5653757884246712e-17,
+      "edge": 230,
+      "failures": [
+        "PURE_STRAIGHT_SEAM",
+        "LONG_STRAIGHT_RUN",
+        "BOW_BELOW_STYLE_RANGE"
+      ],
+      "local_start_mm": [
+        2989.2493261545083,
+        1720.1358378919545
+      ],
+      "owners": [
+        22,
+        67
+      ],
+      "reason": "No seam shape and no frozen re-selection keeps both owner stones valid while the registered curvature rule passes.",
+      "seam_id": "B-DXF-0115",
+      "start_mm": [
+        2989.2493261545083,
+        1720.1358378919545
+      ],
+      "straight_run_limit_mm": 200.0,
+      "straight_run_mm": 378.08501931773026
+    },
+    {
+      "bow_ratio": 8.926797525091125e-18,
+      "edge": 252,
+      "failures": [
+        "PURE_STRAIGHT_SEAM",
+        "LONG_STRAIGHT_RUN",
+        "BOW_BELOW_STYLE_RANGE"
+      ],
+      "local_start_mm": [
+        3561.521669210352,
+        1012.7427026066377
+      ],
+      "owners": [
+        69,
+        73
+      ],
+      "reason": "No seam shape and no frozen re-selection keeps both owner stones valid while the registered curvature rule passes.",
+      "seam_id": "B-DXF-0137",
+      "start_mm": [
+        3561.521669210352,
+        1012.7427026066377
+      ],
+      "straight_run_limit_mm": 200.0,
+      "straight_run_mm": 357.9457573235988
+    }
+  ],
+  "production_released": false,
+  "qa": "design/fabrication/delivery = NOT VERIFIED",
+  "generated_at": "2026-12-19T10:58:21+0800"
+}
