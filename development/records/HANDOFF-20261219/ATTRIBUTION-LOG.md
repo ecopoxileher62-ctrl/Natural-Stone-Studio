@@ -48,3 +48,29 @@
 ### 成果位置
 - 本地：`D:/02Working software/CHATGPT/碎拼开发工作/_handoff_20261219/`
 - 远端：分支 `workbuddy/handoff-reconcile-20261219`，`development/records/HANDOFF-20261219/`。
+
+## 条目 3 · 2026-12-19 23:29 起 · 执行开发计划：批次 A/B 完成，接缝根因定位
+
+- 执行者：WorkBuddy（当前开发及集成负责人）
+- 开发端：WorkBuddy Desktop Windows
+- 会话标识：6a39e4af-6f01-44e0-8766-7914dd8a6f3d
+- 任务：按用户指示"按计划执行开发计划"，必要时出试验包。承接 Codex 未完成的 G4 工作。
+- 分支：`workbuddy/g4-stock-size-seam-20261219`，基线 `codex/g4-style-1219@65ca7a51ee01d89b0c3d26dc76c91cbeafae02ff`，提交 `225256a`，草稿 PR #102。
+- 关联 Issue/PR：#95、#74、#96、#100、#101、#102。
+
+### 改动
+见 `development/records/G4-WORKBUDDY/G4-05-STOCK-SIZE-BASELINE-20261219/ATTRIBUTION.md` 条目 1（含逐项清单与实测数据）。本条只登记计划侧同步。
+
+### 实际验证
+- 冻结锁 A-1.0 校验通过（Python 3.12.10，61 个文件哈希与版本全对）。
+- 实测台块数 205/234/155/220/215 与 Codex 自报计划值逐个吻合；B 风格未复现卡死（92.7 s 完成）。
+- 零回归：应用测试 4 failed/41 passed、引擎测试 302 passed，与基线逐项对照一致。
+
+### 成果位置
+- 分支 `workbuddy/g4-stock-size-seam-20261219`，草稿 PR #102。
+- 计划侧：`development/records/HANDOFF-20261219/RESUME-PLAN.md`（已加第 7 节执行进展）。
+
+### 未解决问题
+1. 荒料缩小与降密度物理冲突，需产品裁定（详见 RESUME-PLAN.md 第 7 节三条出路）。
+2. 接缝曲率修复未达成：候选过不了 `valid_owner`，需定向搜索弓深与方位。
+3. 10 秒目标未达；未出试验包；未做用户视觉验收。
