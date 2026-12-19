@@ -51,6 +51,8 @@ def generate(folder):
             # A region whose partition cannot be built fails here. The next
             # seed is a new partition of the same region, which is what the
             # frozen generator does when a hard gate rejects a seed.
+            import traceback
+            traceback.print_exc()
             attempts.append({"seed": candidate, "pass": False,
                              "error": type(exc).__name__})
             continue

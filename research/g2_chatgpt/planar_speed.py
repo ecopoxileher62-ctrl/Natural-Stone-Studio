@@ -481,7 +481,7 @@ def allocate(pts,adj,key,seed,style,unit,net,deadline,walls, limits, trace, fold
 
 
 # Frozen slide.optimize with a sparse clearance neighborhood.
-def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None):
+def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=False):
     from slide import minimize, rings
     from scipy.spatial import cKDTree
     base=pts/unit
@@ -549,10 +549,24 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None):
     angles=np.arange(72)*np.pi/72
     axes=np.array([np.cos(angles),np.sin(angles)])
     ix=np.arange(n)
+    if protect:
+        # Re-solve a folded network from its valid starting graph. A
+        # distance alone cannot distinguish reversed endpoints.
+        start, end = np.array([edge for edge, pair in adj.items() if len(pair)==2]).T
+        directions = base[end]-base[start]
+        directions /= np.linalg.norm(directions, axis=1)[:, None]
+
     def loss(x):
         p=unpack(x)
         g=p-base
         val=.5*np.sum(g*g)
+        if protect:
+            reach = np.sum((p[end]-p[start])*directions, axis=1)
+            short = np.minimum(0., reach-.22)
+            val += 240*short@short
+            force = 480*short[:, None]*directions
+            np.add.at(g, end, force)
+            np.add.at(g, start, -force)
         # Zero-contribution pairs are outside both cutoffs. Preserve the
         # full dot product shape and original accumulation order.
         pairs = cKDTree(p).query_pairs(float(limits.max())+1e-8, output_type='ndarray')
