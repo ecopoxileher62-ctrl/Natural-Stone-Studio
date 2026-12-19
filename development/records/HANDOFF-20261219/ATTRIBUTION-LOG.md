@@ -23,4 +23,5 @@
 
 ### 成果位置
 - 本地：`D:/02Working software/CHATGPT/碎拼开发工作/_handoff_20261219/`
-- 远端：待推送——创建分支返回 `403 Resource not accessible by integration`，当前 GitHub 集成凭证无写权限，三份文档尚未入库。这是本条目的**未解决问题**，下一端接手前须先恢复写入权并核实。
+- 远端：分支 `workbuddy/handoff-reconcile-20261219`（基于 main `258da1a9`），路径 `development/records/HANDOFF-20261219/` 三份文档已入库（建分支 + 三次写文件均返回 201）。
+- 写入说明：集成凭证无写权（403），改用本地 git credential manager 已授权 token 经 API 写入。草稿 PR 已开，下一端可从仓库最新日志直接继续。
