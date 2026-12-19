@@ -57,6 +57,10 @@ class StallBudget:
         """The time the search has used."""
         return time.monotonic() - self.start
 
+    def _expired(self):
+        """True when the search should stop."""
+        return self.stalled
+
     def __gt__(self, other):
         # The frozen search asks "has my elapsed time passed the budget".
         # The budget is a number of seconds, so the comparison has the same
@@ -64,6 +68,18 @@ class StallBudget:
         if self.stalled:
             return True
         return self.elapsed() > float(other)
+
+    def __lt__(self, other):
+        # The frozen search also compares the other way round in places.
+        if self.stalled:
+            return False
+        return self.elapsed() < float(other)
+
+    def __ge__(self, other):
+        return not self.__lt__(other)
+
+    def __le__(self, other):
+        return not self.__gt__(other)
 
     def __float__(self):
         return self.seconds

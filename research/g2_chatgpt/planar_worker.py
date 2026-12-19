@@ -64,7 +64,9 @@ def generate(folder):
             import traceback
             traceback.print_exc()
             attempts.append({"seed": candidate, "pass": False,
-                             "error": type(exc).__name__})
+                             "error": type(exc).__name__,
+                             "detail": str(exc)[:400],
+                             "trace": traceback.format_exc()[-1200:]})
             continue
         attempts.append({"seed": candidate, "pass": bool(ok)})
         if ok:
