@@ -1,0 +1,6 @@
+A 760 2281 all endpoints and owners match
+Traceback (most recent call last):
+  File "E:\文档\ChatGPT\碎拼软件开发\g3-83\development\records\G4-CODEX\STYLE-1219\replay.py", line 33, in <module>
+    assert e['owners'] == adj[tuple(e['nodes'])]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

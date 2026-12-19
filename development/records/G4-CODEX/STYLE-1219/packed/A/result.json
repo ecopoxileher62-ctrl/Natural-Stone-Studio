@@ -1,0 +1,29 @@
+{
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "cpu": "Intel64 Family 6 Model 165 Stepping 5, GenuineIntel",
+  "packages": {
+    "numpy": "2.2.6",
+    "shapely": "2.1.2",
+    "scipy": "1.15.3",
+    "ezdxf": "1.4.5",
+    "PySide6": "6.12.1"
+  },
+  "input_sha256": "8198088392d47055463e3b0a00c31c3275480d76688a9d8bf47ef586ce0b7273",
+  "startup": 0.90302349999547,
+  "setup": 0.5596522999985609,
+  "click_to_render": 53.56057370000053,
+  "status": "已生成，存在 25 处未解析共享缝。仍可导出 DXF，请自行确认是否采用。",
+  "summary": "760 块  ·  分缝偏差 25  ·  二维试用，未作施工放行  ·  首处局部坐标 (6605, 6991) mm，可导出，请自行确认",
+  "success": true,
+  "export": {
+    "faces": 760,
+    "seams": 2177,
+    "deviations": 25,
+    "curved_boundary": false,
+    "warnings": [
+      "当前版本有 25 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序"
+    ]
+  },
+  "export_seconds": 1.8595861000067089
+}
