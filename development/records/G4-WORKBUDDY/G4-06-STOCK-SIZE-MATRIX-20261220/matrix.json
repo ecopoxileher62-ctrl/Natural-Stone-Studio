@@ -1,0 +1,344 @@
+{
+  "field": "120.00 m2 single region (development/records/PERF-01/input.dxf)",
+  "seed": 43,
+  "python": "3.12.10",
+  "frozen_lock": "A-1.0 (61 files verified)",
+  "note": "The piece count is the frozen G0 density and does not follow the stock.",
+  "results": {
+    "A": {
+      "1200x1200": {
+        "faces": 760,
+        "cv": 0.4173,
+        "small_medium_large": [
+          273,
+          288,
+          199
+        ],
+        "deviations": 25,
+        "unit_mm": 569.3,
+        "reference_peak_mm": [
+          1200.0,
+          891.6
+        ],
+        "stock_mm": [
+          1200,
+          1200
+        ],
+        "g0_cv": 0.423,
+        "cv_within_0.05_of_g0": true
+      },
+      "1500x1000": {
+        "faces": 760,
+        "cv": 0.4157,
+        "small_medium_large": [
+          273,
+          287,
+          200
+        ],
+        "deviations": 22,
+        "unit_mm": 638.5,
+        "reference_peak_mm": [
+          1345.9,
+          1000.0
+        ],
+        "stock_mm": [
+          1500,
+          1000
+        ],
+        "g0_cv": 0.423,
+        "cv_within_0.05_of_g0": true
+      },
+      "1800x1200": {
+        "faces": 760,
+        "cv": 0.4183,
+        "small_medium_large": [
+          269,
+          293,
+          198
+        ],
+        "deviations": 24,
+        "unit_mm": 766.2,
+        "reference_peak_mm": [
+          1615.0,
+          1200.0
+        ],
+        "stock_mm": [
+          1800,
+          1200
+        ],
+        "g0_cv": 0.423,
+        "cv_within_0.05_of_g0": true
+      },
+      "piece_count_constant": true,
+      "g0_piece_count": 760
+    },
+    "B": {
+      "1200x1200": {
+        "faces": 520,
+        "cv": 0.5371,
+        "small_medium_large": [
+          218,
+          145,
+          157
+        ],
+        "deviations": 101,
+        "unit_mm": 605.1,
+        "reference_peak_mm": [
+          1200.0,
+          1013.1
+        ],
+        "stock_mm": [
+          1200,
+          1200
+        ],
+        "g0_cv": 0.543,
+        "cv_within_0.05_of_g0": true
+      },
+      "1500x1000": {
+        "faces": 520,
+        "cv": 0.5142,
+        "small_medium_large": [
+          217,
+          151,
+          152
+        ],
+        "deviations": 81,
+        "unit_mm": 597.3,
+        "reference_peak_mm": [
+          1184.5,
+          1000.0
+        ],
+        "stock_mm": [
+          1500,
+          1000
+        ],
+        "g0_cv": 0.543,
+        "cv_within_0.05_of_g0": true
+      },
+      "1800x1200": {
+        "faces": 520,
+        "cv": 0.5261,
+        "small_medium_large": [
+          213,
+          152,
+          155
+        ],
+        "deviations": 95,
+        "unit_mm": 716.8,
+        "reference_peak_mm": [
+          1421.4,
+          1200.0
+        ],
+        "stock_mm": [
+          1800,
+          1200
+        ],
+        "g0_cv": 0.543,
+        "cv_within_0.05_of_g0": true
+      },
+      "piece_count_constant": true,
+      "g0_piece_count": 520
+    },
+    "C": {
+      "900x600": {
+        "faces": 860,
+        "cv": 0.306,
+        "small_medium_large": [
+          207,
+          443,
+          210
+        ],
+        "deviations": 7,
+        "unit_mm": 440.9,
+        "reference_peak_mm": [
+          900.0,
+          513.1
+        ],
+        "stock_mm": [
+          900,
+          600
+        ],
+        "g0_cv": 0.308,
+        "cv_within_0.05_of_g0": true
+      },
+      "1500x1000": {
+        "faces": 860,
+        "cv": 0.3099,
+        "small_medium_large": [
+          211,
+          442,
+          207
+        ],
+        "deviations": 8,
+        "unit_mm": 734.8,
+        "reference_peak_mm": [
+          1500.0,
+          855.2
+        ],
+        "stock_mm": [
+          1500,
+          1000
+        ],
+        "g0_cv": 0.308,
+        "cv_within_0.05_of_g0": true
+      },
+      "piece_count_constant": true,
+      "g0_piece_count": 860
+    },
+    "D": {
+      "900x600": {
+        "faces": 600,
+        "cv": 0.321,
+        "small_medium_large": [
+          133,
+          365,
+          102
+        ],
+        "deviations": 55,
+        "unit_mm": 370.1,
+        "reference_peak_mm": [
+          630.3,
+          600.0
+        ],
+        "stock_mm": [
+          900,
+          600
+        ],
+        "g0_cv": 0.336,
+        "cv_within_0.05_of_g0": true
+      },
+      "1200x1200": {
+        "faces": 600,
+        "cv": 0.3314,
+        "small_medium_large": [
+          137,
+          359,
+          104
+        ],
+        "deviations": 59,
+        "unit_mm": 704.6,
+        "reference_peak_mm": [
+          1200.0,
+          1142.4
+        ],
+        "stock_mm": [
+          1200,
+          1200
+        ],
+        "g0_cv": 0.336,
+        "cv_within_0.05_of_g0": true
+      },
+      "1500x1000": {
+        "faces": 600,
+        "cv": 0.3348,
+        "small_medium_large": [
+          135,
+          361,
+          104
+        ],
+        "deviations": 53,
+        "unit_mm": 616.8,
+        "reference_peak_mm": [
+          1050.4,
+          1000.0
+        ],
+        "stock_mm": [
+          1500,
+          1000
+        ],
+        "g0_cv": 0.336,
+        "cv_within_0.05_of_g0": true
+      },
+      "1800x1200": {
+        "faces": 600,
+        "cv": 0.3274,
+        "small_medium_large": [
+          122,
+          372,
+          106
+        ],
+        "deviations": 48,
+        "unit_mm": 740.1,
+        "reference_peak_mm": [
+          1260.5,
+          1200.0
+        ],
+        "stock_mm": [
+          1800,
+          1200
+        ],
+        "g0_cv": 0.336,
+        "cv_within_0.05_of_g0": true
+      },
+      "piece_count_constant": true,
+      "g0_piece_count": 600
+    },
+    "E": {
+      "900x600": {
+        "faces": 700,
+        "cv": 0.4077,
+        "small_medium_large": [
+          248,
+          226,
+          226
+        ],
+        "deviations": 64,
+        "unit_mm": 373.9,
+        "reference_peak_mm": [
+          829.5,
+          600.0
+        ],
+        "stock_mm": [
+          900,
+          600
+        ],
+        "g0_cv": 0.392,
+        "cv_within_0.05_of_g0": true
+      },
+      "1200x1200": {
+        "faces": 700,
+        "cv": 0.3982,
+        "small_medium_large": [
+          235,
+          247,
+          218
+        ],
+        "deviations": 53,
+        "unit_mm": 540.9,
+        "reference_peak_mm": [
+          1200.0,
+          868.0
+        ],
+        "stock_mm": [
+          1200,
+          1200
+        ],
+        "g0_cv": 0.392,
+        "cv_within_0.05_of_g0": true
+      },
+      "1500x1000": {
+        "faces": 700,
+        "cv": 0.4099,
+        "small_medium_large": [
+          261,
+          211,
+          228
+        ],
+        "deviations": 64,
+        "unit_mm": 623.2,
+        "reference_peak_mm": [
+          1382.5,
+          1000.0
+        ],
+        "stock_mm": [
+          1500,
+          1000
+        ],
+        "g0_cv": 0.392,
+        "cv_within_0.05_of_g0": true
+      },
+      "piece_count_constant": true,
+      "g0_piece_count": 700
+    }
+  }
+}
