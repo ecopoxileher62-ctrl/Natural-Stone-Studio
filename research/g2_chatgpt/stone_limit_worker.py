@@ -240,6 +240,10 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
         frozen gate set still decides every candidate.
         """
         watch = state.get("joint_budget")
+        if os.environ.get("NSS_STALL_TRACE") == "1":
+            import sys as _sys
+            print("STALL_TRACE solve_joint watch=%r budget=%r" % (watch, budget),
+                  file=_sys.stderr, flush=True)
         if watch is None:
             return original_solve_joint(edges, adj, curves, origin, profile,
                                          seed, unit, net, n, budget)
