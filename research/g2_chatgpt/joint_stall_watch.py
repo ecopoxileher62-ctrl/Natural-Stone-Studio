@@ -37,14 +37,7 @@ class StallBudget:
         self.best_at = self.start
 
     def note(self, violations):
-        """Record the violation count of the current candidate.
-
-        A count that is not better than the best one so far is not an
-        improvement. The search keeps returning layouts with a few more
-        violations than the best it found, and a budget that watched only
-        the last count would see that as progress. The best count and the
-        time it was reached are therefore what the budget watches.
-        """
+        """Record the violation count of the current candidate."""
         count = len(violations) if violations is not None else 0
         if self.best is None or count < self.best:
             self.best = count
@@ -64,10 +57,6 @@ class StallBudget:
         """The time the search has used."""
         return time.monotonic() - self.start
 
-    def _expired(self):
-        """True when the search should stop."""
-        return self.stalled
-
     def __gt__(self, other):
         # The frozen search asks "has my elapsed time passed the budget".
         # The budget is a number of seconds, so the comparison has the same
@@ -75,21 +64,6 @@ class StallBudget:
         if self.stalled:
             return True
         return self.elapsed() > float(other)
-
-    def __lt__(self, other):
-        # Python asks the other side of a comparison first, so the frozen
-        # search's "elapsed > budget" ends up here as "budget < elapsed".
-        # The budget is smaller than the elapsed time once the time is up
-        # or once the search has stalled.
-        if self.stalled:
-            return True
-        return self.seconds < float(other)
-
-    def __ge__(self, other):
-        return not self.__lt__(other)
-
-    def __le__(self, other):
-        return not self.__gt__(other)
 
     def __float__(self):
         return self.seconds

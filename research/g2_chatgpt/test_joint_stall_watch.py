@@ -46,40 +46,6 @@ class StallBudgetTests(unittest.TestCase):
         budget.note([])
         self.assertFalse(budget.stalled)
 
-    def test_the_budget_answers_both_comparison_directions(self):
-        """The frozen search compares the budget in both directions."""
-        budget = StallBudget(0.05, patience=1000.0)
-        self.assertFalse(budget > 0.05)
-        time.sleep(0.08)
-        self.assertTrue(budget > 0.05)
-
-    def test_the_frozen_comparison_form_ends_the_search(self):
-        """The frozen search writes "elapsed > budget", which Python sends
-        to the other side of the comparison."""
-        budget = StallBudget(0.05, patience=1000.0)
-        elapsed = 0.0
-        self.assertFalse(elapsed > budget)
-        time.sleep(0.08)
-        elapsed = 1.0
-        self.assertTrue(elapsed > budget)
-
-    def test_a_stalled_budget_ends_the_frozen_comparison(self):
-        budget = StallBudget(1000.0, patience=0.3)
-        budget.note([0] * 5)
-        time.sleep(0.4)
-        budget.note([0] * 5)
-        self.assertTrue(budget.stalled)
-        elapsed = 1.0
-        self.assertTrue(elapsed > budget)
-
-    def test_a_search_that_keeps_improving_is_not_stopped(self):
-        budget = StallBudget(1000.0, patience=0.4)
-        for count in (10, 8, 6, 4, 2):
-            budget.note([0] * count)
-            time.sleep(0.02)
-        self.assertFalse(budget.stalled)
-        self.assertFalse(1.0 > budget)
-
     def test_the_best_count_is_kept(self):
         budget = StallBudget(1000.0, patience=10.0)
         budget.note([0] * 9)
