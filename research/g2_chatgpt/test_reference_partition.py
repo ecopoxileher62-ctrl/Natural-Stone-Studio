@@ -59,6 +59,43 @@ class ReferencePartition(unittest.TestCase):
         self.assertLess(union_all(faces).symmetric_difference(domain).area, .01)
         self.assertLess(abs(sum(p.area for p in faces)-domain.area), .01)
 
+    def test_b_recenter_does_not_lose_small_cells(self):
+        import five
+        from shapely.geometry import Polygon
+        pts, adj, areas, unit, route = partition(
+            box(0, 0, 12000, 10000), 520, 44, self.styles["B"], time.monotonic()+120, None)
+        self.assertEqual(route, "g0-rectangle")
+        self.assertEqual(len(areas), 520)
+        self.assertAlmostEqual(sum(areas)/1e6, 120.)
+        for path in five.rings(adj, 520):
+            self.assertGreaterEqual(len(path), 4)
+            self.assertLessEqual(len(path), 8)
+            self.assertTrue(Polygon(pts[path]).is_valid)
+
+    def test_short_contacts_are_added_without_losing_existing_slides(self):
+        from unittest.mock import patch
+        from planar_joint import contact_plan
+        edges = [dict(nodes=[3, 4], owners=[82], source_interval=[0, .2, .4]),
+                 dict(nodes=[4, 5], owners=[82, 6]),
+                 dict(nodes=[6, 7], owners=[7], source_interval=[0, .4, .6])]
+        prior = [dict(nodes=[6, 7], owners=[7])]
+        with patch("joint_select.arc_of", return_value=72.):
+            plan = contact_plan(edges, [None], {82}, lambda *_: prior)
+        self.assertEqual(plan[0]["movable"], [(1, 4)])
+        self.assertEqual(plan[1:], prior)
+        self.assertEqual(len(prior), 1)
+
+    def test_shared_arc_candidates_keep_both_contacts(self):
+        from planar_joint import profile_arcs
+        from shared_seam_runtime import thresholds
+        points = np.array([[1.2, 8.1], [488., 177.]])
+        for key in "ABCDE":
+            rules = thresholds(key)
+            for item in profile_arcs(points, rules):
+                xy = item["points"]
+                np.testing.assert_array_equal(xy[[0, -1]], points)
+                self.assertTrue(np.isfinite(xy).all())
+
     def test_native_hole(self):
         import regions
         import planar_speed

@@ -1,3 +1,5 @@
+2026-12-19 Codex 按用户要求停止写入并交接 WorkBuddy。G5 暂停，优先荒料极限尺度、大小比例、B 生成和接缝控制。未发布新版。详见 [WorkBuddy 接手提示词](development/records/G4-CODEX/STYLE-B-1219/WORKBUDDY.md) 和 PR #100。
+
 2026-12-19 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · G4 五风格比例与方向修复 · #95、#74、PR #100。分支 codex/g4-style-1219，基线 WorkBuddy 0bd914b，试用源码 d1695c5，已发布 [v0.3.1-trial](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/releases/tag/v0.3.1-trial)。[实测与失败记录](development/records/G4-CODEX/STYLE-1219/README.md) · [原图和工作台对照](development/records/G4-CODEX/STYLE-1219/COMPARE.md)。五风格各自完成 120㎡ 与南京第 9 区生成和 DXF 回读。面积分布更接近 G0，仍有分缝偏差，10 秒、视觉及施工未放行。技术自复核，未合入主干，原 #96 与 WorkBuddy 分支未改。Codex 完成本轮后停止源码写入，下一端核对 #95 和 PR #100 最新提交后登记单写，先检查 final/B 下 layout.json 中 112 处偏差的直段长度与两侧有效边。
 
 ## PERF-01 · 深度优化与曲线导出

@@ -94,3 +94,39 @@ def resolve_local(edges, adj, unit, net, n, style, limits):
                 continue
             break
     return result, None
+
+def contact_plan(edges, curves, failing, original):
+    """Include the short arc contacts of failed owners before unrelated walls."""
+    from joint_select import arc_of
+    plan = original(edges, curves)
+    known = {tuple(row["nodes"]) for row in plan}
+    interior = {node for e in edges if len(e["owners"]) == 2 for node in e["nodes"]}
+    extra = []
+    for edge in edges:
+        ref = edge.get("source_interval")
+        nodes = edge["nodes"]
+        if not ref or not failing.intersection(edge["owners"]) or tuple(nodes) in known:
+            continue
+        movable = [(side, node) for side, node in enumerate(nodes) if node in interior]
+        if not movable:
+            continue
+        span, a, b = ref
+        extra.append(dict(nodes=list(nodes), owners=edge["owners"], span=span,
+                          interval=[min(a,b), max(a,b)], arc_mm=arc_of(curves[span],a,b),
+                          movable=movable))
+    return extra + plan
+
+
+def profile_arcs(original, rules):
+    """Single smooth bends with measured style depth and no extra corners."""
+    a, b = np.asarray(original, dtype=float)[[0,-1]]
+    d = b-a
+    normal = np.array([-d[1], d[0]])
+    t = np.linspace(0., 1., 49)[:, None]
+    for skew in (0., .55, -.55):
+        bend = 4*t*(1-t)*(1+skew*(2*t-1))
+        bend /= bend.max()
+        for sign in (1, -1):
+            points = a + t*d + sign*rules["bow_ratio_p50"]*bend*normal
+            points[[0,-1]] = a, b
+            yield dict(points=points, family="profile_arc")

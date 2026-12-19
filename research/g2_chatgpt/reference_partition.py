@@ -38,7 +38,19 @@ def partition(domain, n, seed, profile, deadline, live):
     # Extra wall vertices have CAD identities even when they are collinear.
     if (x == y == 0 and not domain.interiors and len(domain.exterior.coords) == 5
             and domain.equals(domain.envelope) and min(w, h) > .32*1.105*unit):
-        with patch.object(field, 'cells', rectangle_cells):
+        balance = field.balance
+
+        def guarded_balance(centres, power, goal, size, iterations):
+            try:
+                return balance(centres, power, goal, size, iterations)
+            except ValueError as error:
+                if str(error) != 'empty region in capacity solve' or not np.any(power):
+                    raise
+                # Recentring can make yesterday's weights collapse a small
+                # B cell. Restart this solve, retaining sites, areas and seed.
+                return balance(centres, np.zeros_like(power), goal, size, iterations)
+
+        with patch.object(field, 'cells', rectangle_cells), patch.object(field, 'balance', guarded_balance):
             pts, adj, target = field.layout(w, h, n, profile, np.random.default_rng(seed))
         pts, adj = balance_degrees(pts, adj, unit, n)
         fitted = field.adjust(pts.copy(), adj, w, h, unit, profile)
@@ -69,6 +81,10 @@ def balance_degrees(pts, adj, unit, n):
     """
     from collections import Counter, defaultdict
     from field_balance import rings
+    # At larger scales eight geometric sides leave no room for a
+    # curved seam's additional effective corner. Prefer seven where
+    # a legal exchange exists, without changing the final gate.
+    preferred = 7 if unit > 4*140 else 8
     while True:
         degree = Counter(i for pair in adj.values() for i in pair)
         incident = defaultdict(list)
@@ -86,10 +102,11 @@ def balance_degrees(pts, adj, unit, n):
             if any(len(s) != 1 for s in ends):
                 continue
             new = [s.pop() for s in ends]
-            if new[0] == new[1] or max(degree[i] for i in new) >= 8:
+            triangles = sum(degree[i] == 3 for i in new)
+            limit = 8 if triangles else preferred
+            if new[0] == new[1] or max(degree[i] for i in new) >= limit:
                 continue
-            gain = sum(degree[i] > 8 for i in pair)
-            gain += sum(degree[i] == 3 for i in new)
+            gain = sum(degree[i] > preferred for i in pair) + 2*triangles
             if gain:
                 choices.append((-gain, np.linalg.norm(pts[b]-pts[a]), a, b, new))
         if not choices:
@@ -151,15 +168,38 @@ def preserve_rings(base, fitted, adj, n):
     return base.copy()
 
 
-def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain):
+def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=None):
     """Euclidean clearance alone allows two triple points to pass each other."""
     from field_balance import rings
     from planar_speed import optimize as solve
+    # Counter the measured shrinkage between the original distribution
+    # and the constrained 120 m² result. Keep mean area and owner order.
+    # Only the soft objective changes. Do not rescale a capped target.
+    gain = {"A": .12, "C": .06, "D": .14, "E": .06}.get(style, 0.)
+    if gain:
+        target = target + gain*(target-np.mean(target))
+    if style:
+        import json
+        from pathlib import Path
+        ref = json.loads(Path(__file__).with_name("stock_reference.json").read_bytes())[style]
+        # The G0 layout samples through p95.5. Reinstate the largest
+        # original stone without changing relative areas of its neighbours.
+        largest = int(np.argmax(target))
+        peak = ref["peak_area"]
+        if n > peak and peak > target[largest]:
+            target = target * ((n-peak)/(n-target[largest]))
+            target[largest] = peak
     args = (pts, adj, w, h, n, unit, target, clearance, net, domain)
-    result = solve(*args)
+    # Reinforce the registered size targets rather than scaling stones
+    # independently. B already reaches its reference dispersion.
+    settings = dict(area_weight=1.0 if style in ("A","C","D","E") else .25,
+                    curve_margin=style == "B" and not domain.equals(domain.envelope))
+    if style and n >= 2*peak:
+        settings["peak"] = largest
+    result = solve(*args, **settings)
     paths = rings(adj, n)
     if any(not Polygon(result[path]).is_valid for path in paths):
-        result = solve(*args, protect=True)
+        result = solve(*args, protect=True, **settings)
         if any(not Polygon(result[path]).is_valid for path in paths):
             raise ValueError("Folded shared graph after clearance solve")
     return result

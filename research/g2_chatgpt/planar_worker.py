@@ -29,6 +29,12 @@ def generate(folder):
     area = request["area"]
     plan = dict(net_stock_mm=[length, width], boundary_area_mm2=area,
                 piece_count=round(area * count / (x * y)))
+    scale = None
+    if request.get("layout") == "reference":
+        from stock_scale import plan_scale, audit_scale
+        scale = plan_scale(style, request["reference"], area, (length, width))
+        plan["piece_count"] = scale["piece_count"]
+        (folder/"scale-plan.json").write_text(json.dumps(scale, indent=2))
     apply_limits(plan, dict(maximum_length_mm=length, maximum_width_mm=width))
     limits = folder / "limits.json"
     limits.write_text(json.dumps(plan["stone_limits"]))
@@ -118,6 +124,7 @@ def generate(folder):
     recovered = candidate != request["seed"]
     (folder / "layout.json").write_text(json.dumps(dict(
         faces=faces, seams=seams, deviations=deviations, request=request,
+        **({"scale": audit_scale(scale, faces)} if scale else {}),
         origin=data["origin_mm"],
         **({"effective_seed": candidate, "seed_attempts": attempts}
            if recovered else {}),
