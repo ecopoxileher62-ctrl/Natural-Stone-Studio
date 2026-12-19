@@ -1,0 +1,27 @@
+{
+  "timestamp": "2026-12-19T11:25:00+08:00",
+  "session_id": "NSS-WB-20261219-G3-PARTITION",
+  "branch": "work/perf01-g3",
+  "summary": "PERF-01-G3 #95 batch 3: publish the Windows trial package as Release v0.3.0-trial, point the tag at the commit that carries it, read the uploaded asset back from GitHub and compare its bytes with the local file.",
+  "endpoint": "WorkBuddy Desktop Windows",
+  "validation": [
+    "Release v0.3.0-trial created with the asset Natural-Stone-Studio-0.3.0-trial.zip, 212525954 bytes, SHA-256 6f9b0f05895a2ab495290afe123815cd622c237f78cad36e9402138e707854f0.",
+    "The asset was downloaded again from the release URL after the upload and hashed: the remote digest 6f9b0f05895a2ab495290afe123815cd622c237f78cad36e9402138e707854f0 and the byte count 212525954 match the local file exactly. MATCH.",
+    "The tag v0.3.0-trial points at commit 59a28c26c74eb764a6999acac8cfd6dc48115dfe, which is the head of the branch that carries this release, not the default branch.",
+    "The package inside the asset is the one that passed the eight step self test with its own interpreter; the build verified itself against the frozen A-1.0 lock with 7554 files and 561237277 bytes. The self test report is archived in development/records/G3-WORKBUDDY/NANJING-PARTITION-RECOVERY-20261219/trial-package-self-test.json.",
+    "The credential used for the release is the one the git credential manager already holds for pushing this repository; no new credential was created.",
+    "This is a trial package. The construction release is not granted: production_released stays false, the visual acceptance is still the user decision, stock nesting and the XLSX and PDF exports are not done."
+  ],
+  "author_name": "WorkBuddy",
+  "task": "PERF-01-G3",
+  "issue": 95,
+  "bug_origin": "接续 PERF-01-G3-WorkBuddy-03：包已构建并通过实机自测，本批把它发布成 GitHub Release 资产，并把标签指到承载本次改动的提交，随后从远端重新下载资产逐字节核对。",
+  "base_sha": "59a28c26c74eb764a6999acac8cfd6dc48115dfe",
+  "files": [
+    "tools/publish_trial_release.py",
+    "development/updates/PERF-01-G3-WorkBuddy-04.json",
+    "CHANGELOG.md",
+    "HANDOFF.md",
+    "TASK-BOARD.md"
+  ]
+}
