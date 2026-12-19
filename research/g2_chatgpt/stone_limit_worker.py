@@ -332,6 +332,23 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
             watch.note(report.get("violations"))
         return report
 
+    original_local_violations = joint_select.local_violations
+
+    def local_violations(edges, owners, base, net):
+        # The joint search measures its candidates here, once per candidate,
+        # so this is where the search's progress can be seen. The complete
+        # report is only measured at the start and at the end.
+        result = original_local_violations(edges, owners, base, net)
+        watch = state.get("joint_budget")
+        if watch is not None:
+            watch.note(list(result.values()))
+            if os.environ.get("NSS_STALL_TRACE") == "1":
+                import sys as _sys
+                print("STALL_TRACE local best=%s age=%.0f stalled=%s n=%d" % (
+                    watch.best, time.monotonic() - watch.best_at, watch.stalled,
+                    len(result)), file=_sys.stderr, flush=True)
+        return result
+
     def report_hook(failing):
         """Report the gate progress of the joint search."""
         trace["joint_layout_gate_calls"] += 1
@@ -382,6 +399,7 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
              patch.object(regions, "score", score), \
              patch.object(field_joint, "cost", joint_cost), \
              patch.object(joint_select, "layout_report", layout_report), \
+             patch.object(joint_select, "local_violations", local_violations), \
              patch.object(joint_select, "LIMIT_GATE", limit_gate), \
              patch.object(joint_select, "REPORT_HOOK", report_hook), \
              patch.object(curve_trial, "check", check), \
