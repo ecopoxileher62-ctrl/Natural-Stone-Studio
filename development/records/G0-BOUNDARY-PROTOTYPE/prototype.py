@@ -147,12 +147,16 @@ def scaffold(domain, n, seed, style, deadline):
         _,neighbours = graph(polys)
         degree = np.bincount([i for pair in neighbours.values() for i in pair],minlength=n)
         return int(np.maximum(4-degree,0).sum()+np.maximum(degree-8,0).sum())
-    # The iterate is ranked the way the reference layout ranks it: the
-    # number of topological defects first, the area error second. A layout
-    # whose cells form a valid neighbour graph matters more than one that
-    # is slightly closer to the requested areas, because the graph is what
-    # the generator builds the seams from.
-    best=(defects(initial),float("inf"),initial)
+    # The iterates are ranked by the requested sizes first and by the
+    # topological defects second. The size spread is what the style profile
+    # asks for, and a layout that reached it must not be thrown away
+    # because its graph carries one defect: that defect is repaired by the
+    # joint search and by the seed recovery, while the size spread cannot
+    # be recovered once the solve is discarded. Among the iterates that
+    # reached the requested sizes the cleanest graph wins, which is the
+    # same choice the frozen convergence criterion makes.
+    CONVERGENCE=.002
+    candidates=[]
     for iteration in range(20):
         if monotonic() > deadline:
             raise TimeoutError('Scaffold budget')
@@ -167,9 +171,13 @@ def scaffold(domain, n, seed, style, deadline):
         # previous iteration is kept and the solve stops there.
         whole = all(p.geom_type=='Polygon' and not p.interiors for p in cells)
         if whole:
-            rank = (defects(cells),error)
-            if rank < best[:2]:
-                best = (*rank,cells)
+            # A layout is a candidate when it is whole. The requested
+            # sizes are the requirement, so a layout that reached them
+            # is a candidate even when its graph carries a defect: the
+            # defect is repaired later, while the size spread cannot be
+            # recovered once it is thrown away.
+            candidates.append((defects(cells),error,cells,
+                               bool(np.max(np.abs(actual-target))<CONVERGENCE)))
         else:
             break
         pts,adj = graph(cells)
@@ -196,11 +204,16 @@ def scaffold(domain, n, seed, style, deadline):
                 break
         else:
             break
-    # Keep the best iterate, not the last one: a damped step that only
-    # makes the error slightly worse is still accepted by the loop above,
-    # and the last iterate can be further from the target than an earlier
-    # one.
-    cells = best[2]
+    # Keep the layout that reached the requested sizes, and among those the
+    # one whose graph carries the fewest defects. A layout that never
+    # reached the target keeps the smallest area error.
+    if not candidates:
+        candidates=[(defects(initial),float('inf'),initial,False)]
+    reached=[c for c in candidates if c[3]]
+    if reached:
+        cells=min(reached,key=lambda c:(c[0],c[1]))[2]
+    else:
+        cells=min(candidates,key=lambda c:(c[1],c[0]))[2]
     if any(p.geom_type != 'Polygon' or p.interiors for p in cells):
         raise ValueError('Disconnected or holed scaffold cell')
     return [translate(scale(p,unit,unit,origin=(0,0)),x0,y0) for p in cells], unit

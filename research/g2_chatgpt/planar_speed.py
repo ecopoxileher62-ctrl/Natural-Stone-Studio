@@ -98,6 +98,7 @@ def scaffold(domain, n, seed, style, deadline, reference_layout=False):
         target = np.maximum(target, floor)
         target *= n/target.sum()
         best = (defects(initial),float("inf"),initial)
+        candidates = []
     else:
         # The legacy layout uses the same frozen G0 assignment the reference
         # layout uses: the ranked distribution gives the largest requested
@@ -113,6 +114,7 @@ def scaffold(domain, n, seed, style, deadline, reference_layout=False):
         target = np.maximum(target,floor)
         target *= n/target.sum()
         best = (defects(initial),float("inf"),initial)
+        candidates = []
     for iteration in range(20):
         if monotonic() > deadline:
             raise TimeoutError('Scaffold budget')
@@ -120,6 +122,15 @@ def scaffold(domain, n, seed, style, deadline, reference_layout=False):
         actual = np.array([p.area for p in cells])
         if min(actual) <= 1e-7:
             raise ValueError('Empty scaffold cell')
+        # A layout is a candidate when it is whole. The requested sizes are
+        # the requirement, so a layout that reached them is a candidate
+        # even when its graph carries a defect: the defect is repaired
+        # later, while the size spread cannot be recovered once the solve
+        # is thrown away.
+        if all(c.geom_type=='Polygon' and not c.interiors for c in cells):
+            candidates.append((defects(cells),
+                               float(sum((p.area-t)**2 for p,t in zip(cells,target))),
+                               cells, bool(np.max(np.abs(actual-target))<.002)))
         jac = np.eye(n)*.0001
         if reference_layout:
             if any(c.geom_type != 'Polygon' or c.interiors for c in cells):
@@ -172,14 +183,23 @@ def scaffold(domain, n, seed, style, deadline, reference_layout=False):
             whole = all(c.geom_type=='Polygon' and not c.interiors for c in trial)
             if whole and min(p.area for p in trial) > .02 and sum((p.area-t)**2 for p,t in zip(trial,target)) < sum((actual-target)**2):
                 error = sum((p.area-t)**2 for p,t in zip(trial,target))
-                rank = (defects(trial),error)
-                if rank < best[:2]:
-                    best = (*rank,trial)
+                trial_actual = np.array([p.area for p in trial])
+                candidates.append((defects(trial), float(error), trial,
+                                   bool(np.max(np.abs(trial_actual-target))<.002)))
                 weights += damping*step
                 break
         else:
             break
-    cells = best[2] if best[2] is not None else power_cells(centres,weights,normalized)
+    # Keep the layout that reached the requested sizes, and among those the
+    # one whose graph carries the fewest defects. A layout that never
+    # reached the target keeps the smallest area error.
+    reached = [c for c in candidates if c[3]]
+    if reached:
+        cells = min(reached, key=lambda c: (c[0], c[1]))[2]
+    elif candidates:
+        cells = min(candidates, key=lambda c: (c[1], c[0]))[2]
+    else:
+        cells = best[2] if best[2] is not None else power_cells(centres,weights,normalized)
     if any(p.geom_type != 'Polygon' or p.interiors for p in cells):
         raise ValueError('Disconnected or holed scaffold cell')
     return [translate(scale(p,unit,unit,origin=(0,0)),x0,y0) for p in cells], unit
