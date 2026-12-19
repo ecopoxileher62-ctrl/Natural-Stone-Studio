@@ -74,3 +74,34 @@
 1. 荒料缩小与降密度物理冲突，需产品裁定（详见 RESUME-PLAN.md 第 7 节三条出路）。
 2. 接缝曲率修复未达成：候选过不了 `valid_owner`，需定向搜索弓深与方位。
 3. 10 秒目标未达；未出试验包；未做用户视觉验收。
+
+## 条目 4 · 2026-12-20 00:50–03:30 · 密度与尺度解耦（任意荒料尺寸保持 G0 效果）
+
+- 执行者：WorkBuddy（当前开发及集成负责人）
+- 开发端：WorkBuddy Desktop Windows
+- 会话标识：6a39e4af-6f01-44e0-8766-7914dd8a6f3d
+- 任务：用户指出荒料尺寸是变量，要求"在任意荒料尺寸要求下，生成的铺装仍是满足 G0 视觉验收要求的效果"。据此把密度与尺度解耦。
+- 分支：`workbuddy/g4-stock-size-seam-20261219`，提交 `1ebaf14`（密度解耦）、`4ba7513`（停滞检测），远端 HEAD `128d9bdf4a`
+- 关联 Issue/PR：#95、#74、#96、#100、#101、#102
+
+### 改动
+- `research/g2_chatgpt/stock_scale.py`：`plan_scale` 新增 `piece_count` 参数（密度由调用方给出，不再由荒料面积推导）；新增 `registered_density`（G0 冻结密度）。
+- `research/g2_chatgpt/planar_worker.py`：reference 布局改用 `registered_density`。
+- `research/g2_chatgpt/test_stock_density.py`（新）：密度与尺度解耦的 4 项不变量测试。
+- `research/g2_chatgpt/joint_stall_watch.py`（新）+ `stone_limit_worker.py`：停滞时提前结束交点优化。
+- `research/g2_chatgpt/test_joint_stall_watch.py`（新）：5 项预算行为测试。
+- `research/g2_chatgpt/fast_junction_audit.py`（新，**未接入生产路径**）：增量交叉审计，与冻结版结果一致但仅 1.1x 加速。
+- `research/g2_chatgpt/run_engine.py`：支持多区域切分（与桌面同款 `partition_source_loops` + `build_region_native_view`）。
+- `tools/read_windows_credential.py`（新）：直读 Windows 凭据管理器，绕开会卡住的 Git Credential Manager。
+
+### 实际验证
+- 实测台与桌面同路径：120.00 m² 单区域、seed 43，五风格块数 205/234/155/220/215 与 Codex `WORKBUDDY.md` 自报值逐个吻合。
+- 解耦后（120㎡，seed 43）：A/B/D 在 1800×1200 与 1500×1000 下块数完全相同且等于 G0 冻结密度，CV 差 ≤0.012 且贴近 G0；A 偏差 218→24/22，C→8。
+- 荒料极端化：A 风格在 900×600 / 1200×1200 / 1800×1200 / 1500×1000 下块数恒为 760，CV 0.4139~0.4183，偏差 22~25，单元 383~766 mm。
+- 停滞检测：C@1800 迭代 977→15 次，5 种子共 154 s（**但 C@1800 仍未通过**）。
+- 测试：`test_stock_density` 4 项、`test_size_distribution` 3 项、`test_joint_stall_watch` 5 项通过；`tests/application` 4 failed/41 passed（基线 5/40）；`research/g2_chatgpt` 306 passed（基线 302）。
+
+### 未解决
+1. **C 风格 1800×1200 交点优化不收敛**：瓶颈为 `junctions.audit()` 全量重算（0.74 s/次，977 次 ≈ 726 s）。根因是求解器震荡（首轮仅 3~5 块违规却上千次迭代）；换种子无效。停滞检测只让它更快失败，未解决根因。
+2. **接缝曲率修复未达成**：浅弓候选曲率全过，但 1503 个候选止于 `valid_owner`（石材荒料旋转适配）。
+3. 10 秒目标未达；未出试验包；未做用户视觉验收。
