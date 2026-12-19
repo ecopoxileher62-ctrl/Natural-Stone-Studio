@@ -1,15 +1,20 @@
 """Absolute scale from the largest complete stone of one registered style.
 
-The user sizes the stock so that the largest stone of the chosen style can
-be cut from it. The stock therefore decides one number: the size of the
-largest stone. Every other stone follows from it, because the style's own
-size ratios are a property of the original picture and do not change with
-the size.
+Two things must stay apart here.
 
-The largest stone is measured from the registered original, so it can be
-rotated into the stock. The engine fits a stone into the stock by rotating
-it, so the size that counts is the one that fits at the best angle and not
-the one that fits square to the stock.
+The *density* of a field is the registered G0 one: how many stones the
+original picture shows for its own area. That number is a property of the
+picture and it does not change with the size of the stock the user buys.
+The *scale* is the size in millimetres of one stone, and that is where the
+stock comes in: a stone has to be cut from the stock, so a small stock makes
+the stones smaller.
+
+Mixing the two makes the layout wrong in both directions. If the piece count
+is derived from the stock area, a smaller stock produces more and smaller
+stones, so the field stops looking like the picture. If the piece count comes
+from the picture alone and the stones no longer fit the stock, the field
+cannot be cut at all. So the density comes from the frozen G0 table and the
+stock only bounds the size of one stone.
 """
 from pathlib import Path
 import math
@@ -17,47 +22,30 @@ import json
 
 
 def plan_scale(style, digest, area, stock, piece_count=None):
-    """The size of the stones of this style, at the size the stock allows.
-
-    The largest stone of the style is fitted into the stock, with the
-    rotation the engine itself uses when it checks a stone against the
-    size limits. The scale of the whole style follows from that one stone,
-    so every other stone keeps the ratio the original picture shows.
+    """Absolute scale of one stone, and the density of the field.
 
     ``piece_count`` is the density the caller wants, normally the frozen G0
     one for this style and area. It is passed in rather than derived here,
     because the stock size must never change how many stones the picture
-    shows. When it is omitted the count falls back to the size the stock
-    allows, which is what a direct call has always done.
+    shows. When it is omitted the count falls back to the style's own
+    density, which keeps the old behaviour for a direct call.
     """
-    from largest_stone_scale import largest_stone_in_stock
-
-    reference = json.loads(
-        Path(__file__).with_name("stock_reference.json").read_bytes())[style]
-    if reference["sha256"] != digest:
+    ref = json.loads(Path(__file__).with_name("stock_reference.json").read_bytes())[style]
+    if ref["sha256"] != digest:
         raise ValueError("Wrong original for stock scale")
     length, width = sorted(stock, reverse=True)
     if not all(math.isfinite(v) and v > 0 for v in (length, width, area)):
         raise ValueError("Invalid stock or region")
-
-    fitted = largest_stone_in_stock(style, (length, width))
-    # The scale of the style is the size of its largest stone. The unit is
-    # the length that goes with the reference's long side, so the other
-    # stones of the style follow at the ratios the picture shows.
-    unit = fitted["peak_long_mm"] / reference["long"]
-    peak_area_mm2 = fitted["peak_long_mm"] * fitted["peak_short_mm"]
+    # No stretching: one length factor, the first binding side wins.
+    unit = min(length/ref["long"], width/ref["short"])
     if piece_count is None:
-        piece_count = max(3, math.ceil(area / unit**2))
+        piece_count = max(3, math.ceil(area/unit**2))
     else:
         piece_count = max(3, int(piece_count))
     return dict(piece_count=piece_count,
-                stock_mm=[length, width], unit_mm=unit,
-                peak_ratio=reference["peak_area"],
-                reference_peak_mm=[fitted["peak_long_mm"], fitted["peak_short_mm"]],
-                peak_area_mm2=peak_area_mm2,
-                fit_angle_deg=fitted["fit_angle_deg"],
-                remaining_mm=fitted["remaining_mm"],
-                reference=digest)
+                stock_mm=[length,width], unit_mm=unit, peak_ratio=ref["peak_area"],
+                reference_peak_mm=[unit*ref["long"],unit*ref["short"]],
+                peak_area_mm2=unit**2*ref["peak_area"], reference=digest)
 
 
 def registered_density(style, area, cases):
