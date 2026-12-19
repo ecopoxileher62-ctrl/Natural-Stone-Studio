@@ -2,11 +2,19 @@
 from collections import defaultdict
 from pathlib import Path
 import json
+import shutil
 import sys
 
 from g0_execution_plan import _load_style_cases
 from stone_limit_generation import apply_limits
+from stone_limit_worker import EXECUTION_BUDGET_SECONDS, RECOVERY_BUDGET_SECONDS
 from stone_limit_worker import run
+
+# The frozen generator retries a nearby seed when a hard gate rejects the
+# requested one. Every attempt is the same engine on the same region: no
+# threshold, style profile, source entity or size limit changes. The
+# requested seed, the seed that passed and every attempt are recorded.
+SEED_RECOVERY = (1, -1, 2, -2)
 
 
 def generate(folder):
@@ -25,11 +33,51 @@ def generate(folder):
     limits = folder / "limits.json"
     limits.write_text(json.dumps(plan["stone_limits"]))
     out = folder / "actual"
-    out.mkdir()
-    if not run(folder / "source.dxf", style, request["seed"], plan["piece_count"],
-               tuple(plan["generation_net_mm"]), out, limits, desktop=True,
-               reference_layout=request.get("layout") == "reference"):
+    attempts = []
+    passed = False
+    for candidate in [request["seed"], *[request["seed"] + d for d in SEED_RECOVERY]]:
+        if out.exists():
+            shutil.rmtree(out)
+        out.mkdir()
+        recovery = candidate != request["seed"]
+        phase(folder, f"重试种子{candidate}" if recovery else "生成")
+        try:
+            ok = run(folder / "source.dxf", style, candidate, plan["piece_count"],
+                     tuple(plan["generation_net_mm"]), out, limits, desktop=True,
+                     reference_layout=request.get("layout") == "reference",
+                     budget=RECOVERY_BUDGET_SECONDS if recovery
+                     else EXECUTION_BUDGET_SECONDS)
+        except Exception as exc:
+            # A region whose partition cannot be built fails here. The next
+            # seed is a new partition of the same region, which is what the
+            # frozen generator does when a hard gate rejects a seed.
+            attempts.append({"seed": candidate, "pass": False,
+                             "error": type(exc).__name__})
+            continue
+        attempts.append({"seed": candidate, "pass": bool(ok)})
+        if ok:
+            passed = True
+            break
+    if not passed:
+        (folder / "seed-attempts.json").write_text(
+            json.dumps(attempts, ensure_ascii=False, indent=2), encoding="utf-8")
         raise ValueError("Geometry failed")
+    if candidate != request["seed"]:
+        # A recovered region says so. A region that passed on the requested
+        # seed keeps its files byte for byte, so the recorded digests of the
+        # handed-over regions stay valid.
+        (folder / "seed-attempts.json").write_text(
+            json.dumps(attempts, ensure_ascii=False, indent=2), encoding="utf-8")
+        for name in ("geometry.json", "report.json"):
+            path = out / name
+            if not path.exists():
+                continue
+            data = json.loads(path.read_bytes())
+            data["requested_seed"] = request["seed"]
+            data["effective_seed"] = candidate
+            data["seed_attempts"] = attempts
+            path.write_text(json.dumps(data, ensure_ascii=False, indent=2),
+                            encoding="utf-8")
     from shapely.geometry import LineString
     from regions import stone
 
@@ -65,9 +113,13 @@ def generate(folder):
                           grade=grade, ring=list(polygon.exterior.coords),
                           center=list(polygon.representative_point().coords[0])))
     deviations = data["joint_selection"].get("shared_seam_unresolved", [])
+    recovered = candidate != request["seed"]
     (folder / "layout.json").write_text(json.dumps(dict(
         faces=faces, seams=seams, deviations=deviations, request=request,
-        origin=data["origin_mm"], wall_spans=[
+        origin=data["origin_mm"],
+        **({"effective_seed": candidate, "seed_attempts": attempts}
+           if recovered else {}),
+        wall_spans=[
             (edge["nodes"], edge["source_interval"]) for edge in data["edges"]
             if len(edge["owners"]) == 1],
         production_released=False)), encoding="utf8")

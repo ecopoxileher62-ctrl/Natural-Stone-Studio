@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 from pathlib import Path
 from collections import OrderedDict
 import sys
@@ -27,8 +28,22 @@ LIVE = ROOT / "development/records/G0-LIVE-REGION"
 # budget instead of editing the frozen file.
 EXECUTION_BUDGET_SECONDS = 900.0
 
+# The budget of a recovery attempt. The requested seed gets the full
+# budget, because it is the seed the region was asked for. A recovery
+# seed is a different partition of the same region: it is there to find a
+# partition that can be built, and the joint search of a fresh partition
+# returns quickly when the partition is good. The recovery budget keeps
+# the whole region inside the time the caller allows.
+RECOVERY_BUDGET_SECONDS = 300.0
 
-def run(src, style, seed, count, net, out, limit_path, desktop=False, reference_layout=False):
+# The seeds a region is retried with when the requested seed is refused
+# by a hard gate. The frozen generator uses the same offsets.
+SEED_RECOVERY = (1, -1, 2, -2)
+
+
+def run(src, style, seed, count, net, out, limit_path, desktop=False,
+        reference_layout=False, budget=None):
+    budget = EXECUTION_BUDGET_SECONDS if budget is None else budget
     limits = json.loads(limit_path.read_text()) if limit_path is not None else {}
     sys.path.insert(0, str(LIVE))
     import curve_trial
@@ -69,17 +84,17 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False, reference_
 
     def partition(domain, n, seed, profile, deadline):
         stage("区域划分")
-        return original_partition(domain, n, seed, profile, max(deadline, time.monotonic() + EXECUTION_BUDGET_SECONDS))
+        return original_partition(domain, n, seed, profile, max(deadline, time.monotonic() + budget))
 
     def allocate(pts, adj, key, seed, profile, unit, net, deadline, walls=None):
         stage("分缝计算")
         if pool is not None:
             from planar_speed import allocate as parallel_allocate
             return parallel_allocate(pts, adj, key, seed, profile, unit, net,
-                                     max(deadline, time.monotonic()+EXECUTION_BUDGET_SECONDS),
+                                     max(deadline, time.monotonic()+budget),
                                      walls, limits, trace, out.parent, pool)
         return original_allocate(pts, adj, key, seed, profile, unit, net,
-                                max(deadline, time.monotonic() + EXECUTION_BUDGET_SECONDS),
+                                max(deadline, time.monotonic() + budget),
                                 walls)
 
     def select(edges, adj, curves, origin, profile, seed, unit, net, n, deadline):
@@ -108,13 +123,24 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False, reference_
         if desktop:
             from planar_joint import resolve_local
             edges, report = resolve_local(edges, adj, unit, net, n, style, limits)
+        # A partition whose seams cross each other cannot be built: the
+        # stone that owns both crossing seams has no face. The joint search
+        # repairs a layout by sliding a contact along its source curve and
+        # by re-selecting a seam shape. A crossing that no slide can reach
+        # survives both, so the search would spend its whole budget on a
+        # layout that can never pass. The guard tries the frozen seam
+        # library first and reports the partition when it is beyond
+        # repair, so the region fails at once with a clear reason and can
+        # retry with another seed instead of burning the budget.
+        from partition_guard import guard_partition
+        edges = guard_partition(edges, profile, seed, net, unit)
         if report is not None:
             result = dict(edges=edges, slides=[], summary=dict(
                 offenders=len(joint_select.plan_slides(edges, curves)), trials=0,
                 accepted=None, slides=[], violations_after=0, near=report["near"], four=report["four"]))
         else:
             result = original_selection(edges, adj, curves, origin, profile, seed, unit, net, n,
-                                        max(deadline, time.monotonic() + EXECUTION_BUDGET_SECONDS))
+                                        max(deadline, time.monotonic() + budget))
         stage("共享缝校核")
         unresolved = []
         repaired, changes = coordinate(result["edges"], style, profile, seed, net, limits, unresolved, pool=pool, desktop=desktop)
@@ -337,8 +363,61 @@ def main():
     parser.add_argument("--net", nargs=2, type=float, required=True)
     parser.add_argument("--limits", type=Path)
     args = parser.parse_args()
-    return 0 if run(args.src, args.style, args.seed, args.count, tuple(args.net),
-                    args.out, args.limits) else 2
+    return _generate_with_recovery(args)
+
+
+def _generate_with_recovery(args):
+    """Run the generator, and retry a nearby seed when a hard gate refuses it.
+
+    Every attempt is the same engine on the same input: no threshold, no
+    style profile, no source entity and no size limit changes. The frozen
+    generator uses the same rule, and the G1 result contract already
+    carries the requested seed, the seed that passed and every attempt.
+
+    A region whose partition is broken cannot be built with any seam
+    shape, so the region is reported at once instead of running the joint
+    search on a layout that can never pass.
+    """
+    attempts = []
+    out = args.out
+    for candidate in [args.seed, *[args.seed + d for d in SEED_RECOVERY]]:
+        recovery = candidate != args.seed
+        out.mkdir(parents=True, exist_ok=True)
+        for item in sorted(out.iterdir()):
+            if item.is_file():
+                item.unlink()
+            else:
+                shutil.rmtree(item, ignore_errors=True)
+        try:
+            ok = run(args.src, args.style, candidate, args.count,
+                     tuple(args.net), out, args.limits,
+                     budget=RECOVERY_BUDGET_SECONDS if recovery
+                     else EXECUTION_BUDGET_SECONDS)
+        except Exception as exc:
+            attempts.append({"seed": candidate, "returncode": 2, "pass": False,
+                             "error": type(exc).__name__})
+            continue
+        attempts.append({"seed": candidate, "returncode": 0 if ok else 1,
+                         "pass": bool(ok)})
+        if ok:
+            if recovery:
+                for name in ("geometry.json", "report.json"):
+                    path = out / name
+                    if not path.exists():
+                        continue
+                    data = json.loads(path.read_text(encoding="utf-8"))
+                    data["requested_seed"] = args.seed
+                    data["effective_seed"] = candidate
+                    data["seed_attempts"] = attempts
+                    path.write_text(json.dumps(data, ensure_ascii=False, indent=2),
+                                    encoding="utf-8")
+            (out / "seed-attempts.json").write_text(
+                json.dumps(attempts, ensure_ascii=False, indent=2), encoding="utf-8")
+            return 0
+    (out / "seed-attempts.json").write_text(
+        json.dumps(attempts, ensure_ascii=False, indent=2), encoding="utf-8")
+    return 2
+
 
 if __name__ == "__main__":
     sys.exit(main())

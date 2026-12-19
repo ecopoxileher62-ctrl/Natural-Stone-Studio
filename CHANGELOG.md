@@ -1,3 +1,17 @@
+## 2026-12-19 · #95 南京失败区根因（分区自交）与种子恢复 · G5 编号大样与统计
+
+WorkBuddy / WorkBuddy Desktop Windows / NSS-WB-20261219-G3-PARTITION，分支 work/perf01-g3，基线 2b69721。**南京原图 25 区由 17 通过 → 24 通过**（`application/verify_field.py` 真实实跑，A43/1800×1200/密拼）。分区自交的 6 个区（8/11/12/13/15/24）与 6 区全部转为通过；只剩 14 区，其原图左侧有一段平均宽约 80 mm 的尖刺楔形，盖住它的石块有效宽恒在 80 mm（低于 200 mm 下限），合并到三方后长宽比 6.39 仍超 2.6 —— 是原图轮廓性质，需设计侧改边界或核心裁定。
+
+**根因**：上一步留下的 8 个失败区里有 6 个是同一类 —— **分区节点图非平面**（两条内部缝互相穿过 → 拥有它们的那块石没有闭合面 → `Open or intersecting stone`）。新增 `research/g2_chatgpt/partition_probe.py` 在分缝之后、交点优化之前截停，用**直线节点图交叉**判定，25 s/种子。交点优化的两个杠杆都够不着：可滑动接点的判据与冻结 `plan_slides` 逐条一致，而**每个区至少有一对交叉缝的四个端点全是内部节点**；变体库穷举 12 对 × 25 组合，**干净组合 0/25**。
+
+**修法**：(1) 新增 `research/g2_chatgpt/partition_guard.py` —— 先用冻结变体库尝试重选修复（要求交叉消失、不产生新交叉、涉及石材全部过整门），仍不可修且无可滑动接点时判「分区坏了」并**快速失败**（约 13 s），不再烧 900 s 预算；桌面路径与应用真实生成路径都生效。(2) **种子恢复**（冻结 G0 自带机制，非新发明）：请求种子不过硬门时依次试 `seed, seed±1, seed±2`，每次都是同一引擎、同一区域、同一阈值，记录 `requested_seed`/`effective_seed`/`seed_attempts`。**首次即通过的区域输出逐字节不变**：1 区 `layout.json` SHA-256 与 `field-handoff.json` 登记值相同。6 区原「9 边石块 + 长宽比 2.801」是**种子相关**的，换分区即消失。
+
+**G1 契约本来就有恢复字段**（`seed_execution`：requested/effective/attempts，尝试 ≥ 2 时 schema 强制 `recovery_policy_id`），所以应用真实生成路径（A3）也拿到恢复：`managed_g0_generation_runtime` 的绑定检查改读结果里的请求/生效种子，策略 id `g2-managed-seed-recovery-v1`。
+
+**G5**：A5 两页从占位页变成真实页面 —— 「07 编号与大样」与「08 统计与导出」。数据源是引擎真实结果：轮廓环由缝引用重建，**重建面积与引擎存档逐块零差**；「相同轮廓 + 加工签名」合并规则（轮廓规范化后取摘要，签名含荒料/厚度/锯缝/留边）；施工图 DXF 用 0A/OF/0F 契约图层，编号、大样、统计三件互相一致。
+
+测试 `tests/application` 43 项 OK（skipped=1）；新增 `test_partition_guard` 8 项 PASS；引擎侧测试全 PASS；`verify_governance.py` PASS。证据 `development/records/G3-WORKBUDDY/NANJING-PARTITION-RECOVERY-20261219` 与 `development/records/G5-WORKBUDDY/G5-01-NUMBERING-DETAIL-STATISTICS-20261219`。**未改冻结文件、未改任何几何阈值、未改生成门、未改 `production_released=false`，施工放行结论不变。**
+
 ## PERF-01 · 深度优化与曲线导出
 
 2026-12-18 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · #95 Draft PR #96 chatgpt/perf01-baseline-instrumentation。用户指定交接 WorkBuddy。Codex 停止开发并释放专项源码写入权，WorkBuddy 为下一位唯一写入人，待登记。基线 cff789a，未发布检查点。先读 development/records/PERF-01/WORKBUDDY.md 和 field-handoff.json，先复现南京 4、6 区，再按 G3、G4、G5、G6 顺序推进。 证据 development/records/PERF-01。已交接，未作施工放行。

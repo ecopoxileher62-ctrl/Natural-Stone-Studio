@@ -113,7 +113,7 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False):
             with subprocess.Popen([str(python), str(engine / "planar_worker.py"), str(folder)],
                                   stdout=log, stderr=subprocess.STDOUT,
                                   creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)) as result:
-                deadline = time.monotonic() + 1020
+                deadline = time.monotonic() + 2300
                 phases = folder / "phases.log"
                 previous = None
                 try:
@@ -146,14 +146,19 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False):
                             result.kill()
         if result.returncode:
             report = folder / "actual/report.json"
+            attempts = folder / "seed-attempts.json"
+            tried = ""
+            if attempts.exists():
+                rows = json.loads(attempts.read_bytes())
+                tried = "已尝试种子 " + "、".join(str(row["seed"]) for row in rows) + "，"
             if report.exists():
                 data = json.loads(report.read_bytes())
                 issues = data.get("violations", [])
                 nodes = data.get("junctions", {})
-                raise ValueError(f"区域 {index} 未通过检查，石材异常 {len(issues)} 块，"
+                raise ValueError(f"区域 {index} 未通过检查，{tried}石材异常 {len(issues)} 块，"
                                  f"近四岔 {len(nodes.get('near', []))} 处，"
                                  f"交叉 {len(nodes.get('intersections', []))} 处。请调整尺寸或边界。")
-            raise ValueError(f"区域 {index} 生成失败，请检查边界和荒料尺寸。上版已保留。")
+            raise ValueError(f"区域 {index} 生成失败，{tried}请检查边界和荒料尺寸。上版已保留。")
         layouts.append(json.loads((folder / "layout.json").read_bytes()))
     return layouts
 
