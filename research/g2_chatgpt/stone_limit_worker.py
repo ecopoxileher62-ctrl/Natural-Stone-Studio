@@ -176,8 +176,7 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
 
     with patch.object(curve_trial, "partition", partition), \
             patch.object(curve_trial, "allocate", allocate), \
-            patch.object(curve_trial, "joint_selection", select), \
-            patch.object(curve_trial, "solve_joint", stalled_solve_joint):
+            patch.object(curve_trial, "joint_selection", select):
         if not limits:
             # No process defaults or extra size scoring for an unconfigured job.
             report = curve_trial.generate(src, style, seed, count, net, out)
@@ -241,6 +240,10 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
         frozen gate set still decides every candidate.
         """
         watch = state.get("joint_budget")
+        if os.environ.get("NSS_STALL_TRACE") == "1":
+            import sys as _sys
+            print("STALL_TRACE solve_joint watch=%r budget=%r" % (watch, budget),
+                  file=_sys.stderr, flush=True)
         if watch is None:
             return original_solve_joint(edges, adj, curves, origin, profile,
                                          seed, unit, net, n, budget)
@@ -382,7 +385,8 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
              patch.object(joint_select, "LIMIT_GATE", limit_gate), \
              patch.object(joint_select, "REPORT_HOOK", report_hook), \
              patch.object(curve_trial, "check", check), \
-             patch.object(curve_trial, "readback", readback):
+             patch.object(curve_trial, "readback", readback), \
+             patch.object(curve_trial, "solve_joint", stalled_solve_joint):
             report = curve_trial.generate(src, style, seed, count, net, out)
             produced = state.get("stone_count")
             if produced and produced != count:
