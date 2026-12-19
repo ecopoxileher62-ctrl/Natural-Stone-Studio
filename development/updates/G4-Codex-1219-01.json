@@ -1,0 +1,28 @@
+{
+  "evidence": "development/records/G4-CODEX/STYLE-1219",
+  "validation": [
+    "五风格 G0 布局加速前后逐点、归属及目标面积一致，120㎡ E 与孔洞测试通过；7 项生成回归通过，应用 43 项含 1 跳过，治理检查通过。未作视觉或施工放行。"
+  ],
+  "summary": "G4 #95 复用 G0 面积与方向分布，修复大场地共享图超边、三角板及折返",
+  "task": "G4",
+  "timestamp": "2026-12-19T21:49:23.6317109+08:00",
+  "files": [
+    "application/build_windows_trial.py",
+    "development/records/G4-CODEX/STYLE-1219/governance.log",
+    "development/records/G4-CODEX/STYLE-1219/tests.log",
+    "development/records/G4-CODEX/STYLE-1219/ui.log",
+    "research/g2_chatgpt/planar_speed.py",
+    "research/g2_chatgpt/planar_worker.py",
+    "research/g2_chatgpt/reference_partition.py",
+    "research/g2_chatgpt/stone_limit_worker.py",
+    "research/g2_chatgpt/test_reference_partition.py",
+    "development/updates/G4-Codex-1219-01.json"
+  ],
+  "session_id": "01a28436-2ed9-7bc3-9884-557d52154e99",
+  "endpoint": "Codex Desktop Windows",
+  "branch": "codex/g4-style-1219",
+  "bug_origin": "用户反馈 v0.3.0-trial 五风格雷同、大小比例失真 #74 #95，关联 #96",
+  "base_sha": "0bd914b6d9cefa010b7fd7f7930c024de5495f08",
+  "author_name": "Codex",
+  "issue": 95
+}

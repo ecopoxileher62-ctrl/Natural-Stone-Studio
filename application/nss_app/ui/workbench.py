@@ -194,17 +194,8 @@ class Workbench(QMainWindow):
         for i in (1, 2):
             joint.model().item(i).setEnabled(False)
         left.addWidget(joint)
-        for text, options in [("石材尺度", ["标准", "偏小", "偏大"])]:
-            combo = QComboBox()
-            combo.addItems([opt + "（暂不可调）" for opt in options])
-            combo.setEnabled(False)
-            row(left, QLabel(text), combo)
-        # The size distribution follows the registered original (G0). The
-        # legacy layout path now uses the same frozen distribution, so a
-        # second choice would not offer a second distribution; the legacy
-        # code path stays in the repository, the application always asks
-        # for the G0 one.
-        row(left, QLabel("大小分布"), QLabel("按原图分布（G0）"))
+        row(left, QLabel("石材尺度"), QLabel("按荒料极限等比换算"))
+        row(left, QLabel("大小分布"), QLabel("按所选原图最大完整板"))
         row(left, button("保存方案", self.save_preset), button("加载方案", self.load_preset))
         self.mutations.extend(panel.findChildren(QPushButton))
         self.mutations.extend([self.region, *self.cards.values(), *self.sizes])
@@ -507,6 +498,21 @@ class Workbench(QMainWindow):
             issue = next(item["deviations"][0] for item in self.layouts if item["deviations"])
             x, y = issue.get("start_mm", [0, 0])
             summary += f"  ·  首处局部坐标 ({x:.0f}, {y:.0f}) mm，可导出，请自行确认"
+        scale_notes = []
+        for i, layout in enumerate(self.layouts, 1):
+            scale = layout.get("scale")
+            if not scale:
+                continue
+            length, width = scale["stock_mm"]
+            x, y = scale["envelope_mm"]
+            scale_notes.append(
+                f"区域 {i}  最大板 {scale['largest']}  旋转后包络 {x:.1f}×{y:.1f} mm"
+                f"  荒料 {length:g}×{width:g} mm  限制边余量 {scale['remaining_mm']:.1f} mm")
+        self.result.setToolTip("\n".join(scale_notes))
+        if scale_notes and len(self.layouts) == 1:
+            scale = self.layouts[0]["scale"]
+            x, y = scale["envelope_mm"]
+            summary = f"最大板 {x:.0f}×{y:.0f} mm  ·  " + summary
         self.result.setText(summary if count else "CAD 工作区")
 
     def export_file(self):

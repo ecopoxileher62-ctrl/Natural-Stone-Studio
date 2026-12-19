@@ -1,0 +1,51 @@
+unittest.case.FunctionTestCase (run_isolated) ... FAIL
+
+======================================================================
+FAIL: unittest.case.FunctionTestCase (run_isolated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\文档\ChatGPT\碎拼软件开发\g3-83\research\g2_chatgpt\test_planar_speed.py", line 22, in run_isolated
+    raise AssertionError(result.stdout + result.stderr)
+AssertionError: test_complete_scores_and_seam_measurements (__main__.EquivalenceTests.test_complete_scores_and_seam_measurements) ... E:\文档\ChatGPT\碎拼软件开发\g3-83\development\records\NSS-NATURAL-SEAM-QUALITY-001\seam_quality.py:124: DeprecationWarning: Arrays of 2-dimensional vectors are deprecated. Use arrays of 3-dimensional vectors instead. (deprecated in NumPy 2.0)
+  drift = abs(float(np.cross(p[k + 1] - reference, direction)))
+ok
+test_fit_all_fields (__main__.EquivalenceTests.test_fit_all_fields) ... ok
+test_full_scaffold (__main__.EquivalenceTests.test_full_scaffold) ... FAIL
+test_power_clip_order (__main__.EquivalenceTests.test_power_clip_order) ... ok
+
+======================================================================
+FAIL: test_full_scaffold (__main__.EquivalenceTests.test_full_scaffold)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\文档\ChatGPT\碎拼软件开发\g3-83\research\g2_chatgpt\test_planar_speed.py", line 89, in test_full_scaffold
+    np.testing.assert_array_equal(regions.optimize(*params),fast.optimize(*params))
+  File "E:\文档\ChatGPT\碎拼软件开发\perf01fast\runtime\Lib\site-packages\numpy\_utils\__init__.py", line 86, in wrapper
+    return fun(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "E:\文档\ChatGPT\碎拼软件开发\perf01fast\runtime\Lib\site-packages\numpy\testing\_private\utils.py", line 1057, in assert_array_equal
+    assert_array_compare(operator.__eq__, actual, desired, err_msg=err_msg,
+  File "E:\文档\ChatGPT\碎拼软件开发\perf01fast\runtime\Lib\site-packages\numpy\testing\_private\utils.py", line 921, in assert_array_compare
+    raise AssertionError(msg)
+AssertionError: 
+Arrays are not equal
+
+Mismatched elements: 127 / 156 (81.4%)
+Max absolute difference among violations: 1.16993306e-07
+Max relative difference among violations: 3.19600497e-10
+ ACTUAL: array([[2175.664755,    0.      ],
+       [1777.269644,    0.      ],
+       [   0.      , 1604.682659],...
+ DESIRED: array([[2175.664755,    0.      ],
+       [1777.269644,    0.      ],
+       [   0.      , 1604.682659],...
+
+----------------------------------------------------------------------
+Ran 4 tests in 7.590s
+
+FAILED (failures=1)
+
+
+----------------------------------------------------------------------
+Ran 1 test in 8.137s
+
+FAILED (failures=1)

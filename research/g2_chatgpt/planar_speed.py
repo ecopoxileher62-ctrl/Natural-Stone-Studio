@@ -481,7 +481,7 @@ def allocate(pts,adj,key,seed,style,unit,net,deadline,walls, limits, trace, fold
 
 
 # Frozen slide.optimize with a sparse clearance neighborhood.
-def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None):
+def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=False, area_weight=.25, curve_margin=False, peak=None):
     from slide import minimize, rings
     from scipy.spatial import cKDTree
     base=pts/unit
@@ -549,10 +549,31 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None):
     angles=np.arange(72)*np.pi/72
     axes=np.array([np.cos(angles),np.sin(angles)])
     ix=np.arange(n)
+    if protect:
+        # Re-solve a folded network from its valid starting graph. A
+        # distance alone cannot distinguish reversed endpoints.
+        start, end = np.array([edge for edge, pair in adj.items() if len(pair)==2]).T
+        directions = base[end]-base[start]
+        directions /= np.linalg.norm(directions, axis=1)[:, None]
+
+    # Curved walls are split into short chords. Reserve shoulder room
+    # on the affected owners before projection to the native arcs.
+    width_goal = None
+    if curve_margin:
+        wall_count = np.bincount([pair[0] for pair in adj.values() if len(pair)==1], minlength=n)
+        width_goal = np.where(wall_count >= 3, 265., 229.)/unit
+
     def loss(x):
         p=unpack(x)
         g=p-base
         val=.5*np.sum(g*g)
+        if protect:
+            reach = np.sum((p[end]-p[start])*directions, axis=1)
+            short = np.minimum(0., reach-.22)
+            val += 240*short@short
+            force = 480*short[:, None]*directions
+            np.add.at(g, end, force)
+            np.add.at(g, start, -force)
         # Zero-contribution pairs are outside both cutoffs. Preserve the
         # full dot product shape and original accumulation order.
         pairs = cKDTree(p).query_pairs(float(limits.max())+1e-8, output_type='ndarray')
@@ -588,13 +609,28 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None):
         # Leave real room for shoulder curvature before allocating every seam.
         wide=np.maximum(0,spans[ix,narrow]-(net[1]-30)/unit)
         long=np.maximum(0,spans[ix,across]-(net[0]-35)/unit)
-        thin=np.minimum(0,area-length*229/unit)
+        thin=np.minimum(0,area-(length*229/unit if width_goal is None else length*width_goal))
         aspect=np.maximum(0,length**2-2.22*area)
         gap=area-target
-        val+=np.sum(30*wide**2+20*long**2+25*thin**2+2*aspect**2+.25*gap**2)
-        da=50*thin-8.88*aspect+.5*gap
+        val+=np.sum(30*wide**2+20*long**2+25*thin**2+2*aspect**2+area_weight*gap**2)
+        da=50*thin-8.88*aspect+2*area_weight*gap
+        if peak is not None:
+            # Move shared nodes, never scale an isolated face. Target the
+            # binding side at the best rotation while retaining shoulder
+            # room for the curve pass. Continuous fit remains authoritative.
+            slack = spans[peak] - net[0]/unit
+            cross = np.roll(spans[peak], 36) - net[1]/unit
+            angle = int(np.argmin(np.maximum(slack, cross)))
+            axis = angle if slack[angle] >= cross[angle] else (angle+36)%72
+            reach = max(slack[angle], cross[angle]) + 3/unit
+            z = support[peak,:,axis]
+            val += 90*reach**2 + 8*gap[peak]**2
+            da[peak] += 16*gap[peak]
+            force = 180*reach*axes[:,axis]
+            g[ids[peak,z.argmax()]] += force
+            g[ids[peak,z.argmin()]] -= force
         np.add.at(g,mid,.5*np.stack([r[:,1]-l[:,1],l[:,0]-r[:,0]],1)*da[face,None])
-        for direction,force in [(narrow,60*wide),(across,40*long),(major,8*aspect*length-50*thin*229/unit)]:
+        for direction,force in [(narrow,60*wide),(across,40*long),(major,8*aspect*length-(50*thin*229/unit if width_goal is None else 50*thin*width_goal))]:
             z=support[ix,:,direction]
             direction_grad=axes[:,direction].T*force[:,None]
             np.add.at(g,ids[ix,z.argmax(1)],direction_grad)
@@ -837,3 +873,34 @@ def install_seam_math():
 
     rule._dedupe = dedupe
     rule.curvature_stats = curvature
+
+
+def frozen_search_task(task):
+    """Score only the two incident rings and their partners in a pool process."""
+    from unittest.mock import patch
+    import field_joint
+    from field_sample import GRADER
+    from stone_limit_generation import candidate_penalty
+    edges, idx, profile, seed, net, limits = task
+    original = field_joint.cost
+    cache = {}
+
+    def cost(lines):
+        key = tuple(line.wkb for line in lines)
+        if key not in cache:
+            cache[key] = original(lines) + candidate_penalty(
+                lines, limits, net, grader=GRADER, stock_fit=batched_fit)
+        return cache[key]
+
+    with patch.object(field_joint, 'exact_stock_fit', batched_fit), patch.object(field_joint, 'cost', cost):
+        chosen, accepted, truncated = reselect_seams(
+            edges, profile, seed, focus=set(edges[idx]["owners"]), sweeps=2, budget=8.)
+    return chosen[idx] if accepted else None, truncated
+
+
+def local_search_input(edges, incident, idx):
+    """Keep all original ordering and every edge read by the focused search."""
+    first = {j for i in edges[idx]["owners"] for j in incident[i]}
+    partners = {i for j in first for i in edges[j]["owners"]}
+    indices = sorted({j for i in partners for j in incident[i]})
+    return [edges[j] for j in indices], indices.index(idx)

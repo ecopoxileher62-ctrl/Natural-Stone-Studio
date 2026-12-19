@@ -65,7 +65,11 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
         if reference_layout:
             from functools import partial
             regions.scaffold = partial(planar_speed.scaffold, reference_layout=True)
-        curve_trial.optimize = planar_speed.optimize
+        if reference_layout:
+            from reference_partition import optimize as reference_optimize
+            curve_trial.optimize = partial(reference_optimize, style=style if "maximum_area_mm2" not in limits else None)
+        else:
+            curve_trial.optimize = planar_speed.optimize
     pool = None
     original_selection = curve_trial.joint_selection
     # Shared between the joint selection and the final check: a merge of
@@ -84,7 +88,11 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
 
     def partition(domain, n, seed, profile, deadline):
         stage("区域划分")
-        return original_partition(domain, n, seed, profile, max(deadline, time.monotonic() + budget))
+        deadline = max(deadline, time.monotonic() + budget)
+        if desktop and reference_layout:
+            from reference_partition import partition as reference_partition
+            return reference_partition(domain, n, seed, profile, deadline, original_partition)
+        return original_partition(domain, n, seed, profile, deadline)
 
     def allocate(pts, adj, key, seed, profile, unit, net, deadline, walls=None):
         stage("分缝计算")
@@ -139,11 +147,19 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
                 offenders=len(joint_select.plan_slides(edges, curves)), trials=0,
                 accepted=None, slides=[], violations_after=0, near=report["near"], four=report["four"]))
         else:
-            result = original_selection(edges, adj, curves, origin, profile, seed, unit, net, n,
-                                        max(deadline, time.monotonic() + budget))
+            from contextlib import nullcontext
+            plan = nullcontext()
+            if desktop and reference_layout and style == "B":
+                from planar_joint import contact_plan
+                failing = set(joint_select.gate_violations(edges, range(n), net))
+                plan = patch.object(joint_select, "plan_slides",
+                                    partial(contact_plan, failing=failing, original=joint_select.plan_slides))
+            with plan:
+                result = original_selection(edges, adj, curves, origin, profile, seed, unit, net, n,
+                                            max(deadline, time.monotonic() + budget))
         stage("共享缝校核")
         unresolved = []
-        repaired, changes = coordinate(result["edges"], style, profile, seed, net, limits, unresolved, pool=pool, desktop=desktop)
+        repaired, changes = coordinate(result["edges"], style, profile, seed, net, limits, unresolved, pool=pool, desktop=desktop, progress=stage if desktop else None)
         result["edges"] = repaired
         result["summary"]["shared_seam_changes"] = changes
         result["summary"]["shared_seam_unresolved"] = unresolved

@@ -165,7 +165,7 @@ def _owner_is_valid(lines, incident, owner, limits, net):
 
 
 def _frozen_reselect(edges, lines, incident, idx, edge, profile, seed, rules,
-                      style, net, limits):
+                      style, net, limits, future=None):
     """Ask the frozen generator's own seam library to re-select the two stones.
 
     ``joint_select.reselect_seams`` is the frozen engine's own remedy for a
@@ -179,11 +179,11 @@ def _frozen_reselect(edges, lines, incident, idx, edge, profile, seed, rules,
     import seam_quality
     from joint_select import reselect_seams
 
-    chosen, accepted, _ = reselect_seams(
-        edges, profile, seed, focus=set(edge["owners"]), sweeps=2, budget=8.0)
-    if not accepted:
-        return None
-    candidate = chosen.get(idx)
+    candidate, truncated = future.result() if future is not None else (None, True)
+    if truncated:
+        chosen, accepted, _ = reselect_seams(
+            edges, profile, seed, focus=set(edge["owners"]), sweeps=2, budget=8.0)
+        candidate = chosen.get(idx) if accepted else None
     if candidate is None:
         return None
     points = np.array(candidate, dtype=float, copy=True)
@@ -202,7 +202,7 @@ def _frozen_reselect(edges, lines, incident, idx, edge, profile, seed, rules,
     return points.tolist()
 
 
-def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, pool=None, desktop=False):
+def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, pool=None, desktop=False, progress=None):
     """Select once per shared edge. Keep both endpoints and all wall spans exact.
 
     This is called in the isolated native worker. Locked geometry modules
@@ -234,17 +234,43 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, poo
         from planar_speed import measure_seam
         tasks = ((edge["points"], rules, style) for edge in edges if len(edge["owners"]) == 2)
         original_metrics = pool.map(measure_seam, tasks, chunksize=16)
+    pending = {}
+    if pool is not None and desktop:
+        from planar_speed import frozen_search_task, local_search_input
+        metrics = {i: next(original_metrics) for i,e in enumerate(edges) if len(e["owners"]) == 2}
+        todo = iter(i for i,m in metrics.items() if not m["passed"])
+        # Frozen fallback reads original edges only. Start a bounded
+        # window on large boards, then validate in order on current lines.
+        if sum(not m["passed"] for m in metrics.values()) >= 100:
+            def refill():
+                while len(pending) < 12:
+                    j = next(todo, None)
+                    if j is None:
+                        break
+                    subset, local = local_search_input(edges, incident, j)
+                    pending[j] = pool.submit(frozen_search_task,
+                        (subset, local, profile, seed, net, limits))
+            refill()
+        original_metrics = iter(metrics.values())
     output = list(edges)
     changes = []
     unresolved = [] if unresolved is None else unresolved
+    total = sum(len(e["owners"]) == 2 for e in edges)
+    done = 0
     for idx, edge in enumerate(edges):
         if len(edge["owners"]) != 2:
             continue
+        if progress and done % 32 == 0:
+            progress(f"共享缝校核（{done}/{total}）")
+        done += 1
         original = edge["points"]
         before = (next(original_metrics) if original_metrics is not None
                   else seam_quality.seam_metrics(original, rules, style))
         if before["passed"]:
             continue
+        future = pending.pop(idx, None)
+        if future is not None:
+            refill()
         if edge.get("source_interval") is not None:
             raise ValueError("Cannot modify a native wall as an interior seam")
         def fallback():
@@ -255,8 +281,8 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, poo
 
         choices = chain(redistributed(original, before["straight_run"]), fallback())
         if desktop:
-            from planar_joint import shoulders
-            choices = chain(choices, shoulders(original, rules))
+            from planar_joint import shoulders, profile_arcs
+            choices = chain(choices, shoulders(original, rules), profile_arcs(original, rules))
         rejected = defaultdict(int)
         repaired = None
         for attempt, item in enumerate(choices, 1):
@@ -280,7 +306,7 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, poo
             # Second chance with the frozen generator's own seam library.
             candidate = _frozen_reselect(
                 edges, lines, incident, idx, edge, profile, seed, rules, style,
-                net, limits)
+                net, limits, future)
             if candidate is not None:
                 repaired = candidate
                 changes.append({"edge": idx, "owners": edge["owners"], "start": original[0],
@@ -305,5 +331,9 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, poo
                     ),
                 })
                 continue
+        if future is not None:
+            future.cancel()
         output[idx] = dict(edge, points=repaired)
+    if progress:
+        progress(f"共享缝校核（{done}/{total}）")
     return output, changes

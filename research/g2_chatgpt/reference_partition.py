@@ -1,0 +1,205 @@
+"""Restore the locked G0 layout inputs in the live CAD worker."""
+from unittest.mock import patch
+
+import numpy as np
+from shapely.geometry import Polygon
+
+
+def rectangle_cells(centres, power, size):
+    """G0 clip order, with the same conservative distance bound as power_cells."""
+    from field_generator import clip
+    w, h = size
+    planes = ((centres**2).sum(axis=1)-power)/2
+    maximum = max(power)
+    guard = 1e-7 * max(1., w, h, np.sqrt(abs(maximum)))
+    result = []
+    for i, (x, y) in enumerate(centres):
+        poly = [(0., 0.), (w, 0.), (w, h), (0., h)]
+        distances = ((centres-centres[i])**2).sum(axis=1)
+        for k, j in enumerate(np.argsort(distances)[1:]):
+            if not poly:
+                break
+            if k and k % 8 == 0:
+                r = max(np.hypot(a-x, b-y) for a, b in poly)
+                if np.sqrt(distances[j]) > r + np.sqrt(r*r + (maximum-power[i])) + guard:
+                    break
+            dx, dy = centres[j]-centres[i]
+            poly = clip(poly, float(dx), float(dy), float(planes[j]-planes[i]))
+        result.append(Polygon(poly))
+    return result
+
+
+def partition(domain, n, seed, profile, deadline, live):
+    import field_generator as field
+    from field_balance import constrain
+    x, y, w, h = domain.bounds
+    unit = np.sqrt(domain.area/n)
+    # Only a four-segment, axis-aligned rectangle can use the G0 side locks.
+    # Extra wall vertices have CAD identities even when they are collinear.
+    if (x == y == 0 and not domain.interiors and len(domain.exterior.coords) == 5
+            and domain.equals(domain.envelope) and min(w, h) > .32*1.105*unit):
+        balance = field.balance
+
+        def guarded_balance(centres, power, goal, size, iterations):
+            try:
+                return balance(centres, power, goal, size, iterations)
+            except ValueError as error:
+                if str(error) != 'empty region in capacity solve' or not np.any(power):
+                    raise
+                # Recentring can make yesterday's weights collapse a small
+                # B cell. Restart this solve, retaining sites, areas and seed.
+                return balance(centres, np.zeros_like(power), goal, size, iterations)
+
+        with patch.object(field, 'cells', rectangle_cells), patch.object(field, 'balance', guarded_balance):
+            pts, adj, target = field.layout(w, h, n, profile, np.random.default_rng(seed))
+        pts, adj = balance_degrees(pts, adj, unit, n)
+        fitted = field.adjust(pts.copy(), adj, w, h, unit, profile)
+        pts = preserve_rings(pts, fitted, adj, n)
+        pts, _ = constrain(pts, adj, w, h, target, unit)
+        return pts, adj, target*unit**2, unit, 'g0-rectangle'
+
+    pts, adj, areas, unit, route = live(domain, n, seed, profile, deadline)
+    pts, adj = balance_degrees(pts, adj, unit, n)
+    # A relaxed partition has the right topology but its measured areas
+    # are not the requested sizes. Preserve owner rank, recover G0 quantiles.
+    target = np.empty(n)
+    target[np.argsort(areas, kind='stable')] = field.quantiles(
+        profile['area_quantiles'], np.linspace(.065, .955, n))
+    target *= domain.area/target.sum()
+    # Retain every wall/hole contact exactly for native binding and projection.
+    fixed = sorted({v for edge, owners in adj.items() if len(owners) == 1 for v in edge})
+    adjusted = field.adjust(pts.copy(), adj, w, h, unit, profile)
+    adjusted[fixed] = pts[fixed]
+    return preserve_rings(pts, adjusted, adj, n), adj, target, unit, 'g0-'+route
+
+def balance_degrees(pts, adj, unit, n):
+    """T1 exchanges on the shared graph, before any curve is sampled.
+
+    Two triple points exchange neighbours. Each exchange strictly reduces
+    the number of extra sides or triangular cells rejected by regions.check. Check all four
+    resulting rings together and never exchange an edge touching a CAD wall.
+    """
+    from collections import Counter, defaultdict
+    from field_balance import rings
+    # At larger scales eight geometric sides leave no room for a
+    # curved seam's additional effective corner. Prefer seven where
+    # a legal exchange exists, without changing the final gate.
+    preferred = 7 if unit > 4*140 else 8
+    while True:
+        degree = Counter(i for pair in adj.values() for i in pair)
+        incident = defaultdict(list)
+        for edge in adj:
+            for v in edge:
+                incident[v].append(edge)
+        choices = []
+        for (a, b), pair in adj.items():
+            if len(pair) != 2 or min(degree[i] for i in pair) <= 4:
+                continue
+            arms = [incident[a], incident[b]]
+            if any(len(row) != 3 or any(len(adj[e]) != 2 for e in row) for row in arms):
+                continue
+            ends = [set(i for e in row for i in adj[e]).difference(pair) for row in arms]
+            if any(len(s) != 1 for s in ends):
+                continue
+            new = [s.pop() for s in ends]
+            triangles = sum(degree[i] == 3 for i in new)
+            limit = 8 if triangles else preferred
+            if new[0] == new[1] or max(degree[i] for i in new) >= limit:
+                continue
+            gain = sum(degree[i] > preferred for i in pair) + 2*triangles
+            if gain:
+                choices.append((-gain, np.linalg.norm(pts[b]-pts[a]), a, b, new))
+        if not choices:
+            return pts, adj
+        for _, length, a, b, new in sorted(choices):
+            if any(set(new) == set(pair) for pair in adj.values()):
+                continue
+            left, right = adj[a, b]
+            # Attach the left owner's arms to a, and the right owner's to b.
+            replacements = {}
+            for v, i, dest in ((a, right, b), (b, left, a)):
+                edge = next(e for e in incident[v] if e != (a, b) and i in adj[e])
+                replacements[edge] = tuple(dest if k == v else k for k in edge)
+            trial = {replacements.get(e, e): new if e == (a, b) else pair
+                     for e, pair in adj.items()}
+            if len({tuple(sorted(e)) for e in trial}) != len(adj):
+                continue
+            centre = (pts[a]+pts[b])/2
+            axis = np.array([pts[a,1]-pts[b,1], pts[b,0]-pts[a,0]])/length
+            arm = next(e for e in incident[a] if e != (a,b) and left in adj[e])
+            if (pts[sum(arm)-a]-centre) @ axis < 0:
+                axis = -axis
+            proposed = pts.copy()
+            proposed[a], proposed[b] = centre+.14*unit*axis, centre-.14*unit*axis
+            paths = rings(trial, n)
+            group = [Polygon(proposed[paths[i]]) for i in (left, right, *new)]
+            if not all(p.is_valid and p.area > 0 for p in group):
+                continue
+            from shapely import union_all
+            if abs(union_all(group).area-sum(p.area for p in group)) > 1e-5:
+                continue
+            pts, adj = proposed, trial
+            break
+        else:
+            return pts, adj
+
+
+def preserve_rings(base, fitted, adj, n):
+    """Keep the orientation of triple points during direction fitting.
+
+    A short seam can flip inside the folded-angle adjustment. Backtrack
+    shared vertex displacements together until every ring is simple.
+    """
+    from field_balance import rings
+    paths = rings(adj, n)
+    original = [Polygon(base[path]) for path in paths]
+    active = set(range(n))
+    for _ in range(12):
+        bad = set()
+        for i in active:
+            face = Polygon(fitted[paths[i]])
+            if not face.is_valid or face.exterior.is_ccw != original[i].exterior.is_ccw:
+                bad.update(paths[i])
+        if not bad:
+            return fitted
+        indices = sorted(bad)
+        fitted[indices] = (base[indices]+fitted[indices])/2
+        active = {i for i, path in enumerate(paths) if bad.intersection(path)}
+    return base.copy()
+
+
+def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=None):
+    """Euclidean clearance alone allows two triple points to pass each other."""
+    from field_balance import rings
+    from planar_speed import optimize as solve
+    # Counter the measured shrinkage between the original distribution
+    # and the constrained 120 m² result. Keep mean area and owner order.
+    # Only the soft objective changes. Do not rescale a capped target.
+    gain = {"A": .12, "C": .06, "D": .14, "E": .06}.get(style, 0.)
+    if gain:
+        target = target + gain*(target-np.mean(target))
+    if style:
+        import json
+        from pathlib import Path
+        ref = json.loads(Path(__file__).with_name("stock_reference.json").read_bytes())[style]
+        # The G0 layout samples through p95.5. Reinstate the largest
+        # original stone without changing relative areas of its neighbours.
+        largest = int(np.argmax(target))
+        peak = ref["peak_area"]
+        if n > peak and peak > target[largest]:
+            target = target * ((n-peak)/(n-target[largest]))
+            target[largest] = peak
+    args = (pts, adj, w, h, n, unit, target, clearance, net, domain)
+    # Reinforce the registered size targets rather than scaling stones
+    # independently. B already reaches its reference dispersion.
+    settings = dict(area_weight=1.0 if style in ("A","C","D","E") else .25,
+                    curve_margin=style == "B" and not domain.equals(domain.envelope))
+    if style and n >= 2*peak:
+        settings["peak"] = largest
+    result = solve(*args, **settings)
+    paths = rings(adj, n)
+    if any(not Polygon(result[path]).is_valid for path in paths):
+        result = solve(*args, protect=True, **settings)
+        if any(not Polygon(result[path]).is_valid for path in paths):
+            raise ValueError("Folded shared graph after clearance solve")
+    return result

@@ -1,0 +1,10 @@
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 87, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 263, 'center': [4220.198683187427, 3618.9916780322014], 'edges': [8, 8], 'width': 200.1061771242086, 'aspect': 2.1309202307957102, 'stock': True}, {'id': 471, 'center': [11837.817828845959, 4979.8416662796835], 'edges': [7, 8], 'width': 265.52092480515716, 'aspect': 1.8991662541923657, 'stock': True}] True
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 89, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 17, 'center': [171.03796870192434, 8403.515737636897], 'edges': [7, 7], 'width': 275.78945623123224, 'aspect': 1.7460944832821876, 'stock': True}, {'id': 187, 'center': [6269.593709579367, 9859.596828761363], 'edges': [7, 7], 'width': 223.7000521329231, 'aspect': 2.0114979413854805, 'stock': True}] True
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 81, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 45, 'center': [11850.359747715329, 2281.351141248233], 'edges': [7, 7], 'width': 232.45196626378427, 'aspect': 2.086822108027032, 'stock': True}, {'id': 474, 'center': [810.9331616655305, 5379.651733787472], 'edges': [8, 8], 'width': 213.49795715261973, 'aspect': 2.158772098417482, 'stock': True}] True
+Traceback (most recent call last):
+  File "E:\文档\ChatGPT\碎拼软件开发\g3-83\research\g2_chatgpt\planar_worker.py", line 129, in <module>
+    
+  File "E:\文档\ChatGPT\碎拼软件开发\g3-83\research\g2_chatgpt\planar_worker.py", line 64, in generate
+    (folder / "seed-attempts.json").write_text(
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Geometry failed
