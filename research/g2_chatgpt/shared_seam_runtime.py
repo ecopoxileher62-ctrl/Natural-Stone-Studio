@@ -2,6 +2,7 @@
 from collections import defaultdict
 from itertools import chain
 from pathlib import Path
+import os
 import sys
 
 import numpy as np
@@ -114,6 +115,56 @@ def match_unresolved_deviations(unresolved, gate, origin_mm=None):
         else:
             unmatched.append(offender)
     return matched, unmatched
+
+
+def shallow_bow(points, rules, style):
+    """Candidates that clear the curvature rule with the smallest bow.
+
+    A long shared seam fails the straight-run rule because one stretch of it
+    stays collinear. The style's own seam shapes bend much deeper than the
+    rule needs, and a deep bow changes the two owner stones so much that
+    they no longer pass the frozen stone gates. This family searches for the
+    shallowest sine bow that satisfies the registered rule, so the owners
+    keep as much of their original shape as possible.
+
+    The endpoints stay exactly where they were and the sine envelope leaves
+    the chord tangentially, so no new corner appears at either junction.
+    """
+    xy = np.asarray(points, dtype=float)
+    if len(xy) < 2:
+        return
+    a, b = xy[0], xy[-1]
+    chord = b - a
+    length = float(np.linalg.norm(chord))
+    if length <= 1e-6:
+        return
+    normal = np.array([-chord[1], chord[0]]) / length
+    steps = max(9, min(25, int(length // 60) + 9))
+    t = np.linspace(0.0, 1.0, steps)
+    envelope = np.sin(np.pi * t) ** 2
+    minimum = float(rules.get("min_bow_ratio", 0.0) or 0.0)
+    ceiling = float(rules.get("bow_ratio_p50", 0.0) or 0.0)
+    # The two bow directions are tried in turn: a bow towards one owner
+    # enlarges that stone and shrinks the other, so the direction that
+    # keeps both owners legal depends on the seam.
+    for sign in (1.0, -1.0):
+        # Search from just above the rule's own minimum upwards. The first
+        # ratio that passes is the one that disturbs the owners least.
+        ratios = [minimum + step for step in
+                  (0.002, 0.004, 0.007, 0.011, 0.016, 0.023, 0.032, 0.044, 0.058)]
+        ratios = [r for r in ratios if r <= max(ceiling, minimum) + 0.02]
+        if ceiling:
+            ratios.append(ceiling * 0.5)
+            ratios.append(ceiling)
+        for ratio in ratios:
+            if ratio <= 0:
+                continue
+            bow = sign * ratio * length
+            candidate = a + np.outer(t, chord) + np.outer(envelope * bow, normal)
+            candidate[0] = a
+            candidate[-1] = b
+            yield {"points": candidate, "family": "shallow_bow", "ratio": ratio,
+                   "sign": sign}
 
 
 def redistributed(points, run):
@@ -279,12 +330,18 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, poo
             yield from candidates[:20]
             yield from candidates[-6:]
 
-        choices = chain(redistributed(original, before["straight_run"]), fallback())
+        choices = chain(redistributed(original, before["straight_run"]),
+                        shallow_bow(original, rules, style),
+                        fallback())
         if desktop:
             from planar_joint import shoulders, profile_arcs
             choices = chain(choices, shoulders(original, rules), profile_arcs(original, rules))
         rejected = defaultdict(int)
         repaired = None
+        # Optional diagnostic: record why each candidate family was refused.
+        # Off by default so a normal run pays nothing for it.
+        trace = []
+        want_trace = os.environ.get("NSS_SEAM_TRACE") == "1"
         for attempt, item in enumerate(choices, 1):
             points = np.array(item["points"], dtype=float, copy=True)
             # Some existing candidates round to five decimals, including
@@ -294,6 +351,9 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, poo
                 points = points[np.r_[True, np.any(np.diff(points,axis=0) != 0, axis=1)]]
             if not seam_quality.seam_metrics(points, rules, style)["passed"]:
                 rejected["curvature"] += 1
+                if want_trace:
+                    trace.append({"edge": idx, "family": item["family"],
+                                  "why": "curvature"})
                 continue
             lines[idx] = LineString(points)
             if lines[idx].is_simple and all(valid_owner(o) for o in edge["owners"]):
@@ -302,6 +362,13 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, poo
                                 "before": before["failures"], "family": item["family"], "attempt": attempt})
                 break
             rejected["owner_or_topology"] += 1
+            if want_trace:
+                trace.append({"edge": idx, "family": item["family"],
+                              "why": "owner_or_topology"})
+            # Put the original line back. A refused candidate must not be
+            # left in the layout, or the next candidate is judged against a
+            # seam that was already refused.
+            lines[idx] = LineString(original)
         if repaired is None:
             # Second chance with the frozen generator's own seam library.
             candidate = _frozen_reselect(
@@ -325,6 +392,7 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, poo
                     "straight_run_limit_mm": float(before["straight_run_limit_mm"]),
                     "bow_ratio": float(before["bow"]["bow_ratio"]),
                     "rejected": dict(rejected),
+                    "trace": trace,
                     "reason": (
                         "No seam shape and no frozen re-selection keeps both owner "
                         "stones valid while the registered curvature rule passes."

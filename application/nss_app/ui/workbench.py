@@ -271,7 +271,10 @@ class Workbench(QMainWindow):
         return image.scaledToHeight(64, Qt.SmoothTransformation)
 
     def settings(self):
-        return self.project.workspace.get("settings", {"all": {"style": "A", "size": [1800, 1200], "layout": "reference"}})
+        # The default stock size is only the fallback for a project that has
+        # no saved settings. The spin boxes always hold the user's own
+        # values, and any manual change is written back to the settings.
+        return self.project.workspace.get("settings", {"all": {"style": "A", "size": [1500, 1000], "layout": "reference"}})
 
     def sync(self):
         if self.loading:

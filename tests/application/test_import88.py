@@ -31,7 +31,7 @@ class ImportTests(unittest.TestCase):
         path = self.root / "closed.dxf"
         doc.saveas(path)
         w = self.window
-        self.assertEqual([s.value() for s in w.sizes],[1800,1200])
+        self.assertEqual([s.value() for s in w.sizes],[1500,1000])
         with patch.object(QMessageBox,"question",side_effect=AssertionError("unit prompt")) as prompt:
             w.import_path(path)
             self.assertEqual(len(w.boundaries), 1, w.status.text())
