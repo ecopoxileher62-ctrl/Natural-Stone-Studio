@@ -213,20 +213,36 @@ def redistributed(points, run):
         yield {"points": local, "family": "local_taper"}
 
 
-def _owner_is_valid(lines, incident, owner, limits, net):
-    """One owner stone must stay a valid stone after a seam is changed."""
+def _owner_violations(lines, incident, owner, limits, net):
+    """Why one owner stone would not stay a valid stone.
+
+    The empty list means the stone is still valid. The entries name the
+    limits the stone would break, so a refused seam can be reported with
+    the reason instead of a count.
+    """
     import regions
     from stone_limit_generation import polygon_metrics
     try:
         row = regions.stone([lines[j] for j in incident[owner]])
-    except (ValueError, AssertionError):
-        return False
+    except (ValueError, AssertionError) as exc:
+        return ["not_a_stone:" + type(exc).__name__]
     if row["hard"]:
-        return False
-    return not polygon_metrics(
+        # The stone is refused for its shape, not for its size. The edge
+        # counts say which of the two limits it broke.
+        try:
+            from ring_edges import count
+            corners = count(row["face"])
+        except Exception:
+            corners = -1
+        return [f"hard:corners={corners}:edges={row['measure'].effective_edge_count}"]
+    return list(polygon_metrics(
         row["face"], row["measure"], limits, net, regions.exact_stock_fit
-    )["violations"]
+    )["violations"])
 
+
+def _owner_is_valid(lines, incident, owner, limits, net):
+    """One owner stone must stay a valid stone after a seam is changed."""
+    return not _owner_violations(lines, incident, owner, limits, net)
 
 def _frozen_reselect(edges, lines, incident, idx, edge, profile, seed, rules,
                       style, net, limits, future=None):
@@ -376,8 +392,14 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, poo
                 break
             rejected["owner_or_topology"] += 1
             if want_trace:
+                # The reason the owners refused the candidate, so a refused
+                # seam can be read rather than guessed at.
+                reasons = []
+                for owner in edge["owners"]:
+                    for violation in _owner_violations(lines, incident, owner, limits, net):
+                        reasons.append(f"{owner}:{violation}")
                 trace.append({"edge": idx, "family": item["family"],
-                              "why": "owner_or_topology"})
+                              "why": "owner_or_topology", "reasons": reasons[:6]})
             # Put the original line back. A refused candidate must not be
             # left in the layout, or the next candidate is judged against a
             # seam that was already refused.
