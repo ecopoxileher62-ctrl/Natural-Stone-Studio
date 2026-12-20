@@ -117,13 +117,13 @@ def contact_plan(edges, curves, failing, original):
     return extra + plan
 
 
-def profile_arcs(original, rules):
+def profile_arcs(original, rules, *, skews=(0., .55, -.55)):
     """Single smooth bends with measured style depth and no extra corners."""
     a, b = np.asarray(original, dtype=float)[[0,-1]]
     d = b-a
     normal = np.array([-d[1], d[0]])
     t = np.linspace(0., 1., 49)[:, None]
-    for skew in (0., .55, -.55):
+    for skew in skews:
         bend = 4*t*(1-t)*(1+skew*(2*t-1))
         bend /= bend.max()
         # Try the measured median first. A long board already at its edge
@@ -164,3 +164,131 @@ def separate_interior(points, adj, unit):
             changed = True
         if not changed:
             break
+
+
+def coordinate_shared_nodes(edges, unresolved, rules, net, limits, unit, progress=None):
+    """Move an interior triple point together with its three shared seams.
+
+    A candidate must repair the target seam without introducing new seam
+    failures. The three incident stones and the unchanged whole-network
+    junction audit must pass before any of the edited lines are committed.
+    """
+    from collections import defaultdict
+    from itertools import chain
+    from shapely.geometry import LineString
+    from junctions import audit
+    from shared_seam_runtime import _owner_is_valid, seam_quality
+
+    output = list(edges)
+    lines = [LineString(edge["points"]) for edge in edges]
+    incident = defaultdict(list)
+    arms = defaultdict(list)
+    for i, edge in enumerate(edges):
+        for owner in edge["owners"]:
+            incident[owner].append(i)
+        for node in edge["nodes"]:
+            arms[node].append(i)
+
+    remaining = {item["edge"]: item for item in unresolved}
+    changes = []
+
+    def measure(points):
+        return seam_quality.seam_metrics(points, rules, "B")
+
+    def at_node(index, node, shift):
+        edge = output[index]
+        points = np.asarray(edge["points"], dtype=float)
+        distance = np.r_[0., np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))]
+        weight = distance / distance[-1]
+        if edge["nodes"][0] == node:
+            weight = 1. - weight
+        # Smooth deformation leaves the opposite endpoint exact.
+        return points + (weight**2 * (3. - 2. * weight))[:, None] * shift
+
+    def search(index):
+        edge = output[index]
+        before = measure(edge["points"])
+        for node in edge["nodes"]:
+            neighbours = arms[node]
+            if len(neighbours) != 3 or any(
+                len(output[i]["owners"]) != 2 or output[i].get("source_interval") is not None
+                for i in neighbours
+            ):
+                continue
+            side = edge["nodes"].index(node)
+            a, b = np.asarray(edge["points"])[[0, -1]][[side, 1-side]]
+            axis = b - a
+            length = np.linalg.norm(axis)
+            if not length:
+                continue
+            axis /= length
+            normal = np.array([-axis[1], axis[0]])
+            # Test shortening and changing the approach angle of the seam.
+            step = min(.07 * unit, .12 * length)
+            owners = edge["owners"]
+            opposite = sorted({owner for i in neighbours for owner in output[i]["owners"]}
+                              .difference(owners))
+            originals = {i: lines[i] for i in neighbours}
+            for direction in (axis, axis+normal, axis-normal):
+                shift = step * direction
+                trial = {i: at_node(i, node, shift) for i in neighbours}
+                other = {i: measure(points) for i, points in trial.items() if i != index}
+                if any(not metrics["passed"] and i not in remaining for i, metrics in other.items()):
+                    continue
+                for i in other:
+                    lines[i] = LineString(trial[i])
+                # The third stone does not own the target seam. If its
+                # ring fails, none of this shift's target curves can help.
+                if not all(_owner_is_valid(lines, incident, owner, limits, net) for owner in opposite):
+                    for i in other:
+                        lines[i] = originals[i]
+                    continue
+                points = trial[index]
+                candidates = chain((points,), (item["points"] for item in
+                                               profile_arcs(points, rules, skews=(0.,))))
+                for candidate in candidates:
+                    if not measure(candidate)["passed"]:
+                        continue
+                    lines[index] = LineString(candidate)
+                    if not all(_owner_is_valid(lines, incident, owner, limits, net) for owner in owners):
+                        continue
+                    if audit(lines, unit)["ok"]:
+                        trial[index] = candidate
+                        return node, trial, other, before
+                for i, line in originals.items():
+                    lines[i] = line
+        return None
+
+    # The node deformation targets a long straight run in an otherwise
+    # registered seam. Pure straight and low-bow seams need a compatible
+    # layout opening for a new curve, rather than perturbing a valid node.
+    candidates = [index for index, item in remaining.items()
+                  if item["failures"] == ["LONG_STRAIGHT_RUN"]]
+    for count, index in enumerate(candidates):
+        if index not in remaining:
+            continue
+        if progress and count % 16 == 0:
+            progress(f"共享节点协调（{count}/{len(candidates)}）")
+        found = search(index)
+        if found is None:
+            continue
+        node, trial, other, before = found
+        for i, points in trial.items():
+            output[i] = dict(output[i], points=points.tolist())
+        del remaining[index]
+        for i, metrics in other.items():
+            if i not in remaining:
+                continue
+            if metrics["passed"]:
+                del remaining[i]
+            else:
+                remaining[i] = dict(remaining[i], start_mm=output[i]["points"][0],
+                                    failures=metrics["failures"],
+                                    straight_run_mm=metrics["straight_run"]["length_mm"],
+                                    straight_run_limit_mm=metrics["straight_run_limit_mm"],
+                                    bow_ratio=metrics["bow"]["bow_ratio"])
+        changes.append(dict(edge=index, owners=output[index]["owners"], node=node,
+                            start=output[index]["points"][0], before=before["failures"],
+                            family="shared_node", neighbours=list(trial)))
+    unresolved[:] = list(remaining.values())
+    return output, changes

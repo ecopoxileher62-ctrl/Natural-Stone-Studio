@@ -200,6 +200,12 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
         stage("共享缝校核")
         unresolved = []
         repaired, changes = coordinate(result["edges"], style, profile, seed, net, limits, unresolved, pool=pool, desktop=desktop, progress=stage if desktop else None, scale_factor=stone_scale_factor(style, unit))
+        if desktop and reference_layout and style == "B" and unresolved:
+            from planar_joint import coordinate_shared_nodes
+            from shared_seam_runtime import thresholds
+            repaired, joint_changes = coordinate_shared_nodes(
+                repaired, unresolved, thresholds(style), net, limits, unit, stage)
+            changes.extend(joint_changes)
         result["edges"] = repaired
         result["summary"]["shared_seam_changes"] = changes
         result["summary"]["shared_seam_unresolved"] = unresolved
