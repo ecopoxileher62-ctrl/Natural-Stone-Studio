@@ -1,4 +1,4 @@
-## Natural Stone Studio v0.3.0 试验包
+## Natural Stone Studio v0.3.2 试验包
 
 面向用户视觉验收与施工功能验收的 Windows 试验包。解压后双击 `启动软件.vbs` 即可运行，无需安装 Python。
 
