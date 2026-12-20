@@ -168,7 +168,7 @@ def preserve_rings(base, fitted, adj, n):
     return base.copy()
 
 
-def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=None):
+def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=None, scale_plan=None):
     """Euclidean clearance alone allows two triple points to pass each other."""
     from field_balance import rings
     from planar_speed import optimize as solve
@@ -179,13 +179,16 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
     if gain:
         target = target + gain*(target-np.mean(target))
     if style:
-        import json
-        from pathlib import Path
-        ref = json.loads(Path(__file__).with_name("stock_reference.json").read_bytes())[style]
-        # The G0 layout samples through p95.5. Reinstate the largest
-        # original stone without changing relative areas of its neighbours.
+        # Restore the largest complete reference stone. Its target is
+        # computed from the stock fit; all other targets keep their ratios.
         largest = int(np.argmax(target))
-        peak = ref["peak_area"]
+        if scale_plan is None:
+            import json
+            from pathlib import Path
+            ref = json.loads(Path(__file__).with_name("stock_reference.json").read_bytes())[style]
+            peak = ref["peak_area"]
+        else:
+            peak = scale_plan["peak_area_mm2"] / unit**2
         if n > peak and peak > target[largest]:
             target = target * ((n-peak)/(n-target[largest]))
             target[largest] = peak
@@ -194,6 +197,14 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
     # independently. B already reaches its reference dispersion.
     settings = dict(area_weight=1.0 if style in ("A","C","D","E") else .25,
                     curve_margin=style == "B" and not domain.equals(domain.envelope))
+    if scale_plan is not None:
+        shares = scale_plan["target_area_share"]
+        total = sum(shares.values())
+        settings["grade_area_plan"] = (
+            np.asarray(scale_plan["grade_edges_mm"]) / unit,
+            np.asarray([shares["S"], shares["S"] + shares["M"]]) / total,
+            .035 * scale_plan["reference_long_mm"] / unit,
+        )
     if style and n >= 2*peak:
         settings["peak"] = largest
     result = solve(*args, **settings)

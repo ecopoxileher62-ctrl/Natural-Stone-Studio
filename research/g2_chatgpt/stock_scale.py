@@ -40,7 +40,12 @@ def plan_scale(style, digest, area, stock, piece_count=None):
     if not all(math.isfinite(v) and v > 0 for v in (length, width, area)):
         raise ValueError("Invalid stock or region")
 
+    from grade_bands import band_edges_mm, band_reference
+    registered = band_reference(style)
+    if registered["sha256"] != digest:
+        raise ValueError("Wrong original for grade bands")
     fitted = largest_stone_in_stock(style, (length, width))
+    edges = band_edges_mm(style, fitted["factor"])
     # The scale of the style is the size of its largest stone. The unit is
     # the length that goes with the reference's long side, so the other
     # stones of the style follow at the ratios the picture shows.
@@ -58,7 +63,10 @@ def plan_scale(style, digest, area, stock, piece_count=None):
                 peak_area_mm2=peak_area_mm2,
                 fit_angle_deg=fitted["fit_angle_deg"],
                 remaining_mm=fitted["remaining_mm"],
-                reference=digest)
+                reference=digest,
+                grade_edges_mm=list(edges),
+                target_area_share=registered["area_share"],
+                reference_count_share=registered["count_share"])
 
 
 def registered_density(style, area, cases):

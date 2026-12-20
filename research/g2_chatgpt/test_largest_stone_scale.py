@@ -58,6 +58,39 @@ class LargestStoneTests(unittest.TestCase):
         self.assertEqual(result["outside"], ["P", "M"])
         self.assertFalse(result["passed"])
 
+    def test_all_styles_keep_registered_length_and_area_ratios_across_stock(self):
+        from grade_bands import band_reference, classify
+        for style in "ABCDE":
+            reference = band_reference(style)
+            for stock in STOCKS + [(900, 600)]:
+                with self.subTest(style=style, stock=stock):
+                    plan = plan_scale(style, self.reference[style]["sha256"], AREA_MM2, stock)
+                    anchor = plan["reference_long_mm"]
+                    small, medium = plan["grade_edges_mm"]
+                    self.assertAlmostEqual(small / anchor, reference["small_edge"])
+                    self.assertAlmostEqual(medium / anchor, reference["medium_edge"])
+                    self.assertEqual(classify(small, style, anchor), "M")
+                    self.assertEqual(classify(medium, style, anchor), "P")
+                    self.assertEqual(plan["target_area_share"], reference["area_share"])
+                    self.assertEqual(plan["reference_count_share"], reference["count_share"])
+
+    def test_area_objective_derivatives(self):
+        import numpy as np
+        from grade_bands import layout_area_objective
+
+        lengths = np.array([.6, .8, 1.1, 1.5])
+        areas = np.array([.2, .4, .9, 1.3])
+        args = (np.array([.75, 1.2]), np.array([.15, .65]), .08)
+        _, by_area, by_length = layout_area_objective(lengths, areas, *args)
+        eps = 1e-6
+        for idx, direction in enumerate(np.eye(len(lengths)) * eps):
+            high = layout_area_objective(lengths, areas + direction, *args)[0]
+            low = layout_area_objective(lengths, areas - direction, *args)[0]
+            self.assertAlmostEqual((high - low) / (2 * eps), by_area[idx], places=7)
+            high = layout_area_objective(lengths + direction, areas, *args)[0]
+            low = layout_area_objective(lengths - direction, areas, *args)[0]
+            self.assertAlmostEqual((high - low) / (2 * eps), by_length[idx], places=7)
+
     def test_a_bigger_stock_gives_a_bigger_largest_stone(self):
         for style in "ABCDE":
             sizes = []

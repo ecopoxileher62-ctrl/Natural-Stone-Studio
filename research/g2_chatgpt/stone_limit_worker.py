@@ -66,7 +66,7 @@ def largest_board_mm(style, limits):
 
 
 def run(src, style, seed, count, net, out, limit_path, desktop=False,
-        reference_layout=False, budget=None):
+        reference_layout=False, budget=None, *, scale_plan=None):
     budget = EXECUTION_BUDGET_SECONDS if budget is None else budget
     limits = json.loads(limit_path.read_text()) if limit_path is not None else {}
     sys.path.insert(0, str(LIVE))
@@ -74,8 +74,6 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
     import regions
     import joint_select
     import field_joint
-    from field_sample import GRADER
-
     from shared_seam_runtime import coordinate
     def stage(name):
         if desktop:
@@ -91,11 +89,14 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
             regions.scaffold = partial(planar_speed.scaffold, reference_layout=True)
         if reference_layout:
             from reference_partition import optimize as reference_optimize
-            curve_trial.optimize = partial(reference_optimize, style=style if "maximum_area_mm2" not in limits else None)
+            curve_trial.optimize = partial(
+                reference_optimize, style=style if "maximum_area_mm2" not in limits else None,
+                scale_plan=scale_plan if "maximum_area_mm2" not in limits else None)
         else:
             curve_trial.optimize = planar_speed.optimize
         from grade_bands import large_band_upper_mm
-        largest = largest_board_mm(style, limits)
+        largest = (scale_plan["reference_long_mm"] if scale_plan is not None
+                   else largest_board_mm(style, limits))
         grading_args = (style, largest, large_band_upper_mm(*net) if largest is not None else None)
         planar_speed.set_largest_board(*grading_args)
     pool = None
@@ -435,7 +436,7 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
         report["requested_stone_limits"] = measurements
         if desktop and reference_layout:
             from grade_bands import evaluate_area_share
-            report["grade_distribution"] = evaluate_area_share(report["grade_area"])
+            report["grade_distribution"] = evaluate_area_share(report["grade_area"], style)
         if measurements["violations"]:
             report["local_pass"] = False
         trace["actual_generated_faces"] = measurements

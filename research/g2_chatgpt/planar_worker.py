@@ -56,6 +56,7 @@ def generate(folder):
             ok = run(folder / "source.dxf", style, candidate, plan["piece_count"],
                      tuple(plan["generation_net_mm"]), out, limits, desktop=True,
                      reference_layout=request.get("layout") == "reference",
+                     scale_plan=scale,
                      budget=RECOVERY_BUDGET_SECONDS if recovery
                      else EXECUTION_BUDGET_SECONDS)
         except Exception as exc:
@@ -138,6 +139,10 @@ def generate(folder):
     deviations = data["joint_selection"].get("shared_seam_unresolved", [])
     recovered = candidate != request["seed"]
     distribution = report.get("grade_distribution")
+    if distribution is not None:
+        from collections import Counter
+        counts = Counter(face["grade"] for face in faces)
+        distribution["count_share"] = {key: counts[key] / len(faces) for key in "PMS"}
     (folder / "layout.json").write_text(json.dumps(dict(
         faces=faces, seams=seams, deviations=deviations, request=request,
         **({"grade_distribution": distribution} if distribution is not None else {}),

@@ -9,6 +9,7 @@ layout long sides or registered grade counts.
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -51,7 +52,7 @@ def band_edges_mm(style, largest_mm):
     of the stock, which no stone can pass.
     """
     small_share, medium_share = band_shares(style)
-    if largest_mm <= 0:
+    if not math.isfinite(largest_mm) or largest_mm <= 0:
         raise ValueError("Invalid largest board")
     return (small_share * largest_mm, medium_share * largest_mm)
 
@@ -64,7 +65,6 @@ def large_band_upper_mm(stock_long_mm, stock_short_mm):
     side.  The large band therefore reaches the diagonal, and no stone
     of a plan falls outside the bands.
     """
-    import math
     return math.hypot(float(stock_long_mm), float(stock_short_mm))
 
 
@@ -103,15 +103,33 @@ def reference_largest_mm(style, digest):
     return reference["reference_largest_mm"]
 
 
-def evaluate_area_share(grade_area):
+def evaluate_area_share(grade_area, style=None):
     """Check the final stone area shares against the master specification."""
-    import math
-
     shares = {key: float(grade_area.get(f"Grade.{key}", 0.0))
               for key in SPEC_AREA_TOLERANCE}
     outside = [key for key, (low, high) in SPEC_AREA_TOLERANCE.items()
                if not low <= shares[key] <= high]
     complete = (set(grade_area) <= {f"Grade.{key}" for key in shares}
                 and math.isclose(sum(shares.values()), 1.0, abs_tol=1e-9))
-    return dict(area_share=shares, outside=outside, complete=complete,
-                passed=bool(complete and not outside))
+    result = dict(area_share=shares, outside=outside, complete=complete,
+                  passed=bool(complete and not outside))
+    if style is not None:
+        target = band_area_share(style)
+        result["target_area_share"] = target
+        result["area_share_delta"] = {key: shares[key] - target[key] for key in shares}
+    return result
+
+
+def layout_area_objective(lengths, areas, edges, cumulative_target, smoothing):
+    """Planning loss and gradients for S and S+M cumulative area shares."""
+    import numpy as np
+
+    t = (edges[:, None] - lengths) / smoothing
+    root = np.hypot(1.0, t)
+    membership = .5 * (1. + t / root)
+    total = areas.sum()
+    share = membership @ areas / total
+    delta = share - cumulative_target
+    area_grad = delta @ delta + 2. * (delta @ (membership - share[:, None]))
+    length_grad = -(delta @ (root**-3)) * areas / smoothing
+    return total * (delta @ delta), area_grad, length_grad

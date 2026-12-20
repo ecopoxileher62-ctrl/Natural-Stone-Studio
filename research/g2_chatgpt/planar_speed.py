@@ -6,10 +6,7 @@ from shapely.geometry import LineString
 import numpy as np
 from shapely.geometry import Polygon
 
-# The stone scale of the run in flight.  The frozen grading rule states its
-# minimum stone width in millimetres, and that width belongs to the stone
-# size the rule was calibrated for, so it follows the stones of the run.
-# The context is set once the run knows its own unit.
+# Scale for candidate geometry. Physical quality gates remain fixed.
 _SCALE = {"factor": 1.0}
 
 # The largest board of the run in flight.  The stock decides how large the
@@ -633,7 +630,7 @@ def allocate(pts,adj,key,seed,style,unit,net,deadline,walls, limits, trace, fold
 
 
 # Frozen slide.optimize with a sparse clearance neighborhood.
-def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=False, area_weight=.25, curve_margin=False, peak=None):
+def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=False, area_weight=.25, curve_margin=False, peak=None, grade_area_plan=None):
     from slide import minimize, rings
     from scipy.spatial import cKDTree
     base=pts/unit
@@ -718,6 +715,8 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
     aspect_goal = 1.85 if domain is not None and domain.interiors else 2.22
     aspect_weight = 10. if domain is not None and domain.interiors else 2.
 
+    from grade_bands import layout_area_objective
+
     def loss(x):
         p=unpack(x)
         g=p-base
@@ -769,6 +768,12 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
         gap=area-target
         val+=np.sum(30*wide**2+20*long**2+25*thin**2+aspect_weight*aspect**2+area_weight*gap**2)
         da=50*thin-2*aspect_weight*aspect_goal*aspect+2*area_weight*gap
+        grade_length_grad = 0.
+        if grade_area_plan is not None:
+            value, grade_area_grad, grade_length_grad = layout_area_objective(
+                length, area, *grade_area_plan)
+            val += value
+            da += grade_area_grad
         if peak is not None:
             # Move shared nodes, never scale an isolated face. Target the
             # binding side at the best rotation while retaining shoulder
@@ -785,7 +790,7 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
             g[ids[peak,z.argmax()]] += force
             g[ids[peak,z.argmin()]] -= force
         np.add.at(g,mid,.5*np.stack([r[:,1]-l[:,1],l[:,0]-r[:,0]],1)*da[face,None])
-        for direction,force in [(narrow,60*wide),(across,40*long),(major,4*aspect_weight*aspect*length-(50*thin*229/unit if width_goal is None else 50*thin*width_goal))]:
+        for direction,force in [(narrow,60*wide),(across,40*long),(major,4*aspect_weight*aspect*length-(50*thin*229/unit if width_goal is None else 50*thin*width_goal)+grade_length_grad)]:
             z=support[ix,:,direction]
             direction_grad=axes[:,direction].T*force[:,None]
             np.add.at(g,ids[ix,z.argmax(1)],direction_grad)
