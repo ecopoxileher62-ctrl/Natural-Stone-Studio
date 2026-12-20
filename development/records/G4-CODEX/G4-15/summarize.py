@@ -41,7 +41,10 @@ for path in sorted(Path(sys.argv[1]).rglob("result.json")):
             areas = np.array([Polygon(face["ring"]).area for face in layout["faces"]])
             pct = [.1, .5, .9]
             row["area_quantiles_10_50_90"] = np.quantile(areas/areas.mean(), pct).tolist()
-            original = profiles[req["style"]]["area_quantiles"]
+            profile = profiles[req["style"]]
+            if profile["sha256"] != req["reference"]:
+                raise ValueError(f"Original identity mismatch in {request}")
+            original = profile["area_quantiles"]
             full = np.quantile(areas/areas.mean(), np.linspace(0., 1., len(original)))
             row["relative_area_quantile_mae"] = float(np.mean(np.abs(full - original)))
             row["largest_to_reference_area"] = float(areas.max()/scale["peak_area_mm2"])
@@ -57,5 +60,19 @@ for path in sorted(Path(sys.argv[1]).rglob("result.json")):
             row["original_quantiles_10_50_90"] = np.interp(
                 pct, np.linspace(0., 1., len(original)), original).tolist()
     rows.append(row)
+completed = {row["case"] for row in rows}
+for failed in sorted(Path(sys.argv[1]).rglob("failed-seeds")):
+    request = failed.parent / "request.json"
+    case = failed.parents[3]
+    if case.name in completed:
+        continue
+    req = json.loads(request.read_bytes())
+    attempts = []
+    for path in sorted(failed.glob("*-report.json")):
+        report = json.loads(path.read_bytes())
+        attempts.append(dict(seed=int(path.name.split("-")[0]), violations=report["violations"],
+                             junctions=report["junctions"], local_pass=report["local_pass"]))
+    if attempts:
+        rows.append(dict(case=case.name, style=req["style"], stock=req["size"],
+                         seed=req["seed"], generated=False, export=None, failed_seeds=attempts))
 print(json.dumps(rows, ensure_ascii=False, indent=2))
-

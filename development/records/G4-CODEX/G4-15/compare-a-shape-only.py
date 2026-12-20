@@ -37,4 +37,3 @@ print(json.dumps(dict(old=len(old_failures),initial=len(initial),added=sorted(in
                       recovered=sorted(initial-remaining),
                       recovered_new=sorted((initial-remaining)-old_failures),
                       seconds=perf_counter()-t, edits=edits),indent=2))
-

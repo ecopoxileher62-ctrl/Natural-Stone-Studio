@@ -1,5 +1,7 @@
 2026-12-19 Codex 按用户要求停止写入并交接 WorkBuddy。G5 暂停，优先荒料极限尺度、大小比例、B 生成和接缝控制。未发布新版。详见 [WorkBuddy 接手提示词](development/records/G4-CODEX/STYLE-B-1219/WORKBUDDY.md) 和 PR #100。
 
+2026-12-20 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · G4-15、#95、草稿 PR #102。A 分缝偏差 157→138，DXF 与面积验收通过。BCDE 三荒料实测 11 组围合及面积通过，B 900×600 几何门失败，G5 暂停。[复现与交接](development/records/G4-CODEX/G4-15/HANDOFF.md)。
+
 2026-12-20 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · G4-13、#95、草稿 PR #102。B 两种荒料实测减少 3/2 处分缝偏差，曲线孔洞 DXF 围合通过，ABCDE 三荒料诊断矩阵已留证；尚有质量失败。G5 暂停。[本轮交接](development/records/G4-CODEX/G4-13/HANDOFF.md)。
 
 2026-12-20 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · G4-12、#95 / 草稿 PR #102，基线 11f1ace。恢复固定质量门，P/M/S 用最终面积验收。B 120㎡已完成生成和诊断 DXF 回读，仍有共享缝偏差。跨荒料矩阵待补齐，G5 暂停。[本轮交接及证据](development/records/G4-CODEX/REVIEW102/HANDOFF.md)。

@@ -1,0 +1,2483 @@
+{
+  "limits": {
+    "maximum_length_mm": 1200.0,
+    "maximum_width_mm": 1200.0
+  },
+  "effective_net_mm": [
+    1200.0,
+    1200.0
+  ],
+  "piece_count": 306,
+  "layout_calls": 1,
+  "allocation_candidate_scores": 20400,
+  "joint_candidate_scores": 0,
+  "joint_layout_gate_calls": 1,
+  "processes": 8,
+  "maximum_layout_target_mm2": 893312.7055247342,
+  "score_cpu": 54.578125,
+  "actual_generated_faces": {
+    "faces": [
+      {
+        "face_index": 0,
+        "area_mm2": 107106.11669134471,
+        "effective_width_mm": 268.86895748827504,
+        "aspect_ratio": 1.4816067469435437,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 1,
+        "area_mm2": 329731.44190653914,
+        "effective_width_mm": 372.55117829847575,
+        "aspect_ratio": 2.3756829407193716,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 2,
+        "area_mm2": 164579.31488488126,
+        "effective_width_mm": 365.8877392788125,
+        "aspect_ratio": 1.22936129751218,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 3,
+        "area_mm2": 472621.9733649353,
+        "effective_width_mm": 580.4570296259512,
+        "aspect_ratio": 1.4027289461746104,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 4,
+        "area_mm2": 167783.61749634912,
+        "effective_width_mm": 316.7668668451826,
+        "aspect_ratio": 1.6721300657120637,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 5,
+        "area_mm2": 192187.10117247896,
+        "effective_width_mm": 360.43848758627263,
+        "aspect_ratio": 1.4793192845617686,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 6,
+        "area_mm2": 423052.4407148188,
+        "effective_width_mm": 567.9934432107655,
+        "aspect_ratio": 1.311316603900055,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 7,
+        "area_mm2": 218253.05206482037,
+        "effective_width_mm": 401.15901352743356,
+        "aspect_ratio": 1.3562108554251742,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 8,
+        "area_mm2": 282772.91562157444,
+        "effective_width_mm": 350.4734169721016,
+        "aspect_ratio": 2.302118337449329,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 9,
+        "area_mm2": 732872.3505469114,
+        "effective_width_mm": 773.3495649424401,
+        "aspect_ratio": 1.2253965296196088,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 10,
+        "area_mm2": 358074.07088212384,
+        "effective_width_mm": 483.59635590321767,
+        "aspect_ratio": 1.531111556541214,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 11,
+        "area_mm2": 379412.7562924529,
+        "effective_width_mm": 412.35662952463224,
+        "aspect_ratio": 2.231341104930549,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 12,
+        "area_mm2": 636209.7415876102,
+        "effective_width_mm": 626.4935745031544,
+        "aspect_ratio": 1.6209404963966163,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 13,
+        "area_mm2": 347643.9521772171,
+        "effective_width_mm": 439.3764868553031,
+        "aspect_ratio": 1.800781641482824,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 14,
+        "area_mm2": 779391.7658250413,
+        "effective_width_mm": 772.4401235711448,
+        "aspect_ratio": 1.3062495802803684,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 15,
+        "area_mm2": 464394.30330469104,
+        "effective_width_mm": 488.8690062157245,
+        "aspect_ratio": 1.9431300809601266,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 16,
+        "area_mm2": 643915.8737597282,
+        "effective_width_mm": 601.5913302686811,
+        "aspect_ratio": 1.779205013531193,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 17,
+        "area_mm2": 165824.5214004846,
+        "effective_width_mm": 292.0703363532374,
+        "aspect_ratio": 1.9438996918211193,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 18,
+        "area_mm2": 296404.61542174127,
+        "effective_width_mm": 381.1809112781489,
+        "aspect_ratio": 2.0399648014588845,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 19,
+        "area_mm2": 794081.2319744965,
+        "effective_width_mm": 730.7673332578978,
+        "aspect_ratio": 1.4869853200104683,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 20,
+        "area_mm2": 311172.6797384381,
+        "effective_width_mm": 412.26473289600085,
+        "aspect_ratio": 1.8308345117252396,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 21,
+        "area_mm2": 282540.57610279147,
+        "effective_width_mm": 456.3255887513436,
+        "aspect_ratio": 1.356847943540053,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 22,
+        "area_mm2": 384240.956771654,
+        "effective_width_mm": 416.69892318890476,
+        "aspect_ratio": 2.212885273823882,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 23,
+        "area_mm2": 453820.56787814264,
+        "effective_width_mm": 447.60715262935,
+        "aspect_ratio": 2.2651143910321125,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 24,
+        "area_mm2": 120306.11821245209,
+        "effective_width_mm": 262.42663869194195,
+        "aspect_ratio": 1.7469154207482636,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 25,
+        "area_mm2": 339111.3672407167,
+        "effective_width_mm": 475.2626985518971,
+        "aspect_ratio": 1.5013255950213484,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 26,
+        "area_mm2": 134060.21455919053,
+        "effective_width_mm": 294.56924842339566,
+        "aspect_ratio": 1.5449879509209197,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 27,
+        "area_mm2": 144751.20962096725,
+        "effective_width_mm": 260.8793592169128,
+        "aspect_ratio": 2.1268789033861673,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 28,
+        "area_mm2": 449276.06000009435,
+        "effective_width_mm": 551.8392756127511,
+        "aspect_ratio": 1.4753262292822287,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 29,
+        "area_mm2": 186977.89296943133,
+        "effective_width_mm": 353.09300791742396,
+        "aspect_ratio": 1.4997263647040997,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 30,
+        "area_mm2": 819803.8334738761,
+        "effective_width_mm": 810.5581209144658,
+        "aspect_ratio": 1.2477903487362887,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 31,
+        "area_mm2": 790800.4548877683,
+        "effective_width_mm": 723.3045874968632,
+        "aspect_ratio": 1.5115567997424977,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 32,
+        "area_mm2": 423358.10148802865,
+        "effective_width_mm": 485.25107157323333,
+        "aspect_ratio": 1.7979386510972482,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 33,
+        "area_mm2": 321322.05701144953,
+        "effective_width_mm": 461.3611387248922,
+        "aspect_ratio": 1.5095882885038832,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 34,
+        "area_mm2": 455060.93980104313,
+        "effective_width_mm": 455.23408723503417,
+        "aspect_ratio": 2.195836559474217,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 35,
+        "area_mm2": 462219.8756257777,
+        "effective_width_mm": 536.9334688949332,
+        "aspect_ratio": 1.603273685795942,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 36,
+        "area_mm2": 252656.2597515589,
+        "effective_width_mm": 354.18965349177256,
+        "aspect_ratio": 2.013994692092429,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 37,
+        "area_mm2": 154415.6704534329,
+        "effective_width_mm": 288.02869512909507,
+        "aspect_ratio": 1.8613149157727265,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 38,
+        "area_mm2": 787890.7510975974,
+        "effective_width_mm": 727.6829411827679,
+        "aspect_ratio": 1.4879269649862703,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 39,
+        "area_mm2": 272776.2305360906,
+        "effective_width_mm": 455.1646353784764,
+        "aspect_ratio": 1.3166474440568379,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 40,
+        "area_mm2": 204844.84207386247,
+        "effective_width_mm": 329.91059371440974,
+        "aspect_ratio": 1.8820558646612195,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 41,
+        "area_mm2": 147029.77050212838,
+        "effective_width_mm": 296.7125022376721,
+        "aspect_ratio": 1.6700658179226804,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 42,
+        "area_mm2": 316831.2367606773,
+        "effective_width_mm": 432.1486162934205,
+        "aspect_ratio": 1.6965307631574995,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 43,
+        "area_mm2": 331206.3603736773,
+        "effective_width_mm": 418.8527867268322,
+        "aspect_ratio": 1.8878863645008346,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 44,
+        "area_mm2": 354200.3105450732,
+        "effective_width_mm": 458.3270605658448,
+        "aspect_ratio": 1.6861567225009537,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 45,
+        "area_mm2": 527667.8487479035,
+        "effective_width_mm": 591.5425127317551,
+        "aspect_ratio": 1.5079561384060745,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 46,
+        "area_mm2": 591643.0883651422,
+        "effective_width_mm": 537.6825886377816,
+        "aspect_ratio": 2.0464816217193875,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 47,
+        "area_mm2": 356044.9884757516,
+        "effective_width_mm": 392.2947364782065,
+        "aspect_ratio": 2.313555461097992,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 48,
+        "area_mm2": 208342.8774461869,
+        "effective_width_mm": 360.8201980046814,
+        "aspect_ratio": 1.600283682620868,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 49,
+        "area_mm2": 603124.4566452656,
+        "effective_width_mm": 584.2568847768042,
+        "aspect_ratio": 1.7668482958251432,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 50,
+        "area_mm2": 293290.70014171227,
+        "effective_width_mm": 441.2057397567876,
+        "aspect_ratio": 1.506662520610126,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 51,
+        "area_mm2": 716944.2968946008,
+        "effective_width_mm": 616.3410499162039,
+        "aspect_ratio": 1.8873099377952134,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 52,
+        "area_mm2": 329526.2128528182,
+        "effective_width_mm": 473.6885275808046,
+        "aspect_ratio": 1.4686024016971944,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 53,
+        "area_mm2": 369605.1034160605,
+        "effective_width_mm": 488.810503572446,
+        "aspect_ratio": 1.5468809826995673,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 54,
+        "area_mm2": 229396.28069966476,
+        "effective_width_mm": 413.9322885857343,
+        "aspect_ratio": 1.338837175522526,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 55,
+        "area_mm2": 206084.02725293548,
+        "effective_width_mm": 325.4433429461931,
+        "aspect_ratio": 1.945779161668661,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 56,
+        "area_mm2": 235265.83465862332,
+        "effective_width_mm": 351.26838985270365,
+        "aspect_ratio": 1.906692786117015,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 57,
+        "area_mm2": 378323.5558364799,
+        "effective_width_mm": 430.6176344464062,
+        "aspect_ratio": 2.040232968774031,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 58,
+        "area_mm2": 792827.2245200833,
+        "effective_width_mm": 698.0475927458933,
+        "aspect_ratio": 1.6270784283398627,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 59,
+        "area_mm2": 231747.4801232798,
+        "effective_width_mm": 340.5615740840994,
+        "aspect_ratio": 1.9981299596950128,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 60,
+        "area_mm2": 637296.5877645605,
+        "effective_width_mm": 678.1049771964865,
+        "aspect_ratio": 1.3859505306042914,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 61,
+        "area_mm2": 577758.2876009631,
+        "effective_width_mm": 601.3029162433895,
+        "aspect_ratio": 1.5979366716223145,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 62,
+        "area_mm2": 261619.78503526503,
+        "effective_width_mm": 414.33408526034935,
+        "aspect_ratio": 1.5239448840925205,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 63,
+        "area_mm2": 147059.74700503898,
+        "effective_width_mm": 303.44791171991415,
+        "aspect_ratio": 1.5970757239231461,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 64,
+        "area_mm2": 275896.434444378,
+        "effective_width_mm": 378.4373660150913,
+        "aspect_ratio": 1.926451437932241,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 65,
+        "area_mm2": 695720.2756408249,
+        "effective_width_mm": 639.3143623520989,
+        "aspect_ratio": 1.7021809986543632,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 66,
+        "area_mm2": 741448.6666286131,
+        "effective_width_mm": 706.0808620814596,
+        "aspect_ratio": 1.487209694680365,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 67,
+        "area_mm2": 272463.41211564146,
+        "effective_width_mm": 403.20386778914235,
+        "aspect_ratio": 1.675941333754649,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 68,
+        "area_mm2": 465470.31646404543,
+        "effective_width_mm": 529.1945497236057,
+        "aspect_ratio": 1.6621157524169452,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 69,
+        "area_mm2": 594702.6747458015,
+        "effective_width_mm": 508.62755358254697,
+        "aspect_ratio": 2.298794372389499,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 70,
+        "area_mm2": 664461.3539459616,
+        "effective_width_mm": 570.1624715394464,
+        "aspect_ratio": 2.043960365190039,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 71,
+        "area_mm2": 340426.3314841192,
+        "effective_width_mm": 469.9529839597692,
+        "aspect_ratio": 1.541396334123058,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 72,
+        "area_mm2": 301319.1380293845,
+        "effective_width_mm": 430.9849132090304,
+        "aspect_ratio": 1.6221932159113117,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 73,
+        "area_mm2": 126874.20002130239,
+        "effective_width_mm": 283.31484293060396,
+        "aspect_ratio": 1.5806461618365701,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 74,
+        "area_mm2": 357516.07202169456,
+        "effective_width_mm": 468.9219889781731,
+        "aspect_ratio": 1.6259020300525222,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 75,
+        "area_mm2": 391628.02805771073,
+        "effective_width_mm": 476.58242659700073,
+        "aspect_ratio": 1.7242400059852616,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 76,
+        "area_mm2": 177456.02355403302,
+        "effective_width_mm": 355.3698625007857,
+        "aspect_ratio": 1.4051722258625257,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 77,
+        "area_mm2": 401679.9091808962,
+        "effective_width_mm": 528.3733285728896,
+        "aspect_ratio": 1.4387930659749268,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 78,
+        "area_mm2": 751411.7985973887,
+        "effective_width_mm": 689.9097222389178,
+        "aspect_ratio": 1.5786777202842424,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 79,
+        "area_mm2": 301084.58376737934,
+        "effective_width_mm": 380.5306967289761,
+        "aspect_ratio": 2.0792615693069223,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 80,
+        "area_mm2": 745270.6021137659,
+        "effective_width_mm": 643.3812323879491,
+        "aspect_ratio": 1.8004340339892226,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 81,
+        "area_mm2": 650672.2469071912,
+        "effective_width_mm": 614.5591420664115,
+        "aspect_ratio": 1.7228002103091664,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 82,
+        "area_mm2": 438122.3791110942,
+        "effective_width_mm": 535.094119014614,
+        "aspect_ratio": 1.5301537875099676,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 83,
+        "area_mm2": 397415.1045344057,
+        "effective_width_mm": 390.971406386758,
+        "aspect_ratio": 2.5998864241051245,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 84,
+        "area_mm2": 182170.1565708257,
+        "effective_width_mm": 322.61895304641854,
+        "aspect_ratio": 1.7502394825298055,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 85,
+        "area_mm2": 613022.8423626712,
+        "effective_width_mm": 558.7387305385688,
+        "aspect_ratio": 1.9636274924086397,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 86,
+        "area_mm2": 690223.362373164,
+        "effective_width_mm": 643.6656947786,
+        "aspect_ratio": 1.6659767200777629,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 87,
+        "area_mm2": 603961.6595396815,
+        "effective_width_mm": 658.5887773347371,
+        "aspect_ratio": 1.3924535543181422,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 88,
+        "area_mm2": 170204.29986163936,
+        "effective_width_mm": 275.1102049787101,
+        "aspect_ratio": 2.2488325903867548,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 89,
+        "area_mm2": 295485.4142794803,
+        "effective_width_mm": 416.1819205822647,
+        "aspect_ratio": 1.705963080098248,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 90,
+        "area_mm2": 170698.56745346295,
+        "effective_width_mm": 283.98986532837495,
+        "aspect_ratio": 2.1165288511779585,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 91,
+        "area_mm2": 483256.3625187645,
+        "effective_width_mm": 467.65750255686737,
+        "aspect_ratio": 2.209641248544403,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 92,
+        "area_mm2": 357539.62268377206,
+        "effective_width_mm": 410.97317125971017,
+        "aspect_ratio": 2.1168848473363022,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 93,
+        "area_mm2": 331618.2640119106,
+        "effective_width_mm": 392.7277063489055,
+        "aspect_ratio": 2.1500836621996355,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 94,
+        "area_mm2": 183039.58471717883,
+        "effective_width_mm": 372.0600221117118,
+        "aspect_ratio": 1.3222665353120076,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 95,
+        "area_mm2": 210016.47873540336,
+        "effective_width_mm": 393.8953522490615,
+        "aspect_ratio": 1.3536040956466586,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 96,
+        "area_mm2": 380296.5800593022,
+        "effective_width_mm": 445.3100232170207,
+        "aspect_ratio": 1.9177742315155324,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 97,
+        "area_mm2": 468060.40814492013,
+        "effective_width_mm": 544.124322209104,
+        "aspect_ratio": 1.5809044743410265,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 98,
+        "area_mm2": 260838.77794321423,
+        "effective_width_mm": 403.5909059976354,
+        "aspect_ratio": 1.6013616112805924,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 99,
+        "area_mm2": 600470.7474000966,
+        "effective_width_mm": 625.4126389355865,
+        "aspect_ratio": 1.5351773275676284,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 100,
+        "area_mm2": 762533.6585920725,
+        "effective_width_mm": 682.6909036859969,
+        "aspect_ratio": 1.6361035458967261,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 101,
+        "area_mm2": 615347.2610928513,
+        "effective_width_mm": 528.5321893676429,
+        "aspect_ratio": 2.202811763490444,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 102,
+        "area_mm2": 391259.38694609364,
+        "effective_width_mm": 419.7109620184124,
+        "aspect_ratio": 2.221079714084098,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 103,
+        "area_mm2": 252400.14837494493,
+        "effective_width_mm": 366.5999767170729,
+        "aspect_ratio": 1.8780395753776142,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 104,
+        "area_mm2": 774403.4635551136,
+        "effective_width_mm": 703.7319408042914,
+        "aspect_ratio": 1.5636975671076307,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 105,
+        "area_mm2": 218070.38861264163,
+        "effective_width_mm": 341.3399000255262,
+        "aspect_ratio": 1.871641143807351,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 106,
+        "area_mm2": 458555.33389270946,
+        "effective_width_mm": 605.5800679959821,
+        "aspect_ratio": 1.2503989626150023,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 107,
+        "area_mm2": 840291.0247668375,
+        "effective_width_mm": 781.7480433874867,
+        "aspect_ratio": 1.3749791700197695,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 108,
+        "area_mm2": 432083.96677580127,
+        "effective_width_mm": 476.17791581911894,
+        "aspect_ratio": 1.9055908188545254,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 109,
+        "area_mm2": 161602.55886177262,
+        "effective_width_mm": 365.41610005479936,
+        "aspect_ratio": 1.2102438287028936,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 110,
+        "area_mm2": 328806.0615468154,
+        "effective_width_mm": 466.73843221487533,
+        "aspect_ratio": 1.5093594876864695,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 111,
+        "area_mm2": 620182.0649373266,
+        "effective_width_mm": 664.9680344388847,
+        "aspect_ratio": 1.4025477792883547,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 112,
+        "area_mm2": 456987.8371811192,
+        "effective_width_mm": 528.7269970840287,
+        "aspect_ratio": 1.6347135739531335,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 113,
+        "area_mm2": 1026196.1380246944,
+        "effective_width_mm": 859.3600957705999,
+        "aspect_ratio": 1.3895686550918485,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 114,
+        "area_mm2": 695163.8545316472,
+        "effective_width_mm": 670.4173226973412,
+        "aspect_ratio": 1.5466666740071506,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 115,
+        "area_mm2": 607106.2754896308,
+        "effective_width_mm": 597.4034736603813,
+        "aspect_ratio": 1.7010976124573276,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 116,
+        "area_mm2": 262947.3450465618,
+        "effective_width_mm": 382.7700150839413,
+        "aspect_ratio": 1.7947045820467336,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 117,
+        "area_mm2": 119241.41869058029,
+        "effective_width_mm": 298.3647826962682,
+        "aspect_ratio": 1.3394669866521056,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 118,
+        "area_mm2": 117612.97341163928,
+        "effective_width_mm": 289.0646057983476,
+        "aspect_ratio": 1.4075550628262254,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 119,
+        "area_mm2": 346583.529734273,
+        "effective_width_mm": 477.78274555321286,
+        "aspect_ratio": 1.5182629596808466,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 120,
+        "area_mm2": 132579.90641707164,
+        "effective_width_mm": 344.9508724368491,
+        "aspect_ratio": 1.1142001504333106,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 121,
+        "area_mm2": 702243.5817087373,
+        "effective_width_mm": 598.7436793846229,
+        "aspect_ratio": 1.9588712621119635,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 122,
+        "area_mm2": 298256.074112818,
+        "effective_width_mm": 365.99597597919893,
+        "aspect_ratio": 2.2265716550873664,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 123,
+        "area_mm2": 409832.55346073635,
+        "effective_width_mm": 419.531118037478,
+        "aspect_ratio": 2.328509923079542,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 124,
+        "area_mm2": 193389.3425869839,
+        "effective_width_mm": 347.84020622524514,
+        "aspect_ratio": 1.5983540185448557,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 125,
+        "area_mm2": 236889.50304484833,
+        "effective_width_mm": 343.97750877431866,
+        "aspect_ratio": 2.0020998043782874,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 126,
+        "area_mm2": 487113.65728314617,
+        "effective_width_mm": 470.6675401774056,
+        "aspect_ratio": 2.198881422574092,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 127,
+        "area_mm2": 249457.4597384991,
+        "effective_width_mm": 349.83027960304935,
+        "aspect_ratio": 2.038363815220383,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 128,
+        "area_mm2": 619743.8501743722,
+        "effective_width_mm": 710.7047173906435,
+        "aspect_ratio": 1.2269696764034168,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 129,
+        "area_mm2": 694978.9945097498,
+        "effective_width_mm": 590.2304982793992,
+        "aspect_ratio": 1.994933325639518,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 130,
+        "area_mm2": 705079.6167004276,
+        "effective_width_mm": 662.230310819979,
+        "aspect_ratio": 1.6077556704271267,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 131,
+        "area_mm2": 705837.9445293571,
+        "effective_width_mm": 604.2312513575184,
+        "aspect_ratio": 1.9332972550093335,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 132,
+        "area_mm2": 727581.626281689,
+        "effective_width_mm": 618.902891371014,
+        "aspect_ratio": 1.8994886374401236,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 133,
+        "area_mm2": 508298.8691064399,
+        "effective_width_mm": 583.4884901850178,
+        "aspect_ratio": 1.4929819466156533,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 134,
+        "area_mm2": 202494.91051287806,
+        "effective_width_mm": 372.07943616818227,
+        "aspect_ratio": 1.4626579478404742,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 135,
+        "area_mm2": 635227.2280335426,
+        "effective_width_mm": 695.5289945050424,
+        "aspect_ratio": 1.3131024961736237,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 136,
+        "area_mm2": 396960.39517662436,
+        "effective_width_mm": 419.48388039707356,
+        "aspect_ratio": 2.25588328200706,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 137,
+        "area_mm2": 277059.2619860839,
+        "effective_width_mm": 336.7303194116127,
+        "aspect_ratio": 2.443476848035686,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 138,
+        "area_mm2": 357208.25189138204,
+        "effective_width_mm": 399.2670842193535,
+        "aspect_ratio": 2.240755476714477,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 139,
+        "area_mm2": 154513.27801987005,
+        "effective_width_mm": 306.3380099138473,
+        "aspect_ratio": 1.646508711491834,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 140,
+        "area_mm2": 116199.18206317312,
+        "effective_width_mm": 247.7218519524284,
+        "aspect_ratio": 1.8935397864636554,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 141,
+        "area_mm2": 720511.352778121,
+        "effective_width_mm": 642.3677840937651,
+        "aspect_ratio": 1.7461169327017827,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 142,
+        "area_mm2": 712776.7922536249,
+        "effective_width_mm": 650.2186410851239,
+        "aspect_ratio": 1.685911288390245,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 143,
+        "area_mm2": 643228.6817765489,
+        "effective_width_mm": 669.2854631990202,
+        "aspect_ratio": 1.4359609077571245,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 144,
+        "area_mm2": 750936.3707446806,
+        "effective_width_mm": 673.9874481000635,
+        "aspect_ratio": 1.653101508548717,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 145,
+        "area_mm2": 166245.15562211515,
+        "effective_width_mm": 319.65910951846445,
+        "aspect_ratio": 1.6269523300824533,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 146,
+        "area_mm2": 635312.9417848008,
+        "effective_width_mm": 683.8487785275813,
+        "aspect_ratio": 1.3585247384972476,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 147,
+        "area_mm2": 188981.1428985202,
+        "effective_width_mm": 328.77627390198865,
+        "aspect_ratio": 1.748306341083604,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 148,
+        "area_mm2": 141049.12378015128,
+        "effective_width_mm": 314.2407034707611,
+        "aspect_ratio": 1.428385773120939,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 149,
+        "area_mm2": 611186.6793373084,
+        "effective_width_mm": 608.3663566194955,
+        "aspect_ratio": 1.6513666220087275,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 150,
+        "area_mm2": 290901.32851713983,
+        "effective_width_mm": 355.8756482096002,
+        "aspect_ratio": 2.296937415842226,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 151,
+        "area_mm2": 494109.19289627654,
+        "effective_width_mm": 588.8586225315913,
+        "aspect_ratio": 1.4249540386650068,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 152,
+        "area_mm2": 649896.3978707065,
+        "effective_width_mm": 637.2804319012942,
+        "aspect_ratio": 1.6002320451654648,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 153,
+        "area_mm2": 284376.9835334894,
+        "effective_width_mm": 374.3097184563632,
+        "aspect_ratio": 2.0297018003384597,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 154,
+        "area_mm2": 185774.47614352254,
+        "effective_width_mm": 362.775769265176,
+        "aspect_ratio": 1.4115930190973647,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 155,
+        "area_mm2": 311929.48682395875,
+        "effective_width_mm": 429.436956092957,
+        "aspect_ratio": 1.6914439036416022,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 156,
+        "area_mm2": 806021.4464517806,
+        "effective_width_mm": 690.1344780551956,
+        "aspect_ratio": 1.6923069901210128,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 157,
+        "area_mm2": 294047.61077690177,
+        "effective_width_mm": 388.4620889227472,
+        "aspect_ratio": 1.9485895651720808,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 158,
+        "area_mm2": 579492.2158098199,
+        "effective_width_mm": 609.3526626495478,
+        "aspect_ratio": 1.5606667585008405,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 159,
+        "area_mm2": 872529.505604432,
+        "effective_width_mm": 742.5584393820054,
+        "aspect_ratio": 1.5824093682726974,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 160,
+        "area_mm2": 427965.6543576046,
+        "effective_width_mm": 522.3163065474884,
+        "aspect_ratio": 1.5687066864701051,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 161,
+        "area_mm2": 198896.3484938266,
+        "effective_width_mm": 345.7756833989242,
+        "aspect_ratio": 1.6635578705511243,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 162,
+        "area_mm2": 673695.9499263328,
+        "effective_width_mm": 596.8835924748355,
+        "aspect_ratio": 1.8909700690457987,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 163,
+        "area_mm2": 565390.3696359688,
+        "effective_width_mm": 514.9301667761551,
+        "aspect_ratio": 2.1323168366220098,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 164,
+        "area_mm2": 468530.5848310364,
+        "effective_width_mm": 541.1077610254104,
+        "aspect_ratio": 1.6001858292631632,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 165,
+        "area_mm2": 538362.7805706226,
+        "effective_width_mm": 487.5838067924836,
+        "aspect_ratio": 2.264521664907877,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 166,
+        "area_mm2": 411461.9031115586,
+        "effective_width_mm": 484.8852706822076,
+        "aspect_ratio": 1.7500547951572918,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 167,
+        "area_mm2": 341172.5377290436,
+        "effective_width_mm": 401.92445807302613,
+        "aspect_ratio": 2.111957605753275,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 168,
+        "area_mm2": 614262.527880289,
+        "effective_width_mm": 629.2788379481694,
+        "aspect_ratio": 1.551199901575385,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 169,
+        "area_mm2": 462153.3313412364,
+        "effective_width_mm": 476.48953020501443,
+        "aspect_ratio": 2.035538697116315,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 170,
+        "area_mm2": 695849.8425677787,
+        "effective_width_mm": 618.9765528956658,
+        "aspect_ratio": 1.8162144940718268,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 171,
+        "area_mm2": 384749.394488002,
+        "effective_width_mm": 460.1422617590672,
+        "aspect_ratio": 1.8171622213277134,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 172,
+        "area_mm2": 369288.9306373405,
+        "effective_width_mm": 492.055071574483,
+        "aspect_ratio": 1.5252423841293903,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 173,
+        "area_mm2": 209744.7735386228,
+        "effective_width_mm": 313.8868400104715,
+        "aspect_ratio": 2.1288493634359207,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 174,
+        "area_mm2": 537500.1675521976,
+        "effective_width_mm": 491.7653709903107,
+        "aspect_ratio": 2.2226072010395552,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 175,
+        "area_mm2": 269878.38870267296,
+        "effective_width_mm": 350.76889108491633,
+        "aspect_ratio": 2.193441060090607,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 176,
+        "area_mm2": 173508.28478346745,
+        "effective_width_mm": 353.38704395945155,
+        "aspect_ratio": 1.389373369184697,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 177,
+        "area_mm2": 707302.2050984751,
+        "effective_width_mm": 613.2506121314896,
+        "aspect_ratio": 1.8807411690736613,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 178,
+        "area_mm2": 585693.4338037295,
+        "effective_width_mm": 517.7517896552916,
+        "aspect_ratio": 2.184877728359043,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 179,
+        "area_mm2": 679717.7021705601,
+        "effective_width_mm": 582.0340743802277,
+        "aspect_ratio": 2.0064657899465472,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 180,
+        "area_mm2": 566459.7928378194,
+        "effective_width_mm": 638.9301749375144,
+        "aspect_ratio": 1.3875936088819842,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 181,
+        "area_mm2": 142375.65653838436,
+        "effective_width_mm": 311.6976366116316,
+        "aspect_ratio": 1.4654422925593558,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 182,
+        "area_mm2": 330901.65821906313,
+        "effective_width_mm": 416.4457346583706,
+        "aspect_ratio": 1.9080164160144468,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 183,
+        "area_mm2": 224908.64482875925,
+        "effective_width_mm": 335.21647753586785,
+        "aspect_ratio": 2.001499253141379,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 184,
+        "area_mm2": 661126.0249247133,
+        "effective_width_mm": 669.3509138113649,
+        "aspect_ratio": 1.4756267927041868,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 185,
+        "area_mm2": 206231.85696330288,
+        "effective_width_mm": 347.6852568284907,
+        "aspect_ratio": 1.7060163994603825,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 186,
+        "area_mm2": 282104.0643391733,
+        "effective_width_mm": 351.4026564124289,
+        "aspect_ratio": 2.2845426105121613,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 187,
+        "area_mm2": 286060.00494725583,
+        "effective_width_mm": 388.75225087404374,
+        "aspect_ratio": 1.8928286838005697,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 188,
+        "area_mm2": 661711.7703420811,
+        "effective_width_mm": 652.3714844606396,
+        "aspect_ratio": 1.554815712337999,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 189,
+        "area_mm2": 116813.03808201721,
+        "effective_width_mm": 282.7598277519121,
+        "aspect_ratio": 1.4610191297600197,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 190,
+        "area_mm2": 294769.22571200004,
+        "effective_width_mm": 485.50985429575354,
+        "aspect_ratio": 1.2505067560285996,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 191,
+        "area_mm2": 511147.15851135395,
+        "effective_width_mm": 487.77063544784204,
+        "aspect_ratio": 2.1483975466087477,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 192,
+        "area_mm2": 613701.6757274773,
+        "effective_width_mm": 584.5748517206126,
+        "aspect_ratio": 1.7958789202278609,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 193,
+        "area_mm2": 221192.27446788852,
+        "effective_width_mm": 380.123766963787,
+        "aspect_ratio": 1.5308051181536142,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 194,
+        "area_mm2": 213791.07059374507,
+        "effective_width_mm": 315.33440702893523,
+        "aspect_ratio": 2.150041492532955,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 195,
+        "area_mm2": 741778.6222358635,
+        "effective_width_mm": 632.0084661433324,
+        "aspect_ratio": 1.8570710553306125,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 196,
+        "area_mm2": 290478.31359679234,
+        "effective_width_mm": 426.7211004643754,
+        "aspect_ratio": 1.5952379688102556,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 197,
+        "area_mm2": 800524.1426275019,
+        "effective_width_mm": 698.0902331354866,
+        "aspect_ratio": 1.6426737241611868,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 198,
+        "area_mm2": 440825.9173496645,
+        "effective_width_mm": 536.5281993103928,
+        "aspect_ratio": 1.5313766263240716,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 199,
+        "area_mm2": 452129.2530695947,
+        "effective_width_mm": 531.8213084593481,
+        "aspect_ratio": 1.598568087012376,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 200,
+        "area_mm2": 456073.2164262065,
+        "effective_width_mm": 447.3995906884402,
+        "aspect_ratio": 2.278470465926275,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 201,
+        "area_mm2": 532631.1545343591,
+        "effective_width_mm": 480.7344465621201,
+        "aspect_ratio": 2.3047089115969976,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 202,
+        "area_mm2": 353959.21200273826,
+        "effective_width_mm": 399.1027338775947,
+        "aspect_ratio": 2.2222034326407996,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 203,
+        "area_mm2": 194728.97095790083,
+        "effective_width_mm": 370.28465695935813,
+        "aspect_ratio": 1.4202314797948359,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 204,
+        "area_mm2": 251116.6410076658,
+        "effective_width_mm": 342.062685527129,
+        "aspect_ratio": 2.146169859637973,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 205,
+        "area_mm2": 422862.3997959076,
+        "effective_width_mm": 473.1617763351903,
+        "aspect_ratio": 1.8887729877014519,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 206,
+        "area_mm2": 268214.9727249321,
+        "effective_width_mm": 355.8590298817342,
+        "aspect_ratio": 2.118005273623115,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 207,
+        "area_mm2": 253995.60454271873,
+        "effective_width_mm": 418.41872502492225,
+        "aspect_ratio": 1.4507880762263117,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 208,
+        "area_mm2": 445955.9803845625,
+        "effective_width_mm": 542.8334688342625,
+        "aspect_ratio": 1.5134175265317549,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 209,
+        "area_mm2": 390604.2379682836,
+        "effective_width_mm": 415.31244099867826,
+        "aspect_ratio": 2.264576880082686,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 210,
+        "area_mm2": 122901.91199692986,
+        "effective_width_mm": 302.33863326789145,
+        "aspect_ratio": 1.3445326357830616,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 211,
+        "area_mm2": 171107.91723035587,
+        "effective_width_mm": 331.3650532575864,
+        "aspect_ratio": 1.5583201843308332,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 212,
+        "area_mm2": 800755.4397799795,
+        "effective_width_mm": 760.3572300249441,
+        "aspect_ratio": 1.3850470858966357,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 213,
+        "area_mm2": 192534.11275538692,
+        "effective_width_mm": 319.4833377000817,
+        "aspect_ratio": 1.8863021601754222,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 214,
+        "area_mm2": 308226.52957702865,
+        "effective_width_mm": 440.0739390798391,
+        "aspect_ratio": 1.5915442398628705,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 215,
+        "area_mm2": 386459.8125148835,
+        "effective_width_mm": 410.0295472588993,
+        "aspect_ratio": 2.2986562577928407,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 216,
+        "area_mm2": 423423.2845456632,
+        "effective_width_mm": 432.3363830910792,
+        "aspect_ratio": 2.265328384996297,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 217,
+        "area_mm2": 391088.65279415273,
+        "effective_width_mm": 401.0064780554273,
+        "aspect_ratio": 2.4320496590207266,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 218,
+        "area_mm2": 153426.0857271279,
+        "effective_width_mm": 288.42312247178404,
+        "aspect_ratio": 1.8443318102404187,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 219,
+        "area_mm2": 319834.9579042679,
+        "effective_width_mm": 427.0877885025851,
+        "aspect_ratio": 1.7534428771968527,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 220,
+        "area_mm2": 613900.8458291169,
+        "effective_width_mm": 584.6366496646764,
+        "aspect_ratio": 1.7960819895863054,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 221,
+        "area_mm2": 315353.4551952626,
+        "effective_width_mm": 476.6169035477528,
+        "aspect_ratio": 1.3882213268574013,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 222,
+        "area_mm2": 442760.0036102445,
+        "effective_width_mm": 583.8817887713243,
+        "aspect_ratio": 1.298728953301621,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 223,
+        "area_mm2": 267948.9369309515,
+        "effective_width_mm": 355.57710664400685,
+        "aspect_ratio": 2.119261043209499,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 224,
+        "area_mm2": 256482.56866779595,
+        "effective_width_mm": 415.00013315066394,
+        "aspect_ratio": 1.4892286490671467,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 225,
+        "area_mm2": 179029.4089583723,
+        "effective_width_mm": 319.65558212856905,
+        "aspect_ratio": 1.7521036409530832,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 226,
+        "area_mm2": 134392.68001819076,
+        "effective_width_mm": 303.5396165685329,
+        "aspect_ratio": 1.4586290281874459,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 227,
+        "area_mm2": 103954.38180531476,
+        "effective_width_mm": 286.91591212221863,
+        "aspect_ratio": 1.2627969696471457,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 228,
+        "area_mm2": 206432.8115283795,
+        "effective_width_mm": 371.9886685629561,
+        "aspect_ratio": 1.4918298960991008,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 229,
+        "area_mm2": 413552.0610316023,
+        "effective_width_mm": 500.3991416221303,
+        "aspect_ratio": 1.651570349779174,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 230,
+        "area_mm2": 452856.4162944182,
+        "effective_width_mm": 522.8997482700138,
+        "aspect_ratio": 1.6562414903451945,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 231,
+        "area_mm2": 379269.90977833874,
+        "effective_width_mm": 475.18278896735444,
+        "aspect_ratio": 1.6796816742043794,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 232,
+        "area_mm2": 390233.6292618243,
+        "effective_width_mm": 432.2911420623653,
+        "aspect_ratio": 2.0881996551281947,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 233,
+        "area_mm2": 481923.8775616934,
+        "effective_width_mm": 458.84105459862843,
+        "aspect_ratio": 2.289042762572324,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 234,
+        "area_mm2": 527316.7561484096,
+        "effective_width_mm": 556.595761466767,
+        "aspect_ratio": 1.702126300034313,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 235,
+        "area_mm2": 322472.2163307197,
+        "effective_width_mm": 431.5058215408522,
+        "aspect_ratio": 1.7318847336603216,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 236,
+        "area_mm2": 379433.41553111665,
+        "effective_width_mm": 425.90535614636957,
+        "aspect_ratio": 2.0917480447440573,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 237,
+        "area_mm2": 822420.1478542503,
+        "effective_width_mm": 768.3957522047126,
+        "aspect_ratio": 1.3929124831857869,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 238,
+        "area_mm2": 185238.86122933638,
+        "effective_width_mm": 303.688369472049,
+        "aspect_ratio": 2.0085182529203705,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 239,
+        "area_mm2": 589301.2388503687,
+        "effective_width_mm": 543.3167905651037,
+        "aspect_ratio": 1.9963243353545743,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 240,
+        "area_mm2": 321737.18646638613,
+        "effective_width_mm": 470.80411766306526,
+        "aspect_ratio": 1.4515124144251963,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 241,
+        "area_mm2": 356339.84039205866,
+        "effective_width_mm": 402.6808349199435,
+        "aspect_ratio": 2.1975686975988715,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 242,
+        "area_mm2": 294791.3092484665,
+        "effective_width_mm": 380.47615866881256,
+        "aspect_ratio": 2.03638448427834,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 243,
+        "area_mm2": 215440.00958414603,
+        "effective_width_mm": 433.169034464234,
+        "aspect_ratio": 1.1481841663418417,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 244,
+        "area_mm2": 173805.60062833028,
+        "effective_width_mm": 330.8211797134976,
+        "aspect_ratio": 1.5880974734087574,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 245,
+        "area_mm2": 588318.41208125,
+        "effective_width_mm": 552.5933794312875,
+        "aspect_ratio": 1.9266422754708432,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 246,
+        "area_mm2": 167385.58394740886,
+        "effective_width_mm": 311.46933956320134,
+        "aspect_ratio": 1.7253906798296714,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 247,
+        "area_mm2": 259672.32777668562,
+        "effective_width_mm": 405.5673600839753,
+        "aspect_ratio": 1.5787002559010512,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 248,
+        "area_mm2": 333311.29917096795,
+        "effective_width_mm": 384.49555163158516,
+        "aspect_ratio": 2.2545890690395196,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 249,
+        "area_mm2": 195768.96373049004,
+        "effective_width_mm": 340.81784319491237,
+        "aspect_ratio": 1.6853852719356364,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 250,
+        "area_mm2": 178831.73049262533,
+        "effective_width_mm": 351.6836145726447,
+        "aspect_ratio": 1.445906833590183,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 251,
+        "area_mm2": 430833.9150166658,
+        "effective_width_mm": 508.00223877041697,
+        "aspect_ratio": 1.6694700448229414,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 252,
+        "area_mm2": 154755.41695543536,
+        "effective_width_mm": 327.3406961608235,
+        "aspect_ratio": 1.4442615731404083,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 253,
+        "area_mm2": 253073.55562103668,
+        "effective_width_mm": 340.21329076233036,
+        "aspect_ratio": 2.186473486385254,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 254,
+        "area_mm2": 347113.71722139284,
+        "effective_width_mm": 392.9984989035172,
+        "aspect_ratio": 2.247449765919719,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 255,
+        "area_mm2": 132052.07380168443,
+        "effective_width_mm": 294.2516543056366,
+        "aspect_ratio": 1.5251318812134191,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 256,
+        "area_mm2": 144862.37209765552,
+        "effective_width_mm": 302.0827524653606,
+        "aspect_ratio": 1.5874634429690915,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 257,
+        "area_mm2": 208583.08728600474,
+        "effective_width_mm": 333.0524436105588,
+        "aspect_ratio": 1.8804155867844798,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 258,
+        "area_mm2": 305837.5490195132,
+        "effective_width_mm": 445.24887665595617,
+        "aspect_ratio": 1.54271300183984,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 259,
+        "area_mm2": 747116.2713573384,
+        "effective_width_mm": 762.7934877990947,
+        "aspect_ratio": 1.2840272530618781,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 260,
+        "area_mm2": 294541.9163609405,
+        "effective_width_mm": 373.35263589310847,
+        "aspect_ratio": 2.113044603301967,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 261,
+        "area_mm2": 95512.3450340394,
+        "effective_width_mm": 280.2960663300925,
+        "aspect_ratio": 1.2156974401424818,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 262,
+        "area_mm2": 129537.28230303292,
+        "effective_width_mm": 280.7938494977314,
+        "aspect_ratio": 1.6429320420582474,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 263,
+        "area_mm2": 167451.5124833988,
+        "effective_width_mm": 320.3194354301745,
+        "aspect_ratio": 1.6320087914009027,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 264,
+        "area_mm2": 258288.84591946646,
+        "effective_width_mm": 390.32109374264894,
+        "aspect_ratio": 1.6953587326961348,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 265,
+        "area_mm2": 194197.45340996483,
+        "effective_width_mm": 371.2929247091164,
+        "aspect_ratio": 1.408672977370961,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 266,
+        "area_mm2": 250124.94114683493,
+        "effective_width_mm": 332.0042228354415,
+        "aspect_ratio": 2.2691843736205524,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 267,
+        "area_mm2": 392710.26720161457,
+        "effective_width_mm": 461.187442350388,
+        "aspect_ratio": 1.8463639372312337,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 268,
+        "area_mm2": 188967.65106123916,
+        "effective_width_mm": 320.798794048392,
+        "aspect_ratio": 1.8362085726683366,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 269,
+        "area_mm2": 502086.73883757484,
+        "effective_width_mm": 551.7089206654847,
+        "aspect_ratio": 1.6495243789126175,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 270,
+        "area_mm2": 254560.2131215706,
+        "effective_width_mm": 383.8249522288095,
+        "aspect_ratio": 1.7279219311325738,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 271,
+        "area_mm2": 337144.10069189785,
+        "effective_width_mm": 477.9797406974447,
+        "aspect_ratio": 1.4756949335102059,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 272,
+        "area_mm2": 246587.20462489582,
+        "effective_width_mm": 364.748953342256,
+        "aspect_ratio": 1.8534566320101964,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 273,
+        "area_mm2": 208712.40183510992,
+        "effective_width_mm": 391.783336778976,
+        "aspect_ratio": 1.3597414428758838,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 274,
+        "area_mm2": 156800.48277422378,
+        "effective_width_mm": 350.70992394107896,
+        "aspect_ratio": 1.2748270945221867,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 275,
+        "area_mm2": 159898.03062036098,
+        "effective_width_mm": 348.31703594592943,
+        "aspect_ratio": 1.3179340628858447,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 276,
+        "area_mm2": 204983.01746637863,
+        "effective_width_mm": 308.7636869187842,
+        "aspect_ratio": 2.1501335982707936,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 277,
+        "area_mm2": 578121.1758326887,
+        "effective_width_mm": 581.4639457516942,
+        "aspect_ratio": 1.7099101694878511,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 278,
+        "area_mm2": 356265.63522896834,
+        "effective_width_mm": 429.79994757239336,
+        "aspect_ratio": 1.928595800315684,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 279,
+        "area_mm2": 273756.2714106261,
+        "effective_width_mm": 396.6622147702059,
+        "aspect_ratio": 1.7398924846752437,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 280,
+        "area_mm2": 314196.4069510622,
+        "effective_width_mm": 483.5115078859595,
+        "aspect_ratio": 1.3439638407659258,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 281,
+        "area_mm2": 322599.69776837225,
+        "effective_width_mm": 500.00466284155016,
+        "aspect_ratio": 1.2903747237097594,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 282,
+        "area_mm2": 681358.8095188627,
+        "effective_width_mm": 649.8850432069119,
+        "aspect_ratio": 1.6132541516696597,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 283,
+        "area_mm2": 216503.0985443401,
+        "effective_width_mm": 345.41728420102163,
+        "aspect_ratio": 1.8145794396122947,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 284,
+        "area_mm2": 215183.5600746373,
+        "effective_width_mm": 350.3554465268568,
+        "aspect_ratio": 1.7530380464681612,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 285,
+        "area_mm2": 676183.7095997101,
+        "effective_width_mm": 604.4393668828207,
+        "aspect_ratio": 1.8507988443898697,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 286,
+        "area_mm2": 401576.41064923274,
+        "effective_width_mm": 526.6041717428379,
+        "aspect_ratio": 1.448103499671224,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 287,
+        "area_mm2": 465866.9927585603,
+        "effective_width_mm": 462.41113954801983,
+        "aspect_ratio": 2.178739794056847,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 288,
+        "area_mm2": 273482.1672647808,
+        "effective_width_mm": 399.5065855344894,
+        "aspect_ratio": 1.7134882375559906,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 289,
+        "area_mm2": 729693.3576882777,
+        "effective_width_mm": 666.8894642144187,
+        "aspect_ratio": 1.6407132308987629,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 290,
+        "area_mm2": 348823.281464793,
+        "effective_width_mm": 411.8867170356761,
+        "aspect_ratio": 2.056126782491871,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 291,
+        "area_mm2": 372001.3948730117,
+        "effective_width_mm": 408.3043458939055,
+        "aspect_ratio": 2.23139555381371,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 292,
+        "area_mm2": 328690.1184157819,
+        "effective_width_mm": 383.40408566076815,
+        "aspect_ratio": 2.2360070822964397,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 293,
+        "area_mm2": 235659.90341322377,
+        "effective_width_mm": 332.1796788035964,
+        "aspect_ratio": 2.135696685703318,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 294,
+        "area_mm2": 143331.05730148882,
+        "effective_width_mm": 298.75334743754235,
+        "aspect_ratio": 1.6058861194773144,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 295,
+        "area_mm2": 236073.60822996954,
+        "effective_width_mm": 395.45250965417824,
+        "aspect_ratio": 1.5095891506105834,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 296,
+        "area_mm2": 221913.34155721136,
+        "effective_width_mm": 386.4538477562258,
+        "aspect_ratio": 1.4858950692991326,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 297,
+        "area_mm2": 365263.5876753787,
+        "effective_width_mm": 406.1846627351077,
+        "aspect_ratio": 2.2139068249393734,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 298,
+        "area_mm2": 225439.53605660316,
+        "effective_width_mm": 353.71564692439875,
+        "aspect_ratio": 1.8018620510979488,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 299,
+        "area_mm2": 662497.35975847,
+        "effective_width_mm": 597.9353446570834,
+        "aspect_ratio": 1.8530011982531243,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 300,
+        "area_mm2": 198992.39773499296,
+        "effective_width_mm": 362.63922197386387,
+        "aspect_ratio": 1.5131672615211234,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 301,
+        "area_mm2": 619781.730028424,
+        "effective_width_mm": 568.8541127710135,
+        "aspect_ratio": 1.9153006904690928,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 302,
+        "area_mm2": 682895.8604995145,
+        "effective_width_mm": 586.254150359189,
+        "aspect_ratio": 1.9869302401042008,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 303,
+        "area_mm2": 175708.92584731957,
+        "effective_width_mm": 287.3751290997515,
+        "aspect_ratio": 2.1276268632295907,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 304,
+        "area_mm2": 125456.93446413054,
+        "effective_width_mm": 264.12450317561115,
+        "aspect_ratio": 1.798362695164031,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 305,
+        "area_mm2": 742493.4270028356,
+        "effective_width_mm": 632.8849365091173,
+        "aspect_ratio": 1.8537155597217818,
+        "fits_requested_net": true,
+        "violations": []
+      }
+    ],
+    "violations": [],
+    "maximum_area_mm2": 1026196.1380246944,
+    "minimum_effective_width_mm": 247.7218519524284,
+    "maximum_aspect_ratio": 2.5998864241051245
+  },
+  "candidate_penalty_cache": {
+    "enabled": false,
+    "hits": 0,
+    "misses": 0,
+    "max_entries": 4096,
+    "entries_at_finish": 0
+  },
+  "narrow_stone_merges": [],
+  "produced_stone_count": null
+}
