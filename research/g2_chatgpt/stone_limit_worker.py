@@ -247,14 +247,14 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
                     pool.submit(os.getpid)
             return _generate_with_limits(
                 curve_trial, src, style, seed, count, net, out, limits, trace, stage,
-                desktop, state)
+                desktop, state, reference_layout=reference_layout)
         finally:
             if pool is not None:
                 pool.shutdown(cancel_futures=True)
 
 
 def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits,
-                       trace, stage, desktop, state):
+                       trace, stage, desktop, state, *, reference_layout=False):
     """The size-limited generation path, unchanged except for its patches."""
     import regions
     import joint_select

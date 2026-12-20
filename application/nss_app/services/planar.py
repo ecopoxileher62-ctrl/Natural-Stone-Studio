@@ -286,6 +286,10 @@ def export_plan(raw, layouts, target):
     if not layouts:
         raise ValueError("没有可导出的铺装版本")
     warnings = []
+    outside = sum(layout.get("grade_distribution", {}).get("passed") is False
+                  for layout in layouts)
+    if outside:
+        warnings.append(f"{outside} 个区域的大、中、小板面积比例未达到验收范围")
     deviations = sum(len(layout.get("deviations") or []) for layout in layouts)
     if deviations:
         warnings.append(f"当前版本有 {deviations} 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序")

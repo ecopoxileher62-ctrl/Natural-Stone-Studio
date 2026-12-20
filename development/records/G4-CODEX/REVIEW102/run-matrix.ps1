@@ -20,4 +20,3 @@ foreach ($style in $Styles) {
         $LASTEXITCODE | Set-Content  "$case.exit.txt"
     }
 }
-

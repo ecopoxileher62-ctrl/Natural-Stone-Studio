@@ -69,7 +69,15 @@ def generate(folder):
                              "detail": str(exc)[:400],
                              "trace": traceback.format_exc()[-1200:]})
             continue
-        attempts.append({"seed": candidate, "pass": bool(ok)})
+        attempt = {"seed": candidate, "pass": bool(ok)}
+        report_path = out / "report.json"
+        if not ok and report_path.is_file():
+            diagnostics = folder / "failed-seeds"
+            diagnostics.mkdir(exist_ok=True)
+            saved = diagnostics / f"{candidate}-report.json"
+            shutil.copyfile(report_path, saved)
+            attempt["report"] = saved.relative_to(folder).as_posix()
+        attempts.append(attempt)
         if ok:
             passed = True
             break
@@ -129,8 +137,10 @@ def generate(folder):
                           center=list(polygon.representative_point().coords[0])))
     deviations = data["joint_selection"].get("shared_seam_unresolved", [])
     recovered = candidate != request["seed"]
+    distribution = report.get("grade_distribution")
     (folder / "layout.json").write_text(json.dumps(dict(
         faces=faces, seams=seams, deviations=deviations, request=request,
+        **({"grade_distribution": distribution} if distribution is not None else {}),
         **({"scale": audit_scale(scale, faces)} if scale else {}),
         origin=data["origin_mm"],
         **({"effective_seed": candidate, "seed_attempts": attempts}
