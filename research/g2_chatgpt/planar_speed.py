@@ -944,6 +944,7 @@ def _install_scale_aware_seam_shapes():
     reference stone size.
     """
     import field_joint
+    import field_balance
     from field_balance import bend as frozen_bend
 
     factor = scale_factor()
@@ -972,7 +973,7 @@ def _install_scale_aware_seam_shapes():
                          for t in np.linspace(0, 1, 11))
         parts.append(offsets[-1])
         xy = np.array(parts)
-        return np.round(a + xy[:, :1] * d + xy[:, 1] * np.array([-d[1], d[0]]), 5)
+        return np.round(a + xy[:, :1] * d + xy[:, 1:] * np.array([-d[1], d[0]]), 5)
 
     def bend(a, b, style, rng, unit):
         """The frozen bend, with the transition reach of this run."""
@@ -1010,7 +1011,7 @@ def _install_scale_aware_seam_shapes():
                       for t in np.linspace(0, 1, 13)])
         q.append(s[-1])
         vals = np.array(q)
-        return np.round(a + vals[:, :1] * direction + vals[:, 1] * normal, 5)
+        return np.round(a + vals[:, :1] * direction + vals[:, 1:] * normal, 5)
 
     field_joint.shoulder = shoulder
     field_balance.bend = bend
