@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 G0 = HERE.parents[1]/"development/records/G0-FIVE-JUNCTIONS"
 
 
-def measure(key, *, include_hull=False):
+def measure(key, *, include_hull=False, include_areas=False):
     sys.path.insert(0, str(G0))
     from fit import source
     path, digest = source(key)
@@ -45,6 +45,8 @@ def measure(key, *, include_hull=False):
 
     if include_hull:
         metrics["outline_px"] = np.asarray(outline.exterior.coords)[:-1].astype(int).tolist()
+    if include_areas:
+        metrics["complete_areas_px2"] = areas[full].tolist()
     return metrics
 
 

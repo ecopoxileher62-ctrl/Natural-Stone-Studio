@@ -1,0 +1,35 @@
+{
+  "session_id": "01a28436-2ed9-7bc3-9884-557d52154e99",
+  "validation": [
+    "Fixed A geometry replay 157 to 138, including 2 of the 13 newly flagged edges; native walls unchanged",
+    "Windows desktop 120m2 matrix and A live replay running"
+  ],
+  "issue": 95,
+  "endpoint": "Codex Desktop Windows",
+  "bug_origin": "G4-14 area-rule output showed net +3 A seam deviations",
+  "evidence": "development/records/G4-CODEX/G4-15",
+  "branch": "workbuddy/g4-stock-size-seam-20261219",
+  "base_sha": "a22700d7317a02901c214bd8efdc50c14a4353bd",
+  "files": [
+    "development/records/G4-CODEX/G4-15/README.md",
+    "development/records/G4-CODEX/G4-15/a-guarded-replay.json",
+    "development/records/G4-CODEX/G4-15/a-nearby-shapes.json",
+    "development/records/G4-CODEX/G4-15/a-node-directions.json",
+    "development/records/G4-CODEX/G4-15/a-shape-both-directions.json",
+    "development/records/G4-CODEX/G4-15/a-shape-only.json",
+    "development/records/G4-CODEX/G4-15/a-shape-replay.json",
+    "development/records/G4-CODEX/G4-15/a-shared-node-replay.json",
+    "development/records/G4-CODEX/G4-15/compare-a-shape-only.py",
+    "development/records/G4-CODEX/G4-15/compare-a.py",
+    "development/records/G4-CODEX/G4-15/summarize.py",
+    "research/g2_chatgpt/measure_stock_reference.py",
+    "research/g2_chatgpt/planar_joint.py",
+    "research/g2_chatgpt/stone_limit_worker.py",
+    "development/updates/G4-Codex-20261220-g4-15-seam-shapes.json"
+  ],
+  "timestamp": "2026-12-20T22:15:25.5174435+08:00",
+  "summary": "Repair A seams with same-field shapes and audit remaining-board area distributions",
+  "task": "G4-15",
+  "author_name": "Codex",
+  "pull_request": 102
+}

@@ -207,6 +207,13 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
             repaired, joint_changes = coordinate_shared_nodes(
                 repaired, unresolved, thresholds(style), net, limits, unit, stage)
             changes.extend(joint_changes)
+        if desktop and reference_layout and style == "A" and unresolved:
+            from planar_joint import reuse_adjacent_seam_shapes
+            from shared_seam_runtime import thresholds
+            stage("相邻分缝协调")
+            repaired, shape_changes = reuse_adjacent_seam_shapes(
+                repaired, unresolved, thresholds(style), net, limits, unit, style=style)
+            changes.extend(shape_changes)
         result["edges"] = repaired
         result["summary"]["shared_seam_changes"] = changes
         result["summary"]["shared_seam_unresolved"] = unresolved

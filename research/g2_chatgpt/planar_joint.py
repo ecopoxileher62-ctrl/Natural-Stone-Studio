@@ -292,3 +292,117 @@ def coordinate_shared_nodes(edges, unresolved, rules, net, limits, unit, progres
                             family="shared_node", neighbours=list(trial)))
     unresolved[:] = list(remaining.values())
     return output, changes
+
+
+def reuse_adjacent_seam_shapes(edges, unresolved, rules, net, limits, unit, *, style):
+    """Test same-field seam shapes from the immediate owners of a failed seam."""
+    from collections import Counter, defaultdict
+    import regions
+    from grade_bands import evaluate_area_share
+    from shapely.geometry import LineString
+    from junctions import audit
+    from shared_seam_runtime import _owner_is_valid, seam_quality
+
+    output = list(edges)
+    lines = [LineString(edge["points"]) for edge in edges]
+    incident = defaultdict(list)
+    for i, edge in enumerate(edges):
+        for owner in edge["owners"]:
+            incident[owner].append(i)
+    def grade_area(owner):
+        state = regions.stone([lines[j] for j in incident[owner]])
+        return str(state["grade"]), state["face"].area
+
+    # Preserve area acceptance where the incoming region already passes.
+    # Track the two edited owners only once a candidate clears geometry.
+    try:
+        stone_areas = {owner: grade_area(owner) for owner in incident}
+    except (ValueError, AssertionError):
+        return output, []
+    totals = Counter()
+    for grade, area in stone_areas.values():
+        totals[grade] += area
+    total_area = sum(totals.values())
+
+    def passes(shares):
+        return evaluate_area_share({key: area / total_area for key, area in shares.items()})["passed"]
+
+    preserve_area_pass = passes(totals)
+    rejected = {item["edge"] for item in unresolved}
+    originals = {}
+    midpoints = {}
+    for i, edge in enumerate(edges):
+        if i in rejected or len(edge["owners"]) != 2:
+            continue
+        points = np.asarray(edge["points"])
+        start, end = points[[0, -1]]
+        delta = end - start
+        length = np.linalg.norm(delta)
+        if length:
+            axis = delta / length
+            normal = np.array([-axis[1], axis[0]])
+            originals[i] = (length, ((points - start) @ np.array([axis, normal]).T) / length)
+            midpoints[i] = (start + end) / 2
+
+    from scipy.spatial import cKDTree
+    donor_ids = list(midpoints)
+    tree = cKDTree([midpoints[i] for i in donor_ids]) if donor_ids else None
+    changes = []
+    for item in unresolved:
+        i = item["edge"]
+        edge = output[i]
+        if edge.get("source_interval") is not None:
+            continue
+        start, end = np.asarray(edge["points"])[[0, -1]]
+        delta = end - start
+        length = np.linalg.norm(delta)
+        if not length:
+            continue
+        normal = np.array([-delta[1], delta[0]])
+        neighbours = {j for owner in edge["owners"] for j in incident[owner] if j in originals}
+        ordered = sorted(neighbours, key=lambda j: (abs(np.log(originals[j][0] / length)), j))
+        if tree is not None:
+            near = tree.query_ball_point((start + end) / 2, 2 * unit)
+            extra = sorted((donor_ids[k] for k in near if donor_ids[k] not in neighbours),
+                           key=lambda j: (abs(np.log(originals[j][0] / length)), j))
+            ordered.extend(extra[:6])
+        previous = lines[i]
+        for j in ordered:
+            template = originals[j][1]
+            reverse = 1. - template[::-1, 0]
+            # Try both directions across the chord, on either side.
+            variants = ((template[:, 0], template[:, 1]),
+                        (template[:, 0], -template[:, 1]),
+                        (reverse, template[::-1, 1]),
+                        (reverse, -template[::-1, 1]))
+            for parallel, transverse in variants:
+                candidate = start + np.outer(parallel, delta) + np.outer(transverse, normal)
+                candidate[[0, -1]] = start, end
+                if not seam_quality.seam_metrics(candidate, rules, style)["passed"]:
+                    continue
+                lines[i] = LineString(candidate)
+                if not all(_owner_is_valid(lines, incident, owner, limits, net)
+                           for owner in edge["owners"]) or not audit(lines, unit)["ok"]:
+                    lines[i] = previous
+                    continue
+                modified = {owner: grade_area(owner) for owner in edge["owners"]}
+                next_totals = totals.copy()
+                for owner, (grade, area) in modified.items():
+                    old_grade, old_area = stone_areas[owner]
+                    next_totals[old_grade] -= old_area
+                    next_totals[grade] += area
+                if preserve_area_pass and not passes(next_totals):
+                    lines[i] = previous
+                    continue
+                totals = next_totals
+                stone_areas.update(modified)
+                output[i] = dict(edge, points=candidate.tolist())
+                rejected.remove(i)
+                changes.append(dict(edge=i, owners=edge["owners"], start=start.tolist(),
+                                    before=item["failures"], family="adjacent_shape",
+                                    donor=j))
+                break
+            if i not in rejected:
+                break
+    unresolved[:] = [item for item in unresolved if item["edge"] in rejected]
+    return output, changes
