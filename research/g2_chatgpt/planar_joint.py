@@ -558,40 +558,65 @@ def repair_narrow_seams(edges, unresolved, rules, net, limits, unit, *, style):
         accepted = None
         import itertools
         base_corners = {owner: corners(owner) for owner in owners}
-        # A long seam needs more than one corner cluster freed on an owner,
-        # so an owner may give up two or three clusters through its own seams.
+        # Only the bows that satisfy the registered rule can be used, so the
+        # search never spends a measurement on a shape that cannot pass.
+        bows = [item for item in bow_candidates(target)
+                if seam_quality.seam_metrics(item[3].tolist(), rules, style)["passed"]]
+        if not bows:
+            continue
+        # A long seam needs more than one corner cluster freed on an owner.
+        # The search tries the cheap case first: one partner per owner, then
+        # two, then three, so a field with many failing seams stays affordable.
         pools = []
         for owner in owners:
             found = [item for item in options[owner] if item is not None]
-            pool = [()] + [(item,) for item in found[:4]]
-            pool += [tuple(pair) for pair in itertools.combinations(found[:4], 2)]
-            pool += [tuple(triple) for triple in itertools.combinations(found[:4], 3)]
-            pools.append(pool)
-        for combo in itertools.product(*pools):
-            combo = tuple(item for group in combo for item in group)
-            if not combo:
-                continue
-            used = {item[0] for item in combo}
-            if len(used) != len(combo):
-                continue
-            saved = {index: lines[index] for index in used}
-            for index, kind, partner_shape, freed in combo:
-                lines[index] = LineString(partner_shape.tolist())
-            for points_count, positions, factor, shape in bow_candidates(target):
-                lines[target] = LineString(shape.tolist())
-                if (not seam_quality.seam_metrics(shape.tolist(), rules, style)["passed"]
-                        or not all(valid(owner) for owner in owners)
-                        or not audit(lines, unit)["ok"]
-                        or [i for i, state in base_state.items()
-                            if state and not passes(i) and i != target]):
-                    continue
-                accepted = (points_count, positions, factor, combo)
-                break
-            for index, line in saved.items():
-                lines[index] = line
-            lines[target] = LineString(output[target]["points"])
+            pools.append([()] + [(item,) for item in found[:3]])
+        for round_index in (1, 2, 3):
             if accepted:
                 break
+            if round_index == 2:
+                pools = []
+                for owner in owners:
+                    found = [item for item in options[owner] if item is not None]
+                    pool = [()] + [(item,) for item in found[:3]]
+                    pool += [tuple(pair) for pair in itertools.combinations(found[:3], 2)]
+                    pools.append(pool)
+            if round_index == 3:
+                pools = []
+                for owner in owners:
+                    found = [item for item in options[owner] if item is not None]
+                    pool = [()] + [(item,) for item in found[:3]]
+                    pool += [tuple(pair) for pair in itertools.combinations(found[:3], 2)]
+                    pool += [tuple(triple) for triple in itertools.combinations(found[:3], 3)]
+                    pools.append(pool)
+            for combo in itertools.product(*pools):
+                combo = tuple(item for group in combo for item in group)
+                if not combo:
+                    continue
+                used = {item[0] for item in combo}
+                if len(used) != len(combo):
+                    continue
+                saved = {index: lines[index] for index in used}
+                for index, kind, partner_shape, freed in combo:
+                    lines[index] = LineString(partner_shape.tolist())
+                for points_count, positions, factor, shape in bows:
+                    lines[target] = LineString(shape.tolist())
+                    # Only the seams this change touches can have changed
+                    # state: the partner seams keep their own guarantee and
+                    # the target seam is the one being repaired.
+                    touched = [i for i in used if base_state.get(i) and not passes(i)]
+                    if touched:
+                        continue
+                    if (not all(valid(owner) for owner in owners)
+                            or not audit(lines, unit)["ok"]):
+                        continue
+                    accepted = (points_count, positions, factor, combo)
+                    break
+                for index, line in saved.items():
+                    lines[index] = line
+                lines[target] = LineString(output[target]["points"])
+                if accepted:
+                    break
         if not accepted:
             continue
         points_count, positions, factor, combo = accepted

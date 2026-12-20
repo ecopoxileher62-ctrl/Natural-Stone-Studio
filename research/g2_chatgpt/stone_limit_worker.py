@@ -214,7 +214,7 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
             repaired, shape_changes = reuse_adjacent_seam_shapes(
                 repaired, unresolved, thresholds(style), net, limits, unit, style=style)
             changes.extend(shape_changes)
-        if desktop and reference_layout and style == "A" and unresolved:
+        if desktop and reference_layout and style in ("A", "B", "C", "D", "E") and unresolved:
             # A seam between two stones that already use the full eight edges
             # cannot be curved without breaking their edge count. Free a
             # corner cluster on those owners first, then curve the seam.

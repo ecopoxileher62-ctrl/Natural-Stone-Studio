@@ -204,7 +204,7 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
     # and the full frozen gate set are still measured on the produced layout.
     if style == "B":
         import os as _os
-        settings["thin_weight"] = float(_os.environ.get("NSS_B_THIN_WEIGHT", "100"))
+        settings["thin_weight"] = float(_os.environ.get("NSS_B_THIN_WEIGHT", "90"))
     if scale_plan is not None:
         shares = scale_plan["target_area_share"]
         total = sum(shares.values())
