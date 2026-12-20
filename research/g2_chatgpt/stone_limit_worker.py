@@ -42,6 +42,32 @@ RECOVERY_BUDGET_SECONDS = 300.0
 SEED_RECOVERY = (1, -1, 2, -2)
 
 
+def largest_board_mm(style, limits):
+    """The largest stone of the style, at the size the stock allows.
+
+    The stock the user brings is a variable, and it decides the size of
+    the largest stone the style can be cut at.  The P/M/S bands are a
+    share of that board, so the run needs this number before it grades
+    anything.
+
+    ``limits`` carries the stock the region is paved from.  A region with
+    no stock limit has no largest board, and the caller keeps the frozen
+    bands in that case.
+    """
+    if not limits:
+        return None
+    length = limits.get("maximum_length_mm")
+    width = limits.get("maximum_width_mm")
+    if not length or not width:
+        return None
+    try:
+        from largest_stone_scale import largest_stone_in_stock
+        fitted = largest_stone_in_stock(style, (float(length), float(width)))
+    except Exception:
+        return None
+    return float(fitted["peak_long_mm"])
+
+
 def run(src, style, seed, count, net, out, limit_path, desktop=False,
         reference_layout=False, budget=None):
     budget = EXECUTION_BUDGET_SECONDS if budget is None else budget
@@ -100,6 +126,18 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
             import planar_speed
             unit = sqrt(domain.area / n)
             planar_speed.set_scale_factor(stone_scale_factor(style, unit))
+            # The stock decides the size of the largest stone the style can
+            # be cut at, and the P/M/S bands are a share of that board.  The
+            # run tells the grading rule how large its bands are, so a plan
+            # keeps the size distribution its picture shows at every stock
+            # size.
+            largest = largest_board_mm(style, limits)
+            if largest is not None:
+                from grade_bands import large_band_upper_mm
+                length = float(limits.get("maximum_length_mm"))
+                width = float(limits.get("maximum_width_mm"))
+                planar_speed.set_largest_board(style, largest,
+                                               large_band_upper_mm(length, width))
         if desktop and reference_layout:
             from reference_partition import partition as reference_partition
             return reference_partition(domain, n, seed, profile, deadline, original_partition)

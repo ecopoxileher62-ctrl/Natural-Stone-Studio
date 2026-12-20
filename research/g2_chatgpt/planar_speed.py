@@ -12,9 +12,17 @@ from shapely.geometry import Polygon
 # The context is set once the run knows its own unit.
 _SCALE = {"factor": 1.0}
 
+# The largest board of the run in flight.  The stock decides how large the
+# largest stone of the style can be, and the P/M/S bands are a share of
+# that board, so the bands follow the stock.
+_LARGEST = {"mm": None, "style": None, "upper_mm": None}
+
 # The frozen edge count, captured before the first patch, so that the patch
 # can be taken back and the run can change its stone size and change back.
 _FROZEN_EDGE_COUNT = None
+
+# The frozen grading bands, captured before the first patch.
+_FROZEN_GRADE_BANDS = None
 
 
 def _capture_frozen_edge_count():
@@ -32,6 +40,97 @@ def _capture_frozen_edge_count():
         "count": ring_edges.count,
     }
     grading.semantic_edge_count = _FROZEN_EDGE_COUNT["semantic_edge_count"]
+
+
+def install_scale_aware_grade_bands():
+    """Grade a stone against the largest board the stock allows.
+
+    The frozen grading rule sorts a stone into a size band by its length
+    in millimetres, and the bands are absolute: S is 200 to 500 mm, M is
+    500 to 1200 mm and P is 1200 to 1800 mm.  Those millimetres were
+    written for the largest board of the reference stock, and the stock
+    the user brings is a variable.  A stone that is only scaled therefore
+    changes its grade: the same shape is S at the reference stone size
+    and P at twice that size, and at more than twice it falls out of the
+    bands altogether.
+
+    The grade of a stone says how big it is relative to the other stones
+    of the same plan, and the master specification states the bands
+    against the largest board.  The bands are therefore a share of the
+    largest board, and the largest board is the one the stock allows, so
+    a plan keeps the size distribution its picture shows at every stock
+    size.  The rule itself is the frozen one; only the lengths it
+    measures in follow the stock.
+    """
+    style, largest = _LARGEST["style"], _LARGEST["mm"]
+    if style is None or largest is None:
+        _restore_frozen_grade_bands()
+        return
+    from natural_stone_studio.core import grading
+    from grade_bands import band_edges_mm
+
+    small_edge, medium_edge = band_edges_mm(style, largest)
+    # The upper edge of the large band is the diagonal of the stock: a
+    # stone is laid at the angle that fits it best, so a stone of a plan
+    # can be longer than the largest board the stock allows, and no
+    # stone falls outside the bands.
+    upper = _LARGEST["upper_mm"] or largest
+    # The narrowest stone a plan may contain belongs to the size of the
+    # stones of the plan, so it follows the largest board the stock
+    # allows.  It is the same width the layout's own minimum width uses.
+    from stone_scale_factor import scaled_minimum_width
+    minimum_width = scaled_minimum_width(largest / reference_largest_mm(style))
+    bands = (
+        grading.GradeBand(grading.Grade.S, 0.0, small_edge, minimum_width),
+        grading.GradeBand(grading.Grade.M, small_edge, medium_edge, minimum_width),
+        grading.GradeBand(grading.Grade.P, medium_edge, upper, minimum_width),
+    )
+    classifier = grading.GradeClassifier(grading.GradingConfig(bands=bands))
+    _apply_grade_classifier(classifier)
+
+
+def reference_largest_mm(style):
+    """The largest board of a style at the reference stock."""
+    from grade_bands import band_reference
+    return band_reference(style)["reference_largest_mm"]
+
+
+def _apply_grade_classifier(classifier):
+    """Give every frozen module that grades stones the new classifier.
+
+    The frozen modules hold their classifier in a module-level name, so
+    they have to be imported before the name is replaced.  A module that
+    is not loaded yet is imported on purpose: a later import would read
+    the frozen bands again and the run would grade its stones with them.
+    """
+    for name in ("resolve_p05", "check_neighbours", "curve_machining",
+                 "field_sample", "field_limits"):
+        module = sys.modules.get(name)
+        if module is None:
+            try:
+                module = __import__(name)
+            except Exception:
+                continue
+        if hasattr(module, "GRADER"):
+            module.GRADER = classifier
+
+
+def _restore_frozen_grade_bands():
+    """Put the frozen grading bands back."""
+    if _FROZEN_GRADE_BANDS is None:
+        return
+    from natural_stone_studio.core import grading
+    classifier = grading.GradeClassifier(grading.GradingConfig(bands=_FROZEN_GRADE_BANDS))
+    _apply_grade_classifier(classifier)
+
+
+def _capture_frozen_grade_bands():
+    """Remember the frozen grading bands before anything changes them."""
+    global _FROZEN_GRADE_BANDS
+    if _FROZEN_GRADE_BANDS is not None:
+        return
+    from natural_stone_studio.core import grading
+    _FROZEN_GRADE_BANDS = grading.GradingConfig().bands
 
 
 def install_scale_aware_edge_count():
@@ -118,7 +217,32 @@ def set_scale_factor(factor):
     millimetres, so the window has to follow the stones as well.
     """
     _SCALE["factor"] = float(factor)
+    _capture_frozen_grade_bands()
+    install_scale_aware_grade_bands()
     install_scale_aware_edge_count()
+
+
+def set_largest_board(style, largest_mm, upper_mm=None):
+    """Tell this module how large the largest board of the run is.
+
+    The stock decides the size of the largest stone the style can be cut
+    at, and the P/M/S bands are a share of that board.  The run therefore
+    tells the grading rule how large its bands are, so a plan keeps the
+    size distribution its picture shows at every stock size.
+
+    ``upper_mm`` is the length above which a stone cannot be a large
+    board, which is the diagonal of the stock.
+    """
+    _LARGEST["style"] = style
+    _LARGEST["mm"] = None if largest_mm is None else float(largest_mm)
+    _LARGEST["upper_mm"] = None if upper_mm is None else float(upper_mm)
+    _capture_frozen_grade_bands()
+    install_scale_aware_grade_bands()
+
+
+def largest_board():
+    """The largest board of the run in flight, and the style it belongs to."""
+    return _LARGEST["mm"], _LARGEST["style"]
 
 
 def scale_factor():

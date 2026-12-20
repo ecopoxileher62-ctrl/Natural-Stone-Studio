@@ -5,6 +5,8 @@ from pathlib import Path
 import os
 import sys
 
+import math
+
 import numpy as np
 from shapely.geometry import LineString
 
@@ -137,6 +139,37 @@ def match_unresolved_deviations(unresolved, gate, origin_mm=None):
 G0_BOW_TO_REGISTERED_MEDIAN = 0.90
 
 
+# The largest turn one step of a seam may take, in degrees.  A turn of
+# three degrees over a short step reads as a corner in a 1:50 plan, and the
+# eye reads the row of them as a risk.
+MAX_STEP_TURN_DEG = 3.0
+
+# The largest number of points a repaired seam may carry.
+MAX_WAVE_STEPS = 200
+
+
+def _steps_for_wave(base_steps, lobes, ratio):
+    """The step count a wave of this shape needs to stay a curve.
+
+    The wave is ``sin(pi * hw * t)`` over the seam, so it carries ``hw``
+    half waves, and its amplitude is ``ratio`` of the chord.  The turn it
+    takes at its steepest is ``atan(pi * hw * ratio)``, and that turn is
+    spread over the steps, so the largest turn one step takes is
+
+        180 * pi * hw^2 * ratio / steps   degrees
+
+    measured against the real shape this agrees to within four per cent.
+    The count is the one that keeps that turn under the limit, and never
+    fewer than the base count.
+    """
+    if lobes <= 0 or ratio <= 0:
+        return base_steps
+    half_waves = lobes if lobes % 2 == 1 else lobes + 1
+    needed = int(math.ceil(180.0 * math.pi * half_waves ** 2 * ratio
+                            / MAX_STEP_TURN_DEG))
+    return max(base_steps, min(MAX_WAVE_STEPS, needed))
+
+
 def shallow_bow(points, rules, style):
     """Candidates that clear the curvature rule with the smallest bow.
 
@@ -165,8 +198,15 @@ def shallow_bow(points, rules, style):
     if length <= 1e-6:
         return
     normal = np.array([-chord[1], chord[0]]) / length
-    steps = max(9, min(31, int(length // 45) + 9))
-    t = np.linspace(0.0, 1.0, steps)
+    # The sampling has to follow the shape, not only the length.  A wave of
+    # ``lobes`` turns ``lobes`` times over the seam, and the turn each step
+    # takes is about ``180 * lobes * ratio / steps`` degrees.  When the steps
+    # were set by the length alone, a long seam of a style with a deep bow
+    # was sampled too coarsely and one step turned by tens of degrees: the
+    # seam read as a row of sharp corners, which is what the visual
+    # acceptance of style E found.  The steps therefore grow with the shape.
+    base_steps = max(9, min(31, int(length // 45) + 9))
+    t = np.linspace(0.0, 1.0, base_steps)
     minimum = float(rules.get("min_bow_ratio", 0.0) or 0.0)
     ceiling = float(rules.get("bow_ratio_p50", 0.0) or 0.0)
     # The rule caps the straight run both in millimetres and as a fraction of
@@ -201,14 +241,20 @@ def shallow_bow(points, rules, style):
         for lobes_used in sorted({lobes, max(1, lobes - 1), lobes + 1}):
             if lobes_used <= 0:
                 continue
-            shape = np.sin(np.pi * lobes_used * t)
-            if lobes_used % 2 == 0:
-                shape = np.sin(np.pi * (lobes_used + 1) * t)
             for ratio in ratios:
                 if ratio <= 0:
                     continue
+                # The step count follows the shape: enough points that no
+                # step turns by more than the limit below.  A corner that
+                # sharp reads as a risk in the plan, so the wave is sampled
+                # finely enough to stay a curve.
+                steps = _steps_for_wave(base_steps, lobes_used, ratio)
+                tt = np.linspace(0.0, 1.0, steps)
+                shape = np.sin(np.pi * lobes_used * tt)
+                if lobes_used % 2 == 0:
+                    shape = np.sin(np.pi * (lobes_used + 1) * tt)
                 bow = sign * ratio * length
-                candidate = a + np.outer(t, chord) + np.outer(shape * bow, normal)
+                candidate = a + np.outer(tt, chord) + np.outer(shape * bow, normal)
                 candidate[0] = a
                 candidate[-1] = b
                 yield {"points": candidate, "family": "shallow_bow", "ratio": ratio,

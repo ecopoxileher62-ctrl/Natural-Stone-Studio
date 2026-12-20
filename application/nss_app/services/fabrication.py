@@ -155,7 +155,8 @@ def _chain(edges: List[Tuple[str, str, List]]) -> List[List[float]]:
     return ring
 
 
-def region_faces(geometry: Dict[str, Any], region: Optional[int] = None
+def region_faces(geometry: Dict[str, Any], region: Optional[int] = None,
+                 counters: Optional[Dict[str, int]] = None
                  ) -> List[Dict[str, Any]]:
     """The stones of one region, with their outline, grade and number.
 
@@ -200,13 +201,45 @@ def region_faces(geometry: Dict[str, Any], region: Optional[int] = None
             "center": [Polygon(ring).centroid.x, Polygon(ring).centroid.y],
         })
     faces.sort(key=lambda item: (item["center"][1], item["center"][0]))
-    counters: Dict[str, int] = {}
+    # The number on the paving is the grade and a serial: P01, M01, S01.
+    # The region and the cut flag stay in the index, where the workshop
+    # needs them, and the plan carries only the number the eye reads.
+    # The counters run through the whole version, so two regions never
+    # carry the same number.
+    if counters is None:
+        counters = {}
     for face in faces:
-        prefix = (face["grade"] or "") + ("w" if face["boundary_cut"] else "")
-        counters[prefix] = counters.get(prefix, 0) + 1
-        face["number"] = (f"R{region}-" if region is not None else "") + \
-            f"{prefix}{counters[prefix]:02d}"
+        grade = (face["grade"] or "")[:1].upper() or "X"
+        counters[grade] = counters.get(grade, 0) + 1
+        face["number"] = f"{grade}{counters[grade]:02d}"
     return faces
+
+
+# The height of the number written on the paving.  The number has to be
+# readable on the drawing and it has to stay inside the stone it names, so
+# it follows the size of the stone: a number on a large stone is larger,
+# and a number on a small one is smaller but never larger than the stone.
+NUMBER_HEIGHT_MIN_MM = 28.0
+NUMBER_HEIGHT_MAX_MM = 70.0
+
+
+def number_height(face) -> float:
+    """The height of the number written on one stone.
+
+    The number is written across the stone, so the width of the stone
+    limits it: four characters of this size take about three times the
+    height in width.  The size is then held between a floor that keeps the
+    number readable on the drawing and a ceiling that keeps it from
+    swallowing the stone.
+    """
+    width = float(face.get("width_mm") or 0.0)
+    length = float(face.get("length_mm") or 0.0)
+    if width <= 0 or length <= 0:
+        return NUMBER_HEIGHT_MIN_MM
+    across = min(width, length)
+    characters = max(1, len(face.get("number") or "P01"))
+    height = across / (3.2 * characters)
+    return max(NUMBER_HEIGHT_MIN_MM, min(NUMBER_HEIGHT_MAX_MM, height))
 
 
 def boundary_rings(geometry: Dict[str, Any]) -> List[List[List[float]]]:
@@ -273,6 +306,7 @@ def write_construction_dxf(regions: List[Dict[str, Any]], target: Path) -> Dict[
     space = doc.modelspace()
     seams = 0
     faces = 0
+    counters: Dict[str, int] = {}
     for region in regions:
         geometry = region["geometry"]
         for ring in boundary_rings(geometry):
@@ -285,8 +319,8 @@ def write_construction_dxf(regions: List[Dict[str, Any]], target: Path) -> Dict[
             space.add_lwpolyline(points, close=False,
                                  dxfattribs={"layer": LAYER_FILL})
             seams += 1
-        for face in region_faces(geometry, region.get("region")):
-            space.add_text(face["number"], height=22.0,
+        for face in region_faces(geometry, region.get("region"), counters):
+            space.add_text(face["number"], height=number_height(face),
                            dxfattribs={"layer": LAYER_LABEL}).set_placement(
                 face["center"], align=TextEntityAlignment.MIDDLE_CENTER)
             faces += 1
@@ -303,8 +337,10 @@ def records_from_regions(regions: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     produced.
     """
     records: List[Dict[str, Any]] = []
+    counters: Dict[str, int] = {}
     for region in regions:
-        records.extend(region_faces(region["geometry"], region.get("region")))
+        records.extend(region_faces(region["geometry"], region.get("region"),
+                                   counters))
     return records
 
 

@@ -37,7 +37,21 @@ class FaceRebuildTests(unittest.TestCase):
         records = fabrication.records_from_regions(envelopes())
         numbers = [record["number"] for record in records]
         self.assertEqual(len(numbers), len(set(numbers)))
-        self.assertTrue(all(number.startswith("R") for number in numbers))
+        # The number on the paving is the grade and a serial, and the
+        # serial runs through the whole version, so the numbers stay
+        # unique even when the version has several regions.
+        self.assertTrue(all(number[0] in "PMSX" for number in numbers))
+        self.assertTrue(all(number[1:].isdigit() for number in numbers))
+
+    def test_the_number_stays_inside_its_stone(self) -> None:
+        for record in fabrication.records_from_regions(envelopes()):
+            height = fabrication.number_height(record)
+            across = min(record["width_mm"], record["length_mm"])
+            self.assertGreater(across, 0.0)
+            self.assertLessEqual(height * 3.2 * len(record["number"]),
+                                 across * 1.02)
+            self.assertGreaterEqual(height, fabrication.NUMBER_HEIGHT_MIN_MM)
+            self.assertLessEqual(height, fabrication.NUMBER_HEIGHT_MAX_MM)
 
     def test_the_boundary_comes_back_as_a_closed_ring(self) -> None:
         for region in envelopes():
