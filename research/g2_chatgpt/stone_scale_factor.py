@@ -1,17 +1,22 @@
 """The stone scale of a run, and the numbers that follow from it.
 
 The stone size of a run is the unit the frozen generator works with: the
-square root of the region area over the piece count.  Several thresholds in
-the frozen rule chain are absolute millimetres, and they were calibrated
+square root of the region area over the piece count.  Several parts of the
+frozen rule chain measure absolute millimetres, and they were calibrated
 against the stone size of the frozen G0 density:
 
-  * the registered seam rule's straight-run floor and minimum stone width,
-  * the frozen grading rule's minimum effective width,
-  * the frozen seam shapes' transition reach.
+  * the frozen seam shapes' transition reach,
+  * the frozen corner rule's merge window.
 
-Those numbers describe the stone size they were measured on.  A run whose
-stones are larger must be measured with its own numbers, or it fails the
-gates for a reason that has nothing to do with its shape.
+Those two describe the shape of a seam and of a stone, so they follow the
+size of the stones and the layout keeps the look it had at the reference
+stone size.
+
+The registered seam thresholds are a different matter.  They are the
+acceptance criterion, not a description of a shape: the straight-run limit
+is the larger of an absolute floor and a share of the seam, so raising the
+floor raises the limit and lets the same seam through.  The registered
+threshold is therefore used as it stands.
 
 The reference size is the stone size of the frozen G0 density table, which
 is the size the accepted G0 samples were produced at.  It is checked against
@@ -28,9 +33,9 @@ def reference_unit(style):
 
     The frozen G0 density table states the field size and the piece count
     of every style.  The stone size that follows from them is the size the
-    registered thresholds were calibrated against, and it does not depend on
-    the field the user draws: the density scales the count with the area, so
-    the stone size stays the same.
+    registered rules were calibrated against, and it does not depend on the
+    field the user draws: the density scales the count with the area, so the
+    stone size stays the same.
     """
     from g0_execution_plan import _load_style_cases
     width, height, pieces = _load_style_cases()[style]
@@ -42,8 +47,8 @@ def reference_unit(style):
 def scale_factor(style, unit_mm):
     """How much larger the stones of this run are than the reference ones.
 
-    A factor of one means the run uses the stone size the registered
-    thresholds were calibrated for, so the thresholds stay as they are.
+    A factor of one means the run uses the stone size the registered rules
+    were calibrated for, so they stay as they are.
     """
     reference = reference_unit(style)
     if reference <= 0 or unit_mm <= 0:
@@ -51,22 +56,29 @@ def scale_factor(style, unit_mm):
     return float(unit_mm) / reference
 
 
-def scaled_thresholds(rules, factor):
-    """The registered seam thresholds, in the stone scale of this run.
+def registered_thresholds(rules):
+    """The registered seam thresholds, unchanged.
 
-    Only the thresholds in absolute millimetres change.  The ratios stay as
-    they are: they already describe the shape of a seam rather than its
-    size.
+    The straight-run limit is the larger of an absolute floor and a share of
+    the seam.  Scaling the floor scales the limit, so a seam that the
+    registered rule refuses would be let through.  The acceptance criterion
+    is therefore used as it stands, and the layout has to meet it.
     """
-    scaled = dict(rules)
-    for key in ("long_straight_min_mm", "min_stone_width_mm"):
-        if key in scaled and scaled[key]:
-            scaled[key] = float(scaled[key]) * factor
-    return scaled
+    return dict(rules)
 
 
 def scaled_corner_window(factor, default_mm=140.0):
-    """The semantic corner merge window, in the stone scale of this run."""
+    """The semantic corner merge window, in the stone scale of this run.
+
+    The frozen corner rule keeps the convex turns that lie within one merge
+    window of the ring together, and a group becomes a corner when its
+    accumulated turn reaches the threshold.  The window is an absolute
+    length, so on a stone that is twice as large it covers half as much of
+    the ring and the same curve is split into more corners.  A layout that
+    only changed size would then leave the five-to-eight edge range, and the
+    gate would refuse it for a reason that has nothing to do with its
+    shape.
+    """
     return float(default_mm) * factor
 
 

@@ -18,29 +18,24 @@ import seam_quality
 
 
 def thresholds(style, factor=None):
-    """The registered seam thresholds, in the stone scale of this run.
+    """The registered seam thresholds, unchanged.
 
-    The registered thresholds carry some values in absolute millimetres: the
-    straight-run floor and the minimum stone width.  Those were calibrated
-    against the stone size of the frozen G0 density, so a layout whose stones
-    are larger needs them in its own scale.  The ratios already describe the
-    shape of a seam and do not change.
+    The registered straight-run limit is the larger of an absolute floor and
+    a share of the seam, so scaling the floor scales the limit and lets the
+    same seam through.  The threshold is the acceptance criterion, not a
+    description of a shape, and it is used as it stands.  A layout whose
+    seams are longer has to meet it, which is what the shape repair does.
 
-    ``factor`` is the stone scale of the run.  When it is not given the
-    factor of the run in flight is used, so every caller of this function
-    measures a seam with the same numbers.
+    ``factor`` is the stone scale of the run.  It is accepted so that the
+    callers that measure a seam keep one way of asking, and it no longer
+    changes the numbers.
     """
     catalog = seam_quality.load_thresholds(RULE / "thresholds.json")
     if style not in catalog["styles"]:
         raise ValueError("Missing registered seam style")
     rules = seam_quality.style_thresholds(catalog, style)
-    if factor is None:
-        from planar_speed import scale_factor
-        factor = scale_factor()
-    if factor == 1.0:
-        return rules
-    from stone_scale_factor import scaled_thresholds
-    return scaled_thresholds(rules, factor)
+    from stone_scale_factor import registered_thresholds
+    return registered_thresholds(rules)
 
 
 def audit_written(path, style, expected):

@@ -12,6 +12,27 @@ from shapely.geometry import Polygon
 # The context is set once the run knows its own unit.
 _SCALE = {"factor": 1.0}
 
+# The frozen edge count, captured before the first patch, so that the patch
+# can be taken back and the run can change its stone size and change back.
+_FROZEN_EDGE_COUNT = None
+
+
+def _capture_frozen_edge_count():
+    """Remember the frozen edge count before anything changes it."""
+    global _FROZEN_EDGE_COUNT
+    if _FROZEN_EDGE_COUNT is not None:
+        return
+    from natural_stone_studio.core import semantic_geometry
+    import natural_stone_studio.core.grading as grading
+    import ring_edges
+    _FROZEN_EDGE_COUNT = {
+        "semantic_corners": semantic_geometry.semantic_corners,
+        "semantic_edge_count": semantic_geometry.semantic_edge_count,
+        "window": ring_edges.WINDOW,
+        "count": ring_edges.count,
+    }
+    grading.semantic_edge_count = _FROZEN_EDGE_COUNT["semantic_edge_count"]
+
 
 def install_scale_aware_edge_count():
     """Measure the edge count of a stone in the stone scale of the run.
@@ -24,19 +45,25 @@ def install_scale_aware_edge_count():
     then leaves the 5-to-8 edge range, and the gate refuses it for a reason
     that has nothing to do with its shape.
 
-    The window follows the stones of the run, so the edge count of a stone is
-    the count it had at the reference stone size.  The rule itself is the
-    frozen one; only the length it measures in follows the stones.
+    How many corners a stone has is a property of its shape, so a stone
+    that is only scaled keeps the count it had.  The window therefore
+    follows the stones of the run.  The rule itself is the frozen one; only
+    the length it measures in follows the stones.
 
     The reference size is the unit of the frozen G0 density table, which the
     accepted 120 m2 sample confirms: the table gives 397.4 mm for style A and
     the sample measures 397 mm.
+
+    The patch is undone when the run goes back to the reference size, so a
+    run that mixes stone sizes measures every stone with its own window.
     """
     from natural_stone_studio.core import semantic_geometry
     from stone_scale_factor import scaled_corner_window
 
     factor = scale_factor()
+    _capture_frozen_edge_count()
     if factor == 1.0:
+        _restore_frozen_edge_count()
         return
     window = scaled_corner_window(factor)
     original = semantic_geometry.semantic_corners
@@ -62,6 +89,26 @@ def install_scale_aware_edge_count():
             continue
         if hasattr(module, "count"):
             module.count = ring_edges.count
+
+
+def _restore_frozen_edge_count():
+    """Put the frozen edge count back, with its own window."""
+    from natural_stone_studio.core import semantic_geometry
+    import natural_stone_studio.core.grading as grading
+    import ring_edges
+    frozen = _FROZEN_EDGE_COUNT
+    if frozen is None:
+        return
+    semantic_geometry.semantic_corners = frozen["semantic_corners"]
+    semantic_geometry.semantic_edge_count = frozen["semantic_edge_count"]
+    grading.semantic_edge_count = frozen["semantic_edge_count"]
+    ring_edges.WINDOW = frozen["window"]
+    for module_name in ("field_limits", "field_joint", "curve_machining"):
+        module = sys.modules.get(module_name)
+        if module is None:
+            continue
+        if hasattr(module, "count"):
+            module.count = frozen["count"]
 
 
 def set_scale_factor(factor):
