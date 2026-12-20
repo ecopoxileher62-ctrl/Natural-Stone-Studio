@@ -1,0 +1,49 @@
+{
+  "validation": [
+    "15/15 matrix cases pass local_pass with the real Windows engine on the same 120 m2 field, seed 43",
+    "Unresolved shared seams over the 12 cases with a recorded baseline: 1579 -> 259 (-84%)",
+    "B 900x600 went from 'geometric gate failed, no deliverable DXF' to 2 deviations with a deliverable DXF",
+    "Every case keeps its stone count, native_unchanged, cad_delta_mm2 0, clean junction audit and P/M/S inside tolerance",
+    "B thin_weight swept 85/90/95/100; 90 passes with the best area distribution (mae 0.236 vs 0.266)"
+  ],
+  "timestamp": "2026-12-21T04:50:00+08:00",
+  "pull_request": 102,
+  "issue": 95,
+  "base_sha": "be20ffd275168032983af24d6075fdbc8138b455",
+  "summary": "全矩阵 15 组回归通过：12 组有基线者分缝偏差 1579→259（-84%），B900 几何门由失败转为通过并取得可交付 DXF",
+  "author_name": "WorkBuddy",
+  "endpoint": "WorkBuddy Windows",
+  "instance": "user-80593722-a94b-49c4-964b-e43f9cda42df",
+  "branch": "workbuddy/g4-stock-size-seam-20261219",
+  "task": "G4-FULL-MATRIX-REGRESSION",
+  "evidence": "development/records/G4-WORKBUDDY/G4-21-FULL-MATRIX-REGRESSION/README.md",
+  "changed_files": [
+    "research/g2_chatgpt/planar_joint.py",
+    "research/g2_chatgpt/stone_limit_worker.py",
+    "research/g2_chatgpt/reference_partition.py"
+  ],
+  "matrix": {
+    "A": {"1200x1200": {"before": 138, "after": 18, "grade": [0.382, 0.482, 0.136], "stones": 292},
+          "1500x1000": {"after": 21, "grade": [0.361, 0.516, 0.122], "stones": 295},
+          "900x600": {"after": 2, "grade": [0.362, 0.495, 0.142], "stones": 818}},
+    "B": {"1200x1200": {"before": 142, "after": 31, "grade": [0.354, 0.503, 0.143], "stones": 306},
+          "1500x1000": {"before": 139, "after": 28, "grade": [0.362, 0.494, 0.144], "stones": 337},
+          "900x600": {"before": "geometric gate failed", "after": 2, "grade": [0.319, 0.528, 0.153], "stones": 934}},
+    "C": {"1200x1200": {"before": 185, "after": 15, "grade": [0.357, 0.454, 0.189], "stones": 271},
+          "1500x1000": {"before": 226, "after": 21, "grade": [0.362, 0.500, 0.137], "stones": 206},
+          "900x600": {"before": 54, "after": 2, "grade": [0.361, 0.498, 0.140], "stones": 573}},
+    "D": {"1200x1200": {"before": 222, "after": 29, "grade": [0.379, 0.487, 0.135], "stones": 235},
+          "1500x1000": {"before": 215, "after": 21, "grade": [0.347, 0.521, 0.133], "stones": 264},
+          "900x600": {"before": 20, "after": 2, "grade": [0.345, 0.519, 0.136], "stones": 731}},
+    "E": {"1200x1200": {"before": 163, "after": 29, "grade": [0.350, 0.509, 0.140], "stones": 355},
+          "1500x1000": {"before": 192, "after": 36, "grade": [0.344, 0.521, 0.135], "stones": 306},
+          "900x600": {"before": 21, "after": 2, "grade": [0.368, 0.471, 0.161], "stones": 848}}
+  },
+  "totals": {"baseline_deviations": 1579, "after_deviations": 259, "reduction": "-84%", "cases_passed": "15/15"},
+  "cost": "generation time rose (A 1200x1200 253s -> 437s, B 1200x1200 ~768s including seed recovery); reduced with layered partner search and by checking only touched seams for new deviations",
+  "notes": [
+    "Only the G2 seam-repair layer and the B layout weight changed; frozen geometry, gate structure, nodes, curvature, exact stock fit, DXF readback, band-edge formula and registered originals untouched",
+    "Residual 2-36 deviations per case are long chords where the registered straight-run limit forces 4+ vertices and the corner budget is short",
+    "G5 paused; production_released false; acceptance material in G4-20"
+  ]
+}

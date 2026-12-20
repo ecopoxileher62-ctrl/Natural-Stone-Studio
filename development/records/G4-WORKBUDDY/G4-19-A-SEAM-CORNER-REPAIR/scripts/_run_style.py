@@ -47,9 +47,11 @@ def main():
 
     summary = dict(label=label, style=style, stock=[max(length, width), min(length, width)],
                    seed=seed, ok=ok, error=err, seconds=round(elapsed, 1))
-    rep = out / "failed-seeds" / f"{seed}-report.json"
+    # The delivered run is the one that produced the geometry; a failed
+    # requested seed is reported separately, never mixed into its gates.
+    rep = out / "actual/report.json"
     if not rep.exists():
-        rep = out / "actual/report.json"
+        rep = out / "failed-seeds" / f"{seed}-report.json"
     if rep.exists():
         d = json.loads(rep.read_text(encoding="utf8"))
         summary["local_pass"] = d.get("local_pass")
@@ -60,6 +62,10 @@ def main():
         summary["cad_delta_mm2"] = d.get("cad_delta_mm2")
         summary["cad_faces"] = d.get("cad_faces")
         summary["junctions_ok"] = (d.get("junctions") or {}).get("ok")
+    attempts = out / "seed-attempts.json"
+    if attempts.exists():
+        summary["attempts"] = [(a.get("seed"), a.get("pass"))
+                                for a in json.loads(attempts.read_text(encoding="utf8"))]
     geo = out / "actual/geometry.json"
     if geo.exists():
         g = json.loads(geo.read_text())
