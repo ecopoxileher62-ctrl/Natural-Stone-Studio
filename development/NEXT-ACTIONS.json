@@ -482,7 +482,7 @@
       "status": "IN PROGRESS",
       "title": "荒料尺度、最终面积分档及剩余共享缝和孔洞回归",
       "owner_note": "PR #102，Codex Windows 已同步审计、代码与实测，下一端先核对写入状态。G5 暂停。",
-      "inputs": ["development/records/G4-CODEX/REVIEW102/HANDOFF.md"],
+      "inputs": ["development/records/G4-CODEX/G4-13/HANDOFF.md", "development/records/G4-CODEX/REVIEW102/HANDOFF.md"],
       "done_when": "补齐 ABCDE 不同荒料及带曲线和孔洞的端到端矩阵，依总纲面积验收，原生 DXF 回读、分缝质量及最大板裁切达到要求，记录实际耗时。"
     },
     {"id": "UI-02", "issue": 85, "priority": 1, "gate": "G3", "status": "IN PROGRESS", "title": "单窗口二维设计与编号平面 DXF 试用", "owner_note": "Codex / Windows / codex/ui02-01a28436 #85", "inputs": ["development/records/UI-02/README.md"], "done_when": "真实生成、交互、版本恢复、标准平面 DXF 和包验证；正式施工独立验收"}

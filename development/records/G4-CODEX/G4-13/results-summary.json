@@ -325,6 +325,69 @@
     ]
   },
   {
+    "case": "C-900x600",
+    "seconds": 177.58121889998438,
+    "generated": true,
+    "export": {
+      "faces": 573,
+      "seams": 1630,
+      "deviations": 51,
+      "curved_boundary": false,
+      "warnings": [
+        "当前版本有 51 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序"
+      ]
+    },
+    "status": "已生成，存在 51 处未解析共享缝。仍可导出 DXF，请自行确认是否采用。",
+    "style": "C",
+    "stock": [
+      900.0,
+      600.0
+    ],
+    "area_mm2": 120000000.0,
+    "seed": 43,
+    "local_pass": true,
+    "native_unchanged": true,
+    "cad_delta_mm2": 0.0,
+    "cad_fragments": 0,
+    "wall_drift_mm": 0.0,
+    "grade_distribution": {
+      "area_share": {
+        "P": 0.36452925454706264,
+        "M": 0.4649630555340427,
+        "S": 0.17050768991889426
+      },
+      "outside": [],
+      "complete": true,
+      "passed": true
+    },
+    "effective_seed": 43,
+    "largest": {
+      "reference_peak_mm": [
+        899.9999999979674,
+        599.9999999979677
+      ],
+      "peak_area_mm2": 379548.9894661096,
+      "envelope_mm": [
+        728.5120913523235,
+        581.5424899999998
+      ],
+      "largest_area_mm2": 360128.00875598297,
+      "remaining_mm": 18.457510000000184,
+      "actual_peak_ratio": 1.7196112418098186,
+      "peak_ratio": 1.8094020470461483
+    },
+    "area_quantiles_10_50_90": [
+      0.5764217002023453,
+      0.9892605260734462,
+      1.4241040266478158
+    ],
+    "original_quantiles_10_50_90": [
+      0.4368037349613934,
+      0.9822014724367032,
+      1.546087268809481
+    ]
+  },
+  {
     "case": "D-1200x1200",
     "seconds": 468.08239569998113,
     "generated": true,
@@ -384,6 +447,69 @@
       0.6311790922412557,
       0.9730902912500019,
       1.4792736541242186
+    ],
+    "original_quantiles_10_50_90": [
+      0.5508629493518429,
+      0.9437514842175099,
+      1.6677342028673752
+    ]
+  },
+  {
+    "case": "D-1500x1000",
+    "seconds": 382.2142787000048,
+    "generated": true,
+    "export": {
+      "faces": 264,
+      "seams": 731,
+      "deviations": 201,
+      "curved_boundary": false,
+      "warnings": [
+        "当前版本有 201 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序"
+      ]
+    },
+    "status": "已生成，存在 201 处未解析共享缝。仍可导出 DXF，请自行确认是否采用。",
+    "style": "D",
+    "stock": [
+      1500.0,
+      1000.0
+    ],
+    "area_mm2": 120000000.0,
+    "seed": 43,
+    "local_pass": true,
+    "native_unchanged": true,
+    "cad_delta_mm2": 0.0,
+    "cad_fragments": 0,
+    "wall_drift_mm": 0.0,
+    "grade_distribution": {
+      "area_share": {
+        "P": 0.3221820255117278,
+        "M": 0.49714013688908504,
+        "S": 0.18067783759918696
+      },
+      "outside": [],
+      "complete": true,
+      "passed": true
+    },
+    "effective_seed": 43,
+    "largest": {
+      "reference_peak_mm": [
+        1311.4969840364513,
+        999.9999999530921
+      ],
+      "peak_area_mm2": 890047.8790295812,
+      "envelope_mm": [
+        1180.2283269560385,
+        989.762151080487
+      ],
+      "largest_area_mm2": 918811.1670732722,
+      "remaining_mm": 10.237848919512999,
+      "actual_peak_ratio": 2.0213845675611988,
+      "peak_ratio": 1.9516435279597293
+    },
+    "area_quantiles_10_50_90": [
+      0.6521943840080427,
+      0.9572046395556233,
+      1.4221574256792648
     ],
     "original_quantiles_10_50_90": [
       0.5508629493518429,
@@ -452,6 +578,195 @@
       0.5508629493518429,
       0.9437514842175099,
       1.6677342028673752
+    ]
+  },
+  {
+    "case": "E-1500x1000",
+    "seconds": 800.6765082000056,
+    "generated": true,
+    "export": {
+      "faces": 306,
+      "seams": 851,
+      "deviations": 185,
+      "curved_boundary": false,
+      "warnings": [
+        "当前版本有 185 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序"
+      ]
+    },
+    "status": "已生成，存在 185 处未解析共享缝。仍可导出 DXF，请自行确认是否采用。",
+    "style": "E",
+    "stock": [
+      1500.0,
+      1000.0
+    ],
+    "area_mm2": 120000000.0,
+    "seed": 43,
+    "local_pass": true,
+    "native_unchanged": true,
+    "cad_delta_mm2": 0.0,
+    "cad_fragments": 0,
+    "wall_drift_mm": 0.0,
+    "grade_distribution": {
+      "area_share": {
+        "P": 0.32849939960840635,
+        "M": 0.520993768122996,
+        "S": 0.15050683226859754
+      },
+      "outside": [],
+      "complete": true,
+      "passed": true
+    },
+    "effective_seed": 44,
+    "largest": {
+      "reference_peak_mm": [
+        1402.684852489956,
+        999.999999973783
+      ],
+      "peak_area_mm2": 993321.4170322133,
+      "envelope_mm": [
+        1191.6867212547772,
+        987.3969828626359
+      ],
+      "largest_area_mm2": 941195.6592227574,
+      "remaining_mm": 12.603017137364077,
+      "actual_peak_ratio": 2.4000489310180315,
+      "peak_ratio": 2.5259156774215783
+    },
+    "area_quantiles_10_50_90": [
+      0.5363134313841413,
+      0.8859452820060787,
+      1.5693631162118602
+    ],
+    "original_quantiles_10_50_90": [
+      0.41017523301214664,
+      0.8544369550125307,
+      1.5552606831084042
+    ]
+  },
+  {
+    "case": "B-1500x1000",
+    "seconds": 255.68773479998345,
+    "generated": true,
+    "export": {
+      "faces": 337,
+      "seams": 943,
+      "deviations": 142,
+      "curved_boundary": false,
+      "warnings": [
+        "当前版本有 142 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序"
+      ]
+    },
+    "status": "已生成，存在 142 处未解析共享缝。仍可导出 DXF，请自行确认是否采用。",
+    "style": "B",
+    "stock": [
+      1500.0,
+      1000.0
+    ],
+    "area_mm2": 120000000.0,
+    "seed": 43,
+    "local_pass": true,
+    "native_unchanged": true,
+    "cad_delta_mm2": 0.0,
+    "cad_fragments": 0,
+    "wall_drift_mm": 0.0,
+    "grade_distribution": {
+      "area_share": {
+        "P": 0.33011381321952077,
+        "M": 0.5220774153310368,
+        "S": 0.1478087714494426
+      },
+      "outside": [],
+      "complete": true,
+      "passed": true
+    },
+    "effective_seed": 43,
+    "largest": {
+      "reference_peak_mm": [
+        1191.3636959610383,
+        999.9999999479066
+      ],
+      "peak_area_mm2": 964374.0801726235,
+      "envelope_mm": [
+        1268.5615004885778,
+        986.6723534065359
+      ],
+      "largest_area_mm2": 900025.8083635559,
+      "remaining_mm": 13.327646593464124,
+      "actual_peak_ratio": 2.527572478487653,
+      "peak_ratio": 2.7009673389947033
+    },
+    "area_quantiles_10_50_90": [
+      0.4251058930738627,
+      0.8744019167935958,
+      1.7876248356797537
+    ],
+    "original_quantiles_10_50_90": [
+      0.20732079052608138,
+      0.8684786923978194,
+      2.055760944293281
+    ]
+  },
+  {
+    "case": "E-1200x1200",
+    "seconds": 355.2801490999991,
+    "generated": true,
+    "export": {
+      "faces": 355,
+      "seams": 995,
+      "deviations": 165,
+      "curved_boundary": false,
+      "warnings": [
+        "当前版本有 165 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序"
+      ]
+    },
+    "status": "已生成，存在 165 处未解析共享缝。仍可导出 DXF，请自行确认是否采用。",
+    "style": "E",
+    "stock": [
+      1200.0,
+      1200.0
+    ],
+    "area_mm2": 120000000.0,
+    "seed": 43,
+    "local_pass": true,
+    "native_unchanged": true,
+    "cad_delta_mm2": 0.0,
+    "cad_fragments": 0,
+    "wall_drift_mm": 0.0,
+    "grade_distribution": {
+      "area_share": {
+        "P": 0.3630082806130002,
+        "M": 0.4942887575753458,
+        "S": 0.14270296181165407
+      },
+      "outside": [],
+      "complete": true,
+      "passed": true
+    },
+    "effective_seed": 43,
+    "largest": {
+      "reference_peak_mm": [
+        1199.9999999739694,
+        1199.9999999739698
+      ],
+      "peak_area_mm2": 855041.5135622609,
+      "envelope_mm": [
+        859.4057993461956,
+        1184.1443861008465
+      ],
+      "largest_area_mm2": 834048.236676613,
+      "remaining_mm": 15.855613899153468,
+      "actual_peak_ratio": 2.467392700168314,
+      "peak_ratio": 2.5259156774215783
+    },
+    "area_quantiles_10_50_90": [
+      0.5275535440035721,
+      0.9018729467176709,
+      1.5738439002241533
+    ],
+    "original_quantiles_10_50_90": [
+      0.41017523301214664,
+      0.8544369550125307,
+      1.5552606831084042
     ]
   },
   {
