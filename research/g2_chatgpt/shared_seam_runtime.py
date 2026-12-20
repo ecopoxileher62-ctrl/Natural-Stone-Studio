@@ -294,16 +294,13 @@ def redistributed(points, run):
         yield {"points": local, "family": "local_taper"}
 
 
-def _owner_violations(lines, incident, owner, limits, net, corner_window=None):
+def _owner_violations(lines, incident, owner, limits, net):
     """Why one owner stone would not stay a valid stone.
 
     The empty list means the stone is still valid. The entries name the
     limits the stone would break, so a refused seam can be reported with
     the reason instead of a count.
 
-    ``corner_window`` is the merge window of the semantic corner rule. It
-    follows the stones of the run, so a larger stone is measured with the
-    same rule rather than with a window that belongs to a smaller one.
     """
     import regions
     from stone_limit_generation import polygon_metrics
@@ -325,12 +322,12 @@ def _owner_violations(lines, incident, owner, limits, net, corner_window=None):
     )["violations"])
 
 
-def _owner_is_valid(lines, incident, owner, limits, net, corner_window=None):
+def _owner_is_valid(lines, incident, owner, limits, net):
     """One owner stone must stay a valid stone after a seam is changed."""
-    return not _owner_violations(lines, incident, owner, limits, net, corner_window)
+    return not _owner_violations(lines, incident, owner, limits, net)
 
 def _frozen_reselect(edges, lines, incident, idx, edge, profile, seed, rules,
-                      style, net, limits, future=None, corner_window=None):
+                      style, net, limits, future=None):
     """Ask the frozen generator's own seam library to re-select the two stones.
 
     ``joint_select.reselect_seams`` is the frozen engine's own remedy for a
@@ -360,7 +357,7 @@ def _frozen_reselect(edges, lines, incident, idx, edge, profile, seed, rules,
     if not lines[idx].is_simple:
         lines[idx] = previous
         return None
-    if not all(_owner_is_valid(lines, incident, owner, limits, net, corner_window)
+    if not all(_owner_is_valid(lines, incident, owner, limits, net)
                for owner in edge["owners"]):
         lines[idx] = previous
         return None
@@ -378,21 +375,11 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, poo
     every frozen G0 hard gate, and is reported through the optional
     ``unresolved`` collector instead of being hidden or silently accepted.
 
-    ``scale_factor`` says how much larger the stones of this run are than the
-    stone size the registered thresholds were calibrated for.  The seam rule
-    carries some thresholds in absolute millimetres, and those follow the
-    stones; otherwise a layout with larger stones fails the rule for a reason
-    that has nothing to do with its shape.
     """
     import regions
     import seam_curvature
 
     rules = thresholds(style, scale_factor)
-    if scale_factor == 1.0:
-        corner_window = None
-    else:
-        from stone_scale_factor import scaled_corner_window
-        corner_window = scaled_corner_window(scale_factor)
     rng = np.random.default_rng([seed, 20261214, ord(style)])
     lines = [LineString(e["points"]) for e in edges]
     incident = defaultdict(list)
@@ -401,7 +388,7 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, poo
             incident[owner].append(idx)
 
     def valid_owner(owner):
-        return _owner_is_valid(lines, incident, owner, limits, net, corner_window)
+        return _owner_is_valid(lines, incident, owner, limits, net)
 
     # Only original independent geometry is measured concurrently.
     # Both owners and each edit are checked in the original order.
@@ -492,8 +479,7 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, poo
                 # seam can be read rather than guessed at.
                 reasons = []
                 for owner in edge["owners"]:
-                    for violation in _owner_violations(lines, incident, owner, limits, net,
-                                                      corner_window):
+                    for violation in _owner_violations(lines, incident, owner, limits, net):
                         reasons.append(f"{owner}:{violation}")
                 trace.append({"edge": idx, "family": item["family"],
                               "why": "owner_or_topology", "reasons": reasons[:6]})
@@ -505,7 +491,7 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, poo
             # Second chance with the frozen generator's own seam library.
             candidate = _frozen_reselect(
                 edges, lines, incident, idx, edge, profile, seed, rules, style,
-                net, limits, future, corner_window)
+                net, limits, future)
             if candidate is not None:
                 repaired = candidate
                 changes.append({"edge": idx, "owners": edge["owners"], "start": original[0],

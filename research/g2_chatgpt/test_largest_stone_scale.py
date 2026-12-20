@@ -49,6 +49,15 @@ class LargestStoneTests(unittest.TestCase):
                 self.assertLessEqual(short, stock[1] + 1e-6,
                                      f"{style} at {stock}: wider than the stock")
 
+    def test_grade_area_is_not_a_count_quota(self):
+        from grade_bands import evaluate_area_share
+        passing = {"Grade.P": .35, "Grade.M": .50, "Grade.S": .15}
+        self.assertTrue(evaluate_area_share(passing)["passed"])
+        self.assertFalse(evaluate_area_share(dict(passing, **{"None": 0.0}))["passed"])
+        result = evaluate_area_share({"Grade.P": .25, "Grade.M": .60, "Grade.S": .15})
+        self.assertEqual(result["outside"], ["P", "M"])
+        self.assertFalse(result["passed"])
+
     def test_a_bigger_stock_gives_a_bigger_largest_stone(self):
         for style in "ABCDE":
             sizes = []
