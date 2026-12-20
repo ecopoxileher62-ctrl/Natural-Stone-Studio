@@ -136,6 +136,12 @@ def match_unresolved_deviations(unresolved, gate, origin_mm=None):
     return matched, unmatched
 
 
+# The measured G0 layouts bend their seams to about this share of the
+# registered median bow of the style.  It is measured over the five accepted
+# G0 layouts: A 0.84, B 0.96, C 0.91, D 0.91, E 0.95.
+G0_BOW_TO_REGISTERED_MEDIAN = 0.90
+
+
 def shallow_bow(points, rules, style):
     """Candidates that clear the curvature rule with the smallest bow.
 
@@ -186,6 +192,16 @@ def shallow_bow(points, rules, style):
     if ceiling:
         ratios.append(ceiling * 0.6)
         ratios.append(ceiling)
+    # The bow the style itself shows comes first.  The shallowest bow that
+    # clears the rule would leave the field flatter than the style's picture,
+    # and the rule only sets a lower bound, so a seam may be bent as far as
+    # the style bends its own seams.  The measured G0 layouts sit a little
+    # below the registered median bow, so the target follows that ratio
+    # rather than the median itself.  The shallower bows stay in the list as
+    # the fallback for a seam whose owners cannot take a deeper bend.
+    if ceiling:
+        target = ceiling * G0_BOW_TO_REGISTERED_MEDIAN
+        ratios = sorted(set(ratios), key=lambda r: (abs(r - target), r))
     for sign in (1.0, -1.0):
         for lobes_used in sorted({lobes, max(1, lobes - 1), lobes + 1}):
             if lobes_used <= 0:
