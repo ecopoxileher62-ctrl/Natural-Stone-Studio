@@ -31,12 +31,13 @@ def generate(folder):
                 piece_count=round(area * count / (x * y)))
     scale = None
     if request.get("layout") == "reference":
-        from stock_scale import plan_scale, audit_scale, registered_density
-        # The density is the registered G0 one and does not depend on the
-        # stock. The stock only bounds the size of a single stone.
-        density = registered_density(style, area, (x, y, count))
-        scale = plan_scale(style, request["reference"], area, (length, width),
-                           piece_count=density)
+        from stock_scale import plan_scale, audit_scale
+        # The stock decides the size of the largest stone of the style, and
+        # the size of the largest stone decides how many stones the field
+        # holds. The style's own size ratios are a property of the picture
+        # and do not change with that size, so the layout keeps the
+        # interlocking of the accepted sample at every stock size.
+        scale = plan_scale(style, request["reference"], area, (length, width))
         plan["piece_count"] = scale["piece_count"]
         (folder/"scale-plan.json").write_text(json.dumps(scale, indent=2))
     apply_limits(plan, dict(maximum_length_mm=length, maximum_width_mm=width))
