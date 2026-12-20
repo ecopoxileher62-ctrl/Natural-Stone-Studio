@@ -1,32 +1,10 @@
 """Where the P/M/S bands sit, and what share of the plan each one holds.
 
-The master specification states the P/M/S targets as an area share:
-35% large, 50% medium and 15% small, allowed 30-40% / 45-55% / 10-20%.
-It also states the size reference of each band: a small board is 200-600
-mm, a medium board 400-1200 mm and a large board up to 1800 mm.
-
-Those millimetres belong to the largest board of the reference stock.
-The stock the user brings is a variable, and the largest board the stock
-allows is a variable with it, so the bands cannot be absolute millimetres
-any more.  What stays constant is the picture: the registered original
-is the only place where the size distribution of a style is known, and it
-is known in its own units.
-
-This module therefore does two things.
-
-  * It reads the band edges of a style as a share of its largest stone.
-    The edges were measured on the registered original so that the
-    picture shows the area share the specification asks for.  A share
-    travels with the stock: the largest board the stock allows sets the
-    millimetres, and the edges follow it.
-
-  * It reads the count share of each band from the same picture, so the
-    share of the plan that each band holds is the one the picture shows
-    and not a fixed number that happens to suit one stock size.
-
-The picture is the anchor and the stock is the scale.  A plan that only
-changed its stock size keeps its size distribution, and a plan that
-changed its style keeps the proportions of that style.
+P/M/S length boundaries scale with the largest cuttable reference stone.
+The registered ratios were estimated from generated style layouts using
+the specification's final-area targets. The original image supplies the
+shape and area ratios for generation; it is not the source of measured
+layout long sides or registered grade counts.
 """
 from __future__ import annotations
 
@@ -91,13 +69,13 @@ def large_band_upper_mm(stock_long_mm, stock_short_mm):
 
 
 def band_count_share(style):
-    """The share of the stones that belongs to each band, per the picture."""
+    """Measured count share in the registered style layouts."""
     reference = band_reference(style)
     return dict(reference["count_share"])
 
 
 def band_area_share(style):
-    """The share of the area that belongs to each band, per the picture."""
+    """Measured area share in the registered style layouts."""
     reference = band_reference(style)
     return dict(reference["area_share"])
 

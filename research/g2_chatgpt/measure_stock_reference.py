@@ -49,5 +49,10 @@ def measure(key, *, include_hull=False):
 
 
 if __name__ == "__main__":
-    key = sys.argv[1]
-    print(json.dumps(measure(key)))
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("style", choices="ABCDE")
+    parser.add_argument("--include-hull", action="store_true")
+    args = parser.parse_args()
+    print(json.dumps(measure(args.style, include_hull=args.include_hull)))
