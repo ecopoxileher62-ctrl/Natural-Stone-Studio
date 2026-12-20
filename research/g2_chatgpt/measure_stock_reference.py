@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 G0 = HERE.parents[1]/"development/records/G0-FIVE-JUNCTIONS"
 
 
-def measure(key):
+def measure(key, *, include_hull=False):
     sys.path.insert(0, str(G0))
     from fit import source
     path, digest = source(key)
@@ -37,10 +37,15 @@ def measure(key):
     np.testing.assert_allclose(np.quantile(areas[full]/mean, np.linspace(0,1,21)),
                                profile["area_quantiles"], atol=1e-10)
     largest = max(full, key=lambda i: areas[i])
-    hull = MultiPoint(np.argwhere(ids == largest)).minimum_rotated_rectangle
+    outline = MultiPoint(np.argwhere(ids == largest)).convex_hull
+    hull = outline.minimum_rotated_rectangle
     sides = np.linalg.norm(np.diff(hull.exterior.coords, axis=0), axis=1)
-    return dict(sha256=digest, complete=len(full), peak_area=float(areas[largest]/mean),
+    metrics = dict(sha256=digest, complete=len(full), peak_area=float(areas[largest]/mean),
                 long=float(max(sides)/np.sqrt(mean)), short=float(min(sides)/np.sqrt(mean)))
+
+    if include_hull:
+        metrics["outline_px"] = np.asarray(outline.exterior.coords)[:-1].astype(int).tolist()
+    return metrics
 
 
 if __name__ == "__main__":

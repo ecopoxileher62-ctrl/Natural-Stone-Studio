@@ -17,29 +17,8 @@ _SCALE = {"factor": 1.0}
 # that board, so the bands follow the stock.
 _LARGEST = {"mm": None, "style": None, "upper_mm": None}
 
-# The frozen edge count, captured before the first patch, so that the patch
-# can be taken back and the run can change its stone size and change back.
-_FROZEN_EDGE_COUNT = None
-
 # The frozen grading bands, captured before the first patch.
 _FROZEN_GRADE_BANDS = None
-
-
-def _capture_frozen_edge_count():
-    """Remember the frozen edge count before anything changes it."""
-    global _FROZEN_EDGE_COUNT
-    if _FROZEN_EDGE_COUNT is not None:
-        return
-    from natural_stone_studio.core import semantic_geometry
-    import natural_stone_studio.core.grading as grading
-    import ring_edges
-    _FROZEN_EDGE_COUNT = {
-        "semantic_corners": semantic_geometry.semantic_corners,
-        "semantic_edge_count": semantic_geometry.semantic_edge_count,
-        "window": ring_edges.WINDOW,
-        "count": ring_edges.count,
-    }
-    grading.semantic_edge_count = _FROZEN_EDGE_COUNT["semantic_edge_count"]
 
 
 def install_scale_aware_grade_bands():
@@ -75,11 +54,7 @@ def install_scale_aware_grade_bands():
     # can be longer than the largest board the stock allows, and no
     # stone falls outside the bands.
     upper = _LARGEST["upper_mm"] or largest
-    # The narrowest stone a plan may contain belongs to the size of the
-    # stones of the plan, so it follows the largest board the stock
-    # allows.  It is the same width the layout's own minimum width uses.
-    from stone_scale_factor import scaled_minimum_width
-    minimum_width = scaled_minimum_width(largest / reference_largest_mm(style))
+    minimum_width = default_minimum_width()
     bands = (
         grading.GradeBand(grading.Grade.S, 0.0, small_edge, minimum_width),
         grading.GradeBand(grading.Grade.M, small_edge, medium_edge, minimum_width),
@@ -87,12 +62,6 @@ def install_scale_aware_grade_bands():
     )
     classifier = grading.GradeClassifier(grading.GradingConfig(bands=bands))
     _apply_grade_classifier(classifier)
-
-
-def reference_largest_mm(style):
-    """The largest board of a style at the reference stock."""
-    from grade_bands import band_reference
-    return band_reference(style)["reference_largest_mm"]
 
 
 def _apply_grade_classifier(classifier):
@@ -133,93 +102,9 @@ def _capture_frozen_grade_bands():
     _FROZEN_GRADE_BANDS = grading.GradingConfig().bands
 
 
-def install_scale_aware_edge_count():
-    """Measure the edge count of a stone in the stone scale of the run.
-
-    The frozen rule keeps the convex turns that lie within one merge window
-    of the ring together, and a group becomes a corner when its accumulated
-    turn reaches the threshold.  The window is an absolute length, so on a
-    stone that is twice as large it covers half as much of the ring and the
-    same curve is split into more corners.  A layout that only changed size
-    then leaves the 5-to-8 edge range, and the gate refuses it for a reason
-    that has nothing to do with its shape.
-
-    How many corners a stone has is a property of its shape, so a stone
-    that is only scaled keeps the count it had.  The window therefore
-    follows the stones of the run.  The rule itself is the frozen one; only
-    the length it measures in follows the stones.
-
-    The reference size is the unit of the frozen G0 density table, which the
-    accepted 120 m2 sample confirms: the table gives 397.4 mm for style A and
-    the sample measures 397 mm.
-
-    The patch is undone when the run goes back to the reference size, so a
-    run that mixes stone sizes measures every stone with its own window.
-    """
-    from natural_stone_studio.core import semantic_geometry
-    from stone_scale_factor import scaled_corner_window
-
-    factor = scale_factor()
-    _capture_frozen_edge_count()
-    if factor == 1.0:
-        _restore_frozen_edge_count()
-        return
-    window = scaled_corner_window(factor)
-    original = semantic_geometry.semantic_corners
-
-    def semantic_corners(geometry, **kwargs):
-        """The frozen semantic corners, measured in the run's stone scale."""
-        kwargs.setdefault("merge_window_mm", window)
-        return original(geometry, **kwargs)
-
-    semantic_geometry.semantic_corners = semantic_corners
-    semantic_geometry.semantic_edge_count = (
-        lambda geometry, **kwargs: len(semantic_corners(geometry, **kwargs)))
-    import natural_stone_studio.core.grading as grading
-    grading.semantic_edge_count = semantic_geometry.semantic_edge_count
-    # The frozen ring_edges reads the same window from the module, so the
-    # circular count follows as well.  The modules that bound the count by
-    # name keep their own reference, so they are given the window as well.
-    import ring_edges
-    ring_edges.WINDOW = window
-    for module_name in ("field_limits", "field_joint", "curve_machining"):
-        module = sys.modules.get(module_name)
-        if module is None:
-            continue
-        if hasattr(module, "count"):
-            module.count = ring_edges.count
-
-
-def _restore_frozen_edge_count():
-    """Put the frozen edge count back, with its own window."""
-    from natural_stone_studio.core import semantic_geometry
-    import natural_stone_studio.core.grading as grading
-    import ring_edges
-    frozen = _FROZEN_EDGE_COUNT
-    if frozen is None:
-        return
-    semantic_geometry.semantic_corners = frozen["semantic_corners"]
-    semantic_geometry.semantic_edge_count = frozen["semantic_edge_count"]
-    grading.semantic_edge_count = frozen["semantic_edge_count"]
-    ring_edges.WINDOW = frozen["window"]
-    for module_name in ("field_limits", "field_joint", "curve_machining"):
-        module = sys.modules.get(module_name)
-        if module is None:
-            continue
-        if hasattr(module, "count"):
-            module.count = frozen["count"]
-
-
 def set_scale_factor(factor):
-    """Tell this module how much larger the stones of the run are.
-
-    The edge count of a stone is measured with a merge window in absolute
-    millimetres, so the window has to follow the stones as well.
-    """
+    """Set the length scale for candidate shapes."""
     _SCALE["factor"] = float(factor)
-    _capture_frozen_grade_bands()
-    install_scale_aware_grade_bands()
-    install_scale_aware_edge_count()
 
 
 def set_largest_board(style, largest_mm, upper_mm=None):
@@ -252,8 +137,7 @@ def scale_factor():
 
 def default_minimum_width():
     """The minimum effective stone width, in the stone scale of the run."""
-    from stone_scale_factor import scaled_minimum_width
-    return scaled_minimum_width(_SCALE["factor"])
+    return 200.0
 
 
 def power_cells(centres, weights, domain):
@@ -644,14 +528,23 @@ def reselect_seams(edges, profile, seed, focus=None, sweeps=3, budget=30.0):
     return chosen, accepted, False
 
 
-def _init_score():
+def _init_score(style=None, largest_mm=None, upper_mm=None):
     import sys
     from stone_limit_worker import LIVE
     sys.path.insert(0, str(LIVE))
     import curve_trial  # bootstrap frozen dependency paths
     import field_limits
     field_limits.exact_stock_fit = batched_fit
+    set_largest_board(style, largest_mm, upper_mm)
     install_seam_math()
+
+
+from functools import lru_cache
+
+@lru_cache(maxsize=5)
+def _score_rules(key):
+    from shared_seam_runtime import thresholds
+    return thresholds(key)
 
 
 def _score_seam(task):
@@ -665,7 +558,12 @@ def _score_seam(task):
         for side in sides:
             face = [line if edge is None else edge for edge in side]
             scores.append(combined_score(face, net, limits))
-        values.append(sum(scores) + preference)
+        # Prefer a compliant seam among comparably buildable choices.
+        # Invalid owner rings retain their full original penalty.
+        from shared_seam_runtime import seam_quality
+        rules = _score_rules(key)
+        passed = seam_quality.seam_metrics(variant, rules, key)["passed"]
+        values.append(sum(scores) + preference + (0 if passed else 12.))
     return j, int(np.argmin(values)), len(values)*len(sides), time.process_time()-cpu_start
 
 
@@ -817,6 +715,9 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
         wall_count = np.bincount([pair[0] for pair in adj.values() if len(pair)==1], minlength=n)
         width_goal = np.where(wall_count >= 3, 265., 229.)/unit
 
+    aspect_goal = 1.85 if domain is not None and domain.interiors else 2.22
+    aspect_weight = 10. if domain is not None and domain.interiors else 2.
+
     def loss(x):
         p=unpack(x)
         g=p-base
@@ -864,10 +765,10 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
         wide=np.maximum(0,spans[ix,narrow]-(net[1]-30)/unit)
         long=np.maximum(0,spans[ix,across]-(net[0]-35)/unit)
         thin=np.minimum(0,area-(length*229/unit if width_goal is None else length*width_goal))
-        aspect=np.maximum(0,length**2-2.22*area)
+        aspect=np.maximum(0,length**2-aspect_goal*area)
         gap=area-target
-        val+=np.sum(30*wide**2+20*long**2+25*thin**2+2*aspect**2+area_weight*gap**2)
-        da=50*thin-8.88*aspect+2*area_weight*gap
+        val+=np.sum(30*wide**2+20*long**2+25*thin**2+aspect_weight*aspect**2+area_weight*gap**2)
+        da=50*thin-2*aspect_weight*aspect_goal*aspect+2*area_weight*gap
         if peak is not None:
             # Move shared nodes, never scale an isolated face. Target the
             # binding side at the best rotation while retaining shoulder
@@ -884,7 +785,7 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
             g[ids[peak,z.argmax()]] += force
             g[ids[peak,z.argmin()]] -= force
         np.add.at(g,mid,.5*np.stack([r[:,1]-l[:,1],l[:,0]-r[:,0]],1)*da[face,None])
-        for direction,force in [(narrow,60*wide),(across,40*long),(major,8*aspect*length-(50*thin*229/unit if width_goal is None else 50*thin*width_goal))]:
+        for direction,force in [(narrow,60*wide),(across,40*long),(major,4*aspect_weight*aspect*length-(50*thin*229/unit if width_goal is None else 50*thin*width_goal))]:
             z=support[ix,:,direction]
             direction_grad=axes[:,direction].T*force[:,None]
             np.add.at(g,ids[ix,z.argmax(1)],direction_grad)

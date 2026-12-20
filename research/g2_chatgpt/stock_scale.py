@@ -44,8 +44,8 @@ def plan_scale(style, digest, area, stock, piece_count=None):
     # The scale of the style is the size of its largest stone. The unit is
     # the length that goes with the reference's long side, so the other
     # stones of the style follow at the ratios the picture shows.
-    unit = fitted["peak_long_mm"] / reference["long"]
-    peak_area_mm2 = fitted["peak_long_mm"] * fitted["peak_short_mm"]
+    unit = fitted["factor"] / reference["long"]
+    peak_area_mm2 = unit**2 * reference["peak_area"]
     if piece_count is None:
         piece_count = max(3, math.ceil(area / unit**2))
     else:
@@ -53,6 +53,7 @@ def plan_scale(style, digest, area, stock, piece_count=None):
     return dict(piece_count=piece_count,
                 stock_mm=[length, width], unit_mm=unit,
                 peak_ratio=reference["peak_area"],
+                reference_long_mm=fitted["factor"],
                 reference_peak_mm=[fitted["peak_long_mm"], fitted["peak_short_mm"]],
                 peak_area_mm2=peak_area_mm2,
                 fit_angle_deg=fitted["fit_angle_deg"],

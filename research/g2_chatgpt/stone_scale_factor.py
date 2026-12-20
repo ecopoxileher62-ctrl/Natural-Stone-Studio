@@ -67,31 +67,6 @@ def registered_thresholds(rules):
     return dict(rules)
 
 
-def scaled_corner_window(factor, default_mm=140.0):
-    """The semantic corner merge window, in the stone scale of this run.
-
-    The frozen corner rule keeps the convex turns that lie within one merge
-    window of the ring together, and a group becomes a corner when its
-    accumulated turn reaches the threshold.  The window is an absolute
-    length, so on a stone that is twice as large it covers half as much of
-    the ring and the same curve is split into more corners.  A layout that
-    only changed size would then leave the five-to-eight edge range, and the
-    gate would refuse it for a reason that has nothing to do with its
-    shape.
-    """
-    return float(default_mm) * factor
-
-
-def scaled_minimum_width(factor, default_mm=200.0):
-    """The minimum effective stone width, in the stone scale of this run.
-
-    The frozen grading rule states the narrowest stone a plan may contain.
-    That width belongs to the stone size the rule was calibrated for, so it
-    follows the stones of the run.
-    """
-    return float(default_mm) * factor
-
-
 def scaled_reach(factor, reach_mm=48.0):
     """The reach of a seam transition, in the stone scale of this run.
 

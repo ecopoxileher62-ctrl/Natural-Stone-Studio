@@ -40,54 +40,11 @@ def largest_stone_points(style):
     """
     _paths()
     from fit import source
-    from PIL import Image
-    import scipy.ndimage as ndimage
-
-    path, digest = source(style)
-    if digest != json.loads(PROFILES.read_bytes())[style]["sha256"]:
+    _, digest = source(style)
+    reference = json.loads(Path(__file__).with_name("stock_reference.json").read_bytes())[style]
+    if reference["sha256"] != digest:
         raise ValueError("Wrong original for the largest stone")
-    gray = np.asarray(Image.open(path).convert("L"))
-    labels, _ = ndimage.label(gray > 140)
-    labels[np.bincount(labels.ravel())[labels] < gray.size * .0005] = 0
-    index = ndimage.distance_transform_edt(labels == 0, return_indices=True,
-                                           return_distances=False)
-    ids = labels[tuple(index)]
-    border = set(np.r_[ids[0], ids[-1], ids[:, 0], ids[:, -1]])
-    areas = np.bincount(ids.ravel())
-    full = sorted(set(np.flatnonzero(areas)) - border)
-    if not full:
-        raise ValueError("No complete stone found in the original")
-    largest = max(full, key=lambda i: areas[i])
-    # The convex hull carries the shape. The stone is cut from the stock by
-    # its outline, and the hull is what that outline reaches, so the hull is
-    # enough to fit and it is a few dozen points rather than thousands.
-    from shapely.geometry import MultiPoint
-    hull = MultiPoint(np.argwhere(ids == largest).astype(float)).convex_hull
-    return np.asarray(hull.exterior.coords)[:-1], digest
-
-
-def _scaled(points, long, short):
-    """The outline scaled to the size the reference describes.
-
-    The reference stores the sides of the largest stone relative to the
-    average stone, so it carries the shape's proportions and not its size.
-    The outline from the picture carries the size in pixels. The two are
-    put together by scaling the outline to the reference's long side and
-    then to the reference's ratio, so the shape that comes back is the one
-    the picture shows.
-    """
-    from shapely.geometry import MultiPoint
-    hull = MultiPoint(points).minimum_rotated_rectangle
-    sides = np.linalg.norm(np.diff(hull.exterior.coords, axis=0), axis=1)
-    current_long = float(max(sides))
-    current_short = float(min(sides))
-    if current_long <= 0 or current_short <= 0:
-        raise ValueError("Degenerate stone outline")
-    # First bring the outline to the reference long side, then correct its
-    # ratio to the reference one. The shape itself is not changed.
-    scaled = points * (long / current_long)
-    correction = (short / long) * (current_long / current_short)
-    return scaled, correction
+    return np.asarray(reference["outline_px"], dtype=float), digest
 
 
 def largest_stone_in_stock(style, stock):

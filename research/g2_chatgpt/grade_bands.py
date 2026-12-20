@@ -123,3 +123,17 @@ def reference_largest_mm(style, digest):
     if reference["sha256"] != digest:
         raise ValueError("Wrong original for the band reference")
     return reference["reference_largest_mm"]
+
+
+def evaluate_area_share(grade_area):
+    """Check the final stone area shares against the master specification."""
+    import math
+
+    shares = {key: float(grade_area.get(f"Grade.{key}", 0.0))
+              for key in SPEC_AREA_TOLERANCE}
+    outside = [key for key, (low, high) in SPEC_AREA_TOLERANCE.items()
+               if not low <= shares[key] <= high]
+    complete = (set(grade_area) <= {f"Grade.{key}" for key in shares}
+                and math.isclose(sum(shares.values()), 1.0, abs_tol=1e-9))
+    return dict(area_share=shares, outside=outside, complete=complete,
+                passed=bool(complete and not outside))

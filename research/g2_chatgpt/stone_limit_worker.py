@@ -60,12 +60,9 @@ def largest_board_mm(style, limits):
     width = limits.get("maximum_width_mm")
     if not length or not width:
         return None
-    try:
-        from largest_stone_scale import largest_stone_in_stock
-        fitted = largest_stone_in_stock(style, (float(length), float(width)))
-    except Exception:
-        return None
-    return float(fitted["peak_long_mm"])
+    from largest_stone_scale import largest_stone_in_stock
+    fitted = largest_stone_in_stock(style, (float(length), float(width)))
+    return float(fitted["factor"])
 
 
 def run(src, style, seed, count, net, out, limit_path, desktop=False,
@@ -97,6 +94,10 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
             curve_trial.optimize = partial(reference_optimize, style=style if "maximum_area_mm2" not in limits else None)
         else:
             curve_trial.optimize = planar_speed.optimize
+        from grade_bands import large_band_upper_mm
+        largest = largest_board_mm(style, limits)
+        grading_args = (style, largest, large_band_upper_mm(*net) if largest is not None else None)
+        planar_speed.set_largest_board(*grading_args)
     pool = None
     original_selection = curve_trial.joint_selection
     # Shared between the joint selection and the final check: a merge of
@@ -116,28 +117,10 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
     def partition(domain, n, seed, profile, deadline):
         stage("区域划分")
         deadline = max(deadline, time.monotonic() + budget)
-        # The unit of the run is the square root of the region area over the
-        # piece count, which is the stone size the frozen grading rule and
-        # the registered seam thresholds were calibrated against.  The run
-        # therefore tells the rest of the chain how large its stones are, so
-        # the thresholds in absolute millimetres follow them.
         if desktop:
             from math import sqrt
-            import planar_speed
             unit = sqrt(domain.area / n)
             planar_speed.set_scale_factor(stone_scale_factor(style, unit))
-            # The stock decides the size of the largest stone the style can
-            # be cut at, and the P/M/S bands are a share of that board.  The
-            # run tells the grading rule how large its bands are, so a plan
-            # keeps the size distribution its picture shows at every stock
-            # size.
-            largest = largest_board_mm(style, limits)
-            if largest is not None:
-                from grade_bands import large_band_upper_mm
-                length = float(limits.get("maximum_length_mm"))
-                width = float(limits.get("maximum_width_mm"))
-                planar_speed.set_largest_board(style, largest,
-                                               large_band_upper_mm(length, width))
         if desktop and reference_layout:
             from reference_partition import partition as reference_partition
             return reference_partition(domain, n, seed, profile, deadline, original_partition)
@@ -223,7 +206,15 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
         stage("几何检验")
         return result
 
-    with patch.object(curve_trial, "partition", partition), \
+    original_separate = curve_trial.separate
+
+    def separate(points, adj, curves, refs, origin, unit):
+        original_separate(points, adj, curves, refs, origin, unit)
+        if desktop and reference_layout:
+            from planar_joint import separate_interior
+            separate_interior(points, adj, unit)
+
+    with patch.object(curve_trial, "separate", separate), patch.object(curve_trial, "partition", partition), \
             patch.object(curve_trial, "allocate", allocate), \
             patch.object(curve_trial, "joint_selection", select):
         if not limits:
@@ -250,7 +241,7 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
                 from planar_speed import _init_score
                 workers = min(8, max(1, (os.cpu_count() or 2)//2))
                 trace["processes"] = workers
-                pool = ProcessPoolExecutor(workers, initializer=_init_score)
+                pool = ProcessPoolExecutor(workers, initializer=_init_score, initargs=grading_args)
                 # Spawn while the main process partitions the region.
                 for _ in range(workers):
                     pool.submit(os.getpid)
@@ -436,6 +427,9 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
                  for line, owners in zip(lines, adj.values())]
         measurements = evaluate_edges(edges, n, limits, net)
         report["requested_stone_limits"] = measurements
+        if desktop and reference_layout:
+            from grade_bands import evaluate_area_share
+            report["grade_distribution"] = evaluate_area_share(report["grade_area"])
         if measurements["violations"]:
             report["local_pass"] = False
         trace["actual_generated_faces"] = measurements

@@ -126,7 +126,41 @@ def profile_arcs(original, rules):
     for skew in (0., .55, -.55):
         bend = 4*t*(1-t)*(1+skew*(2*t-1))
         bend /= bend.max()
-        for sign in (1, -1):
-            points = a + t*d + sign*rules["bow_ratio_p50"]*bend*normal
-            points[[0,-1]] = a, b
-            yield dict(points=points, family="profile_arc")
+        # Try the measured median first. A long board already at its edge
+        # limit can accommodate the shallower bows in its registered range.
+        for ratio in (rules["bow_ratio_p50"], rules["min_bow_ratio"] * 1.01,
+                      (rules["min_bow_ratio"] + rules["bow_ratio_p50"]) / 2):
+            for sign in (1, -1):
+                points = a + t*d + sign*ratio*bend*normal
+                points[[0,-1]] = a, b
+                yield dict(points=points, family="profile_arc")
+
+
+
+def separate_interior(points, adj, unit):
+    """Clear interior triple points after the native wall contacts are projected."""
+    from collections import Counter
+    from scipy.spatial import cKDTree
+    degree = Counter(k for edge in adj for k in edge)
+    walls = {k for edge, owners in adj.items() if len(owners) == 1 for k in edge}
+    nodes = sorted(k for k in degree if degree[k] == 3)
+    if len(nodes) < 2:
+        return
+    target = .462 * unit
+    for _ in range(8):
+        changed = False
+        for a, b in sorted(cKDTree(points[nodes]).query_pairs(target)):
+            i, j = nodes[a], nodes[b]
+            movable = int(i not in walls) + int(j not in walls)
+            delta = points[j] - points[i]
+            length = np.linalg.norm(delta)
+            if not movable or not 0 < length < target - 1e-7:
+                continue
+            shift = delta * ((target-length)/(length*movable))
+            if i not in walls:
+                points[i] -= shift
+            if j not in walls:
+                points[j] += shift
+            changed = True
+        if not changed:
+            break

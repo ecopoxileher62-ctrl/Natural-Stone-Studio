@@ -1,0 +1,11 @@
+source.dxf False {'native_entities': 2, 'native_unchanged': True, 'contacts': 36, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [] False
+source.dxf False {'native_entities': 2, 'native_unchanged': True, 'contacts': 35, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [] False
+source.dxf False {'native_entities': 2, 'native_unchanged': True, 'contacts': 33, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 14, 'center': [2484.223644830137, 1393.7636302567894], 'edges': [8, 8], 'width': 362.40506243848637, 'aspect': 2.6711841551231825, 'stock': True}, {'id': 29, 'center': [1617.3201179157982, 1189.0633063813218], 'edges': [8, 8], 'width': 340.27925034313887, 'aspect': 2.7784407159423394, 'stock': True}] True
+source.dxf False {'native_entities': 2, 'native_unchanged': True, 'contacts': 36, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 19, 'center': [2636.2118606800323, 1608.6890192781837], 'edges': [8, 8], 'width': 300.8337382071823, 'aspect': 2.941721898393305, 'stock': True}] False
+source.dxf False {'native_entities': 2, 'native_unchanged': True, 'contacts': 35, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [] False
+Traceback (most recent call last):
+  File "E:\文档\ChatGPT\碎拼软件开发\g3-83\research\g2_chatgpt\planar_worker.py", line 145, in <module>
+    generate(Path(sys.argv[1]))
+  File "E:\文档\ChatGPT\碎拼软件开发\g3-83\research\g2_chatgpt\planar_worker.py", line 79, in generate
+    raise ValueError("Geometry failed")
+ValueError: Geometry failed

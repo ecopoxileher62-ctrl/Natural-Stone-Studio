@@ -79,7 +79,7 @@ class LargestStoneTests(unittest.TestCase):
             for stock in STOCKS:
                 plan = plan_scale(style, self.reference[style]["sha256"],
                                   AREA_MM2, stock)
-                long = plan["reference_peak_mm"][0]
+                long = plan["reference_long_mm"]
                 ratios.append(long / plan["unit_mm"])
             for ratio in ratios[1:]:
                 self.assertAlmostEqual(ratio, ratios[0], places=6,
