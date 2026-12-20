@@ -406,3 +406,211 @@ def reuse_adjacent_seam_shapes(edges, unresolved, rules, net, limits, unit, *, s
                 break
     unresolved[:] = [item for item in unresolved if item["edge"] in rejected]
     return output, changes
+
+
+def repair_narrow_seams(edges, unresolved, rules, net, limits, unit, *, style):
+    """Curve a failing seam by first freeing a corner cluster on its owners.
+
+    A seam that still fails the registered curvature rule is often a straight
+    run between two stones that already use the full eight effective edges.
+    Adding a curve to such a seam pushes its owners to nine or ten edges, so
+    the curve is refused even though it is the only thing that can fix the
+    seam. The corner budget has to be freed first: one of the owner's other
+    internal seams is reshaped into a shape that keeps its own two endpoints
+    but no longer adds a corner cluster to that stone. The failing seam is
+    then curved with as few interior vertices as the seam rule allows, so the
+    corners it adds stay inside the budget that was freed.
+
+    A partner seam is only used when it is already a deviation or when the
+    reshaped seam still passes its own rule, so the number of deviations
+    never grows. Both owners of every touched seam must stay valid stones and
+    the junction audit must stay clean, otherwise nothing is changed.
+    """
+    from collections import defaultdict
+    import numpy as np
+    from shapely.geometry import LineString
+    import regions
+    from ring_edges import count
+    from junctions import audit
+    from shared_seam_runtime import seam_quality
+
+    output = [dict(edge) for edge in edges]
+    lines = [LineString(edge["points"]) for edge in output]
+    incident = defaultdict(list)
+    for index, edge in enumerate(output):
+        for owner in edge["owners"]:
+            incident[owner].append(index)
+
+    def corners(owner):
+        try:
+            return count(regions.stone([lines[j] for j in incident[owner]])["face"])
+        except (ValueError, AssertionError, KeyError):
+            return -1
+
+    def valid(owner):
+        from shared_seam_runtime import _owner_violations
+        return not _owner_violations(lines, incident, owner, limits, net)
+
+    def passes(index):
+        edge = output[index]
+        if len(edge["owners"]) != 2:
+            return True
+        return seam_quality.seam_metrics(edge["points"], rules, style)["passed"]
+
+    def owner_of(index):
+        return list(output[index]["owners"])
+
+    def _bow_of(index):
+        """How far the seam already bows from its own chord, in millimetres."""
+        try:
+            from shared_seam_runtime import seam_quality
+            return seam_quality.seam_metrics(output[index]["points"], rules, style)["bow"]["bow_mm"]
+        except Exception:
+            return 0.0
+
+    def partner_options(owner, target):
+        """Reshapes of one owner seam that free a corner cluster.
+
+        A partner is only used when the reshape does not create a new
+        deviation: either the seam already failed the curvature rule, or the
+        reshaped seam still passes it. The number of clusters the reshape
+        frees is recorded so a long seam can ask for more than one.
+        """
+        options = []
+        base_count = corners(owner)
+        for index in incident[owner]:
+            if index == target or len(output[index]["owners"]) != 2:
+                continue
+            points = np.asarray(output[index]["points"])
+            if len(points) < 3:
+                continue
+            other = [o for o in output[index]["owners"] if o != owner][0]
+            delta = points[-1] - points[0]
+            length = float(np.linalg.norm(delta))
+            shapes = {"straight": np.array([points[0], points[-1]])}
+            if length > 1e-6:
+                normal = np.array([-delta[1], delta[0]]) / length
+                bow = max(rules["min_bow_ratio"] * length * 1.05, 1.0)
+                shapes["thin_bow"] = np.array(
+                    [points[0], (points[0] + points[-1]) / 2 + bow * normal, points[-1]])
+            for kind, shape in shapes.items():
+                saved = lines[index]
+                lines[index] = LineString(shape.tolist())
+                count_now = corners(owner)
+                other_ok = valid(other)
+                still_passing = passes(index)
+                lines[index] = saved
+                if not (0 <= count_now < 8 and other_ok):
+                    continue
+                # Reshaping must not turn a passing seam into a new deviation.
+                if passes(index) and not still_passing:
+                    continue
+                options.append((index, kind, shape, base_count - count_now))
+        return options
+
+    def bow_candidates(target):
+        """Sparse bows for the target seam, cheapest corner cost first."""
+        edge = output[target]
+        start = np.asarray(edge["points"])[0]
+        end = np.asarray(edge["points"])[-1]
+        delta = end - start
+        length = float(np.linalg.norm(delta))
+        if length <= 1e-6:
+            return []
+        normal = np.array([-delta[1], delta[0]]) / length
+        ratio = rules["min_bow_ratio"]
+        layouts = {3: ([0.0, 0.5, 1.0],),
+                   4: ([0.0, 0.34, 0.66, 1.0], [0.0, 0.45, 0.55, 1.0],
+                       [0.0, 0.2, 0.7, 1.0]),
+                   5: ([0.0, 0.25, 0.5, 0.75, 1.0],),
+                   6: ([0.0, 0.2, 0.4, 0.6, 0.8, 1.0],),
+                   7: ([0.0, 0.12, 0.3, 0.5, 0.68, 0.85, 1.0],
+                       [0.0, 0.15, 0.35, 0.55, 0.72, 0.88, 1.0])}
+        candidates = []
+        for points_count, variants in layouts.items():
+            for positions in variants:
+                for factor in (1.05, 1.6, 2.5):
+                    bow = factor * ratio * length
+                    shape = np.array([
+                        start + t * delta + bow * np.sin(np.pi * t) * normal
+                        for t in positions])
+                    shape[0] = start
+                    shape[-1] = end
+                    candidates.append((points_count, positions, factor, shape))
+        return candidates
+
+    rejected = {item["edge"] for item in unresolved}
+    changes = []
+    for item in list(unresolved):
+        target = item["edge"]
+        if target not in rejected:
+            continue
+        owners = owner_of(target)
+        base_state = {i: passes(i) for i, e in enumerate(output)
+                      if len(e["owners"]) == 2}
+        options = {}
+        for owner in owners:
+            found = partner_options(owner, target)
+            # A partner that already fails does not add a deviation when it is
+            # reshaped, so those come first.
+            found.sort(key=lambda item: (base_state[item[0]], item[0]))
+            options[owner] = found[:6]
+        accepted = None
+        import itertools
+        base_corners = {owner: corners(owner) for owner in owners}
+        # A long seam needs more than one corner cluster freed on an owner,
+        # so an owner may give up two or three clusters through its own seams.
+        pools = []
+        for owner in owners:
+            found = [item for item in options[owner] if item is not None]
+            pool = [()] + [(item,) for item in found[:4]]
+            pool += [tuple(pair) for pair in itertools.combinations(found[:4], 2)]
+            pool += [tuple(triple) for triple in itertools.combinations(found[:4], 3)]
+            pools.append(pool)
+        for combo in itertools.product(*pools):
+            combo = tuple(item for group in combo for item in group)
+            if not combo:
+                continue
+            used = {item[0] for item in combo}
+            if len(used) != len(combo):
+                continue
+            saved = {index: lines[index] for index in used}
+            for index, kind, partner_shape, freed in combo:
+                lines[index] = LineString(partner_shape.tolist())
+            for points_count, positions, factor, shape in bow_candidates(target):
+                lines[target] = LineString(shape.tolist())
+                if (not seam_quality.seam_metrics(shape.tolist(), rules, style)["passed"]
+                        or not all(valid(owner) for owner in owners)
+                        or not audit(lines, unit)["ok"]
+                        or [i for i, state in base_state.items()
+                            if state and not passes(i) and i != target]):
+                    continue
+                accepted = (points_count, positions, factor, combo)
+                break
+            for index, line in saved.items():
+                lines[index] = line
+            lines[target] = LineString(output[target]["points"])
+            if accepted:
+                break
+        if not accepted:
+            continue
+        points_count, positions, factor, combo = accepted
+        for index, kind, partner_shape, freed in combo:
+            output[index] = dict(output[index], points=partner_shape.tolist())
+            lines[index] = LineString(partner_shape.tolist())
+        shape = None
+        for count_now, positions_now, factor_now, candidate in bow_candidates(target):
+            if (count_now, positions_now, factor_now) == (points_count, positions, factor):
+                shape = candidate
+                break
+        if shape is None:
+            continue
+        output[target] = dict(output[target], points=shape.tolist())
+        lines[target] = LineString(shape.tolist())
+        rejected.discard(target)
+        changes.append(dict(edge=target, owners=owners,
+                            family="corner_budget_repair",
+                            bow_vertices=points_count, bow_factor=factor,
+                            partners=[[item[0], item[1]] for item in combo]))
+    unresolved[:] = [item for item in unresolved if item["edge"] in rejected]
+    return output, changes

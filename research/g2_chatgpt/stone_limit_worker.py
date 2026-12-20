@@ -214,6 +214,18 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
             repaired, shape_changes = reuse_adjacent_seam_shapes(
                 repaired, unresolved, thresholds(style), net, limits, unit, style=style)
             changes.extend(shape_changes)
+        if desktop and reference_layout and style == "A" and unresolved:
+            # A seam between two stones that already use the full eight edges
+            # cannot be curved without breaking their edge count. Free a
+            # corner cluster on those owners first, then curve the seam.
+            import os as _os
+            if _os.environ.get("NSS_DISABLE_CORNER_REPAIR", "0") != "1":
+                from planar_joint import repair_narrow_seams
+                from shared_seam_runtime import thresholds
+                stage("窄缝腾角修复")
+                repaired, budget_changes = repair_narrow_seams(
+                    repaired, unresolved, thresholds(style), net, limits, unit, style=style)
+                changes.extend(budget_changes)
         result["edges"] = repaired
         result["summary"]["shared_seam_changes"] = changes
         result["summary"]["shared_seam_unresolved"] = unresolved
