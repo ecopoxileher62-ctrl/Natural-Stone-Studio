@@ -197,6 +197,14 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
     # independently. B already reaches its reference dispersion.
     settings = dict(area_weight=1.0 if style in ("A","C","D","E") else .25,
                     curve_margin=style == "B" and not domain.equals(domain.envelope))
+    # B's original dispersion carries S cells below the frozen minimum width
+    # at small stocks. The default thin term is too weak to raise them, so the
+    # width gate is enforced with a stronger area-vs-length term. The area is
+    # taken from the same cells in the same solve, and the P/M/S area shares
+    # and the full frozen gate set are still measured on the produced layout.
+    if style == "B":
+        import os as _os
+        settings["thin_weight"] = float(_os.environ.get("NSS_B_THIN_WEIGHT", "100"))
     if scale_plan is not None:
         shares = scale_plan["target_area_share"]
         total = sum(shares.values())

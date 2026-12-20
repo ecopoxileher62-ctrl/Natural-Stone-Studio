@@ -630,7 +630,7 @@ def allocate(pts,adj,key,seed,style,unit,net,deadline,walls, limits, trace, fold
 
 
 # Frozen slide.optimize with a sparse clearance neighborhood.
-def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=False, area_weight=.25, curve_margin=False, peak=None, grade_area_plan=None):
+def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=False, area_weight=.25, curve_margin=False, peak=None, grade_area_plan=None, thin_weight=None):
     from slide import minimize, rings
     from scipy.spatial import cKDTree
     base=pts/unit
@@ -766,8 +766,14 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
         thin=np.minimum(0,area-(length*229/unit if width_goal is None else length*width_goal))
         aspect=np.maximum(0,length**2-aspect_goal*area)
         gap=area-target
-        val+=np.sum(30*wide**2+20*long**2+25*thin**2+aspect_weight*aspect**2+area_weight*gap**2)
-        da=50*thin-2*aspect_weight*aspect_goal*aspect+2*area_weight*gap
+        # The width gate is effective_width = area/major. A weak thin term lets
+        # a small cell settle below the minimum width even though its target
+        # was lifted. Callers that need the width gate enforced pass a larger
+        # weight; the default keeps the frozen objective unchanged.
+        _tw = 25.0 if thin_weight is None else float(thin_weight)
+        _tgrad = 2*_tw
+        val+=np.sum(30*wide**2+20*long**2+_tw*thin**2+aspect_weight*aspect**2+area_weight*gap**2)
+        da=_tgrad*thin-2*aspect_weight*aspect_goal*aspect+2*area_weight*gap
         grade_length_grad = 0.
         if grade_area_plan is not None:
             value, grade_area_grad, grade_length_grad = layout_area_objective(
