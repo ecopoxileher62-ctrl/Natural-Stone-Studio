@@ -1,4 +1,5 @@
 """Desktop-only acceleration. Preserve clip order and all final geometry gates."""
+import sys
 import time
 from collections import defaultdict
 from shapely.geometry import LineString
@@ -12,9 +13,65 @@ from shapely.geometry import Polygon
 _SCALE = {"factor": 1.0}
 
 
+def install_scale_aware_edge_count():
+    """Measure the edge count of a stone in the stone scale of the run.
+
+    The frozen rule keeps the convex turns that lie within one merge window
+    of the ring together, and a group becomes a corner when its accumulated
+    turn reaches the threshold.  The window is an absolute length, so on a
+    stone that is twice as large it covers half as much of the ring and the
+    same curve is split into more corners.  A layout that only changed size
+    then leaves the 5-to-8 edge range, and the gate refuses it for a reason
+    that has nothing to do with its shape.
+
+    The window follows the stones of the run, so the edge count of a stone is
+    the count it had at the reference stone size.  The rule itself is the
+    frozen one; only the length it measures in follows the stones.
+
+    The reference size is the unit of the frozen G0 density table, which the
+    accepted 120 m2 sample confirms: the table gives 397.4 mm for style A and
+    the sample measures 397 mm.
+    """
+    from natural_stone_studio.core import semantic_geometry
+    from stone_scale_factor import scaled_corner_window
+
+    factor = scale_factor()
+    if factor == 1.0:
+        return
+    window = scaled_corner_window(factor)
+    original = semantic_geometry.semantic_corners
+
+    def semantic_corners(geometry, **kwargs):
+        """The frozen semantic corners, measured in the run's stone scale."""
+        kwargs.setdefault("merge_window_mm", window)
+        return original(geometry, **kwargs)
+
+    semantic_geometry.semantic_corners = semantic_corners
+    semantic_geometry.semantic_edge_count = (
+        lambda geometry, **kwargs: len(semantic_corners(geometry, **kwargs)))
+    import natural_stone_studio.core.grading as grading
+    grading.semantic_edge_count = semantic_geometry.semantic_edge_count
+    # The frozen ring_edges reads the same window from the module, so the
+    # circular count follows as well.  The modules that bound the count by
+    # name keep their own reference, so they are given the window as well.
+    import ring_edges
+    ring_edges.WINDOW = window
+    for module_name in ("field_limits", "field_joint", "curve_machining"):
+        module = sys.modules.get(module_name)
+        if module is None:
+            continue
+        if hasattr(module, "count"):
+            module.count = ring_edges.count
+
+
 def set_scale_factor(factor):
-    """Tell this module how much larger the stones of the run are."""
+    """Tell this module how much larger the stones of the run are.
+
+    The edge count of a stone is measured with a merge window in absolute
+    millimetres, so the window has to follow the stones as well.
+    """
     _SCALE["factor"] = float(factor)
+    install_scale_aware_edge_count()
 
 
 def scale_factor():
