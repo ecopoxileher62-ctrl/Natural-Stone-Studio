@@ -7,7 +7,8 @@
 | 版本 | 状态 | 说明 |
 |---|---|---|
 | `v0.3.2-trial` | **作废** | 用户反馈生成铺装失败。本批次两个缺陷所致（见下） |
-| `v0.3.3-trial` | **当前** | 修复后重发，已在包内用包自带 Python 验证生成通过 |
+| `v0.3.3-trial` | 已被取代 | 修复了生成失败，但登记门槛尚未恢复 |
+| `v0.3.4-trial` | **当前** | 登记门槛已恢复，已在包内用包自带 Python 验证生成通过 |
 
 ## v0.3.2 的两个缺陷（已修）
 
@@ -22,15 +23,15 @@
 也不读子进程返回码，与桌面应用走的不是同一条路径。已补
 `research/g2_chatgpt/repro_app_generation.py` 走桌面应用真实入口。
 
-## 包的内容（v0.3.3-trial）
+## 包的内容（v0.3.4-trial）
 
 | 项 | 值 |
 |---|---|
-| 版本 | `v0.3.3-trial` |
-| 附件 | `Natural-Stone-Studio-0.3.3-trial.zip` |
-| 字节数 | 233393683 |
-| SHA-256 | `14a3837cdc41e8bb24735df085df7a246c0f147c2155c22b74760793c502a93e` |
-| 关联提交 | `9795d5e1`（分支 `workbuddy/g4-stock-size-seam-20261219`） |
+| 版本 | `v0.3.4-trial` |
+| 附件 | `Natural-Stone-Studio-0.3.4-trial.zip` |
+| 字节数 | 233398871 |
+| SHA-256 | `42b44563f354e17f22db0aeaf40811aa82d061f51d8ff8947e5cba7e18ffac3e` |
+| 关联提交 | `6153b3bd`（分支 `workbuddy/g4-stock-size-seam-20261219`） |
 | 构建命令 | `python application/build_windows_trial.py <输出目录>` |
 | 包内文件数 | 7594 |
 
@@ -42,8 +43,8 @@ site-packages，双击 `启动软件.vbs` 即可运行，不需要另装 Python�
 上传后把附件读回来比对摘要，本地与远端字节一致：
 
 ```
-local   14a3837cdc41e8bb24735df085df7a246c0f147c2155c22b74760793c502a93e  233393683
-remote  14a3837cdc41e8bb24735df085df7a246c0f147c2155c22b74760793c502a93e  233393683
+local   42b44563f354e17f22db0aeaf40811aa82d061f51d8ff8947e5cba7e18ffac3e  233398871
+remote  42b44563f354e17f22db0aeaf40811aa82d061f51d8ff8947e5cba7e18ffac3e  233398871
 MATCH
 ```
 
@@ -57,7 +58,10 @@ MATCH
 | 1 | 263 | True | 0 | 0.0 |
 | 2 | 221 | True | 0 | 0.0 |
 
-（A 风格，荒料 1500×1000，seed 43，179 s）
+（A 风格，荒料 1500×1000，seed 43，223 s）
+
+本版另有一处更正：登记的接缝门槛恢复原值，不再随石材缩放。
+详见 `G4-11-GATE-RELAXATION-20261220/README.md`。
 
 ## 这一版修好的东西（给用户看的那部分）
 
