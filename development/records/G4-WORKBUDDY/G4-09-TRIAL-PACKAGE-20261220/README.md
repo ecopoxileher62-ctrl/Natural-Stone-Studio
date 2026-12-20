@@ -1,18 +1,38 @@
-# G4 #95 #100 · Windows 试验包 v0.3.2-trial
+# G4 #95 #100 · Windows 试验包 v0.3.3-trial
 
 本记录登记 G4 批次（荒料尺度与接缝控制）产出的 Windows 试验包，供用户做视觉验收与施工功能验收。
 
-## 包的内容
+## 版本沿革
+
+| 版本 | 状态 | 说明 |
+|---|---|---|
+| `v0.3.2-trial` | **作废** | 用户反馈生成铺装失败。本批次两个缺陷所致（见下） |
+| `v0.3.3-trial` | **当前** | 修复后重发，已在包内用包自带 Python 验证生成通过 |
+
+## v0.3.2 的两个缺陷（已修）
+
+1. `planar_speed._install_scale_aware_seam_shapes` 从冻结模块 `field_balance` 只导入了
+   函数 `bend`，却引用了模块名本身 → `NameError`。
+2. 重写的 `shoulder` / `bend` 结尾把偏移数组切成一维 → `ValueError: operands could not be
+   broadcast together`。
+
+修完后的两行与冻结版**去掉空格后逐字相同**。
+
+**为什么实测台没发现**：实测台 `run_engine.py` 不经过 `planar_speed.install()`，
+也不读子进程返回码，与桌面应用走的不是同一条路径。已补
+`research/g2_chatgpt/repro_app_generation.py` 走桌面应用真实入口。
+
+## 包的内容（v0.3.3-trial）
 
 | 项 | 值 |
 |---|---|
-| 版本 | `v0.3.2-trial` |
-| 附件 | `Natural-Stone-Studio-0.3.2-trial.zip` |
-| 字节数 | 233392389 |
-| SHA-256 | `936a40d2b980076966db7fbf17207853d13edc804da187ee74900be510223537` |
-| 关联提交 | `51a1d711`（分支 `workbuddy/g4-stock-size-seam-20261219`） |
+| 版本 | `v0.3.3-trial` |
+| 附件 | `Natural-Stone-Studio-0.3.3-trial.zip` |
+| 字节数 | 233393683 |
+| SHA-256 | `14a3837cdc41e8bb24735df085df7a246c0f147c2155c22b74760793c502a93e` |
+| 关联提交 | `9795d5e1`（分支 `workbuddy/g4-stock-size-seam-20261219`） |
 | 构建命令 | `python application/build_windows_trial.py <输出目录>` |
-| 包内文件数 | 7592 |
+| 包内文件数 | 7594 |
 
 构建时包自己对着冻结锁 `A-1.0.lock.json` 校验通过，包内自带 Python 3.12 运行时与隔离的
 site-packages，双击 `启动软件.vbs` 即可运行，不需要另装 Python。
@@ -22,10 +42,22 @@ site-packages，双击 `启动软件.vbs` 即可运行，不需要另装 Python�
 上传后把附件读回来比对摘要，本地与远端字节一致：
 
 ```
-local   936a40d2b980076966db7fbf17207853d13edc804da187ee74900be510223537  233392389
-remote  936a40d2b980076966db7fbf17207853d13edc804da187ee74900be510223537  233392389
+local   14a3837cdc41e8bb24735df085df7a246c0f147c2155c22b74760793c502a93e  233393683
+remote  14a3837cdc41e8bb24735df085df7a246c0f147c2155c22b74760793c502a93e  233393683
 MATCH
 ```
+
+## 包内验证
+
+发布前在**包内、用包自带的 Python**，按桌面应用的真实路径生成
+`sample_two_regions.dxf`：
+
+| 区域 | 板数 | `local_pass` | 偏差 | 面积误差 |
+|---|---:|---|---|---:|
+| 1 | 263 | True | 0 | 0.0 |
+| 2 | 221 | True | 0 | 0.0 |
+
+（A 风格，荒料 1500×1000，seed 43，179 s）
 
 ## 这一版修好的东西（给用户看的那部分）
 
