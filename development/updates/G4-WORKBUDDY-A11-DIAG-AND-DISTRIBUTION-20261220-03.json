@@ -1,0 +1,44 @@
+{
+  "validation": [
+    "A 11 residual added seams located exactly: 138 unresolved vs 154 baseline; 11 = 13 added minus 256/548 recovered",
+    "Root cause measured: all 11 seams' owner stones are at the frozen 8-edge ceiling; adding any curve makes 9-11 edges and fails",
+    "B 900x600 distribution comparison computed with identical area source: MAE 0.175 -> 0.266, largest ratio 0.971 -> 0.929",
+    "No product source changed in this batch; G4-15 historical evidence preserved"
+  ],
+  "timestamp": "2026-12-21T00:05:00+08:00",
+  "pull_request": 102,
+  "issue": 95,
+  "base_sha": "6bd8d600fea484997de33ba0af04866c903c5316",
+  "summary": "A 风格 11 条剩余新增分缝逐条诊断定位到 owner 8 边满员的拓扑约束；B 900x600 修复前后荒料利用率与面积分布对照完成（分布偏差增大的权衡如实记录）",
+  "author_name": "WorkBuddy",
+  "endpoint": "WorkBuddy Windows",
+  "instance": "user-80593722-a94b-49c4-964b-e43f9cda42df",
+  "branch": "workbuddy/g4-stock-size-seam-20261219",
+  "task": "G4-A11-DIAGNOSIS-AND-DISTRIBUTION",
+  "evidence": [
+    "development/records/G4-WORKBUDDY/G4-17-A11-SEAM-DIAGNOSIS/README.md",
+    "development/records/G4-WORKBUDDY/G4-18-STOCK-DISTRIBUTION/README.md"
+  ],
+  "a_diagnosis": {
+    "residual_added_seams": [114, 171, 410, 420, 421, 454, 457, 493, 660, 663, 666],
+    "recovered_from_added": [256, 548],
+    "unresolved_total": 138,
+    "baseline_total": 154,
+    "failure_types": ["PURE_STRAIGHT_SEAM", "LONG_STRAIGHT_RUN", "BOW_BELOW_STYLE_RANGE"],
+    "root_cause": "8 of 11 seams have both owner stones at 8-edge ceiling; curve candidate adds 1+ corners -> 9-11 edges > frozen max 8; 3 have one 7-edge owner",
+    "repair_attempts": ["adjacent shape reuse: rejected by owner_invalid (edge count)", "sparse bow arc 5/7/9 pts: passes seam gate but owners still over 8 edges"],
+    "decision": "not fixed this batch: requires frozen topology change (T1 edge exchange / neighbor seam simplification) that risks A's passing P/M/S, 292-stone enclosure and native boundary; do not lower gate"
+  },
+  "b900_distribution": {
+    "area_source": "report requested_stone_limits.faces[].area_mm2, 934 faces, sum 120000000 mm2, same method before/after",
+    "before": {"geometric_gate": "fail (15 violations)", "largest_ratio": 0.971, "quantile_mae": 0.175, "q10_50_90": [0.474, 0.863, 1.760], "grade_pms": [0.359, 0.473, 0.168]},
+    "after": {"geometric_gate": "pass (0 violations)", "remaining_mm": 14.40, "largest_ratio": 0.929, "quantile_mae": 0.266, "q10_50_90": [0.591, 0.892, 1.626], "grade_pms": [0.316, 0.541, 0.143]},
+    "tradeoff": "thin-weight fix lifted small stones (q10 up) and took area from largest (ratio down); distribution deviation increased but all P/M/S area gates pass",
+    "original_reference_q10_50_90": [0.212, 0.903, 2.047]
+  },
+  "notes": [
+    "G4-15 results-summary.json and MATRIX.md left untouched as Codex historical evidence",
+    "G5 paused; no trial package",
+    "Next: controlled thin_weight 60-80 experiment to keep the gate while reducing distribution deviation; or evaluate accepting the 11 A seams as known residual"
+  ]
+}
