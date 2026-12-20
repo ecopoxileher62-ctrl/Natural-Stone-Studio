@@ -126,11 +126,9 @@ done
 
 ---
 
-## 可以顺手清理的
+## 已经清理的
 
-`research/g2_chatgpt/stone_scale_factor.py` 里的 `scaled_grade_bands()` 是**上一版按密度单元缩放的实现**，本轮改用最大板锚点后它已经没有调用点了。
-
-建议删除，但删之前确认 `research/g2_chatgpt/test_planar_speed.py` 不引用它。
+`research/g2_chatgpt/stone_scale_factor.py` 里上一版按密度单元缩放的 `scaled_grade_bands()` **已在本轮删除**（改用最大板锚点后无调用点）。删除后已用真实包复测 A 风格，结果与删除前一致。如果接手时发现别处仍引用它，说明有遗漏，需要补上最大板锚点的换算。
 
 ---
 
