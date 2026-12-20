@@ -34,7 +34,8 @@
     "before": {"geometric_gate": "fail (15 violations)", "largest_ratio": 0.971, "quantile_mae": 0.175, "q10_50_90": [0.474, 0.863, 1.760], "grade_pms": [0.359, 0.473, 0.168]},
     "after": {"geometric_gate": "pass (0 violations)", "remaining_mm": 14.40, "largest_ratio": 0.929, "quantile_mae": 0.266, "q10_50_90": [0.591, 0.892, 1.626], "grade_pms": [0.316, 0.541, 0.143]},
     "tradeoff": "thin-weight fix lifted small stones (q10 up) and took area from largest (ratio down); distribution deviation increased but all P/M/S area gates pass",
-    "original_reference_q10_50_90": [0.212, 0.903, 2.047]
+    "original_reference_q10_50_90": [0.212, 0.903, 2.047],
+    "thin_weight_tradeoff_experiment": "thin_weight=70: seed43 still fails (1 violation), needs seed44 recovery, 225s; thin_weight=100: seed43 passes 0 violations in 70s. Keep default 100; do not trade hard gate for smaller distribution deviation."
   },
   "notes": [
     "G4-15 results-summary.json and MATRIX.md left untouched as Codex historical evidence",
