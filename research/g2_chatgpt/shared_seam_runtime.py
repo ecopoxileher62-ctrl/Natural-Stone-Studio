@@ -17,11 +17,30 @@ if str(RULE) not in sys.path:
 import seam_quality
 
 
-def thresholds(style):
+def thresholds(style, factor=None):
+    """The registered seam thresholds, in the stone scale of this run.
+
+    The registered thresholds carry some values in absolute millimetres: the
+    straight-run floor and the minimum stone width.  Those were calibrated
+    against the stone size of the frozen G0 density, so a layout whose stones
+    are larger needs them in its own scale.  The ratios already describe the
+    shape of a seam and do not change.
+
+    ``factor`` is the stone scale of the run.  When it is not given the
+    factor of the run in flight is used, so every caller of this function
+    measures a seam with the same numbers.
+    """
     catalog = seam_quality.load_thresholds(RULE / "thresholds.json")
     if style not in catalog["styles"]:
         raise ValueError("Missing registered seam style")
-    return seam_quality.style_thresholds(catalog, style)
+    rules = seam_quality.style_thresholds(catalog, style)
+    if factor is None:
+        from planar_speed import scale_factor
+        factor = scale_factor()
+    if factor == 1.0:
+        return rules
+    from stone_scale_factor import scaled_thresholds
+    return scaled_thresholds(rules, factor)
 
 
 def audit_written(path, style, expected):
@@ -149,12 +168,17 @@ def shallow_bow(points, rules, style):
     t = np.linspace(0.0, 1.0, steps)
     minimum = float(rules.get("min_bow_ratio", 0.0) or 0.0)
     ceiling = float(rules.get("bow_ratio_p50", 0.0) or 0.0)
-    # The rule caps the straight run both in millimetres and as a fraction
-    # of the seam. A long seam therefore needs its bend spread over more
-    # ground, which a single hump cannot deliver.
+    # The rule caps the straight run both in millimetres and as a fraction of
+    # the seam.  A long seam therefore needs its bend spread over more
+    # ground, which a single hump cannot deliver.  The limit is the one the
+    # registered gate uses: the larger of the absolute floor and the ratio of
+    # the chord.  Using the smaller of the two here would bow a long seam far
+    # deeper than the gate asks for, and the deeper bow moves the owner
+    # stones so much that they no longer pass the frozen stone gate.
     straight_limit = float(rules.get("long_straight_min_mm", 200.0) or 200.0)
     ratio_limit = float(rules.get("max_straight_run_ratio", 1.0) or 1.0)
-    runs = max(1.0, length / max(1.0, min(straight_limit, ratio_limit * length)))
+    limit = max(straight_limit, ratio_limit * length)
+    runs = max(1.0, length / max(1.0, limit))
     lobes = max(1, int(round(runs)))
     ratios = [minimum + step for step in
               (0.002, 0.004, 0.006, 0.009, 0.013, 0.019, 0.027, 0.037, 0.050)]
@@ -213,12 +237,16 @@ def redistributed(points, run):
         yield {"points": local, "family": "local_taper"}
 
 
-def _owner_violations(lines, incident, owner, limits, net):
+def _owner_violations(lines, incident, owner, limits, net, corner_window=None):
     """Why one owner stone would not stay a valid stone.
 
     The empty list means the stone is still valid. The entries name the
     limits the stone would break, so a refused seam can be reported with
     the reason instead of a count.
+
+    ``corner_window`` is the merge window of the semantic corner rule. It
+    follows the stones of the run, so a larger stone is measured with the
+    same rule rather than with a window that belongs to a smaller one.
     """
     import regions
     from stone_limit_generation import polygon_metrics
@@ -240,12 +268,12 @@ def _owner_violations(lines, incident, owner, limits, net):
     )["violations"])
 
 
-def _owner_is_valid(lines, incident, owner, limits, net):
+def _owner_is_valid(lines, incident, owner, limits, net, corner_window=None):
     """One owner stone must stay a valid stone after a seam is changed."""
-    return not _owner_violations(lines, incident, owner, limits, net)
+    return not _owner_violations(lines, incident, owner, limits, net, corner_window)
 
 def _frozen_reselect(edges, lines, incident, idx, edge, profile, seed, rules,
-                      style, net, limits, future=None):
+                      style, net, limits, future=None, corner_window=None):
     """Ask the frozen generator's own seam library to re-select the two stones.
 
     ``joint_select.reselect_seams`` is the frozen engine's own remedy for a
@@ -275,14 +303,14 @@ def _frozen_reselect(edges, lines, incident, idx, edge, profile, seed, rules,
     if not lines[idx].is_simple:
         lines[idx] = previous
         return None
-    if not all(_owner_is_valid(lines, incident, owner, limits, net)
+    if not all(_owner_is_valid(lines, incident, owner, limits, net, corner_window)
                for owner in edge["owners"]):
         lines[idx] = previous
         return None
     return points.tolist()
 
 
-def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, pool=None, desktop=False, progress=None):
+def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, pool=None, desktop=False, progress=None, scale_factor=1.0):
     """Select once per shared edge. Keep both endpoints and all wall spans exact.
 
     This is called in the isolated native worker. Locked geometry modules
@@ -292,11 +320,22 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, poo
     candidate can repair keeps its original geometry, which still satisfies
     every frozen G0 hard gate, and is reported through the optional
     ``unresolved`` collector instead of being hidden or silently accepted.
+
+    ``scale_factor`` says how much larger the stones of this run are than the
+    stone size the registered thresholds were calibrated for.  The seam rule
+    carries some thresholds in absolute millimetres, and those follow the
+    stones; otherwise a layout with larger stones fails the rule for a reason
+    that has nothing to do with its shape.
     """
     import regions
     import seam_curvature
 
-    rules = thresholds(style)
+    rules = thresholds(style, scale_factor)
+    if scale_factor == 1.0:
+        corner_window = None
+    else:
+        from stone_scale_factor import scaled_corner_window
+        corner_window = scaled_corner_window(scale_factor)
     rng = np.random.default_rng([seed, 20261214, ord(style)])
     lines = [LineString(e["points"]) for e in edges]
     incident = defaultdict(list)
@@ -305,7 +344,7 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, poo
             incident[owner].append(idx)
 
     def valid_owner(owner):
-        return _owner_is_valid(lines, incident, owner, limits, net)
+        return _owner_is_valid(lines, incident, owner, limits, net, corner_window)
 
     # Only original independent geometry is measured concurrently.
     # Both owners and each edit are checked in the original order.
@@ -396,7 +435,8 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, poo
                 # seam can be read rather than guessed at.
                 reasons = []
                 for owner in edge["owners"]:
-                    for violation in _owner_violations(lines, incident, owner, limits, net):
+                    for violation in _owner_violations(lines, incident, owner, limits, net,
+                                                      corner_window):
                         reasons.append(f"{owner}:{violation}")
                 trace.append({"edge": idx, "family": item["family"],
                               "why": "owner_or_topology", "reasons": reasons[:6]})
@@ -408,7 +448,7 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, poo
             # Second chance with the frozen generator's own seam library.
             candidate = _frozen_reselect(
                 edges, lines, incident, idx, edge, profile, seed, rules, style,
-                net, limits, future)
+                net, limits, future, corner_window)
             if candidate is not None:
                 repaired = candidate
                 changes.append({"edge": idx, "owners": edge["owners"], "start": original[0],

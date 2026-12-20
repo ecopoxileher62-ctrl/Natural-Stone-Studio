@@ -5,6 +5,28 @@ from shapely.geometry import LineString
 import numpy as np
 from shapely.geometry import Polygon
 
+# The stone scale of the run in flight.  The frozen grading rule states its
+# minimum stone width in millimetres, and that width belongs to the stone
+# size the rule was calibrated for, so it follows the stones of the run.
+# The context is set once the run knows its own unit.
+_SCALE = {"factor": 1.0}
+
+
+def set_scale_factor(factor):
+    """Tell this module how much larger the stones of the run are."""
+    _SCALE["factor"] = float(factor)
+
+
+def scale_factor():
+    """How much larger the stones of the run are than the reference ones."""
+    return _SCALE["factor"]
+
+
+def default_minimum_width():
+    """The minimum effective stone width, in the stone scale of the run."""
+    from stone_scale_factor import scaled_minimum_width
+    return scaled_minimum_width(_SCALE["factor"])
+
 
 def power_cells(centres, weights, domain):
     from prototype import clip
@@ -41,13 +63,16 @@ def phase(folder, name):
 
 # Based on frozen prototype.scaffold and regions.extract. Spatial queries
 # only filter candidates. Exact boundary predicates and ordering are retained.
-def scaffold(domain, n, seed, style, deadline, reference_layout=False):
+def scaffold(domain, n, seed, style, deadline, reference_layout=False,
+             minimum_width=None):
     from math import sqrt
     from time import monotonic
     from prototype import relax_centres
     from shapely.affinity import scale, translate
     from shapely import contains_xy, STRtree
     unit = sqrt(domain.area/n)
+    if minimum_width is None:
+        minimum_width = default_minimum_width()
     x0, y0, _, _ = domain.bounds
     normalized = scale(translate(domain,-x0,-y0),1/unit,1/unit,origin=(0,0))
     rng = np.random.default_rng(seed)
@@ -71,13 +96,14 @@ def scaffold(domain, n, seed, style, deadline, reference_layout=False):
                        style['area_quantiles'])
     rng.shuffle(target)
     target *= n/target.sum()
-    # A stone smaller than the 200 mm minimum width cannot pass the width
-    # gate whatever shape it takes, so the smallest targets are not
-    # feasible. The reference branch clamps them for the same reason, and
-    # the legacy branch has to do the same: without the floor the solve
-    # produces stones that are too narrow, and the joint search then
-    # spends its whole budget trying to repair them.
-    floor = min(1., 2.*200**2/unit**2)
+    # A stone smaller than the minimum width cannot pass the width gate
+    # whatever shape it takes, so the smallest targets are not feasible. The
+    # reference branch clamps them for the same reason, and the legacy branch
+    # has to do the same: without the floor the solve produces stones that are
+    # too narrow, and the joint search then spends its whole budget trying to
+    # repair them. The minimum width belongs to the stone size the rule was
+    # calibrated for, so it follows the stones of this run.
+    floor = min(1., 2.*minimum_width**2/unit**2)
     target = np.maximum(target, floor)
     target *= n/target.sum()
     from field_generator import graph, distribution
@@ -92,9 +118,9 @@ def scaffold(domain, n, seed, style, deadline, reference_layout=False):
         if any(c.geom_type != 'Polygon' or c.interiors for c in initial):
             raise ValueError('Disconnected or holed scaffold cell')
         target = distribution(initial,style,rng)
-        # A small target needs room for the 200 mm minimum width on
-        # both sides. Keep ranks and normalize only the feasible range.
-        floor = min(1., 2.*200**2/unit**2)
+        # A small target needs room for the minimum width on both sides.
+        # Keep ranks and normalize only the feasible range.
+        floor = min(1., 2.*minimum_width**2/unit**2)
         target = np.maximum(target, floor)
         target *= n/target.sum()
         best = (defects(initial),float("inf"),initial)
@@ -755,6 +781,7 @@ def combined_score(lines, net, limits):
     from pair import score
     from stone_limit_generation import candidate_penalty
     from natural_stone_studio.core.grading import _measure_stone_with_canonical_edges
+    minimum_width = default_minimum_width()
     polys,c,d,u = polygonize_full(lines)
     f = polys.geoms[0] if len(polys.geoms)==1 else None
     if (f is None or not (c.is_empty and d.is_empty and u.is_empty)
@@ -768,7 +795,7 @@ def combined_score(lines, net, limits):
     if max(x1-x,y1-y) >= net[0]-1e-6 or min(x1-x,y1-y) >= net[1]-1e-6:
         penalty = candidate_penalty(lines,limits,net,grader=GRADER,stock_fit=batched_fit)
     invalid=sum(max(0,5-k,k-8) for k in (circular,m.effective_edge_count))
-    width=max(0,200-m.effective_width_mm)
+    width=max(0,minimum_width-m.effective_width_mm)
     aspect=max(0,m.aspect_ratio-2.6)
     q=np.asarray(f.exterior.coords)[:-1]
     v=np.roll(q,-1,axis=0)-q
@@ -844,7 +871,118 @@ def straight_run(p, angle_tol, drift_tol):
 
 
 
+def _install_scale_aware_seam_shapes():
+    """Rebuild the frozen seam shapes with a reach that follows the stones.
+
+    The frozen ``shoulder`` bounds the radius of a transition by 48 mm and
+    the frozen ``bend`` bounds the reach of a transition by 57 mm or 64 mm.
+    Both bounds are absolute lengths, so on a seam that is longer than the
+    one they were measured on they cover a smaller share of it.  The two
+    transitions of a seam then stop meeting in the middle, the seam keeps
+    long straight stretches, and the owner stone cannot be built from the
+    curved alternatives because they cross its neighbouring edges.
+
+    The bounds follow the size of the stones, which is the size the length
+    of a seam follows as well, so every seam keeps the shape it had at the
+    reference stone size.
+    """
+    import field_joint
+    from field_balance import bend as frozen_bend
+
+    factor = scale_factor()
+    if factor == 1.0:
+        return
+    shoulder_reach = 48.0 * factor
+    bend_reach = 57.0 * factor
+    bend_reach_wide = 64.0 * factor
+
+    def shoulder(a, b, knots):
+        """The frozen shoulder, with the transition reach of this run."""
+        d = b - a
+        length = np.linalg.norm(d)
+        offsets = np.array([(0., 0.), *knots, (1., 0.)])
+        max_slope = max(abs(np.diff(offsets[:, 1]) / np.diff(offsets[:, 0])))
+        offsets[:, 1] *= min(1, .46 / max(max_slope, 1e-7))
+        parts = [offsets[0]]
+        for i, p in enumerate(offsets[1:-1], 1):
+            prev = p - offsets[i - 1]
+            nxt = offsets[i + 1] - p
+            radius = min(shoulder_reach / length,
+                         .46 * min(np.linalg.norm(prev), np.linalg.norm(nxt)))
+            u = p - prev * radius / np.linalg.norm(prev)
+            v = p + nxt * radius / np.linalg.norm(nxt)
+            parts.extend((1 - t) ** 2 * u + 2 * t * (1 - t) * p + t * t * v
+                         for t in np.linspace(0, 1, 11))
+        parts.append(offsets[-1])
+        xy = np.array(parts)
+        return np.round(a + xy[:, :1] * d + xy[:, 1] * np.array([-d[1], d[0]]), 5)
+
+    def bend(a, b, style, rng, unit):
+        """The frozen bend, with the transition reach of this run."""
+        delta = b - a
+        length = np.linalg.norm(delta)
+        direction = delta / length
+        normal = np.array([-direction[1], direction[0]])
+        raw = rng.multivariate_normal(np.zeros(7), style['second_moment'])
+        left, right = raw[:3].mean(), raw[-3:].mean()
+        amp = field_joint.quantiles(style['sag_quantiles'], rng.uniform(.075, .88))
+        amp *= min(length, .94 * unit) * min(1, length / (unit * .40))
+        mixed = (left * right < 0 and length > 225
+                 and min(abs(left), abs(right)) > .26 * max(abs(left), abs(right)))
+        if mixed:
+            controls = [(0., 0.), (.265 * length, np.sign(left) * amp),
+                        (.73 * length, np.sign(right) * amp * .8), (length, 0.)]
+        else:
+            side = np.sign(raw.sum())
+            pivot = np.clip(np.average(np.arange(1, 8) / 8, weights=abs(raw)), .29, .71)
+            controls = [(0., 0.), (pivot * length, side * amp), (length, 0.)]
+        s = np.array(controls)
+        slopes = abs(np.diff(s[:, 1]) / np.diff(s[:, 0]))
+        s[:, 1] *= min(1, .36 / max(1e-8, max(slopes)))
+        q = [s[0]]
+        for i in range(1, len(s) - 1):
+            u = s[i] - s[i - 1]
+            v = s[i + 1] - s[i]
+            reach = min(bend_reach, .47 * np.linalg.norm(u), .47 * np.linalg.norm(v))
+            if not mixed:
+                reach = min(bend_reach_wide, .82 * np.linalg.norm(u),
+                            .82 * np.linalg.norm(v))
+            lo = s[i] - u * reach / np.linalg.norm(u)
+            hi = s[i] + v * reach / np.linalg.norm(v)
+            q.extend([(1 - t) ** 2 * lo + 2 * t * (1 - t) * s[i] + t * t * hi
+                      for t in np.linspace(0, 1, 13)])
+        q.append(s[-1])
+        vals = np.array(q)
+        return np.round(a + vals[:, :1] * direction + vals[:, 1] * normal, 5)
+
+    field_joint.shoulder = shoulder
+    field_balance.bend = bend
+    import regions
+    regions.bend = bend
+    return frozen_bend
+
+
 def install_seam_math():
+    """Give the frozen seam shapes the shape of a seam at every stone size.
+
+    The frozen ``shoulder`` bounds the radius of a transition by 48 mm, and
+    the frozen ``bend`` bounds the reach of a transition by 57 mm or 64 mm.
+    Those are absolute lengths on a seam, so they cover a fixed piece of it.
+    At the stone size of the frozen G0 density the two transitions of a seam
+    meet in the middle and the seam is one continuous curve.  On a longer
+    seam they do not meet: a 1074 mm seam keeps 263 mm of straight line at
+    each end and 355 mm between the two transitions, so the seam reads as a
+    straight line with two small bends on it.  The generator then keeps that
+    straight shape, because the curved alternatives cross the neighbouring
+    edges of the owner stone, and a straight seam fails the registered
+    curvature rule outright.
+
+    The length of a seam follows the size of the stones, so the reach
+    follows the stones too.  A seam keeps the shape it had at the reference
+    stone size, and the share of straight seams stays the same at every
+    stock size.
+    """
+    _install_scale_aware_seam_shapes()
     from shared_seam_runtime import seam_quality as rule
     def run(p, angle_tol=rule.ANGLE_TOL_DEG, drift_tol=rule.DRIFT_TOL_MM):
         return straight_run(p, angle_tol, drift_tol)

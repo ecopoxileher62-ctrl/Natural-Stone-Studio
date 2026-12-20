@@ -16,6 +16,7 @@ from unittest.mock import patch
 
 from stone_limit_generation import capped_targets, candidate_penalty, evaluate_edges
 from stone_limit_generation import evaluate_owners
+from stone_scale_factor import scale_factor as stone_scale_factor
 
 ROOT = Path(__file__).resolve().parents[2]
 LIVE = ROOT / "development/records/G0-LIVE-REGION"
@@ -89,6 +90,16 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
     def partition(domain, n, seed, profile, deadline):
         stage("区域划分")
         deadline = max(deadline, time.monotonic() + budget)
+        # The unit of the run is the square root of the region area over the
+        # piece count, which is the stone size the frozen grading rule and
+        # the registered seam thresholds were calibrated against.  The run
+        # therefore tells the rest of the chain how large its stones are, so
+        # the thresholds in absolute millimetres follow them.
+        if desktop:
+            from math import sqrt
+            import planar_speed
+            unit = sqrt(domain.area / n)
+            planar_speed.set_scale_factor(stone_scale_factor(style, unit))
         if desktop and reference_layout:
             from reference_partition import partition as reference_partition
             return reference_partition(domain, n, seed, profile, deadline, original_partition)
@@ -167,7 +178,7 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
                                             max(deadline, time.monotonic() + budget))
         stage("共享缝校核")
         unresolved = []
-        repaired, changes = coordinate(result["edges"], style, profile, seed, net, limits, unresolved, pool=pool, desktop=desktop, progress=stage if desktop else None)
+        repaired, changes = coordinate(result["edges"], style, profile, seed, net, limits, unresolved, pool=pool, desktop=desktop, progress=stage if desktop else None, scale_factor=stone_scale_factor(style, unit))
         result["edges"] = repaired
         result["summary"]["shared_seam_changes"] = changes
         result["summary"]["shared_seam_unresolved"] = unresolved
