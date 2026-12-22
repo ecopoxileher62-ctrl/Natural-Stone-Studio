@@ -1,0 +1,21 @@
+{
+  "author_name": "ChatGPT",
+  "endpoint": "ChatGPT / GitHub connector",
+  "session_id": "Not exposed by execution environment",
+  "task": "PERF-01 correction: preserve selected candidate LineString during cache promotion",
+  "branch": "chatgpt/perf01-baseline-instrumentation",
+  "issue": 95,
+  "pr": 96,
+  "base_sha": "eda52082b238a37b57b425762855adc884a4f26f",
+  "timestamp": "2026-12-18T14:22:00+08:00",
+  "timestamp_utc": "2026-12-18T06:22:00Z",
+  "summary": "Correct the candidate geometry cache promotion order: retrieve the candidate LineString before replacing chosen[j], then promote that exact object into chosen_lines[j]. This prevents the identity fast path from returning the previous chosen geometry after the chosen point list is updated.",
+  "files": [
+    "development/records/G0-LIVE-REGION/joint_select.py",
+    "development/updates/PERF-01-ChatGPT-04.json"
+  ],
+  "validation": [
+    "Static control-flow check: candidate object is resolved while pts is still distinct from chosen[j], then chosen and chosen_lines are updated together.",
+    "CI and fixed regression tests remain required; no speedup claimed."
+  ]
+}

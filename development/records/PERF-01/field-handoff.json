@@ -1,0 +1,163 @@
+{
+  "units": "mm",
+  "size": [
+    1800,
+    1200
+  ],
+  "inputs": {
+    "南京大区碎拼.dxf": "66178121fd7e1dd47d383ca1061a6aca7061b3093dc4a6012eed078947df93c9",
+    "宁波碎拼.dxf": "ad688a05e0384139bb1bd188c17d3f53f59e30aeeb5665d1d6ae8cc7a60fbcc1"
+  },
+  "ningbo_seed44": {
+    "A": {
+      "elapsed": 27.736308499999723,
+      "success": true,
+      "export": {
+        "faces": 469,
+        "seams": 1283,
+        "deviations": 2,
+        "curved_boundary": true,
+        "warnings": [
+          "当前版本有 2 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序"
+        ]
+      },
+      "dxf_sha256": "dd033bccb48816ed735fcd6f57a5d875a398895daba418eb29e7e0c66399649e"
+    },
+    "B": {
+      "elapsed": 32.91470330000084,
+      "success": true,
+      "export": {
+        "faces": 321,
+        "seams": 865,
+        "deviations": 14,
+        "curved_boundary": true,
+        "warnings": [
+          "当前版本有 14 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序"
+        ]
+      },
+      "dxf_sha256": "2dfb8761d4328e1b7ee514acb1951c2c116951af261742f8eeba6125cf05c1a7"
+    },
+    "C": {
+      "elapsed": 29.011459299999842,
+      "success": true,
+      "export": {
+        "faces": 531,
+        "seams": 1465,
+        "deviations": 1,
+        "curved_boundary": true,
+        "warnings": [
+          "当前版本有 1 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序"
+        ]
+      },
+      "dxf_sha256": "6b57fa56841a650192c308652ac2040cd27d5909e1572045a2526972ec0f46e7"
+    }
+  },
+  "nanjing_seed43": [
+    {
+      "region": 1,
+      "area_mm2": 36433145.797924384,
+      "seconds": 22.5,
+      "code": 0,
+      "faces": 231,
+      "deviations": 8,
+      "layout_sha256": "d6a4422e459544519bd1e6c335459f1466b7135d609c542c7a97c7e3356b2f94"
+    },
+    {
+      "region": 2,
+      "area_mm2": 56626374.9912004,
+      "seconds": 31.21900000000096,
+      "code": 0,
+      "faces": 359,
+      "deviations": 5,
+      "layout_sha256": "edf7f19ae615c95dec65637f8d123e6776da4a9bcf304eecd6e0dea7e5e904cb"
+    },
+    {
+      "region": 3,
+      "area_mm2": 10809089.254333492,
+      "seconds": 11.0,
+      "code": 0,
+      "faces": 68,
+      "deviations": 1,
+      "layout_sha256": "5b05971db7f62f298cba772aa83846312390d87b40c7086dfcf8870b997e8362"
+    },
+    {
+      "region": 4,
+      "stopped": true,
+      "first": {
+        "violations": [
+          {
+            "id": 11,
+            "counts": [
+              5,
+              5
+            ],
+            "hard": true,
+            "stock": true,
+            "aspect": 2.721,
+            "width": 177.03
+          },
+          {
+            "id": 27,
+            "counts": [
+              5,
+              5
+            ],
+            "hard": true,
+            "stock": true,
+            "aspect": 1.96,
+            "width": 164.96
+          }
+        ],
+        "junctions_ok": true,
+        "near": 0,
+        "four": 0,
+        "cross": 0
+      },
+      "last": "22518.046 交点优化（第1039次，2块待校核）"
+    },
+    {
+      "region": 5,
+      "area_mm2": 19079575.607580226,
+      "seconds": 16.32800000000134,
+      "code": 0,
+      "faces": 121,
+      "deviations": 1,
+      "layout_sha256": "16f4335c2bb03b71db1aa73b2aca1c25931513550ccc72bd846596711fea1c18"
+    },
+    {
+      "region": 6,
+      "stopped": true,
+      "first": {
+        "violations": [
+          {
+            "id": 10,
+            "counts": [
+              9,
+              9
+            ],
+            "hard": true,
+            "stock": true,
+            "aspect": 1.753,
+            "width": 334.6
+          },
+          {
+            "id": 18,
+            "counts": [
+              8,
+              8
+            ],
+            "hard": true,
+            "stock": true,
+            "aspect": 2.801,
+            "width": 213.9
+          }
+        ],
+        "junctions_ok": true,
+        "near": 0,
+        "four": 0,
+        "cross": 0
+      },
+      "last": "22517.953 交点优化（第349次，2块待校核）"
+    }
+  ]
+}

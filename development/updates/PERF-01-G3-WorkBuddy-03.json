@@ -1,0 +1,29 @@
+{
+  "timestamp": "2026-12-19T11:15:00+08:00",
+  "session_id": "NSS-WB-20261219-G3-PARTITION",
+  "branch": "work/perf01-g3",
+  "summary": "PERF-01-G3 #95 batch 2: fix the project package field set that had been blocking the application generation path since the UI-02 batch, then build and verify the Windows trial package on this machine and publish it as a trial release.",
+  "endpoint": "WorkBuddy Desktop Windows",
+  "validation": [
+    "Root cause of the failing package self test: the application project carries one field the managed asset bridge did not accept. The project writes project_id, name, schema_version, revision, units, created_at, updated_at, app_version, regions, boundaries, style_entries, stock_specs, source_assets, journal and workspace, while the bridge accepted exactly the first fourteen. The workspace field was added by the UI-02 batch in commit 733cdd7, so the application generation path had been refusing its own project package since then.",
+    "The project package contract says that unknown optional metadata is preserved and only unknown required fields block an open, so the workspace is now known optional metadata: the required field set stays strict and the optional field is accepted and kept. It carries no engine input, because the engine binds to the region, style and stock records.",
+    "Reproduction before the fix: the package self test stopped at step 5 with PROJECT_FIELD_SET_INVALID: project.json does not match APP-01 project v1.0 fields. After the fix the bridge opens a saved project and returns the workspace.",
+    "Package self test with the package's own interpreter: all eight steps PASS. 1 create project, 2 import a real CAD boundary, 3 bind a registered intent image, 4 enter the stock and process parameters by hand, 5 call the real generation engine (97 faces, 244 seams, 22.463 m2, one generator invocation), 6 read the actual paving result (246 polylines), 7 export a real DXF and reopen it (units 4, layers 0A-景观主线 2 and OF-填充 244, 252624 bytes), 8 save and reopen the project (1 region, 2 assets). OVERALL: PASS.",
+    "The package verifies itself against the frozen A-1.0 lock while it is built: 7554 files, 561237277 bytes.",
+    "Regression: python -m unittest discover -s tests/application -t . gives 43 tests OK (skipped=1); the project tests and the nssproj asset bundle tests pass; tools/verify_governance.py passes.",
+    "Nothing in the frozen G0/G1/G2 data changed, no geometry threshold changed and production_released stays false. The release is a trial package: the construction release and the visual acceptance are still the user decision."
+  ],
+  "author_name": "WorkBuddy",
+  "task": "PERF-01-G3",
+  "issue": 95,
+  "bug_origin": "接续 PERF-01-G3-WorkBuddy-02。构建 Windows 试用包并用包内解释器跑实机自测时，第 5 步「调用真实生成引擎」报 PROJECT_FIELD_SET_INVALID：应用的项目比 G2 托管资产桥接的必需字段集多一个 workspace 字段。workspace 是 UI-02 批次（733cdd7）加进 Project 数据类的，属既有缺陷，不是本批引入；它一直挡着应用侧真实生成路径。",
+  "base_sha": "86c77fc0d944e6f60bfe1b254285cc4816a5424a",
+  "files": [
+    "research/g2_chatgpt/nssproj_asset_bundle.py",
+    "development/records/G3-WORKBUDDY/NANJING-PARTITION-RECOVERY-20261219/trial-package-self-test.json",
+    "development/updates/PERF-01-G3-WorkBuddy-03.json",
+    "CHANGELOG.md",
+    "HANDOFF.md",
+    "TASK-BOARD.md"
+  ]
+}

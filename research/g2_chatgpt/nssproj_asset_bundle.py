@@ -42,6 +42,13 @@ EXPECTED_PROJECT_KEYS = {
     "created_at", "updated_at", "app_version", "regions", "boundaries",
     "style_entries", "stock_specs", "source_assets", "journal",
 }
+# The application keeps its own workspace state in the project: the CAD
+# asset key, the per-region settings and the version history. The project
+# package contract says that unknown optional metadata is preserved and
+# that only unknown required fields block an open, so this field is known
+# optional metadata. It carries no engine input: the region, style and
+# stock records are what the engine binds to.
+OPTIONAL_PROJECT_KEYS = {"workspace"}
 EXPECTED_MANIFEST_KEYS = {
     "schema_version", "project_id", "name", "revision", "units",
     "created_at", "updated_at", "app_version", "assets", "qa_states",
@@ -369,7 +376,7 @@ class NSSProjectAssetBundle:
     ) -> None:
         if not isinstance(manifest, dict) or set(manifest) != EXPECTED_MANIFEST_KEYS:
             raise NSSProjectAssetBundleError("MANIFEST_FIELD_SET_INVALID", "manifest.json does not match APP-01 package v1.0 fields")
-        if not isinstance(project, dict) or set(project) != EXPECTED_PROJECT_KEYS:
+        if not isinstance(project, dict) or (set(project) - OPTIONAL_PROJECT_KEYS) != EXPECTED_PROJECT_KEYS:
             raise NSSProjectAssetBundleError("PROJECT_FIELD_SET_INVALID", "project.json does not match APP-01 project v1.0 fields")
         if manifest.get("schema_version") != MANIFEST_SCHEMA or project.get("schema_version") != PROJECT_SCHEMA:
             raise NSSProjectAssetBundleError("PROJECT_SCHEMA_UNSUPPORTED", "only APP-01 project/manifest schema 1.0 is accepted")

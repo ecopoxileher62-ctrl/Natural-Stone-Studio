@@ -2,7 +2,10 @@
 from collections import defaultdict
 from itertools import chain
 from pathlib import Path
+import os
 import sys
+
+import math
 
 import numpy as np
 from shapely.geometry import LineString
@@ -16,11 +19,25 @@ if str(RULE) not in sys.path:
 import seam_quality
 
 
-def thresholds(style):
+def thresholds(style, factor=None):
+    """The registered seam thresholds, unchanged.
+
+    The registered straight-run limit is the larger of an absolute floor and
+    a share of the seam, so scaling the floor scales the limit and lets the
+    same seam through.  The threshold is the acceptance criterion, not a
+    description of a shape, and it is used as it stands.  A layout whose
+    seams are longer has to meet it, which is what the shape repair does.
+
+    ``factor`` is the stone scale of the run.  It is accepted so that the
+    callers that measure a seam keep one way of asking, and it no longer
+    changes the numbers.
+    """
     catalog = seam_quality.load_thresholds(RULE / "thresholds.json")
     if style not in catalog["styles"]:
         raise ValueError("Missing registered seam style")
-    return seam_quality.style_thresholds(catalog, style)
+    rules = seam_quality.style_thresholds(catalog, style)
+    from stone_scale_factor import registered_thresholds
+    return registered_thresholds(rules)
 
 
 def audit_written(path, style, expected):
@@ -116,6 +133,134 @@ def match_unresolved_deviations(unresolved, gate, origin_mm=None):
     return matched, unmatched
 
 
+# The measured G0 layouts bend their seams to about this share of the
+# registered median bow of the style.  It is measured over the five accepted
+# G0 layouts: A 0.84, B 0.96, C 0.91, D 0.91, E 0.95.
+G0_BOW_TO_REGISTERED_MEDIAN = 0.90
+
+
+# The largest turn one step of a seam may take, in degrees.  A turn of
+# three degrees over a short step reads as a corner in a 1:50 plan, and the
+# eye reads the row of them as a risk.
+MAX_STEP_TURN_DEG = 3.0
+
+# The largest number of points a repaired seam may carry.
+MAX_WAVE_STEPS = 200
+
+
+def _steps_for_wave(base_steps, lobes, ratio):
+    """The step count a wave of this shape needs to stay a curve.
+
+    The wave is ``sin(pi * hw * t)`` over the seam, so it carries ``hw``
+    half waves, and its amplitude is ``ratio`` of the chord.  The turn it
+    takes at its steepest is ``atan(pi * hw * ratio)``, and that turn is
+    spread over the steps, so the largest turn one step takes is
+
+        180 * pi * hw^2 * ratio / steps   degrees
+
+    measured against the real shape this agrees to within four per cent.
+    The count is the one that keeps that turn under the limit, and never
+    fewer than the base count.
+    """
+    if lobes <= 0 or ratio <= 0:
+        return base_steps
+    half_waves = lobes if lobes % 2 == 1 else lobes + 1
+    needed = int(math.ceil(180.0 * math.pi * half_waves ** 2 * ratio
+                            / MAX_STEP_TURN_DEG))
+    return max(base_steps, min(MAX_WAVE_STEPS, needed))
+
+
+def shallow_bow(points, rules, style):
+    """Candidates that clear the curvature rule with the smallest bow.
+
+    A long shared seam fails the straight-run rule because one stretch of it
+    stays collinear. The style's own seam shapes bend much deeper than the
+    rule needs, and a deep bow changes the two owner stones so much that
+    they no longer pass the frozen stone gates. This family searches for the
+    shallowest bow that satisfies the registered rule, so the owners keep as
+    much of their original shape as possible.
+
+    A long seam has to spread its bend over its whole length, so the bow is
+    not a single hump but a wave whose period is set by the length. Both
+    directions are tried, because a bow towards one owner enlarges that
+    stone and shrinks the other, and the direction that keeps both owners
+    legal depends on the seam.
+
+    The endpoints stay exactly where they were and the sine envelope leaves
+    the chord tangentially, so no new corner appears at either junction.
+    """
+    xy = np.asarray(points, dtype=float)
+    if len(xy) < 2:
+        return
+    a, b = xy[0], xy[-1]
+    chord = b - a
+    length = float(np.linalg.norm(chord))
+    if length <= 1e-6:
+        return
+    normal = np.array([-chord[1], chord[0]]) / length
+    # The sampling has to follow the shape, not only the length.  A wave of
+    # ``lobes`` turns ``lobes`` times over the seam, and the turn each step
+    # takes is about ``180 * lobes * ratio / steps`` degrees.  When the steps
+    # were set by the length alone, a long seam of a style with a deep bow
+    # was sampled too coarsely and one step turned by tens of degrees: the
+    # seam read as a row of sharp corners, which is what the visual
+    # acceptance of style E found.  The steps therefore grow with the shape.
+    base_steps = max(9, min(31, int(length // 45) + 9))
+    t = np.linspace(0.0, 1.0, base_steps)
+    minimum = float(rules.get("min_bow_ratio", 0.0) or 0.0)
+    ceiling = float(rules.get("bow_ratio_p50", 0.0) or 0.0)
+    # The rule caps the straight run both in millimetres and as a fraction of
+    # the seam.  A long seam therefore needs its bend spread over more
+    # ground, which a single hump cannot deliver.  The limit is the one the
+    # registered gate uses: the larger of the absolute floor and the ratio of
+    # the chord.  Using the smaller of the two here would bow a long seam far
+    # deeper than the gate asks for, and the deeper bow moves the owner
+    # stones so much that they no longer pass the frozen stone gate.
+    straight_limit = float(rules.get("long_straight_min_mm", 200.0) or 200.0)
+    ratio_limit = float(rules.get("max_straight_run_ratio", 1.0) or 1.0)
+    limit = max(straight_limit, ratio_limit * length)
+    runs = max(1.0, length / max(1.0, limit))
+    lobes = max(1, int(round(runs)))
+    ratios = [minimum + step for step in
+              (0.002, 0.004, 0.006, 0.009, 0.013, 0.019, 0.027, 0.037, 0.050)]
+    ratios = [r for r in ratios if r <= max(ceiling, minimum) + 0.02]
+    if ceiling:
+        ratios.append(ceiling * 0.6)
+        ratios.append(ceiling)
+    # The bow the style itself shows comes first.  The shallowest bow that
+    # clears the rule would leave the field flatter than the style's picture,
+    # and the rule only sets a lower bound, so a seam may be bent as far as
+    # the style bends its own seams.  The measured G0 layouts sit a little
+    # below the registered median bow, so the target follows that ratio
+    # rather than the median itself.  The shallower bows stay in the list as
+    # the fallback for a seam whose owners cannot take a deeper bend.
+    if ceiling:
+        target = ceiling * G0_BOW_TO_REGISTERED_MEDIAN
+        ratios = sorted(set(ratios), key=lambda r: (abs(r - target), r))
+    for sign in (1.0, -1.0):
+        for lobes_used in sorted({lobes, max(1, lobes - 1), lobes + 1}):
+            if lobes_used <= 0:
+                continue
+            for ratio in ratios:
+                if ratio <= 0:
+                    continue
+                # The step count follows the shape: enough points that no
+                # step turns by more than the limit below.  A corner that
+                # sharp reads as a risk in the plan, so the wave is sampled
+                # finely enough to stay a curve.
+                steps = _steps_for_wave(base_steps, lobes_used, ratio)
+                tt = np.linspace(0.0, 1.0, steps)
+                shape = np.sin(np.pi * lobes_used * tt)
+                if lobes_used % 2 == 0:
+                    shape = np.sin(np.pi * (lobes_used + 1) * tt)
+                bow = sign * ratio * length
+                candidate = a + np.outer(tt, chord) + np.outer(shape * bow, normal)
+                candidate[0] = a
+                candidate[-1] = b
+                yield {"points": candidate, "family": "shallow_bow", "ratio": ratio,
+                       "sign": sign, "lobes": lobes_used}
+
+
 def redistributed(points, run):
     """Spread the existing bend over arc length with a smooth quadratic.
 
@@ -149,23 +294,40 @@ def redistributed(points, run):
         yield {"points": local, "family": "local_taper"}
 
 
-def _owner_is_valid(lines, incident, owner, limits, net):
-    """One owner stone must stay a valid stone after a seam is changed."""
+def _owner_violations(lines, incident, owner, limits, net):
+    """Why one owner stone would not stay a valid stone.
+
+    The empty list means the stone is still valid. The entries name the
+    limits the stone would break, so a refused seam can be reported with
+    the reason instead of a count.
+
+    """
     import regions
     from stone_limit_generation import polygon_metrics
     try:
         row = regions.stone([lines[j] for j in incident[owner]])
-    except (ValueError, AssertionError):
-        return False
+    except (ValueError, AssertionError) as exc:
+        return ["not_a_stone:" + type(exc).__name__]
     if row["hard"]:
-        return False
-    return not polygon_metrics(
+        # The stone is refused for its shape, not for its size. The edge
+        # counts say which of the two limits it broke.
+        try:
+            from ring_edges import count
+            corners = count(row["face"])
+        except Exception:
+            corners = -1
+        return [f"hard:corners={corners}:edges={row['measure'].effective_edge_count}"]
+    return list(polygon_metrics(
         row["face"], row["measure"], limits, net, regions.exact_stock_fit
-    )["violations"]
+    )["violations"])
 
+
+def _owner_is_valid(lines, incident, owner, limits, net):
+    """One owner stone must stay a valid stone after a seam is changed."""
+    return not _owner_violations(lines, incident, owner, limits, net)
 
 def _frozen_reselect(edges, lines, incident, idx, edge, profile, seed, rules,
-                      style, net, limits):
+                      style, net, limits, future=None):
     """Ask the frozen generator's own seam library to re-select the two stones.
 
     ``joint_select.reselect_seams`` is the frozen engine's own remedy for a
@@ -179,11 +341,11 @@ def _frozen_reselect(edges, lines, incident, idx, edge, profile, seed, rules,
     import seam_quality
     from joint_select import reselect_seams
 
-    chosen, accepted, _ = reselect_seams(
-        edges, profile, seed, focus=set(edge["owners"]), sweeps=2, budget=8.0)
-    if not accepted:
-        return None
-    candidate = chosen.get(idx)
+    candidate, truncated = future.result() if future is not None else (None, True)
+    if truncated:
+        chosen, accepted, _ = reselect_seams(
+            edges, profile, seed, focus=set(edge["owners"]), sweeps=2, budget=8.0)
+        candidate = chosen.get(idx) if accepted else None
     if candidate is None:
         return None
     points = np.array(candidate, dtype=float, copy=True)
@@ -202,7 +364,7 @@ def _frozen_reselect(edges, lines, incident, idx, edge, profile, seed, rules,
     return points.tolist()
 
 
-def coordinate(edges, style, profile, seed, net, limits, unresolved=None):
+def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, pool=None, desktop=False, progress=None, scale_factor=1.0):
     """Select once per shared edge. Keep both endpoints and all wall spans exact.
 
     This is called in the isolated native worker. Locked geometry modules
@@ -212,11 +374,12 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None):
     candidate can repair keeps its original geometry, which still satisfies
     every frozen G0 hard gate, and is reported through the optional
     ``unresolved`` collector instead of being hidden or silently accepted.
+
     """
     import regions
     import seam_curvature
 
-    rules = thresholds(style)
+    rules = thresholds(style, scale_factor)
     rng = np.random.default_rng([seed, 20261214, ord(style)])
     lines = [LineString(e["points"]) for e in edges]
     incident = defaultdict(list)
@@ -227,16 +390,50 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None):
     def valid_owner(owner):
         return _owner_is_valid(lines, incident, owner, limits, net)
 
+    # Only original independent geometry is measured concurrently.
+    # Both owners and each edit are checked in the original order.
+    original_metrics = None
+    if pool is not None:
+        from planar_speed import measure_seam
+        tasks = ((edge["points"], rules, style) for edge in edges if len(edge["owners"]) == 2)
+        original_metrics = pool.map(measure_seam, tasks, chunksize=16)
+    pending = {}
+    if pool is not None and desktop:
+        from planar_speed import frozen_search_task, local_search_input
+        metrics = {i: next(original_metrics) for i,e in enumerate(edges) if len(e["owners"]) == 2}
+        todo = iter(i for i,m in metrics.items() if not m["passed"])
+        # Frozen fallback reads original edges only. Start a bounded
+        # window on large boards, then validate in order on current lines.
+        if sum(not m["passed"] for m in metrics.values()) >= 100:
+            def refill():
+                while len(pending) < 12:
+                    j = next(todo, None)
+                    if j is None:
+                        break
+                    subset, local = local_search_input(edges, incident, j)
+                    pending[j] = pool.submit(frozen_search_task,
+                        (subset, local, profile, seed, net, limits))
+            refill()
+        original_metrics = iter(metrics.values())
     output = list(edges)
     changes = []
     unresolved = [] if unresolved is None else unresolved
+    total = sum(len(e["owners"]) == 2 for e in edges)
+    done = 0
     for idx, edge in enumerate(edges):
         if len(edge["owners"]) != 2:
             continue
+        if progress and done % 32 == 0:
+            progress(f"共享缝校核（{done}/{total}）")
+        done += 1
         original = edge["points"]
-        before = seam_quality.seam_metrics(original, rules, style)
+        before = (next(original_metrics) if original_metrics is not None
+                  else seam_quality.seam_metrics(original, rules, style))
         if before["passed"]:
             continue
+        future = pending.pop(idx, None)
+        if future is not None:
+            refill()
         if edge.get("source_interval") is not None:
             raise ValueError("Cannot modify a native wall as an interior seam")
         def fallback():
@@ -245,16 +442,30 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None):
             yield from candidates[:20]
             yield from candidates[-6:]
 
-        choices = chain(redistributed(original, before["straight_run"]), fallback())
+        choices = chain(redistributed(original, before["straight_run"]),
+                        shallow_bow(original, rules, style),
+                        fallback())
+        if desktop:
+            from planar_joint import shoulders, profile_arcs
+            choices = chain(choices, shoulders(original, rules), profile_arcs(original, rules))
         rejected = defaultdict(int)
         repaired = None
+        # Optional diagnostic: record why each candidate family was refused.
+        # Off by default so a normal run pays nothing for it.
+        trace = []
+        want_trace = os.environ.get("NSS_SEAM_TRACE") == "1"
         for attempt, item in enumerate(choices, 1):
             points = np.array(item["points"], dtype=float, copy=True)
             # Some existing candidates round to five decimals, including
             # junctions. Restore exact contacts before evaluating either owner.
             points[0], points[-1] = original[0], original[-1]
+            if desktop:
+                points = points[np.r_[True, np.any(np.diff(points,axis=0) != 0, axis=1)]]
             if not seam_quality.seam_metrics(points, rules, style)["passed"]:
                 rejected["curvature"] += 1
+                if want_trace:
+                    trace.append({"edge": idx, "family": item["family"],
+                                  "why": "curvature"})
                 continue
             lines[idx] = LineString(points)
             if lines[idx].is_simple and all(valid_owner(o) for o in edge["owners"]):
@@ -263,11 +474,24 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None):
                                 "before": before["failures"], "family": item["family"], "attempt": attempt})
                 break
             rejected["owner_or_topology"] += 1
+            if want_trace:
+                # The reason the owners refused the candidate, so a refused
+                # seam can be read rather than guessed at.
+                reasons = []
+                for owner in edge["owners"]:
+                    for violation in _owner_violations(lines, incident, owner, limits, net):
+                        reasons.append(f"{owner}:{violation}")
+                trace.append({"edge": idx, "family": item["family"],
+                              "why": "owner_or_topology", "reasons": reasons[:6]})
+            # Put the original line back. A refused candidate must not be
+            # left in the layout, or the next candidate is judged against a
+            # seam that was already refused.
+            lines[idx] = LineString(original)
         if repaired is None:
             # Second chance with the frozen generator's own seam library.
             candidate = _frozen_reselect(
                 edges, lines, incident, idx, edge, profile, seed, rules, style,
-                net, limits)
+                net, limits, future)
             if candidate is not None:
                 repaired = candidate
                 changes.append({"edge": idx, "owners": edge["owners"], "start": original[0],
@@ -286,11 +510,16 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None):
                     "straight_run_limit_mm": float(before["straight_run_limit_mm"]),
                     "bow_ratio": float(before["bow"]["bow_ratio"]),
                     "rejected": dict(rejected),
+                    "trace": trace,
                     "reason": (
                         "No seam shape and no frozen re-selection keeps both owner "
                         "stones valid while the registered curvature rule passes."
                     ),
                 })
                 continue
+        if future is not None:
+            future.cancel()
         output[idx] = dict(edge, points=repaired)
+    if progress:
+        progress(f"共享缝校核（{done}/{total}）")
     return output, changes

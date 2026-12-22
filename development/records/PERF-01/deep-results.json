@@ -1,0 +1,129 @@
+{
+  "timed": {
+    "runs": {
+      "base": {
+        "seconds": 685.7052704999987,
+        "export": 1.6224986999986868,
+        "layout_sha256": [
+          "9c2ff157715d6122981d6bd73117ce361a7c0580f1e8afbd2f5e8aecb95ed5d6"
+        ]
+      },
+      "deep3": {
+        "seconds": 32.669997400000284,
+        "export": 1.5401032000008854,
+        "layout_sha256": [
+          "9c2ff157715d6122981d6bd73117ce361a7c0580f1e8afbd2f5e8aecb95ed5d6"
+        ]
+      },
+      "deep4": {
+        "seconds": 32.76752510000006,
+        "export": 1.656402500000695,
+        "layout_sha256": [
+          "9c2ff157715d6122981d6bd73117ce361a7c0580f1e8afbd2f5e8aecb95ed5d6"
+        ]
+      },
+      "deep5": {
+        "seconds": 37.004629600000044,
+        "export": 1.8378738999999769,
+        "layout_sha256": [
+          "9c2ff157715d6122981d6bd73117ce361a7c0580f1e8afbd2f5e8aecb95ed5d6"
+        ]
+      }
+    },
+    "fastest": 32.669997400000284,
+    "median": 32.76752510000006,
+    "slowest": 37.004629600000044,
+    "speedup": 20.92636744482108
+  },
+  "package": {
+    "runs": {
+      "base": {
+        "seconds": 685.7052704999987,
+        "export": 1.6224986999986868,
+        "layout_sha256": [
+          "9c2ff157715d6122981d6bd73117ce361a7c0580f1e8afbd2f5e8aecb95ed5d6"
+        ]
+      },
+      "deep-package": {
+        "seconds": 32.855248399999255,
+        "export": 1.559361199997511,
+        "layout_sha256": [
+          "9c2ff157715d6122981d6bd73117ce361a7c0580f1e8afbd2f5e8aecb95ed5d6"
+        ]
+      }
+    },
+    "fastest": 32.855248399999255,
+    "median": 32.855248399999255,
+    "slowest": 32.855248399999255,
+    "speedup": 20.87049417955441
+  },
+  "multi": {
+    "runs": {
+      "multi-base": {
+        "seconds": 53.07910009999978,
+        "export": 0.2446593999993638,
+        "layout_sha256": [
+          "fb12bdea5814c44b0b4ab7cd964bebdcecbe0234367c6fbc9594b47fc00b4b12",
+          "cdf039256f3de9d892d9ff64d31a42d850333637b3833f9e7ec24d587a4a7917"
+        ]
+      },
+      "deep-multi": {
+        "seconds": 9.690502999997989,
+        "export": 0.16792870000062976,
+        "layout_sha256": [
+          "fb12bdea5814c44b0b4ab7cd964bebdcecbe0234367c6fbc9594b47fc00b4b12",
+          "cdf039256f3de9d892d9ff64d31a42d850333637b3833f9e7ec24d587a4a7917"
+        ]
+      }
+    },
+    "fastest": 9.690502999997989,
+    "median": 9.690502999997989,
+    "slowest": 9.690502999997989,
+    "speedup": 5.4774349793824735
+  },
+  "arc": {
+    "outlines": {
+      "LINE": 3,
+      "ARC": 1
+    },
+    "export": {
+      "faces": 38,
+      "seams": 90,
+      "deviations": 0,
+      "curved_boundary": true,
+      "warnings": []
+    }
+  },
+  "bulge": {
+    "outlines": {
+      "LWPOLYLINE": 1
+    },
+    "export": {
+      "faces": 39,
+      "seams": 93,
+      "deviations": 1,
+      "curved_boundary": true,
+      "warnings": [
+        "当前版本有 1 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序",
+        "区域 1 分缝闭合后得到 35 个区域，与 39 块石材不一致（边界存在丁字接点），请自行核对",
+        "区域 1 分缝与边界有 1304.3 mm 未闭合间隙（丁字接点），请自行核对"
+      ]
+    }
+  },
+  "hole": {
+    "outlines": {
+      "LWPOLYLINE": 1,
+      "CIRCLE": 1
+    },
+    "export": {
+      "faces": 39,
+      "seams": 87,
+      "deviations": 0,
+      "curved_boundary": true,
+      "warnings": [
+        "区域 1 分缝闭合后得到 37 个区域，与 39 块石材不一致（边界存在丁字接点），请自行核对",
+        "区域 1 分缝与边界有 610.2 mm 未闭合间隙（丁字接点），请自行核对"
+      ]
+    }
+  }
+}

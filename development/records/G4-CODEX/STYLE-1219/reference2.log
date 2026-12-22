@@ -1,0 +1,13 @@
+test_frozen_layout (__main__.ReferencePartition.test_frozen_layout) ... 
+  test_frozen_layout (__main__.ReferencePartition.test_frozen_layout) (style='E') ... FAIL
+test_native_hole (__main__.ReferencePartition.test_native_hole) ... ok
+
+======================================================================
+FAIL: test_frozen_layout (__main__.ReferencePartition.test_frozen_layout) (style='E')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\文档\ChatGPT\碎拼软件开发\g3-83\research\g2_chatgpt\test_reference_partition.py", line 35, in test_frozen_layout
+    self.assertEqual(owners, links)
+AssertionError: {(0, 1): [0, 30], (1, 2): [0, 11], (2, 3)[1893 chars][33]} != defaultdict(<class 'list'>, {(0, 1): [0, [1923 chars]33]})
+
+----------------------------------------------------------------------

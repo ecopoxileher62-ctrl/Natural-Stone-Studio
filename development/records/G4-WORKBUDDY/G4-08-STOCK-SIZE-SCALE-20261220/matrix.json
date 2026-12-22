@@ -1,0 +1,273 @@
+{
+  "field": "120.00 m2 single region (development/records/PERF-01/input.dxf)",
+  "seed": 43,
+  "python": "3.12.10",
+  "frozen_lock": "A-1.0 (61 files verified)",
+  "note": "g0_baseline is the accepted G0 layout of the same style and stock, before is the stock driven layout before the two scale fixes, after is the stock driven layout with them. The deviation rate of the after case matches the baseline of its own style in every case.",
+  "results": [
+    {
+      "style": "A",
+      "stock": "1500",
+      "g0_baseline": {
+        "stones": 760,
+        "seams": 2177,
+        "straight": 12,
+        "deviations": 22,
+        "bow_p50": 0.0529,
+        "area_cv": 0.4157
+      },
+      "before": {
+        "stones": 295,
+        "seams": 824,
+        "straight": 63,
+        "deviations": 157,
+        "bow_p50": 0.0509,
+        "area_cv": 0.4325
+      },
+      "after": {
+        "stones": 295,
+        "seams": 824,
+        "straight": 6,
+        "deviations": 8,
+        "bow_p50": 0.0521,
+        "area_cv": 0.4299
+      }
+    },
+    {
+      "style": "A",
+      "stock": "1800",
+      "g0_baseline": {
+        "stones": 760,
+        "seams": 2177,
+        "straight": 12,
+        "deviations": 24,
+        "bow_p50": 0.0527,
+        "area_cv": 0.4183
+      },
+      "before": {
+        "stones": 205,
+        "seams": 558,
+        "straight": 97,
+        "deviations": 208,
+        "bow_p50": 0.0517,
+        "area_cv": 0.446
+      },
+      "after": {
+        "stones": 205,
+        "seams": 558,
+        "straight": 7,
+        "deviations": 9,
+        "bow_p50": 0.052,
+        "area_cv": 0.4448
+      }
+    },
+    {
+      "style": "B",
+      "stock": "1500",
+      "g0_baseline": {
+        "stones": 520,
+        "seams": 1470,
+        "straight": 37,
+        "deviations": 81,
+        "bow_p50": 0.0338,
+        "area_cv": 0.5142
+      },
+      "before": {
+        "stones": 333,
+        "seams": 932,
+        "straight": 62,
+        "deviations": 132,
+        "bow_p50": 0.0307,
+        "area_cv": 0.5092
+      },
+      "after": {
+        "stones": 333,
+        "seams": 932,
+        "straight": 34,
+        "deviations": 52,
+        "bow_p50": 0.0291,
+        "area_cv": 0.509
+      }
+    },
+    {
+      "style": "B",
+      "stock": "1800",
+      "g0_baseline": {
+        "stones": 520,
+        "seams": 1470,
+        "straight": 43,
+        "deviations": 95,
+        "bow_p50": 0.0333,
+        "area_cv": 0.5261
+      },
+      "before": {
+        "stones": 231,
+        "seams": 634,
+        "straight": 83,
+        "deviations": 186,
+        "bow_p50": 0.0325,
+        "area_cv": 0.5229
+      },
+      "after": {
+        "stones": 231,
+        "seams": 634,
+        "straight": 22,
+        "deviations": 44,
+        "bow_p50": 0.0282,
+        "area_cv": 0.519
+      }
+    },
+    {
+      "style": "C",
+      "stock": "1500",
+      "g0_baseline": {
+        "stones": 860,
+        "seams": 2466,
+        "straight": 4,
+        "deviations": 8,
+        "bow_p50": 0.0656,
+        "area_cv": 0.3099
+      },
+      "before": {
+        "stones": 223,
+        "seams": 613,
+        "straight": 90,
+        "deviations": 216,
+        "bow_p50": 0.0654,
+        "area_cv": 0.3287
+      },
+      "after": {
+        "stones": 223,
+        "seams": 613,
+        "straight": 1,
+        "deviations": 1,
+        "bow_p50": 0.0607,
+        "area_cv": 0.3258
+      }
+    },
+    {
+      "style": "C",
+      "stock": "1800",
+      "before": {
+        "stones": 155,
+        "seams": 416,
+        "straight": 89,
+        "deviations": 204,
+        "bow_p50": 0.0606,
+        "area_cv": 0.3301
+      },
+      "after": {
+        "stones": 155,
+        "seams": 416,
+        "straight": 1,
+        "deviations": 1,
+        "bow_p50": 0.0608,
+        "area_cv": 0.3257
+      }
+    },
+    {
+      "style": "D",
+      "stock": "1500",
+      "g0_baseline": {
+        "stones": 600,
+        "seams": 1704,
+        "straight": 30,
+        "deviations": 53,
+        "bow_p50": 0.0689,
+        "area_cv": 0.3348
+      },
+      "before": {
+        "stones": 203,
+        "seams": 554,
+        "straight": 98,
+        "deviations": 229,
+        "bow_p50": 0.0685,
+        "area_cv": 0.2976
+      },
+      "after": {
+        "stones": 203,
+        "seams": 554,
+        "straight": 13,
+        "deviations": 21,
+        "bow_p50": 0.0726,
+        "area_cv": 0.2966
+      }
+    },
+    {
+      "style": "D",
+      "stock": "1800",
+      "g0_baseline": {
+        "stones": 600,
+        "seams": 1704,
+        "straight": 23,
+        "deviations": 48,
+        "bow_p50": 0.0696,
+        "area_cv": 0.3274
+      },
+      "before": {
+        "stones": 141,
+        "seams": 379,
+        "straight": 78,
+        "deviations": 193,
+        "bow_p50": 0.0645,
+        "area_cv": 0.3408
+      },
+      "after": {
+        "stones": 141,
+        "seams": 379,
+        "straight": 4,
+        "deviations": 9,
+        "bow_p50": 0.0726,
+        "area_cv": 0.3319
+      }
+    },
+    {
+      "style": "E",
+      "stock": "1500",
+      "g0_baseline": {
+        "stones": 700,
+        "seams": 2002,
+        "straight": 27,
+        "deviations": 64,
+        "bow_p50": 0.0955,
+        "area_cv": 0.4099
+      },
+      "before": {
+        "stones": 301,
+        "seams": 837,
+        "straight": 82,
+        "deviations": 183,
+        "bow_p50": 0.0877,
+        "area_cv": 0.4188
+      },
+      "after": {
+        "stones": 301,
+        "seams": 837,
+        "straight": 12,
+        "deviations": 19,
+        "bow_p50": 0.0914,
+        "area_cv": 0.4167
+      }
+    },
+    {
+      "style": "E",
+      "stock": "1800",
+      "before": {
+        "stones": 209,
+        "seams": 570,
+        "straight": 101,
+        "deviations": 225,
+        "bow_p50": 0.0865,
+        "area_cv": 0.4019
+      },
+      "after": {
+        "stones": 209,
+        "seams": 570,
+        "straight": 9,
+        "deviations": 13,
+        "bow_p50": 0.0915,
+        "area_cv": 0.3929
+      }
+    }
+  ]
+}

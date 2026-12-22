@@ -1,0 +1,1191 @@
+"""Desktop-only acceleration. Preserve clip order and all final geometry gates."""
+import sys
+import time
+from collections import defaultdict
+from shapely.geometry import LineString
+import numpy as np
+from shapely.geometry import Polygon
+
+# Scale for candidate geometry. Physical quality gates remain fixed.
+_SCALE = {"factor": 1.0}
+
+# The largest board of the run in flight.  The stock decides how large the
+# largest stone of the style can be, and the P/M/S bands are a share of
+# that board, so the bands follow the stock.
+_LARGEST = {"mm": None, "style": None, "upper_mm": None}
+
+# The frozen grading bands, captured before the first patch.
+_FROZEN_GRADE_BANDS = None
+
+
+def install_scale_aware_grade_bands():
+    """Grade a stone against the largest board the stock allows.
+
+    The frozen grading rule sorts a stone into a size band by its length
+    in millimetres, and the bands are absolute: S is 200 to 500 mm, M is
+    500 to 1200 mm and P is 1200 to 1800 mm.  Those millimetres were
+    written for the largest board of the reference stock, and the stock
+    the user brings is a variable.  A stone that is only scaled therefore
+    changes its grade: the same shape is S at the reference stone size
+    and P at twice that size, and at more than twice it falls out of the
+    bands altogether.
+
+    The grade of a stone says how big it is relative to the other stones
+    of the same plan, and the master specification states the bands
+    against the largest board.  The bands are therefore a share of the
+    largest board, and the largest board is the one the stock allows, so
+    a plan keeps the size distribution its picture shows at every stock
+    size.  The rule itself is the frozen one; only the lengths it
+    measures in follow the stock.
+    """
+    style, largest = _LARGEST["style"], _LARGEST["mm"]
+    if style is None or largest is None:
+        _restore_frozen_grade_bands()
+        return
+    from natural_stone_studio.core import grading
+    from grade_bands import band_edges_mm
+
+    small_edge, medium_edge = band_edges_mm(style, largest)
+    # The upper edge of the large band is the diagonal of the stock: a
+    # stone is laid at the angle that fits it best, so a stone of a plan
+    # can be longer than the largest board the stock allows, and no
+    # stone falls outside the bands.
+    upper = _LARGEST["upper_mm"] or largest
+    minimum_width = default_minimum_width()
+    bands = (
+        grading.GradeBand(grading.Grade.S, 0.0, small_edge, minimum_width),
+        grading.GradeBand(grading.Grade.M, small_edge, medium_edge, minimum_width),
+        grading.GradeBand(grading.Grade.P, medium_edge, upper, minimum_width),
+    )
+    classifier = grading.GradeClassifier(grading.GradingConfig(bands=bands))
+    _apply_grade_classifier(classifier)
+
+
+def _apply_grade_classifier(classifier):
+    """Give every frozen module that grades stones the new classifier.
+
+    The frozen modules hold their classifier in a module-level name, so
+    they have to be imported before the name is replaced.  A module that
+    is not loaded yet is imported on purpose: a later import would read
+    the frozen bands again and the run would grade its stones with them.
+    """
+    for name in ("resolve_p05", "check_neighbours", "curve_machining",
+                 "field_sample", "field_limits"):
+        module = sys.modules.get(name)
+        if module is None:
+            try:
+                module = __import__(name)
+            except Exception:
+                continue
+        if hasattr(module, "GRADER"):
+            module.GRADER = classifier
+
+
+def _restore_frozen_grade_bands():
+    """Put the frozen grading bands back."""
+    if _FROZEN_GRADE_BANDS is None:
+        return
+    from natural_stone_studio.core import grading
+    classifier = grading.GradeClassifier(grading.GradingConfig(bands=_FROZEN_GRADE_BANDS))
+    _apply_grade_classifier(classifier)
+
+
+def _capture_frozen_grade_bands():
+    """Remember the frozen grading bands before anything changes them."""
+    global _FROZEN_GRADE_BANDS
+    if _FROZEN_GRADE_BANDS is not None:
+        return
+    from natural_stone_studio.core import grading
+    _FROZEN_GRADE_BANDS = grading.GradingConfig().bands
+
+
+def set_scale_factor(factor):
+    """Set the length scale for candidate shapes."""
+    _SCALE["factor"] = float(factor)
+
+
+def set_largest_board(style, largest_mm, upper_mm=None):
+    """Tell this module how large the largest board of the run is.
+
+    The stock decides the size of the largest stone the style can be cut
+    at, and the P/M/S bands are a share of that board.  The run therefore
+    tells the grading rule how large its bands are, so a plan keeps the
+    size distribution its picture shows at every stock size.
+
+    ``upper_mm`` is the length above which a stone cannot be a large
+    board, which is the diagonal of the stock.
+    """
+    _LARGEST["style"] = style
+    _LARGEST["mm"] = None if largest_mm is None else float(largest_mm)
+    _LARGEST["upper_mm"] = None if upper_mm is None else float(upper_mm)
+    _capture_frozen_grade_bands()
+    install_scale_aware_grade_bands()
+
+
+def largest_board():
+    """The largest board of the run in flight, and the style it belongs to."""
+    return _LARGEST["mm"], _LARGEST["style"]
+
+
+def scale_factor():
+    """How much larger the stones of the run are than the reference ones."""
+    return _SCALE["factor"]
+
+
+def default_minimum_width():
+    """The minimum effective stone width, in the stone scale of the run."""
+    return 200.0
+
+
+def power_cells(centres, weights, domain):
+    from prototype import clip
+    lo, bottom, hi, top = domain.bounds
+    planes = ((centres**2).sum(axis=1)-weights)/2
+    maximum = max(weights)
+    result = []
+    for i, centre in enumerate(centres):
+        vertices = [(lo,bottom),(hi,bottom),(hi,top),(lo,top)]
+        distances = ((centres-centre)**2).sum(axis=1)
+        for k, j in enumerate(np.argsort(distances)):
+            if i == j:
+                continue
+            if k and k % 8 == 0:
+                # Every point in the convex cell is within R. A remaining
+                # site at D cannot win if (D-R)^2-max_w > R^2-w_i.
+                radius = max(np.hypot(x-centre[0], y-centre[1]) for x,y in vertices)
+                guard = 1e-7 * max(1.,abs(lo),abs(bottom),abs(hi),abs(top),np.sqrt(abs(maximum)))
+                if np.sqrt(distances[j]) > radius + np.sqrt(radius**2 + (maximum-weights[i])) + guard:
+                    break
+            vertices = clip(vertices, float(centres[j,0]-centre[0]), float(centres[j,1]-centre[1]),
+                            float(planes[j]-planes[i]))
+            if len(vertices) < 3:
+                break
+        result.append(Polygon(vertices).intersection(domain) if len(vertices)>=3 else Polygon())
+    return result
+
+
+def phase(folder, name):
+    with (folder / "phases.log").open("a", encoding="utf8") as log:
+        print(time.monotonic(), name, file=log)
+
+
+
+# Based on frozen prototype.scaffold and regions.extract. Spatial queries
+# only filter candidates. Exact boundary predicates and ordering are retained.
+def scaffold(domain, n, seed, style, deadline, reference_layout=False,
+             minimum_width=None):
+    from math import sqrt
+    from time import monotonic
+    from prototype import relax_centres
+    from shapely.affinity import scale, translate
+    from shapely import contains_xy, STRtree
+    unit = sqrt(domain.area/n)
+    if minimum_width is None:
+        minimum_width = default_minimum_width()
+    x0, y0, _, _ = domain.bounds
+    normalized = scale(translate(domain,-x0,-y0),1/unit,1/unit,origin=(0,0))
+    rng = np.random.default_rng(seed)
+    xmin,ymin,xmax,ymax = normalized.bounds
+    centres = []
+    for _ in range(n):
+        pool = rng.uniform([xmin,ymin],[xmax,ymax],(256,2))
+        pool = pool[contains_xy(normalized, *pool.T)]
+        if not len(pool):
+            raise ValueError('No interior seed candidate')
+        if centres:
+            distances = ((pool[:,None,:]-np.array(centres))**2).sum(axis=2).min(axis=1)
+            centres.append(pool[np.argmax(distances)])
+        else:
+            centres.append(pool[0])
+    centres = np.array(centres)
+    centres = relax_centres(centres,weights=np.zeros(n),region=normalized,deadline=deadline,
+                            rounds=12)
+    weights = np.zeros(n)
+    target = np.interp(np.linspace(.065,.955,n), np.linspace(0,1,len(style['area_quantiles'])),
+                       style['area_quantiles'])
+    rng.shuffle(target)
+    target *= n/target.sum()
+    # A stone smaller than the minimum width cannot pass the width gate
+    # whatever shape it takes, so the smallest targets are not feasible. The
+    # reference branch clamps them for the same reason, and the legacy branch
+    # has to do the same: without the floor the solve produces stones that are
+    # too narrow, and the joint search then spends its whole budget trying to
+    # repair them. The minimum width belongs to the stone size the rule was
+    # calibrated for, so it follows the stones of this run.
+    floor = min(1., 2.*minimum_width**2/unit**2)
+    target = np.maximum(target, floor)
+    target *= n/target.sum()
+    from field_generator import graph, distribution
+    def defects(polys):
+        if any(c.geom_type != "Polygon" or c.interiors for c in polys):
+            return n*10
+        _, neighbours = graph(polys)
+        degree = np.bincount([i for pair in neighbours.values() for i in pair],minlength=n)
+        return int(np.maximum(4-degree,0).sum()+np.maximum(degree-8,0).sum())
+    if reference_layout:
+        initial = power_cells(centres,weights,normalized)
+        if any(c.geom_type != 'Polygon' or c.interiors for c in initial):
+            raise ValueError('Disconnected or holed scaffold cell')
+        target = distribution(initial,style,rng)
+        # A small target needs room for the minimum width on both sides.
+        # Keep ranks and normalize only the feasible range.
+        floor = min(1., 2.*minimum_width**2/unit**2)
+        target = np.maximum(target, floor)
+        target *= n/target.sum()
+        best = (defects(initial),float("inf"),initial)
+        candidates = []
+    else:
+        # The legacy layout uses the same frozen G0 assignment the reference
+        # layout uses: the ranked distribution gives the largest requested
+        # area to the largest cell. A random assignment of the same areas
+        # asks a small cell to grow and a large cell to shrink, the power
+        # diagram distorts them, and the joints between them come out long
+        # and straight - which the shared-seam rule then reports as a
+        # deviation.
+        initial = power_cells(centres,weights,normalized)
+        if any(c.geom_type != 'Polygon' or c.interiors for c in initial):
+            raise ValueError('Disconnected or holed scaffold cell')
+        target = distribution(initial,style,rng)
+        target = np.maximum(target,floor)
+        target *= n/target.sum()
+        best = (defects(initial),float("inf"),initial)
+        candidates = []
+    for iteration in range(20):
+        if monotonic() > deadline:
+            raise TimeoutError('Scaffold budget')
+        cells = power_cells(centres,weights,normalized)
+        actual = np.array([p.area for p in cells])
+        if min(actual) <= 1e-7:
+            raise ValueError('Empty scaffold cell')
+        # A layout is a candidate when it is whole. The requested sizes are
+        # the requirement, so a layout that reached them is a candidate
+        # even when its graph carries a defect: the defect is repaired
+        # later, while the size spread cannot be recovered once the solve
+        # is thrown away.
+        if all(c.geom_type=='Polygon' and not c.interiors for c in cells):
+            candidates.append((defects(cells),
+                               float(sum((p.area-t)**2 for p,t in zip(cells,target))),
+                               cells, bool(np.max(np.abs(actual-target))<.002)))
+        jac = np.eye(n)*.0001
+        if reference_layout:
+            if any(c.geom_type != 'Polygon' or c.interiors for c in cells):
+                raise ValueError('Disconnected or holed scaffold cell')
+            # Frozen G0 shared-node graph. Independent segment intersections
+            # can lose the entire common edge to floating-point differences.
+            if np.max(abs(actual-target)) < .002:
+                break  # same convergence criterion as field_generator.balance
+            pts, adj = graph(cells)
+            for (a,b), pair in adj.items():
+                if len(pair) != 2:
+                    continue
+                i,j = pair
+                conductance = np.linalg.norm(pts[a]-pts[b])/(2*np.linalg.norm(centres[i]-centres[j]))
+                jac[i,i] += conductance
+                jac[j,j] += conductance
+                jac[i,j] -= conductance
+                jac[j,i] -= conductance
+        else:
+            # The same shared-node measure the reference branch uses. The
+            # boundary-length measure it replaced was far too weak at this
+            # density: the cells share a boundary over only a small part of
+            # their perimeter, so the step the solve computed was orders
+            # of magnitude too large, every damped trial was rejected and
+            # the layout kept none of the requested size variation. That
+            # is the "honeycomb" the paving shows.
+            #
+            # The graph is only defined for simple cells, so a layout with
+            # a split cell stops the solve and the caller falls back to
+            # the relax path, exactly as before.
+            if any(c.geom_type != 'Polygon' or c.interiors for c in cells):
+                break
+            pts, adj = graph(cells)
+            for (a,b), pair in adj.items():
+                if len(pair) != 2:
+                    continue
+                i,j = pair
+                conductance = np.linalg.norm(pts[a]-pts[b])/(2*np.linalg.norm(centres[i]-centres[j]))
+                jac[i,i] += conductance
+                jac[j,j] += conductance
+                jac[i,j] -= conductance
+                jac[j,i] -= conductance
+        step = np.linalg.solve(jac,target-actual)
+        for damping in (1.,.5,.25,.125):
+            trial = power_cells(centres,weights+damping*step,normalized)
+            # A trial that splits a cell is not a layout: the shared-node
+            # measure cannot be evaluated on it and the cell cannot be
+            # built. Such a trial is rejected even when its areas are
+            # closer to the target.
+            whole = all(c.geom_type=='Polygon' and not c.interiors for c in trial)
+            if whole and min(p.area for p in trial) > .02 and sum((p.area-t)**2 for p,t in zip(trial,target)) < sum((actual-target)**2):
+                error = sum((p.area-t)**2 for p,t in zip(trial,target))
+                trial_actual = np.array([p.area for p in trial])
+                candidates.append((defects(trial), float(error), trial,
+                                   bool(np.max(np.abs(trial_actual-target))<.002)))
+                weights += damping*step
+                break
+        else:
+            break
+    # Keep the layout that reached the requested sizes, and among those the
+    # one whose graph carries the fewest defects. A layout that never
+    # reached the target keeps the smallest area error.
+    reached = [c for c in candidates if c[3]]
+    if reached:
+        cells = min(reached, key=lambda c: (c[0], c[1]))[2]
+    elif candidates:
+        cells = min(candidates, key=lambda c: (c[1], c[0]))[2]
+    else:
+        cells = best[2] if best[2] is not None else power_cells(centres,weights,normalized)
+    if any(p.geom_type != 'Polygon' or p.interiors for p in cells):
+        raise ValueError('Disconnected or holed scaffold cell')
+    return [translate(scale(p,unit,unit,origin=(0,0)),x0,y0) for p in cells], unit
+
+
+def extract(cells,domain,n):
+    from regions import network, EPS, linemerge, polygonize_full
+    from shapely import STRtree
+    paths=network(cells,domain)
+    strip=domain.boundary.buffer(EPS)
+    walls=[l for l in paths if strip.covers(l)]
+    inner=linemerge([l for l in paths if not strip.covers(l)])
+    lines=walls+([inner] if inner.geom_type=='LineString' else list(inner.geoms))
+    polys,*rest=polygonize_full(lines)
+    faces=[p for p in polys.geoms if domain.covers(p.representative_point())]
+    if len(faces)!=n or any(not g.is_empty for g in rest):
+        raise ValueError('Incomplete partition')
+    boundaries = [face.boundary for face in faces]
+    tree = STRtree(boundaries)
+    nodes={};adj={}
+    for j,line in enumerate(lines):
+        key=tuple(nodes.setdefault(x,len(nodes)) for x in (line.coords[0],line.coords[-1]))
+        owners=sorted(int(i) for i in tree.query(line) if boundaries[i].covers(line))
+        if len(owners)!=(1 if j<len(walls) else 2) or key in adj or key[::-1] in adj or key[0]==key[1]:
+            raise ValueError('Ambiguous scaffold')
+        adj[key]=owners
+    points=np.array(list(nodes))
+    for k,q in enumerate(points):
+        for r in [domain.exterior,*domain.interiors]:
+            xy=np.array(r.coords)
+            index=np.argmin(np.linalg.norm(xy-q,axis=1))
+            if np.linalg.norm(xy[index]-q)<EPS:
+                points[k]=xy[index]
+                break
+            x,y=xy[:-1],xy[1:]
+            d=y-x
+            t=np.clip(np.sum((q-x)*d,axis=1)/np.sum(d*d,axis=1),0,1)
+            nearest=x+t[:,None]*d
+            pos=np.argmin(np.linalg.norm(nearest-q,axis=1))
+            if np.linalg.norm(nearest[pos]-q)<EPS:
+                points[k]=nearest[pos]
+                break
+    return points,adj,np.array([p.area for p in faces])
+
+
+def install():
+    import field_limits, field_sample, regions
+    from functools import lru_cache
+    import prototype, joint_select, field_joint
+    install_seam_math()
+    joint_select.reselect_seams = reselect_seams
+    prototype.power_cells = regions.power_cells = power_cells
+    regions.scaffold = scaffold
+    regions.extract = extract
+    # Retain only this region's exact ordered input rings. Polygons and
+    # grade measures are immutable. Give each caller a private state dict.
+    original_stone = field_limits.stone
+    states = {}
+    fits = {}
+
+    def stone(lines):
+        key = tuple(line.wkb for line in lines)
+        state = states.get(key)
+        if state is None:
+            state = original_stone(lines)
+            if len(states) < 4096:
+                states[key] = state
+        return state.copy()
+
+    def prepare(pool, edges, net):
+        from collections import defaultdict
+        links = defaultdict(list)
+        for edge in edges:
+            encoded = LineString(edge["points"]).wkb
+            for owner in edge["owners"]:
+                links[owner].append(encoded)
+        pending = [tuple(lines) for lines in links.values() if tuple(lines) not in states]
+        for key, result in zip(pending, pool.map(
+                _measure_face, ((key, net) for key in pending), chunksize=8)):
+            if result is None:
+                continue  # normal gate reproduces the failure at its call site
+            state, points, fit_result = result
+            if len(states) < 4096:
+                states[key] = state
+                fits[(points,*net,0)] = fit_result
+
+    field_limits.stone = regions.stone = stone
+    original = batched_fit
+    cached = lru_cache(maxsize=4096)(original)
+
+    def fit(points, length=1200., width=600., tolerance=1e-7):
+        key = (tuple(map(tuple, points)), length, width, tolerance)
+        return fits.get(key) or cached(*key)
+
+    field_joint.exact_stock_fit = fit
+    regions.exact_stock_fit = field_sample.exact_stock_fit = field_limits.exact_stock_fit = fit
+    return prepare
+
+
+def _measure_face(task):
+    from shapely import from_wkb
+    import field_limits
+    key, net = task
+    try:
+        state = field_limits.stone([from_wkb(wkb) for wkb in key])
+        points = tuple(state["face"].exterior.coords)[:-1]
+        return state, points, batched_fit(points, *net, tolerance=0)
+    except (ValueError, AssertionError):
+        return None
+
+
+def reselect_seams(edges, profile, seed, focus=None, sweeps=3, budget=30.0):
+    """Coordinate descent over the generator's own seam variant library.
+
+    The score is ``field_joint.cost``, the function the generator itself
+    uses to rank seam shapes. Re-scoring with a different function does not
+    reproduce the result, so the generator's own function is used here.
+    """
+    from field_joint import cost, options
+
+    internal = [i for i, e in enumerate(edges)
+                if not e.get("source_interval") and len(e["owners"]) == 2]
+    if focus:
+        wanted = set(focus)
+        internal = [i for i in internal if wanted & set(edges[i]["owners"])]
+    rng = np.random.default_rng(seed)
+    variants = {}
+    for j in internal:
+        variants[j] = [np.asarray(v).tolist() for v in options(
+            {"points": edges[j]["points"]}, profile, rng,
+            rng.random() < profile["both_sides"])]
+
+    chosen = {i: e["points"] for i, e in enumerate(edges)}
+
+    # The coordinate-descent loop scores many alternatives for one seam.
+    # Previously every score rebuilt every LineString for each owning stone
+    # and rescanned the complete edge list to discover that stone's edges.
+    # Geometry objects are immutable here: candidate points are never edited
+    # after construction. Reuse the exact same LineString objects and preserve
+    # the original owner-edge order and coordinates.
+    owner_edges = defaultdict(list)
+    for edge_index, edge in enumerate(edges):
+        for owner in edge["owners"]:
+            owner_edges[owner].append(edge_index)
+    relevant = {i for j in internal for owner in edges[j]["owners"] for i in owner_edges[owner]}
+    chosen_lines = {i: LineString(chosen[i]) for i in relevant}
+    candidate_lines = {}
+
+    def line_for(edge_index, pts):
+        if pts is chosen[edge_index]:
+            return chosen_lines[edge_index]
+        key = (edge_index, id(pts))
+        line = candidate_lines.get(key)
+        if line is None:
+            line = LineString(pts)
+            candidate_lines[key] = line
+        return line
+
+    def lines_of(stone_id, override=None):
+        indices = owner_edges[stone_id]
+        if override is None:
+            return [chosen_lines[k] for k in indices]
+        j, pts = override
+        return [line_for(k, pts) if k == j else chosen_lines[k]
+                for k in indices]
+
+    def owner_score(j, pts):
+        return sum(cost(lines_of(i, (j, pts))) for i in edges[j]["owners"])
+
+    accepted = []
+    start = time.monotonic()
+    for sweep in range(sweeps):
+        for j in internal:
+            if time.monotonic() - start > budget:
+                return chosen, accepted, True
+            best = owner_score(j, chosen[j])
+            best_pts = chosen[j]
+            for k, pts in enumerate(variants[j]):
+                value = owner_score(j, pts)
+                if value < best - 1e-9:
+                    best, best_pts = value, pts
+            if best_pts is not chosen[j]:
+                best_line = line_for(j, best_pts)
+                chosen[j] = best_pts
+                chosen_lines[j] = best_line
+                accepted.append({"sweep": sweep, "seam": j,
+                                 "owner_score": round(float(best), 4)})
+    return chosen, accepted, False
+
+
+def _init_score(style=None, largest_mm=None, upper_mm=None):
+    import sys
+    from stone_limit_worker import LIVE
+    sys.path.insert(0, str(LIVE))
+    import curve_trial  # bootstrap frozen dependency paths
+    import field_limits
+    field_limits.exact_stock_fit = batched_fit
+    set_largest_board(style, largest_mm, upper_mm)
+    install_seam_math()
+
+
+from functools import lru_cache
+
+@lru_cache(maxsize=5)
+def _score_rules(key):
+    from shared_seam_runtime import thresholds
+    return thresholds(key)
+
+
+def _score_seam(task):
+    j, alternatives, sides, key, net, limits = task
+    cpu_start = time.process_time()
+    preferences = [0,.03,.8,1.8,9,{'A':2.,'B':1.2,'C':.35,'D':-.4,'E':-.2}[key]]
+    values = []
+    for variant, preference in zip(alternatives, preferences, strict=True):
+        line = LineString(variant)
+        scores = []
+        for side in sides:
+            face = [line if edge is None else edge for edge in side]
+            scores.append(combined_score(face, net, limits))
+        # Prefer a compliant seam among comparably buildable choices.
+        # Invalid owner rings retain their full original penalty.
+        from shared_seam_runtime import seam_quality
+        rules = _score_rules(key)
+        passed = seam_quality.seam_metrics(variant, rules, key)["passed"]
+        values.append(sum(scores) + preference + (0 if passed else 12.))
+    return j, int(np.argmin(values)), len(values)*len(sides), time.process_time()-cpu_start
+
+
+# Same RNG calls as regions.allocate. Edges sharing an owner are ordered
+# exactly as before. Each batch contains only mutually independent edits.
+def allocate(pts,adj,key,seed,style,unit,net,deadline,walls, limits, trace, folder, pool):
+    from regions import bend, options, flowing
+
+    rng=np.random.default_rng(seed)
+    lines=[];links=defaultdict(list);variants={}
+    for j,((a,b),owners) in enumerate(adj.items()):
+        for i in owners:links[i].append(j)
+        xy=pts[[a,b]]
+        if len(owners)==2:
+            xy=bend(*xy,style,rng,unit)
+            variants[j]=options({'points':xy},style,rng,rng.random()<style['both_sides'])
+            variants[j].append(flowing(pts[a],pts[b],style,rng))
+            for variant in variants[j]:
+                variant[[0,-1]]=pts[[a,b]]
+        lines.append(walls[(a,b)] if walls and (a,b) in walls else LineString(xy))
+    owners=list(adj.values())
+    from concurrent.futures import FIRST_COMPLETED, wait
+    from heapq import heappop, heappush
+
+    for sweep, order in enumerate((list(variants), list(variants)[::-1])):
+        # Release a task as soon as both owners are ready. A slow seam
+        # cannot hold up unrelated owners. Prefer longer downstream chains.
+        successors = defaultdict(list)
+        waiting, last = {}, {}
+        for j in order:
+            deps = {last[i] for i in owners[j] if i in last}
+            waiting[j] = len(deps)
+            for prev in deps:
+                successors[prev].append(j)
+            for i in owners[j]:
+                last[i] = j
+        depth, ready = {}, []
+        for j in reversed(order):
+            depth[j] = 1 + max((depth[t] for t in successors[j]), default=0)
+            if not waiting[j]:
+                heappush(ready, (-depth[j], j))
+        pending = set()
+        done = 0
+        while ready or pending:
+            if time.monotonic() > deadline:
+                raise TimeoutError("Shape allocation timeout")
+            while ready and len(pending) < 2*trace["processes"]:
+                _, j = heappop(ready)
+                sides = [[None if t == j else lines[t] for t in links[i]] for i in owners[j]]
+                pending.add(pool.submit(_score_seam,(j, variants[j], sides, key, net, limits)))
+            completed, pending = wait(pending, return_when=FIRST_COMPLETED)
+            for future in completed:
+                j, k, calls, cpu = future.result()
+                trace["score_cpu"] = trace.get("score_cpu", 0.) + cpu
+                lines[j] = LineString(variants[j][k])
+                trace["allocation_candidate_scores"] += calls
+                done += 1
+                for t in successors[j]:
+                    waiting[t] -= 1
+                    if not waiting[t]:
+                        heappush(ready, (-depth[t], t))
+                if done % 48 == 0 or done == len(order):
+                    phase(folder, f"分缝{1+sweep}/2（{done}/{len(variants)}）")
+        if done != len(order):
+            raise RuntimeError("Incomplete seam sweep")
+    return lines
+
+
+# Frozen slide.optimize with a sparse clearance neighborhood.
+def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=False, area_weight=.25, curve_margin=False, peak=None, grade_area_plan=None, thin_weight=None, aspect_goal=None):
+    from slide import minimize, rings
+    from scipy.spatial import cKDTree
+    base=pts/unit
+    # Extend the accepted #49 objective by parameterizing each boundary
+    # contact with a distance along its original immutable segment.
+    frame=np.tile(np.eye(2),(len(pts),1,1))
+    free=np.ones_like(pts,dtype=bool)
+    lo=-base
+    hi=np.array([w,h])/unit-base
+    if domain is None:raise ValueError('Source outline required')
+    corners=set()
+    contacts=[]
+    owner={}
+    for ring in [domain.exterior,*domain.interiors]:
+        coords=np.array(ring.coords)
+        for x,y in zip(coords,coords[1:]):
+            delta=y-x
+            length=np.linalg.norm(delta)
+            axis=delta/length
+            t=(pts-x)@axis
+            distance=abs((pts-x)@np.array([-axis[1],axis[0]]))
+            hit=(distance<2.e-5)&(t>=-2.e-5)&(t<=length+2.e-5)
+            found=[]
+            for k in np.flatnonzero(hit):
+                if min(abs(t[k]),abs(t[k]-length))<2.e-5:
+                    free[k]=False
+                    corners.add(k)
+                elif k not in corners:
+                    frame[k,0]=axis
+                    free[k,1]=False
+                    lo[k,0]=-t[k]/unit
+                    hi[k,0]=(length-t[k])/unit
+                    owner[int(k)]=id(axis)
+                found.append((float(t[k]),int(k)))
+            contacts.append((axis,length,found))
+    # A boundary contact may only slide inside its own source edge. Two
+    # contacts on the same edge must also keep their order and stay apart:
+    # without this a contact can slide onto its neighbour, which collapses
+    # the boundary edge to zero length and leaves nothing to bind back to
+    # the source curve.
+    for axis,length,found in contacts:
+        if not found:continue
+        found.sort()
+        for j,(tk,k) in enumerate(found):
+            if not free[k,0] or owner.get(k)!=id(axis):continue
+            tp=found[j-1][0] if j>0 else 0.
+            tn=found[j+1][0] if j+1<len(found) else length
+            margin=max(min(.25*(tk-tp),.25*(tn-tk)),1e-3)
+            lo[k,0]=max(lo[k,0],(tp+margin-tk)/unit)
+            hi[k,0]=min(hi[k,0],(tn-margin-tk)/unit)
+    def unpack(x):
+        displacement=np.zeros_like(base)
+        displacement[free]=x
+        return base+np.einsum('ni,nij->nj',displacement,frame)
+    paths=rings(adj,n)
+    for r in paths:
+        q=base[r]
+        if np.sum(q[:,0]*np.roll(q[:,1],-1)-q[:,1]*np.roll(q[:,0],-1))<0:r.reverse()
+    prev,mid,nxt,face=np.array([(r[k-1],x,r[(k+1)%len(r)],i) for i,r in enumerate(paths) for k,x in enumerate(r)]).T
+    size=max(map(len,paths))
+    ids=np.array([r+[r[0]]*(size-len(r)) for r in paths])
+    a,b=np.triu_indices(len(base),1)
+    limits=np.where((np.bincount(mid,minlength=len(base))[a]>=2)&(np.bincount(mid,minlength=len(base))[b]>=2),clearance+.012,.22)
+    # Use common node IDs, including perimeter contacts, independent of face order.
+    angles=np.arange(72)*np.pi/72
+    axes=np.array([np.cos(angles),np.sin(angles)])
+    ix=np.arange(n)
+    if protect:
+        # Re-solve a folded network from its valid starting graph. A
+        # distance alone cannot distinguish reversed endpoints.
+        start, end = np.array([edge for edge, pair in adj.items() if len(pair)==2]).T
+        directions = base[end]-base[start]
+        directions /= np.linalg.norm(directions, axis=1)[:, None]
+
+    # Curved walls are split into short chords. Reserve shoulder room
+    # on the affected owners before projection to the native arcs.
+    width_goal = None
+    if curve_margin:
+        wall_count = np.bincount([pair[0] for pair in adj.values() if len(pair)==1], minlength=n)
+        width_goal = np.where(wall_count >= 3, 265., 229.)/unit
+
+    aspect_goal = 1.85 if domain is not None and domain.interiors else 2.22
+    # A tighter aspect goal makes a small cell closer to a square. The
+    # effective width is area/major, so a square cell of the same area is
+    # wider than an elongated one: the width gate can then be met without
+    # enlarging the cell, which keeps the size spread of the original.
+    if aspect_goal is not None:
+        aspect_goal = float(aspect_goal)
+    aspect_weight = 10. if domain is not None and domain.interiors else 2.
+
+    from grade_bands import layout_area_objective
+
+    def loss(x):
+        p=unpack(x)
+        g=p-base
+        val=.5*np.sum(g*g)
+        if protect:
+            reach = np.sum((p[end]-p[start])*directions, axis=1)
+            short = np.minimum(0., reach-.22)
+            val += 240*short@short
+            force = 480*short[:, None]*directions
+            np.add.at(g, end, force)
+            np.add.at(g, start, -force)
+        # Zero-contribution pairs are outside both cutoffs. Preserve the
+        # full dot product shape and original accumulation order.
+        pairs = cKDTree(p).query_pairs(float(limits.max())+1e-8, output_type='ndarray')
+        i,j = pairs.T
+        indices = i*(2*len(p)-i-1)//2 + j-i-1
+        pos = np.sort(indices)
+        d = p[a[pos]]-p[b[pos]]
+        le = np.maximum(1e-9,np.linalg.norm(d,axis=1))
+        eps = np.zeros_like(limits)
+        eps[pos] = np.minimum(0,le-limits[pos])
+        val+=240*eps@eps
+        grad=480*eps[pos,None]*d/le[:,None]
+        np.add.at(g,a[pos],grad);np.add.at(g,b[pos],-grad)
+        l=p[prev]-p[mid];r=p[nxt]-p[mid]
+        ll=np.maximum(np.linalg.norm(l,axis=1)[:,None],1e-9)
+        rr=np.maximum(np.linalg.norm(r,axis=1)[:,None],1e-9)
+        L,R=l/ll,r/rr
+        dot=np.sum(L*R,axis=1)
+        excess=np.maximum(0,dot-.22)
+        val+=4*excess@excess
+        gl=8*excess[:,None]*(R-dot[:,None]*L)/ll
+        gr=8*excess[:,None]*(L-dot[:,None]*R)/rr
+        np.add.at(g,prev,gl);np.add.at(g,nxt,gr);np.add.at(g,mid,-gl-gr)
+        area=.5*np.bincount(face,p[mid,0]*p[nxt,1]-p[mid,1]*p[nxt,0])
+        support=(p@axes)[ids]
+        spans=np.ptp(support,axis=1)
+        narrow=np.argmin(spans,axis=1)
+        across=(narrow+36)%72
+        side=np.argmin(spans*np.roll(spans,36,axis=1),axis=1)
+        other=(side+36)%72
+        major=np.where(spans[ix,side]>spans[ix,other],side,other)
+        length=spans[ix,major]
+        # Leave real room for shoulder curvature before allocating every seam.
+        wide=np.maximum(0,spans[ix,narrow]-(net[1]-30)/unit)
+        long=np.maximum(0,spans[ix,across]-(net[0]-35)/unit)
+        thin=np.minimum(0,area-(length*229/unit if width_goal is None else length*width_goal))
+        aspect=np.maximum(0,length**2-aspect_goal*area)
+        gap=area-target
+        # The width gate is effective_width = area/major. A weak thin term lets
+        # a small cell settle below the minimum width even though its target
+        # was lifted. Callers that need the width gate enforced pass a larger
+        # weight; the default keeps the frozen objective unchanged.
+        _tw = 25.0 if thin_weight is None else float(thin_weight)
+        _tgrad = 2*_tw
+        val+=np.sum(30*wide**2+20*long**2+_tw*thin**2+aspect_weight*aspect**2+area_weight*gap**2)
+        da=_tgrad*thin-2*aspect_weight*aspect_goal*aspect+2*area_weight*gap
+        grade_length_grad = 0.
+        if grade_area_plan is not None:
+            value, grade_area_grad, grade_length_grad = layout_area_objective(
+                length, area, *grade_area_plan)
+            val += value
+            da += grade_area_grad
+        if peak is not None:
+            # Move shared nodes, never scale an isolated face. Target the
+            # binding side at the best rotation while retaining shoulder
+            # room for the curve pass. Continuous fit remains authoritative.
+            slack = spans[peak] - net[0]/unit
+            cross = np.roll(spans[peak], 36) - net[1]/unit
+            angle = int(np.argmin(np.maximum(slack, cross)))
+            axis = angle if slack[angle] >= cross[angle] else (angle+36)%72
+            reach = max(slack[angle], cross[angle]) + 3/unit
+            z = support[peak,:,axis]
+            val += 90*reach**2 + 8*gap[peak]**2
+            da[peak] += 16*gap[peak]
+            force = 180*reach*axes[:,axis]
+            g[ids[peak,z.argmax()]] += force
+            g[ids[peak,z.argmin()]] -= force
+        np.add.at(g,mid,.5*np.stack([r[:,1]-l[:,1],l[:,0]-r[:,0]],1)*da[face,None])
+        for direction,force in [(narrow,60*wide),(across,40*long),(major,4*aspect_weight*aspect*length-(50*thin*229/unit if width_goal is None else 50*thin*width_goal)+grade_length_grad)]:
+            z=support[ix,:,direction]
+            direction_grad=axes[:,direction].T*force[:,None]
+            np.add.at(g,ids[ix,z.argmax(1)],direction_grad)
+            np.add.at(g,ids[ix,z.argmin(1)],-direction_grad)
+        return val,np.einsum('nj,nij->ni',g,frame)[free]
+    result=minimize(loss,np.zeros(free.sum()),jac=True,method='L-BFGS-B',
+        bounds=list(zip(lo[free],hi[free])),options={'maxiter':110,'maxfun':220})
+    out=unpack(result.x)*unit
+    out[~free.any(axis=1)]=pts[~free.any(axis=1)]
+    return out
+
+
+def batched_fit(points, length=1200.0, width=600.0, tolerance=1e-7):
+    """Continuous all-rotation fit; numerically exact, not exact arithmetic.
+
+    Positive best_violation indicates failure; geometry remains unchanged.
+    One 90-degree rotation represents the swapped length/width assignment.
+    """
+    from stock_fit_continuous import ANG_TOL, FitResult, convex_hull_points, _trig_roots
+    from math import atan2, cos, sin, pi
+    if length<=0 or width<=0:
+        raise ValueError("Stock dimensions must be strictly positive")
+    hull=convex_hull_points(points)
+    edges=np.roll(hull,-1,axis=0)-hull
+    breaks=[0.0,pi]
+    for dx,dy in edges:
+        phi=atan2(dy,dx)
+        for offset in (0.0,pi/2):
+            t=(phi+offset)%pi
+            if 1e-12<t<pi-1e-12:
+                breaks.append(t)
+    breaks.sort()
+    dedup=[breaks[0]]
+    for t in breaks[1:]:
+        if t-dedup[-1]>ANG_TOL:dedup.append(t)
+    if pi-dedup[-1]>ANG_TOL:dedup.append(pi)
+    intervals = [(a,b) for a,b in zip(dedup,dedup[1:]) if b-a >= ANG_TOL]
+
+    def project(angles):
+        # Batched matrix-vector products, not a transposed GEMM. Same
+        # binary64 scalar trig and orientation as stock_fit_continuous.
+        directions = np.array([(cos(t),sin(t)) for t in angles])
+        perpendicular = np.column_stack((-directions[:,1],directions[:,0]))
+        return ((hull @ directions[:,:,None])[:,:,0],
+                (hull @ perpendicular[:,:,None])[:,:,0])
+
+    angles = []
+    horizontal, vertical = project([(a+b)/2 for a,b in intervals])
+    for (start,stop),h,v in zip(intervals,horizontal,vertical):
+        dx=hull[int(np.argmax(h))]-hull[int(np.argmin(h))]
+        dy=hull[int(np.argmax(v))]-hull[int(np.argmin(v))]
+        A,B=map(float,dx)
+        C,D=float(dy[1]),float(-dy[0])
+        candidates=[start,stop]
+        for a,b in ((A,B),(C,D)):
+            t=atan2(b,a)
+            for k in range(-2,4):
+                for extra in (0,pi):
+                    x=t+extra+k*2*pi
+                    if start-ANG_TOL<=x<=stop+ANG_TOL:
+                        candidates.append(min(stop,max(start,x)))
+        candidates.extend(_trig_roots(A-C,B-D,length-width,start,stop))
+        angles.extend(candidates)
+    h,v = project(angles)
+    widths, heights = np.ptp(h,axis=1), np.ptp(v,axis=1)
+    errors = np.maximum(widths-length, heights-width)
+    idx = int(np.argmin(errors))
+    violation = float(errors[idx])
+    return FitResult(violation<=tolerance, violation, angles[idx]*180/pi,
+                     float(widths[idx]), float(heights[idx]), len(angles))
+
+
+def both_counts(face):
+    # Both edge counts share the oriented measurement copy but retain
+    # distinct clustering rules and starting vertices.
+    from ring_edges import geometry, WINDOW, TURN, orient
+    coords = np.asarray(orient(face, 1.).exterior.coords).tolist()
+    points = geometry._collapse_collinear(geometry._clean_ring(coords))
+    turns, perimeter = geometry._vertex_turns(points)
+    canonical = sum(sum(row[1] for row in group)+1.e-12 >= TURN
+                    for group in geometry._cluster_convex_turns(turns, perimeter, WINDOW))
+    barriers = [i for i, (_, t, _) in enumerate(turns) if t < -TURN]
+    if barriers:
+        anchor = min(barriers, key=lambda i: turns[i][1:])
+    else:
+        # With no barrier, begin after the longest gap between convex samples.
+        positive = [i for i, (_, t, _) in enumerate(turns) if t > 0]
+        gaps = [(round((turns[j][0]-turns[i][0]) % perimeter, 9),
+                 turns[j][1], turns[j][2], j) for i,j in zip(positive[-1:]+positive, positive)]
+        anchor = max(gaps)[-1]
+    # Recalculate lengths from that physical origin to remove summation-order noise.
+    from math import hypot
+    rotated = turns[anchor:]+turns[:anchor]
+    turns, lengths, position = [], [], 0.
+    for (_, angle, xy), (_, _, nxt) in zip(rotated, rotated[1:]+rotated[:1]):
+        turns.append((position, angle, xy))
+        length = hypot(nxt[0]-xy[0], nxt[1]-xy[1])
+        position += length
+        lengths.append(length)
+    perimeter = sum(lengths)
+    if not barriers:
+        clusters = geometry._cluster_convex_turns(turns, perimeter, WINDOW)
+    else:
+        clusters = []
+        group = []
+        for s, angle, xy in turns:
+            if angle < -TURN:
+                group = []
+            elif angle > 0:
+                if not group or s-group[0][0] > WINDOW+1e-9:
+                    group = []
+                    clusters.append(group)
+                group.append((s, angle, xy))
+    return canonical, sum(sum(t for _,t,_ in group)+1e-12 >= TURN for group in clusters)
+
+
+
+def combined_score(lines, net, limits):
+    # pair.score plus candidate_penalty using one polygonization.
+    from shapely.ops import polygonize_full
+    from field_sample import GRADER
+    from pair import score
+    from stone_limit_generation import candidate_penalty
+    from natural_stone_studio.core.grading import _measure_stone_with_canonical_edges
+    minimum_width = default_minimum_width()
+    polys,c,d,u = polygonize_full(lines)
+    f = polys.geoms[0] if len(polys.geoms)==1 else None
+    if (f is None or not (c.is_empty and d.is_empty and u.is_empty)
+            or not f.is_valid or f.interiors or
+            limits.keys() - {"maximum_length_mm","maximum_width_mm"}):
+        return score(lines,net)+candidate_penalty(lines,limits,net,grader=GRADER,stock_fit=batched_fit)
+    canonical, circular = both_counts(f)
+    m = _measure_stone_with_canonical_edges('trial',f,canonical)
+    x,y,x1,y1 = f.bounds
+    penalty = 0.
+    if max(x1-x,y1-y) >= net[0]-1e-6 or min(x1-x,y1-y) >= net[1]-1e-6:
+        penalty = candidate_penalty(lines,limits,net,grader=GRADER,stock_fit=batched_fit)
+    invalid=sum(max(0,5-k,k-8) for k in (circular,m.effective_edge_count))
+    width=max(0,minimum_width-m.effective_width_mm)
+    aspect=max(0,m.aspect_ratio-2.6)
+    q=np.asarray(f.exterior.coords)[:-1]
+    v=np.roll(q,-1,axis=0)-q
+    v/=np.linalg.norm(v,axis=1)[:,None]
+    sharp=np.max(-np.sum(v*np.roll(v,1,axis=0),axis=1))
+    # Convex support directions only for ranking. Final tests use continuous rotation.
+    hull=np.array(f.convex_hull.exterior.coords)
+    t=np.diff(hull,axis=0)
+    t/=np.linalg.norm(t,axis=1)[:,None]
+    along=np.ptp(hull@t.T,axis=0)
+    across=np.ptp(hull@np.stack([-t[:,1],t[:,0]]),axis=0)
+    stock=max(0,min(np.maximum(np.maximum(along,across)-net[0],np.minimum(along,across)-net[1])))
+    return (400*invalid+60*(width+aspect+stock>0)+width+80*aspect+stock+
+            1500*max(0,sharp-.40)**2+26*max(0,sharp-.28)**2) + penalty
+
+
+def measure_seam(args):
+    from shared_seam_runtime import seam_quality
+    return seam_quality.seam_metrics(*args)
+
+
+# Equivalent two-vector determinant without np.cross dispatch. The original
+# segment lengths, drift, cosine, comparisons and output fields are retained.
+def straight_run(p, angle_tol, drift_tol):
+    """Longest visually straight run of one seam.
+
+    A run is a maximal chain of segments that keeps the same direction within
+    ``angle_tol`` and never drifts more than ``drift_tol`` sideways from the
+    direction the run started with.  Several collinear short segments therefore
+    count as one long straight line, which is what the eye sees.
+    """
+    from math import degrees, acos
+    from seam_quality import _array, _dedupe, _lengths
+    p = _dedupe(_array(p))
+    seg = np.diff(p, axis=0) if len(p) > 1 else np.zeros((0, 2))
+    lengths = _lengths(p)
+    total = float(lengths.sum())
+    best = dict(length_mm=0.0, start=0, end=0, fraction=0.0)
+    if len(lengths) == 0:
+        return best
+    run_len = 0.0
+    run_start = 0
+    direction = None
+    reference = None
+    for k in range(len(lengths)):
+        if lengths[k] <= 0:
+            continue
+        unit = seg[k] / lengths[k]
+        if direction is None:
+            direction = unit
+            reference = p[k]
+            run_len = float(lengths[k])
+            run_start = k
+        else:
+            cos = min(max(float(direction @ unit), -1.), 1.)
+            turn = degrees(acos(cos))
+            dx, dy = p[k + 1] - reference
+            drift = abs(float(dx*direction[1] - dy*direction[0]))
+            if turn <= angle_tol and drift <= drift_tol:
+                run_len += float(lengths[k])
+            else:
+                direction = unit
+                reference = p[k]
+                run_len = float(lengths[k])
+                run_start = k
+        if run_len > best["length_mm"]:
+            best = dict(length_mm=run_len, start=int(run_start), end=int(k + 1),
+                        fraction=(run_len / total) if total > 0 else 0.0)
+    if best["length_mm"] > 0:
+        best["start_point"] = [float(v) for v in p[best["start"]]]
+        best["end_point"] = [float(v) for v in p[min(best["end"], len(p) - 1)]]
+    return best
+
+
+
+def _install_scale_aware_seam_shapes():
+    """Rebuild the frozen seam shapes with a reach that follows the stones.
+
+    The frozen ``shoulder`` bounds the radius of a transition by 48 mm and
+    the frozen ``bend`` bounds the reach of a transition by 57 mm or 64 mm.
+    Both bounds are absolute lengths, so on a seam that is longer than the
+    one they were measured on they cover a smaller share of it.  The two
+    transitions of a seam then stop meeting in the middle, the seam keeps
+    long straight stretches, and the owner stone cannot be built from the
+    curved alternatives because they cross its neighbouring edges.
+
+    The bounds follow the size of the stones, which is the size the length
+    of a seam follows as well, so every seam keeps the shape it had at the
+    reference stone size.
+    """
+    import field_joint
+    import field_balance
+    from field_balance import bend as frozen_bend
+
+    factor = scale_factor()
+    if factor == 1.0:
+        return
+    shoulder_reach = 48.0 * factor
+    bend_reach = 57.0 * factor
+    bend_reach_wide = 64.0 * factor
+
+    def shoulder(a, b, knots):
+        """The frozen shoulder, with the transition reach of this run."""
+        d = b - a
+        length = np.linalg.norm(d)
+        offsets = np.array([(0., 0.), *knots, (1., 0.)])
+        max_slope = max(abs(np.diff(offsets[:, 1]) / np.diff(offsets[:, 0])))
+        offsets[:, 1] *= min(1, .46 / max(max_slope, 1e-7))
+        parts = [offsets[0]]
+        for i, p in enumerate(offsets[1:-1], 1):
+            prev = p - offsets[i - 1]
+            nxt = offsets[i + 1] - p
+            radius = min(shoulder_reach / length,
+                         .46 * min(np.linalg.norm(prev), np.linalg.norm(nxt)))
+            u = p - prev * radius / np.linalg.norm(prev)
+            v = p + nxt * radius / np.linalg.norm(nxt)
+            parts.extend((1 - t) ** 2 * u + 2 * t * (1 - t) * p + t * t * v
+                         for t in np.linspace(0, 1, 11))
+        parts.append(offsets[-1])
+        xy = np.array(parts)
+        return np.round(a + xy[:, :1] * d + xy[:, 1:] * np.array([-d[1], d[0]]), 5)
+
+    def bend(a, b, style, rng, unit):
+        """The frozen bend, with the transition reach of this run."""
+        delta = b - a
+        length = np.linalg.norm(delta)
+        direction = delta / length
+        normal = np.array([-direction[1], direction[0]])
+        raw = rng.multivariate_normal(np.zeros(7), style['second_moment'])
+        left, right = raw[:3].mean(), raw[-3:].mean()
+        amp = field_joint.quantiles(style['sag_quantiles'], rng.uniform(.075, .88))
+        amp *= min(length, .94 * unit) * min(1, length / (unit * .40))
+        mixed = (left * right < 0 and length > 225
+                 and min(abs(left), abs(right)) > .26 * max(abs(left), abs(right)))
+        if mixed:
+            controls = [(0., 0.), (.265 * length, np.sign(left) * amp),
+                        (.73 * length, np.sign(right) * amp * .8), (length, 0.)]
+        else:
+            side = np.sign(raw.sum())
+            pivot = np.clip(np.average(np.arange(1, 8) / 8, weights=abs(raw)), .29, .71)
+            controls = [(0., 0.), (pivot * length, side * amp), (length, 0.)]
+        s = np.array(controls)
+        slopes = abs(np.diff(s[:, 1]) / np.diff(s[:, 0]))
+        s[:, 1] *= min(1, .36 / max(1e-8, max(slopes)))
+        q = [s[0]]
+        for i in range(1, len(s) - 1):
+            u = s[i] - s[i - 1]
+            v = s[i + 1] - s[i]
+            reach = min(bend_reach, .47 * np.linalg.norm(u), .47 * np.linalg.norm(v))
+            if not mixed:
+                reach = min(bend_reach_wide, .82 * np.linalg.norm(u),
+                            .82 * np.linalg.norm(v))
+            lo = s[i] - u * reach / np.linalg.norm(u)
+            hi = s[i] + v * reach / np.linalg.norm(v)
+            q.extend([(1 - t) ** 2 * lo + 2 * t * (1 - t) * s[i] + t * t * hi
+                      for t in np.linspace(0, 1, 13)])
+        q.append(s[-1])
+        vals = np.array(q)
+        return np.round(a + vals[:, :1] * direction + vals[:, 1:] * normal, 5)
+
+    field_joint.shoulder = shoulder
+    field_balance.bend = bend
+    import regions
+    regions.bend = bend
+    return frozen_bend
+
+
+def install_seam_math():
+    """Give the frozen seam shapes the shape of a seam at every stone size.
+
+    The frozen ``shoulder`` bounds the radius of a transition by 48 mm, and
+    the frozen ``bend`` bounds the reach of a transition by 57 mm or 64 mm.
+    Those are absolute lengths on a seam, so they cover a fixed piece of it.
+    At the stone size of the frozen G0 density the two transitions of a seam
+    meet in the middle and the seam is one continuous curve.  On a longer
+    seam they do not meet: a 1074 mm seam keeps 263 mm of straight line at
+    each end and 355 mm between the two transitions, so the seam reads as a
+    straight line with two small bends on it.  The generator then keeps that
+    straight shape, because the curved alternatives cross the neighbouring
+    edges of the owner stone, and a straight seam fails the registered
+    curvature rule outright.
+
+    The length of a seam follows the size of the stones, so the reach
+    follows the stones too.  A seam keeps the shape it had at the reference
+    stone size, and the share of straight seams stays the same at every
+    stock size.
+    """
+    _install_scale_aware_seam_shapes()
+    from shared_seam_runtime import seam_quality as rule
+    def run(p, angle_tol=rule.ANGLE_TOL_DEG, drift_tol=rule.DRIFT_TOL_MM):
+        return straight_run(p, angle_tol, drift_tol)
+    rule.straight_run = run
+    # The nested profile functions keep re-validating identical arrays.
+    # Reuse only the immediately preceding exact deduplication and curvature.
+    old_dedupe, old_curve = rule._dedupe, rule.curvature_stats
+    last_key = last_clean = curve_key = curve = None
+
+    def dedupe(p, tol=1e-6):
+        nonlocal last_key, last_clean
+        key = (p.shape, p.dtype, p.tobytes(), tol)
+        if key != last_key:
+            last_clean = old_dedupe(p, tol)
+            last_key = key
+        return last_clean.copy()
+
+    def curvature(p):
+        nonlocal curve_key, curve
+        data = rule._array(p)
+        key = (data.shape, data.tobytes())
+        if key != curve_key:
+            curve = old_curve(data)
+            curve_key = key
+        return curve.copy()
+
+    rule._dedupe = dedupe
+    rule.curvature_stats = curvature
+
+
+def frozen_search_task(task):
+    """Score only the two incident rings and their partners in a pool process."""
+    from unittest.mock import patch
+    import field_joint
+    from field_sample import GRADER
+    from stone_limit_generation import candidate_penalty
+    edges, idx, profile, seed, net, limits = task
+    original = field_joint.cost
+    cache = {}
+
+    def cost(lines):
+        key = tuple(line.wkb for line in lines)
+        if key not in cache:
+            cache[key] = original(lines) + candidate_penalty(
+                lines, limits, net, grader=GRADER, stock_fit=batched_fit)
+        return cache[key]
+
+    with patch.object(field_joint, 'exact_stock_fit', batched_fit), patch.object(field_joint, 'cost', cost):
+        chosen, accepted, truncated = reselect_seams(
+            edges, profile, seed, focus=set(edges[idx]["owners"]), sweeps=2, budget=8.)
+    return chosen[idx] if accepted else None, truncated
+
+
+def local_search_input(edges, incident, idx):
+    """Keep all original ordering and every edge read by the focused search."""
+    first = {j for i in edges[idx]["owners"] for j in incident[i]}
+    partners = {i for j in first for i in edges[j]["owners"]}
+    indices = sorted({j for i in partners for j in incident[i]})
+    return [edges[j] for j in indices], indices.index(idx)

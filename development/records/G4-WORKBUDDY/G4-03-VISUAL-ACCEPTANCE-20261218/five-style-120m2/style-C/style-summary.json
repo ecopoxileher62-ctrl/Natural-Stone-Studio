@@ -1,0 +1,89 @@
+{
+  "style": "C",
+  "status": "PASS",
+  "params": {
+    "style": "C",
+    "seed": 23,
+    "width_mm": 8944.0,
+    "height_mm": 13416.0,
+    "stone_count_target": 860,
+    "area_m2": 119.9927,
+    "accepted_case_mm": [
+      2000,
+      3000
+    ],
+    "accepted_case_stones": 43,
+    "scale_from_accepted_case": 4.472136,
+    "invocation": "large_sample.recover(): the frozen engine's own gated seed recovery, the same entry the G0 closure used for the 120 m2 case. The offset table is frozen in the engine, every attempt is recorded, and no threshold, profile, boundary or grading rule changes.",
+    "engine": "frozen G0 five-style engine (G0-FIVE-JUNCTIONS/large_sample.py)",
+    "budget_seconds": 900.0
+  },
+  "generator_local_pass": true,
+  "generator_seconds": 336.54699999999866,
+  "requested_seed": 23,
+  "effective_seed": 23,
+  "seed_attempts": [
+    {
+      "seed": 23,
+      "pass": true
+    }
+  ],
+  "stone_count": 860,
+  "error": null,
+  "faces": 860,
+  "unclosed": 0.0,
+  "duplicate_mm": 1.1641532182693481e-10,
+  "delta_mm2": 0.0,
+  "failures": {},
+  "net_blocked": 0,
+  "effective_edge_histogram": {
+    "5": 70,
+    "6": 158,
+    "7": 245,
+    "8": 387
+  },
+  "grade_histogram": {
+    "Grade.M": 419,
+    "Grade.S": 441
+  },
+  "dxf_audit_pass": true,
+  "dxf_audit": {
+    "path": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\wb-g4-rec-C\\style-C\\construction.dxf",
+    "units": 4,
+    "units_ok": true,
+    "layer_colours": {
+      "0A-景观主线": 4,
+      "OF-填充": 251,
+      "0F-铺装编号": 7
+    },
+    "layer_colours_ok": true,
+    "entity_counts": {
+      "0A-景观主线/LWPOLYLINE": 1,
+      "OF-填充/LWPOLYLINE": 2467,
+      "0F-铺装编号/TEXT": 860
+    },
+    "boundary_entities": 1,
+    "boundary_closed": true,
+    "seam_entities": 2467,
+    "seam_all_open": true,
+    "seam_all_single_part": true,
+    "duplicated_seams": 0,
+    "label_count": 860,
+    "labels_unique": true,
+    "faces": 860,
+    "coverage_delta_mm2": 0.0,
+    "overlap_mm2": 0.0,
+    "unclosed_mm": 0.0,
+    "dxf_audit_errors": 0,
+    "pass": true
+  },
+  "artifacts": [
+    "construction.dxf",
+    "dxf-audit.json",
+    "geometry.json",
+    "network.dxf",
+    "report.json",
+    "run-params.json",
+    "sample.png"
+  ]
+}

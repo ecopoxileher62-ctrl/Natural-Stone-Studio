@@ -1,0 +1,23 @@
+test_fixed_curve_set (test_joint_select.CurveFixtureTests.test_fixed_curve_set) ... ok
+test_bulge_fixture_present (test_joint_select.JointSelectionTests.test_bulge_fixture_present) ... ok
+test_bulge_generation_passes_every_gate (test_joint_select.JointSelectionTests.test_bulge_generation_passes_every_gate)
+The real generator entry produces a passing layout for bulge. ... ok
+test_plan_slides_finds_the_two_long_boundary_edges (test_joint_select.JointSelectionTests.test_plan_slides_finds_the_two_long_boundary_edges)
+The bulge layout has source-bound edges past the merge window. ... ok
+test_source_bound_edge_arc_is_measured_on_the_curve (test_joint_select.JointSelectionTests.test_source_bound_edge_arc_is_measured_on_the_curve)
+The arc of a source-bound edge is the curve arc, not the chord. ... ok
+test_closed_ellipse (test_native.NativeTests.test_closed_ellipse) ... ok
+test_incomplete_span (test_native.NativeTests.test_incomplete_span) ... ok
+test_loops (test_native.NativeTests.test_loops) ... ok
+test_rational (test_native.NativeTests.test_rational) ... ok
+test_reject_invalid (test_native.NativeTests.test_reject_invalid) ... ok
+test_dxf_rejection (test_regions.RegionTests.test_dxf_rejection) ... ok
+test_hole_and_offset (test_regions.RegionTests.test_hole_and_offset) ... ok
+test_invalid_hole (test_regions.RegionTests.test_invalid_hole) ... ok
+test_open_ring_and_bowtie (test_regions.RegionTests.test_open_ring_and_bowtie) ... ok
+test_unjoined_contact (test_regions.RegionTests.test_unjoined_contact) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 416.903s
+
+OK

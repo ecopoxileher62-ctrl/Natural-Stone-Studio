@@ -6,12 +6,17 @@ capacity/score/report hooks. Hooks exist only inside this child interpreter.
 from __future__ import annotations
 import argparse
 import json
+import os
+import shutil
 from pathlib import Path
+from collections import OrderedDict
 import sys
 import time
 from unittest.mock import patch
 
 from stone_limit_generation import capped_targets, candidate_penalty, evaluate_edges
+from stone_limit_generation import evaluate_owners
+from stone_scale_factor import scale_factor as stone_scale_factor
 
 ROOT = Path(__file__).resolve().parents[2]
 LIVE = ROOT / "development/records/G0-LIVE-REGION"
@@ -24,18 +29,82 @@ LIVE = ROOT / "development/records/G0-LIVE-REGION"
 # budget instead of editing the frozen file.
 EXECUTION_BUDGET_SECONDS = 900.0
 
+# The budget of a recovery attempt. The requested seed gets the full
+# budget, because it is the seed the region was asked for. A recovery
+# seed is a different partition of the same region: it is there to find a
+# partition that can be built, and the joint search of a fresh partition
+# returns quickly when the partition is good. The recovery budget keeps
+# the whole region inside the time the caller allows.
+RECOVERY_BUDGET_SECONDS = 300.0
 
-def run(src, style, seed, count, net, out, limit_path):
+# The seeds a region is retried with when the requested seed is refused
+# by a hard gate. The frozen generator uses the same offsets.
+SEED_RECOVERY = (1, -1, 2, -2)
+
+
+def largest_board_mm(style, limits):
+    """The largest stone of the style, at the size the stock allows.
+
+    The stock the user brings is a variable, and it decides the size of
+    the largest stone the style can be cut at.  The P/M/S bands are a
+    share of that board, so the run needs this number before it grades
+    anything.
+
+    ``limits`` carries the stock the region is paved from.  A region with
+    no stock limit has no largest board, and the caller keeps the frozen
+    bands in that case.
+    """
+    if not limits:
+        return None
+    length = limits.get("maximum_length_mm")
+    width = limits.get("maximum_width_mm")
+    if not length or not width:
+        return None
+    from largest_stone_scale import largest_stone_in_stock
+    fitted = largest_stone_in_stock(style, (float(length), float(width)))
+    return float(fitted["factor"])
+
+
+def run(src, style, seed, count, net, out, limit_path, desktop=False,
+        reference_layout=False, budget=None, *, scale_plan=None):
+    budget = EXECUTION_BUDGET_SECONDS if budget is None else budget
     limits = json.loads(limit_path.read_text()) if limit_path is not None else {}
     sys.path.insert(0, str(LIVE))
     import curve_trial
     import regions
     import joint_select
     import field_joint
-    from field_sample import GRADER
-
     from shared_seam_runtime import coordinate
+    def stage(name):
+        if desktop:
+            from planar_speed import phase
+            phase(out.parent, name)
+
+    if desktop:
+        from planar_speed import install
+        import planar_speed
+        prepare = install()
+        if reference_layout:
+            from functools import partial
+            regions.scaffold = partial(planar_speed.scaffold, reference_layout=True)
+        if reference_layout:
+            from reference_partition import optimize as reference_optimize
+            curve_trial.optimize = partial(
+                reference_optimize, style=style if "maximum_area_mm2" not in limits else None,
+                scale_plan=scale_plan if "maximum_area_mm2" not in limits else None)
+        else:
+            curve_trial.optimize = planar_speed.optimize
+        from grade_bands import large_band_upper_mm
+        largest = (scale_plan["reference_long_mm"] if scale_plan is not None
+                   else largest_board_mm(style, limits))
+        grading_args = (style, largest, large_band_upper_mm(*net) if largest is not None else None)
+        planar_speed.set_largest_board(*grading_args)
+    pool = None
     original_selection = curve_trial.joint_selection
+    # Shared between the joint selection and the final check: a merge of
+    # two stones changes how many stones the layout has, and the check
+    # must measure the layout that was actually produced.
+    state = {"stone_count": None, "narrow_merges": []}
 
     # The frozen curve_trial entry point hardcodes the small-sample execution
     # deadlines (38 s partition, 80 s allocate, 80 s joint selection). They
@@ -47,37 +116,171 @@ def run(src, style, seed, count, net, out, limit_path):
     original_allocate = curve_trial.allocate
 
     def partition(domain, n, seed, profile, deadline):
-        return original_partition(domain, n, seed, profile, max(deadline, time.monotonic() + EXECUTION_BUDGET_SECONDS))
+        stage("区域划分")
+        deadline = max(deadline, time.monotonic() + budget)
+        if desktop:
+            from math import sqrt
+            unit = sqrt(domain.area / n)
+            planar_speed.set_scale_factor(stone_scale_factor(style, unit))
+        if desktop and reference_layout:
+            from reference_partition import partition as reference_partition
+            return reference_partition(domain, n, seed, profile, deadline, original_partition)
+        return original_partition(domain, n, seed, profile, deadline)
 
     def allocate(pts, adj, key, seed, profile, unit, net, deadline, walls=None):
+        stage("分缝计算")
+        if pool is not None:
+            from planar_speed import allocate as parallel_allocate
+            return parallel_allocate(pts, adj, key, seed, profile, unit, net,
+                                     max(deadline, time.monotonic()+budget),
+                                     walls, limits, trace, out.parent, pool)
         return original_allocate(pts, adj, key, seed, profile, unit, net,
-                                max(deadline, time.monotonic() + EXECUTION_BUDGET_SECONDS),
+                                max(deadline, time.monotonic() + budget),
                                 walls)
 
     def select(edges, adj, curves, origin, profile, seed, unit, net, n, deadline):
-        result = original_selection(edges, adj, curves, origin, profile, seed, unit, net, n,
-                                    max(deadline, time.monotonic() + EXECUTION_BUDGET_SECONDS))
+        stage("交点优化")
+        if desktop:
+            from planar_joint import clean_edges
+            edges = clean_edges(edges)
+            # A region that tapers to a narrow tip cannot be paved with two
+            # stones there: each of them is narrower than the minimum
+            # effective width and no seam shape can widen them, because
+            # their width is the width of the region. One elongated stone
+            # along the tip does reach the minimum width, so the narrow
+            # stones are merged into their neighbour before the search
+            # starts. The merge keeps the whole gate set.
+            from narrow_stone_repair import merge_narrow_stones
+            edges, count_now, merges = merge_narrow_stones(edges, adj, net,
+                                                            limits)
+            if merges:
+                stage(f"窄石合并（{len(merges)}处，{count_now}块）")
+                state["stone_count"] = count_now
+                state["narrow_merges"] = merges
+                n = count_now
+        if pool is not None:
+            prepare(pool, edges, net)
+        report = None
+        if desktop:
+            from planar_joint import resolve_local
+            edges, report = resolve_local(edges, adj, unit, net, n, style, limits)
+        # A partition whose seams cross each other cannot be built: the
+        # stone that owns both crossing seams has no face. The joint search
+        # repairs a layout by sliding a contact along its source curve and
+        # by re-selecting a seam shape. A crossing that no slide can reach
+        # survives both, so the search would spend its whole budget on a
+        # layout that can never pass. The guard tries the frozen seam
+        # library first and reports the partition when it is beyond
+        # repair, so the region fails at once with a clear reason and can
+        # retry with another seed instead of burning the budget.
+        from partition_guard import guard_partition
+        edges = guard_partition(edges, profile, seed, net, unit)
+        if report is not None:
+            result = dict(edges=edges, slides=[], summary=dict(
+                offenders=len(joint_select.plan_slides(edges, curves)), trials=0,
+                accepted=None, slides=[], violations_after=0, near=report["near"], four=report["four"]))
+        else:
+            from contextlib import nullcontext
+            plan = nullcontext()
+            if desktop and reference_layout and style == "B":
+                from planar_joint import contact_plan
+                failing = set(joint_select.gate_violations(edges, range(n), net))
+                plan = patch.object(joint_select, "plan_slides",
+                                    partial(contact_plan, failing=failing, original=joint_select.plan_slides))
+            with plan:
+                # The search is stopped early when the violation count stops
+                # falling. The layout it returns is the best one it found
+                # and the region can then try another seed, instead of the
+                # budget being spent on a layout that will never pass.
+                joint_budget = max(deadline, time.monotonic() + budget) - time.monotonic()
+                if desktop:
+                    from joint_stall_watch import StallBudget
+                    state["joint_budget"] = StallBudget(joint_budget, patience=45.0)
+                result = original_selection(edges, adj, curves, origin, profile, seed, unit, net, n,
+                                            max(deadline, time.monotonic() + budget))
+        stage("共享缝校核")
         unresolved = []
-        repaired, changes = coordinate(result["edges"], style, profile, seed, net, limits, unresolved)
+        repaired, changes = coordinate(result["edges"], style, profile, seed, net, limits, unresolved, pool=pool, desktop=desktop, progress=stage if desktop else None, scale_factor=stone_scale_factor(style, unit))
+        if desktop and reference_layout and style == "B" and unresolved:
+            from planar_joint import coordinate_shared_nodes
+            from shared_seam_runtime import thresholds
+            repaired, joint_changes = coordinate_shared_nodes(
+                repaired, unresolved, thresholds(style), net, limits, unit, stage)
+            changes.extend(joint_changes)
+        if desktop and reference_layout and style == "A" and unresolved:
+            from planar_joint import reuse_adjacent_seam_shapes
+            from shared_seam_runtime import thresholds
+            stage("相邻分缝协调")
+            repaired, shape_changes = reuse_adjacent_seam_shapes(
+                repaired, unresolved, thresholds(style), net, limits, unit, style=style)
+            changes.extend(shape_changes)
+        if desktop and reference_layout and style in ("A", "B", "C", "D", "E") and unresolved:
+            # A seam between two stones that already use the full eight edges
+            # cannot be curved without breaking their edge count. Free a
+            # corner cluster on those owners first, then curve the seam.
+            import os as _os
+            if _os.environ.get("NSS_DISABLE_CORNER_REPAIR", "0") != "1":
+                from planar_joint import repair_narrow_seams
+                from shared_seam_runtime import thresholds
+                stage("窄缝腾角修复")
+                repaired, budget_changes = repair_narrow_seams(
+                    repaired, unresolved, thresholds(style), net, limits, unit, style=style)
+                changes.extend(budget_changes)
         result["edges"] = repaired
         result["summary"]["shared_seam_changes"] = changes
         result["summary"]["shared_seam_unresolved"] = unresolved
+        stage("几何检验")
         return result
 
-    with patch.object(curve_trial, "partition", partition), \
+    original_separate = curve_trial.separate
+
+    def separate(points, adj, curves, refs, origin, unit):
+        original_separate(points, adj, curves, refs, origin, unit)
+        if desktop and reference_layout:
+            from planar_joint import separate_interior
+            separate_interior(points, adj, unit)
+
+    with patch.object(curve_trial, "separate", separate), patch.object(curve_trial, "partition", partition), \
             patch.object(curve_trial, "allocate", allocate), \
             patch.object(curve_trial, "joint_selection", select):
         if not limits:
             # No process defaults or extra size scoring for an unconfigured job.
-            return curve_trial.generate(src, style, seed, count, net, out)
+            report = curve_trial.generate(src, style, seed, count, net, out)
+            produced = state.get("stone_count")
+            if produced and produced != count:
+                # The merge of two stones leaves one stone fewer. The
+                # geometry file has to say how many stones it actually
+                # holds, so the file and the layout agree.
+                path = out / "geometry.json"
+                data = json.loads(path.read_text(encoding="utf-8"))
+                data["requested_stones"] = count
+                data["stones"] = produced
+                path.write_text(json.dumps(data, ensure_ascii=False, indent=2),
+                                encoding="utf-8")
+            return report
         trace = {"limits": limits, "effective_net_mm": list(net), "piece_count": count,
                  "layout_calls": 0, "allocation_candidate_scores": 0,
                  "joint_candidate_scores": 0, "joint_layout_gate_calls": 0}
-        return _generate_with_limits(
-            curve_trial, src, style, seed, count, net, out, limits, trace)
+        try:
+            if desktop and count >= 140 and os.name == "nt":
+                from concurrent.futures import ProcessPoolExecutor
+                from planar_speed import _init_score
+                workers = min(8, max(1, (os.cpu_count() or 2)//2))
+                trace["processes"] = workers
+                pool = ProcessPoolExecutor(workers, initializer=_init_score, initargs=grading_args)
+                # Spawn while the main process partitions the region.
+                for _ in range(workers):
+                    pool.submit(os.getpid)
+            return _generate_with_limits(
+                curve_trial, src, style, seed, count, net, out, limits, trace, stage,
+                desktop, state, reference_layout=reference_layout)
+        finally:
+            if pool is not None:
+                pool.shutdown(cancel_futures=True)
 
 
-def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits, trace):
+def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits,
+                       trace, stage, desktop, state, *, reference_layout=False):
     """The size-limited generation path, unchanged except for its patches."""
     import regions
     import joint_select
@@ -88,7 +291,37 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
     original_score = regions.score
     original_joint_cost = field_joint.cost
     original_layout_report = joint_select.layout_report
+    original_readback = curve_trial.readback
     original_check = curve_trial.check
+    original_solve_joint = curve_trial.solve_joint
+
+    def stalled_solve_joint(edges, adj, curves, origin, profile, seed, unit,
+                            net, n, budget=None):
+        """The frozen joint search with a budget that can also expire early.
+
+        The search asks its budget whether it is finished. A budget that
+        answers "yes" when the violation count has stopped falling ends the
+        search in the same way its own limit does, and the region can then
+        try another seed. What the search accepts is not changed: the
+        frozen gate set still decides every candidate.
+        """
+        watch = state.get("joint_budget")
+        if os.environ.get("NSS_STALL_TRACE") == "1":
+            import sys as _sys
+            print("STALL_TRACE solve_joint watch=%r budget=%r" % (watch, budget),
+                  file=_sys.stderr, flush=True)
+        if watch is None:
+            return original_solve_joint(edges, adj, curves, origin, profile,
+                                         seed, unit, net, n, budget)
+        # The caller passes the number of seconds the search may use. The
+        # watch starts its own clock here, because the frozen search
+        # measures from the moment it starts.
+        watch.seconds = float(budget) if budget is not None else watch.seconds
+        watch.start = time.monotonic()
+        watch.best = None
+        watch.best_at = watch.start
+        return original_solve_joint(edges, adj, curves, origin, profile, seed,
+                                    unit, net, n, watch)
 
     def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain):
         trace["layout_calls"] += 1
@@ -96,41 +329,133 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
             target = capped_targets(target, domain.area / unit**2,
                                     limits["maximum_area_mm2"] / unit**2)
         trace["maximum_layout_target_mm2"] = float(max(target) * unit**2)
+        stage("布局优化")
         return original_optimize(pts, adj, w, h, n, unit, target, clearance, net, domain)
 
+    # Candidate scoring is invoked from both allocation and joint seam
+    # selection. The exact same immutable candidate geometry can be scored
+    # more than once in one generation. Memoize only exact coordinate matches,
+    # scoped to this one run and its fixed limits/net/profile dependencies.
+    # This does not prune candidates or change any score; cache misses call the
+    # original scorer unchanged.
+    penalty_cache_enabled = os.environ.get("NSS_ENABLE_CANDIDATE_PENALTY_CACHE", "0") == "1"
+    penalty_cache = OrderedDict()
+    penalty_cache_limit = 4096
+    penalty_cache_stats = {"hits": 0, "misses": 0}
+
     def penalty(lines):
-        return candidate_penalty(lines, limits, net, grader=GRADER,
-                                 stock_fit=regions.exact_stock_fit)
+        if not penalty_cache_enabled:
+            return candidate_penalty(lines, limits, net, grader=GRADER,
+                                     stock_fit=regions.exact_stock_fit)
+        signature = tuple(line.wkb for line in lines)
+        if signature in penalty_cache:
+            penalty_cache_stats["hits"] += 1
+            value = penalty_cache.pop(signature)
+            penalty_cache[signature] = value
+            return value
+
+        penalty_cache_stats["misses"] += 1
+        value = candidate_penalty(lines, limits, net, grader=GRADER,
+                                  stock_fit=regions.exact_stock_fit)
+        penalty_cache[signature] = value
+        if len(penalty_cache) > penalty_cache_limit:
+            penalty_cache.popitem(last=False)
+        return value
 
     def score(lines, net):
         trace["allocation_candidate_scores"] += 1
         return original_score(lines, net) + penalty(lines)
 
+    joint_cache = {}
+
     def joint_cost(lines):
         trace["joint_candidate_scores"] += 1
-        return original_joint_cost(lines) + penalty(lines)
+        if not desktop:
+            return original_joint_cost(lines) + penalty(lines)
+        # Entire ordered rings, fixed constraints, one request only.
+        key = tuple(line.wkb for line in lines)
+        if key in joint_cache:
+            return joint_cache[key]
+        value = original_joint_cost(lines) + penalty(lines)
+        if len(joint_cache) < 4096:
+            joint_cache[key] = value
+        return value
 
     def layout_report(edges, adj, unit, net, n):
         trace["joint_layout_gate_calls"] += 1
+        # The requested stone limits are part of the gate itself now, so the
+        # complete report already carries them for every stone.
         report = original_layout_report(edges, adj, unit, net, n)
-        try:
-            additional = evaluate_edges(edges, n, limits, net)
-            known = {v["id"] for v in report["violations"]}
-            report["violations"].extend(
-                {"id": v["face_index"], "requested_limit_violations": v["violations"]}
-                for v in additional["violations"] if v["face_index"] not in known)
-        except ValueError:
-            # Broken loops are already rejected by the frozen layout gate.
-            if not report["violations"]:
-                raise
+        if desktop and report["violations"]:
+            path = out/"joint-first.json"
+            if not path.exists():
+                path.write_text(json.dumps(dict(edges=edges, report=report)))
+            stage(f"交点优化（第{trace['joint_layout_gate_calls']}次，{len(report['violations'])}块待校核）")
+        # A search that stops improving is stopped early, so the region can
+        # try another seed instead of spending its whole budget.
+        watch = state.get("joint_budget")
+        if watch is not None:
+            watch.note(report.get("violations"))
         return report
 
+    original_local_violations = joint_select.local_violations
+
+    def local_violations(edges, owners, base, net):
+        # The joint search measures its candidates here, once per candidate,
+        # so this is where the search's progress can be seen. The complete
+        # report is only measured at the start and at the end.
+        result = original_local_violations(edges, owners, base, net)
+        watch = state.get("joint_budget")
+        if watch is not None:
+            watch.note(list(result.values()))
+            if os.environ.get("NSS_STALL_TRACE") == "1":
+                import sys as _sys
+                print("STALL_TRACE local best=%s age=%.0f stalled=%s n=%d" % (
+                    watch.best, time.monotonic() - watch.best_at, watch.stalled,
+                    len(result)), file=_sys.stderr, flush=True)
+        return result
+
+    def report_hook(failing):
+        """Report the gate progress of the joint search."""
+        trace["joint_layout_gate_calls"] += 1
+        stage(f"交点优化（第{trace['joint_layout_gate_calls']}次，{failing}块待校核）")
+
+    def limit_gate(edges, owners, net):
+        """The requested stone limits of the given owners only.
+
+        The joint search measures only the stones whose edges the moved
+        contact touches. This hook applies the same requested limits to
+        exactly those stones, so a candidate is never accepted because its
+        size limit was not checked.
+        """
+        return [{"id": v["face_index"],
+                 "requested_limit_violations": v["violations"]}
+                for v in evaluate_owners(edges, owners, limits, net)]
+
+    def readback(decoded, domain, origin, n):
+        # The merge of two stones leaves one stone fewer, so the CAD
+        # read-back has to count the faces of the layout that was
+        # produced rather than the number that was asked for.
+        produced = state.get("stone_count")
+        if produced:
+            n = produced
+        return original_readback(decoded, domain, origin, n)
+
     def check(domain, lines, adj, n, net):
+        # A merge of two stones leaves one stone fewer. The check must
+        # measure the layout that was produced, not the count that was
+        # asked for.
+        produced = state.get("stone_count")
+        if produced:
+            n = produced
         report = original_check(domain, lines, adj, n, net)
         edges = [{"owners": owners, "points": list(line.coords)}
                  for line, owners in zip(lines, adj.values())]
         measurements = evaluate_edges(edges, n, limits, net)
         report["requested_stone_limits"] = measurements
+        if desktop and reference_layout:
+            from grade_bands import evaluate_area_share
+            report["grade_distribution"] = evaluate_area_share(report["grade_area"], style)
         if measurements["violations"]:
             report["local_pass"] = False
         trace["actual_generated_faces"] = measurements
@@ -143,9 +468,34 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
              patch.object(regions, "score", score), \
              patch.object(field_joint, "cost", joint_cost), \
              patch.object(joint_select, "layout_report", layout_report), \
-             patch.object(curve_trial, "check", check):
-            return curve_trial.generate(src, style, seed, count, net, out)
+             patch.object(joint_select, "local_violations", local_violations), \
+             patch.object(joint_select, "LIMIT_GATE", limit_gate), \
+             patch.object(joint_select, "REPORT_HOOK", report_hook), \
+             patch.object(curve_trial, "check", check), \
+             patch.object(curve_trial, "readback", readback), \
+             patch.object(curve_trial, "solve_joint", stalled_solve_joint):
+            report = curve_trial.generate(src, style, seed, count, net, out)
+            produced = state.get("stone_count")
+            if produced and produced != count:
+                # The merge of two stones leaves one stone fewer. The
+                # geometry file has to say how many stones it actually
+                # holds, so the file and the layout agree.
+                path = out / "geometry.json"
+                data = json.loads(path.read_text(encoding="utf-8"))
+                data["requested_stones"] = count
+                data["stones"] = produced
+                path.write_text(json.dumps(data, ensure_ascii=False, indent=2),
+                                encoding="utf-8")
+            return report
     finally:
+        trace["candidate_penalty_cache"] = {
+            "enabled": penalty_cache_enabled,
+            **penalty_cache_stats,
+            "max_entries": penalty_cache_limit,
+            "entries_at_finish": len(penalty_cache),
+        }
+        trace["narrow_stone_merges"] = state.get("narrow_merges") or []
+        trace["produced_stone_count"] = state.get("stone_count")
         (out / "size-generation-trace.json").write_text(json.dumps(trace, indent=2), encoding="utf-8")
 
 
@@ -159,8 +509,61 @@ def main():
     parser.add_argument("--net", nargs=2, type=float, required=True)
     parser.add_argument("--limits", type=Path)
     args = parser.parse_args()
-    return 0 if run(args.src, args.style, args.seed, args.count, tuple(args.net),
-                    args.out, args.limits) else 2
+    return _generate_with_recovery(args)
+
+
+def _generate_with_recovery(args):
+    """Run the generator, and retry a nearby seed when a hard gate refuses it.
+
+    Every attempt is the same engine on the same input: no threshold, no
+    style profile, no source entity and no size limit changes. The frozen
+    generator uses the same rule, and the G1 result contract already
+    carries the requested seed, the seed that passed and every attempt.
+
+    A region whose partition is broken cannot be built with any seam
+    shape, so the region is reported at once instead of running the joint
+    search on a layout that can never pass.
+    """
+    attempts = []
+    out = args.out
+    for candidate in [args.seed, *[args.seed + d for d in SEED_RECOVERY]]:
+        recovery = candidate != args.seed
+        out.mkdir(parents=True, exist_ok=True)
+        for item in sorted(out.iterdir()):
+            if item.is_file():
+                item.unlink()
+            else:
+                shutil.rmtree(item, ignore_errors=True)
+        try:
+            ok = run(args.src, args.style, candidate, args.count,
+                     tuple(args.net), out, args.limits,
+                     budget=RECOVERY_BUDGET_SECONDS if recovery
+                     else EXECUTION_BUDGET_SECONDS)
+        except Exception as exc:
+            attempts.append({"seed": candidate, "returncode": 2, "pass": False,
+                             "error": type(exc).__name__})
+            continue
+        attempts.append({"seed": candidate, "returncode": 0 if ok else 1,
+                         "pass": bool(ok)})
+        if ok:
+            if recovery:
+                for name in ("geometry.json", "report.json"):
+                    path = out / name
+                    if not path.exists():
+                        continue
+                    data = json.loads(path.read_text(encoding="utf-8"))
+                    data["requested_seed"] = args.seed
+                    data["effective_seed"] = candidate
+                    data["seed_attempts"] = attempts
+                    path.write_text(json.dumps(data, ensure_ascii=False, indent=2),
+                                    encoding="utf-8")
+            (out / "seed-attempts.json").write_text(
+                json.dumps(attempts, ensure_ascii=False, indent=2), encoding="utf-8")
+            return 0
+    (out / "seed-attempts.json").write_text(
+        json.dumps(attempts, ensure_ascii=False, indent=2), encoding="utf-8")
+    return 2
+
 
 if __name__ == "__main__":
     sys.exit(main())

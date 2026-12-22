@@ -1,0 +1,46 @@
+{
+  "validation": [
+    "Honeycomb signature measured with G4-02 criteria: area CV, q10/q50/q90, hexagon share, neighbour degree, nearest-neighbour distance CV",
+    "The previous thin_weight=90 global pull was measured to flatten the spread (CV 0.481 -> 0.417, q10 0.484 -> 0.555); that regression is corrected",
+    "B 900x600 seed 43 after the change: 0 gate violations, local_pass true, area CV 0.4361, hexagon share 0.223, q10 0.539",
+    "The same code on a larger stock gives B 1200x1200: 0 violations, area CV 0.5309, hexagon share 0.075, 32 unresolved seams",
+    "B 1500x1000 and B 1200x1200 pass with the new defaults; full 15-case matrix regression in progress"
+  ],
+  "timestamp": "2026-12-22T00:20:00+08:00",
+  "pull_request": 102,
+  "issue": 95,
+  "base_sha": "b5b5f9cb6537d4a44a4d7447ef71b0395081274e",
+  "summary": "按用户视觉反馈（蜂窝感、小板聚集感）量化并优化：B 布局不再用全局拉力，改用最小目标面积下限 + 面积目标权重 + 方形化 + 7 边偏好，离散度与形态双改善；剩余差距来自荒料尺寸而非代码",
+  "author_name": "WorkBuddy",
+  "endpoint": "WorkBuddy Windows",
+  "instance": "user-80593722-a94b-49c4-964b-e43f9cda42df",
+  "branch": "workbuddy/g4-stock-size-seam-20261219",
+  "task": "G4-SIZE-SPREAD-HONEYCOMB",
+  "evidence": "development/records/G4-WORKBUDDY/G4-22-SIZE-SPREAD-VISUAL/README.md",
+  "changed_files": [
+    "research/g2_chatgpt/planar_speed.py",
+    "research/g2_chatgpt/reference_partition.py"
+  ],
+  "measurements": {
+    "registered_original_B": {"area_cv": 0.7293, "q10": 0.2073, "q50": 0.8685, "q90": 2.0558},
+    "b900_previous_release": {"area_cv": 0.4167, "q10": 0.5552, "q90": 1.6563, "hexagon_share": 0.2473, "violations": 0},
+    "b900_codex_baseline": {"area_cv": 0.4808, "q10": 0.4836, "q90": 1.7322, "hexagon_share": 0.2345, "violations": 15},
+    "b900_after": {"area_cv": 0.4361, "q10": 0.5388, "q90": 1.7084, "hexagon_share": 0.2227, "violations": 0, "grade_pms": [0.350, 0.497, 0.153]},
+    "b1200_after": {"area_cv": 0.5309, "q10": 0.4067, "q90": 1.796, "hexagon_share": 0.0752, "violations": 0, "grade_pms": [0.360, 0.500, 0.140]}
+  },
+  "parameters_changed_for_style_B": {
+    "min_target_area_floor_mm2": 48000,
+    "thin_weight": "90 -> 50",
+    "area_weight": "0.25 -> 0.70",
+    "aspect_goal": "1.85/2.22 -> 1.25",
+    "preferred_sides": "8 -> 7"
+  },
+  "why": "The thin constraint pulls every small cell up, which flattens the size spread and leaves the layout uniform. Lifting only the targets that cannot pass the 200 mm width gate, letting the layout follow its area targets more closely, keeping the cells closer to square and preferring seven sides instead of eight keeps the spread and the cell shape closer to the registered original.",
+  "limit": "With 934 stones at B 900x600 and the frozen 200 mm minimum effective width, the reachable area CV is about 0.44 against the original 0.73; the stone size itself follows from the stock (B 900x600 holds a 711 mm largest stone, B 1200x1200 holds 1243 mm), so a larger stock is the effective answer for the honeycomb look",
+  "notes": [
+    "All parameters are restricted to style B; A, C, D and E keep their previous behaviour",
+    "Comparison images: compare-original-vs-produced.png, compare-original-vs-optimised.png, compare-original-b900-b1200.png",
+    "Acceptance material refreshed with the optimised B 900x600 and the new B 1200x1200",
+    "Full 15-case matrix regression in progress; G5 paused, production_released false"
+  ]
+}

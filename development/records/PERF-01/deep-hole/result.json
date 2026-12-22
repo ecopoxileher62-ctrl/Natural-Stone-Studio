@@ -1,0 +1,30 @@
+{
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "cpu": "Intel64 Family 6 Model 165 Stepping 5, GenuineIntel",
+  "packages": {
+    "numpy": "2.2.6",
+    "shapely": "2.1.2",
+    "scipy": "1.15.3",
+    "ezdxf": "1.4.5",
+    "PySide6": "6.12.1"
+  },
+  "input_sha256": "7ed6b68bac0a855be42d5628d6435e1bcd0cdc748848317227728a29d100cd48",
+  "startup": 0.7303441000003659,
+  "setup": 0.5497227000014391,
+  "click_to_render": 4.798134799999389,
+  "status": "已生成，切换版本可对比。导出使用当前显示版本。",
+  "summary": "39 块  ·  分缝偏差 0  ·  二维试用，未作施工放行",
+  "success": true,
+  "export": {
+    "faces": 39,
+    "seams": 87,
+    "deviations": 0,
+    "curved_boundary": true,
+    "warnings": [
+      "区域 1 分缝闭合后得到 37 个区域，与 39 块石材不一致（边界存在丁字接点），请自行核对",
+      "区域 1 分缝与边界有 610.2 mm 未闭合间隙（丁字接点），请自行核对"
+    ]
+  },
+  "export_seconds": 0.11164970000027097
+}

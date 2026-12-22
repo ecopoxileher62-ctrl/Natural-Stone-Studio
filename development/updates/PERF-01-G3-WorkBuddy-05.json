@@ -1,0 +1,38 @@
+{
+  "timestamp": "2026-12-19T17:45:00+08:00",
+  "session_id": "NSS-WB-20261219-G4-SIZE-DISTRIBUTION",
+  "branch": "work/perf01-g3",
+  "summary": "PERF-01-G3 #95, user report on the trial package: the five styles look alike and the stones are all the same size, with none of the intent image's size distribution. The partition ranked its iterates by topological defects first, so a converged layout with one defect threw the whole capacity solve away and the field came out uniform. The size spread is now the first criterion and the defect count the tie-breaker.",
+  "endpoint": "WorkBuddy Desktop Windows",
+  "validation": [
+    "The report is reproducible: on the same region, the same seed and the same density, the five styles came out with stone area CV 0.127 (A), 0.131 (B), 0.285 (C), 0.269 (D), 0.353 (E) while the profiles ask for 0.571, 0.738, 0.445, 0.425 and 0.572. The G0 accepted samples carry 0.423, 0.543, 0.308, 0.336 and 0.392. The styles were nearly the same paving.",
+    "The cause is measured, not assumed. New research/g2_chatgpt/solve_trace.py traces the capacity solve: for region 9 style A seed 43 the solve reaches the requested areas in two iterations (error 12.69 to 0.19 to 0.0001, area CV 0.105 to 0.458 to 0.437 against a requested 0.437). The iterate ranking then compares the candidates by topological defects first and by the area error second, so the converged layout with one defect loses to the initial uniform layout with no defect and the whole solve is discarded.",
+    "The loss is seed dependent, which is why it was never seen: seeds 22, 23, 45, 46 and 999 keep the spread, seed 43 loses it. New research/g2_chatgpt/spread_scan.py counts it over the 25 Nanjing regions with the application default seed 44: 4 of 25 regions lost their spread before the fix.",
+    "Fix: development/records/G0-BOUNDARY-PROTOTYPE/prototype.py (the application generation path) and research/g2_chatgpt/planar_speed.py (the desktop path) now keep every whole candidate with its defect count, its area error and whether it reached the frozen convergence criterion, and they keep the layout that reached the requested sizes, taking the cleanest graph among those. A layout that never reached the target keeps the smallest area error. The frozen G0 capacity solve never had this defect ranking and always kept the better iterate.",
+    "After the fix, on the same region and seed, the five styles come out clearly different: area CV 0.370 (A, 0.076 to 0.318 m2), 0.458 (B, 0.052 to 0.312 m2), 0.293 (C, 0.072 to 0.259 m2), 0.269 (D), 0.353 (E), against the accepted samples 0.423, 0.543, 0.308, 0.336 and 0.392. All five pass with local_pass true and zero violations.",
+    "On the 120 m2 benchmark (application/benchmark_perf01.py, style A, 1200x600, seed 44) the area spread moves from 0.359 to 0.375 against the accepted standard 0.391 and the G0 five-style mean 0.400; the junction degree distribution stays {2:4, 3:1518}; 760 stones as before. The measured cost: the unresolved shared seam count rises from 15 to 25, because a big stone next to a small one leaves a longer and straighter seam. Those deviations are warnings, not gates.",
+    "New regression test research/g2_chatgpt/test_size_distribution.py: 3 tests PASS. It measures the kept spread against the requested spread over 5 styles and 6 seeds, checks that the styles differ from each other and that the desktop path keeps the same spread.",
+    "Regression: the locked visual baseline development/records/AB-VISUAL-RESTORE/test_field_locked.py gives 3/3 PASS; the engine tests for planar_speed, stone_limit_generation and partition_guard pass; python -m unittest discover -s tests/application -t . gives 43 tests OK (skipped=1); tools/verify_governance.py passes.",
+    "The frozen files are untouched: G0-FIVE-JUNCTIONS, AB-VISUAL-RESTORE and G0-LIVE-REGION keep their bytes. No geometry threshold changed, no generation gate changed and production_released stays false.",
+    "Still open and reported: the style profile's seam direction quantiles are not yet in the node adjustment, which is the reference generator's adjust step and the remaining distance to the accepted look; the reference's re-centring loop is not ported either, so two of the 25 regions still converge only partly (kept spread 0.3625 and 0.3952 against a requested 0.4483)."
+  ],
+  "author_name": "WorkBuddy",
+  "task": "PERF-01-G3",
+  "issue": 95,
+  "bug_origin": "用户实机反馈（试用包 v0.3.0-trial）：「5种风格生成的铺装还是雷同，没有g0视觉验收后的效果呢，且大小很均匀，没有意向图的大小分布比例」。根因：G4-02 蜂窝感修复引入的「拓扑缺陷优先排序」把整次容量求解丢掉 —— 求解后的布局只要带一个拓扑缺陷，就输给初始的均匀布局，尺寸分布随之全丢。",
+  "base_sha": "2657175a21140aa06b9bc97c1e878eaa598d646d",
+  "files": [
+    "development/records/G0-BOUNDARY-PROTOTYPE/prototype.py",
+    "research/g2_chatgpt/planar_speed.py",
+    "research/g2_chatgpt/solve_trace.py",
+    "research/g2_chatgpt/spread_scan.py",
+    "research/g2_chatgpt/distribution_probe.py",
+    "research/g2_chatgpt/test_size_distribution.py",
+    "development/records/G4-WORKBUDDY/G4-04-SIZE-DISTRIBUTION-20261219/README.md",
+    "development/updates/PERF-01-G3-WorkBuddy-05.json",
+    "CHANGELOG.md",
+    "HANDOFF.md",
+    "TASK-BOARD.md",
+    "DECISIONS.md"
+  ]
+}

@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 
 import ezdxf
 from shapely.geometry import LineString, Polygon, Point
@@ -39,18 +40,19 @@ def calculation_view(raw, confirmed_mm=False):
     doc, audit = read(BytesIO(raw))
     if audit.has_errors or audit.has_fixes:
         raise ValueError("文件需要修复，请在 CAD 中执行 AUDIT 后另存。")
-    if doc.units == 0 and not confirmed_mm:
-        raise UnitConfirmationRequired("此图没有声明单位。确认 1 个图形单位等于 1 毫米吗？")
-    if doc.units not in (0, 4):
-        raise ValueError("图纸声明了其他单位，请在 CAD 中按实际比例转换为毫米。")
-    changed = doc.units == 0
+    # Project convention: one drawing unit is one millimetre, irrespective
+    # of stale INSUNITS flags. The original asset remains byte-for-byte.
+    changed = doc.units != 4
     if changed:
         doc.units = 4
     for entity in doc.modelspace().query("LWPOLYLINE"):
         # A closed polyline already includes the last-to-first segment.
         # Remove only its zero-length tail. The preceding bulge owns the arc.
+        vertices = list(entity.get_points())
+        if len(vertices) >= 4 and vertices[0][:2] == vertices[-1][:2] and not entity.closed:
+            entity.closed = True
+            changed = True
         if entity.closed:
-            vertices = list(entity.get_points())
             while len(vertices) > 2 and vertices[0][:2] == vertices[-1][:2]:
                 vertices.pop()
             if len(vertices) != len(entity):
@@ -79,13 +81,16 @@ def inspect(raw):
     return regions
 
 
-def generate(raw, settings, output, seed, progress):
+def generate(raw, settings, output, seed, progress, cancelled=lambda: False):
+    started = time.monotonic()
     engine = engine_path()
     from multi_outer_source import build_region_native_view
     regions = inspect(raw)
     styles = references()
     layouts = []
     for index, region in enumerate(regions, 1):
+        if cancelled():
+            raise InterruptedError("已取消生成，原有版本保留。")
         progress(f"正在生成区域 {index} / {len(regions)}")
         folder = output / str(index)
         folder.mkdir(parents=True)
@@ -95,24 +100,65 @@ def generate(raw, settings, output, seed, progress):
         request = dict(version="planar-v1", region=index, seed=seed, joint_mm=0,
                        reference=styles[config["style"]][1], style=config["style"],
                        size=config["size"], area=region["outer_area_mm2"] - region["hole_area_mm2"])
+        # The size distribution is always the G0 one. A project saved
+        # before the legacy path adopted the same distribution still
+        # asks for it, so an old project cannot silently fall back to a
+        # layout that is no longer the accepted one.
+        request["layout"] = "reference"
         (folder / "request.json").write_text(json.dumps(request))
         python = Path(sys.executable)
         if python.name.lower() == "pythonw.exe":
             python = python.with_name("python.exe")
         with (folder / "worker.log").open("wb") as log:
-            result = subprocess.run([str(python), str(engine / "planar_worker.py"), str(folder)],
-                                    stdout=log, stderr=subprocess.STDOUT, timeout=1020,
-                                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            with subprocess.Popen([str(python), str(engine / "planar_worker.py"), str(folder)],
+                                  stdout=log, stderr=subprocess.STDOUT,
+                                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)) as result:
+                deadline = time.monotonic() + 2300
+                phases = folder / "phases.log"
+                previous = None
+                try:
+                    while result.poll() is None:
+                        if cancelled():
+                            raise InterruptedError("已取消生成，原有版本保留。")
+                        if time.monotonic() >= deadline:
+                            raise TimeoutError(f"区域 {index} 生成超时，原有版本保留。")
+                        elapsed = int(time.monotonic() - started)
+                        stage = "启动计算"
+                        try:
+                            stage = phases.read_text(encoding="utf8").splitlines()[-1].split()[-1]
+                        except (OSError, IndexError, UnicodeError):
+                            pass
+                        message = f"区域 {index}/{len(regions)}  ·  {stage}  ·  已用 {elapsed} 秒"
+                        if message != previous:
+                            progress(message)
+                            previous = message
+                        try:
+                            result.wait(timeout=.15)
+                        except subprocess.TimeoutExpired:
+                            pass
+                finally:
+                    if result.poll() is None:
+                        if os.name == "nt":
+                            subprocess.run(["taskkill", "/PID", str(result.pid), "/T", "/F"],
+                                           creationflags=subprocess.CREATE_NO_WINDOW,
+                                           stdout=log, stderr=subprocess.STDOUT)
+                        if result.poll() is None:
+                            result.kill()
         if result.returncode:
             report = folder / "actual/report.json"
+            attempts = folder / "seed-attempts.json"
+            tried = ""
+            if attempts.exists():
+                rows = json.loads(attempts.read_bytes())
+                tried = "已尝试种子 " + "、".join(str(row["seed"]) for row in rows) + "，"
             if report.exists():
                 data = json.loads(report.read_bytes())
                 issues = data.get("violations", [])
                 nodes = data.get("junctions", {})
-                raise ValueError(f"区域 {index} 未通过检查，石材异常 {len(issues)} 块，"
+                raise ValueError(f"区域 {index} 未通过检查，{tried}石材异常 {len(issues)} 块，"
                                  f"近四岔 {len(nodes.get('near', []))} 处，"
                                  f"交叉 {len(nodes.get('intersections', []))} 处。请调整尺寸或边界。")
-            raise ValueError(f"区域 {index} 生成失败，请检查边界和荒料尺寸。上版已保留。")
+            raise ValueError(f"区域 {index} 生成失败，{tried}请检查边界和荒料尺寸。上版已保留。")
         layouts.append(json.loads((folder / "layout.json").read_bytes()))
     return layouts
 
@@ -232,7 +278,7 @@ def export_plan(raw, layouts, target):
     paving, so curves, holes and mixed entity types survive unchanged.
     Entities that belong to no region (annotations, title blocks, stray
     lines) are dropped instead of blocking the export. Quality problems are
-    reported as warnings; structural damage still stops the export.
+    reported for seam deviations. Structural failures stop export.
     """
     from io import BytesIO
     from ezdxf.recover import read
@@ -240,6 +286,10 @@ def export_plan(raw, layouts, target):
     if not layouts:
         raise ValueError("没有可导出的铺装版本")
     warnings = []
+    outside = sum(layout.get("grade_distribution", {}).get("passed") is False
+                  for layout in layouts)
+    if outside:
+        warnings.append(f"{outside} 个区域的大、中、小板面积比例未达到验收范围")
     deviations = sum(len(layout.get("deviations") or []) for layout in layouts)
     if deviations:
         warnings.append(f"当前版本有 {deviations} 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序")
@@ -278,24 +328,69 @@ def export_plan(raw, layouts, target):
         path = Path(temp) / "plan.dxf"
         original.saveas(path)
         check = ezdxf.readfile(path)
-        try:
-            warnings.extend(_audit_export(check, boundary, regions, layouts, curved))
-        except Exception as exc:
-            if not curved and not deviations:
-                raise
-            warnings.append(f"导出文件未通过一致性检查：{exc}。请自行核对后再使用。")
+        warnings.extend(_audit_export(check, boundary, regions, layouts, curved))
         os.replace(path, target)
         return {"faces": len(faces), "seams": len(seams), "deviations": deviations,
                 "curved_boundary": curved, "warnings": warnings}
 
 
-def _audit_export(check, boundary, regions, layouts, curved):
-    """Check the file that will be installed against the source geometry.
+def _readback_domain(entities, layout, region):
+    """Split native spans at the same contacts as generation, only in memory."""
+    import sys
+    import numpy as np
+    live = str(ROOT/"development/records/G0-LIVE-REGION")
+    if live not in sys.path:
+        sys.path.insert(0,live)
+    from native import collect, FINE, JOIN
+    from shapely.affinity import translate
+    spans = layout.get("wall_spans")
+    if not spans:
+        # Legacy projects have no parameter map. Compare the exact wall
+        # vertices retained by their stone rings against the CAD boundary.
+        source = _region_domain(region)
+        if not _has_curves(entities):
+            return source
+        shell = unary_union([Polygon(face["ring"]) for face in layout["faces"]])
+        if (shell.geom_type != "Polygon" or len(shell.interiors) != len(source.interiors)
+                or source.symmetric_difference(shell).area > source.length*CURVE_AREA_TOLERANCE):
+            raise ValueError("历史版本边界不一致，请重新生成")
+        return shell
+    curves = collect(entities)
+    origin = np.array(layout["origin"])
+    intervals = [[] for _ in curves]
+    contacts = {}
+    walls = []
+    for nodes, (i,a,b) in spans:
+        if not 0 <= i < len(curves):
+            raise ValueError("边界段索引无效")
+        span = curves[i]
+        intervals[i].append(sorted((a,b)))
+        points = np.array([span.at(t)-origin for t in span.samples(a,b,FINE)])
+        for k,node in enumerate(nodes):
+            xy = contacts.setdefault(node,points[-k].copy())
+            if np.linalg.norm(points[-k]-xy) > JOIN:
+                raise ValueError("原始边界接点不闭合")
+            points[-k] = xy
+        walls.append(LineString(points))
+    for span, parts in zip(curves,intervals):
+        end = span.lo
+        for a,b in sorted(parts):
+            if abs(a-end)>1e-9 or b<=a:
+                raise ValueError("边界参数区间重叠或断开")
+            end = b
+        if abs(end-span.hi)>1e-9:
+            raise ValueError("原始边界覆盖不完整")
+    polygons,*unused = polygonize_full(walls)
+    if any(not item.is_empty for item in unused) or not len(polygons.geoms):
+        raise ValueError("边界无法围合")
+    outer = max(polygons.geoms,key=lambda p:Polygon(p.exterior).area)
+    if not outer.is_valid or len(polygons.geoms)!=1+len(outer.interiors):
+        raise ValueError("孔洞拓扑无效")
+    return translate(outer,*origin)
 
-    A straight boundary is checked strictly: every inconsistency stops the
-    export. A curved boundary is checked with the discretisation tolerance
-    of the curve and reports what it found instead of blocking the export.
-    """
+
+def _audit_export(check, boundary, regions, layouts, curved):
+    """Every exported region must close on the decoded source geometry."""
     from shapely import STRtree
     if check.units != 4:
         raise ValueError("单位回读不一致")
@@ -328,7 +423,9 @@ def _audit_export(check, boundary, regions, layouts, curved):
     for position, region in enumerate(regions):
         faces_here = layouts[position]["faces"]
         seams_here = layouts[position]["seams"]
-        domain = _region_domain(region)
+        handles = set(region["entity_handles"])
+        entities = [e for e in boundary_entities if e.dxf.handle in handles]
+        domain = _readback_domain(entities,layouts[position],region)
         lines = [LineString(domain.exterior.coords)]
         lines += [LineString(ring.coords) for ring in domain.interiors]
         lines += [LineString(coords) for coords in seams_here]
@@ -339,32 +436,19 @@ def _audit_export(check, boundary, regions, layouts, curved):
         cells = [p for p in polygons.geoms if domain.covers(p.representative_point())]
         stones = [Polygon(face["ring"]) for face in faces_here]
         covered = unary_union(stones)
-        tolerance = domain.length * CURVE_AREA_TOLERANCE if curved else 1e-5
-        gap = domain.symmetric_difference(covered).area
-        overlap = sum(piece.area for piece in stones) - covered.area
-        if not curved:
-            if not all(g.is_empty for g in (cuts, invalid)) or not dangles.is_empty:
-                raise ValueError("检测到重线、断线或未闭合区域")
-            if len(cells) != len(faces_here):
-                raise ValueError("填充区域数量与石材块数不一致")
-            if gap > tolerance:
-                raise ValueError("填充区域与原边界不一致")
-            if overlap > tolerance:
-                raise ValueError("石材块之间存在重叠")
-        else:
-            if not all(g.is_empty for g in (cuts, invalid)):
-                notes.append(f"区域 {position + 1} 的分缝网络存在切割或无效线段，请自行核对")
-            if len(cells) != len(faces_here):
-                notes.append(f"区域 {position + 1} 分缝闭合后得到 {len(cells)} 个区域，"
-                             f"与 {len(faces_here)} 块石材不一致（边界存在丁字接点），请自行核对")
-            if _total_length(dangles) > 0.05:
-                notes.append(f"区域 {position + 1} 分缝与边界有 {_total_length(dangles):.1f} mm 未闭合间隙"
-                             "（丁字接点），请自行核对")
-            if gap > tolerance:
-                notes.append(f"区域 {position + 1} 铺装与边界差值 {gap:.1f} mm²"
-                             f"（曲线离散容差 {tolerance:.1f} mm²），请自行核对")
-            if overlap > tolerance:
-                notes.append(f"区域 {position + 1} 石材重叠 {overlap:.1f} mm²，请自行核对")
+        if any(not item.is_empty for item in (cuts,invalid,dangles)):
+            raise ValueError(f"区域 {position+1} 存在重线、断线或未闭合区域")
+        if len(cells) != len(faces_here):
+            raise ValueError("填充区域数量与石材块数不一致")
+        if domain.symmetric_difference(covered).area > 1e-5:
+            raise ValueError("填充区域与原边界不一致")
+        if abs(sum(piece.area for piece in stones)-covered.area) > 1e-5:
+            raise ValueError("石材块之间存在重叠")
+        cell_index = STRtree(cells)
+        for piece in stones:
+            matches = cell_index.query(piece.representative_point(), predicate="within")
+            if len(matches)!=1 or piece.symmetric_difference(cells[matches[0]]).area > 1e-5:
+                raise ValueError("分缝与石材实际轮廓不一致")
         tree = STRtree(stones)
         for number, face in enumerate(faces_here):
             label = labels[index]

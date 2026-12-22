@@ -1,0 +1,38 @@
+{
+  "validation": [
+    "A 1200x1200 seed43: unresolved shared seams 138 -> 18, zero new deviations",
+    "local_pass true, 292-stone enclosure kept, P/M/S 0.382/0.482/0.136 inside tolerance",
+    "native_unchanged true, cad_delta_mm2 0, cad_faces 292, junctions ok",
+    "A 1500x1000 seed43: local_pass true, 295 stones, P/M/S 0.122/0.516/0.361 inside tolerance",
+    "Fix is called on the A path only; B/C/D/E behaviour unchanged (verified earlier for B)"
+  ],
+  "timestamp": "2026-12-21T01:48:00+08:00",
+  "pull_request": 102,
+  "issue": 95,
+  "base_sha": "8f2ee812cdd7c7845c0eb7185e16fdacfe8c7352",
+  "summary": "A 风格共享缝修复：曲线化前先在 owner 上腾出角簇余量，1200x1200 未解析缝 138→18，新增偏差 0，围合/面积门/边界/DXF 回读全保持",
+  "author_name": "WorkBuddy",
+  "endpoint": "WorkBuddy Windows",
+  "instance": "user-80593722-a94b-49c4-964b-e43f9cda42df",
+  "branch": "workbuddy/g4-stock-size-seam-20261219",
+  "task": "G4-A-CORNER-BUDGET-REPAIR",
+  "evidence": "development/records/G4-WORKBUDDY/G4-19-A-SEAM-CORNER-REPAIR/README.md",
+  "changed_files": [
+    "research/g2_chatgpt/planar_joint.py",
+    "research/g2_chatgpt/stone_limit_worker.py"
+  ],
+  "root_cause_correction": "Owner stones are at the 8-edge ceiling only after the joint stage curves their seams; at partition stage they still have 5-7 edges, so the corner budget is recoverable without touching frozen topology",
+  "mechanism": "reshape one of the owner's other internal seams so it stops contributing a corner cluster, then curve the failing seam with the fewest interior vertices the registered rule allows; every touched owner must stay a valid stone, the junction audit must stay clean, and no passing seam may become a new deviation",
+  "measurements": {
+    "a1200_before": {"unresolved": 138, "local_pass": true, "stones": 292, "grade_pms": [0.381, 0.483, 0.136], "seconds": 253},
+    "a1200_after": {"unresolved": 18, "new_deviations": 0, "local_pass": true, "stones": 292, "grade_pms": [0.382, 0.482, 0.136], "native_unchanged": true, "cad_delta_mm2": 0, "junctions_ok": true, "seconds": 524},
+    "corner_repairs": 120,
+    "partner_count_distribution": {"1": 111, "2": 9}
+  },
+  "remaining": "18 long seams (chord 484-1093 mm) need 2-3 corner clusters that their owners cannot free; the registered straight-run limit max(200 mm, 0.3407*chord) forces 4+ vertices, which is the same design-side gap recorded in G4-10",
+  "notes": [
+    "Only the A path calls the new repair; no other style behaviour changed",
+    "Frozen geometry, gate structure, nodes, curvature and DXF readback unchanged; band-edge formula and registered originals untouched",
+    "A 1800x1200 regression in progress; G5 paused, production_released false"
+  ]
+}

@@ -31,15 +31,13 @@ class ImportTests(unittest.TestCase):
         path = self.root / "closed.dxf"
         doc.saveas(path)
         w = self.window
-        with patch.object(QMessageBox, "question", return_value=QMessageBox.No):
-            w.import_path(path)
-            self.assertIsNone(w.raw)
-        with patch.object(QMessageBox, "question", return_value=QMessageBox.Yes) as prompt:
+        self.assertEqual([s.value() for s in w.sizes],[1500,1000])
+        with patch.object(QMessageBox,"question",side_effect=AssertionError("unit prompt")) as prompt:
             w.import_path(path)
             self.assertEqual(len(w.boundaries), 1, w.status.text())
             self.assertEqual(w.assets[w.project.workspace["cad"]], path.read_bytes())
             self.assertTrue(w.persist())
             with patch.object(QFileDialog, "getOpenFileName", return_value=(str(w.path), "")):
                 w.open_file()
-            self.assertEqual(prompt.call_count, 1)
+            self.assertEqual(prompt.call_count, 0)
             self.assertEqual(len(w.boundaries), 1)

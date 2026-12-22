@@ -1,0 +1,43 @@
+{
+  "validation": [
+    "B 900x600 seed 43: 15 violations -> 0, local_pass=true, P/M/S area shares in tolerance",
+    "B 900x600 DXF readback: cad_faces=934, cad_delta_mm2=0, cad_fragments=0, native_unchanged=true, junctions.ok=true",
+    "B 1500x1000 seed 43 and B 1200x1200 seed 44 both pass with no regression",
+    "Frozen geometry, gates, nodes, curvature, exact stock fit and DXF readback unchanged; only G2 layout weight added"
+  ],
+  "timestamp": "2026-12-20T23:56:45+08:00",
+  "pull_request": 102,
+  "issue": 95,
+  "base_sha": "b0da2862b8ee6934792a3a24a20500a21600c30e",
+  "summary": "修复 B 900x600 最小有效宽：布局 solve 仅对 B 提高 thin 约束权重，seed 43 由 15 处违规修到 0，P/M/S 与围合回读全过门",
+  "author_name": "WorkBuddy",
+  "endpoint": "WorkBuddy Windows",
+  "instance": "user-80593722-a94b-49c4-964b-e43f9cda42df",
+  "branch": "workbuddy/g4-stock-size-seam-20261219",
+  "task": "G4-B900-WIDTH-FIX",
+  "evidence": "development/records/G4-WORKBUDDY/G4-16-B900x600-WIDTH-FIX/README.md",
+  "changed_files": [
+    "research/g2_chatgpt/planar_speed.py",
+    "research/g2_chatgpt/reference_partition.py"
+  ],
+  "root_cause": "effective_width=area/major; B 900x600 S cells too small; layout thin term (weight 25) too weak to hold width gate against clearance/aspect/target terms",
+  "fix": "thin_weight optional in planar_speed.optimize (default None->25 keeps frozen objective); reference_partition passes 100 for style B",
+  "experiments": [
+    "target floor 42000/48000 mm2: 15->12, insufficient",
+    "area_weight 0.5/1.0: 17 violations, rejected",
+    "post-hoc merge: 7/16 feasible, rejected",
+    "joint width score weight 20: no change, rejected",
+    "layout thin_weight 100: 15->0, adopted"
+  ],
+  "verification": {
+    "engine": "planar_worker.generate (real app entry, trial Python 3.12.10 shapely 2.1.2)",
+    "b900_seed43": "pass, 0 violations, grade P/M/S 0.316/0.541/0.143, 66s",
+    "b1500_seed43": "pass, 0 violations, grade P/M/S 0.352/0.503/0.145",
+    "b1200_seed44": "pass via seed recovery (seed43 has 2 large-stock fit failures, same at thin_weight 25, not a regression)"
+  },
+  "notes": [
+    "Trial package not rebuilt; G5 remains paused",
+    "A-style residual seams and stock utilization comparison are separate tasks, not touched here",
+    "Diagnostic/replay scripts _run_b900.py, _run_case2.py, _diag_*.py saved under research/g2_chatgpt for reproducibility"
+  ]
+}

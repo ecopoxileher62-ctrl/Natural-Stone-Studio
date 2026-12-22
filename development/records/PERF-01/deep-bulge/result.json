@@ -1,0 +1,31 @@
+{
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "cpu": "Intel64 Family 6 Model 165 Stepping 5, GenuineIntel",
+  "packages": {
+    "numpy": "2.2.6",
+    "shapely": "2.1.2",
+    "scipy": "1.15.3",
+    "ezdxf": "1.4.5",
+    "PySide6": "6.12.1"
+  },
+  "input_sha256": "b32bcf447b31c89d9712c3dbb7f4492245cae195c39911d91db94163d3067b61",
+  "startup": 0.8490431999998691,
+  "setup": 0.5833951999993587,
+  "click_to_render": 5.955257800000254,
+  "status": "已生成，存在 1 处未解析共享缝。仍可导出 DXF，请自行确认是否采用。",
+  "summary": "39 块  ·  分缝偏差 1  ·  二维试用，未作施工放行  ·  首处局部坐标 (2316, 2091) mm，可导出，请自行确认",
+  "success": true,
+  "export": {
+    "faces": 39,
+    "seams": 93,
+    "deviations": 1,
+    "curved_boundary": true,
+    "warnings": [
+      "当前版本有 1 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序",
+      "区域 1 分缝闭合后得到 35 个区域，与 39 块石材不一致（边界存在丁字接点），请自行核对",
+      "区域 1 分缝与边界有 1304.3 mm 未闭合间隙（丁字接点），请自行核对"
+    ]
+  },
+  "export_seconds": 0.11616339999818592
+}

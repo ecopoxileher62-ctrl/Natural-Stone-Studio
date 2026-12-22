@@ -26,6 +26,7 @@ from ..services.generation import RealDiagnosticEngine
 from .generation_page import GenerationPage
 from ..domain.project import Project
 from ..services import project_store
+from .fabrication_page import DetailPage, StatisticsPage
 from .pages import CadPage, FuturePage, OverviewPage, StockPage, StylePage
 
 DARK = "#0D1117"
@@ -88,8 +89,8 @@ class MainWindow(QMainWindow):
             ("04  生成工作区 · A3", self.generation),
             ("05  质量检查 · A4", FuturePage(self, "A4 质量检查与人工编辑")),
             ("06  人工编辑 · A4", FuturePage(self, "A4 质量检查与人工编辑")),
-            ("07  编号与大样 · A5", FuturePage(self, "A5 施工图与工程交付")),
-            ("08  统计与导出 · A5", FuturePage(self, "A5 施工图与工程交付")),
+            ("07  编号与大样 · A5", DetailPage(self)),
+            ("08  统计与导出 · A5", StatisticsPage(self)),
             ("09  集成交付 · A6", FuturePage(self, "A6 完整集成")),
         ]
         for label, page in self.pages_list:

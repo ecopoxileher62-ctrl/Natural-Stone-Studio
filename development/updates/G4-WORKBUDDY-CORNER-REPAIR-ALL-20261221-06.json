@@ -1,0 +1,46 @@
+{
+  "validation": [
+    "A 1200x1200 seed43: unresolved shared seams 138 -> 18, zero new deviations",
+    "B 900x600: 10 -> 2; B 1500x1000: 145 -> 28; B 1200x1200: 142 -> 31",
+    "C 900x600: 54 -> 2",
+    "All runs keep local_pass, the stone count, P/M/S inside tolerance, native_unchanged, cad_delta 0 and a clean junction audit",
+    "thin_weight swept 85/90/95/100 on B 900x600 seed43: 90 passes with the best distribution"
+  ],
+  "timestamp": "2026-12-21T03:20:00+08:00",
+  "pull_request": 102,
+  "issue": 95,
+  "base_sha": "3f8deb7e566ea2e6066b906fd96a27063a55776c",
+  "summary": "腾角簇修复扩展到全部风格：A 138→18、B900 10→2、B1500 145→28、B1200 142→31、C900 54→2；B 的 thin_weight 定为 90（分布更接近登记目标且一次过门）",
+  "author_name": "WorkBuddy",
+  "endpoint": "WorkBuddy Windows",
+  "instance": "user-80593722-a94b-49c4-964b-e43f9cda42df",
+  "branch": "workbuddy/g4-stock-size-seam-20261219",
+  "task": "G4-CORNER-REPAIR-ALL-STYLES",
+  "evidence": "development/records/G4-WORKBUDDY/G4-19-A-SEAM-CORNER-REPAIR/README.md",
+  "changed_files": [
+    "research/g2_chatgpt/planar_joint.py",
+    "research/g2_chatgpt/stone_limit_worker.py",
+    "research/g2_chatgpt/reference_partition.py"
+  ],
+  "mechanism": "Before curving a failing seam, free a corner cluster on its owners by reshaping one of the owner's other internal seams; then curve the seam with the fewest interior vertices the registered rule allows. Every touched owner must stay a valid stone, the junction audit must stay clean, and a passing seam may never become a new deviation.",
+  "measurements": {
+    "A1200x1200": {"before": 138, "after": 18, "new_deviations": 0, "grade_pms": [0.382, 0.482, 0.136]},
+    "B900x600": {"before": 10, "after": 2, "grade_pms": [0.319, 0.528, 0.153]},
+    "B1500x1000": {"before": 145, "after": 28, "grade_pms": [0.362, 0.494, 0.144]},
+    "B1200x1200": {"before": 142, "after": 31, "grade_pms": [0.353, 0.485, 0.162]},
+    "C900x600": {"before": 54, "after": 2, "grade_pms": [0.361, 0.498, 0.140]}
+  },
+  "thin_weight_sweep": {
+    "85": {"violations": 1, "mae": 0.2429},
+    "90": {"violations": 0, "mae": 0.2360, "chosen": true},
+    "95": {"violations": 2, "mae": 0.2424},
+    "100": {"violations": 0, "mae": 0.2660},
+    "note": "seed44 at 90 leaves 1 violation, at 100 leaves 3; seed43 (the registered seed) passes for both"
+  },
+  "cost": "Repair search adds generation time (A 1200x1200 253 s -> 437 s, B 1200x1200 ~768 s). Reduced with layered partner search and by checking only the touched seams for new deviations.",
+  "notes": [
+    "Only the G2 seam-repair layer changed; frozen geometry, gate structure, nodes, curvature, DXF readback, band-edge formula and registered originals untouched",
+    "Full 15-case matrix regression in progress",
+    "G5 paused; production_released false"
+  ]
+}

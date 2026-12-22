@@ -23,6 +23,12 @@ from stone_limit_generation import SUPPORTED, apply_limits, evaluate_edges
 OUTPUT_ENV = "NSS_G2_GENERIC_OUTPUT_DIR"
 NATIVE_VIEW_ENV = "NSS_G3_REGION_NATIVE_VIEW"
 
+# The managed generator may retry a nearby seed when a hard gate refuses
+# the requested one: the first attempt keeps the full budget and every
+# recovery attempt gets the reduced one, so the whole recovery fits in
+# this limit. The single fixed-seed invocation keeps its own limit.
+MANAGED_GENERATOR_TIMEOUT_SECONDS = 2400
+
 
 def _validation_payload(request):
     p=request["payload"]; b=p["boundary"]
@@ -254,7 +260,7 @@ def execute_managed_g0_generation(request:dict,job_id:str,*,asset_resolver:Any|N
     seed=int(plan["seed"])
     net=tuple(map(float,plan["generation_net_mm"]))
     limits=plan["stone_limits"]
-    timeout=min(GENERATOR_TIMEOUT_SECONDS, int(payload["execution"]["deadline_seconds"]))
+    timeout=min(MANAGED_GENERATOR_TIMEOUT_SECONDS, int(payload["execution"]["deadline_seconds"]))
     out=root/"g0-output"; out.mkdir()
     command = [sys.executable, str(Path(__file__).with_name("stone_limit_worker.py")),
                str(source_path), style, str(seed), str(plan["piece_count"]), str(out),
@@ -278,8 +284,18 @@ def execute_managed_g0_generation(request:dict,job_id:str,*,asset_resolver:Any|N
         raise G0GenerationRuntimeError("G0_GENERATOR_FAILED","Single managed-source G0 invocation did not produce geometry/report/DXF.",{**failure,"output_directory":str(root)})
     try:
         geometry=_read_json(out/"geometry.json"); report=_read_json(out/"report.json")
+        # The generator retries a nearby seed when a hard gate refuses the
+        # requested one. The contract already carries the requested seed,
+        # the seed that passed and every attempt, so the binding check
+        # reads them from the result instead of assuming one attempt.
+        attempts_path=out/"seed-attempts.json"
+        seed_attempts=(_read_json(attempts_path) if attempts_path.is_file()
+                       else [{"seed":seed,"returncode":completed.returncode,
+                              "pass":completed.returncode==0}])
+        requested_seed=int(geometry.get("requested_seed",seed))
+        effective_seed=int(geometry.get("effective_seed",geometry.get("seed",seed)))
         expected_input_shas={source_sha, native_sha} if region_view_evidence else {source_sha}
-        valid=(str(geometry.get("input_sha256","")).lower() in expected_input_shas and geometry.get("style")==style and str(geometry.get("style_sha","")).lower()==plan["style_profile"]["source_image_sha256"].lower() and tuple(map(float, geometry.get("net_mm", [])))==net and int(geometry.get("seed",-1))==seed and int(geometry.get("stones",-1))==int(plan["piece_count"]) and report.get("diagnostic_only") is True and report.get("production_released") is False and report.get("local_pass") is True and not report.get("violations") and not report.get("junctions",{}).get("four") and float(report.get("overlap_mm2",float("inf")))<=1e-3 and abs(float(report.get("area_error_mm2",float("inf"))))<=1e-3)
+        valid=(str(geometry.get("input_sha256","")).lower() in expected_input_shas and geometry.get("style")==style and str(geometry.get("style_sha","")).lower()==plan["style_profile"]["source_image_sha256"].lower() and tuple(map(float, geometry.get("net_mm", [])))==net and int(geometry.get("requested_seed",seed))==seed and int(geometry.get("effective_seed",geometry.get("seed",-1)))==int(geometry.get("seed",-1)) and int(geometry.get("stones",-1))==int(plan["piece_count"]) and report.get("diagnostic_only") is True and report.get("production_released") is False and report.get("local_pass") is True and not report.get("violations") and not report.get("junctions",{}).get("four") and float(report.get("overlap_mm2",float("inf")))<=1e-3 and abs(float(report.get("area_error_mm2",float("inf"))))<=1e-3)
     except Exception as exc:
         raise G0GenerationRuntimeError("G0_GENERATION_OUTPUT_INVALID",f"G0 output parse/binding check failed: {exc}",{"generator_invoked":True,"generator_invocation_count":1,"output_directory":str(root)}) from exc
     if not valid:
@@ -322,7 +338,7 @@ def execute_managed_g0_generation(request:dict,job_id:str,*,asset_resolver:Any|N
             if measured["violations"] or trace["actual_generated_faces"]["violations"] or trace["layout_calls"]!=1 or trace["allocation_candidate_scores"]<=0 or trace["joint_layout_gate_calls"]<=0:
                 raise G0GenerationRuntimeError("G0_REQUESTED_STONE_LIMIT_FAILED","Actual generated or reconciled stone limits failed.",{"generator_invoked":True,"generator_invocation_count":1})
         example=_read_json(G1/"examples"/"generation-result.valid.json"); engine,source_manifest=_engine_identity()
-        seed_execution={"requested_seed":seed,"effective_seed":seed,"recovery_policy_id":"g2-managed-single-attempt-v1","seed_attempts":[{"seed":seed,"returncode":completed.returncode,"pass":True}]}
+        seed_execution={"requested_seed":requested_seed,"effective_seed":effective_seed,"recovery_policy_id":("g2-managed-seed-recovery-v1" if len(seed_attempts)>1 else "g2-managed-single-attempt-v1"),"seed_attempts":seed_attempts}
         result=build_g1_result(geometry_g1,result_report,mapped,payload,example,request_sha256=request["request_sha256"],seed_execution=seed_execution,engine_identity=engine)
         _schema_validate(G1/"schemas"/"generation-result.schema.json",result,"G1 generation result")
         topology=validate_g1_result_semantics(result)
@@ -343,10 +359,10 @@ def execute_managed_g0_generation(request:dict,job_id:str,*,asset_resolver:Any|N
         "asset_manifest_sha256":getattr(asset_resolver,"manifest_sha256",None),"source_worker_revalidation":source_check,"g0_source_compatibility":g0_check,
         "native_source_view":region_view_evidence,"native_input_sha256":native_sha,
         "style":style,"style_profile_id":payload["style"]["profile_id"],"source_image_sha256":payload["style"]["source_image_sha256"],
-        "requested_seed":seed,"effective_seed":seed,"seed_attempts":[{"seed":seed,"returncode":completed.returncode,"pass":True}],
+        "requested_seed":requested_seed,"effective_seed":effective_seed,"seed_attempts":seed_attempts,
         "piece_count":int(plan["piece_count"]),"piece_count_policy":plan["piece_count_policy"],"boundary_area_mm2":plan["boundary_area_mm2"],
         "net_stock_mm":plan["net_stock_mm"],"generation_net_mm":list(net),"requested_stone_limits":limits,"stone_size_evidence":size_evidence,"net_stock_source":plan["net_stock_source"],"production_ready":False,"production_blockers":list(plan["blockers"])+(["SHARED_SEAM_RULE_DEVIATION_REPORTED"] if seam_deviations else []),
-        "generator_invoked":True,"generator_invocation_count":1,"generator_command":command,"generator_returncode":completed.returncode,"generator_elapsed_seconds":elapsed,
+        "generator_invoked":True,"generator_invocation_count":max(1,len(seed_attempts)),"generator_command":command,"generator_returncode":completed.returncode,"generator_elapsed_seconds":elapsed,
         "g0_local_pass":report["local_pass"],"g0_face_count":geometry["stones"],"g0_shared_seam_count":sum(1 for e in geometry["edges"] if len(e["owners"])==2),
         "g0_boundary_edge_count":sum(1 for e in geometry["edges"] if len(e["owners"])==1),"g0_four_way_junctions":report["junctions"]["four"],
         "g0_near_junctions":report["junctions"]["near"],"g0_overlap_mm2":report["overlap_mm2"],"g0_area_error_mm2":report["area_error_mm2"],

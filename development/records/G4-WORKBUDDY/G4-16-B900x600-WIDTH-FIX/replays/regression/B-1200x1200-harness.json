@@ -1,0 +1,71 @@
+{
+  "label": "reg2-1200-rec",
+  "style": "B",
+  "stock": [
+    1200.0,
+    1200.0
+  ],
+  "seed": 43,
+  "ok": true,
+  "error": "",
+  "seconds": 376.0,
+  "local_pass": false,
+  "violations": [
+    {
+      "id": 31,
+      "center": [
+        594.3339996306358,
+        6704.630523800596
+      ],
+      "edges": [
+        7,
+        7
+      ],
+      "width": 618.2939984749595,
+      "aspect": 1.9579812136603871,
+      "stock": false
+    },
+    {
+      "id": 154,
+      "center": [
+        678.0842005030927,
+        6059.6230107473975
+      ],
+      "edges": [
+        8,
+        8
+      ],
+      "width": 624.3153912375465,
+      "aspect": 2.0469994204262454,
+      "stock": false
+    }
+  ],
+  "grade_area": {
+    "Grade.M": 0.48842707989334067,
+    "Grade.P": 0.34943715063906855,
+    "Grade.S": 0.16213576946759053
+  },
+  "grade_distribution": {
+    "area_share": {
+      "P": 0.34943715063906855,
+      "M": 0.48842707989334067,
+      "S": 0.16213576946759053
+    },
+    "outside": [],
+    "complete": true,
+    "passed": true,
+    "target_area_share": {
+      "P": 0.3521,
+      "M": 0.4985,
+      "S": 0.1495
+    },
+    "area_share_delta": {
+      "P": -0.002662849360931474,
+      "M": -0.010072920106659333,
+      "S": 0.01263576946759054
+    }
+  },
+  "native_unchanged": true,
+  "cad_delta_mm2": 0.0,
+  "piece_count": 306
+}

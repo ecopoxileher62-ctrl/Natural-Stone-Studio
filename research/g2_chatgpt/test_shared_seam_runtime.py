@@ -6,12 +6,27 @@ import sys
 import tempfile
 import unittest
 
-from shared_seam_runtime import RECORDS, audit_written
+from shared_seam_runtime import RECORDS, audit_written, coordinate, thresholds
 
 ARCHIVE = RECORDS / "G3-WORKBUDDY/G2-27-MULTI-OUTER-DIAGNOSTIC-20261217"
 
 
 class SharedSeamTests(unittest.TestCase):
+    def test_non_reference_scale_keeps_registered_gates(self):
+        import curve_trial  # Load the frozen engine and its module paths.
+        import planar_speed
+        import ring_edges
+
+        try:
+            planar_speed.set_scale_factor(0.55)
+            self.assertEqual(thresholds("B", 0.55), thresholds("B", 1.0))
+            self.assertEqual(ring_edges.WINDOW, 140.0)
+            self.assertEqual(planar_speed.default_minimum_width(), 200.0)
+            self.assertEqual(coordinate([], "B", {}, 43, (900, 600), {},
+                                        desktop=True, scale_factor=0.55), ([], []))
+        finally:
+            planar_speed.set_scale_factor(1.0)
+
     def test_old_combined_drawing_has_eight_long_runs(self):
         result = audit_written(ARCHIVE / "batch/combined-network.dxf", "A", 145)
         self.assertFalse(result["passed"])

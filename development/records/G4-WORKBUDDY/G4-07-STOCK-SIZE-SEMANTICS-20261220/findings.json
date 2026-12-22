@@ -1,0 +1,83 @@
+{
+  "what_the_user_defined": {
+    "stock_size": "荒料尺寸仅约束所选风格中最大的一块板的尺寸",
+    "chain": "最大板能加工出来 → 往下所有尺寸都能加工 → 最大板尺寸定了 → 该风格其他大小比例的砖尺寸也定了 → 按确定的尺寸去用户轮廓线生成对应尺寸对应风格的铺装",
+    "density": "随尺寸变化而变化",
+    "constraint": "风格所定义的咬合关系、凹凸关系、缝线关系必须与视觉验收通过的版本一致",
+    "rotation": "允许旋转，取荒料内最大"
+  },
+  "why_the_first_attempt_was_wrong": {
+    "mistake": "把块数冻结为 G0 密度、荒料只当上限",
+    "measured": "石板实际尺寸几乎不随荒料变（中位边 513/514/514mm），荒料利用率仅 11.0%/10.5%/7.3%",
+    "conclusion": "荒料尺寸基本失效，与施工实际不符"
+  },
+  "g0_evidence": {
+    "frozen_cases": "params = [宽, 高, 块数, 种子]，五个案例块数同为 38 而场地尺寸在变（3750x1600 / 3000x2000 / 3200x1875，面积同为 6.00 m2）",
+    "reading": "G0 把场地尺寸与块数当作两个独立参数；石板绝对尺寸 = 场地 ÷ 块数；原图无毫米标尺，绝对尺度只能由荒料确定"
+  },
+  "implementation": {
+    "module": "research/g2_chatgpt/largest_stone_scale.py",
+    "method": "从登记原图提取最大板真实轮廓（凸包），用引擎自己的连续全角度精确拟合 exact_stock_fit 二分搜索荒料内最大缩放",
+    "benefit": "允许旋转后尺寸显著变大：D 风格 1500x1000 从 1050mm 提升到 1311mm（其最大板接近正方，旋转后更省料）；C 风格 1500x1000 从 1500x855 提升到 1500x1000",
+    "note": "密度回到随荒料变（plan_scale 不传 piece_count 时用 ceil(area/unit^2)）"
+  },
+  "measured_style_A_120m2_seed43": {
+    "1200x1200": {
+      "pieces": 371,
+      "cv": 0.4321,
+      "sml": [
+        131,
+        142,
+        98
+      ],
+      "peak_mm": [
+        1200,
+        1200
+      ],
+      "angle_deg": 34,
+      "deviations": 119,
+      "seam_len_mm": 370
+    },
+    "1500x1000": {
+      "pieces": 295,
+      "cv": 0.4325,
+      "sml": [
+        103,
+        118,
+        74
+      ],
+      "peak_mm": [
+        1346,
+        1000
+      ],
+      "angle_deg": 0,
+      "deviations": 157,
+      "seam_len_mm": 418
+    },
+    "1800x1200": {
+      "pieces": 205,
+      "cv": 0.446,
+      "sml": [
+        71,
+        78,
+        56
+      ],
+      "peak_mm": [
+        1615,
+        1200
+      ],
+      "angle_deg": 2,
+      "deviations": 208,
+      "seam_len_mm": 506
+    },
+    "g0_cv": 0.423,
+    "reading": "密度随荒料变、峰值板随荒料变大、大中小比例稳定、CV 接近 G0；但分缝偏差随缝变长而升高（11.4% → 19.1% → 37.3%），全部仍是 LONG_STRAIGHT_RUN"
+  },
+  "seam_refusal_root_cause": {
+    "how_found": "NSS_SEAM_TRACE 记录每次候选被拒的 owner 具体违规项（32728 次）",
+    "finding": "100% 是 hard:corners=N:edges=N（N=9 或 10），不是尺寸超限",
+    "mechanism": "hard = not(grade.valid and 5<=effective_edge_count<=8 and 5<=count(face)<=8)。改缝后转角不再在 140mm 窗口内合并，语义边数从合法值虚增到 9~10，超出上限 8",
+    "measured": "全场几何边组数合法（198 块 8 边 / 6 块 7 边 / 1 块 5 边）",
+    "next_step": "定向搜索：候选必须在保持两侧 owner 的语义边数 5~8 的前提下满足曲率门，而不是固定候选表"
+  }
+}

@@ -247,7 +247,7 @@ def build(output: Path, base_python: Path, venv: Path) -> dict:
             "bytes": sum(item["bytes"] for item in manifest)}
 
 
-USAGE = """Natural Stone Studio 0.2.2  ·  Windows 二维设计试用版
+USAGE = """Natural Stone Studio 0.3.1  ·  Windows 二维设计试用版
 解压整个文件夹，双击「启动软件.vbs」。如有问题，用「启动软件_带控制台.bat」查看运行日志。
 拖入毫米 DXF，或导入 repo/application/fixtures/two_small_regions.dxf。
 样例选 A，输入 1170 和 570 mm，密拼 0 mm，点击生成铺装。项目实际尺寸请按工程输入。
@@ -255,7 +255,8 @@ USAGE = """Natural Stone Studio 0.2.2  ·  Windows 二维设计试用版
 保存项目可指定位置，首次自动保存位置在文档/Natural Stone Studio/项目 ID 下。
 导出铺装平面图 DXF 使用所选版本和全部区域，显示开关仅影响预览。
 导出支持曲线边界（圆弧、凸度多段线、圆、样条）与孔洞，边界按原图几何输出。
-存在未解析共享缝时导出会先提示，由你决定是否导出。
+存在未解析共享缝时导出会先提示，输出仅供二维试用，不作施工依据。
+五风格视觉复核版。旧项目保留历史布局，请重新生成。120㎡ 测试仍有分缝偏差，B 风格 112 处。
 自定义图可随项目保存，尚未支持生成。仅密拼，尺度及风格保持暂不可调。
 复杂边界、大场地可能失败。二维尺寸检查不代表三维加工、排样、正式施工放行。
 """

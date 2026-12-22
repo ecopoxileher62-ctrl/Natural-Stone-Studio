@@ -89,6 +89,33 @@ def evaluate_edges(edges, n, limits, net):
             "maximum_aspect_ratio": max(m["aspect_ratio"] for m in faces)}
 
 
+def evaluate_owners(edges, owners, limits, net):
+    """The requested-limit violations of the given owners only.
+
+    This is the same measurement as :func:`evaluate_edges`, restricted to
+    the listed owners. A contact slide changes only the edges of the moved
+    contact, so only those owners can change their requested-limit
+    verdict; the rest keep the result of the previous full measurement.
+    """
+    from shapely.geometry import LineString
+    import regions
+    wanted = set(owners)
+    links = defaultdict(list)
+    for edge in edges:
+        line = LineString(edge["points"])
+        for owner in edge["owners"]:
+            if owner in wanted:
+                links[owner].append(line)
+    violations = []
+    for i in sorted(wanted):
+        state = regions.stone(links[i])
+        row = polygon_metrics(state["face"], state["measure"], limits, net,
+                              regions.exact_stock_fit)
+        if row["violations"]:
+            violations.append(dict(face_index=i, **row))
+    return violations
+
+
 def candidate_penalty(lines, limits, net, *, grader, stock_fit):
     """Score both owners via the original allocation/reselection call sites."""
     from shapely.ops import polygonize_full
@@ -98,6 +125,12 @@ def candidate_penalty(lines, limits, net, *, grader, stock_fit):
     face = polygons.geoms[0]
     if not face.is_valid or face.interiors:
         return 1e7
+    if limits.keys() <= {"maximum_length_mm", "maximum_width_mm"}:
+        # A strict axis-aligned fit witnesses zero penalty. All other
+        # orientations still go through the continuous solver.
+        x, y, u, v = face.bounds
+        if max(u-x, v-y) < net[0]-1e-6 and min(u-x, v-y) < net[1]-1e-6:
+            return 0.
     m = grader.classify("g2-size-candidate", face).measure
     area_cap = limits.get("maximum_area_mm2", math.inf)
     min_width = limits.get("minimum_effective_width_mm", 0)

@@ -1,3 +1,33 @@
+2026-12-19 Codex 按用户要求停止写入并交接 WorkBuddy。G5 暂停，优先荒料极限尺度、大小比例、B 生成和接缝控制。未发布新版。详见 [WorkBuddy 接手提示词](development/records/G4-CODEX/STYLE-B-1219/WORKBUDDY.md) 和 PR #100。
+
+2026-12-20 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · G4-15、#95、草稿 PR #102。A 分缝偏差 157→138，DXF 与面积验收通过。BCDE 三荒料实测 11 组围合及面积通过，B 900×600 几何门失败，G5 暂停。[复现与交接](development/records/G4-CODEX/G4-15/HANDOFF.md)。
+
+2026-12-20 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · G4-13、#95、草稿 PR #102。B 两种荒料实测减少 3/2 处分缝偏差，曲线孔洞 DXF 围合通过，ABCDE 三荒料诊断矩阵已留证；尚有质量失败。G5 暂停。[本轮交接](development/records/G4-CODEX/G4-13/HANDOFF.md)。
+
+2026-12-20 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · G4-12、#95 / 草稿 PR #102，基线 11f1ace。恢复固定质量门，P/M/S 用最终面积验收。B 120㎡已完成生成和诊断 DXF 回读，仍有共享缝偏差。跨荒料矩阵待补齐，G5 暂停。[本轮交接及证据](development/records/G4-CODEX/REVIEW102/HANDOFF.md)。
+
+2026-12-19 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · G4 五风格比例与方向修复 · #95、#74、PR #100。分支 codex/g4-style-1219，基线 WorkBuddy 0bd914b，试用源码 d1695c5，已发布 [v0.3.1-trial](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/releases/tag/v0.3.1-trial)。[实测与失败记录](development/records/G4-CODEX/STYLE-1219/README.md) · [原图和工作台对照](development/records/G4-CODEX/STYLE-1219/COMPARE.md)。五风格各自完成 120㎡ 与南京第 9 区生成和 DXF 回读。面积分布更接近 G0，仍有分缝偏差，10 秒、视觉及施工未放行。技术自复核，未合入主干，原 #96 与 WorkBuddy 分支未改。Codex 完成本轮后停止源码写入，下一端核对 #95 和 PR #100 最新提交后登记单写，先检查 final/B 下 layout.json 中 112 处偏差的直段长度与两侧有效边。
+
+## PERF-01 · 深度优化与曲线导出
+
+2026-12-18 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · #95 Draft PR #96 chatgpt/perf01-baseline-instrumentation。用户指定交接 WorkBuddy。Codex 停止开发并释放专项源码写入权，WorkBuddy 为下一位唯一写入人，待登记。基线 cff789a，未发布检查点。先读 development/records/PERF-01/WORKBUDDY.md 和 field-handoff.json，先复现南京 4、6 区，再按 G3、G4、G5、G6 顺序推进。 证据 development/records/PERF-01。已交接，未作施工放行。
+
+## PERF-01 · 深度优化与曲线导出
+
+2026-12-18 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · #95 Draft PR #96 chatgpt/perf01-baseline-instrumentation。源码 51e794f 已通过 CI 50242443085。Release v0.2.4-perf01-51e794f，远端 SHA-256 已核对。120㎡ 三次中位 32.77 秒，独立包 32.86 秒，未达 10 秒。已验证 WorkBuddy 曲线导出及真实样板，凸度和孔洞仍有围合警告。下一步先读 DEEP.md，分析 52128 次候选评分的几何计算与传输。 证据 development/records/PERF-01。Codex 保留本专项写入权，未作施工放行。
+
+## PERF-01 · 深度优化与曲线导出
+
+2026-12-18 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · #95 Draft PR #96 chatgpt/perf01-baseline-instrumentation。基线 d1afff3，已包含 WorkBuddy 0.2.2 #98。复用候选测量、并行原缝及石材检查、按双方依赖调度。A43 120㎡ deep3 首测 32.67 秒，输出与原版字节相同。下一步复测并验证新包弧线、凸度和孔洞导出。 证据 development/records/PERF-01。Codex 保留本专项写入权，未作施工放行。
+
+## PERF-01 · Windows 实测与试用包
+
+Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · 2026-12-18 · #95 Draft PR #96 chatgpt/perf01-baseline-instrumentation，源码 878d351，Release v0.2.3-perf01-878d351。120㎡ A43 原版 685.71 秒，三次中位 64.74 秒，发布包 67.69 秒，输出逐块相同，7 处原有偏差。10 秒和施工放行未通过。测试、失败与下载清单见 development/records/PERF-01/WINDOWS.md。首轮 CI 因测试进程复用失败，已隔离。下一步先核对 #96 最新检查，再分析分缝评分与共享缝协调。Codex 保留专项写入权，未并入 main。
+
+## PERF-01 · #95 PR #96
+
+2026-12-18 Codex Desktop Windows · Codex 01a28436-2ed9-7bc3-9884-557d52154e99 · #95 PR #96 chatgpt/perf01-baseline-instrumentation 基于 1744c17 + main 258da1a。恢复冻结文件，保留完整移动与质量检查，接入空间索引、分缝并行、可取消进度。120㎡ A43 首轮 68.51s，第二轮首测 59.76s，7 处偏差，原版仍在运行，尚未放行。证据 development/records/PERF-01。Codex 持有本专项写入权，下一步比较 base 和 r1 至 r3。
+
 ## 2026-12-18 · #97 曲线边界导出（UI-04）· 第二批：发布与合并
 
 WorkBuddy / WorkBuddy Desktop Windows / aac542ab-cc37-4213-a54c-37893209dd12，分支 workbuddy/fix-curved-export-20261218-release，基线 73fd272。**PR #98 已合并到 main（merge commit 73fd272），governance 检查通过。** Release `v0.2.2-trial` 已发布：完整包 `Natural-Stone-Studio-0.2.2-trial.zip`（212462475 字节，SHA-256 efcf0e30f0c713d0d33de6ece5ef4c34db8608780155b6111b874c86d11dd03b）与补丁 `UI04-curved-export-patch.zip`（14432 字节，SHA-256 e5bf57ba4cad62cdc050d21f7956f032ec05a9f7d87d4d96caaa3cd12386a8e6），两件均已从远端重新下载并核对哈希一致；标签已指向合并提交。**下一步：用户实机重试该图纸的导出**；丁字接点提醒来自冻结引擎缝网拓扑，只如实报告未改引擎。
@@ -41,9 +71,9 @@ Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99，分支 co
 | G1 架构与接口 | 待G0放行后建任务 | BLOCKED | 总工整体验收 |
 | G2：G0→G1 Engine Port 桥接 | #61 | PASS（技术门，2026-12-17） | 九项生产容差批准 `NSS-G2-PRECISION-APPROVED` v1.0（未放宽）；独立 120m² 基准真实运行 PASS（761面/2177缝/119.9272m²，非历史 seed23 归档）；用户声明生产参数完整性 PASS，厂家认证独立仍 NOT VERIFIED 且不作为通用软件技术放行前置。`g2_release.evaluate_release` decision=PASS、blockers=[]。G2 软件范围关闭，不新开 G2 编号、不重复样板。 |
 | G3 通用生成与几何 | #74（进行中） | IN PROGRESS | 第一版 Windows 实机试用包已交付（PR #80，Release v0.1.0-trial，资产 221358933 字节 / SHA-256 e61731b0…，远端下载校验一致并跑通八项真实自检）；多区域/多外轮廓 CAD 接入桌面区域拆分路径为 G3 后续； G2-27 多外轮廓已合并（PR #73）；G3-28 边界类别矩阵、G3-29 质量报告维度、G3-30 禁止形态族检测门已合并（PR #78）。矩阵实测：矩形/曲线/L形/U形/狭长五类在 120㎡×3 种子全通过；多凹角、树池孔洞、极端长宽比三类为真实引擎边界，失败证据与坐标已保留，交核心负责人裁定。G3 整门仍 NOT VERIFIED。 |
-| G4 五图独立视觉 | #74（进行中） | IN PROGRESS | G4-01 五风格 120㎡ 正式样板已真实执行：A PASS（登记自已验收 basemark）、C PASS（860 块）、B/D 因 9 边石块 FAIL、E 因 3 处 near 四岔 + 16 处缝交叉 FAIL；已产出全图、局部细节与登记原图等比例对照，等待用户逐风格视觉判定。B/D 的 9 边已定位为真实几何不可行（非预算、非引擎 bug），交核心裁定。 |
-| G5 加工与施工图 | 待G4放行 | BLOCKED | 单块/批量加工、编号大样DXF统计一致 |
-| G6 完整软件发布 | 待G5放行 | BLOCKED | 整体验收及用户发布批准 |
+| G4 五图独立视觉 | #74（进行中） | IN PROGRESS | **用户实机反馈已修**：试用包上五风格雷同、大小均匀 —— 根因是 G4-02 的「拓扑缺陷优先排序」把整次容量求解丢掉（4/25 区丢分布）；改为尺寸优先、缺陷次序后五风格 CV 分得开，120 m² 基准面积离散 0.359→0.375（标准 0.391）。代价：未解析共享缝 15→25、部分区需更多种子尝试。 G4-01 五风格 120㎡ 正式样板已真实执行：A PASS（登记自已验收 basemark）、C PASS（860 块）、B/D 因 9 边石块 FAIL、E 因 3 处 near 四岔 + 16 处缝交叉 FAIL；已产出全图、局部细节与登记原图等比例对照，等待用户逐风格视觉判定。B/D 的 9 边已定位为真实几何不可行（非预算、非引擎 bug），交核心裁定。 |
+| G5 加工与施工图 | #95 接续 | IN PROGRESS | 编号索引 + 大样 DXF + 施工图 DXF（0A/OF/0F）+ 统计 CSV 已实现并通过测试（`tests/application/test_fabrication.py` 9 项、`test_fabrication_ui.py` 4 项）；数据源是引擎真实结果，轮廓环由缝引用重建且面积与引擎存档**逐块零差**。**未做**：荒料套裁（只做用料估算）、XLSX/PDF 导出、施工放行。 |
+| G6 完整软件发布 | #95 接续 | IN PROGRESS（技术侧完成，待用户发布批准） | Windows 试用包 **Release `v0.3.0-trial` 已发布**（212525954 字节 / SHA-256 6f9b0f05…54f0，远端重新下载核对一致，标签指向 59a28c26）；包内自带解释器实机自测八步全过。发布前修掉既有缺陷：应用项目多出的 `workspace` 字段一直被 G2 托管资产桥接拒绝，**应用侧真实生成路径此前一直打不开自己的项目包**。**仍待**：用户视觉与施工验收、正式（非试用）发布。 |
 
 #1为生成器P0主缺陷记录，#2为同一问题的中文补充，不开两条独立修复线；均在G0核验实际源码后再决定实施任务。源码导入分支6d280abe实际仅3份文档，没有应用源码。
 

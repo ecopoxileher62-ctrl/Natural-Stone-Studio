@@ -1,0 +1,138 @@
+{
+  "style": "E",
+  "status": "FAIL",
+  "params": {
+    "style": "E",
+    "seed": 23,
+    "width_mm": 17889.0,
+    "height_mm": 6708.0,
+    "stone_count_target": 700,
+    "area_m2": 119.9994,
+    "accepted_case_mm": [
+      4000,
+      1500
+    ],
+    "accepted_case_stones": 35,
+    "scale_from_accepted_case": 4.472136,
+    "invocation": "large_sample.recover(): the frozen engine's own gated seed recovery, the same entry the G0 closure used for the 120 m2 case. The offset table is frozen in the engine, every attempt is recorded, and no threshold, profile, boundary or grading rule changes.",
+    "engine": "frozen G0 five-style engine (G0-FIVE-JUNCTIONS/large_sample.py)",
+    "budget_seconds": 900.0
+  },
+  "generator_local_pass": false,
+  "generator_seconds": null,
+  "requested_seed": 23,
+  "effective_seed": 23,
+  "seed_attempts": [
+    {
+      "seed": 23,
+      "pass": false
+    },
+    {
+      "seed": 24,
+      "pass": false
+    },
+    {
+      "seed": 22,
+      "pass": false
+    },
+    {
+      "seed": 25,
+      "pass": false
+    },
+    {
+      "seed": 21,
+      "pass": false
+    },
+    {
+      "seed": 29,
+      "pass": false
+    },
+    {
+      "seed": 17,
+      "pass": false
+    },
+    {
+      "seed": 30,
+      "pass": false
+    },
+    {
+      "seed": 16,
+      "pass": false
+    },
+    {
+      "seed": 26,
+      "pass": false
+    },
+    {
+      "seed": 20,
+      "pass": false
+    },
+    {
+      "seed": 27,
+      "pass": false
+    },
+    {
+      "seed": 19,
+      "pass": false
+    },
+    {
+      "seed": 28,
+      "pass": false
+    },
+    {
+      "seed": 18,
+      "pass": false
+    }
+  ],
+  "stone_count": null,
+  "error": "AssertionError()",
+  "faces": null,
+  "unclosed": null,
+  "duplicate_mm": null,
+  "delta_mm2": null,
+  "failures": {},
+  "net_blocked": null,
+  "effective_edge_histogram": {},
+  "grade_histogram": {},
+  "dxf_audit_pass": true,
+  "dxf_audit": {
+    "path": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\wb-g4-rec-E\\style-E\\construction.dxf",
+    "units": 4,
+    "units_ok": true,
+    "layer_colours": {
+      "0A-景观主线": 4,
+      "OF-填充": 251,
+      "0F-铺装编号": 7
+    },
+    "layer_colours_ok": true,
+    "entity_counts": {
+      "0A-景观主线/LWPOLYLINE": 1,
+      "OF-填充/LWPOLYLINE": 1996,
+      "0F-铺装编号/TEXT": 700
+    },
+    "boundary_entities": 1,
+    "boundary_closed": true,
+    "seam_entities": 1996,
+    "seam_all_open": true,
+    "seam_all_single_part": true,
+    "duplicated_seams": 0,
+    "label_count": 700,
+    "labels_unique": true,
+    "faces": 724,
+    "coverage_delta_mm2": 0.0,
+    "overlap_mm2": 0.0,
+    "unclosed_mm": 0.0,
+    "dxf_audit_errors": 0,
+    "pass": true
+  },
+  "artifacts": [
+    "construction.dxf",
+    "dxf-audit.json",
+    "failure.txt",
+    "geometry.json",
+    "network.dxf",
+    "report.json",
+    "run-params.json",
+    "sample.png"
+  ]
+}

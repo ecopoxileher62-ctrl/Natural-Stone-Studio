@@ -1,0 +1,26 @@
+Traceback (most recent call last):
+  File "E:\文档\ChatGPT\碎拼软件开发\g3-83\research\g2_chatgpt\planar_worker.py", line 45, in generate
+    ok = run(folder / "source.dxf", style, candidate, plan["piece_count"],
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\文档\ChatGPT\碎拼软件开发\g3-83\research\g2_chatgpt\stone_limit_worker.py", line 188, in run
+    pool = ProcessPoolExecutor(workers, initializer=_init_score)
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\文档\ChatGPT\碎拼软件开发\g3-83\research\g2_chatgpt\stone_limit_worker.py", line 335, in _generate_with_limits
+    patch.object(joint_select, "LIMIT_GATE", limit_gate), \
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\文档\ChatGPT\碎拼软件开发\g3-83\development\records\G0-LIVE-REGION\curve_trial.py", line 180, in generate
+    pts,adj,areas,unit,route=partition(domain,n,seed,profile,start+38)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\文档\ChatGPT\碎拼软件开发\g3-83\research\g2_chatgpt\stone_limit_worker.py", line 90, in partition
+    stage("区域划分")
+               ^^^^^^^
+  File "E:\文档\ChatGPT\碎拼软件开发\g3-83\research\g2_chatgpt\reference_partition.py", line 42, in partition
+    pts, adj, target = field.layout(w, h, n, profile, np.random.default_rng(seed))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\文档\ChatGPT\碎拼软件开发\g3-83\development\records\AB-VISUAL-RESTORE\field_generator.py", line 120, in layout
+    polys,power=balance(c,power,target,size,6)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\文档\ChatGPT\碎拼软件开发\g3-83\development\records\AB-VISUAL-RESTORE\field_generator.py", line 103, in balance
+    else: raise ValueError('empty region in capacity solve')
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: empty region in capacity solve

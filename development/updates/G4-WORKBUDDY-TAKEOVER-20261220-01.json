@@ -1,0 +1,24 @@
+{
+  "validation": [
+    "PR 102 head matches handoff commit b0da2862b8ee6934792a3a24a20500a21600c30e",
+    "G4-15 HANDOFF releases source write; PROJECT-STATE single-writer",
+    "START-HERE, COST-AND-AUTONOMY, PROJECT-STATE, CURRENT-VERSION, ACCEPTANCE-LOG read"
+  ],
+  "timestamp": "2026-12-20T22:50:25+08:00",
+  "pull_request": 102,
+  "issue": 95,
+  "base_sha": "b0da2862b8ee6934792a3a24a20500a21600c30e",
+  "summary": "WorkBuddy 接手 G4，核对远端后登记单写接手，保留其他端工作",
+  "author_name": "WorkBuddy",
+  "endpoint": "WorkBuddy Windows",
+  "instance": "user-80593722-a94b-49c4-964b-e43f9cda42df",
+  "branch": "workbuddy/g4-stock-size-seam-20261219",
+  "task": "G4-TAKEOVER",
+  "evidence": "development/records/G4-WORKBUDDY/G4-16-TAKEOVER-20261220/README.md",
+  "notes": [
+    "GitHub connector read-only: issue-comment and git-tree write API both 403; re-auth does not help",
+    "Local git credential manager push works (dry-run passed); logged via local git and verified on remote",
+    "Next: B 900x600 43-report.json narrow/low-edge stones, then A residual new seams, then stock utilization",
+    "G5 paused; no trial package"
+  ]
+}
