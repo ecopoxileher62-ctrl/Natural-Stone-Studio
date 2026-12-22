@@ -29,11 +29,28 @@ def rectangle_cells(centres, power, size):
     return result
 
 
+def _style_of(profile):
+    """The registered style key of a profile, read from the frozen catalogue."""
+    import json
+    from pathlib import Path
+    catalogue = Path(__file__).resolve().parents[2] / "development/records/G0-FIVE-JUNCTIONS/profiles.json"
+    try:
+        profiles = json.loads(catalogue.read_bytes())
+    except (OSError, ValueError):
+        return None
+    digest = profile.get("sha256") if isinstance(profile, dict) else None
+    for key, value in profiles.items():
+        if isinstance(value, dict) and value.get("sha256") == digest:
+            return key
+    return None
+
+
 def partition(domain, n, seed, profile, deadline, live):
     import field_generator as field
     from field_balance import constrain
     x, y, w, h = domain.bounds
     unit = np.sqrt(domain.area/n)
+    style = _style_of(profile)
     # Only a four-segment, axis-aligned rectangle can use the G0 side locks.
     # Extra wall vertices have CAD identities even when they are collinear.
     if (x == y == 0 and not domain.interiors and len(domain.exterior.coords) == 5
@@ -52,14 +69,14 @@ def partition(domain, n, seed, profile, deadline, live):
 
         with patch.object(field, 'cells', rectangle_cells), patch.object(field, 'balance', guarded_balance):
             pts, adj, target = field.layout(w, h, n, profile, np.random.default_rng(seed))
-        pts, adj = balance_degrees(pts, adj, unit, n)
+        pts, adj = balance_degrees(pts, adj, unit, n, style)
         fitted = field.adjust(pts.copy(), adj, w, h, unit, profile)
         pts = preserve_rings(pts, fitted, adj, n)
         pts, _ = constrain(pts, adj, w, h, target, unit)
         return pts, adj, target*unit**2, unit, 'g0-rectangle'
 
     pts, adj, areas, unit, route = live(domain, n, seed, profile, deadline)
-    pts, adj = balance_degrees(pts, adj, unit, n)
+    pts, adj = balance_degrees(pts, adj, unit, n, style)
     # A relaxed partition has the right topology but its measured areas
     # are not the requested sizes. Preserve owner rank, recover G0 quantiles.
     target = np.empty(n)
@@ -72,7 +89,7 @@ def partition(domain, n, seed, profile, deadline, live):
     adjusted[fixed] = pts[fixed]
     return preserve_rings(pts, adjusted, adj, n), adj, target, unit, 'g0-'+route
 
-def balance_degrees(pts, adj, unit, n):
+def balance_degrees(pts, adj, unit, n, style=None):
     """T1 exchanges on the shared graph, before any curve is sampled.
 
     Two triple points exchange neighbours. Each exchange strictly reduces
@@ -84,7 +101,15 @@ def balance_degrees(pts, adj, unit, n):
     # At larger scales eight geometric sides leave no room for a
     # curved seam's additional effective corner. Prefer seven where
     # a legal exchange exists, without changing the final gate.
-    preferred = 7 if unit > 4*140 else 8
+    import os as _os
+    _pref = int(_os.environ.get("NSS_LAYOUT_PREFERRED_SIDES", "0"))
+    if not _pref and style == "B":
+        # B at a small stock carries the smallest stones, and a stone with
+        # eight sides reads as a broken cell. Seven keeps the cell shape
+        # closer to the registered original and leaves a corner cluster free
+        # for the seam curve that the width gate needs.
+        _pref = 7
+    preferred = _pref if _pref > 0 else (7 if unit > 4*140 else 8)
     while True:
         degree = Counter(i for pair in adj.values() for i in pair)
         incident = defaultdict(list)
@@ -178,6 +203,19 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
     gain = {"A": .12, "C": .06, "D": .14, "E": .06}.get(style, 0.)
     if gain:
         target = target + gain*(target-np.mean(target))
+    import os as _os
+    # The registered width gate is effective_width = area/major. A S-band
+    # stone whose target area is far below that gate cannot reach it however
+    # its seam is shaped. The floor lifts only those targets to the smallest
+    # area that can pass the gate, so the layout keeps the original size
+    # spread instead of being pulled towards one size by a global force.
+    floor_mm2 = float(_os.environ.get("NSS_MIN_TARGET_AREA_MM2", "48000"))
+    if style == "B" and floor_mm2 > 0:
+        floor = floor_mm2 / unit**2
+        deficit = np.maximum(0.0, floor - target)
+        donors = np.maximum(target - floor, 0.0)
+        if deficit.sum() > 0 and donors.sum() > 0:
+            target = target + deficit - deficit.sum()*donors/donors.sum()
     if style:
         # Restore the largest complete reference stone. Its target is
         # computed from the stock fit; all other targets keep their ratios.
@@ -203,8 +241,13 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
     # taken from the same cells in the same solve, and the P/M/S area shares
     # and the full frozen gate set are still measured on the produced layout.
     if style == "B":
-        import os as _os
-        settings["thin_weight"] = float(_os.environ.get("NSS_B_THIN_WEIGHT", "90"))
+        # B's original dispersion carries S cells below the frozen minimum width
+        # at small stocks. The width gate is met with a floor on the smallest
+        # targets plus a moderate layout weight, instead of a strong global
+        # pull that would flatten the size spread of the original.
+        settings["thin_weight"] = float(_os.environ.get("NSS_B_THIN_WEIGHT", "50"))
+        settings["area_weight"] = float(_os.environ.get("NSS_B_AREA_WEIGHT", "0.7"))
+        settings["aspect_goal"] = float(_os.environ.get("NSS_B_ASPECT_GOAL", "1.25"))
     if scale_plan is not None:
         shares = scale_plan["target_area_share"]
         total = sum(shares.values())

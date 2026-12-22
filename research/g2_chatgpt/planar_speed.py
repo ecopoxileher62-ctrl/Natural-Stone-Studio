@@ -630,7 +630,7 @@ def allocate(pts,adj,key,seed,style,unit,net,deadline,walls, limits, trace, fold
 
 
 # Frozen slide.optimize with a sparse clearance neighborhood.
-def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=False, area_weight=.25, curve_margin=False, peak=None, grade_area_plan=None, thin_weight=None):
+def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=False, area_weight=.25, curve_margin=False, peak=None, grade_area_plan=None, thin_weight=None, aspect_goal=None):
     from slide import minimize, rings
     from scipy.spatial import cKDTree
     base=pts/unit
@@ -713,6 +713,12 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
         width_goal = np.where(wall_count >= 3, 265., 229.)/unit
 
     aspect_goal = 1.85 if domain is not None and domain.interiors else 2.22
+    # A tighter aspect goal makes a small cell closer to a square. The
+    # effective width is area/major, so a square cell of the same area is
+    # wider than an elongated one: the width gate can then be met without
+    # enlarging the cell, which keeps the size spread of the original.
+    if aspect_goal is not None:
+        aspect_goal = float(aspect_goal)
     aspect_weight = 10. if domain is not None and domain.interiors else 2.
 
     from grade_bands import layout_area_objective
