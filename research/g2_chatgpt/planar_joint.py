@@ -10,7 +10,10 @@ def shoulders(original, rules):
     if length <= 0:
         return
     normal = np.array([-d[1],d[0]])
-    ratio = max(rules["min_bow_ratio"]*1.08, rules["bow_ratio_p50"]*.65)
+    import os as _os
+    _bowk = float(_os.environ.get("NSS_SEAM_BOW_FACTOR", "0"))
+    _factor = _bowk if _bowk > 0 else .65
+    ratio = max(rules["min_bow_ratio"]*1.08, rules["bow_ratio_p50"]*_factor)
     t = np.linspace(0,1,25)[:,None]
     # Retain local straight pieces, using the measured style bow.
     for centre, radius in ((.5,.48),(.5,.18),(.32,.18),(.68,.18),(.22,.2),(.78,.2)):
