@@ -42,5 +42,9 @@ assert audit([LineString(e["points"]) for e in out], unit)["ok"]
 print(json.dumps(dict(
     elapsed=perf_counter()-start, edits=len(changes), before_failed=sum(not m["passed"] for m in before.values()),
     after_failed=len(failed), median_bow_before=float(np.median([m["bow"]["bow_ratio"] for m in before.values()])),
-    median_bow_after=float(np.median([m["bow"]["bow_ratio"] for m in after.values()]))
+    median_bow_after=float(np.median([m["bow"]["bow_ratio"] for m in after.values()])),
+    mean_error_before=float(np.mean([abs(m["bow"]["bow_ratio"]-rules["bow_ratio_p50"])
+                                     for m in before.values()])),
+    mean_error_after=float(np.mean([abs(m["bow"]["bow_ratio"]-rules["bow_ratio_p50"])
+                                    for m in after.values()]))
 ),indent=2))

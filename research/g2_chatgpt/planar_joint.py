@@ -457,6 +457,9 @@ def repair_narrow_seams(edges, unresolved, rules, net, limits, unit, *, style):
     def metrics(index):
         return seam_quality.seam_metrics(lines[index].coords, rules, style)
 
+    def bow_error(measurement):
+        return abs(measurement["bow"]["bow_ratio"] - rules["bow_ratio_p50"])
+
     def owner_of(index):
         return list(output[index]["owners"])
 
@@ -557,10 +560,15 @@ def repair_narrow_seams(edges, unresolved, rules, net, limits, unit, *, style):
         import itertools
         # Only the bows that satisfy the registered rule can be used, so the
         # search never spends a measurement on a shape that cannot pass.
-        bows = [item for item in bow_candidates(target)
-                if seam_quality.seam_metrics(item[3].tolist(), rules, style)["passed"]]
+        bows = []
+        for item in bow_candidates(target):
+            candidate_metrics = seam_quality.seam_metrics(item[3], rules, style)
+            if candidate_metrics["passed"]:
+                bows.append((*item, bow_error(candidate_metrics)))
         if not bows:
             continue
+        # Within the same corner budget, try the most style-typical bow first.
+        bows.sort(key=lambda item: (item[0], item[4]))
         # A long seam needs more than one corner cluster freed on an owner.
         # The search tries the cheap case first: one partner per owner, then
         # two, then three, so a field with many failing seams stays affordable.
@@ -599,7 +607,14 @@ def repair_narrow_seams(edges, unresolved, rules, net, limits, unit, *, style):
                 saved = {index: lines[index] for index in used}
                 for index, kind, partner_shape, freed in combo:
                     lines[index] = LineString(partner_shape.tolist())
-                for points_count, positions, factor, shape in bows:
+                # Keep the zone's total bow closer to its registered
+                # style even when a previously failing partner is reshaped.
+                repair_edges = used | {target}
+                expected_error = sum(bow_error(base_state[i]) for i in sorted(repair_edges))
+                partner_error = sum(bow_error(metrics(i)) for i in sorted(used))
+                for points_count, positions, factor, shape, error in bows:
+                    if partner_error + error > expected_error + 1e-12:
+                        continue
                     lines[target] = LineString(shape.tolist())
                     affected = {owner for i in used | {target} for owner in output[i]["owners"]}
                     if not all(valid(owner) for owner in sorted(affected)) or not audit(lines, unit)["ok"]:

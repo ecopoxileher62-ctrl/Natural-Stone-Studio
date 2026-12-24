@@ -42,17 +42,21 @@ def drawing(draw, lines, left, top):
                   fill="#263540", width=1)
 
 
-original, digest = source("B")
-areas = np.array(measure("B", include_areas=True)["complete_areas_px2"])
-out = {"original": dict(sha256=digest, cv=float(areas.std()/areas.mean()),
-                        area_quantiles=np.quantile(areas/areas.mean(), [.1,.5,.9]).tolist())}
+out = {}
 for case in sys.argv[1:]:
+    style = case[0]
+    original, digest = source(style)
+    areas = np.array(measure(style, include_areas=True)["complete_areas_px2"])
+    out.setdefault("original_" + style, dict(
+        sha256=digest, cv=float(areas.std()/areas.mean()),
+        area_quantiles=np.quantile(areas/areas.mean(), [.1,.5,.9]).tolist(),
+    ))
     stock = "1200x1200" if "1200" in case else "900x600"
-    schedule = prior.parent / "schedules" / f"B-{stock}-stones.csv"
+    schedule = prior.parent / "schedules" / f"{style}-{stock}-stones.csv"
     with schedule.open(encoding="utf-8-sig") as handle:
         before_areas = np.array([float(row["area_mm2"]) for row in csv.DictReader(handle)])
     assert np.isclose(before_areas.sum(), 120e6)
-    old, before = read_drawing(prior / f"B-{stock}-seed43-network.dxf", before_areas)
+    old, before = read_drawing(prior / f"{style}-{stock}-seed43-network.dxf", before_areas)
     file = folder / case / "plan.dxf"
     if not file.exists():
         out[case] = dict(old=before, candidate=None)
@@ -66,7 +70,7 @@ for case in sys.argv[1:]:
     src.thumbnail((600,555), Image.Resampling.LANCZOS)
     panel.paste(src, (20,85))
     draw = ImageDraw.Draw(panel)
-    for x, label in [(20, "REGISTERED ORIGINAL B"), (660, f"WORKBUDDY {stock}"),
+    for x, label in [(20, f"REGISTERED ORIGINAL {style}"), (660, f"WORKBUDDY {stock}"),
                      (1300, f"CANDIDATE {stock}")]:
         draw.text((x, 28), label, fill="#263540")
     for x, metrics in [(660,before), (1300,after)]:
