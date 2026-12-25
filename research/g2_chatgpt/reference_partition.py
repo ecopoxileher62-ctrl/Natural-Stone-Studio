@@ -112,7 +112,7 @@ def balance_degrees(pts, adj, unit, n, style=None):
     preferred = _pref if _pref > 0 else (7 if unit > 4*140 else 8)
     # Two tight turns cost more on a long seam. Reserve another side
     # on B stones that already meet the ordinary seven-side preference.
-    reserve = style == "B" and not _os.environ.get("NSS_LAYOUT_PREFERRED_SIDES")
+    reserve = style == "B" and unit > 4*140 and not _os.environ.get("NSS_LAYOUT_PREFERRED_SIDES")
     while True:
         degree = Counter(i for pair in adj.values() for i in pair)
         incident = defaultdict(list)
@@ -183,7 +183,7 @@ def balance_degrees(pts, adj, unit, n, style=None):
                 # Preserve the size ordering objective's starting areas.
                 # These are proposal bounds, not final geometry tolerances.
                 original = [Polygon(pts[original_paths[i]]) for i in (left, right, *new)]
-                if any(not old.is_valid or abs(after.area-old.area) > .30 * old.area
+                if any(not old.is_valid or abs(after.area-old.area) > .22 * old.area
                        for old, after in zip(original, group, strict=True)):
                     continue
             pts, adj = proposed, trial
