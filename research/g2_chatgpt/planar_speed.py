@@ -629,6 +629,50 @@ def allocate(pts,adj,key,seed,style,unit,net,deadline,walls, limits, trace, fold
     return lines
 
 
+def local_curve_room(points, gradient, start, end, rings, following, orientation, bow_ratio):
+    """Measure rays normal to the chord against each owner's actual ring."""
+    chord = points[end] - points[start]
+    length = np.maximum(np.linalg.norm(chord, axis=1), 1e-9)
+    direction = chord / length[:, None]
+    inward = orientation[:, None] * direction[:, ::-1] * [-1., 1.]
+    a, b = points[rings], points[following]
+    edge = b - a
+    wall_normal = edge[:, :, ::-1] * [-1., 1.]
+    denominator = np.einsum("nki,ni->nk", wall_normal, inward)
+    usable = (np.abs(denominator) > 1e-10) & (rings != following)
+    shared = ((rings == start[:, None]) & (following == end[:, None])) | (
+              (rings == end[:, None]) & (following == start[:, None]))
+    usable &= ~shared
+    safe = np.where(usable, denominator, 1.)
+    rows = np.arange(len(start))
+    loss = 0.
+    for t in (.25, .5, .75):
+        origin = points[start] + t * chord
+        reach = np.sum((a - origin[:, None]) * wall_normal, axis=2) / safe
+        hit = origin[:, None] + reach[:, :, None] * inward[:, None]
+        fraction = np.sum((hit - a) * edge, axis=2) / np.maximum(np.sum(edge**2, axis=2), 1e-20)
+        valid = usable & (reach >= 0.) & (fraction >= -1e-9) & (fraction <= 1. + 1e-9)
+        nearest = np.argmin(np.where(valid, reach, np.inf), axis=1)
+        depth = reach[rows, nearest]
+        # Reserve the bend and a shoulder corridor. This is a soft target.
+        ratio = (.36 + 2. * bow_ratio) * np.sin(np.pi * t)
+        deficit = np.where(valid[rows, nearest], np.maximum(0., ratio * length - depth), 0.)
+        loss += 4. * (deficit @ deficit) / 3.
+        factor = (8. / 3.) * deficit
+        wall = wall_normal[rows, nearest] / safe[rows, nearest, None]
+        u = fraction[rows, nearest]
+        # Differentiate the intersection along the selected boundary edge.
+        rotation = orientation[:, None] * wall[:, ::-1] * [1., -1.]
+        normal_gradient = (rotation - np.sum(rotation * direction, axis=1)[:, None] *
+                           direction) / length[:, None]
+        chord_gradient = ratio * direction + depth[:, None] * normal_gradient
+        np.add.at(gradient, start, factor[:, None] * ((1.-t)*wall - chord_gradient))
+        np.add.at(gradient, end, factor[:, None] * (t*wall + chord_gradient))
+        np.add.at(gradient, rings[rows, nearest], -((1.-u)*factor)[:, None] * wall)
+        np.add.at(gradient, following[rows, nearest], -(u*factor)[:, None] * wall)
+    return loss
+
+
 # Frozen slide.optimize with a sparse clearance neighborhood.
 def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=False, area_weight=.25, curve_margin=False, peak=None, grade_area_plan=None, thin_weight=None, aspect_goal=None, curve_room=None):
     from slide import minimize, rings
@@ -722,21 +766,22 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
     aspect_weight = 10. if domain is not None and domain.interiors else 2.
 
     if curve_room is not None:
-        # One longest shared chord per stone. Area / chord is a soft
-        # estimate of transverse room, measured for both owners.
         longest = {}
         for (u, v), owners in adj.items():
             if len(owners) != 2:
                 continue
             span = np.linalg.norm(base[u]-base[v])
-            if span < .85:
-                continue
-            for owner_id in owners:
-                if owner_id not in longest or span > longest[owner_id][0]:
-                    longest[owner_id] = span, u, v
-        room_faces = np.array(list(longest), dtype=int)
-        room_start = np.array([item[1] for item in longest.values()], dtype=int)
-        room_end = np.array([item[2] for item in longest.values()], dtype=int)
+            if span >= .85:
+                for owner_id in owners:
+                    if owner_id not in longest or span > longest[owner_id][0]:
+                        longest[owner_id] = span, u, v
+        selected = dict.fromkeys((u, v) for _, u, v in longest.values())
+        probes = [(owner_id, u, v) for u, v in selected for owner_id in adj[u, v]]
+        room_faces, room_start, room_end = np.asarray(probes, dtype=int).reshape(-1, 3).T
+        room_rings = ids[room_faces]
+        room_next = np.roll(room_rings, -1, axis=1)
+        orientation = np.where(np.any((room_rings == room_start[:, None]) &
+                                      (room_next == room_end[:, None]), axis=1), 1., -1.)
 
     from grade_bands import layout_area_objective
 
@@ -798,14 +843,8 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
         val+=np.sum(30*wide**2+20*long**2+_tw*thin**2+aspect_weight*aspect**2+area_weight*gap**2)
         da=_tgrad*thin-2*aspect_weight*aspect_goal*aspect+2*area_weight*gap
         if curve_room is not None and len(room_faces):
-            chord = p[room_end]-p[room_start]
-            length_sq = np.sum(chord**2, axis=1)
-            deficit = np.maximum(0., curve_room * length_sq - area[room_faces])
-            val += 4. * (deficit @ deficit)
-            da[room_faces] -= 8. * deficit
-            force = (16. * curve_room * deficit)[:, None] * chord
-            np.add.at(g, room_end, force)
-            np.add.at(g, room_start, -force)
+            val += local_curve_room(p, g, room_start, room_end, room_rings,
+                                    room_next, orientation, curve_room)
         grade_length_grad = 0.
         if grade_area_plan is not None:
             value, grade_area_grad, grade_length_grad = layout_area_objective(

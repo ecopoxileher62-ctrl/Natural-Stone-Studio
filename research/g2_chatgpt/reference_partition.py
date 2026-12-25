@@ -274,9 +274,9 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
         if scale_plan is not None and unit > 4 * 140:
             from shared_seam_runtime import thresholds
             # A stronger per-stone area target preserves the reference
-            # ranks while the same solve makes room on both sides of a bow.
+            # ranks while the same solve measures the free space towards each owner.
             settings["area_weight"] *= 2.
-            settings["curve_room"] = .36 + 2. * thresholds(style)["bow_ratio_p50"]
+            settings["curve_room"] = thresholds(style)["bow_ratio_p50"]
     if scale_plan is not None:
         shares = scale_plan["target_area_share"]
         total = sum(shares.values())
