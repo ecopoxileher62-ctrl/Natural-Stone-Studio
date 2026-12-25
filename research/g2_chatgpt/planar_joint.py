@@ -649,6 +649,30 @@ def repair_narrow_seams(edges, unresolved, rules, net, limits, unit, *, style):
                             family="corner_budget_repair",
                             bow_vertices=points_count, bow_factor=factor,
                             partners=[[item[0], item[1]] for item in combo]))
+    # A later partner edit may open a curve that previously failed on
+    # one of its owners. Recheck against the completed shared geometry.
+    if style == "B" and changes:
+        from itertools import chain
+
+        for item in unresolved:
+            index = item["edge"]
+            edge = output[index]
+            if index not in rejected or edge.get("source_interval") is not None:
+                continue
+            previous = lines[index]
+            candidates = chain(profile_arcs(edge["points"], rules), shoulders(edge["points"], rules))
+            for candidate in candidates:
+                points = candidate["points"]
+                if not seam_quality.seam_metrics(points, rules, style)["passed"]:
+                    continue
+                lines[index] = LineString(points)
+                if all(valid(owner) for owner in edge["owners"]) and audit(lines, unit)["ok"]:
+                    output[index] = dict(edge, points=points.tolist())
+                    rejected.remove(index)
+                    changes.append(dict(edge=index, owners=edge["owners"],
+                                        family="post_partner_curve"))
+                    break
+                lines[index] = previous
     for item in unresolved:
         if item["edge"] in rejected:
             current = base_state[item["edge"]]
