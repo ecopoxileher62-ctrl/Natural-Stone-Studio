@@ -630,7 +630,7 @@ def allocate(pts,adj,key,seed,style,unit,net,deadline,walls, limits, trace, fold
 
 
 # Frozen slide.optimize with a sparse clearance neighborhood.
-def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=False, area_weight=.25, curve_margin=False, peak=None, grade_area_plan=None, thin_weight=None, aspect_goal=None):
+def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=False, area_weight=.25, curve_margin=False, peak=None, grade_area_plan=None, thin_weight=None, aspect_goal=None, curve_room=None):
     from slide import minimize, rings
     from scipy.spatial import cKDTree
     base=pts/unit
@@ -721,6 +721,23 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
         aspect_goal = float(aspect_goal)
     aspect_weight = 10. if domain is not None and domain.interiors else 2.
 
+    if curve_room is not None:
+        # One longest shared chord per stone. Area / chord is a soft
+        # estimate of transverse room, measured for both owners.
+        longest = {}
+        for (u, v), owners in adj.items():
+            if len(owners) != 2:
+                continue
+            span = np.linalg.norm(base[u]-base[v])
+            if span < .85:
+                continue
+            for owner_id in owners:
+                if owner_id not in longest or span > longest[owner_id][0]:
+                    longest[owner_id] = span, u, v
+        room_faces = np.array(list(longest), dtype=int)
+        room_start = np.array([item[1] for item in longest.values()], dtype=int)
+        room_end = np.array([item[2] for item in longest.values()], dtype=int)
+
     from grade_bands import layout_area_objective
 
     def loss(x):
@@ -780,6 +797,15 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
         _tgrad = 2*_tw
         val+=np.sum(30*wide**2+20*long**2+_tw*thin**2+aspect_weight*aspect**2+area_weight*gap**2)
         da=_tgrad*thin-2*aspect_weight*aspect_goal*aspect+2*area_weight*gap
+        if curve_room is not None and len(room_faces):
+            chord = p[room_end]-p[room_start]
+            length_sq = np.sum(chord**2, axis=1)
+            deficit = np.maximum(0., curve_room * length_sq - area[room_faces])
+            val += 4. * (deficit @ deficit)
+            da[room_faces] -= 8. * deficit
+            force = (16. * curve_room * deficit)[:, None] * chord
+            np.add.at(g, room_end, force)
+            np.add.at(g, room_start, -force)
         grade_length_grad = 0.
         if grade_area_plan is not None:
             value, grade_area_grad, grade_length_grad = layout_area_objective(

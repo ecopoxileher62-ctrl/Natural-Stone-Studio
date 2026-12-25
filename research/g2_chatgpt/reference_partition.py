@@ -271,6 +271,12 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
         settings["thin_weight"] = float(_os.environ.get("NSS_B_THIN_WEIGHT", "50"))
         settings["area_weight"] = float(_os.environ.get("NSS_B_AREA_WEIGHT", "0.7"))
         settings["aspect_goal"] = float(_os.environ.get("NSS_B_ASPECT_GOAL", "1.25"))
+        if scale_plan is not None and unit > 4 * 140:
+            from shared_seam_runtime import thresholds
+            # A stronger per-stone area target preserves the reference
+            # ranks while the same solve makes room on both sides of a bow.
+            settings["area_weight"] *= 2.
+            settings["curve_room"] = .36 + 2. * thresholds(style)["bow_ratio_p50"]
     if scale_plan is not None:
         shares = scale_plan["target_area_share"]
         total = sum(shares.values())
