@@ -1,0 +1,34 @@
+{
+  "endpoint": "Codex Desktop Windows",
+  "base_sha": "eec9fe629606b0d267f00a1cb18b7b45a3166c24",
+  "bug_origin": "PR #103 visual candidate residual seams",
+  "summary": "Reserve curve capacity in the B shared graph",
+  "validation": [
+    "Fixed B partition exposed seven-sided faces 71 to 65",
+    "Desktop generation and DXF readback pending"
+  ],
+  "evidence": "development/records/G4-CODEX/G4-17-TOPOLOGY",
+  "session_id": "01a28436-2ed9-7bc3-9884-557d52154e99",
+  "author_name": "Codex",
+  "issue": 95,
+  "timestamp": "2026-12-25T10:10:42.6224886+08:00",
+  "task": "G4-Visual",
+  "files": [
+    "development/records/G4-CODEX/G4-17-TOPOLOGY/B1200/perf.nssproj",
+    "development/records/G4-CODEX/G4-17-TOPOLOGY/B1200/runs/a8e8fb4b6f4b412097e360a56367392e/1/limits.json",
+    "development/records/G4-CODEX/G4-17-TOPOLOGY/B1200/runs/a8e8fb4b6f4b412097e360a56367392e/1/phases.log",
+    "development/records/G4-CODEX/G4-17-TOPOLOGY/B1200/runs/a8e8fb4b6f4b412097e360a56367392e/1/request.json",
+    "development/records/G4-CODEX/G4-17-TOPOLOGY/B1200/runs/a8e8fb4b6f4b412097e360a56367392e/1/scale-plan.json",
+    "development/records/G4-CODEX/G4-17-TOPOLOGY/B1200/runs/a8e8fb4b6f4b412097e360a56367392e/1/source.dxf",
+    "development/records/G4-CODEX/G4-17-TOPOLOGY/B1200/runs/a8e8fb4b6f4b412097e360a56367392e/1/worker.log",
+    "development/records/G4-CODEX/G4-17-TOPOLOGY/README.md",
+    "development/records/G4-CODEX/G4-17-TOPOLOGY/compare_visual.py",
+    "development/records/G4-CODEX/G4-17-TOPOLOGY/partition-compare-final.log",
+    "development/records/G4-CODEX/G4-17-TOPOLOGY/partition-compare.log",
+    "development/records/G4-CODEX/G4-17-TOPOLOGY/partition-compare.py",
+    "research/g2_chatgpt/reference_partition.py",
+    "development/updates/G4-Codex-20261225-topology.json"
+  ],
+  "branch": "codex/g4-visual-1224",
+  "pull_request": 103
+}

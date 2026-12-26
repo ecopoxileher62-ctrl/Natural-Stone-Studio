@@ -110,12 +110,20 @@ def balance_degrees(pts, adj, unit, n, style=None):
         # for the seam curve that the width gate needs.
         _pref = 7
     preferred = _pref if _pref > 0 else (7 if unit > 4*140 else 8)
+    # Two tight turns cost more on a long seam. Reserve another side
+    # on B stones that already meet the ordinary seven-side preference.
+    reserve = style == "B" and unit > 4*140 and not _os.environ.get("NSS_LAYOUT_PREFERRED_SIDES")
     while True:
         degree = Counter(i for pair in adj.values() for i in pair)
         incident = defaultdict(list)
         for edge in adj:
             for v in edge:
                 incident[v].append(edge)
+        exposed = set()
+        if reserve:
+            for (a, b), owners in adj.items():
+                if len(owners) == 2 and np.linalg.norm(pts[b]-pts[a]) >= .85 * unit:
+                    exposed.update(owners)
         choices = []
         for (a, b), pair in adj.items():
             if len(pair) != 2 or min(degree[i] for i in pair) <= 4:
@@ -132,11 +140,17 @@ def balance_degrees(pts, adj, unit, n, style=None):
             if new[0] == new[1] or max(degree[i] for i in new) >= limit:
                 continue
             gain = sum(degree[i] > preferred for i in pair) + 2*triangles
+            length = np.linalg.norm(pts[b]-pts[a])
             if gain:
-                choices.append((-gain, np.linalg.norm(pts[b]-pts[a]), a, b, new))
+                choices.append((0, -gain, length, a, b, new))
+            elif reserve and max(degree[i] for i in new) <= 5 and 0 < length <= .80 * unit:
+                relief = sum(degree[i] == 7 and i in exposed for i in pair)
+                if relief:
+                    choices.append((1, -relief, length, a, b, new))
         if not choices:
             return pts, adj
-        for _, length, a, b, new in sorted(choices):
+        original_paths = None
+        for reserve_only, _, length, a, b, new in sorted(choices):
             if any(set(new) == set(pair) for pair in adj.values()):
                 continue
             left, right = adj[a, b]
@@ -163,6 +177,15 @@ def balance_degrees(pts, adj, unit, n, style=None):
             from shapely import union_all
             if abs(union_all(group).area-sum(p.area for p in group)) > 1e-5:
                 continue
+            if reserve_only:
+                if original_paths is None:
+                    original_paths = rings(adj, n)
+                # Preserve the size ordering objective's starting areas.
+                # These are proposal bounds, not final geometry tolerances.
+                original = [Polygon(pts[original_paths[i]]) for i in (left, right, *new)]
+                if any(not old.is_valid or abs(after.area-old.area) > .22 * old.area
+                       for old, after in zip(original, group, strict=True)):
+                    continue
             pts, adj = proposed, trial
             break
         else:
@@ -248,6 +271,12 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
         settings["thin_weight"] = float(_os.environ.get("NSS_B_THIN_WEIGHT", "50"))
         settings["area_weight"] = float(_os.environ.get("NSS_B_AREA_WEIGHT", "0.7"))
         settings["aspect_goal"] = float(_os.environ.get("NSS_B_ASPECT_GOAL", "1.25"))
+        if scale_plan is not None and unit > 4 * 140:
+            from shared_seam_runtime import thresholds
+            # A stronger per-stone area target preserves the reference
+            # ranks while the same solve measures the free space towards each owner.
+            settings["area_weight"] *= 2.
+            settings["curve_room"] = thresholds(style)["bow_ratio_p50"]
     if scale_plan is not None:
         shares = scale_plan["target_area_share"]
         total = sum(shares.values())

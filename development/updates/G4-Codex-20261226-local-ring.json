@@ -1,0 +1,53 @@
+{
+  "session_id": "01a28436-2ed9-7bc3-9884-557d52154e99",
+  "validation": [
+    "13 passed, 5 subtests passed",
+    "B 120m2 1200x1200 seed 43: 125 deviations, 313.04 s, local geometry pass"
+  ],
+  "evidence": "development/records/G4-CODEX/G4-26-LOCAL-RING/README.md",
+  "branch": "codex/g4-visual-1224",
+  "author_name": "Codex",
+  "endpoint": "Codex Desktop Windows",
+  "files": [
+    "development/records/G4-CODEX/G4-26-LOCAL-RING/B1200-local-ring-visual.png",
+    "development/records/G4-CODEX/G4-26-LOCAL-RING/B1200-local-ring/perf.nssproj",
+    "development/records/G4-CODEX/G4-26-LOCAL-RING/B1200-local-ring/perf.nssproj.bak",
+    "development/records/G4-CODEX/G4-26-LOCAL-RING/B1200-local-ring/plan.dxf",
+    "development/records/G4-CODEX/G4-26-LOCAL-RING/B1200-local-ring/result.json",
+    "development/records/G4-CODEX/G4-26-LOCAL-RING/B1200-local-ring/runs/0cf041e0c9e54cf2915ca1afd40e281f/1/actual/geometry.json",
+    "development/records/G4-CODEX/G4-26-LOCAL-RING/B1200-local-ring/runs/0cf041e0c9e54cf2915ca1afd40e281f/1/actual/network.dxf",
+    "development/records/G4-CODEX/G4-26-LOCAL-RING/B1200-local-ring/runs/0cf041e0c9e54cf2915ca1afd40e281f/1/actual/report.json",
+    "development/records/G4-CODEX/G4-26-LOCAL-RING/B1200-local-ring/runs/0cf041e0c9e54cf2915ca1afd40e281f/1/actual/sample.png",
+    "development/records/G4-CODEX/G4-26-LOCAL-RING/B1200-local-ring/runs/0cf041e0c9e54cf2915ca1afd40e281f/1/actual/size-generation-trace.json",
+    "development/records/G4-CODEX/G4-26-LOCAL-RING/B1200-local-ring/runs/0cf041e0c9e54cf2915ca1afd40e281f/1/layout.json",
+    "development/records/G4-CODEX/G4-26-LOCAL-RING/B1200-local-ring/runs/0cf041e0c9e54cf2915ca1afd40e281f/1/limits.json",
+    "development/records/G4-CODEX/G4-26-LOCAL-RING/B1200-local-ring/runs/0cf041e0c9e54cf2915ca1afd40e281f/1/phases.log",
+    "development/records/G4-CODEX/G4-26-LOCAL-RING/B1200-local-ring/runs/0cf041e0c9e54cf2915ca1afd40e281f/1/request.json",
+    "development/records/G4-CODEX/G4-26-LOCAL-RING/B1200-local-ring/runs/0cf041e0c9e54cf2915ca1afd40e281f/1/scale-plan.json",
+    "development/records/G4-CODEX/G4-26-LOCAL-RING/B1200-local-ring/runs/0cf041e0c9e54cf2915ca1afd40e281f/1/source.dxf",
+    "development/records/G4-CODEX/G4-26-LOCAL-RING/B1200-local-ring/runs/0cf041e0c9e54cf2915ca1afd40e281f/1/worker.log",
+    "development/records/G4-CODEX/G4-26-LOCAL-RING/B1200-local-ring/workspace.png",
+    "development/records/G4-CODEX/G4-26-LOCAL-RING/README.md",
+    "development/records/G4-CODEX/G4-26-LOCAL-RING/compare_visual.py",
+    "development/records/G4-CODEX/G4-26-LOCAL-RING/conflicts.json",
+    "development/records/G4-CODEX/G4-26-LOCAL-RING/final-conflict-comparison.json",
+    "development/records/G4-CODEX/G4-26-LOCAL-RING/local-conflicts.patch",
+    "development/records/G4-CODEX/G4-26-LOCAL-RING/mixing.json",
+    "development/records/G4-CODEX/G4-26-LOCAL-RING/probe.log",
+    "development/records/G4-CODEX/G4-26-LOCAL-RING/probe.py",
+    "development/records/G4-CODEX/G4-26-LOCAL-RING/pytest.log",
+    "development/records/G4-CODEX/G4-26-LOCAL-RING/reference_arc_layout.py",
+    "development/records/G4-CODEX/G4-26-LOCAL-RING/size-mixing.py",
+    "development/records/G4-CODEX/G4-26-LOCAL-RING/visual-metrics.json",
+    "HANDOFF.md"
+  ],
+  "task": "G4-Visual",
+  "related_issues": [
+    95,
+    102
+  ],
+  "baseline": "24041fb89e77636c3563fbd2453fbd79294157e8",
+  "summary": "Locate new arc conflicts by shared owner pair and test local B junction adjustments",
+  "pull_request": 103,
+  "timestamp": "2026-12-26T20:45:09.4561959+08:00"
+}
