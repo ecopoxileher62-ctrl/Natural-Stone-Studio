@@ -1,3 +1,5 @@
+2026-12-26 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · 草稿 PR #103，codex/g4-visual-1224。B 局部共享节点保住穿插，实测 125 条偏差，产品路径已恢复，G5 暂停。[证据与续接](development/records/G4-CODEX/G4-26-LOCAL-RING/README.md)。
+
 2026-12-26 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · 草稿 PR #103，codex/g4-visual-1224。B 初始大小位置与整环弧线联合筛选实测仍为 120 偏差，试验源码停用，G5 暂停。[数据与接续](development/records/G4-CODEX/G4-25-RING-INTERLEAVE/README.md)。
 
 2026-12-26 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · 草稿 PR #103，codex/g4-visual-1224。B 大小穿插方案仍有 131 条分缝偏差，独立成组弧线试验仍有 120 条。已归档并恢复基线产品路径。ABCDE 同输入及回读等待 B 达标，G5 暂停。续接前核对单写与远端头。[实测与续接](development/records/G4-CODEX/G4-24-INTERLEAVE/README.md)。
