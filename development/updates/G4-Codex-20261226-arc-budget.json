@@ -1,0 +1,49 @@
+{
+  "related_issues": [
+    95,
+    102
+  ],
+  "timestamp": "2026-12-26T10:15:59.6205324+08:00",
+  "task": "G4-Visual",
+  "session_id": "01a28436-2ed9-7bc3-9884-557d52154e99",
+  "files": [
+    "development/records/G4-CODEX/G4-21-ARC-BUDGET/B1200-arc-budget-visual.png",
+    "development/records/G4-CODEX/G4-21-ARC-BUDGET/B1200-arc-budget/perf.nssproj",
+    "development/records/G4-CODEX/G4-21-ARC-BUDGET/B1200-arc-budget/perf.nssproj.bak",
+    "development/records/G4-CODEX/G4-21-ARC-BUDGET/B1200-arc-budget/plan.dxf",
+    "development/records/G4-CODEX/G4-21-ARC-BUDGET/B1200-arc-budget/result.json",
+    "development/records/G4-CODEX/G4-21-ARC-BUDGET/B1200-arc-budget/runs/217102ccd58b41b685f4fc989e9d2f99/1/actual/geometry.json",
+    "development/records/G4-CODEX/G4-21-ARC-BUDGET/B1200-arc-budget/runs/217102ccd58b41b685f4fc989e9d2f99/1/actual/joint-first.json",
+    "development/records/G4-CODEX/G4-21-ARC-BUDGET/B1200-arc-budget/runs/217102ccd58b41b685f4fc989e9d2f99/1/actual/network.dxf",
+    "development/records/G4-CODEX/G4-21-ARC-BUDGET/B1200-arc-budget/runs/217102ccd58b41b685f4fc989e9d2f99/1/actual/report.json",
+    "development/records/G4-CODEX/G4-21-ARC-BUDGET/B1200-arc-budget/runs/217102ccd58b41b685f4fc989e9d2f99/1/actual/sample.png",
+    "development/records/G4-CODEX/G4-21-ARC-BUDGET/B1200-arc-budget/runs/217102ccd58b41b685f4fc989e9d2f99/1/actual/size-generation-trace.json",
+    "development/records/G4-CODEX/G4-21-ARC-BUDGET/B1200-arc-budget/runs/217102ccd58b41b685f4fc989e9d2f99/1/layout.json",
+    "development/records/G4-CODEX/G4-21-ARC-BUDGET/B1200-arc-budget/runs/217102ccd58b41b685f4fc989e9d2f99/1/limits.json",
+    "development/records/G4-CODEX/G4-21-ARC-BUDGET/B1200-arc-budget/runs/217102ccd58b41b685f4fc989e9d2f99/1/phases.log",
+    "development/records/G4-CODEX/G4-21-ARC-BUDGET/B1200-arc-budget/runs/217102ccd58b41b685f4fc989e9d2f99/1/request.json",
+    "development/records/G4-CODEX/G4-21-ARC-BUDGET/B1200-arc-budget/runs/217102ccd58b41b685f4fc989e9d2f99/1/scale-plan.json",
+    "development/records/G4-CODEX/G4-21-ARC-BUDGET/B1200-arc-budget/runs/217102ccd58b41b685f4fc989e9d2f99/1/source.dxf",
+    "development/records/G4-CODEX/G4-21-ARC-BUDGET/B1200-arc-budget/runs/217102ccd58b41b685f4fc989e9d2f99/1/worker.log",
+    "development/records/G4-CODEX/G4-21-ARC-BUDGET/B1200-arc-budget/workspace.png",
+    "development/records/G4-CODEX/G4-21-ARC-BUDGET/README.md",
+    "development/records/G4-CODEX/G4-21-ARC-BUDGET/arc-budget-rejected.patch",
+    "development/records/G4-CODEX/G4-21-ARC-BUDGET/compare_visual.py",
+    "development/records/G4-CODEX/G4-21-ARC-BUDGET/partition-probe.log",
+    "development/records/G4-CODEX/G4-21-ARC-BUDGET/partition_probe.py",
+    "development/records/G4-CODEX/G4-21-ARC-BUDGET/pytest.log",
+    "development/records/G4-CODEX/G4-21-ARC-BUDGET/visual-metrics.json"
+  ],
+  "evidence": "development/records/G4-CODEX/G4-21-ARC-BUDGET/README.md",
+  "summary": "Archive initial shared topology arc budget trial. It improved area spread but regressed residual seams, so production code is unchanged.",
+  "endpoint": "Codex Desktop Windows",
+  "bug_origin": "B residual effective-side ceiling",
+  "pull_request": 103,
+  "author_name": "Codex",
+  "branch": "codex/g4-visual-1224",
+  "validation": [
+    "Same Windows B 120m2 1200x1200 seed 43, 239.38 s, 122 vs 120 residuals",
+    "78 passed, 1 skipped, 17 subtests passed"
+  ],
+  "baseline": "f34f9c3c64b39f817f4eded7adeffb605362f03a"
+}
