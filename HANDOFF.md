@@ -1,3 +1,5 @@
+2026-12-26 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · 草稿 PR #103，codex/g4-visual-1224。B 大小穿插方案仍有 131 条分缝偏差，独立成组弧线试验仍有 120 条。已归档并恢复基线产品路径。ABCDE 同输入及回读等待 B 达标，G5 暂停。续接前核对单写与远端头。[实测与续接](development/records/G4-CODEX/G4-24-INTERLEAVE/README.md)。
+
 2026-12-26 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · 草稿 PR #103，分支 codex/g4-visual-1224。B 120㎡固定种子 43 实测 120 条偏差，未达标。两版共享节点试验及续接步骤见 [G4-22 记录](development/records/G4-CODEX/G4-22-REAL-ARC-LAYOUT/README.md)。G5 暂停。
 
 2026-12-19 Codex 按用户要求停止写入并交接 WorkBuddy。G5 暂停，优先荒料极限尺度、大小比例、B 生成和接缝控制。未发布新版。详见 [WorkBuddy 接手提示词](development/records/G4-CODEX/STYLE-B-1219/WORKBUDDY.md) 和 PR #100。
