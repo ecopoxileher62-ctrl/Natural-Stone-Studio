@@ -20,6 +20,21 @@ class ReferencePartition(unittest.TestCase):
         import curve_trial
         cls.styles = json.loads((RECORDS/'G0-FIVE-JUNCTIONS/profiles.json').read_bytes())
 
+    def test_compound_candidates_respect_both_contacts(self):
+        from planar_joint import compound_bows
+        from shared_seam_runtime import thresholds, seam_quality
+        rules = thresholds("B")
+        endpoints = np.array([[312., 57.], [751., 232.]])
+        candidates = list(compound_bows(endpoints, rules))
+        self.assertTrue(candidates)
+        for item in candidates:
+            points = item["points"]
+            np.testing.assert_array_equal(points[[0, -1]], endpoints)
+            self.assertTrue(np.all(np.linalg.norm(np.diff(points, axis=0), axis=1) > 0))
+        self.assertTrue(any(seam_quality.seam_metrics(item["points"], rules, "B")["passed"]
+                            for item in candidates))
+        self.assertEqual(list(compound_bows(endpoints[[0, 0]], rules)), [])
+
     def test_frozen_layout(self):
         import five
         from g0_execution_plan import _load_style_cases

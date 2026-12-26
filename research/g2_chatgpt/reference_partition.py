@@ -67,12 +67,46 @@ def partition(domain, n, seed, profile, deadline, live):
                 # B cell. Restart this solve, retaining sites, areas and seed.
                 return balance(centres, np.zeros_like(power), goal, size, iterations)
 
-        with patch.object(field, 'cells', rectangle_cells), patch.object(field, 'balance', guarded_balance):
-            pts, adj, target = field.layout(w, h, n, profile, np.random.default_rng(seed))
-        pts, adj = balance_degrees(pts, adj, unit, n, style)
-        fitted = field.adjust(pts.copy(), adj, w, h, unit, profile)
-        pts = preserve_rings(pts, fitted, adj, n)
-        pts, _ = constrain(pts, adj, w, h, target, unit)
+        def solve_initial(max_degree=None):
+            from reference_arc_layout import interleave_targets
+
+            distribution = field.distribution
+
+            def allocate(cells, profile, rng):
+                goal = distribution(cells, profile, rng)
+                if max_degree is not None:
+                    _, graph = field.graph(cells)
+                    goal = interleave_targets(goal, graph, max_degree)
+                return goal
+
+            with patch.object(field, 'cells', rectangle_cells), patch.object(
+                    field, 'balance', guarded_balance), patch.object(field, 'distribution', allocate):
+                pts, adj, target = field.layout(w, h, n, profile, np.random.default_rng(seed))
+            pts, adj = balance_degrees(pts, adj, unit, n, style)
+            fitted = field.adjust(pts.copy(), adj, w, h, unit, profile)
+            pts = preserve_rings(pts, fitted, adj, n)
+            pts, _ = constrain(pts, adj, w, h, target, unit)
+            return pts, adj, target
+
+        pts, adj, target = solve_initial()
+        if style == "B" and unit > 4 * 140:
+            from reference_arc_layout import score_layout, relieve_arc_conflicts
+            baseline_trace = {}
+            baseline = score_layout(pts, adj, target, trace=baseline_trace)
+            try:
+                trial = solve_initial(7)
+            except ValueError as error:
+                if str(error) != 'empty region in capacity solve':
+                    raise
+            else:
+                trial_trace = {}
+                metrics = score_layout(*trial, trace=trial_trace)
+                if baseline is not None and metrics is not None:
+                    revised = relieve_arc_conflicts(*trial, unit, baseline_trace, trial_trace)
+                    final = score_layout(revised, trial[1], trial[2])
+                    if (final is not None and final[0] <= baseline[0]
+                            and final[1] > baseline[1] and final[2] <= baseline[2]):
+                        pts, adj, target = revised, trial[1], trial[2]
         return pts, adj, target*unit**2, unit, 'g0-rectangle'
 
     pts, adj, areas, unit, route = live(domain, n, seed, profile, deadline)
