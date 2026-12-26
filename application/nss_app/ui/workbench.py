@@ -58,12 +58,12 @@ class Canvas(QGraphicsView):
         scene.clear()
         colors = {"P": "#89b6ae", "M": "#d1c5a5", "S": "#ae9181"}
 
-        def line(points, color, width=0, fill=None):
+        def line(points, color, width=0, fill=None, physical=False):
             path = QPainterPath()
             for i, (x, y) in enumerate(points):
                 (path.lineTo if i else path.moveTo)(x, -y)
             pen = QPen(QColor(color), width)
-            pen.setCosmetic(True)
+            pen.setCosmetic(not physical)
             item = scene.addPath(path, pen)
             if fill:
                 item.setBrush(QColor(fill))
@@ -71,7 +71,7 @@ class Canvas(QGraphicsView):
         for layout in layouts:
             for face in layout["faces"]:
                 if flags[3]:
-                    line(face["ring"], "transparent", fill=colors[face["grade"]])
+                    line(face.get("net_ring", face["ring"]) if flags[1] else face["ring"], "transparent", fill=colors[face["grade"]])
                 if flags[2]:
                     label = scene.addSimpleText(face["number"], QFont("Arial", 32))
                     label.setBrush(QColor("#13232b" if flags[3] else "#f4dcab"))
@@ -79,8 +79,11 @@ class Canvas(QGraphicsView):
                     box = label.boundingRect()
                     label.setPos(x - box.width()/2, -y - box.height()/2)
             if flags[1]:
-                for seam in layout["seams"]:
-                    line(seam, "#162329" if flags[3] else "#cadbd9", 1)
+                widths = layout.get("joint_widths_mm", [0.] * len(layout["seams"]))
+                for seam, width in zip(layout["seams"], widths, strict=True):
+                    if width and flags[3]:
+                        continue
+                    line(seam, "#162329" if flags[3] else "#cadbd9", width or 1, physical=bool(width))
         if flags[0]:
             for region in boundaries:
                 for ring in region["paths"]:
@@ -142,7 +145,7 @@ class Workbench(QMainWindow):
         panel.setMaximumWidth(440)
         split.addWidget(panel)
         left = QVBoxLayout(panel)
-        left.setSpacing(6)
+        left.setSpacing(3)
 
         def heading(text):
             label = QLabel(text)
@@ -188,14 +191,34 @@ class Workbench(QMainWindow):
             spin.valueChanged.connect(self.edit)
             self.sizes.append(spin)
         row(left, *self.sizes)
-        heading("接缝")
-        joint = QComboBox()
-        joint.addItems(["密拼   ·   0 mm", "等宽缝（暂未支持）", "不等宽缝（暂未支持）"])
-        for i in (1, 2):
-            joint.model().item(i).setEnabled(False)
-        left.addWidget(joint)
-        row(left, QLabel("石材尺度"), QLabel("按荒料极限等比换算"))
-        row(left, QLabel("大小分布"), QLabel("按所选原图最大完整板"))
+
+        def choices(items):
+            box = QComboBox()
+            for key, label in items:
+                box.addItem(label, key)
+            box.currentIndexChanged.connect(self.edit)
+            self.mutations.append(box)
+            return box
+
+        self.stone_scale = choices([("small", "偏小"), ("standard", "标准"), ("large", "偏大")])
+        self.stone_scale.setToolTip("最大板按荒料旋转裁切极限，调整其余板的平均尺度")
+        self.placement = choices([("reference", "原图分布"), ("mixed", "大小穿插")])
+        self.area_mix = choices([("reference", "跟随原图"), ("more_large", "大板多  37 / 50 / 13"),
+                                 ("balanced", "均衡  35 / 50 / 15"), ("more_small", "小板多  33 / 50 / 17")])
+        row(left, QLabel("尺度"), self.stone_scale, QLabel("分布"), self.placement)
+        row(left, QLabel("大 / 中 / 小面积 %"), self.area_mix)
+        self.joint = choices([("tight", "密拼 0 mm"), ("equal", "等宽缝"), ("variable", "不等宽缝")])
+        self.joint.setToolTip("不等宽缝按每条共享缝在指定范围内分配缝宽")
+        self.widths = []
+        for value in (3., 6.):
+            spin = QDoubleSpinBox()
+            spin.setRange(.01, 100.)
+            spin.setValue(value)
+            spin.setKeyboardTracking(False)
+            spin.valueChanged.connect(self.edit)
+            self.widths.append(spin)
+        self.mutations.extend(self.widths)
+        row(left, QLabel("缝宽 mm"), self.joint, *self.widths)
         row(left, button("保存方案", self.save_preset), button("加载方案", self.load_preset))
         self.mutations.extend(panel.findChildren(QPushButton))
         self.mutations.extend([self.region, *self.cards.values(), *self.sizes])
@@ -218,6 +241,7 @@ class Workbench(QMainWindow):
         row(area, *self.layers, self.history, button("适应窗口", self.canvas.fit))
         area.addWidget(self.canvas, 1)
         self.result = QLabel()
+        self.result.setWordWrap(True)
         area.addWidget(self.result)
         self.status = QLabel()
         self.status.setWordWrap(True)
@@ -285,7 +309,22 @@ class Workbench(QMainWindow):
         self.cards[config["style"]].setChecked(True)
         for spin, value in zip(self.sizes, config["size"]):
             spin.setValue(value)
+        for widget, key, default in ((self.stone_scale, "stone_scale", "standard"),
+                                     (self.placement, "placement", "reference"),
+                                     (self.area_mix, "area_mix", "reference"),
+                                     (self.joint, "joint_mode", "tight")):
+            widget.setCurrentIndex(widget.findData(config.get(key, default)))
+        self.widths[0].setValue(config.get("joint_mm") or 3.)
+        self.widths[1].setValue(config.get("joint_max_mm") if self.joint.currentData() == "variable" else 6.)
+        self.show_widths()
         self.loading = False
+
+    def show_widths(self):
+        mode = self.joint.currentData()
+        self.widths[0].setVisible(mode != "tight")
+        self.widths[1].setVisible(mode == "variable")
+        self.widths[0].setToolTip("最小宽度" if mode == "variable" else "统一宽度")
+        self.widths[1].setToolTip("最大宽度")
 
     def change(self, label, fn):
         self.project = self.commands.apply(self.project, label, fn, actor="UI-02")
@@ -295,8 +334,14 @@ class Workbench(QMainWindow):
         if self.loading:
             return
         settings = deepcopy(self.settings())
+        self.show_widths()
+        mode = self.joint.currentData()
+        low = self.widths[0].value() if mode != "tight" else 0.
+        high = self.widths[1].value() if mode == "variable" else low
         config = dict(style=self.group.checkedButton().text(), size=[s.value() for s in self.sizes],
-                      layout="reference")
+                      layout="reference", joint_mode=mode, joint_mm=low, joint_max_mm=high,
+                      stone_scale=self.stone_scale.currentData(), area_mix=self.area_mix.currentData(),
+                      placement=self.placement.currentData())
         index = self.region.currentIndex()
         if index:
             settings[str(index)] = config
@@ -415,8 +460,8 @@ class Workbench(QMainWindow):
         if name:
             try:
                 config = self.settings().get(str(self.region.currentIndex()), self.settings()["all"])
-                Path(name).write_text(json.dumps(dict(config, joint_mm=0)))
-            except OSError as exc:
+                Path(name).write_text(json.dumps(dict(config, **planar.design_controls(config))))
+            except (OSError, ValueError) as exc:
                 self.status.setText(f"方案保存失败。{exc}")
 
     def load_preset(self):
@@ -424,7 +469,8 @@ class Workbench(QMainWindow):
         if name:
             try:
                 data = json.loads(Path(name).read_bytes())
-                if (data.get("joint_mm", 0) != 0 or data["style"] not in self.cards or len(data["size"]) != 2 or
+                data.update(planar.design_controls(data))
+                if (data["style"] not in self.cards or len(data["size"]) != 2 or
                         not all(0 < v <= 100000 for v in data["size"])):
                     raise ValueError()
                 self.change("加载方案", lambda p: p.workspace.update(settings={"all": data}))
@@ -445,6 +491,12 @@ class Workbench(QMainWindow):
         settings = self.settings()
         if not self.raw or any(min(c["size"]) <= 0 for c in settings.values()):
             self.status.setText("请导入边界并填写荒料最大长度和宽度。")
+            return
+        try:
+            for config in settings.values():
+                planar.design_controls(config)
+        except ValueError as exc:
+            self.status.setText(str(exc))
             return
         if not self.persist():
             return
@@ -501,8 +553,20 @@ class Workbench(QMainWindow):
             issue = next(item["deviations"][0] for item in self.layouts if item["deviations"])
             x, y = issue.get("start_mm", [0, 0])
             summary += f"  ·  首处局部坐标 ({x:.0f}, {y:.0f}) mm，可导出，请自行确认"
+        if any((layout.get("grade_distribution") or {}).get("passed") is False
+               for layout in self.layouts):
+            summary = "面积比例未达标  ·  " + summary
         scale_notes = []
         for i, layout in enumerate(self.layouts, 1):
+            distribution = layout.get("grade_distribution") or {}
+            if distribution.get("area_share"):
+                shares = distribution["area_share"]
+                actual = " / ".join(f"{shares[k]:.1%}" for k in "PMS")
+                scale_notes.append(f"区域 {i}  大 / 中 / 小实际面积 {actual}")
+            if layout.get("joint_widths_mm"):
+                widths = layout["joint_widths_mm"]
+                scale_notes.append(f"区域 {i}  缝宽 {min(widths):g}–{max(widths):g} mm  "
+                                   f"石材净面积 {layout['net_area_mm2']/1e6:.3f} m²")
             scale = layout.get("scale")
             if not scale:
                 continue
@@ -512,7 +576,7 @@ class Workbench(QMainWindow):
                 f"区域 {i}  最大板 {scale['largest']}  旋转后包络 {x:.1f}×{y:.1f} mm"
                 f"  荒料 {length:g}×{width:g} mm  限制边余量 {scale['remaining_mm']:.1f} mm")
         self.result.setToolTip("\n".join(scale_notes))
-        if scale_notes and len(self.layouts) == 1:
+        if len(self.layouts) == 1 and self.layouts[0].get("scale"):
             scale = self.layouts[0]["scale"]
             x, y = scale["envelope_mm"]
             summary = f"最大板 {x:.0f}×{y:.0f} mm  ·  " + summary

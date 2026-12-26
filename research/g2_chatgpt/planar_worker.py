@@ -22,7 +22,10 @@ def generate(folder):
     phase(folder, "读取边界")
     request = json.loads((folder / "request.json").read_bytes())
     style = request["style"]
-    if request["joint_mm"] != 0 or request["version"] != "planar-v1":
+    from paving_controls import controls, apply_design, apply_joints
+    options = controls(request)
+    if request["version"] != "planar-v1" or (
+            request.get("layout") != "reference" and options != controls({})):
         raise ValueError("Unsupported planar request")
     length, width = sorted(request["size"], reverse=True)
     x, y, count = _load_style_cases()[style]
@@ -38,6 +41,7 @@ def generate(folder):
         # and do not change with that size, so the layout keeps the
         # interlocking of the accepted sample at every stock size.
         scale = plan_scale(style, request["reference"], area, (length, width))
+        apply_design(scale, options, area)
         plan["piece_count"] = scale["piece_count"]
         (folder/"scale-plan.json").write_text(json.dumps(scale, indent=2))
     apply_limits(plan, dict(maximum_length_mm=length, maximum_width_mm=width))
@@ -143,8 +147,9 @@ def generate(folder):
         from collections import Counter
         counts = Counter(face["grade"] for face in faces)
         distribution["count_share"] = {key: counts[key] / len(faces) for key in "PMS"}
+    joint_data = apply_joints(faces, seams, request)
     (folder / "layout.json").write_text(json.dumps(dict(
-        faces=faces, seams=seams, deviations=deviations, request=request,
+        faces=faces, seams=seams, deviations=deviations, request=request, **joint_data,
         **({"grade_distribution": distribution} if distribution is not None else {}),
         **({"scale": audit_scale(scale, faces)} if scale else {}),
         origin=data["origin_mm"],

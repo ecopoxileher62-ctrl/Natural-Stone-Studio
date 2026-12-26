@@ -273,6 +273,9 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
         donors = np.maximum(target - floor, 0.0)
         if deficit.sum() > 0 and donors.sum() > 0:
             target = target + deficit - deficit.sum()*donors/donors.sum()
+    if scale_plan and scale_plan.get("placement") == "mixed":
+        from paving_controls import mixed_targets
+        target = mixed_targets(target, adj)
     if style:
         # Restore the largest complete reference stone. Its target is
         # computed from the stock fit; all other targets keep their ratios.
@@ -314,10 +317,13 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
     if scale_plan is not None:
         shares = scale_plan["target_area_share"]
         total = sum(shares.values())
+        # Narrow the planning transition when relocating large targets so
+        # near-threshold small stones contribute to their actual grade.
+        transition = .015 if scale_plan.get("placement") == "mixed" else .035
         settings["grade_area_plan"] = (
             np.asarray(scale_plan["grade_edges_mm"]) / unit,
             np.asarray([shares["S"], shares["S"] + shares["M"]]) / total,
-            .035 * scale_plan["reference_long_mm"] / unit,
+            transition * scale_plan["reference_long_mm"] / unit,
         )
     if style and n >= 2*peak:
         settings["peak"] = largest

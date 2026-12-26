@@ -1,0 +1,79 @@
+"""Per-region controls shared by the desktop and the planar worker."""
+import math
+import random
+
+SCALES = {"small": .92, "standard": 1., "large": 1.05}
+AREA_TARGETS = {"reference": None, "more_large": (.37, .50, .13),
+                "balanced": (.35, .50, .15), "more_small": (.33, .50, .17)}
+
+
+def controls(config):
+    size = config.get("stone_scale", "standard")
+    ratio = config.get("area_mix", "reference")
+    spread = config.get("placement", "reference")
+    if size not in SCALES or ratio not in AREA_TARGETS or spread not in ("reference", "mixed"):
+        raise ValueError("石材尺度或大小板设置无效")
+    low = config.get("joint_mm", 0)
+    high = config.get("joint_max_mm", low)
+    if not all(type(v) in (int, float) and math.isfinite(v) and 0 <= v <= 100 for v in (low, high)):
+        raise ValueError("缝宽须在 0 到 100 mm 之间")
+    mode = config.get("joint_mode", "tight" if low == 0 else "equal")
+    if not ((mode == "tight" and low == high == 0)
+            or (mode == "equal" and 0 < low == high)
+            or (mode == "variable" and 0 < low < high)):
+        raise ValueError("等宽缝须大于零，不等宽缝须满足 0 < 最小缝宽 < 最大缝宽")
+    return dict(stone_scale=size, area_mix=ratio, placement=spread,
+                joint_mode=mode, joint_mm=low, joint_max_mm=high)
+
+
+def apply_design(plan, options, area):
+    # Reserve the fitted reference peak. Scale only the rest of the field.
+    factor = SCALES[options["stone_scale"]]
+    if factor != 1:
+        free = max(0., area - plan["peak_area_mm2"])
+        count = plan["piece_count"] + round(free / plan["unit_mm"]**2 * (factor**-2 - 1))
+        plan["piece_count"] = max(3, count)
+    mix = AREA_TARGETS[options["area_mix"]]
+    if mix:
+        plan["target_area_share"] = dict(zip("PMS", mix))
+    plan["placement"] = options["placement"]
+
+
+def mixed_targets(target, adj):
+    """Exchange upper-half targets to place large stones beside isolated small ones."""
+    from reference_arc_layout import interleave_targets
+    return interleave_targets(target, adj, max_degree=len(target))
+
+
+def joint_widths(request, count):
+    options = controls(request)
+    low, high = options["joint_mm"], options["joint_max_mm"]
+    if low == high:
+        return [low] * count
+    rng = random.Random(f"{request['seed']}:{request['region']}")
+    return [round(rng.uniform(low, high), 2) for _ in range(count)]
+
+
+def apply_joints(faces, seams, request):
+    """Keep the tiling for topology and subtract the shared joint network for net area."""
+    from shapely import STRtree, union_all
+    from shapely.geometry import LineString, Polygon
+    widths = joint_widths(request, len(seams))
+    if not any(widths):
+        return {}
+    strips = [LineString(edge).buffer(width/2, cap_style="round", join_style="round")
+              for edge, width in zip(seams, widths, strict=True)]
+    tree = STRtree(strips)
+    gross = net = 0.
+    for face in faces:
+        tile = Polygon(face["ring"])
+        nearby = tree.query(tile, predicate="intersects")
+        shape = tile.difference(union_all([strips[i] for i in nearby]))
+        if (shape.geom_type != "Polygon" or shape.is_empty or not shape.is_valid
+                or shape.interiors or shape.area <= 0):
+            raise ValueError("缝宽导致板面断开或消失，请减小缝宽")
+        face["net_ring"] = list(shape.exterior.coords)
+        face["center"] = list(shape.representative_point().coords[0])
+        gross += tile.area
+        net += shape.area
+    return dict(joint_widths_mm=widths, net_area_mm2=net, joint_area_mm2=gross-net)

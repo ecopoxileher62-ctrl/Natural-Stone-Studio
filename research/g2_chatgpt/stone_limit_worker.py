@@ -105,6 +105,8 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
     # two stones changes how many stones the layout has, and the check
     # must measure the layout that was actually produced.
     state = {"stone_count": None, "narrow_merges": []}
+    if reference_layout and scale_plan:
+        state["grade_target"] = scale_plan.get("target_area_share")
 
     # The frozen curve_trial entry point hardcodes the small-sample execution
     # deadlines (38 s partition, 80 s allocate, 80 s joint selection). They
@@ -455,7 +457,8 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
         report["requested_stone_limits"] = measurements
         if desktop and reference_layout:
             from grade_bands import evaluate_area_share
-            report["grade_distribution"] = evaluate_area_share(report["grade_area"], style)
+            report["grade_distribution"] = evaluate_area_share(
+                report["grade_area"], style, target=state.get("grade_target"))
         if measurements["violations"]:
             report["local_pass"] = False
         trace["actual_generated_faces"] = measurements

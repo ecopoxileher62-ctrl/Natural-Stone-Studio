@@ -81,6 +81,12 @@ def inspect(raw):
     return regions
 
 
+def design_controls(config):
+    engine_path()
+    from paving_controls import controls
+    return controls(config)
+
+
 def generate(raw, settings, output, seed, progress, cancelled=lambda: False):
     started = time.monotonic()
     engine = engine_path()
@@ -97,7 +103,7 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False):
         source = build_region_native_view(raw, region["entity_handles"])
         (folder / "source.dxf").write_bytes(source)
         config = settings.get(str(index), settings["all"])
-        request = dict(version="planar-v1", region=index, seed=seed, joint_mm=0,
+        request = dict(version="planar-v1", region=index, seed=seed, **design_controls(config),
                        reference=styles[config["style"]][1], style=config["style"],
                        size=config["size"], area=region["outer_area_mm2"] - region["hole_area_mm2"])
         # The size distribution is always the G0 one. A project saved
@@ -319,8 +325,13 @@ def export_plan(raw, layouts, target):
             original.layers.add(layer, color=color)
     faces = [face for layout in layouts for face in layout["faces"]]
     seams = [edge for layout in layouts for edge in layout["seams"]]
-    for edge in seams:
-        space.add_lwpolyline(edge, dxfattribs={"layer": JOINT})
+    for layout in layouts:
+        widths = layout.get("joint_widths_mm", [0.] * len(layout["seams"]))
+        for edge, width in zip(layout["seams"], widths, strict=True):
+            attributes = {"layer": JOINT}
+            if width:
+                attributes["const_width"] = width
+            space.add_lwpolyline(edge, dxfattribs=attributes)
     for face in faces:
         space.add_text(face["number"], height=22, dxfattribs={"layer": LABEL}).set_placement(
             face["center"], align=TextEntityAlignment.MIDDLE_CENTER)
@@ -409,7 +420,11 @@ def _audit_export(check, boundary, regions, layouts, curved):
         raise ValueError("分缝数量不一致")
     if len(labels) != len(faces) or len({e.dxf.text for e in labels}) != len(faces):
         raise ValueError("编号数量不一致")
-    for entity, edge in zip(joints, seams):
+    widths = [width for layout in layouts for width in
+              layout.get("joint_widths_mm", [0.] * len(layout["seams"]))]
+    for entity, edge, width in zip(joints, seams, widths, strict=True):
+        if entity.dxf.get("const_width", 0.) != width:
+            raise ValueError("分缝宽度回读不一致")
         coords = list(entity.get_points("xy"))
         if entity.closed or coords != list(map(tuple, edge)):
             raise ValueError("分缝回读不一致")

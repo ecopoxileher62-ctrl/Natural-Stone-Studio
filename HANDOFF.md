@@ -1,3 +1,5 @@
+2026-12-26T21:41:27.3780653+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-28 已接入尺度、面积比例、穿插及三类接缝，A 12㎡ 五组回读通过，保留偏差提示。下一步 B 120㎡ 参数复测，G5 暂停。[实测及写入状态](development/records/G4-CODEX/G4-28-CONTROLS/README.md)。
+
 2026-12-26 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103，codex/g4-visual-1224。用户要求暂停逐缝试验，先看五风格，下一步核查石材尺度、大小比例与接缝控制的实际应用入口。B 已降至 91 条，仍待视觉确认。G5 暂停，单写续接前核对远端。[图和实测](development/records/G4-CODEX/G4-27-REPLAY/README.md)。
 
 2026-12-26 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · 草稿 PR #103，codex/g4-visual-1224。B 局部共享节点保住穿插，实测 125 条偏差，产品路径已恢复，G5 暂停。[证据与续接](development/records/G4-CODEX/G4-26-LOCAL-RING/README.md)。
