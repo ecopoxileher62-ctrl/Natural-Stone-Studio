@@ -1,0 +1,87 @@
+diff --git a/research/g2_chatgpt/planar_joint.py b/research/g2_chatgpt/planar_joint.py
+index 591e851..4e439fa 100644
+--- a/research/g2_chatgpt/planar_joint.py
++++ b/research/g2_chatgpt/planar_joint.py
+@@ -495,6 +495,11 @@ def repair_narrow_seams(edges, unresolved, rules, net, limits, unit, *, style):
+                 shapes = {f"curve_{candidate}": row["points"]
+                           for candidate, row in enumerate(profile_arcs(points, rules, skews=(0.,)))
+                           }
++            if style == "B" and not previous["passed"]:
++                for candidate, row in enumerate(profile_arcs(points, rules, skews=(0.,))):
++                    arc = row["points"]
++                    if seam_quality.seam_metrics(arc, rules, style)["passed"]:
++                        shapes[f"paired_arc_{candidate}"] = arc
+             for kind, shape in shapes.items():
+                 saved = lines[index]
+                 lines[index] = LineString(shape.tolist())
+@@ -554,7 +559,8 @@ def repair_narrow_seams(edges, unresolved, rules, net, limits, unit, *, style):
+             found = partner_options(owner, target, base_state)
+             # A partner that already fails does not add a deviation when it is
+             # reshaped, so those come first.
+-            found.sort(key=lambda item: (base_state[item[0]]["passed"], item[0]))
++            found.sort(key=lambda item: (base_state[item[0]]["passed"],
++                                         not item[1].startswith("paired_arc"), item[0]))
+             options[owner] = found[:6]
+         accepted = None
+         import itertools
+diff --git a/research/g2_chatgpt/reference_partition.py b/research/g2_chatgpt/reference_partition.py
+index aa24582..0b36eb8 100644
+--- a/research/g2_chatgpt/reference_partition.py
++++ b/research/g2_chatgpt/reference_partition.py
+@@ -45,6 +45,31 @@ def _style_of(profile):
+     return None
+ 
+ 
++def interleave_target_sizes(target, graph):
++    """Spread the largest area targets across neighbours of small stones."""
++    neighbors = [set() for _ in target]
++    for owners in graph.values():
++        if len(owners) == 2:
++            a, b = owners
++            neighbors[a].add(b)
++            neighbors[b].add(a)
++    result = target.copy()
++    small = set(np.argsort(target)[:round(.20 * len(target))])
++    support = [len(row & small) for row in neighbors]
++    middle, large = np.quantile(target, [.50, .80])
++    # Only swap upper-half areas. Keep the original isolated small sites
++    # and the exact area multiset while letting larger neighbours alternate.
++    for owner in sorted(range(len(target)), key=lambda i: (-support[i], i)):
++        if not support[owner] or not middle <= result[owner] < large:
++            continue
++        donors = [i for i in sorted(neighbors[owner])
++                  if result[i] >= large and support[i] < support[owner]]
++        if donors:
++            donor = min(donors, key=lambda i: (result[i] - result[owner], i))
++            result[owner], result[donor] = result[donor], result[owner]
++    return result
++
++
+ def partition(domain, n, seed, profile, deadline, live):
+     import field_generator as field
+     from field_balance import constrain
+@@ -56,6 +81,14 @@ def partition(domain, n, seed, profile, deadline, live):
+     if (x == y == 0 and not domain.interiors and len(domain.exterior.coords) == 5
+             and domain.equals(domain.envelope) and min(w, h) > .32*1.105*unit):
+         balance = field.balance
++        distribution = field.distribution
++
++        def mixed_distribution(cells, profile, rng):
++            target = distribution(cells, profile, rng)
++            if style == "B":
++                _, graph = field.graph(cells)
++                return interleave_target_sizes(target, graph)
++            return target
+ 
+         def guarded_balance(centres, power, goal, size, iterations):
+             try:
+@@ -67,7 +100,8 @@ def partition(domain, n, seed, profile, deadline, live):
+                 # B cell. Restart this solve, retaining sites, areas and seed.
+                 return balance(centres, np.zeros_like(power), goal, size, iterations)
+ 
+-        with patch.object(field, 'cells', rectangle_cells), patch.object(field, 'balance', guarded_balance):
++        with patch.object(field, 'cells', rectangle_cells), patch.object(
++                field, 'balance', guarded_balance), patch.object(field, 'distribution', mixed_distribution):
+             pts, adj, target = field.layout(w, h, n, profile, np.random.default_rng(seed))
+         pts, adj = balance_degrees(pts, adj, unit, n, style)
+         fitted = field.adjust(pts.copy(), adj, w, h, unit, profile)
