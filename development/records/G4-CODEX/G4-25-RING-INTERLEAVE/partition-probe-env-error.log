@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-25-RING-INTERLEAVE\probe.py", line 23, in <module>
+    _, graph, target, _, route = partition(box(0, 0, 12000, 10000), 306, 43, profile, monotonic()+180, None)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\reference_partition.py", line 49, in partition
+    import field_generator as field
+ModuleNotFoundError: No module named 'field_generator'
