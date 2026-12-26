@@ -1,3 +1,5 @@
+2026-12-26 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · 草稿 PR #103，分支 codex/g4-visual-1224。B 120㎡固定种子 43 实测 120 条偏差，未达标。两版共享节点试验及续接步骤见 [G4-22 记录](development/records/G4-CODEX/G4-22-REAL-ARC-LAYOUT/README.md)。G5 暂停。
+
 2026-12-19 Codex 按用户要求停止写入并交接 WorkBuddy。G5 暂停，优先荒料极限尺度、大小比例、B 生成和接缝控制。未发布新版。详见 [WorkBuddy 接手提示词](development/records/G4-CODEX/STYLE-B-1219/WORKBUDDY.md) 和 PR #100。
 
 2026-12-20 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · G4-15、#95、草稿 PR #102。A 分缝偏差 157→138，DXF 与面积验收通过。BCDE 三荒料实测 11 组围合及面积通过，B 900×600 几何门失败，G5 暂停。[复现与交接](development/records/G4-CODEX/G4-15/HANDOFF.md)。

@@ -1,0 +1,9 @@
+.............                                                       [100%]
+============================== warnings summary ===============================
+research/g2_chatgpt/test_shared_seam_runtime.py: 6358 warnings
+research/g2_chatgpt/test_planar_speed.py: 1980 warnings
+  C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\NSS-NATURAL-SEAM-QUALITY-001\seam_quality.py:124: DeprecationWarning: Arrays of 2-dimensional vectors are deprecated. Use arrays of 3-dimensional vectors instead. (deprecated in NumPy 2.0)
+    drift = abs(float(np.cross(p[k + 1] - reference, direction)))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+13 passed, 8338 warnings, 5 subtests passed in 20.95s

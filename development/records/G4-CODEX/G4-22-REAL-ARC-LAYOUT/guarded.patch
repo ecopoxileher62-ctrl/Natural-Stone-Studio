@@ -1,0 +1,130 @@
+diff --git a/research/g2_chatgpt/reference_partition.py b/research/g2_chatgpt/reference_partition.py
+index aa24582..9712d5c 100644
+--- a/research/g2_chatgpt/reference_partition.py
++++ b/research/g2_chatgpt/reference_partition.py
+@@ -216,6 +216,118 @@ def preserve_rings(base, fitted, adj, n):
+     return base.copy()
+ 
+ 
++def reserve_curve_edges(points, adj, paths, target, unit, net):
++    """Choose interior junctions against the same arcs used by seam repair."""
++    from collections import defaultdict
++    from shapely import union_all
++    from shapely.geometry import LineString
++    from planar_speed import batched_fit
++    from planar_joint import profile_arcs
++    from shared_seam_runtime import thresholds, seam_quality
++    from ring_edges import count
++    from natural_stone_studio.core.semantic_geometry import semantic_edge_count
++
++    rules = thresholds("B")
++    templates = [item["points"] for item in profile_arcs([(0., 0.), (1., 0.)], rules)]
++    fixed = {v for edge, owners in adj.items() if len(owners) == 1 for v in edge}
++    arms = defaultdict(list)
++    seams_by_owner = defaultdict(list)
++    positions = [{vertex: i for i, vertex in enumerate(path)} for path in paths]
++    for edge, owners in adj.items():
++        if len(owners) == 2:
++            for vertex in edge:
++                arms[vertex].append(edge)
++            for owner in owners:
++                seams_by_owner[owner].append(edge)
++
++    points = points.copy()
++
++    def sides(face):
++        return max(count(face), semantic_edge_count(face))
++
++    def build(owner, arc=None, edge=None):
++        ring = points[paths[owner]]
++        if arc is None:
++            return Polygon(ring)
++        start, end = (positions[owner][v] for v in edge)
++        if (start + 1) % len(ring) != end:
++            start = end
++            arc = arc[::-1]
++        return Polygon(np.vstack((ring[:start+1], arc[1:-1], ring[start+1:])))
++
++    def penalty(edge):
++        a, b = points[list(edge)]
++        chord = b - a
++        if np.linalg.norm(chord) < rules["long_straight_min_mm"]:
++            return 0
++        owners = adj[edge]
++        original = [build(owner) for owner in owners]
++        base = [sides(face) for face in original]
++        window = original[0].union(original[1])
++        normal = np.array([-chord[1], chord[0]])
++        best = 6
++        for template in templates:
++            arc = a + template[:, :1] * chord + template[:, 1:] * normal
++            arc[-1] = b
++            if not seam_quality.seam_metrics(arc, rules, "B")["passed"]:
++                continue
++            if not window.covers(LineString(arc)):
++                continue
++            faces = [build(owner, arc, edge) for owner in owners]
++            if not all(face.is_valid for face in faces):
++                continue
++            increments = [sides(face) - before for face, before in zip(faces, base)]
++            excess = sum(max(0, before + added - 8)
++                         for before, added in zip(base, increments))
++            best = min(best, excess)
++            if best == 0:
++                break
++        return best
++
++    scores = {edge: penalty(edge) for edge, owners in adj.items() if len(owners) == 2}
++    for node in sorted(arms, key=lambda v: (-sum(scores[e] for e in arms[v]), v)):
++        incident = arms[node]
++        if node in fixed or len(incident) != 3 or not any(scores[e] for e in incident):
++            continue
++        owners = sorted({owner for edge in incident for owner in adj[edge]})
++        affected = sorted({edge for owner in owners for edge in seams_by_owner[owner]})
++        start = points[node].copy()
++        before = [build(owner) for owner in owners]
++        footprint = union_all(before)
++        stock_fit = [batched_fit(np.asarray(f.exterior.coords)[:-1], *net, tolerance=0)
++                     for f in before]
++
++        def area_loss(faces):
++            return sum(((face.area/unit**2 - target[owner]) / max(target[owner], .25))**2
++                       for owner, face in zip(owners, faces))
++
++        best_loss = sum(scores[e] for e in affected) + area_loss(before)
++        best_position, best_scores = start, None
++        for direction in ((1, 0), (0, 1), (-1, 0), (0, -1)):
++            points[node] = start + .035 * unit * np.asarray(direction)
++            faces = [build(owner) for owner in owners]
++            if not all(face.is_valid and face.area > 0 for face in faces):
++                continue
++            union = union_all(faces)
++            if (footprint.symmetric_difference(union).area > 1e-5
++                    or abs(sum(f.area for f in faces) - union.area) > 1e-5):
++                continue
++            if any(batched_fit(np.asarray(face.exterior.coords)[:-1], *net, tolerance=0)
++                   .best_violation > max(fit.best_violation, 0.)
++                   for face, fit in zip(faces, stock_fit)):
++                continue
++            candidate = {edge: penalty(edge) for edge in affected}
++            loss = sum(candidate.values()) + area_loss(faces)
++            if loss < best_loss and sum(candidate.values()) <= sum(scores[e] for e in affected):
++                best_loss = loss
++                best_position, best_scores = points[node].copy(), candidate
++        points[node] = best_position
++        if best_scores is not None:
++            scores.update(best_scores)
++    return points
++
++
++
+ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=None, scale_plan=None):
+     """Euclidean clearance alone allows two triple points to pass each other."""
+     from field_balance import rings
+@@ -293,4 +405,6 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
+         result = solve(*args, protect=True, **settings)
+         if any(not Polygon(result[path]).is_valid for path in paths):
+             raise ValueError("Folded shared graph after clearance solve")
++    if style == "B" and scale_plan is not None and unit > 4 * 140:
++        result = reserve_curve_edges(result, adj, paths, target, unit, net)
+     return result
