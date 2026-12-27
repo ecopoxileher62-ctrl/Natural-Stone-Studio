@@ -1,0 +1,26 @@
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-44-FIELD\retest.py", line 10, in <module>
+    with ThreadPoolExecutor(3) as pool:list(pool.map(trial,sys.argv[2:]))
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-44-FIELD\retest.py", line 8, in trial
+    p.generate(raw,config,folder,43,lambda s:print(s,file=f,flush=True),region_id=int(i))
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\application\nss_app\services\planar.py", line 237, in generate
+    replacement = compute(region_id, regions[region_id-1])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\application\nss_app\services\planar.py", line 223, in compute
+    raise ValueError(f"区域 {index} 未通过检查，{tried}石材异常 {len(issues)} 块，"
+ValueError: 区域 3 未通过检查，已尝试种子 43，石材异常 19 块，近四岔 2 处，交叉 0 处。请调整尺寸或边界。

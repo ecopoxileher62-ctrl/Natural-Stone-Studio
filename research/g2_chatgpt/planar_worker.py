@@ -44,6 +44,9 @@ def generate(folder):
         # interlocking of the accepted sample at every stock size.
         scale = plan_scale(style, request["reference"], area, (length, width))
         apply_design(scale, options, area)
+        if request.get("boundary_min_count", 0) > scale["piece_count"]:
+            scale["stock_based_count"] = scale["piece_count"]
+            scale["piece_count"] = request["boundary_min_count"]
         if "fidelity" in options:
             scale["fidelity"] = options["fidelity"]
         if "custom_sha" in options:
@@ -105,6 +108,35 @@ def generate(folder):
         (folder / "seed-attempts.json").write_text(
             json.dumps(attempts, ensure_ascii=False, indent=2), encoding="utf-8")
         raise ValueError("Geometry failed")
+    # A single misclassified board can move a small field outside its area
+    # bands. Re-solve shared nodes for whole boards at the SAME accepted seed.
+    # Never publish a failed refit or replace an already compliant layout.
+    if (scale and "custom_profile" in scale and scale["piece_count"] <= 40
+            and not scale.get("whole_board_targets")
+            and json.loads((out/"report.json").read_bytes()).get("grade_distribution",{}).get("passed") is False):
+        phase(folder, "按整板复核面积分布")
+        alternate = folder/"area-refit"
+        alternate.mkdir()
+        # C uses the narrow grade transition. Additional compactness pressure
+        # caused owner rejection on its measured curved profile.
+        refit = dict(scale, whole_board_targets=True, compact_owners=style != "C")
+        try:
+            valid = run(folder/"source.dxf",style,candidate,plan["piece_count"],
+                        tuple(plan["generation_net_mm"]),alternate,limits,desktop=True,
+                        reference_layout=True,scale_plan=refit,budget=EXECUTION_BUDGET_SECONDS)
+            if valid:
+                check = json.loads((alternate/"report.json").read_bytes())
+                valid = check["local_pass"] and check["grade_distribution"]["passed"]
+        except ScoreCleanupError:
+            raise
+        except (ValueError, TimeoutError) as exc:
+            (alternate/"failure.txt").write_text(str(exc),encoding="utf8")
+            valid = False
+        if valid:
+            out.rename(folder/"before-refit")
+            alternate.rename(out)
+            scale = refit
+            (folder/"scale-plan.json").write_text(json.dumps(scale,indent=2))
     if candidate != request["seed"]:
         # A recovered region says so. A region that passed on the requested
         # seed keeps its files byte for byte, so the recorded digests of the

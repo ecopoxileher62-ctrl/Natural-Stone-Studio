@@ -13,6 +13,24 @@ from paving_controls import mixed_targets
 
 
 class BoundarySites(unittest.TestCase):
+    def test_smooth_annulus_capacity_and_no_stock_reduction(self):
+        from arc_sites import boundary_capacity
+        from shapely.geometry import Point
+        outer, hole = [Point(0, 0).buffer(r, quad_segs=32) for r in (3000, 2200)]
+        paths = [list(hole.exterior.coords), list(outer.exterior.coords)]
+        self.assertTrue(list(curved_runs(outer))[0].is_ring)
+        self.assertGreater(boundary_capacity(paths, 20), 20)
+        self.assertEqual(boundary_capacity(paths, 100), 100)
+        self.assertEqual(boundary_capacity(paths[1:], 20), 20)
+
+    def test_convex_spans_do_not_depend_on_source_winding(self):
+        from arc_sites import convex_spans
+        x = np.arange(-3,4)
+        pts = list(zip(x, 2-.04*x*x)) + [(3,0),(-3,0)]
+        a,b = [list(convex_spans(Polygon(path))) for path in (pts,pts[::-1])]
+        self.assertEqual(len(a),1)
+        self.assertAlmostEqual(a[0].length,b[0].length)
+
     def test_straight_subdivisions_are_not_arcs(self):
         shape = Polygon([(0,0),(5,0),(5,1),(4,1),(3,1),(2,1),(1,1),(0,1)])
         self.assertFalse(list(curved_runs(shape)))

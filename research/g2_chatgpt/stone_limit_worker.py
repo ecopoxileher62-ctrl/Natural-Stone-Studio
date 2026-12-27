@@ -135,6 +135,7 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
             layout = reference_partition(domain, n, seed, profile, deadline, original_partition)
             if scale_plan is not None:
                 scale_plan["guided_perimeter"] = layout[-1] == "g0-arc-sites"
+                scale_plan["taper"] = layout[-1] == "g0-taper"
             return layout
         return original_partition(domain, n, seed, profile, deadline)
 

@@ -1,0 +1,8 @@
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 31, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 23, 'center': [88806.10033266793, -18985.534044250795], 'edges': [7, 6], 'width': 238.93863947044977, 'aspect': 2.7750321814542356, 'stock': True}, {'id': 25, 'center': [83520.93568546935, -17894.86288089599], 'edges': [8, 8], 'width': 374.31562629954465, 'aspect': 3.099690072252021, 'stock': True}, {'id': 34, 'center': [90169.21526702085, -18184.48465808362], 'edges': [8, 8], 'width': 351.9154897083079, 'aspect': 2.835607566423833, 'stock': True}] False
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 183, in <module>
+    
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 110, in generate
+    (folder / "seed-attempts.json").write_text(
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Geometry failed

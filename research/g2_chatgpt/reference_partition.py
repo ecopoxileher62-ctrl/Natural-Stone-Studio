@@ -113,7 +113,10 @@ def partition(domain, n, seed, profile, deadline, live):
     from arc_sites import scaffold
     guided = scaffold(domain, n, seed)
     pts, adj, areas, unit, route = guided or live(domain, n, seed, profile, deadline)
-    if not (guided and domain.interiors):
+    from arc_sites import convex_spans, taper_sites
+    constrained = guided and (domain.interiors or taper_sites(domain,unit) or (2*domain.area <= 3*560*domain.exterior.length and
+        sum(r.length for r in convex_spans(domain)) >= .15*domain.exterior.length))
+    if not constrained:
         pts, adj = balance_degrees(pts, adj, unit, n, style)
     # A relaxed partition has the right topology but its measured areas
     # are not the requested sizes. Preserve owner rank, recover G0 quantiles.
@@ -123,7 +126,7 @@ def partition(domain, n, seed, profile, deadline, live):
     target *= domain.area/target.sum()
     # Retain every wall/hole contact exactly for native binding and projection.
     fixed = sorted({v for edge, owners in adj.items() if len(owners) == 1 for v in edge})
-    if guided and domain.interiors:
+    if constrained:
         return pts, adj, target, unit, 'g0-'+route
     adjusted = field.adjust(pts.copy(), adj, w, h, unit, profile)
     adjusted[fixed] = pts[fixed]
@@ -330,7 +333,7 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
         transition = .015 if scale_plan.get("placement") == "mixed" else .035
         if scale_plan.get("guided_perimeter") or scale_plan.get("whole_board_targets"):
             settings["discrete_grades"] = True
-        elif style in ("C", "D") and domain.equals(domain.envelope):
+        if style in ("C", "D") and domain.equals(domain.envelope) and (scale_plan.get("custom_profile") or not settings.get("discrete_grades")):
             # Avoid smearing a full grade transition across small cells.
             transition = .015
         settings["grade_area_plan"] = (
@@ -343,8 +346,47 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
         settings["area_weight"] *= {"close": 1.6, "free": .65}[scale_plan["fidelity"]]
     if style and n >= 2*peak:
         settings["peak"] = largest
+    constrained_arc = scale_plan and scale_plan.get("stock_based_count") and scale_plan.get("guided_perimeter")
+    if (constrained_arc and not domain.interiors) or (scale_plan and scale_plan.get("compact_owners")):
+        # The convex rim sites must carry short spans, so compactness
+        # along the corridor matters more than expanding the peak owner.
+        settings["corridor"] = True
     result = solve(*args, **settings)
+    from arc_sites import taper_sites
+    tip = taper_sites(domain,unit) if not domain.interiors else None
+    if tip and scale_plan and scale_plan.get("taper"):
+        anchor = tip[1][0]
+        owners = {o for edge, group in adj.items() if len(group)==1 and
+                  any(np.linalg.norm(pts[k]-anchor)<1.e-4 for k in edge) for o in group}
+        fixed_tip = sorted({k for edge, group in adj.items() if owners.intersection(group) for k in edge})
+        result[fixed_tip] = pts[fixed_tip]
+    if constrained_arc:
+        # Keep the staggered row inside its original radial corridor.
+        result = pts + (.2 if domain.interiors else .7)*(result-pts)
+        # Preserve interior triple-point clearance after limiting radial motion.
+        fixed = {k for e, owners in adj.items() if len(owners)==1 for k in e}
+        nodes = sorted({k for e, owners in adj.items() if len(owners)==2 for k in e})
+        from scipy.spatial import cKDTree
+        gap = (clearance + .012)*unit
+        for _ in range(12):
+            pairs = sorted(cKDTree(result[nodes]).query_pairs(gap))
+            if not pairs:
+                break
+            for a,b in pairs:
+                i,j = nodes[a],nodes[b]
+                movable = int(i not in fixed) + int(j not in fixed)
+                delta = result[i]-result[j]
+                distance = np.linalg.norm(delta)
+                if movable and 0 < distance < gap:
+                    step = delta*((gap-distance)/(distance*movable))
+                    if i not in fixed:
+                        result[i] += step
+                    if j not in fixed:
+                        result[j] -= step
     paths = rings(adj, n)
+    if (constrained_arc and not domain.interiors) or (scale_plan and scale_plan.get("compact_owners")):
+        from arc_sites import balance_return_corners
+        balance_return_corners(result, adj, paths, unit, clearance)
     if any(not Polygon(result[path]).is_valid for path in paths):
         result = solve(*args, protect=True, **settings)
         if domain.interiors and settings.get("discrete_grades"):

@@ -147,6 +147,11 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, 
         # asks for it, so an old project cannot silently fall back to a
         # layout that is no longer the accepted one.
         request["layout"] = "reference"
+        if len(region["paths"]) <= 2:
+            from arc_sites import boundary_capacity
+            minimum = boundary_capacity(region["paths"], 0)
+            if minimum:
+                request["boundary_min_count"] = minimum
         if "custom_sha" in request:
             digest = request["custom_sha"]
             if digest not in (images or {}):

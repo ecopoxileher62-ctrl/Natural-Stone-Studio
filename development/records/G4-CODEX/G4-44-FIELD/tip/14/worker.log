@@ -1,0 +1,7 @@
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 14, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 0, 'center': [109560.17079410143, -39806.34313311946], 'edges': [6, 6], 'width': 558.2860215539647, 'aspect': 2.7593116851516806, 'stock': True}, {'id': 2, 'center': [110334.00988613353, -41078.20469073251], 'edges': [7, 7], 'width': 529.852113070852, 'aspect': 2.729005859742231, 'stock': True}, {'id': 10, 'center': [115613.9398410377, -40587.28117034414], 'edges': [7, 7], 'width': 567.4853794037997, 'aspect': 3.085909184484116, 'stock': True}, {'id': 13, 'center': [112189.4041562398, -41909.890220494744], 'edges': [8, 8], 'width': 494.0958316516867, 'aspect': 3.0982589353656755, 'stock': True}] True
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 185, in <module>
+    generate(Path(sys.argv[1]))
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 112, in generate
+    raise ValueError("Geometry failed")
+ValueError: Geometry failed

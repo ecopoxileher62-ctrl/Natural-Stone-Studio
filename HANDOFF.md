@@ -1,3 +1,5 @@
+2026-12-28T07:33:53.1989134+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-44 宁波南京实图与自定义三档。南京14区1800×1200未过，1800×1800补测合图1096面，局部重生24区不变。15组同种子比例通过。仍有分缝偏差，性能及G5暂停。 Codex 单写至同步，下一步核对南京14区原荒料可切性及全图分级偏差。[证据](development/records/G4-CODEX/G4-44-FIELD/README.md)。
+
 2026-12-28T00:16:39.1609180+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-43 画布选区、独立生成与局部重生成、风格保持及自定义线稿。未选区 SHA-256 一致，两份 DXF 各 32 面，仍有 4、3 处分缝偏差。性能及 G5 暂停。 Codex 单写至同步，下一步复核复杂边界局部生成与独立线稿的风格贴合度。[证据](development/records/G4-CODEX/G4-43-REGIONS/README.md)。
 
 2026-12-28T00:08:19.8001678+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-42 暂停提速，补齐并排对比、版本参数恢复、分区方案保存加载，修复单区加载覆盖全图。双区 DXF 31 块 63 缝回读通过。G5 暂停，不发包。 Codex 单写至同步，下一步核对画布选区与参数联动及多区结果定位。[证据](development/records/G4-CODEX/G4-42-VERSIONS/README.md)。

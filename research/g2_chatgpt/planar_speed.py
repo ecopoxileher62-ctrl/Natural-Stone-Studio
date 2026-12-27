@@ -711,7 +711,7 @@ def local_curve_room(points, gradient, start, end, rings, following, orientation
 
 
 # Frozen slide.optimize with a sparse clearance neighborhood.
-def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=False, area_weight=.25, curve_margin=False, peak=None, grade_area_plan=None, thin_weight=None, aspect_goal=None, curve_room=None, reserve_stock=False, discrete_grades=False):
+def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=False, area_weight=.25, curve_margin=False, peak=None, grade_area_plan=None, thin_weight=None, aspect_goal=None, curve_room=None, reserve_stock=False, discrete_grades=False, corridor=False):
     from slide import minimize, rings
     from scipy.spatial import cKDTree
     base=pts/unit
@@ -810,6 +810,8 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
     if aspect_goal is not None:
         aspect_goal = float(aspect_goal)
     aspect_weight = 10. if domain is not None and domain.interiors else 2.
+    if corridor:
+        aspect_goal, aspect_weight = 1.85, 20.
 
     if curve_room is not None:
         longest = {}
