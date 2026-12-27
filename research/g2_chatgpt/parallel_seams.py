@@ -17,40 +17,13 @@ def reserve_random(rng, profile, original):
     return state, rng.bit_generator.state
 
 
-def evaluate(index, edge, rings, before, rules, style, net, limits, tail=None):
-    from shared_seam_runtime import redistributed, shallow_bow, try_choices
-    from planar_joint import shoulders, profile_arcs
-    import seam_curvature
-    lines = {}
-    incident = {}
-    for owner, entries in rings.items():
-        incident[owner] = list(entries)
-        lines.update(entries)
-    original = edge['points']
-    if tail is None:
-        choices = chain(redistributed(original, before['straight_run']),
-                        shallow_bow(original, rules, style))
-        rejected = defaultdict(int)
-    else:
-        profile, states, rejected = tail
-        rng = np.random.default_rng()
-        rng.bit_generator.state = states[0]
-        candidates = seam_curvature.candidates_for_seam(original, profile, rng, rules)
-        if rng.bit_generator.state != states[1]:
-            raise RuntimeError("Frozen candidate RNG sequence changed")
-        choices = chain(candidates[:20], candidates[-6:], shoulders(original, rules),
-                        profile_arcs(original, rules))
-    selected, change, trace = try_choices(choices, lines, incident, index, edge, before,
-                                           rules, style, limits, net, True, rejected)
-    return selected, change, rejected
-
-
 def parallel_choices(edges, lines, incident, metrics, rules, style, net, limits,
                      profile, seed, rng, pool, progress):
     """Speculate on unchanged rings. Publish changes in source edge order."""
     from planar_speed import local_search_input, frozen_search_task
     from shared_seam_runtime import _frozen_reselect
     todo = [i for i,m in metrics.items() if not m['passed']]
+    stats = defaultdict(int)
     versions = defaultdict(int)
     jobs, searches, results = {}, {}, {}
     predictor = np.random.default_rng()
@@ -58,18 +31,32 @@ def parallel_choices(edges, lines, incident, metrics, rules, style, net, limits,
         if progress and rank % 32 == 0:
             progress(f"共享缝候选（{rank}/{len(todo)}）")
         predictor.bit_generator.state = rng.bit_generator.state
-        for j in todo[rank:rank+12]:
+        for j in todo[rank:rank+8]:
             edge = edges[j]
             if edge.get("source_interval") is not None:
                 raise ValueError("Cannot modify a native wall as an interior seam")
             key = tuple(versions[o] for o in edge["owners"]), predictor.bit_generator.state
             if j not in jobs or jobs[j][0] != key:
-                if j in jobs:
-                    jobs[j][2].cancel()
                 states = reserve_random(predictor, profile, edge["points"])
+                replay = (None, None, None)
+                if j in jobs:
+                    old, _, pending = jobs[j]
+                    # Coalesce invalidations while the previous job runs.
+                    # Only the front job can publish or advance the real RNG.
+                    if j != i and not pending.done():
+                        continue
+                    same_rng = old[1] == key[1]
+                    stats["invalid_owner"] += old[0] != key[0]
+                    stats["invalid_rng"] += not same_rng
+                    _, _, previous = pending.result()
+                    unchanged = {o for o, a, b in zip(edge["owners"], old[0], key[0]) if a == b}
+                    replay = (retain(previous[0], unchanged, stats),
+                              retain(previous[1], unchanged, stats) if same_rng else None,
+                              retain(previous[2], unchanged, stats))
                 rings = {o: {k: lines[k] for k in incident[o]} for o in edge["owners"]}
+                stats["submitted"] += 1
                 job = pool.submit(trial, j, edge, rings, metrics[j], rules, style,
-                                  net, limits, profile, states)
+                                  net, limits, profile, states, replay)
                 jobs[j] = key, states[1], job
             else:
                 predictor.bit_generator.state = jobs[j][1]
@@ -81,7 +68,7 @@ def parallel_choices(edges, lines, incident, metrics, rules, style, net, limits,
         # Only publish the front job. All following predictions are checked
         # against both owner versions and the full RNG state on every pass.
         key, predicted, job = jobs.pop(i)
-        (selected, change, rejected), consumed = job.result()
+        (selected, change, rejected), consumed, _ = job.result()
         if consumed:
             rng.bit_generator.state = predicted
         edge = edges[i]
@@ -99,12 +86,62 @@ def parallel_choices(edges, lines, incident, metrics, rules, style, net, limits,
             for owner in edge["owners"]:
                 versions[owner] += 1
         results[i] = selected, change, rejected
+    print("prediction", dict(stats), flush=True)
     return results
 
 
-def trial(index, edge, rings, before, rules, style, net, limits, profile, states):
-    args = index, edge, rings, before, rules, style, net, limits
-    first = evaluate(*args)
-    if first[0] is not None:
-        return first, False
-    return evaluate(*args, (profile, states, first[2])), True
+def trial(index, edge, rings, before, rules, style, net, limits, profile, states, replay):
+    from shared_seam_runtime import redistributed, shallow_bow, try_choices
+    from planar_joint import shoulders, profile_arcs
+    import seam_curvature
+
+    lines = {}
+    incident = {}
+    for owner, entries in rings.items():
+        incident[owner] = list(entries)
+        lines.update(entries)
+    original = edge["points"]
+    rejected = defaultdict(int)
+    history = [None, None, None]
+    # Only phase 1 consumes random draws. Phases 0 and 2 depend solely
+    # on this seam's original geometry and this invocation's fixed rules.
+    memo = {}
+    for phase, choices in enumerate(replay):
+        if choices is None:
+            if phase == 0:
+                choices = chain(redistributed(original, before["straight_run"]),
+                                shallow_bow(original, rules, style))
+            elif phase == 1:
+                rng = np.random.default_rng()
+                rng.bit_generator.state = states[0]
+                candidates = seam_curvature.candidates_for_seam(original, profile, rng, rules)
+                if rng.bit_generator.state != states[1]:
+                    raise RuntimeError("Frozen candidate RNG sequence changed")
+                choices = chain(candidates[:20], candidates[-6:])
+            else:
+                choices = chain(shoulders(original, rules), profile_arcs(original, rules))
+        records = []
+        selected, change, _ = try_choices(choices, lines, incident, index, edge, before,
+                                          rules, style, limits, net, True, rejected, records, memo)
+        if selected is not None:
+            # Never transfer a phase that stopped before exhaustion.
+            break
+        history[phase] = records
+    return (selected, change, rejected), phase != 0, history
+
+
+def retain(history, unchanged, stats):
+    """Transfer only complete ladders and unchanged owner predicates."""
+    if history is None:
+        return None
+    stats["replayed_candidates"] += len(history)
+    result = []
+    for item in history:
+        if item is None:
+            result.append(None)
+            continue
+        family, raw, checks = item
+        kept = {o: v for o, v in checks.items() if o in unchanged}
+        stats["retained_checks"] += len(kept)
+        result.append((family, raw, kept))
+    return result

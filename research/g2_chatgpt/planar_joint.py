@@ -440,7 +440,48 @@ def reuse_adjacent_seam_shapes(edges, unresolved, rules, net, limits, unit, *, s
     return output, changes
 
 
-def repair_narrow_seams(edges, unresolved, rules, net, limits, unit, *, style):
+def _bow_candidates(edge, rules):
+    """Sparse bows for the target seam, cheapest corner cost first."""
+    import numpy as np
+    start = np.asarray(edge["points"])[0]
+    end = np.asarray(edge["points"])[-1]
+    delta = end - start
+    length = float(np.linalg.norm(delta))
+    if length <= 1e-6:
+        return []
+    normal = np.array([-delta[1], delta[0]]) / length
+    ratio = rules["min_bow_ratio"]
+    layouts = {3: ([0.0, 0.5, 1.0],),
+               4: ([0.0, 0.34, 0.66, 1.0], [0.0, 0.45, 0.55, 1.0],
+                   [0.0, 0.2, 0.7, 1.0]),
+               5: ([0.0, 0.25, 0.5, 0.75, 1.0],),
+               6: ([0.0, 0.2, 0.4, 0.6, 0.8, 1.0],),
+               7: ([0.0, 0.12, 0.3, 0.5, 0.68, 0.85, 1.0],
+                   [0.0, 0.15, 0.35, 0.55, 0.72, 0.88, 1.0])}
+    candidates = []
+    for points_count, variants in layouts.items():
+        for positions in variants:
+            for factor in (1.05, 1.6, 2.5):
+                bow = factor * ratio * length
+                shape = np.array([
+                    start + t * delta + bow * np.sin(np.pi * t) * normal
+                    for t in positions])
+                shape[0] = start
+                shape[-1] = end
+                candidates.append((points_count, positions, factor, shape))
+    return candidates
+
+def _passing_bows(edge, rules, style):
+    from shared_seam_runtime import seam_quality
+    bows = []
+    for item in _bow_candidates(edge, rules):
+        m = seam_quality.seam_metrics(item[3], rules, style)
+        if m["passed"]:
+            bows.append((*item, abs(m["bow"]["bow_ratio"] - rules["bow_ratio_p50"])))
+    return bows
+
+
+def repair_narrow_seams(edges, unresolved, rules, net, limits, unit, *, style, pool=None):
     """Curve a failing seam by first freeing a corner cluster on its owners.
 
     A seam that still fails the registered curvature rule is often a straight
@@ -550,36 +591,14 @@ def repair_narrow_seams(edges, unresolved, rules, net, limits, unit, *, style):
                 lines[index] = saved
         return options
 
-    def bow_candidates(target):
-        """Sparse bows for the target seam, cheapest corner cost first."""
-        edge = output[target]
-        start = np.asarray(edge["points"])[0]
-        end = np.asarray(edge["points"])[-1]
-        delta = end - start
-        length = float(np.linalg.norm(delta))
-        if length <= 1e-6:
-            return []
-        normal = np.array([-delta[1], delta[0]]) / length
-        ratio = rules["min_bow_ratio"]
-        layouts = {3: ([0.0, 0.5, 1.0],),
-                   4: ([0.0, 0.34, 0.66, 1.0], [0.0, 0.45, 0.55, 1.0],
-                       [0.0, 0.2, 0.7, 1.0]),
-                   5: ([0.0, 0.25, 0.5, 0.75, 1.0],),
-                   6: ([0.0, 0.2, 0.4, 0.6, 0.8, 1.0],),
-                   7: ([0.0, 0.12, 0.3, 0.5, 0.68, 0.85, 1.0],
-                       [0.0, 0.15, 0.35, 0.55, 0.72, 0.88, 1.0])}
-        candidates = []
-        for points_count, variants in layouts.items():
-            for positions in variants:
-                for factor in (1.05, 1.6, 2.5):
-                    bow = factor * ratio * length
-                    shape = np.array([
-                        start + t * delta + bow * np.sin(np.pi * t) * normal
-                        for t in positions])
-                    shape[0] = start
-                    shape[-1] = end
-                    candidates.append((points_count, positions, factor, shape))
-        return candidates
+    # Concurrent measurements depend only on immutable endpoints and
+    # registered rules. Owner checks and edits stay in the original order.
+    pending = {}
+    if pool is not None and len(unresolved) >= 32:
+        for entry in unresolved:
+            j = entry["edge"]
+            pts = output[j]["points"]
+            pending[j] = (pts[0], pts[-1], pool.submit(_passing_bows, output[j], rules, style))
 
     rejected = {item["edge"] for item in unresolved}
     changes = []
@@ -600,11 +619,12 @@ def repair_narrow_seams(edges, unresolved, rules, net, limits, unit, *, style):
         import itertools
         # Only the bows that satisfy the registered rule can be used, so the
         # search never spends a measurement on a shape that cannot pass.
-        bows = []
-        for item in bow_candidates(target):
-            candidate_metrics = seam_quality.seam_metrics(item[3], rules, style)
-            if candidate_metrics["passed"]:
-                bows.append((*item, bow_error(candidate_metrics)))
+        task = pending.pop(target, None)
+        pts = output[target]["points"]
+        if task and np.array_equal(task[:2], [pts[0], pts[-1]]):
+            bows = task[2].result()
+        else:
+            bows = _passing_bows(output[target], rules, style)
         if not bows:
             continue
         # Within the same corner budget, try the most style-typical bow first.
@@ -673,7 +693,7 @@ def repair_narrow_seams(edges, unresolved, rules, net, limits, unit, *, style):
             output[index] = dict(output[index], points=partner_shape.tolist())
             lines[index] = LineString(partner_shape.tolist())
         shape = None
-        for count_now, positions_now, factor_now, candidate in bow_candidates(target):
+        for count_now, positions_now, factor_now, candidate in _bow_candidates(output[target], rules):
             if (count_now, positions_now, factor_now) == (points_count, positions, factor):
                 shape = candidate
                 break

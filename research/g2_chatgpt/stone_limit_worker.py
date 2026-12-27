@@ -229,7 +229,7 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
                 from shared_seam_runtime import thresholds
                 stage("窄缝腾角修复")
                 repaired, budget_changes = repair_narrow_seams(
-                    repaired, unresolved, thresholds(style), net, limits, unit, style=style)
+                    repaired, unresolved, thresholds(style), net, limits, unit, style=style, pool=pool)
                 changes.extend(budget_changes)
         result["edges"] = repaired
         result["summary"]["shared_seam_changes"] = changes

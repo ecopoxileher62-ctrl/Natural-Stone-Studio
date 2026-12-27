@@ -435,7 +435,7 @@ def _frozen_reselect(edges, lines, incident, idx, edge, profile, seed, rules,
 
 
 def try_choices(choices, lines, incident, idx, edge, before, rules, style, limits, net,
-                desktop, rejected):
+                desktop, rejected, history=None, memo=None):
     original = edge["points"]
     previous = lines[idx]
     change = None
@@ -445,23 +445,50 @@ def try_choices(choices, lines, incident, idx, edge, before, rules, style, limit
     trace = []
     want_trace = os.environ.get("NSS_SEAM_TRACE") == "1"
     for attempt, item in enumerate(choices, 1+sum(rejected.values())):
-        points = np.array(item["points"], dtype=float, copy=True)
-        # Some existing candidates round to five decimals, including
-        # junctions. Restore exact contacts before evaluating either owner.
-        points[0], points[-1] = original[0], original[-1]
-        if desktop:
-            points = points[np.r_[True, np.any(np.diff(points,axis=0) != 0, axis=1)]]
-        if not seam_quality.seam_metrics(points, rules, style)["passed"]:
+        if item is None:
+            # Previously measured curvature failure on this exact ladder.
             rejected["curvature"] += 1
-            if want_trace:
-                trace.append({"edge": idx, "family": item["family"],
-                              "why": "curvature"})
+            history.append(None)
             continue
+        if isinstance(item, tuple):
+            family, raw, checks = item
+            points = np.frombuffer(raw, dtype=float).reshape(-1, 2)
+        else:
+            family = item["family"]
+            points = np.array(item["points"], dtype=float, copy=True)
+            points[0], points[-1] = original[0], original[-1]
+            if desktop:
+                points = points[np.r_[True, np.any(np.diff(points,axis=0) != 0, axis=1)]]
+            if not seam_quality.seam_metrics(points, rules, style)["passed"]:
+                rejected["curvature"] += 1
+                if history is not None:
+                    history.append(None)
+                if want_trace:
+                    trace.append({"edge": idx, "family": family, "why": "curvature"})
+                continue
+            raw = points.tobytes()
+            checks = {}
+        # A memo lives only for one seam on an immutable pair of owner
+        # snapshots. Equal candidate bytes imply equal complete rings here.
+        if memo is not None:
+            prior = memo.setdefault(raw, {})
+            prior.update(checks)
+            checks = prior
         lines[idx] = LineString(points)
-        if lines[idx].is_simple and all(_owner_is_valid(lines, incident, o, limits, net) for o in edge["owners"]):
+        valid = lines[idx].is_simple
+        if valid:
+            for owner in edge["owners"]:
+                if owner not in checks:
+                    checks[owner] = _owner_is_valid(lines, incident, owner, limits, net)
+                if not checks[owner]:
+                    valid = False
+                    break
+        if history is not None:
+            history.append((family, raw, checks))
+        if valid:
             repaired = points.tolist()
             change = {"edge": idx, "owners": edge["owners"], "start": original[0],
-                            "before": before["failures"], "family": item["family"], "attempt": attempt}
+                            "before": before["failures"], "family": family, "attempt": attempt}
             break
         rejected["owner_or_topology"] += 1
         if want_trace:
