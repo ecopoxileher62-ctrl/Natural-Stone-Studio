@@ -281,7 +281,12 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
                 desktop, state, reference_layout=reference_layout)
         finally:
             if pool is not None:
-                pool.shutdown(cancel_futures=True)
+                from score_cleanup import close_scores
+                stage("回收评分进程")
+                stopped = close_scores(pool)
+                if stopped:
+                    print("Stalled score workers terminated after scoring:", stopped, flush=True)
+                stage("评分进程已回收")
 
 
 def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits,

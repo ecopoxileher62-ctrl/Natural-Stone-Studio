@@ -93,11 +93,24 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False):
     from multi_outer_source import build_region_native_view
     regions = inspect(raw)
     styles = references()
-    layouts = []
-    for index, region in enumerate(regions, 1):
-        if cancelled():
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    from threading import Event, Lock
+
+    stop = Event()
+    callbacks = Lock()
+
+    def abort():
+        with callbacks:
+            return stop.is_set() or cancelled()
+
+    def notify(message):
+        with callbacks:
+            progress(message)
+
+    def compute(index, region):
+        if abort():
             raise InterruptedError("已取消生成，原有版本保留。")
-        progress(f"正在生成区域 {index} / {len(regions)}")
+        notify(f"正在生成区域 {index} / {len(regions)}")
         folder = output / str(index)
         folder.mkdir(parents=True)
         source = build_region_native_view(raw, region["entity_handles"])
@@ -111,6 +124,8 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False):
         # asks for it, so an old project cannot silently fall back to a
         # layout that is no longer the accepted one.
         request["layout"] = "reference"
+        if len(regions)>1:
+            request["multi_region"] = True
         (folder / "request.json").write_text(json.dumps(request))
         python = Path(sys.executable)
         if python.name.lower() == "pythonw.exe":
@@ -122,9 +137,10 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False):
                 deadline = time.monotonic() + 2300
                 phases = folder / "phases.log"
                 previous = None
+                cleanup_since = None
                 try:
                     while result.poll() is None:
-                        if cancelled():
+                        if abort():
                             raise InterruptedError("已取消生成，原有版本保留。")
                         if time.monotonic() >= deadline:
                             raise TimeoutError(f"区域 {index} 生成超时，原有版本保留。")
@@ -134,9 +150,16 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False):
                             stage = phases.read_text(encoding="utf8").splitlines()[-1].split()[-1]
                         except (OSError, IndexError, UnicodeError):
                             pass
+                        if stage == "回收评分进程":
+                            if cleanup_since is None:
+                                cleanup_since = time.monotonic()
+                            elif time.monotonic() - cleanup_since > 20:
+                                raise TimeoutError("评分进程回收超时，已停止本次任务，原有版本保留。")
+                        else:
+                            cleanup_since = None
                         message = f"区域 {index}/{len(regions)}  ·  {stage}  ·  已用 {elapsed} 秒"
                         if message != previous:
-                            progress(message)
+                            notify(message)
                             previous = message
                         try:
                             result.wait(timeout=.15)
@@ -165,7 +188,24 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False):
                                  f"近四岔 {len(nodes.get('near', []))} 处，"
                                  f"交叉 {len(nodes.get('intersections', []))} 处。请调整尺寸或边界。")
             raise ValueError(f"区域 {index} 生成失败，{tried}请检查边界和荒料尺寸。上版已保留。")
-        layouts.append(json.loads((folder / "layout.json").read_bytes()))
+        return json.loads((folder / "layout.json").read_bytes())
+
+    # Large jobs already use a process pool per region. Only overlap small,
+    # independent requests, each with its own subprocess and output directory.
+    if (len(regions)<2 or (os.cpu_count() or 1)<4 or
+            any(r["outer_area_mm2"]>12_000_000 for r in regions)):
+        return [compute(i,r) for i,r in enumerate(regions,1)]
+    layouts = [None]*len(regions)
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        jobs = {workers.submit(compute,i+1,r): i for i,r in enumerate(regions)}
+        try:
+            for job in as_completed(jobs):
+                layouts[jobs[job]] = job.result()
+        except BaseException:
+            stop.set()
+            for job in jobs:
+                job.cancel()
+            raise
     return layouts
 
 

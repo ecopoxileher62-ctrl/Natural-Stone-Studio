@@ -324,7 +324,27 @@ def _owner_violations(lines, incident, owner, limits, net):
 
 def _owner_is_valid(lines, incident, owner, limits, net):
     """One owner stone must stay a valid stone after a seam is changed."""
-    return not _owner_violations(lines, incident, owner, limits, net)
+    # Same hard predicates as field_limits.stone, without its historical
+    # 1170x570 benchmark fit or sharpness statistic. Neither is part of
+    # row["hard"]. Always check the actual requested stock on passing faces.
+    from field_limits import GRADER
+    from ring_edges import count
+    from shapely.ops import polygonize_full
+    from stone_limit_generation import polygon_metrics
+    import regions
+    try:
+        cells, cuts, dangles, invalid = polygonize_full([lines[j] for j in incident[owner]])
+        if len(cells.geoms) != 1 or not (cuts.is_empty and dangles.is_empty and invalid.is_empty):
+            return False
+        face = cells.geoms[0]
+        if not face.is_valid or face.interiors or not 5 <= count(face) <= 8:
+            return False
+        grade = GRADER.classify("sample", face)
+        if not grade.valid or not 5 <= grade.measure.effective_edge_count <= 8:
+            return False
+    except (AssertionError, ValueError):
+        return False
+    return not polygon_metrics(face, grade.measure, limits, net, regions.exact_stock_fit)["violations"]
 
 def _frozen_reselect(edges, lines, incident, idx, edge, profile, seed, rules,
                       style, net, limits, future=None):

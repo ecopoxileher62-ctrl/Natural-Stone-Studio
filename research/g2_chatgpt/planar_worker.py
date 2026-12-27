@@ -10,6 +10,7 @@ from g0_execution_plan import _load_style_cases
 from stone_limit_generation import apply_limits
 from stone_limit_worker import EXECUTION_BUDGET_SECONDS, RECOVERY_BUDGET_SECONDS
 from stone_limit_worker import run
+from score_cleanup import ScoreCleanupError
 
 # The frozen generator retries a nearby seed when a hard gate rejects the
 # requested one. Every attempt is the same engine on the same region: no
@@ -43,6 +44,8 @@ def generate(folder):
         # interlocking of the accepted sample at every stock size.
         scale = plan_scale(style, request["reference"], area, (length, width))
         apply_design(scale, options, area)
+        if request.get("multi_region") and scale["piece_count"] <= 20:
+            scale["whole_board_targets"] = True
         plan["piece_count"] = scale["piece_count"]
         (folder/"scale-plan.json").write_text(json.dumps(scale, indent=2))
     apply_limits(plan, dict(maximum_length_mm=length, maximum_width_mm=width))
@@ -66,6 +69,8 @@ def generate(folder):
                      scale_plan=scale,
                      budget=RECOVERY_BUDGET_SECONDS if recovery
                      else EXECUTION_BUDGET_SECONDS)
+        except ScoreCleanupError:
+            raise
         except Exception as exc:
             # A region whose partition cannot be built fails here. The next
             # seed is a new partition of the same region, which is what the

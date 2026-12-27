@@ -1,0 +1,9 @@
+[
+  {
+    "seed": 43,
+    "pass": false,
+    "error": "ValueError",
+    "detail": "Injected rejection after pool startup",
+    "trace": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\planar_worker.py\", line 66, in generate\n    ok = run(folder / \"source.dxf\", style, candidate, plan[\"piece_count\"],\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\stone_limit_worker.py\", line 279, in run\n    return _generate_with_limits(\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\development\\records\\G4-CODEX\\G4-31-EXIT\\inject.py\", line 14, in reject\n    raise ValueError(\"Injected rejection after pool startup\")\nValueError: Injected rejection after pool startup\n"
+  }
+]

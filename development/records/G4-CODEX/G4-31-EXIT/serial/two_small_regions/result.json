@@ -1,0 +1,183 @@
+{
+  "name": "two_small_regions",
+  "settings": {
+    "style": "B",
+    "size": [
+      1200,
+      1200
+    ],
+    "layout": "reference",
+    "joint_mode": "variable",
+    "joint_mm": 3,
+    "joint_max_mm": 8
+  },
+  "seed": 43,
+  "source": "two_small_regions.dxf",
+  "seconds": 19.68700000003446,
+  "regions": [
+    {
+      "faces": 16,
+      "scale": {
+        "piece_count": 16,
+        "stock_mm": [
+          1200,
+          1200
+        ],
+        "unit_mm": 627.0321845125791,
+        "peak_ratio": 2.7009673389947033,
+        "reference_long_mm": 1243.444193426924,
+        "reference_peak_mm": [
+          1199.9999999984082,
+          1169.7219842675863
+        ],
+        "peak_area_mm2": 1061937.6011733175,
+        "fit_angle_deg": 86.25246173781355,
+        "remaining_mm": 1.935823395638181,
+        "reference": "b0d1d9787763bc02966dd958c4c178f46a91b864f63fcd876a5af6bdaad20416",
+        "grade_edges_mm": [
+          660.3384995845284,
+          1022.8236205197651
+        ],
+        "target_area_share": {
+          "P": 0.3521,
+          "M": 0.4985,
+          "S": 0.1495
+        },
+        "reference_count_share": {
+          "P": 0.2035,
+          "M": 0.4848,
+          "S": 0.3117
+        },
+        "placement": "reference",
+        "reserve_stock": false,
+        "whole_board_targets": true,
+        "guided_perimeter": false,
+        "actual_count": 16,
+        "largest": "R1-Pw03",
+        "largest_area_mm2": 983201.1588360361,
+        "actual_peak_ratio": 2.6218697568960962,
+        "envelope_mm": [
+          1072.3594156077054,
+          1198.0641766043618
+        ]
+      },
+      "grade": {
+        "area_share": {
+          "P": 0.351466636067105,
+          "M": 0.5031560441292042,
+          "S": 0.14537731980369092
+        },
+        "outside": [],
+        "complete": true,
+        "passed": true,
+        "target_area_share": {
+          "P": 0.3521,
+          "M": 0.4985,
+          "S": 0.1495
+        },
+        "area_share_delta": {
+          "P": -0.0006333639328950369,
+          "M": 0.004656044129204229,
+          "S": -0.00412268019630907
+        },
+        "count_share": {
+          "P": 0.1875,
+          "M": 0.4375,
+          "S": 0.375
+        }
+      },
+      "widths": [
+        3.02,
+        7.89
+      ],
+      "joint_area": 67146.61326363217
+    },
+    {
+      "faces": 16,
+      "scale": {
+        "piece_count": 16,
+        "stock_mm": [
+          1200,
+          1200
+        ],
+        "unit_mm": 627.0321845125791,
+        "peak_ratio": 2.7009673389947033,
+        "reference_long_mm": 1243.444193426924,
+        "reference_peak_mm": [
+          1199.9999999984082,
+          1169.7219842675863
+        ],
+        "peak_area_mm2": 1061937.6011733175,
+        "fit_angle_deg": 86.2524617378135,
+        "remaining_mm": 1.935823395638181,
+        "reference": "b0d1d9787763bc02966dd958c4c178f46a91b864f63fcd876a5af6bdaad20416",
+        "grade_edges_mm": [
+          660.3384995845284,
+          1022.8236205197651
+        ],
+        "target_area_share": {
+          "P": 0.3521,
+          "M": 0.4985,
+          "S": 0.1495
+        },
+        "reference_count_share": {
+          "P": 0.2035,
+          "M": 0.4848,
+          "S": 0.3117
+        },
+        "placement": "reference",
+        "reserve_stock": false,
+        "whole_board_targets": true,
+        "guided_perimeter": false,
+        "actual_count": 16,
+        "largest": "R2-Pw03",
+        "largest_area_mm2": 983201.158836036,
+        "actual_peak_ratio": 2.621869756896096,
+        "envelope_mm": [
+          1072.3594156077056,
+          1198.0641766043618
+        ]
+      },
+      "grade": {
+        "area_share": {
+          "P": 0.35146663606710493,
+          "M": 0.5031560441292041,
+          "S": 0.14537731980369095
+        },
+        "outside": [],
+        "complete": true,
+        "passed": true,
+        "target_area_share": {
+          "P": 0.3521,
+          "M": 0.4985,
+          "S": 0.1495
+        },
+        "area_share_delta": {
+          "P": -0.0006333639328950924,
+          "M": 0.004656044129204118,
+          "S": -0.004122680196309042
+        },
+        "count_share": {
+          "P": 0.1875,
+          "M": 0.4375,
+          "S": 0.375
+        }
+      },
+      "widths": [
+        3.36,
+        7.93
+      ],
+      "joint_area": 80642.85487303138
+    }
+  ],
+  "export": {
+    "faces": 32,
+    "seams": 66,
+    "deviations": 4,
+    "curved_boundary": false,
+    "warnings": [
+      "当前版本有 4 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序"
+    ]
+  },
+  "total": 19.89000000001397
+}

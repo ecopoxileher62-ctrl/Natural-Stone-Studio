@@ -82,6 +82,7 @@ def partition(domain, n, seed, profile, deadline, live):
             with patch.object(field, 'cells', rectangle_cells), patch.object(
                     field, 'balance', guarded_balance), patch.object(field, 'distribution', allocate):
                 pts, adj, target = field.layout(w, h, n, profile, np.random.default_rng(seed))
+            pts, adj = open_corner_triangles(pts, adj, unit, n)
             pts, adj = balance_degrees(pts, adj, unit, n, style)
             fitted = field.adjust(pts.copy(), adj, w, h, unit, profile)
             pts = preserve_rings(pts, fitted, adj, n)
@@ -327,7 +328,7 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
         # Narrow the planning transition when relocating large targets so
         # near-threshold small stones contribute to their actual grade.
         transition = .015 if scale_plan.get("placement") == "mixed" else .035
-        if scale_plan.get("guided_perimeter"):
+        if scale_plan.get("guided_perimeter") or scale_plan.get("whole_board_targets"):
             settings["discrete_grades"] = True
         elif style in ("C", "D") and domain.equals(domain.envelope):
             # Avoid smearing a full grade transition across small cells.
@@ -355,3 +356,73 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
         if any(not Polygon(result[path]).is_valid for path in paths):
             raise ValueError("Folded shared graph after clearance solve")
     return result
+
+
+def open_corner_triangles(pts, adj, unit, n):
+    """Exchange a short wall span for an interior seam at triangular corners."""
+    from collections import Counter
+    from field_balance import rings
+    from shapely import union_all
+
+    degree = Counter(i for pair in adj.values() for i in pair)
+    for owner in sorted(i for i in degree if degree[i] == 3):
+        walls = [e for e,pair in adj.items() if pair == [owner]]
+        if len(walls) != 2:
+            continue
+        corner, = set(walls[0]) & set(walls[1])
+        u,v = (sum(e)-corner for e in walls)
+        opposite = adj.get((u,v),adj.get((v,u),[]))
+        if len(opposite)!=2:
+            continue
+        other = next(i for i in opposite if i != owner)
+        if degree[other] <= 4:
+            continue
+        choices = []
+        for a,b in ((u,v),(v,u)):
+            for wall,pair in adj.items():
+                if a not in wall or pair != [other]:
+                    continue
+                x = sum(wall)-a
+                arms = [e for e,p in adj.items() if x in e and len(p)==2 and other in p]
+                if len(arms)!=1:
+                    continue
+                arm = arms[0]
+                donor = next(i for i in adj[arm] if i != other)
+                if degree[donor] >= 8:
+                    continue
+                choices.append((np.linalg.norm(pts[x]-pts[a]),a,b,x,wall,arm,donor))
+        for length,a,b,x,wall,arm,donor in sorted(choices):
+            if length > .6*unit:
+                continue
+            # The old wall endpoint becomes a triple point. Keep the CAD
+            # corner fixed and slide the other endpoint along the wall.
+            trial = {}
+            for e,pair in adj.items():
+                if e == wall:
+                    pair = sorted([owner,donor])
+                elif e == arm:
+                    e = tuple(a if k==x else k for k in e)
+                elif e in walls and a in e:
+                    e = tuple(x if k==a else k for k in e)
+                trial[tuple(sorted(e))] = pair
+            if len(trial)!=len(adj):
+                continue
+            changed = pts.copy()
+            changed[x] = (pts[a]+pts[x])/2
+            changed[a] = changed[x]+.32*(pts[b]-pts[corner])
+            ids = [owner,donor,other]
+            before = rings(adj,n)
+            after = rings(trial,n)
+            old = [Polygon(pts[before[i]]) for i in ids]
+            new = [Polygon(changed[after[i]]) for i in ids]
+            if any(not p.is_valid or p.area<=0 for p in old+new):
+                continue
+            cover = union_all(new)
+            if (abs(sum(p.area for p in new)-cover.area)>1e-5 or
+                    cover.symmetric_difference(union_all(old)).area>1e-5):
+                continue
+            pts,adj = changed,trial
+            degree.update([owner,donor])
+            degree[other] -= 1
+            break
+    return pts,adj

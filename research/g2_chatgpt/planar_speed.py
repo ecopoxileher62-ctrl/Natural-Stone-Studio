@@ -925,6 +925,14 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
         side = np.argmin(spans*np.roll(spans,36,axis=1),axis=1)
         lengths = np.maximum(spans[ix,side],spans[ix,(side+36)%72])
         areas = .5*np.bincount(face,p[mid,0]*p[nxt,1]-p[mid,1]*p[nxt,0])
+        # In a small rectangular field the largest assigned site may have
+        # contracted around a corner. Anchor the measured leader instead.
+        if peak is not None and domain.equals(domain.envelope):
+            leader = int(areas.argmax())
+            if peak != leader:
+                target = target.copy()
+                target[peak], target[leader] = target[leader], target[peak]
+                peak = leader
         fixed_narrow = spans.argmin(axis=1)
         fixed_major = np.where(spans[ix,side]>=spans[ix,(side+36)%72],side,(side+36)%72)
         grade_bounds = ranked_bounds(lengths, areas, *grade_area_plan[:2])
@@ -947,8 +955,8 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
             result = minimize(loss,result.x,jac=True,method='L-BFGS-B',
                 bounds=list(zip(lo[free],hi[free])),options={'maxiter':110,'maxfun':220})
 
-        if domain.interiors:
-            # The hole removes usable area from some grade groups. Feed the
+        if domain.interiors or domain.equals(domain.envelope):
+            # Small or perforated fields have fewer independent sites. Feed the
             # measured area residual back as a multiplier, keeping ranks fixed.
             fitted = unpack(result.x)
             area = .5*np.bincount(face,fitted[mid,0]*fitted[nxt,1]-fitted[mid,1]*fitted[nxt,0])
