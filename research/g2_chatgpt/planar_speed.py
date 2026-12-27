@@ -1143,37 +1143,40 @@ def straight_run(p, angle_tol, drift_tol, profiles=None):
     best = dict(length_mm=0.0, start=0, end=0, fraction=0.0)
     if len(lengths) == 0:
         return best
+    # Use Python binary64 coordinates for the scalar drift test. Keep
+    # the original NumPy dot products and the exact accumulation order.
+    coords = p.tolist()
     run_len = 0.0
     run_start = 0
     direction = None
-    reference = None
-    for k in range(len(lengths)):
-        if lengths[k] <= 0:
+    longest = 0.0
+    first = last = 0
+    for k, length in enumerate(lengths.tolist()):
+        if length <= 0:
             continue
-        unit = units[k] if units is not None else seg[k] / lengths[k]
-        if direction is None:
-            direction = unit
-            reference = p[k]
-            run_len = float(lengths[k])
-            run_start = k
-        else:
+        unit = units[k] if units is not None else seg[k] / length
+        extend = False
+        if direction is not None:
             if turns is not None and run_start == k - 1:
                 turn = turns[k - 1]
             else:
                 cos = min(max(float(direction @ unit), -1.), 1.)
                 turn = degrees(acos(cos))
-            dx, dy = p[k + 1] - reference
-            drift = abs(float(dx*direction[1] - dy*direction[0]))
-            if turn <= angle_tol and drift <= drift_tol:
-                run_len += float(lengths[k])
-            else:
-                direction = unit
-                reference = p[k]
-                run_len = float(lengths[k])
-                run_start = k
-        if run_len > best["length_mm"]:
-            best = dict(length_mm=run_len, start=int(run_start), end=int(k + 1),
-                        fraction=(run_len / total) if total > 0 else 0.0)
+            if turn <= angle_tol:
+                x, y = coords[k+1]
+                extend = abs((x-x0)*uy - (y-y0)*ux) <= drift_tol
+        if extend:
+            run_len += length
+        else:
+            direction = unit
+            ux, uy = unit.tolist()
+            x0, y0 = coords[k]
+            run_len = length
+            run_start = k
+        if run_len > longest:
+            longest, first, last = run_len, run_start, k+1
+    best = dict(length_mm=longest, start=first, end=last,
+                fraction=longest / total if total > 0 else 0.0)
     if best["length_mm"] > 0:
         best["start_point"] = [float(v) for v in p[best["start"]]]
         best["end_point"] = [float(v) for v in p[min(best["end"], len(p) - 1)]]
@@ -1312,7 +1315,18 @@ def install_seam_math():
 
     @lru_cache(maxsize=16)
     def cleaned(data, tol):
-        return clean(np.frombuffer(data, dtype=float).reshape(-1, 2), tol)
+        from math import hypot
+        points = np.frombuffer(data, dtype=float).reshape(-1, 2)
+        if len(points) < 2:
+            return points
+        coords = points.tolist()
+        x, y = coords[0]
+        keep = [0]
+        for i, (u, v) in enumerate(coords[1:], 1):
+            if hypot(u-x, v-y) > tol:
+                keep.append(i)
+                x, y = u, v
+        return points if len(keep) == len(points) else points[keep]
 
     def dedupe(p, tol=1e-6):
         if p.dtype != float or p.ndim != 2 or p.shape[1] != 2:

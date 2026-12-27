@@ -171,6 +171,16 @@ def _steps_for_wave(base_steps, lobes, ratio):
     return max(base_steps, min(MAX_WAVE_STEPS, needed))
 
 
+@lru_cache(maxsize=128)
+def _wave_samples(steps, lobes):
+    """Reuse only dimensionless samples. Each candidate owns its coordinates."""
+    t = np.linspace(0.0, 1.0, steps)
+    wave = np.sin(np.pi * lobes * t)
+    t.setflags(write=False)
+    wave.setflags(write=False)
+    return t, wave
+
+
 def shallow_bow(points, rules, style):
     """Candidates that clear the curvature rule with the smallest bow.
 
@@ -250,10 +260,7 @@ def shallow_bow(points, rules, style):
                 # sharp reads as a risk in the plan, so the wave is sampled
                 # finely enough to stay a curve.
                 steps = _steps_for_wave(base_steps, lobes_used, ratio)
-                tt = np.linspace(0.0, 1.0, steps)
-                shape = np.sin(np.pi * lobes_used * tt)
-                if lobes_used % 2 == 0:
-                    shape = np.sin(np.pi * (lobes_used + 1) * tt)
+                tt, shape = _wave_samples(steps, lobes_used if lobes_used % 2 else lobes_used + 1)
                 bow = sign * ratio * length
                 candidate = a + np.outer(tt, chord) + np.outer(shape * bow, normal)
                 candidate[0] = a
@@ -326,7 +333,8 @@ def _owner_violations(lines, incident, owner, limits, net):
 def _circular_count(face):
     """Reuse each signed turn after rotating to the frozen concavity anchor."""
     from ring_edges import geometry, WINDOW, TURN, orient, count
-    points = np.asarray(orient(face, 1.).exterior.coords).tolist()[:-1]
+    from shapely import get_coordinates
+    points = get_coordinates(orient(face, 1.)).tolist()[:-1]
     # Fuse cleaning, collinearity detection, lengths and signed turns.
     # If either cleanup would change a vertex, use the frozen algorithm
     # including all subsequent collapse passes and its exact anchor rules.
@@ -371,11 +379,11 @@ def _circular_count(face):
 @lru_cache(maxsize=512)
 def _owner_shape(parts):
     """Geometry only. Ordered immutable lines include every candidate vertex."""
-    from shapely.ops import polygonize_full
+    from shapely import polygonize_full, get_num_geometries, get_geometry
     cells, cuts, dangles, invalid = polygonize_full(parts)
-    if len(cells.geoms) != 1 or not (cuts.is_empty and dangles.is_empty and invalid.is_empty):
+    if get_num_geometries(cells) != 1 or not (cuts.is_empty and dangles.is_empty and invalid.is_empty):
         return None, -1
-    face = cells.geoms[0]
+    face = get_geometry(cells, 0)
     if not face.is_valid or face.interiors:
         return None, -1
     return face, _circular_count(face)
@@ -394,6 +402,13 @@ def _owner_is_valid(lines, incident, owner, limits, net):
             return False
     except (AssertionError, ValueError):
         return False
+    # An axis-aligned placement is an exact witness for the boolean
+    # stock gate. Keep the full rotation solver for every tight/rotated
+    # case and every request with additional size constraints.
+    if limits.keys() <= {"maximum_length_mm", "maximum_width_mm"}:
+        x, y, u, v = face.bounds
+        if max(u-x, v-y) < net[0]-1e-6 and min(u-x, v-y) < net[1]-1e-6:
+            return True
     return not polygon_metrics(face, grade.measure, limits, net, regions.exact_stock_fit)["violations"]
 
 def _frozen_reselect(edges, lines, incident, idx, edge, profile, seed, rules,
@@ -459,7 +474,13 @@ def try_choices(choices, lines, incident, idx, edge, before, rules, style, limit
             points = np.array(item["points"], dtype=float, copy=True)
             points[0], points[-1] = original[0], original[-1]
             if desktop:
-                points = points[np.r_[True, np.any(np.diff(points,axis=0) != 0, axis=1)]]
+                # Keep every vertex except exact adjacent duplicates.
+                keep = np.empty(len(points), dtype=bool)
+                keep[0] = True
+                keep[1:] = ((points[1:, 0] != points[:-1, 0]) |
+                            (points[1:, 1] != points[:-1, 1]))
+                if not keep.all():
+                    points = points[keep]
             passed = (passes(points, rules, style) if passes is not None else
                       seam_quality.seam_metrics(points, rules, style)["passed"])
             if not passed:

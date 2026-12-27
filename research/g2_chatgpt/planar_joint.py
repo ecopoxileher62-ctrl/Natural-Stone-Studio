@@ -155,6 +155,7 @@ def profile_arcs(original, rules, *, skews=(0., .55, -.55)):
     d = b-a
     normal = np.array([-d[1], d[0]])
     t = np.linspace(0., 1., 49)[:, None]
+    baseline = a + t*d
     for skew in skews:
         bend = 4*t*(1-t)*(1+skew*(2*t-1))
         bend /= bend.max()
@@ -163,7 +164,7 @@ def profile_arcs(original, rules, *, skews=(0., .55, -.55)):
         for ratio in (rules["bow_ratio_p50"], rules["min_bow_ratio"] * 1.01,
                       (rules["min_bow_ratio"] + rules["bow_ratio_p50"]) / 2):
             for sign in (1, -1):
-                points = a + t*d + sign*ratio*bend*normal
+                points = baseline + sign*ratio*bend*normal
                 points[[0,-1]] = a, b
                 yield dict(points=points, family="profile_arc")
 
