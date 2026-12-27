@@ -119,7 +119,12 @@ def evaluate_owners(edges, owners, limits, net):
 def candidate_penalty(lines, limits, net, *, grader, stock_fit):
     """Score both owners via the original allocation/reselection call sites."""
     from shapely.ops import polygonize_full
-    polygons, cuts, dangles, invalid = polygonize_full(lines)
+    return polygon_penalty(polygonize_full(lines), limits, net, grader=grader, stock_fit=stock_fit)
+
+
+def polygon_penalty(result, limits, net, *, grader, stock_fit):
+    """Apply the original penalty to a complete polygonize_full result."""
+    polygons, cuts, dangles, invalid = result
     if len(polygons.geoms) != 1 or not (cuts.is_empty and dangles.is_empty and invalid.is_empty):
         return 1e7
     face = polygons.geoms[0]

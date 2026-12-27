@@ -1,5 +1,6 @@
 """Use the registered curvature rule on shared geometry before native export."""
 from collections import defaultdict
+from functools import lru_cache
 from itertools import chain
 from pathlib import Path
 import os
@@ -322,22 +323,71 @@ def _owner_violations(lines, incident, owner, limits, net):
     )["violations"])
 
 
-def _owner_is_valid(lines, incident, owner, limits, net):
-    """One owner stone must stay a valid stone after a seam is changed."""
-    # Same hard predicates as field_limits.stone, without its historical
-    # 1170x570 benchmark fit or sharpness statistic. Neither is part of
-    # row["hard"]. Always check the actual requested stock on passing faces.
-    from field_limits import GRADER
-    from ring_edges import count
+def _circular_count(face):
+    """Reuse each signed turn after rotating to the frozen concavity anchor."""
+    from ring_edges import geometry, WINDOW, TURN, orient, count
+    points = np.asarray(orient(face, 1.).exterior.coords).tolist()[:-1]
+    # Fuse cleaning, collinearity detection, lengths and signed turns.
+    # If either cleanup would change a vertex, use the frozen algorithm
+    # including all subsequent collapse passes and its exact anchor rules.
+    tol = geometry._COLLINEAR_REL_TOL
+    turns = []
+    anchor = None
+    ax = points[0][0] - points[-1][0]
+    ay = points[0][1] - points[-1][1]
+    la = math.hypot(ax, ay)
+    for xy, nxt in zip(points, points[1:] + points[:1]):
+        bx, by = nxt[0] - xy[0], nxt[1] - xy[1]
+        lb = math.hypot(bx, by)
+        cross, dot = ax * by - ay * bx, ax * bx + ay * by
+        if lb <= 1e-12 or (dot > 0 and abs(cross) <= tol * la * lb):
+            return count(face)
+        angle = math.degrees(math.atan2(cross, dot))
+        if angle < -TURN and (anchor is None or (angle, xy) < turns[anchor][:2]):
+            anchor = len(turns)
+        turns.append((angle, xy, lb))
+        ax, ay, la = bx, by, lb
+    if anchor is None:
+        return count(face)
+    rotated = turns[anchor:] + turns[:anchor]
+    # Accumulate again from the anchor in the original order. Do not
+    # subtract prefix lengths: rounding could move a turn across WINDOW.
+    groups = []
+    group = []
+    position = 0.
+    for angle, _, length in rotated:
+        if angle < -TURN:
+            group = []
+        elif angle > 0:
+            if not group or position - start > WINDOW + 1e-9:
+                group = []
+                start = position
+                groups.append(group)
+            group.append(angle)
+        position += length
+    return sum(sum(g) + 1e-12 >= TURN for g in groups)
+
+
+@lru_cache(maxsize=512)
+def _owner_shape(parts):
+    """Geometry only. Ordered immutable lines include every candidate vertex."""
     from shapely.ops import polygonize_full
+    cells, cuts, dangles, invalid = polygonize_full(parts)
+    if len(cells.geoms) != 1 or not (cuts.is_empty and dangles.is_empty and invalid.is_empty):
+        return None, -1
+    face = cells.geoms[0]
+    if not face.is_valid or face.interiors:
+        return None, -1
+    return face, _circular_count(face)
+
+
+def _owner_is_valid(lines, incident, owner, limits, net):
+    from field_limits import GRADER
     from stone_limit_generation import polygon_metrics
     import regions
     try:
-        cells, cuts, dangles, invalid = polygonize_full([lines[j] for j in incident[owner]])
-        if len(cells.geoms) != 1 or not (cuts.is_empty and dangles.is_empty and invalid.is_empty):
-            return False
-        face = cells.geoms[0]
-        if not face.is_valid or face.interiors or not 5 <= count(face) <= 8:
+        face, corners = _owner_shape(tuple(lines[j] for j in incident[owner]))
+        if not 5 <= corners <= 8:
             return False
         grade = GRADER.classify("sample", face)
         if not grade.valid or not 5 <= grade.measure.effective_edge_count <= 8:

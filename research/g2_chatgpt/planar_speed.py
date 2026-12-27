@@ -1419,19 +1419,38 @@ def frozen_search_task(task):
     from unittest.mock import patch
     import field_joint
     from field_sample import GRADER
-    from stone_limit_generation import candidate_penalty
+    from shared_seam_runtime import _circular_count
+    from stone_limit_generation import polygon_penalty
+    polygonize = field_joint.polygonize_full
+    active = result = None
+
+    def shared_polygonize(lines):
+        # Scoped to one synchronous cost call in this pool process.
+        # Preserve cuts, dangles and invalid rings for BOTH sets of checks.
+        if lines is active:
+            return result
+        return polygonize(lines)
+
     edges, idx, profile, seed, net, limits = task
     original = field_joint.cost
     cache = {}
 
     def cost(lines):
+        nonlocal active, result
         key = tuple(line.wkb for line in lines)
         if key not in cache:
-            cache[key] = original(lines) + candidate_penalty(
-                lines, limits, net, grader=GRADER, stock_fit=batched_fit)
+            active, result = lines, polygonize(lines)
+            try:
+                cache[key] = original(lines) + polygon_penalty(
+                    result, limits, net, grader=GRADER, stock_fit=batched_fit)
+            finally:
+                active = result = None
         return cache[key]
 
-    with patch.object(field_joint, 'exact_stock_fit', batched_fit), patch.object(field_joint, 'cost', cost):
+    with (patch.object(field_joint, 'exact_stock_fit', batched_fit),
+          patch.object(field_joint, 'polygonize_full', shared_polygonize),
+          patch.object(field_joint, 'count', _circular_count),
+          patch.object(field_joint, 'cost', cost)):
         chosen, accepted, truncated = reselect_seams(
             edges, profile, seed, focus=set(edges[idx]["owners"]), sweeps=2, budget=8.)
     return chosen[idx] if accepted else None, truncated

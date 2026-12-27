@@ -461,8 +461,6 @@ def repair_narrow_seams(edges, unresolved, rules, net, limits, unit, *, style):
     from collections import defaultdict
     import numpy as np
     from shapely.geometry import LineString
-    import regions
-    from ring_edges import count
     from junctions import audit
     from shared_seam_runtime import seam_quality
 
@@ -474,26 +472,16 @@ def repair_narrow_seams(edges, unresolved, rules, net, limits, unit, *, style):
             incident[owner].append(index)
 
     from functools import lru_cache
-    from shapely.ops import polygonize_full
-    from shared_seam_runtime import _owner_is_valid
+    from shared_seam_runtime import _owner_is_valid, _owner_shape
 
-    # Scope all caches to one layout and its fixed rules. Shapely 2 lines
-    # are immutable and compare structurally, including vertex order.
     def ring(owner):
         return tuple(lines[j] for j in incident[owner])
 
-    @lru_cache(maxsize=4096)
-    def corner_count(parts):
+    def corners(owner):
         try:
-            cells, cuts, dangles, invalid = polygonize_full(parts)
-            if len(cells.geoms) != 1 or not (cuts.is_empty and dangles.is_empty and invalid.is_empty):
-                return -1
-            return count(cells.geoms[0])
+            return _owner_shape(ring(owner))[1]
         except (ValueError, AssertionError, KeyError):
             return -1
-
-    def corners(owner):
-        return corner_count(ring(owner))
 
     @lru_cache(maxsize=4096)
     def checked(parts):
