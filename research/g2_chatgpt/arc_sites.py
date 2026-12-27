@@ -209,12 +209,26 @@ def taper_sites(domain, unit):
         if np.linalg.norm(side)<1.e-6:
             continue
         side /= np.linalg.norm(side)
+        # A tight tangent return can put the square scaffold outside the
+        # domain. Reflect the end site across two oblique shared seams.
         extent = 1.78*unit
         def at(u,v):
             return vertex+extent*(a*u+side*v)
         anchors = [at(.73,.60),at(1.27,.60),at(.73,1.40)]
         if all(domain.contains(Point(q)) for q in anchors):
             return anchors,np.array([vertex,at(1,0),at(1,1),at(0,1)])
+        if not domain.contains(Point(at(.98,.45))):
+            continue
+        corner = at(1.30,.65)
+        top, bottom = at(1.08,0), at(.70,.86)
+        center = at(1.04,.43)
+        def mirror(end):
+            direction = end-corner
+            foot = corner + direction*((center-corner)@direction)/(direction@direction)
+            return 2*foot-center
+        anchors = [center,mirror(top),mirror(bottom)]
+        if all(domain.contains(Point(q)) for q in anchors):
+            return anchors,np.array([vertex,top,corner,bottom])
     return None
 
 

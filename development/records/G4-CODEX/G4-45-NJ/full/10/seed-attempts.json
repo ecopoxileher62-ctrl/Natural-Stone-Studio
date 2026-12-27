@@ -1,0 +1,20 @@
+[
+  {
+    "seed": 43,
+    "pass": false,
+    "error": "ValueError",
+    "detail": "Source curve gap",
+    "trace": "\", style, candidate, plan[\"piece_count\"],\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\stone_limit_worker.py\", line 286, in run\n    return _generate_with_limits(\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\stone_limit_worker.py\", line 495, in _generate_with_limits\n    report = curve_trial.generate(src, style, seed, count, net, out)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\development\\records\\G0-LIVE-REGION\\curve_trial.py\", line 232, in generate\n    walls,_=project(pts,curves,refs,origin)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\development\\records\\G0-LIVE-REGION\\curve_trial.py\", line 56, in project\n    if np.linalg.norm(point-match)>JOIN:raise ValueError('Source curve gap')\n                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: Source curve gap\n"
+  },
+  {
+    "seed": 44,
+    "pass": false,
+    "error": "ValueError",
+    "detail": "Folded shared graph after clearance solve",
+    "trace": " ^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\stone_limit_worker.py\", line 495, in _generate_with_limits\n    report = curve_trial.generate(src, style, seed, count, net, out)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\development\\records\\G0-LIVE-REGION\\curve_trial.py\", line 181, in generate\n    pts=optimize(pts,adj,w,h,n,unit,areas/unit**2,ALIGNED,net,domain)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\stone_limit_worker.py\", line 350, in optimize\n    return original_optimize(pts, adj, w, h, n, unit, target, clearance, net, domain)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\reference_partition.py\", line 402, in optimize\n    raise ValueError(\"Folded shared graph after clearance solve\")\nValueError: Folded shared graph after clearance solve\n"
+  },
+  {
+    "seed": 42,
+    "pass": true
+  }
+]

@@ -59,3 +59,21 @@ class BoundarySites(unittest.TestCase):
         self.assertGreater(after[1],2)
         self.assertLessEqual(after[3],2)
         np.testing.assert_array_equal(sorted(after),sizes)
+
+    def test_sharp_tangent_return_reserves_two_oblique_seams(self):
+        from arc_sites import taper_sites
+        from shapely.affinity import rotate
+        from shapely.geometry import Point
+        # Tangent arc followed by a narrow neck. The square arrangement
+        # places its third site beyond the neck.
+        t = np.linspace(0, np.pi / 2, 101)
+        arc = list(zip(1050*np.sin(t), 1050*(1-np.cos(t))))
+        shape = Polygon(arc + [(980,1800),(1100,3000),(6000,3000),(6000,0)])
+        for angle in (0, 47):
+            domain = rotate(shape,angle,origin=(0,0))
+            sites, support = taper_sites(domain,765)
+            self.assertTrue(all(domain.contains(Point(q)) for q in sites))
+            for i, pair in enumerate(((1,2),(2,3)),1):
+                ends = support[list(pair)]
+                np.testing.assert_allclose(np.linalg.norm(ends-sites[0],axis=1),
+                                           np.linalg.norm(ends-sites[i],axis=1))

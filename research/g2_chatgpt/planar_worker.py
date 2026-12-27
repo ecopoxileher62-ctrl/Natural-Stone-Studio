@@ -111,8 +111,11 @@ def generate(folder):
     # A single misclassified board can move a small field outside its area
     # bands. Re-solve shared nodes for whole boards at the SAME accepted seed.
     # Never publish a failed refit or replace an already compliant layout.
-    if (scale and "custom_profile" in scale and scale["piece_count"] <= 40
-            and not scale.get("whole_board_targets")
+    custom_refit = (scale and "custom_profile" in scale and scale["piece_count"] <= 40
+                    and not scale.get("whole_board_targets"))
+    region_refit = (scale and request.get("multi_region") and "custom_profile" not in scale
+                    and request.get("layout") == "reference")
+    if ((custom_refit or region_refit)
             and json.loads((out/"report.json").read_bytes()).get("grade_distribution",{}).get("passed") is False):
         phase(folder, "按整板复核面积分布")
         alternate = folder/"area-refit"
@@ -120,6 +123,12 @@ def generate(folder):
         # C uses the narrow grade transition. Additional compactness pressure
         # caused owner rejection on its measured curved profile.
         refit = dict(scale, whole_board_targets=True, compact_owners=style != "C")
+        if region_refit and scale.get("taper"):
+            # The fixed end board cannot absorb any grade correction.
+            # Compensate the free boards only, leaving validation unchanged.
+            refit["compact_owners"] = False
+            baseline = json.loads((out/"report.json").read_bytes())["grade_distribution"]
+            refit["layout_feedback"] = baseline["area_share_delta"]
         try:
             valid = run(folder/"source.dxf",style,candidate,plan["piece_count"],
                         tuple(plan["generation_net_mm"]),alternate,limits,desktop=True,

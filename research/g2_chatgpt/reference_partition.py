@@ -327,6 +327,9 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
         if style == "B" and scale_plan.get("reserve_stock"):
             settings["reserve_stock"] = True
         shares = scale_plan["target_area_share"]
+        if scale_plan.get("layout_feedback"):
+            delta = scale_plan["layout_feedback"]
+            shares = {g: max(.01, q - .4 * delta[g]) for g,q in shares.items()}
         total = sum(shares.values())
         # Narrow the planning transition when relocating large targets so
         # near-threshold small stones contribute to their actual grade.
@@ -387,6 +390,9 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
     if (constrained_arc and not domain.interiors) or (scale_plan and scale_plan.get("compact_owners")):
         from arc_sites import balance_return_corners
         balance_return_corners(result, adj, paths, unit, clearance)
+        # Corner balancing must not displace the tangent end board.
+        if tip and scale_plan.get("taper"):
+            result[fixed_tip] = pts[fixed_tip]
     if any(not Polygon(result[path]).is_valid for path in paths):
         result = solve(*args, protect=True, **settings)
         if domain.interiors and settings.get("discrete_grades"):

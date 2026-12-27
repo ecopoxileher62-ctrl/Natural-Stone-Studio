@@ -1,0 +1,53 @@
+diff --git a/research/g2_chatgpt/planar_worker.py b/research/g2_chatgpt/planar_worker.py
+index 66cb020..9435809 100644
+--- a/research/g2_chatgpt/planar_worker.py
++++ b/research/g2_chatgpt/planar_worker.py
+@@ -111,8 +111,11 @@ def generate(folder):
+     # A single misclassified board can move a small field outside its area
+     # bands. Re-solve shared nodes for whole boards at the SAME accepted seed.
+     # Never publish a failed refit or replace an already compliant layout.
+-    if (scale and "custom_profile" in scale and scale["piece_count"] <= 40
+-            and not scale.get("whole_board_targets")
++    custom_refit = (scale and "custom_profile" in scale and scale["piece_count"] <= 40
++                    and not scale.get("whole_board_targets"))
++    region_refit = (scale and request.get("multi_region") and "custom_profile" not in scale
++                    and request.get("layout") == "reference")
++    if ((custom_refit or region_refit)
+             and json.loads((out/"report.json").read_bytes()).get("grade_distribution",{}).get("passed") is False):
+         phase(folder, "按整板复核面积分布")
+         alternate = folder/"area-refit"
+@@ -120,8 +123,19 @@ def generate(folder):
+         # C uses the narrow grade transition. Additional compactness pressure
+         # caused owner rejection on its measured curved profile.
+         refit = dict(scale, whole_board_targets=True, compact_owners=style != "C")
++        if region_refit and scale.get("whole_board_targets"):
++            # On small regions one board crossing a band can overshoot the
++            # entire tolerance. Let the continuous area solve move the cut.
++            refit["whole_board_targets"] = False
++        if region_refit and scale.get("taper"):
++            refit["compact_owners"] = False
++        if region_refit and scale.get("stock_based_count"):
++            # Balance rim coverage with the measured reference density.
++            # Rebuild the entire graph and retain the original if it fails.
++            from math import ceil, sqrt
++            refit["piece_count"] = ceil(sqrt(scale["stock_based_count"] * scale["piece_count"]))
+         try:
+-            valid = run(folder/"source.dxf",style,candidate,plan["piece_count"],
++            valid = run(folder/"source.dxf",style,candidate,refit["piece_count"],
+                         tuple(plan["generation_net_mm"]),alternate,limits,desktop=True,
+                         reference_layout=True,scale_plan=refit,budget=EXECUTION_BUDGET_SECONDS)
+             if valid:
+diff --git a/research/g2_chatgpt/reference_partition.py b/research/g2_chatgpt/reference_partition.py
+index 2347f14..96f19ab 100644
+--- a/research/g2_chatgpt/reference_partition.py
++++ b/research/g2_chatgpt/reference_partition.py
+@@ -387,6 +387,9 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
+     if (constrained_arc and not domain.interiors) or (scale_plan and scale_plan.get("compact_owners")):
+         from arc_sites import balance_return_corners
+         balance_return_corners(result, adj, paths, unit, clearance)
++        # Corner balancing must not displace the tangent end board.
++        if tip and scale_plan.get("taper"):
++            result[fixed_tip] = pts[fixed_tip]
+     if any(not Polygon(result[path]).is_valid for path in paths):
+         result = solve(*args, protect=True, **settings)
+         if domain.interiors and settings.get("discrete_grades"):
