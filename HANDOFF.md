@@ -1,3 +1,5 @@
+2026-12-27T11:21:33.2709783+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-29 原流程 C1800/E1500 恢复到44，30 份 DXF 结构回读通过，面积与偏差未全通过。下一步复核凹边带孔共享环折叠。 G5 暂停。Codex 单写至同步，接续核对远端。[证据](development/records/G4-CODEX/G4-29-MATRIX/README.md)。
+
 2026-12-27T11:17:56.2932644+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-29 B43 九组回读通过，新增双向裁切余量和净板核验，保留偏差与失败。下一步汇总 C1800、E1500 原流程恢复和全套回读。 G5 暂停。Codex 单写至同步，接续核对远端。[证据](development/records/G4-CODEX/G4-29-MATRIX/README.md)。
 
 2026-12-26T21:41:27.3780653+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-28 已接入尺度、面积比例、穿插及三类接缝，A 12㎡ 五组回读通过，保留偏差提示。下一步 B 120㎡ 参数复测，G5 暂停。[实测及写入状态](development/records/G4-CODEX/G4-28-CONTROLS/README.md)。

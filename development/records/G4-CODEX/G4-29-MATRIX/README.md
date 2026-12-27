@@ -17,3 +17,9 @@ B 1200×1200，43，九个单变量条件。large、more_large、more_small 初�
 密拼、等宽 5、不等宽 3–8 共用同一 856 条中心线，读回范围 0、5、3.02–7.98 mm，扣缝面积 0、1.7147、1.8872 ㎡。按原设置重建净板检查净面积、净板轮廓和编号。只作二维试用。回归命令 python -m pytest tests/application research/g2_chatgpt/test_reference_partition.py research/g2_chatgpt/test_shared_seam_runtime.py research/g2_chatgpt/test_planar_speed.py -q，65 通过、1 跳过、11 子测试通过，保留弃用警告。
 
 ABCDE 120㎡ × 1200×1200、1500×1000、1800×1200，B1200 复用 standard。43 下 13/15 回读，11/15 同时满足面积门。C1200 中板 44.75%，D1800 中板 55.45%，C1800、E1500 各有一块异常。七个复杂样本 43 下仅 spline 通过；原流程在 44 下恢复圆弧、单孔、双区域，后两种中的双区域与圆弧面积越界。bulge、ellipse 有效边问题及 concave_hole 折叠和近四岔仍有阻断。详细失败以每次报告为准。所有偏差保留，未作视觉或施工放行。
+
+## 2026-12-27 最终复核
+
+Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99，承接 24b0bd568dcb560d2d95eabc8f4a9f6d8a5cbea5。desktop-C1800 与 desktop-E1500 都由 43 自动恢复到 44，分别 144、306 块，面积与结构回读均通过。按桌面允许恢复统计，矩形 15/15 有二维图，13/15 同时满足面积门。固定 43 的口径仍为 13/15 和 11/15。共 41 次任务，30 份真实 plan.dxf 从磁盘重读全部通过结构检查，11 次拒绝保留失败证据。见 readback.log。没有将面积越界、偏差或换种子结果计为固定样板达标。并发耗时数百秒，未达到 10 秒。
+
+下一步先读 desktop-concave_hole/1/seed-attempts.json 与拒绝报告，核对孔洞墙接触点的约束和共享环折叠，再处理弧形墙有效边和 C1200、D1800 面积偏差。保留单写到同步结束，换端先核对远端。G5 暂停，未发包。
