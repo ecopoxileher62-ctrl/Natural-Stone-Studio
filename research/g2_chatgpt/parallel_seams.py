@@ -223,7 +223,13 @@ def trial(index, edge, rings, before, rules, style, net, limits, profile, states
             elif phase == 1:
                 rng = np.random.default_rng()
                 rng.bit_generator.state = states[0]
-                candidates = seam_curvature.candidates_for_seam(original, profile, rng, rules)
+                borrowing = getattr(seam_curvature.seam_quality.seam_metrics, "borrowing", None)
+                token = borrowing.set(True) if borrowing is not None else None
+                try:
+                    candidates = seam_curvature.candidates_for_seam(original, profile, rng, rules)
+                finally:
+                    if token is not None:
+                        borrowing.reset(token)
                 if rng.bit_generator.state != states[1]:
                     raise RuntimeError("Frozen candidate RNG sequence changed")
                 choices = chain(candidates[:20], candidates[-6:])

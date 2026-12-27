@@ -330,7 +330,7 @@ def _owner_violations(lines, incident, owner, limits, net):
     )["violations"])
 
 
-def _circular_count(face):
+def _circular_count(face, canonical=None):
     """Reuse each signed turn after rotating to the frozen concavity anchor."""
     from ring_edges import geometry, WINDOW, TURN, orient, count
     from shapely import get_coordinates
@@ -373,11 +373,22 @@ def _circular_count(face):
                 groups.append(group)
             group.append(angle)
         position += length
-    return sum(sum(g) + 1e-12 >= TURN for g in groups)
+    corners = sum(sum(g) + 1e-12 >= TURN for g in groups)
+    if canonical is not None and 5 <= corners <= 8:
+        # Keep the original vertex order for the independent canonical test.
+        position = 0.
+        rows = []
+        for angle, xy, length in turns:
+            rows.append((position, angle, xy))
+            position += length
+        perimeter = sum(row[2] for row in turns)
+        canonical.append(sum(sum(row[1] for row in group)+1e-12 >= TURN
+                             for group in geometry._cluster_convex_turns(rows, perimeter, WINDOW)))
+    return corners
 
 
 @lru_cache(maxsize=512)
-def _owner_shape(parts):
+def _owner_shape(parts, include_edges=False):
     """Geometry only. Ordered immutable lines include every candidate vertex."""
     from shapely import polygonize_full, get_num_geometries, get_geometry
     cells, cuts, dangles, invalid = polygonize_full(parts)
@@ -386,7 +397,11 @@ def _owner_shape(parts):
     face = get_geometry(cells, 0)
     if not face.is_valid or face.interiors:
         return None, -1
-    return face, _circular_count(face)
+    if not include_edges:
+        return face, _circular_count(face)
+    canonical = []
+    corners = _circular_count(face, canonical)
+    return face, corners, canonical[0] if canonical else None
 
 
 def _owner_is_valid(lines, incident, owner, limits, net):
@@ -394,12 +409,33 @@ def _owner_is_valid(lines, incident, owner, limits, net):
     from stone_limit_generation import polygon_metrics
     import regions
     try:
-        face, corners = _owner_shape(tuple(lines[j] for j in incident[owner]))
+        from natural_stone_studio.core.grading import GradeClassifier, _measure_stone_with_canonical_edges
+        shape = _owner_shape(tuple(lines[j] for j in incident[owner]), True)
+        face, corners = shape[:2]
         if not 5 <= corners <= 8:
             return False
-        grade = GRADER.classify("sample", face)
-        if not grade.valid or not 5 <= grade.measure.effective_edge_count <= 8:
-            return False
+        canonical = shape[2]
+        if canonical is None or type(GRADER) is not GradeClassifier:
+            grade = GRADER.classify("sample", face)
+            if not grade.valid or not 5 <= grade.measure.effective_edge_count <= 8:
+                return False
+            measure = grade.measure
+        else:
+            if not 5 <= canonical <= 8:
+                return False
+            measure = _measure_stone_with_canonical_edges("sample", face, canonical)
+            # Same ordered bands and inclusive last endpoint as GradeClassifier.
+            bands = sorted(GRADER.config.bands, key=lambda b: b.min_length_mm)
+            length = measure.major_length_mm
+            for i, band in enumerate(bands):
+                if band.min_length_mm <= length and (length < band.max_length_mm or
+                        (i == len(bands)-1 and length == band.max_length_mm)):
+                    if (measure.effective_width_mm < band.min_effective_width_mm or
+                            measure.aspect_ratio > band.max_aspect_ratio):
+                        return False
+                    break
+            else:
+                return False
     except (AssertionError, ValueError):
         return False
     # An axis-aligned placement is an exact witness for the boolean
@@ -409,7 +445,7 @@ def _owner_is_valid(lines, incident, owner, limits, net):
         x, y, u, v = face.bounds
         if max(u-x, v-y) < net[0]-1e-6 and min(u-x, v-y) < net[1]-1e-6:
             return True
-    return not polygon_metrics(face, grade.measure, limits, net, regions.exact_stock_fit)["violations"]
+    return not polygon_metrics(face, measure, limits, net, regions.exact_stock_fit)["violations"]
 
 def _frozen_reselect(edges, lines, incident, idx, edge, profile, seed, rules,
                       style, net, limits, future=None):

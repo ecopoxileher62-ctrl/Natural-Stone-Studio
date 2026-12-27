@@ -1591,7 +1591,12 @@ def install_seam_math():
             return original(p, thresholds, style)
         return measured(p.tobytes(), key)
 
+    # Only the private ladder consumes these reports without writing them.
+    borrowing = ContextVar("borrow_reports", default=False)
+
     def metrics(points, thresholds=None, style=None):
+        if style is None and borrowing.get():
+            return lookup(points, thresholds, style)
         report = deepcopy(lookup(points, thresholds, style))
         report["style"] = style
         return report
@@ -1612,6 +1617,7 @@ def install_seam_math():
         finally:
             verdict_only.reset(token)
 
+    metrics.borrowing = borrowing
     metrics.passes = passes
 
     metrics._shared_turns = True
