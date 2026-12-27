@@ -1,0 +1,69 @@
+diff --git a/research/g2_chatgpt/parallel_seams.py b/research/g2_chatgpt/parallel_seams.py
+index 81fc858..4a3c06d 100644
+--- a/research/g2_chatgpt/parallel_seams.py
++++ b/research/g2_chatgpt/parallel_seams.py
+@@ -21,11 +21,29 @@ def reserve_random(rng, profile, original):
+     return state, rng.bit_generator.state
+ 
+ 
++def _timed(start, fn, args):
++    import os
++    from time import process_time
++    t, c = perf_counter(), process_time()
++    result = fn(*args)
++    end, cpu = perf_counter(), process_time()-c
++    name = fn.__name__
++    if name == 'trial' and any(x is not None for x in args[-1]):
++        name = 'replay'
++    print("LOAD",os.getpid(),name,start,t,end,cpu,flush=True)
++    return result
++
++
+ def parallel_choices(edges, lines, incident, metrics, rules, style, net, limits,
+                      profile, seed, rng, pool, progress):
+     """Speculate on unchanged rings. Publish changes in source edge order."""
+     from planar_speed import local_search_input, frozen_search_task
+     from shared_seam_runtime import _frozen_reselect
++    import os
++    submit = pool.submit
++    if os.environ.get("NSS_PROFILE_QUEUE") == "1":
++        def submit(fn, *args):
++            return pool.submit(_timed, perf_counter(), fn, args)
+     todo = [i for i,m in metrics.items() if not m['passed']]
+     stats = defaultdict(int)
+     versions = defaultdict(int)
+@@ -35,7 +53,8 @@ def parallel_choices(edges, lines, incident, metrics, rules, style, net, limits,
+         if progress and rank % 32 == 0:
+             progress(f"共享缝候选（{rank}/{len(todo)}）")
+         predictor.bit_generator.state = rng.bit_generator.state
+-        for j in todo[rank:rank+8]:
++        window = todo[rank:rank+8]
++        for j in window:
+             edge = edges[j]
+             if edge.get("source_interval") is not None:
+                 raise ValueError("Cannot modify a native wall as an interior seam")
+@@ -67,15 +86,20 @@ def parallel_choices(edges, lines, incident, metrics, rules, style, net, limits,
+                               retain(previous[2], unchanged, stats))
+                 rings = {o: {k: lines[k] for k in incident[o]} for o in edge["owners"]}
+                 stats["submitted"] += 1
+-                job = pool.submit(trial, j, edge, rings, metrics[j], rules, style,
+-                                  net, limits, profile, states, replay)
++                args = (j, edge, rings, metrics[j], rules, style, net, limits,
++                        profile, states, replay)
++                job = submit(trial, *args)
+                 jobs[j] = key, states[1], job
+             else:
+                 predictor.bit_generator.state = jobs[j][1]
++        # Within a ready window dispatch the longer candidate jobs
++        # before short, immutable fallback searches. Keep the same search
++        # horizon, edge order at publication and full frozen sweeps.
++        for j in window:
+             if j not in searches:
+                 subset, local = local_search_input(edges, incident, j)
+-                searches[j] = pool.submit(frozen_search_task,
+-                                           (subset, local, profile, seed, net, limits))
++                searches[j] = submit(frozen_search_task,
++                                     (subset, local, profile, seed, net, limits))
+ 
+         # Only publish the front job. All following predictions are checked
+         # against both owner versions and the full RNG state on every pass.

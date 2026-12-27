@@ -1,0 +1,112 @@
+diff --git a/research/g2_chatgpt/parallel_seams.py b/research/g2_chatgpt/parallel_seams.py
+index 81fc858..75b5e4d 100644
+--- a/research/g2_chatgpt/parallel_seams.py
++++ b/research/g2_chatgpt/parallel_seams.py
+@@ -21,11 +21,60 @@ def reserve_random(rng, profile, original):
+     return state, rng.bit_generator.state
+ 
+ 
++def _timed(start, fn, args):
++    import os
++    from time import process_time
++    t, c = perf_counter(), process_time()
++    result = fn(*args)
++    end, cpu = perf_counter(), process_time()-c
++    name = fn.__name__
++    if name == 'trial' and any(x is not None for x in args[-1]):
++        name = 'replay'
++    print("LOAD",os.getpid(),name,start,t,end,cpu,flush=True)
++    return result
++
++
++class _SplitTrial:
++    """Two independent phases on the same immutable owner snapshot."""
++    def __init__(self, submit, args):
++        self.first = submit(_prefix, *args)
++        self.rest = submit(_suffix, *args)
++
++    def done(self):
++        return self.first.done() and self.rest.done()
++
++    def result(self):
++        head, _, records = self.first.result()
++        if head[0] is not None:
++            self.rest.cancel()
++            return head, False, records
++        (points, change, rejected), _, tail = self.rest.result()
++        combined = defaultdict(int, head[2])
++        for reason, n in rejected.items():
++            combined[reason] += n
++        if change is not None:
++            change = dict(change, attempt=change['attempt'] + sum(head[2].values()))
++        return (points, change, combined), True, [records[0], tail[1], tail[2]]
++
++
++def _prefix(*args):
++    return trial(*args, phases=(0,))
++
++
++def _suffix(*args):
++    return trial(*args, phases=(1, 2))
++
++
+ def parallel_choices(edges, lines, incident, metrics, rules, style, net, limits,
+                      profile, seed, rng, pool, progress):
+     """Speculate on unchanged rings. Publish changes in source edge order."""
+     from planar_speed import local_search_input, frozen_search_task
+     from shared_seam_runtime import _frozen_reselect
++    import os
++    submit = pool.submit
++    if os.environ.get("NSS_PROFILE_QUEUE") == "1":
++        def submit(fn, *args):
++            return pool.submit(_timed, perf_counter(), fn, args)
+     todo = [i for i,m in metrics.items() if not m['passed']]
+     stats = defaultdict(int)
+     versions = defaultdict(int)
+@@ -35,7 +84,7 @@ def parallel_choices(edges, lines, incident, metrics, rules, style, net, limits,
+         if progress and rank % 32 == 0:
+             progress(f"共享缝候选（{rank}/{len(todo)}）")
+         predictor.bit_generator.state = rng.bit_generator.state
+-        for j in todo[rank:rank+8]:
++        for j in todo[rank:rank+6]:
+             edge = edges[j]
+             if edge.get("source_interval") is not None:
+                 raise ValueError("Cannot modify a native wall as an interior seam")
+@@ -67,14 +116,15 @@ def parallel_choices(edges, lines, incident, metrics, rules, style, net, limits,
+                               retain(previous[2], unchanged, stats))
+                 rings = {o: {k: lines[k] for k in incident[o]} for o in edge["owners"]}
+                 stats["submitted"] += 1
+-                job = pool.submit(trial, j, edge, rings, metrics[j], rules, style,
+-                                  net, limits, profile, states, replay)
++                args = (j, edge, rings, metrics[j], rules, style, net, limits,
++                        profile, states, replay)
++                job = _SplitTrial(submit, args) if j not in jobs else submit(trial, *args)
+                 jobs[j] = key, states[1], job
+             else:
+                 predictor.bit_generator.state = jobs[j][1]
+             if j not in searches:
+                 subset, local = local_search_input(edges, incident, j)
+-                searches[j] = pool.submit(frozen_search_task,
++                searches[j] = submit(frozen_search_task,
+                                            (subset, local, profile, seed, net, limits))
+ 
+         # Only publish the front job. All following predictions are checked
+@@ -106,7 +156,7 @@ def parallel_choices(edges, lines, incident, metrics, rules, style, net, limits,
+     return results
+ 
+ 
+-def trial(index, edge, rings, before, rules, style, net, limits, profile, states, replay):
++def trial(index, edge, rings, before, rules, style, net, limits, profile, states, replay, *, phases=(0, 1, 2)):
+     from shared_seam_runtime import redistributed, shallow_bow, try_choices
+     from planar_joint import shoulders, profile_arcs
+     import seam_curvature
+@@ -122,7 +172,8 @@ def trial(index, edge, rings, before, rules, style, net, limits, profile, states
+     # Only phase 1 consumes random draws. Phases 0 and 2 depend solely
+     # on this seam's original geometry and this invocation's fixed rules.
+     memo = {}
+-    for phase, choices in enumerate(replay):
++    for phase in phases:
++        choices = replay[phase]
+         if choices is None:
+             if phase == 0:
+                 choices = chain(redistributed(original, before["straight_run"]),

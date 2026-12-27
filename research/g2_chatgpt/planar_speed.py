@@ -1367,7 +1367,9 @@ def install_seam_math():
             return clean(p, tol)
         return cleaned(p.tobytes(), tol).copy()
 
-    # Both frozen profiles use the same scalar dot product and math.acos.
+    # Vectorize independent two-element dots on the verified NumPy build.
+    # Keep scalar libm acos and degrees, including the original clamp.
+    vecdot = getattr(np, "vecdot", None) if np.__version__ == "2.2.6" else None
     # Keep the operation order, including the original radius and kink tests.
     @lru_cache(maxsize=16)
     def angles(data):
@@ -1375,15 +1377,21 @@ def install_seam_math():
         seg = np.diff(p, axis=0)
         lengths = np.linalg.norm(seg, axis=1)
         unit = seg / np.where(lengths[:, None] > 0, lengths[:, None], 1.0)
-        turns = np.asarray([degrees(acos(min(max(float(a @ b), -1.), 1.)))
-                            for a, b in zip(unit, unit[1:])])
+        dots = (vecdot(unit[:-1], unit[1:]).tolist() if vecdot is not None
+                else (float(a @ b) for a, b in zip(unit, unit[1:])))
+        turns = np.asarray([degrees(acos(min(max(dot, -1.), 1.))) for dot in dots])
         return lengths, turns, unit
 
+    # The frozen jitter check consumes precisely these three fields.
+    # Keep the public report and pass-only cache strictly separate.
+    from contextvars import ContextVar
+    verdict_only = ContextVar("seam_verdict_only", default=False)
+
     def curvature_stats(p):
-        return stats(dedupe(array(p)).tobytes()).copy()
+        return stats(dedupe(array(p)).tobytes(), verdict_only.get()).copy()
 
     @lru_cache(maxsize=16)
-    def stats(data):
+    def stats(data, compact):
         p = np.frombuffer(data, dtype=float).reshape(-1, 2)
         if len(p) < 3:
             return dict(turn_count=0, max_turn_deg=0.0, mean_turn_deg=0.0,
@@ -1392,7 +1400,9 @@ def install_seam_math():
         lengths, turns, _ = angles(p.tobytes())
         signs = np.sign(turns[np.abs(turns) > 1e-9])
         reversals = int(np.sum(signs[1:] != signs[:-1])) if len(signs) > 1 else 0
-        sharp = turns[np.abs(turns) > 0.0]
+        if compact:
+            return dict(turn_count=len(turns), reversals=reversals,
+                        mean_segment_mm=float(lengths.mean()))
         radii = []
         for k, turn in enumerate(turns):
             if turn <= 1e-6:
@@ -1507,10 +1517,18 @@ def install_seam_math():
     # In the frozen seam_metrics implementation style labels the report.
     # All style-dependent tests use the supplied thresholds. Cache only
     # the unlabeled measurement, then attach the caller's label to its copy.
+    verdicts = {}
+
+    def remember(key, result):
+        if len(verdicts) >= 512:
+            verdicts.clear()
+        verdicts[key] = result["passed"]
+        return result
+
     @lru_cache(maxsize=512)
     def measured(data, thresholds):
         points = np.frombuffer(data, dtype=float).reshape(-1, 2)
-        return original(points, {k: v for k, _, v in thresholds}, None)
+        return remember((data, thresholds), original(points, {k: v for k, _, v in thresholds}, None))
 
     def lookup(points, thresholds, style):
         p = array(points)
@@ -1527,7 +1545,22 @@ def install_seam_math():
         return report
 
     # The selection loop only reads a boolean. Never expose the cached dict.
-    metrics.passes = lambda points, rules, style: lookup(points, rules, style)["passed"]
+    def passes(points, rules, style):
+        p = array(points)
+        key = (p.tobytes(), tuple((k, type(v), v) for k, v in rules.items()))
+        try:
+            previous = verdicts.get(key)
+        except TypeError:
+            return original(p, rules, style)["passed"]
+        if previous is not None:
+            return previous
+        token = verdict_only.set(True)
+        try:
+            return remember(key, original(p, rules, style))["passed"]
+        finally:
+            verdict_only.reset(token)
+
+    metrics.passes = passes
 
     metrics._shared_turns = True
     rule.straight_run = run
