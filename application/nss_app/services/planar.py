@@ -433,9 +433,12 @@ def _audit_export(check, boundary, regions, layouts, curved):
             raise ValueError("边界实体类型回读不一致")
         if _entity_points(source) != _entity_points(written):
             raise ValueError("边界几何回读不一致")
+    engine_path()
+    from paving_controls import audit_joints
     notes = []
     index = 0
     for position, region in enumerate(regions):
+        audit_joints(layouts[position])
         faces_here = layouts[position]["faces"]
         seams_here = layouts[position]["seams"]
         handles = set(region["entity_handles"])
@@ -468,7 +471,10 @@ def _audit_export(check, boundary, regions, layouts, curved):
         for number, face in enumerate(faces_here):
             label = labels[index]
             index += 1
-            ids = tree.query(Point(label.dxf.align_point.xy), predicate="within")
+            anchor = Point(label.dxf.align_point.xy)
+            if "net_ring" in face and not Polygon(face["net_ring"]).contains(anchor):
+                raise ValueError("编号落在净板以外")
+            ids = tree.query(anchor, predicate="within")
             if (label.dxf.text != face["number"] or len(ids) != 1
                     or int(ids[0]) != number):
                 raise ValueError("石材编号与实际围合轮廓不匹配")

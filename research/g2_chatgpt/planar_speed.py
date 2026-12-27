@@ -674,7 +674,7 @@ def local_curve_room(points, gradient, start, end, rings, following, orientation
 
 
 # Frozen slide.optimize with a sparse clearance neighborhood.
-def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=False, area_weight=.25, curve_margin=False, peak=None, grade_area_plan=None, thin_weight=None, aspect_goal=None, curve_room=None):
+def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=False, area_weight=.25, curve_margin=False, peak=None, grade_area_plan=None, thin_weight=None, aspect_goal=None, curve_room=None, reserve_stock=False):
     from slide import minimize, rings
     from scipy.spatial import cKDTree
     base=pts/unit
@@ -757,6 +757,10 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
         width_goal = np.where(wall_count >= 3, 265., 229.)/unit
 
     aspect_goal = 1.85 if domain is not None and domain.interiors else 2.22
+    if reserve_stock:
+        # Area transfers can lengthen another owner across the same vertex.
+        # Keep the major-axis penalty active before the final shape gate.
+        aspect_goal = min(aspect_goal, 2.0)
     # A tighter aspect goal makes a small cell closer to a square. The
     # effective width is area/major, so a square cell of the same area is
     # wider than an elongated one: the width gate can then be met without
@@ -851,6 +855,20 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
                 length, area, *grade_area_plan)
             val += value
             da += grade_area_grad
+        if reserve_stock:
+            # Both spans must fit at ONE orientation. Penalize excess on
+            # every owner, including those not selected as the area peak.
+            slack = spans - net[0]/unit
+            cross = np.roll(spans, 36, axis=1) - net[1]/unit
+            worst = np.maximum(slack, cross)
+            angle = worst.argmin(axis=1)
+            direction = np.where(slack[ix,angle] >= cross[ix,angle], angle, (angle+36)%72)
+            excess = np.maximum(0., worst[ix,angle] + 5/unit)
+            val += 240 * (excess @ excess)
+            z = support[ix,:,direction]
+            force = (480*excess[:,None])*axes[:,direction].T
+            np.add.at(g,ids[ix,z.argmax(1)],force)
+            np.add.at(g,ids[ix,z.argmin(1)],-force)
         if peak is not None:
             # Move shared nodes, never scale an isolated face. Target the
             # binding side at the best rotation while retaining shoulder
@@ -867,7 +885,12 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
             g[ids[peak,z.argmax()]] += force
             g[ids[peak,z.argmin()]] -= force
         np.add.at(g,mid,.5*np.stack([r[:,1]-l[:,1],l[:,0]-r[:,0]],1)*da[face,None])
-        for direction,force in [(narrow,60*wide),(across,40*long),(major,4*aspect_weight*aspect*length-(50*thin*229/unit if width_goal is None else 50*thin*width_goal)+grade_length_grad)]:
+        # Keep the original operation order for layouts without stock reserve.
+        if reserve_stock:
+            width_grad = _tgrad * thin * (229/unit if width_goal is None else width_goal)
+        else:
+            width_grad = 50*thin*229/unit if width_goal is None else 50*thin*width_goal
+        for direction,force in [(narrow,60*wide),(across,40*long),(major,4*aspect_weight*aspect*length-width_grad+grade_length_grad)]:
             z=support[ix,:,direction]
             direction_grad=axes[:,direction].T*force[:,None]
             np.add.at(g,ids[ix,z.argmax(1)],direction_grad)

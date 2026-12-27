@@ -1,0 +1,101 @@
+{
+  "name": "more_large",
+  "settings": {
+    "style": "B",
+    "size": [
+      1200,
+      1200
+    ],
+    "layout": "reference",
+    "area_mix": "more_large"
+  },
+  "seed": 43,
+  "source": "B43.dxf",
+  "seconds": 1175.405999999959,
+  "regions": [
+    {
+      "faces": 306,
+      "scale": {
+        "piece_count": 306,
+        "stock_mm": [
+          1200,
+          1200
+        ],
+        "unit_mm": 627.0321845125791,
+        "peak_ratio": 2.7009673389947033,
+        "reference_long_mm": 1243.444193426924,
+        "reference_peak_mm": [
+          1199.9999999984082,
+          1169.7219842675863
+        ],
+        "peak_area_mm2": 1061937.6011733175,
+        "fit_angle_deg": 0.0,
+        "remaining_mm": 2.9076617656101007,
+        "reference": "b0d1d9787763bc02966dd958c4c178f46a91b864f63fcd876a5af6bdaad20416",
+        "grade_edges_mm": [
+          660.3384995845284,
+          1022.8236205197651
+        ],
+        "target_area_share": {
+          "P": 0.37,
+          "M": 0.5,
+          "S": 0.13
+        },
+        "reference_count_share": {
+          "P": 0.2035,
+          "M": 0.4848,
+          "S": 0.3117
+        },
+        "placement": "reference",
+        "actual_count": 306,
+        "largest": "R1-Pw114",
+        "largest_area_mm2": 1004787.3109490847,
+        "actual_peak_ratio": 2.562207642920166,
+        "envelope_mm": [
+          1197.09233823439,
+          989.0847728974818
+        ]
+      },
+      "grade": {
+        "area_share": {
+          "P": 0.38919850595644917,
+          "M": 0.4792422288724791,
+          "S": 0.13155926517107167
+        },
+        "outside": [],
+        "complete": true,
+        "passed": true,
+        "target_area_share": {
+          "P": 0.37,
+          "M": 0.5,
+          "S": 0.13
+        },
+        "area_share_delta": {
+          "P": 0.019198505956449174,
+          "M": -0.02075777112752092,
+          "S": 0.001559265171071661
+        },
+        "count_share": {
+          "P": 0.22549019607843138,
+          "M": 0.4869281045751634,
+          "S": 0.2875816993464052
+        }
+      },
+      "widths": [
+        0,
+        0
+      ],
+      "joint_area": 0
+    }
+  ],
+  "export": {
+    "faces": 306,
+    "seams": 850,
+    "deviations": 93,
+    "curved_boundary": false,
+    "warnings": [
+      "当前版本有 93 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序"
+    ]
+  },
+  "total": 1176.4220000000205
+}

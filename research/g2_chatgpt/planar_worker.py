@@ -2,6 +2,7 @@
 from collections import defaultdict
 from pathlib import Path
 import json
+import os
 import shutil
 import sys
 
@@ -50,7 +51,9 @@ def generate(folder):
     out = folder / "actual"
     attempts = []
     passed = False
-    for candidate in [request["seed"], *[request["seed"] + d for d in SEED_RECOVERY]]:
+    # A fixed-seed regression must record rejection, never substitute a neighbour.
+    recovery_steps = () if os.getenv("NSS_FIXED_SEED_TEST") == "1" else SEED_RECOVERY
+    for candidate in [request["seed"], *[request["seed"] + d for d in recovery_steps]]:
         if out.exists():
             shutil.rmtree(out)
         out.mkdir()

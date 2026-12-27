@@ -37,6 +37,7 @@ def apply_design(plan, options, area):
     if mix:
         plan["target_area_share"] = dict(zip("PMS", mix))
     plan["placement"] = options["placement"]
+    plan["reserve_stock"] = factor > 1 or options["area_mix"] in ("more_large", "more_small")
 
 
 def mixed_targets(target, adj):
@@ -77,3 +78,27 @@ def apply_joints(faces, seams, request):
         gross += tile.area
         net += shape.area
     return dict(joint_widths_mm=widths, net_area_mm2=net, joint_area_mm2=gross-net)
+
+
+def audit_joints(layout):
+    """Rebuild the net faces from audited centerlines and the original width settings."""
+    from shapely.geometry import Polygon, Point
+    request = layout.get("request", {})
+    widths = layout.get("joint_widths_mm")
+    faces = layout["faces"]
+    if widths is None and not request.get("joint_mm") and request.get("joint_mode") not in ("equal", "variable"):
+        if any("net_ring" in f for f in faces):
+            raise ValueError("密拼板面包含未登记的缝宽")
+        return
+    expected = [dict(ring=f["ring"]) for f in faces]
+    computed = apply_joints(expected, layout["seams"], request)
+    if not computed or widths != computed["joint_widths_mm"]:
+        raise ValueError("分缝宽度与生成参数不一致")
+    for key in ("net_area_mm2", "joint_area_mm2"):
+        if not math.isclose(layout.get(key, -1), computed[key], abs_tol=1e-5, rel_tol=0):
+            raise ValueError("接缝或净板面积不一致")
+    for face, rebuilt in zip(faces, expected, strict=True):
+        net = Polygon(face.get("net_ring", []))
+        if (not net.is_valid or not net.contains(Point(face["center"]))
+                or net.symmetric_difference(Polygon(rebuilt["net_ring"])).area > 1e-5):
+            raise ValueError("净板轮廓或编号位置与分缝不一致")

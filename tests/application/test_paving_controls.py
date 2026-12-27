@@ -40,3 +40,20 @@ class Controls(unittest.TestCase):
         mixed = mixed_targets(targets, {(0,1):[0,2], (1,2):[2,4]})
         self.assertEqual(mixed[2], 5.)
         np.testing.assert_array_equal(np.sort(mixed), targets)
+
+    def test_mismatched_joint_data_blocks_export(self):
+        from paving_controls import audit_joints
+        from copy import deepcopy
+        faces = [dict(ring=[(x,0),(x+100,0),(x+100,100),(x,100)]) for x in (0,100)]
+        seams = [[(100,0),(100,100)]]
+        request = dict(joint_mode="equal", joint_mm=6)
+        layout = dict(request=request, faces=faces, seams=seams, **apply_joints(faces, seams, request))
+        audit_joints(layout)
+        for key, value in (("joint_widths_mm", [4]), ("net_area_mm2", 20000)):
+            with self.assertRaises(ValueError):
+                audit_joints({**layout, key: value})
+        for key, value in (("center", (99, 50)), ("net_ring", faces[0]["ring"])):
+            changed = deepcopy(layout)
+            changed["faces"][0][key] = value
+            with self.assertRaises(ValueError):
+                audit_joints(changed)

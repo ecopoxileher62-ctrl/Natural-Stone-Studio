@@ -315,6 +315,8 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
             settings["area_weight"] *= 2.
             settings["curve_room"] = thresholds(style)["bow_ratio_p50"]
     if scale_plan is not None:
+        if style == "B" and scale_plan.get("reserve_stock"):
+            settings["reserve_stock"] = True
         shares = scale_plan["target_area_share"]
         total = sum(shares.values())
         # Narrow the planning transition when relocating large targets so
