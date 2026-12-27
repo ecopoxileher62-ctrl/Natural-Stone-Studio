@@ -238,8 +238,22 @@ class Workbench(QMainWindow):
             layer.toggled.connect(self.draw)
         self.history = QComboBox()
         self.history.currentIndexChanged.connect(self.draw)
-        row(area, *self.layers, self.history, button("适应窗口", self.canvas.fit))
-        area.addWidget(self.canvas, 1)
+        self.compare = QComboBox()
+        self.compare.currentIndexChanged.connect(self.draw)
+        self.other = Canvas()
+        self.reuse = button("套用主版参数", self.reuse_version)
+        self.reuse.setToolTip("恢复主版所有区域的生成设置，保留历史版本及下一次生成种子")
+        self.mutations.append(self.reuse)
+        row(area, *self.layers, self.history, self.compare, self.reuse, button("适应窗口", self.fit_views))
+        self.primary_title, self.other_title = QLabel(), QLabel()
+        views = QGridLayout()
+        views.setContentsMargins(0, 0, 0, 0)
+        area.addLayout(views, 1)
+        for col, (title, view) in enumerate(((self.primary_title, self.canvas), (self.other_title, self.other))):
+            title.setWordWrap(True)
+            views.addWidget(title, 0, col)
+            views.addWidget(view, 1, col)
+        self._view_keys = None
         self.result = QLabel()
         self.result.setWordWrap(True)
         area.addWidget(self.result)
@@ -274,9 +288,12 @@ class Workbench(QMainWindow):
         self.info.setText(f"{self.project.source_assets[self.project.workspace['cad']].name[:24]}\n{len(self.boundaries)} 个区域  ·  {area/1e6:.3f} m²  ·  mm  ·  边界已识别"
                           if self.raw else "尚未导入 DXF")
         self.history.clear()
+        self.compare.clear()
+        self.compare.addItem("关闭对比")
         self.history.addItem("原始边界")
         for i, key in enumerate(self.project.workspace.get("versions", [])):
             self.history.addItem(f"版本 {i+1}", key)
+            self.compare.addItem(f"对比版本 {i+1}", key)
         self.history.setCurrentIndex(self.history.count()-1)
         self.library.clear()
         self.library.addItem("自定义图库 · 可保存，生成暂未支持")
@@ -459,22 +476,69 @@ class Workbench(QMainWindow):
         name = QFileDialog.getSaveFileName(self, "保存参数方案", "铺装.json", "方案 (*.json)")[0]
         if name:
             try:
-                config = self.settings().get(str(self.region.currentIndex()), self.settings()["all"])
-                Path(name).write_text(json.dumps(dict(config, **planar.design_controls(config))))
+                index = self.region.currentIndex()
+                settings = self.settings()
+                if not index and len(settings) > 1:
+                    data = dict(format="regions-v1", cad=sha256(self.raw).hexdigest(),
+                                settings={k: self.apply_config(v) for k, v in settings.items()})
+                    label = "已保存全部区域方案，仅适用于同一图纸。"
+                else:
+                    data = self.apply_config(settings.get(str(index), settings["all"]))
+                    label = "已保存单套参数，可在其他图纸使用。"
+                Path(name).write_text(json.dumps(data), encoding="utf8")
+                self.status.setText(label)
             except (OSError, ValueError) as exc:
                 self.status.setText(f"方案保存失败。{exc}")
 
+    def apply_config(self, data):
+        if not isinstance(data["size"], (list, tuple)):
+            raise ValueError("荒料尺寸无效")
+        config = dict(style=data["style"], size=list(data["size"]), layout="reference",
+                      **planar.design_controls(data))
+        if (config["style"] not in self.cards or len(config["size"]) != 2 or
+                not all(type(v) in (int, float) and 0 < v <= 100000 for v in config["size"])):
+            raise ValueError("风格或荒料尺寸无效")
+        return config
+
+    def reuse_version(self):
+        if self.busy() or not self.layouts:
+            return
+        try:
+            configs = {str(item["request"]["region"]): self.apply_config(item["request"])
+                       for item in self.layouts}
+            if set(configs) != {str(i+1) for i in range(len(self.boundaries))}:
+                raise ValueError("版本区域与当前图纸不符")
+            settings = {"all": configs["1"]}
+            settings.update({k: v for k, v in configs.items() if v != settings["all"]})
+        except (KeyError, TypeError, ValueError) as exc:
+            self.status.setText(f"无法套用版本参数。{exc}")
+            return
+        self.change("套用主版参数", lambda p: p.workspace.update(settings=settings))
+        self.sync()
+        self.status.setText(f"已套用{self.history.currentText()}的各区域参数。再生成将使用新种子，可撤销。")
+
     def load_preset(self):
+        if self.busy():
+            return
         name = QFileDialog.getOpenFileName(self, "加载参数方案", "", "方案 (*.json)")[0]
         if name:
             try:
                 data = json.loads(Path(name).read_bytes())
-                data.update(planar.design_controls(data))
-                if (data["style"] not in self.cards or len(data["size"]) != 2 or
-                        not all(0 < v <= 100000 for v in data["size"])):
-                    raise ValueError()
-                self.change("加载方案", lambda p: p.workspace.update(settings={"all": data}))
-                self.refresh()
+                index = self.region.currentIndex()
+                if data.get("format") == "regions-v1":
+                    if index or not self.raw or data["cad"] != sha256(self.raw).hexdigest():
+                        self.status.setText("多区域方案须在原图纸选择「全部区域共用设置」后加载。")
+                        return
+                    settings = {k: self.apply_config(v) for k, v in data["settings"].items()}
+                    valid = {"all"} | {str(i+1) for i in range(len(self.boundaries))}
+                    if "all" not in settings or not settings.keys() <= valid:
+                        raise ValueError("区域编号无效")
+                else:
+                    settings = deepcopy(self.settings()) if index else {}
+                    settings[str(index) if index else "all"] = self.apply_config(data)
+                self.change("加载方案", lambda p: p.workspace.update(settings=settings))
+                self.sync()
+                self.status.setText(f"已加载方案 · {self.region.currentText()}，生成后生效。")
             except Exception:
                 self.status.setText("方案无效，请检查风格和尺寸。")
 
@@ -537,12 +601,54 @@ class Workbench(QMainWindow):
             f"已生成，存在 {errors} 处未解析共享缝。仍可导出 DXF，请自行确认是否采用。"
             if errors else "已生成，切换版本可对比。导出使用当前显示版本。")
 
+    def fit_views(self):
+        self.canvas.fit()
+        if not self.other.isHidden():
+            self.other.fit()
+
+    @staticmethod
+    def version_title(label, layouts):
+        faces = [face for item in layouts for face in item["faces"]]
+        areas = dict.fromkeys("PMS", 0.)
+        for face in faces:
+            ring = face.get("net_ring") or face["ring"]
+            x0, y0 = ring[0]
+            areas[face["grade"]] += abs(sum((x-x0)*(v-y0)-(y-y0)*(u-x0)
+                for (x,y),(u,v) in zip(ring, ring[1:])))
+        total = sum(areas.values())
+        shares = " / ".join(f"{v/total:.1%}" for v in areas.values()) if total else "—"
+        styles = "、".join(dict.fromkeys(item["request"]["style"] for item in layouts))
+        return f"{label}  {styles}  {len(faces)} 块 · 大 / 中 / 小净面积 {shares}"
+
     def draw(self):
         if getattr(self, "loading", True):
             return
         key = self.history.currentData()
         self.layouts = json.loads(self.assets[key]) if key else []
-        self.canvas.draw(self.boundaries, self.layouts, [box.isChecked() for box in self.layers])
+        flags = [box.isChecked() for box in self.layers]
+        self.canvas.draw(self.boundaries, self.layouts, flags)
+        other = self.compare.currentData()
+        if other == key or not key:
+            self.compare.blockSignals(True)
+            self.compare.setCurrentIndex(0)
+            self.compare.blockSignals(False)
+            other = None
+        self.compare.setEnabled(bool(key) and self.history.count() > 2)
+        self.reuse.setEnabled(bool(key) and not self.busy())
+        self.other.setVisible(bool(other))
+        self.other_title.setVisible(bool(other))
+        self.primary_title.setVisible(bool(key))
+        if key:
+            self.primary_title.setText(self.version_title("导出 · "+self.history.currentText(), self.layouts))
+        if other:
+            reference = json.loads(self.assets[other])
+            self.other.draw(self.boundaries, reference, flags)
+            self.other_title.setText(self.version_title(self.compare.currentText(), reference))
+        else:
+            self.other.scene().clear()
+        if self._view_keys != (key, other):
+            self._view_keys = (key, other)
+            QTimer.singleShot(0, self.fit_views)
         count = sum(len(item["faces"]) for item in self.layouts)
         errors = sum(len(item.get("deviations") or []) for item in self.layouts)
         if not self.busy():

@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-42-VERSIONS\check_regions.py", line 5, in <module>
+    p,assets=project_store.load_project(here/"regions.nssproj")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'nss_app.services.project_store' has no attribute 'load_project'. Did you mean: 'open_project'?

@@ -1,3 +1,5 @@
+2026-12-28T00:08:19.8001678+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-42 暂停提速，补齐并排对比、版本参数恢复、分区方案保存加载，修复单区加载覆盖全图。双区 DXF 31 块 63 缝回读通过。G5 暂停，不发包。 Codex 单写至同步，下一步核对画布选区与参数联动及多区结果定位。[证据](development/records/G4-CODEX/G4-42-VERSIONS/README.md)。
+
 2026-12-28T00:03:05.1802148+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-41 整板复核与候选报告复用，保留窗口 8。C43 整体均值 19.031 秒，未证实整体提速。3461 次整板判断一致，五份 DXF 围合差 0，176 处偏差保持。应用及五专项 71 通过 1 跳过 11 子测通过。G5 暂停。 Codex 单写至同步，下一步区分曲线测量与候选重放耗时，做同机交替对照。[证据](development/records/G4-CODEX/G4-41-OWNER/README.md)。
 
 2026-12-27T23:35:56.9068386+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-40 C43 初始评分复用及候选坐标共享。生成均值 19.443 → 18.901 秒，未达 10 秒。144 面围合差 0，布局及选择历史一致，176 处既有偏差保留。G5 暂停，不发包。 Codex 单写至同步，下一步分析共享缝候选整板复核及等待。[证据](development/records/G4-CODEX/G4-40-SCORE/README.md)。

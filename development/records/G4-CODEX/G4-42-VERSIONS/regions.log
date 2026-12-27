@@ -1,0 +1,30 @@
+正在生成区域 1 / 2
+正在生成区域 2 / 2
+区域 1/2  ·  启动计算  ·  已用 0 秒
+区域 2/2  ·  启动计算  ·  已用 0 秒
+区域 1/2  ·  读取边界  ·  已用 0 秒
+区域 2/2  ·  读取边界  ·  已用 0 秒
+区域 1/2  ·  生成  ·  已用 1 秒
+区域 2/2  ·  生成  ·  已用 1 秒
+区域 1/2  ·  布局优化  ·  已用 1 秒
+区域 2/2  ·  布局优化  ·  已用 1 秒
+区域 2/2  ·  分缝计算  ·  已用 1 秒
+区域 1/2  ·  分缝计算  ·  已用 1 秒
+区域 1/2  ·  分缝计算  ·  已用 2 秒
+区域 2/2  ·  分缝计算  ·  已用 2 秒
+区域 1/2  ·  交点优化  ·  已用 2 秒
+区域 1/2  ·  共享缝校核（0/28）  ·  已用 2 秒
+区域 2/2  ·  交点优化  ·  已用 2 秒
+区域 1/2  ·  共享缝校核（0/28）  ·  已用 3 秒
+区域 2/2  ·  共享缝校核（0/35）  ·  已用 3 秒
+区域 1/2  ·  相邻分缝协调  ·  已用 3 秒
+区域 1/2  ·  几何检验  ·  已用 3 秒
+区域 1/2  ·  石材编号  ·  已用 3 秒
+区域 2/2  ·  共享缝校核（0/35）  ·  已用 4 秒
+区域 2/2  ·  相邻分缝协调  ·  已用 4 秒
+区域 2/2  ·  窄缝腾角修复  ·  已用 4 秒
+区域 2/2  ·  几何检验  ·  已用 4 秒
+区域 2/2  ·  石材编号  ·  已用 4 秒
+{'version': 'planar-v1', 'region': 1, 'seed': 43, 'stone_scale': 'large', 'area_mix': 'more_large', 'placement': 'reference', 'joint_mode': 'equal', 'joint_mm': 5, 'joint_max_mm': 5, 'reference': 'be5fdd0e020b0efdae0ac217a2d3fe7cf11ced568c83d04f2cf8da9cd729cc52', 'style': 'A', 'size': [1200, 1200], 'area': 6000000.0, 'layout': 'reference', 'multi_region': True} 14 5 5
+{'version': 'planar-v1', 'region': 2, 'seed': 43, 'stone_scale': 'small', 'area_mix': 'more_small', 'placement': 'mixed', 'joint_mode': 'variable', 'joint_mm': 3.0, 'joint_max_mm': 8.0, 'reference': 'be5fdd0e020b0efdae0ac217a2d3fe7cf11ced568c83d04f2cf8da9cd729cc52', 'style': 'A', 'size': [1200.0, 1200.0], 'area': 6000000.0, 'layout': 'reference', 'multi_region': True} 17 3.36 7.93
+{'faces': 31, 'seams': 63, 'deviations': 0, 'curved_boundary': False, 'warnings': []}
