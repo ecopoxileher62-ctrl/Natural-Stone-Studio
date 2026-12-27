@@ -1,0 +1,43 @@
+         8129397 function calls (7826832 primitive calls) in 6.948 seconds
+
+   Ordered by: cumulative time
+   List reduced from 461 to 35 due to restriction <35>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       16    0.001    0.000    6.949    0.434 parallel_seams.py:123(trial)
+       48    0.046    0.001    5.251    0.109 shared_seam_runtime.py:437(try_choices)
+     3305    0.031    0.000    4.646    0.001 planar_speed.py:1399(metrics)
+     2584    0.008    0.000    4.044    0.002 planar_speed.py:1394(measured)
+     2584    0.211    0.000    4.028    0.002 seam_quality.py:317(seam_metrics)
+     1443    0.045    0.000    1.848    0.001 shared_seam_runtime.py:384(_owner_is_valid)
+       16    0.002    0.000    1.693    0.106 seam_curvature.py:293(candidates_for_seam)
+     2584    0.237    0.000    1.375    0.001 seam_quality.py:229(mechanical_profile)
+     2584    0.003    0.000    0.967    0.000 planar_speed.py:1295(run)
+      288    0.009    0.000    0.967    0.003 seam_curvature.py:195(fill_straight_runs)
+     2584    0.424    0.000    0.965    0.000 planar_speed.py:1122(straight_run)
+     1443    0.020    0.000    0.923    0.001 shared_seam_runtime.py:371(_owner_shape)
+     1443    0.274    0.000    0.681    0.000 shared_seam_runtime.py:326(_circular_count)
+      255    0.005    0.000    0.643    0.003 stone_limit_generation.py:53(polygon_metrics)
+      255    0.004    0.000    0.613    0.002 planar_speed.py:428(fit)
+      255    0.210    0.001    0.608    0.002 planar_speed.py:972(batched_fit)
+271297/3305    0.262    0.000    0.543    0.000 copy.py:118(deepcopy)
+23135/3305    0.086    0.000    0.531    0.000 copy.py:217(_deepcopy_dict)
+     5168    0.016    0.000    0.530    0.000 planar_speed.py:1331(curvature_stats)
+     2584    0.337    0.000    0.485    0.000 planar_speed.py:1334(stats)
+     2584    0.313    0.000    0.471    0.000 planar_speed.py:1321(angles)
+    10300    0.257    0.000    0.422    0.000 _linalg.py:2394(lstsq)
+     2584    0.080    0.000    0.334    0.000 planar_speed.py:1362(fake_kink_profile)
+    20672    0.041    0.000    0.327    0.000 planar_speed.py:1314(dedupe)
+     2584    0.100    0.000    0.314    0.000 seam_quality.py:199(_resample)
+     3364    0.004    0.000    0.255    0.000 planar_speed.py:1310(cleaned)
+31556/29749    0.070    0.000    0.252    0.000 decorators.py:73(wrapped)
+     3364    0.162    0.000    0.246    0.000 seam_quality.py:72(_dedupe)
+      257    0.002    0.000    0.236    0.001 grading.py:176(classify)
+      257    0.001    0.000    0.233    0.001 grading.py:165(measure_stone)
+    82864    0.229    0.000    0.229    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+     2584    0.054    0.000    0.227    0.000 seam_quality.py:141(bow_stats)
+     4710    0.006    0.000    0.217    0.000 _function_base_impl.py:3916(median)
+     4710    0.012    0.000    0.210    0.000 _function_base_impl.py:3834(_ureduce)
+    20160    0.073    0.000    0.203    0.000 _methods.py:118(_mean)
+
+

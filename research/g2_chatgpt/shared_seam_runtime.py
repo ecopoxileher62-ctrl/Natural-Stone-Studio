@@ -444,6 +444,7 @@ def try_choices(choices, lines, incident, idx, edge, before, rules, style, limit
     # Off by default so a normal run pays nothing for it.
     trace = []
     want_trace = os.environ.get("NSS_SEAM_TRACE") == "1"
+    passes = getattr(seam_quality.seam_metrics, "passes", None)
     for attempt, item in enumerate(choices, 1+sum(rejected.values())):
         if item is None:
             # Previously measured curvature failure on this exact ladder.
@@ -459,7 +460,9 @@ def try_choices(choices, lines, incident, idx, edge, before, rules, style, limit
             points[0], points[-1] = original[0], original[-1]
             if desktop:
                 points = points[np.r_[True, np.any(np.diff(points,axis=0) != 0, axis=1)]]
-            if not seam_quality.seam_metrics(points, rules, style)["passed"]:
+            passed = (passes(points, rules, style) if passes is not None else
+                      seam_quality.seam_metrics(points, rules, style)["passed"])
+            if not passed:
                 rejected["curvature"] += 1
                 if history is not None:
                     history.append(None)

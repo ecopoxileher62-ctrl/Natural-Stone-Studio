@@ -115,6 +115,7 @@ def set_largest_board(style, largest_mm, upper_mm=None):
     ``upper_mm`` is the length above which a stone cannot be a large
     board, which is the diagonal of the stock.
     """
+    _worker_scores.clear()
     _LARGEST["style"] = style
     _LARGEST["mm"] = None if largest_mm is None else float(largest_mm)
     _LARGEST["upper_mm"] = None if upper_mm is None else float(upper_mm)
@@ -526,6 +527,8 @@ def reselect_seams(edges, profile, seed, focus=None, sweeps=3, budget=30.0):
 
 
 def _init_score(style=None, largest_mm=None, upper_mm=None):
+    global _score_worker
+    _score_worker = True
     import sys
     from stone_limit_worker import LIVE
     sys.path.insert(0, str(LIVE))
@@ -1391,27 +1394,109 @@ def install_seam_math():
                         point=[float(v) for v in p[k + 1]])
         return dict(fake_kink=False, reason="")
 
-    @lru_cache(maxsize=512)
-    def measured(data, thresholds, style):
-        points = np.frombuffer(data, dtype=float).reshape(-1, 2)
-        return original(points, {k: v for k, _, v in thresholds}, style)
+    # Frozen 64-sample mechanical wave check: reuse the exact lengths
+    # and compute offset variance once for all four least-squares fits.
+    def _resample(p, count=64):
+        """Equal arclength samples of a seam, used for the profile checks."""
+        p = dedupe(array(p))
+        if len(p) < 3:
+            return None
+        lengths, _, _ = angles(p.tobytes())
+        keep = lengths > 0
+        if not keep.any():
+            return None
+        lengths = lengths[keep]
+        s = np.concatenate([[0.0], np.cumsum(lengths)])
+        total = s[-1]
+        if total <= 0:
+            return None
+        t = np.linspace(0.0, total, count)
+        x = np.interp(t, s, p[:, 0])
+        y = np.interp(t, s, p[:, 1])
+        a = np.array([x[0], y[0]])
+        b = np.array([x[-1], y[-1]])
+        chord = b - a
+        norm = float(np.linalg.norm(chord))
+        if norm < 1e-9:
+            return None
+        n = np.array([-chord[1], chord[0]]) / norm
+        offsets = np.stack([x - a[0], y - a[1]], axis=1) @ n
+        return dict(t=t / total, offsets=offsets, chord_mm=norm)
 
-    def metrics(points, thresholds=None, style=None):
+
+    def mechanical_profile(p):
+        """Detect a regular repeating wave, the forbidden mechanical curve."""
+        sample = _resample(p)
+        if sample is None:
+            return dict(mechanical=False, reason="")
+        offsets = sample["offsets"]
+        if np.abs(offsets).max() < 1e-9:
+            return dict(mechanical=False, reason="")
+        t = sample["t"]
+        total = float(np.sum((offsets - offsets.mean()) ** 2))
+        best = None
+        for period in (2, 3, 4, 5):
+            if period * 2 > len(t):
+                continue
+            basis = [np.ones_like(t), np.sin(2 * np.pi * period * t), np.cos(2 * np.pi * period * t)]
+            matrix = np.stack(basis, axis=1)
+            coeffs, *_ = np.linalg.lstsq(matrix, offsets, rcond=None)
+            fitted = matrix @ coeffs
+            residual = float(np.sum((offsets - fitted) ** 2))
+            if total < 1e-12:
+                continue
+            r2 = 1.0 - residual / total
+            if best is None or r2 > best["r2"]:
+                best = dict(r2=r2, period=period)
+        if best is None or best["r2"] < 0.90:
+            return dict(mechanical=False, reason="")
+        # A regular wave has to repeat several times inside the seam; a single
+        # broad bend has no periodic component at all.
+        if len(t) / best["period"] < 3.0:
+            return dict(mechanical=False, reason="")
+        return dict(mechanical=True, reason=f"periodic wave, {best['period']} periods, r2={best['r2']:.3f}",
+                    r2=best["r2"], period=best["period"])
+
+
+    # In the frozen seam_metrics implementation style labels the report.
+    # All style-dependent tests use the supplied thresholds. Cache only
+    # the unlabeled measurement, then attach the caller's label to its copy.
+    @lru_cache(maxsize=512)
+    def measured(data, thresholds):
+        points = np.frombuffer(data, dtype=float).reshape(-1, 2)
+        return original(points, {k: v for k, _, v in thresholds}, None)
+
+    def lookup(points, thresholds, style):
         p = array(points)
         key = tuple((k, type(v), v) for k, v in (thresholds or {}).items())
         try:
-            hash((key, style))
+            hash(key)
         except TypeError:
             return original(p, thresholds, style)
-        return deepcopy(measured(p.tobytes(), key, style))
+        return measured(p.tobytes(), key)
+
+    def metrics(points, thresholds=None, style=None):
+        report = deepcopy(lookup(points, thresholds, style))
+        report["style"] = style
+        return report
+
+    # The selection loop only reads a boolean. Never expose the cached dict.
+    metrics.passes = lambda points, rules, style: lookup(points, rules, style)["passed"]
 
     metrics._shared_turns = True
     rule.straight_run = run
+    rule.mechanical_profile = mechanical_profile
     rule._array = array
     rule._dedupe = dedupe
     rule.curvature_stats = curvature_stats
     rule.fake_kink_profile = fake_kink_profile
     rule.seam_metrics = metrics
+
+
+# Scores can cross focus sets only inside a dedicated scoring worker.
+# Changing the grading context invalidates every entry.
+_worker_scores = {}
+_score_worker = False
 
 
 def frozen_search_task(task):
@@ -1433,12 +1518,24 @@ def frozen_search_task(task):
 
     edges, idx, profile, seed, net, limits = task
     original = field_joint.cost
-    cache = {}
+    cache = _worker_scores if _score_worker else {}
+    context = (tuple(net), tuple(sorted(limits.items())))
+    encoded = {}
+
+    def wkb(line):
+        # Hold a strong reference until this search finishes. Matching WKB
+        # also lets different immutable objects share the same ring cost.
+        identity = id(line)
+        if identity not in encoded:
+            encoded[identity] = (line, line.wkb)
+        return encoded[identity][1]
 
     def cost(lines):
         nonlocal active, result
-        key = tuple(line.wkb for line in lines)
+        key = context, tuple(map(wkb, lines))
         if key not in cache:
+            if len(cache) >= 4096:
+                cache.clear()
             active, result = lines, polygonize(lines)
             try:
                 cache[key] = original(lines) + polygon_penalty(

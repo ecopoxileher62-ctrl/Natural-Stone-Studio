@@ -481,6 +481,114 @@ def _passing_bows(edge, rules, style):
     return bows
 
 
+def _partner_options(owner, target, base_state, output, incident, lines, rules, style, limits, net):
+    """Reshapes of one owner seam that free a corner cluster.
+
+    A partner is only used when the reshape does not create a new
+    deviation: either the seam already failed the curvature rule, or the
+    reshaped seam still passes it. The number of clusters the reshape
+    frees is recorded so a long seam can ask for more than one.
+    """
+    import numpy as np
+    from shapely.geometry import LineString
+    from shared_seam_runtime import _owner_shape, _owner_is_valid, seam_quality
+
+    def corners(o):
+        try:
+            return _owner_shape(tuple(lines[j] for j in incident[o]))[1]
+        except (ValueError, AssertionError, KeyError):
+            return -1
+
+    options = []
+    base_count = corners(owner)
+    for index in incident[owner]:
+        if index == target or len(output[index]["owners"]) != 2:
+            continue
+        points = np.asarray(output[index]["points"])
+        if len(points) < 3:
+            continue
+        other = [o for o in output[index]["owners"] if o != owner][0]
+        delta = points[-1] - points[0]
+        length = float(np.linalg.norm(delta))
+        shapes = {"straight": np.array([points[0], points[-1]])}
+        if length > 1e-6:
+            normal = np.array([-delta[1], delta[0]]) / length
+            bow = max(rules["min_bow_ratio"] * length * 1.05, 1.0)
+            shapes["thin_bow"] = np.array(
+                [points[0], (points[0] + points[-1]) / 2 + bow * normal, points[-1]])
+        previous = base_state[index]
+        if previous["passed"]:
+            # Keep an already compliant curve's shape. A two-segment
+            # substitute can read as a corner even when its bow passes.
+            shapes = {f"curve_{candidate}": row["points"]
+                      for candidate, row in enumerate(profile_arcs(points, rules, skews=(0.,)))
+                      }
+        for kind, shape in shapes.items():
+            saved = lines[index]
+            lines[index] = LineString(shape.tolist())
+            count_now = corners(owner)
+            if 0 <= count_now < 8 and _owner_is_valid(lines, incident, other, limits, net):
+                current = seam_quality.seam_metrics(lines[index].coords, rules, style)
+                if not previous["passed"] or (
+                    current["passed"] and
+                    current["bow"]["bow_ratio"] >= min(previous["bow"]["bow_ratio"],
+                                                      rules["bow_ratio_p50"])
+                ):
+                    options.append((index, kind, shape, base_count - count_now))
+            lines[index] = saved
+    return options
+
+def _junction_gate(unit):
+    """Reuse only facts proved on a previously passing entire layout.
+
+    junctions.audit computes its node directions from endpoint chords.
+    With both ordered endpoints unchanged, spacing, valence and alignment
+    stay identical. Recheck every changed curve and all pairs touching it.
+    """
+    from junctions import audit
+    from shapely import STRtree
+    import numpy as np
+
+    previous = None
+
+    def passes(lines):
+        nonlocal previous
+        changed = []
+        if previous is not None and len(previous) == len(lines):
+            for i, (a, b) in enumerate(zip(previous, lines)):
+                if a is b or a == b:
+                    continue
+                if (a.is_empty or b.is_empty or a.coords[0] != b.coords[0]
+                        or a.coords[-1] != b.coords[-1]):
+                    break
+                changed.append(i)
+            else:
+                tree = STRtree(lines)
+                for i in changed:
+                    line = lines[i]
+                    xy = np.array(line.coords)
+                    if (not line.is_simple or not line.length or
+                            np.any(np.linalg.norm(np.diff(xy, axis=0), axis=1) == 0)):
+                        return False
+                    for j in tree.query(line, predicate="intersects"):
+                        if i == j:
+                            continue
+                        a, b = lines[min(i, j)], lines[max(i, j)]
+                        hit = a.intersection(b)
+                        if (hit.geom_type != "Point" or
+                                hit.coords[0] not in (a.coords[0], a.coords[-1]) or
+                                hit.coords[0] not in (b.coords[0], b.coords[-1])):
+                            return False
+                previous = tuple(lines)
+                return True
+        if not audit(lines, unit)["ok"]:
+            return False
+        previous = tuple(lines)
+        return True
+
+    return passes
+
+
 def repair_narrow_seams(edges, unresolved, rules, net, limits, unit, *, style, pool=None):
     """Curve a failing seam by first freeing a corner cluster on its owners.
 
@@ -505,6 +613,7 @@ def repair_narrow_seams(edges, unresolved, rules, net, limits, unit, *, style, p
     from junctions import audit
     from shared_seam_runtime import seam_quality
 
+    junction_ok = _junction_gate(unit)
     output = [dict(edge) for edge in edges]
     lines = [LineString(edge["points"]) for edge in output]
     incident = defaultdict(list)
@@ -513,16 +622,10 @@ def repair_narrow_seams(edges, unresolved, rules, net, limits, unit, *, style, p
             incident[owner].append(index)
 
     from functools import lru_cache
-    from shared_seam_runtime import _owner_is_valid, _owner_shape
+    from shared_seam_runtime import _owner_is_valid
 
     def ring(owner):
         return tuple(lines[j] for j in incident[owner])
-
-    def corners(owner):
-        try:
-            return _owner_shape(ring(owner))[1]
-        except (ValueError, AssertionError, KeyError):
-            return -1
 
     @lru_cache(maxsize=4096)
     def checked(parts):
@@ -544,53 +647,6 @@ def repair_narrow_seams(edges, unresolved, rules, net, limits, unit, *, style, p
     def owner_of(index):
         return list(output[index]["owners"])
 
-    def partner_options(owner, target, base_state):
-        """Reshapes of one owner seam that free a corner cluster.
-
-        A partner is only used when the reshape does not create a new
-        deviation: either the seam already failed the curvature rule, or the
-        reshaped seam still passes it. The number of clusters the reshape
-        frees is recorded so a long seam can ask for more than one.
-        """
-        options = []
-        base_count = corners(owner)
-        for index in incident[owner]:
-            if index == target or len(output[index]["owners"]) != 2:
-                continue
-            points = np.asarray(output[index]["points"])
-            if len(points) < 3:
-                continue
-            other = [o for o in output[index]["owners"] if o != owner][0]
-            delta = points[-1] - points[0]
-            length = float(np.linalg.norm(delta))
-            shapes = {"straight": np.array([points[0], points[-1]])}
-            if length > 1e-6:
-                normal = np.array([-delta[1], delta[0]]) / length
-                bow = max(rules["min_bow_ratio"] * length * 1.05, 1.0)
-                shapes["thin_bow"] = np.array(
-                    [points[0], (points[0] + points[-1]) / 2 + bow * normal, points[-1]])
-            previous = base_state[index]
-            if previous["passed"]:
-                # Keep an already compliant curve's shape. A two-segment
-                # substitute can read as a corner even when its bow passes.
-                shapes = {f"curve_{candidate}": row["points"]
-                          for candidate, row in enumerate(profile_arcs(points, rules, skews=(0.,)))
-                          }
-            for kind, shape in shapes.items():
-                saved = lines[index]
-                lines[index] = LineString(shape.tolist())
-                count_now = corners(owner)
-                if 0 <= count_now < 8 and valid(other):
-                    current = metrics(index)
-                    if not previous["passed"] or (
-                        current["passed"] and
-                        current["bow"]["bow_ratio"] >= min(previous["bow"]["bow_ratio"],
-                                                          rules["bow_ratio_p50"])
-                    ):
-                        options.append((index, kind, shape, base_count - count_now))
-                lines[index] = saved
-        return options
-
     # Concurrent measurements depend only on immutable endpoints and
     # registered rules. Owner checks and edits stay in the original order.
     pending = {}
@@ -603,6 +659,39 @@ def repair_narrow_seams(edges, unresolved, rules, net, limits, unit, *, style, p
     rejected = {item["edge"] for item in unresolved}
     changes = []
     base_state = {i: metrics(i) for i, e in enumerate(output) if len(e["owners"]) == 2}
+    # Each partner depends on this owner and the other side of each
+    # incident seam. Changes replace entire edge records, never mutate them.
+    # Keep the records alive and check identity before using a prediction.
+    targets = defaultdict(set)
+    for j in rejected:
+        for owner in owner_of(j):
+            targets[owner].add(j)
+    forecasts = {}
+
+    def snapshot(owner, executor=None):
+        adjacent = {o for j in incident[owner] for o in owner_of(j)}
+        local = {o: incident[o] for o in adjacent}
+        records = {j: output[j] for o in adjacent for j in incident[o]}
+        skip = next(iter(targets[owner])) if len(targets[owner]) == 1 else None
+        args = (owner, skip, {j: base_state[j] for j in incident[owner] if j in base_state},
+                records, local, {j: lines[j] for j in records}, rules, style, limits, net)
+        if executor is not None:
+            return records, executor.submit(_partner_options, *args)
+        return records, _partner_options(*args)
+
+    if pool is not None and len(unresolved) >= 32:
+        for owner in targets:
+            forecasts[owner] = snapshot(owner, pool)
+
+    def partners(owner, target):
+        records, options = forecasts.get(owner, ({}, None))
+        if options is None or any(output[j] is not record for j, record in records.items()):
+            records, options = snapshot(owner)
+        elif not isinstance(options, list):
+            options = options.result()
+        forecasts[owner] = records, options
+        return [row for row in options if row[0] != target]
+
     for item in list(unresolved):
         target = item["edge"]
         if target not in rejected:
@@ -610,7 +699,7 @@ def repair_narrow_seams(edges, unresolved, rules, net, limits, unit, *, style, p
         owners = owner_of(target)
         options = {}
         for owner in owners:
-            found = partner_options(owner, target, base_state)
+            found = partners(owner, target)
             # A partner that already fails does not add a deviation when it is
             # reshaped, so those come first.
             found.sort(key=lambda item: (base_state[item[0]]["passed"], item[0]))
@@ -677,7 +766,7 @@ def repair_narrow_seams(edges, unresolved, rules, net, limits, unit, *, style, p
                         continue
                     lines[target] = LineString(shape.tolist())
                     affected = {owner for i in used | {target} for owner in output[i]["owners"]}
-                    if not all(valid(owner) for owner in sorted(affected)) or not audit(lines, unit)["ok"]:
+                    if not all(valid(owner) for owner in sorted(affected)) or not junction_ok(lines):
                         continue
                     accepted = (points_count, positions, factor, combo)
                     break
@@ -742,4 +831,6 @@ def repair_narrow_seams(edges, unresolved, rules, net, limits, unit, *, style, p
                         straight_run_limit_mm=current["straight_run_limit_mm"],
                         bow_ratio=current["bow"]["bow_ratio"])
     unresolved[:] = [item for item in unresolved if item["edge"] in rejected]
+    if changes and not audit(lines, unit)["ok"]:
+        raise ValueError("Final corner repair junction audit failed")
     return output, changes
