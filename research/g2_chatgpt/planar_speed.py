@@ -1119,7 +1119,7 @@ def measure_seam(args):
 
 # Equivalent two-vector determinant without np.cross dispatch. The original
 # segment lengths, drift, cosine, comparisons and output fields are retained.
-def straight_run(p, angle_tol, drift_tol):
+def straight_run(p, angle_tol, drift_tol, profiles=None):
     """Longest visually straight run of one seam.
 
     A run is a maximal chain of segments that keeps the same direction within
@@ -1130,8 +1130,12 @@ def straight_run(p, angle_tol, drift_tol):
     from math import degrees, acos
     from seam_quality import _array, _dedupe, _lengths
     p = _dedupe(_array(p))
-    seg = np.diff(p, axis=0) if len(p) > 1 else np.zeros((0, 2))
-    lengths = _lengths(p)
+    if profiles is None:
+        seg = np.diff(p, axis=0)
+        lengths = _lengths(p)
+        units = turns = None
+    else:
+        lengths, turns, units = profiles(p.tobytes())
     total = float(lengths.sum())
     best = dict(length_mm=0.0, start=0, end=0, fraction=0.0)
     if len(lengths) == 0:
@@ -1143,15 +1147,18 @@ def straight_run(p, angle_tol, drift_tol):
     for k in range(len(lengths)):
         if lengths[k] <= 0:
             continue
-        unit = seg[k] / lengths[k]
+        unit = units[k] if units is not None else seg[k] / lengths[k]
         if direction is None:
             direction = unit
             reference = p[k]
             run_len = float(lengths[k])
             run_start = k
         else:
-            cos = min(max(float(direction @ unit), -1.), 1.)
-            turn = degrees(acos(cos))
+            if turns is not None and run_start == k - 1:
+                turn = turns[k - 1]
+            else:
+                cos = min(max(float(direction @ unit), -1.), 1.)
+                turn = degrees(acos(cos))
             dx, dy = p[k + 1] - reference
             drift = abs(float(dx*direction[1] - dy*direction[0]))
             if turn <= angle_tol and drift <= drift_tol:
@@ -1286,32 +1293,125 @@ def install_seam_math():
     _install_scale_aware_seam_shapes()
     from shared_seam_runtime import seam_quality as rule
     def run(p, angle_tol=rule.ANGLE_TOL_DEG, drift_tol=rule.DRIFT_TOL_MM):
-        return straight_run(p, angle_tol, drift_tol)
-    rule.straight_run = run
-    # The nested profile functions keep re-validating identical arrays.
-    # Reuse only the immediately preceding exact deduplication and curvature.
-    old_dedupe, old_curve = rule._dedupe, rule.curvature_stats
-    last_key = last_clean = curve_key = curve = None
+        return straight_run(p, angle_tol, drift_tol, angles)
+    if getattr(rule.seam_metrics, "_shared_turns", False):
+        return
+    from math import degrees, acos
+    from copy import deepcopy
+    original = rule.seam_metrics
+    clean = rule._dedupe
+    as_points = rule._array
+
+    def array(points):
+        if isinstance(points, np.ndarray) and points.ndim == 2 and points.shape[1] == 2 and len(points):
+            return np.asarray(points, dtype=float)
+        return as_points(points)
+
+    @lru_cache(maxsize=16)
+    def cleaned(data, tol):
+        return clean(np.frombuffer(data, dtype=float).reshape(-1, 2), tol)
 
     def dedupe(p, tol=1e-6):
-        nonlocal last_key, last_clean
-        key = (p.shape, p.dtype, p.tobytes(), tol)
-        if key != last_key:
-            last_clean = old_dedupe(p, tol)
-            last_key = key
-        return last_clean.copy()
+        if p.dtype != float or p.ndim != 2 or p.shape[1] != 2:
+            return clean(p, tol)
+        return cleaned(p.tobytes(), tol).copy()
 
-    def curvature(p):
-        nonlocal curve_key, curve
-        data = rule._array(p)
-        key = (data.shape, data.tobytes())
-        if key != curve_key:
-            curve = old_curve(data)
-            curve_key = key
-        return curve.copy()
+    # Both frozen profiles use the same scalar dot product and math.acos.
+    # Keep the operation order, including the original radius and kink tests.
+    @lru_cache(maxsize=16)
+    def angles(data):
+        p = np.frombuffer(data, dtype=float).reshape(-1, 2)
+        seg = np.diff(p, axis=0)
+        lengths = np.linalg.norm(seg, axis=1)
+        unit = seg / np.where(lengths[:, None] > 0, lengths[:, None], 1.0)
+        turns = np.asarray([degrees(acos(min(max(float(a @ b), -1.), 1.)))
+                            for a, b in zip(unit, unit[1:])])
+        return lengths, turns, unit
 
+    def curvature_stats(p):
+        return stats(dedupe(array(p)).tobytes()).copy()
+
+    @lru_cache(maxsize=16)
+    def stats(data):
+        p = np.frombuffer(data, dtype=float).reshape(-1, 2)
+        if len(p) < 3:
+            return dict(turn_count=0, max_turn_deg=0.0, mean_turn_deg=0.0,
+                        total_turn_deg=0.0, reversals=0, mean_segment_mm=0.0,
+                        radius_min_mm=None)
+        lengths, turns, _ = angles(p.tobytes())
+        signs = np.sign(turns[np.abs(turns) > 1e-9])
+        reversals = int(np.sum(signs[1:] != signs[:-1])) if len(signs) > 1 else 0
+        sharp = turns[np.abs(turns) > 0.0]
+        radii = []
+        for k, turn in enumerate(turns):
+            if turn <= 1e-6:
+                continue
+            half = (lengths[k] + lengths[k + 1]) / 2.0
+            if half <= 0:
+                continue
+            radii.append(half / np.tan(np.deg2rad(turn) / 2.0))
+        return dict(turn_count=int(len(turns)),
+                    max_turn_deg=float(turns.max()) if len(turns) else 0.0,
+                    mean_turn_deg=float(turns.mean()) if len(turns) else 0.0,
+                    total_turn_deg=float(np.abs(turns).sum()),
+                    reversals=reversals,
+                    mean_segment_mm=float(lengths.mean()) if len(lengths) else 0.0,
+                    radius_min_mm=float(min(radii)) if radii else None,
+                    sharp_turns=int(np.sum(np.abs(turns) > 8.0)))
+
+    def fake_kink_profile(p):
+        """Detect inserted direction changes without real geometry.
+
+        A dense but smooth sampling of a curve is not a fake kink: its turns are
+        spread evenly and its curvature stays inside the seam's own range.  A fake
+        kink is an isolated curvature spike: one vertex that turns hard while its
+        neighbours stay calm.
+        """
+        p = dedupe(array(p))
+        if len(p) < 3:
+            return dict(fake_kink=False, reason="")
+        lengths, turns, _ = angles(p.tobytes())
+        curvature = np.divide(turns, (lengths[:-1] + lengths[1:]) / 2.0,
+                              out=np.zeros_like(turns), where=(lengths[:-1] + lengths[1:]) > 0)
+        active = curvature[curvature > 0.05]
+        if len(active) < 4:
+            return dict(fake_kink=False, reason="")
+        median_k = float(np.median(active))
+        median_len = float(np.median(lengths[lengths > 0])) if np.any(lengths > 0) else 0.0
+        for k in range(len(turns)):
+            if turns[k] <= 8.0:
+                continue
+            if median_k <= 0 or curvature[k] < 4.0 * median_k:
+                continue
+            if median_len <= 0 or max(lengths[k], lengths[k + 1]) > 0.6 * median_len:
+                continue
+            return dict(fake_kink=True,
+                        reason=(f"isolated turn {turns[k]:.1f} deg, curvature {curvature[k]:.3f} deg/mm "
+                                f"against a seam median of {median_k:.3f} deg/mm"),
+                        point=[float(v) for v in p[k + 1]])
+        return dict(fake_kink=False, reason="")
+
+    @lru_cache(maxsize=512)
+    def measured(data, thresholds, style):
+        points = np.frombuffer(data, dtype=float).reshape(-1, 2)
+        return original(points, {k: v for k, _, v in thresholds}, style)
+
+    def metrics(points, thresholds=None, style=None):
+        p = array(points)
+        key = tuple((k, type(v), v) for k, v in (thresholds or {}).items())
+        try:
+            hash((key, style))
+        except TypeError:
+            return original(p, thresholds, style)
+        return deepcopy(measured(p.tobytes(), key, style))
+
+    metrics._shared_turns = True
+    rule.straight_run = run
+    rule._array = array
     rule._dedupe = dedupe
-    rule.curvature_stats = curvature
+    rule.curvature_stats = curvature_stats
+    rule.fake_kink_profile = fake_kink_profile
+    rule.seam_metrics = metrics
 
 
 def frozen_search_task(task):
