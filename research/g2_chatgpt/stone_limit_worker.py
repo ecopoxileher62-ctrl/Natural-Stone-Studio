@@ -126,7 +126,10 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
             planar_speed.set_scale_factor(stone_scale_factor(style, unit))
         if desktop and reference_layout:
             from reference_partition import partition as reference_partition
-            return reference_partition(domain, n, seed, profile, deadline, original_partition)
+            layout = reference_partition(domain, n, seed, profile, deadline, original_partition)
+            if scale_plan is not None:
+                scale_plan["guided_perimeter"] = layout[-1] == "g0-arc-sites"
+            return layout
         return original_partition(domain, n, seed, profile, deadline)
 
     def allocate(pts, adj, key, seed, profile, unit, net, deadline, walls=None):

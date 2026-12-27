@@ -43,7 +43,35 @@ def apply_design(plan, options, area):
 def mixed_targets(target, adj):
     """Exchange upper-half targets to place large stones beside isolated small ones."""
     from reference_arc_layout import interleave_targets
-    return interleave_targets(target, adj, max_degree=len(target))
+    import numpy as np
+    if len(target) < 10:
+        return interleave_targets(target, adj, max_degree=len(target))
+    neighbors = [set() for _ in target]
+    for pair in adj.values():
+        if len(pair) == 2:
+            i, j = pair
+            neighbors[i].add(j)
+            neighbors[j].add(i)
+    order = np.argsort(target, kind="stable")
+    small = set(order[:round(.2*len(target))])
+    large = set(order[-round(.2*len(target)):])
+    result = target.copy()
+    # Move small targets out of clusters by exchanging with nearby middle
+    # targets. Only accept a strict reduction in small/small adjacencies.
+    for i in order:
+        if i not in small or not neighbors[i] & small:
+            continue
+        choices = []
+        for j in neighbors[i] - small - large:
+            improvement = len(neighbors[i] & small) - len(neighbors[j] & (small-{i}))
+            if improvement > 0:
+                choices.append((-improvement, -len(neighbors[j] & large), result[j], j))
+        if choices:
+            j = min(choices)[-1]
+            result[i], result[j] = result[j], result[i]
+            small.remove(i)
+            small.add(j)
+    return interleave_targets(result, adj, max_degree=len(target))
 
 
 def joint_widths(request, count):

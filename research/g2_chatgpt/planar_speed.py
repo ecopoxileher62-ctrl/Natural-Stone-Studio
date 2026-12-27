@@ -674,7 +674,7 @@ def local_curve_room(points, gradient, start, end, rings, following, orientation
 
 
 # Frozen slide.optimize with a sparse clearance neighborhood.
-def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=False, area_weight=.25, curve_margin=False, peak=None, grade_area_plan=None, thin_weight=None, aspect_goal=None, curve_room=None, reserve_stock=False):
+def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=False, area_weight=.25, curve_margin=False, peak=None, grade_area_plan=None, thin_weight=None, aspect_goal=None, curve_room=None, reserve_stock=False, discrete_grades=False):
     from slide import minimize, rings
     from scipy.spatial import cKDTree
     base=pts/unit
@@ -725,6 +725,11 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
             margin=max(min(.25*(tk-tp),.25*(tn-tk)),1e-3)
             lo[k,0]=max(lo[k,0],(tp+margin-tk)/unit)
             hi[k,0]=min(hi[k,0],(tn-margin-tk)/unit)
+    if domain.interiors and protect and discrete_grades:
+        # Maintain the visibility of native hole contacts on narrow passages.
+        for edge, owners in adj.items():
+            if len(owners)==1:
+                free[list(edge)] = False
     def unpack(x):
         displacement=np.zeros_like(base)
         displacement[free]=x
@@ -788,6 +793,7 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
                                       (room_next == room_end[:, None]), axis=1), 1., -1.)
 
     from grade_bands import layout_area_objective
+    grade_bounds = None
 
     def loss(x):
         p=unpack(x)
@@ -831,6 +837,10 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
         side=np.argmin(spans*np.roll(spans,36,axis=1),axis=1)
         other=(side+36)%72
         major=np.where(spans[ix,side]>spans[ix,other],side,other)
+        if grade_bounds is not None:
+            major = fixed_major
+            narrow = fixed_narrow
+            across = (narrow+36)%72
         length=spans[ix,major]
         # Leave real room for shoulder curvature before allocating every seam.
         wide=np.maximum(0,spans[ix,narrow]-(net[1]-30)/unit)
@@ -855,6 +865,16 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
                 length, area, *grade_area_plan)
             val += value
             da += grade_area_grad
+        if grade_bounds is not None:
+            lower, upper = grade_bounds
+            residual = length - np.clip(length, lower, upper)
+            val += 90 * (residual @ residual)
+            grade_length_grad += 180*residual
+            # A single transfer changes a small field by several percent.
+            # Keep the total area assigned to each band close to its reference.
+            delta = (members @ area) / area.sum() - requested
+            val += 24 * area.sum() * (delta @ delta)
+            da += 48 * (delta @ members)
         if reserve_stock:
             # Both spans must fit at ONE orientation. Penalize excess on
             # every owner, including those not selected as the area peak.
@@ -886,7 +906,7 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
             g[ids[peak,z.argmin()]] -= force
         np.add.at(g,mid,.5*np.stack([r[:,1]-l[:,1],l[:,0]-r[:,0]],1)*da[face,None])
         # Keep the original operation order for layouts without stock reserve.
-        if reserve_stock:
+        if reserve_stock or grade_bounds is not None:
             width_grad = _tgrad * thin * (229/unit if width_goal is None else width_goal)
         else:
             width_grad = 50*thin*229/unit if width_goal is None else 50*thin*width_goal
@@ -898,6 +918,43 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
         return val,np.einsum('nj,nij->ni',g,frame)[free]
     result=minimize(loss,np.zeros(free.sum()),jac=True,method='L-BFGS-B',
         bounds=list(zip(lo[free],hi[free])),options={'maxiter':110,'maxfun':220})
+    if discrete_grades and grade_area_plan is not None:
+        from arc_sites import ranked_bounds
+        p = unpack(result.x)
+        spans = np.ptp((p@axes)[ids], axis=1)
+        side = np.argmin(spans*np.roll(spans,36,axis=1),axis=1)
+        lengths = np.maximum(spans[ix,side],spans[ix,(side+36)%72])
+        areas = .5*np.bincount(face,p[mid,0]*p[nxt,1]-p[mid,1]*p[nxt,0])
+        fixed_narrow = spans.argmin(axis=1)
+        fixed_major = np.where(spans[ix,side]>=spans[ix,(side+36)%72],side,(side+36)%72)
+        grade_bounds = ranked_bounds(lengths, areas, *grade_area_plan[:2])
+        members = np.array([grade_bounds[0]==0, np.isinf(grade_bounds[1])],dtype=float)
+        requested = np.array([grade_area_plan[1][0],1-grade_area_plan[1][1]])
+        result = minimize(loss,result.x,jac=True,method='L-BFGS-B',
+            bounds=list(zip(lo[free],hi[free])),options={'maxiter':110,'maxfun':220})
+
+        # Reproject after moving shared nodes. An alternate supporting edge
+        # can become the long side, especially for near-square stones.
+        updated = unpack(result.x)
+        spans = np.ptp((updated@axes)[ids], axis=1)
+        side = np.argmin(spans*np.roll(spans,36,axis=1),axis=1)
+        current = np.where(spans[ix,side]>=spans[ix,(side+36)%72],side,(side+36)%72)
+        actual = spans[ix,current]
+        lo_grade, hi_grade = grade_area_plan[0]
+        wrong = ((actual < lo_grade) != members[0].astype(bool)) | ((actual >= hi_grade) != members[1].astype(bool))
+        if wrong.any():
+            fixed_major[wrong] = current[wrong]
+            result = minimize(loss,result.x,jac=True,method='L-BFGS-B',
+                bounds=list(zip(lo[free],hi[free])),options={'maxiter':110,'maxfun':220})
+
+        if domain.interiors:
+            # The hole removes usable area from some grade groups. Feed the
+            # measured area residual back as a multiplier, keeping ranks fixed.
+            fitted = unpack(result.x)
+            area = .5*np.bincount(face,fitted[mid,0]*fitted[nxt,1]-fitted[mid,1]*fitted[nxt,0])
+            requested = requested + (requested - (members @ area)/area.sum())
+            result = minimize(loss,result.x,jac=True,method='L-BFGS-B',
+                bounds=list(zip(lo[free],hi[free])),options={'maxiter':110,'maxfun':220})
     out=unpack(result.x)*unit
     out[~free.any(axis=1)]=pts[~free.any(axis=1)]
     return out

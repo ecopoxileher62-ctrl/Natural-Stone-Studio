@@ -1,0 +1,107 @@
+{
+  "name": "concave_hole",
+  "settings": {
+    "style": "B",
+    "size": [
+      1200,
+      1200
+    ],
+    "layout": "reference",
+    "joint_mode": "variable",
+    "joint_mm": 3,
+    "joint_max_mm": 8
+  },
+  "seed": 43,
+  "source": "concave_hole.dxf",
+  "seconds": 8.172000000020489,
+  "regions": [
+    {
+      "faces": 13,
+      "scale": {
+        "piece_count": 13,
+        "stock_mm": [
+          1200,
+          1200
+        ],
+        "unit_mm": 627.0321845125791,
+        "peak_ratio": 2.7009673389947033,
+        "reference_long_mm": 1243.444193426924,
+        "reference_peak_mm": [
+          1199.9999999984082,
+          1169.7219842675863
+        ],
+        "peak_area_mm2": 1061937.6011733175,
+        "fit_angle_deg": 26.692592160263818,
+        "remaining_mm": 31.605337093825256,
+        "reference": "b0d1d9787763bc02966dd958c4c178f46a91b864f63fcd876a5af6bdaad20416",
+        "grade_edges_mm": [
+          660.3384995845284,
+          1022.8236205197651
+        ],
+        "target_area_share": {
+          "P": 0.3521,
+          "M": 0.4985,
+          "S": 0.1495
+        },
+        "reference_count_share": {
+          "P": 0.2035,
+          "M": 0.4848,
+          "S": 0.3117
+        },
+        "placement": "reference",
+        "reserve_stock": false,
+        "actual_count": 13,
+        "largest": "R1-Pw09",
+        "largest_area_mm2": 888131.0677977819,
+        "actual_peak_ratio": 2.3967325559841908,
+        "envelope_mm": [
+          1008.2004406098661,
+          1168.3946629061747
+        ]
+      },
+      "grade": {
+        "area_share": {
+          "P": 0.2930027065317499,
+          "M": 0.5960253565588375,
+          "S": 0.11097193690941277
+        },
+        "outside": [
+          "P",
+          "M"
+        ],
+        "complete": true,
+        "passed": false,
+        "target_area_share": {
+          "P": 0.3521,
+          "M": 0.4985,
+          "S": 0.1495
+        },
+        "area_share_delta": {
+          "P": -0.0590972934682501,
+          "M": 0.09752535655883748,
+          "S": -0.03852806309058722
+        },
+        "count_share": {
+          "P": 0.15384615384615385,
+          "M": 0.6153846153846154,
+          "S": 0.23076923076923078
+        }
+      },
+      "widths": [
+        3.02,
+        7.89
+      ],
+      "joint_area": 46455.717271294445
+    }
+  ],
+  "export": {
+    "faces": 13,
+    "seams": 23,
+    "deviations": 0,
+    "curved_boundary": true,
+    "warnings": [
+      "1 个区域的大、中、小板面积比例未达到验收范围"
+    ]
+  },
+  "total": 8.405999999959022
+}

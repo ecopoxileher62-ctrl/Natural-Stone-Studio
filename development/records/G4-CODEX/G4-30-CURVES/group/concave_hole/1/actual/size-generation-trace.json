@@ -1,0 +1,137 @@
+{
+  "limits": {
+    "maximum_length_mm": 1200.0,
+    "maximum_width_mm": 1200.0
+  },
+  "effective_net_mm": [
+    1200.0,
+    1200.0
+  ],
+  "piece_count": 13,
+  "layout_calls": 1,
+  "allocation_candidate_scores": 552,
+  "joint_candidate_scores": 456,
+  "joint_layout_gate_calls": 1,
+  "maximum_layout_target_mm2": 829600.66661216,
+  "actual_generated_faces": {
+    "faces": [
+      {
+        "face_index": 0,
+        "area_mm2": 322183.0706675462,
+        "effective_width_mm": 404.5312972206419,
+        "aspect_ratio": 1.9687857717075348,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 1,
+        "area_mm2": 366811.30959488,
+        "effective_width_mm": 524.0161565641142,
+        "aspect_ratio": 1.335836674559392,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 2,
+        "area_mm2": 191294.20401767595,
+        "effective_width_mm": 330.2075636958583,
+        "aspect_ratio": 1.7543966029864964,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 3,
+        "area_mm2": 342486.6709621652,
+        "effective_width_mm": 369.0057978417482,
+        "aspect_ratio": 2.5152276254104855,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 4,
+        "area_mm2": 374104.916684925,
+        "effective_width_mm": 466.4014482058368,
+        "aspect_ratio": 1.7197829357982095,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 5,
+        "area_mm2": 555974.9452226607,
+        "effective_width_mm": 576.8614777807198,
+        "aspect_ratio": 1.6707525950576487,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 6,
+        "area_mm2": 366253.60204134777,
+        "effective_width_mm": 502.3087485672143,
+        "aspect_ratio": 1.4515781428318255,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 7,
+        "area_mm2": 523341.596354653,
+        "effective_width_mm": 505.4457339926441,
+        "aspect_ratio": 2.0485010173832263,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 8,
+        "area_mm2": 888131.0677977819,
+        "effective_width_mm": 760.1293432723523,
+        "aspect_ratio": 1.5370998018261328,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 9,
+        "area_mm2": 273222.77168617223,
+        "effective_width_mm": 401.62848673107754,
+        "aspect_ratio": 1.6938224116490677,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 10,
+        "area_mm2": 189297.35034413208,
+        "effective_width_mm": 337.05497710346754,
+        "aspect_ratio": 1.66626106353355,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 11,
+        "area_mm2": 153990.04486554198,
+        "effective_width_mm": 317.79288886613307,
+        "aspect_ratio": 1.5247698492263624,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 12,
+        "area_mm2": 270176.79809738667,
+        "effective_width_mm": 337.010137906732,
+        "aspect_ratio": 2.378822948838872,
+        "fits_requested_net": true,
+        "violations": []
+      }
+    ],
+    "violations": [],
+    "maximum_area_mm2": 888131.0677977819,
+    "minimum_effective_width_mm": 317.79288886613307,
+    "maximum_aspect_ratio": 2.5152276254104855
+  },
+  "candidate_penalty_cache": {
+    "enabled": false,
+    "hits": 0,
+    "misses": 0,
+    "max_entries": 4096,
+    "entries_at_finish": 0
+  },
+  "narrow_stone_merges": [],
+  "produced_stone_count": null
+}

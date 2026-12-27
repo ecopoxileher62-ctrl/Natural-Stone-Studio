@@ -109,8 +109,11 @@ def partition(domain, n, seed, profile, deadline, live):
                         pts, adj, target = revised, trial[1], trial[2]
         return pts, adj, target*unit**2, unit, 'g0-rectangle'
 
-    pts, adj, areas, unit, route = live(domain, n, seed, profile, deadline)
-    pts, adj = balance_degrees(pts, adj, unit, n, style)
+    from arc_sites import scaffold
+    guided = scaffold(domain, n, seed)
+    pts, adj, areas, unit, route = guided or live(domain, n, seed, profile, deadline)
+    if not (guided and domain.interiors):
+        pts, adj = balance_degrees(pts, adj, unit, n, style)
     # A relaxed partition has the right topology but its measured areas
     # are not the requested sizes. Preserve owner rank, recover G0 quantiles.
     target = np.empty(n)
@@ -119,6 +122,8 @@ def partition(domain, n, seed, profile, deadline, live):
     target *= domain.area/target.sum()
     # Retain every wall/hole contact exactly for native binding and projection.
     fixed = sorted({v for edge, owners in adj.items() if len(owners) == 1 for v in edge})
+    if guided and domain.interiors:
+        return pts, adj, target, unit, 'g0-'+route
     adjusted = field.adjust(pts.copy(), adj, w, h, unit, profile)
     adjusted[fixed] = pts[fixed]
     return preserve_rings(pts, adjusted, adj, n), adj, target, unit, 'g0-'+route
@@ -322,6 +327,11 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
         # Narrow the planning transition when relocating large targets so
         # near-threshold small stones contribute to their actual grade.
         transition = .015 if scale_plan.get("placement") == "mixed" else .035
+        if scale_plan.get("guided_perimeter"):
+            settings["discrete_grades"] = True
+        elif style in ("C", "D") and domain.equals(domain.envelope):
+            # Avoid smearing a full grade transition across small cells.
+            transition = .015
         settings["grade_area_plan"] = (
             np.asarray(scale_plan["grade_edges_mm"]) / unit,
             np.asarray([shares["S"], shares["S"] + shares["M"]]) / total,
@@ -333,6 +343,15 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
     paths = rings(adj, n)
     if any(not Polygon(result[path]).is_valid for path in paths):
         result = solve(*args, protect=True, **settings)
+        if domain.interiors and settings.get("discrete_grades"):
+            for _ in range(16):
+                if all(Polygon(result[path]).is_valid and
+                       Polygon(result[path]).exterior.is_ccw == Polygon(pts[path]).exterior.is_ccw
+                       for path in paths):
+                    break
+                result = (pts+result)/2
+            else:
+                raise ValueError("Hole contact order could not be preserved")
         if any(not Polygon(result[path]).is_valid for path in paths):
             raise ValueError("Folded shared graph after clearance solve")
     return result
