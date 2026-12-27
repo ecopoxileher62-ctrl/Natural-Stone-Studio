@@ -1,0 +1,53 @@
+diff --git a/research/g2_chatgpt/parallel_seams.py b/research/g2_chatgpt/parallel_seams.py
+index b30941a..ef61ef8 100644
+--- a/research/g2_chatgpt/parallel_seams.py
++++ b/research/g2_chatgpt/parallel_seams.py
+@@ -30,6 +30,8 @@ def _timed(start, fn, args):
+     name = fn.__name__
+     if name == 'trial' and any(x is not None for x in args[-1]):
+         name = 'replay'
++    from multiprocessing.reduction import ForkingPickler
++    print("WIRE",name,len(ForkingPickler.dumps(args)),len(ForkingPickler.dumps(result)),flush=True)
+     print("LOAD",os.getpid(),name,start,t,end,cpu,flush=True)
+     return result
+ 
+diff --git a/research/g2_chatgpt/planar_speed.py b/research/g2_chatgpt/planar_speed.py
+index addbf22..fb1b6da 100644
+--- a/research/g2_chatgpt/planar_speed.py
++++ b/research/g2_chatgpt/planar_speed.py
+@@ -548,8 +548,11 @@ def _score_rules(key):
+     return thresholds(key)
+ 
+ 
++import os
++_score_trace = os.environ.get("NSS_SCORE_TRACE") == "1"
++
+ def _score_seam(task):
+-    j, alternatives, sides, key, net, limits = task
++    j, alternatives, sides, key, net, limits, sweep = task
+     cpu_start = time.process_time()
+     preferences = [0,.03,.8,1.8,9,{'A':2.,'B':1.2,'C':.35,'D':-.4,'E':-.2}[key]]
+     values = []
+@@ -565,7 +568,12 @@ def _score_seam(task):
+         rules = _score_rules(key)
+         passed = seam_quality.seam_metrics(variant, rules, key)["passed"]
+         values.append(sum(scores) + preference + (0 if passed else 12.))
+-    return j, int(np.argmin(values)), len(values)*len(sides), time.process_time()-cpu_start
++    result = j, int(np.argmin(values)), len(values)*len(sides), time.process_time()-cpu_start
++    if _score_trace:
++        from multiprocessing.reduction import ForkingPickler
++        print("SCORE",sweep,j,len(ForkingPickler.dumps(task)),len(ForkingPickler.dumps(result)),
++              *(float(x).hex() for x in values),flush=True)
++    return result
+ 
+ 
+ # Same RNG calls as regions.allocate. Edges sharing an owner are ordered
+@@ -614,7 +622,7 @@ def allocate(pts,adj,key,seed,style,unit,net,deadline,walls, limits, trace, fold
+             while ready and len(pending) < 2*trace["processes"]:
+                 _, j = heappop(ready)
+                 sides = [[None if t == j else lines[t] for t in links[i]] for i in owners[j]]
+-                pending.add(pool.submit(_score_seam,(j, variants[j], sides, key, net, limits)))
++                pending.add(pool.submit(_score_seam,(j, variants[j], sides, key, net, limits, sweep)))
+             completed, pending = wait(pending, return_when=FIRST_COMPLETED)
+             for future in completed:
+                 j, k, calls, cpu = future.result()

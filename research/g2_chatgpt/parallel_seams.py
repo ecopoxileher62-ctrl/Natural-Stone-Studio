@@ -1,6 +1,7 @@
 """Concurrent candidate evaluation with ordered owner and RNG dependencies."""
 from collections import defaultdict
 from itertools import chain
+from multiprocessing.shared_memory import SharedMemory
 from time import perf_counter
 import numpy as np
 from shapely.geometry import LineString
@@ -27,15 +28,82 @@ def _timed(start, fn, args):
     t, c = perf_counter(), process_time()
     result = fn(*args)
     end, cpu = perf_counter(), process_time()-c
-    name = fn.__name__
+    name = 'trial' if fn is _shared_trial else fn.__name__
     if name == 'trial' and any(x is not None for x in args[-1]):
         name = 'replay'
+    from multiprocessing.reduction import ForkingPickler
+    print("WIRE",name,len(ForkingPickler.dumps(args)),len(ForkingPickler.dumps(result)),flush=True)
     print("LOAD",os.getpid(),name,start,t,end,cpu,flush=True)
     return result
 
 
 def parallel_choices(edges, lines, incident, metrics, rules, style, net, limits,
                      profile, seed, rng, pool, progress):
+    """Keep one private coordinate slot per live edge, scoped to this run."""
+    import os
+    arena = None
+    if os.environ.get("NSS_INLINE_HISTORY") != "1":
+        try:
+            arena = SharedMemory(create=True, size=_WINDOW * _SLOT_SIZE)
+        except OSError:
+            pass  # Inline transport is always lossless.
+    try:
+        return _coordinate(edges, lines, incident, metrics, rules, style, net, limits,
+                           profile, seed, rng, pool, progress, arena)
+    finally:
+        if arena is not None:
+            arena.close()
+            arena.unlink()
+
+
+_WINDOW = 8
+_SLOT_SIZE = 512 * 1024
+
+
+def _map_coordinates(history, convert):
+    return [None if phase is None else [
+        None if item is None else (item[0], convert(item[1]), item[2])
+        for item in phase] for phase in history]
+
+
+def _shared_trial(slot, *args):
+    """Only raw binary64 coordinates enter shared memory. No object decoding."""
+    name, index = slot
+    try:
+        block = SharedMemory(name=name)
+    except OSError:
+        # Rebuild from the supplied RNG snapshot without shared history.
+        return trial(*args[:-1], (None, None, None))
+    offset = index * _SLOT_SIZE
+    cursor = 0
+
+    def read(raw):
+        if isinstance(raw, bytes):
+            return raw
+        start, size = raw
+        return bytes(block.buf[offset+start:offset+start+size])
+
+    def write(raw):
+        nonlocal cursor
+        size = len(raw)
+        if cursor + size > _SLOT_SIZE:
+            return raw
+        start = cursor
+        block.buf[offset+start:offset+start+size] = raw
+        cursor += size
+        return start, size
+
+    try:
+        # Read all prior bytes before overwriting the same slot on a replay.
+        replay = _map_coordinates(args[-1], read)
+        result, consumed, history = trial(*args[:-1], replay)
+        return result, consumed, _map_coordinates(history, write)
+    finally:
+        block.close()
+
+
+def _coordinate(edges, lines, incident, metrics, rules, style, net, limits,
+                profile, seed, rng, pool, progress, arena):
     """Speculate on unchanged rings. Publish changes in source edge order."""
     from planar_speed import local_search_input, frozen_search_task
     from shared_seam_runtime import _frozen_reselect
@@ -53,8 +121,8 @@ def parallel_choices(edges, lines, incident, metrics, rules, style, net, limits,
         if progress and rank % 32 == 0:
             progress(f"共享缝候选（{rank}/{len(todo)}）")
         predictor.bit_generator.state = rng.bit_generator.state
-        window = todo[rank:rank+8]
-        for j in window:
+        window = todo[rank:rank+_WINDOW]
+        for position, j in enumerate(window, rank):
             edge = edges[j]
             if edge.get("source_interval") is not None:
                 raise ValueError("Cannot modify a native wall as an interior seam")
@@ -88,7 +156,12 @@ def parallel_choices(edges, lines, incident, metrics, rules, style, net, limits,
                 stats["submitted"] += 1
                 args = (j, edge, rings, metrics[j], rules, style, net, limits,
                         profile, states, replay)
-                job = submit(trial, *args)
+                # Absolute positions are unique modulo the window while live.
+                # Previous jobs are consumed above before any slot is reused.
+                if arena is None:
+                    job = submit(trial, *args)
+                else:
+                    job = submit(_shared_trial, (arena.name, position % _WINDOW), *args)
                 jobs[j] = key, states[1], job
             else:
                 predictor.bit_generator.state = jobs[j][1]

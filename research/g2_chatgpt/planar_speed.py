@@ -1,5 +1,6 @@
 """Desktop-only acceleration. Preserve clip order and all final geometry gates."""
 import sys
+import os
 import time
 from collections import defaultdict
 from shapely.geometry import LineString
@@ -548,24 +549,41 @@ def _score_rules(key):
     return thresholds(key)
 
 
+_score_trace = os.environ.get("NSS_SCORE_TRACE") == "1"
+
 def _score_seam(task):
-    j, alternatives, sides, key, net, limits = task
+    from shared_seam_runtime import seam_quality
+    j, alternatives, sides, key, net, limits, sweep, prior = task
     cpu_start = time.process_time()
     preferences = [0,.03,.8,1.8,9,{'A':2.,'B':1.2,'C':.35,'D':-.4,'E':-.2}[key]]
+    rules = _score_rules(key)
+    passes = getattr(seam_quality.seam_metrics, "passes", None)
     values = []
-    for variant, preference in zip(alternatives, preferences, strict=True):
+    saved = np.empty((len(sides)+1, len(alternatives))) if not sweep else None
+    for k, (variant, preference) in enumerate(zip(alternatives, preferences, strict=True)):
         line = LineString(variant)
         scores = []
-        for side in sides:
-            face = [line if edge is None else edge for edge in side]
-            scores.append(combined_score(face, net, limits))
-        # Prefer a compliant seam among comparably buildable choices.
-        # Invalid owner rings retain their full original penalty.
-        from shared_seam_runtime import seam_quality
-        rules = _score_rules(key)
-        passed = seam_quality.seam_metrics(variant, rules, key)["passed"]
+        for i, side in enumerate(sides):
+            if side is None:
+                scores.append(prior[i,k])
+            else:
+                face = [line if edge is None else edge for edge in side]
+                scores.append(combined_score(face, net, limits))
+        if not sweep:
+            passed = (passes(variant, rules, key) if passes is not None else
+                      seam_quality.seam_metrics(variant, rules, key)["passed"])
+            saved[:-1,k] = scores
+            saved[-1,k] = passed
+        else:
+            passed = prior[-1,k]
         values.append(sum(scores) + preference + (0 if passed else 12.))
-    return j, int(np.argmin(values)), len(values)*len(sides), time.process_time()-cpu_start
+    result = (j, int(np.argmin(values)), len(values)*len(sides),
+              time.process_time()-cpu_start, saved)
+    if _score_trace:
+        from multiprocessing.reduction import ForkingPickler
+        print("SCORE",sweep,j,len(ForkingPickler.dumps(task)),len(ForkingPickler.dumps(result)),
+              *(float(x).hex() for x in values),flush=True)
+    return result
 
 
 # Same RNG calls as regions.allocate. Edges sharing an owner are ordered
@@ -589,6 +607,9 @@ def allocate(pts,adj,key,seed,style,unit,net,deadline,walls, limits, trace, fold
     from concurrent.futures import FIRST_COMPLETED, wait
     from heapq import heappop, heappush
 
+    # Scope snapshots to a single allocation. Candidates, style, stock and
+    # thresholds are fixed; only the other ordered edges can change a side.
+    snapshots = {}
     for sweep, order in enumerate((list(variants), list(variants)[::-1])):
         # Release a task as soon as both owners are ready. A slow seam
         # cannot hold up unrelated owners. Prefer longer downstream chains.
@@ -613,11 +634,23 @@ def allocate(pts,adj,key,seed,style,unit,net,deadline,walls, limits, trace, fold
                 raise TimeoutError("Shape allocation timeout")
             while ready and len(pending) < 2*trace["processes"]:
                 _, j = heappop(ready)
-                sides = [[None if t == j else lines[t] for t in links[i]] for i in owners[j]]
-                pending.add(pool.submit(_score_seam,(j, variants[j], sides, key, net, limits)))
+                sides = [tuple(None if t == j else lines[t] for t in links[i]) for i in owners[j]]
+                prior = None
+                if not sweep:
+                    snapshots[j] = sides
+                else:
+                    old, prior = snapshots.pop(j)
+                    sides = [None if current == previous else current
+                             for current, previous in zip(sides, old, strict=True)]
+                    trace["reused_owner_scores"] = trace.get("reused_owner_scores", 0) + (
+                        len(variants[j]) * sides.count(None))
+                task = (j, variants[j], sides, key, net, limits, sweep, prior)
+                pending.add(pool.submit(_score_seam, task))
             completed, pending = wait(pending, return_when=FIRST_COMPLETED)
             for future in completed:
-                j, k, calls, cpu = future.result()
+                j, k, calls, cpu, saved = future.result()
+                if not sweep:
+                    snapshots[j] = snapshots[j], saved
                 trace["score_cpu"] = trace.get("score_cpu", 0.) + cpu
                 lines[j] = LineString(variants[j][k])
                 trace["allocation_candidate_scores"] += calls
@@ -1036,9 +1069,30 @@ def both_counts(face):
     # Both edge counts share the oriented measurement copy but retain
     # distinct clustering rules and starting vertices.
     from ring_edges import geometry, WINDOW, TURN, orient
-    coords = np.asarray(orient(face, 1.).exterior.coords).tolist()
-    points = geometry._collapse_collinear(geometry._clean_ring(coords))
-    turns, perimeter = geometry._vertex_turns(points)
+    from shapely import get_coordinates
+    from math import hypot, degrees, atan2
+    coords = get_coordinates(orient(face, 1.)).tolist()
+    points = coords[:-1]
+    # One pass for unchanged measurement rings. A duplicate or a
+    # forward-collinear sample requires all frozen cleanup passes.
+    ax, ay = points[0][0]-points[-1][0], points[0][1]-points[-1][1]
+    la = hypot(ax, ay)
+    position, turns, lengths = 0., [], []
+    for xy, nxt in zip(points, points[1:]+points[:1]):
+        bx, by = nxt[0]-xy[0], nxt[1]-xy[1]
+        lb = hypot(bx, by)
+        cross, dot = ax*by-ay*bx, ax*bx+ay*by
+        if lb <= 1.e-12 or (dot > 0 and abs(cross) <= geometry._COLLINEAR_REL_TOL*la*lb):
+            points = geometry._collapse_collinear(geometry._clean_ring(coords))
+            turns, perimeter = geometry._vertex_turns(points)
+            lengths = [hypot(b[0]-a[0], b[1]-a[1]) for a,b in zip(points, points[1:]+points[:1])]
+            break
+        turns.append((position, degrees(atan2(cross, dot)), xy))
+        lengths.append(lb)
+        position += lb
+        ax, ay, la = bx, by, lb
+    else:
+        perimeter = sum(lengths)
     canonical = sum(sum(row[1] for row in group)+1.e-12 >= TURN
                     for group in geometry._cluster_convex_turns(turns, perimeter, WINDOW))
     barriers = [i for i, (_, t, _) in enumerate(turns) if t < -TURN]
@@ -1051,14 +1105,12 @@ def both_counts(face):
                  turns[j][1], turns[j][2], j) for i,j in zip(positive[-1:]+positive, positive)]
         anchor = max(gaps)[-1]
     # Recalculate lengths from that physical origin to remove summation-order noise.
-    from math import hypot
     rotated = turns[anchor:]+turns[:anchor]
-    turns, lengths, position = [], [], 0.
-    for (_, angle, xy), (_, _, nxt) in zip(rotated, rotated[1:]+rotated[:1]):
+    lengths = lengths[anchor:]+lengths[:anchor]
+    turns, position = [], 0.
+    for (_, angle, xy), length in zip(rotated, lengths):
         turns.append((position, angle, xy))
-        length = hypot(nxt[0]-xy[0], nxt[1]-xy[1])
         position += length
-        lengths.append(length)
     perimeter = sum(lengths)
     if not barriers:
         clusters = geometry._cluster_convex_turns(turns, perimeter, WINDOW)
@@ -1079,14 +1131,14 @@ def both_counts(face):
 
 def combined_score(lines, net, limits):
     # pair.score plus candidate_penalty using one polygonization.
-    from shapely.ops import polygonize_full
+    from shapely import polygonize_full, get_num_geometries, get_geometry, get_coordinates
     from field_sample import GRADER
     from pair import score
-    from stone_limit_generation import candidate_penalty
+    from stone_limit_generation import candidate_penalty, polygon_penalty
     from natural_stone_studio.core.grading import _measure_stone_with_canonical_edges
     minimum_width = default_minimum_width()
     polys,c,d,u = polygonize_full(lines)
-    f = polys.geoms[0] if len(polys.geoms)==1 else None
+    f = get_geometry(polys, 0) if get_num_geometries(polys)==1 else None
     if (f is None or not (c.is_empty and d.is_empty and u.is_empty)
             or not f.is_valid or f.interiors or
             limits.keys() - {"maximum_length_mm","maximum_width_mm"}):
@@ -1096,16 +1148,16 @@ def combined_score(lines, net, limits):
     x,y,x1,y1 = f.bounds
     penalty = 0.
     if max(x1-x,y1-y) >= net[0]-1e-6 or min(x1-x,y1-y) >= net[1]-1e-6:
-        penalty = candidate_penalty(lines,limits,net,grader=GRADER,stock_fit=batched_fit)
+        penalty = polygon_penalty((polys,c,d,u),limits,net,grader=GRADER,stock_fit=batched_fit,measure=m)
     invalid=sum(max(0,5-k,k-8) for k in (circular,m.effective_edge_count))
     width=max(0,minimum_width-m.effective_width_mm)
     aspect=max(0,m.aspect_ratio-2.6)
-    q=np.asarray(f.exterior.coords)[:-1]
-    v=np.roll(q,-1,axis=0)-q
+    q=get_coordinates(f)
+    v=np.diff(q,axis=0)
     v/=np.linalg.norm(v,axis=1)[:,None]
     sharp=np.max(-np.sum(v*np.roll(v,1,axis=0),axis=1))
     # Convex support directions only for ranking. Final tests use continuous rotation.
-    hull=np.array(f.convex_hull.exterior.coords)
+    hull=get_coordinates(f.convex_hull)
     t=np.diff(hull,axis=0)
     t/=np.linalg.norm(t,axis=1)[:,None]
     along=np.ptp(hull@t.T,axis=0)

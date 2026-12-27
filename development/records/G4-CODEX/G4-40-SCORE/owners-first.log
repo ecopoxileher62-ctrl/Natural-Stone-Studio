@@ -1,0 +1,7 @@
+fixed/C1800 Counter({True: 918})
+Traceback (most recent call last):
+leader/two_small_regions Counter({True: 79, False: 3})
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-40-SCORE\owners.py", line 66, in <module>
+    assert planar_speed.both_counts(p)==(geometry.semantic_edge_count(p),count(p))
+                                         ^^^^^^^^
+NameError: name 'geometry' is not defined
