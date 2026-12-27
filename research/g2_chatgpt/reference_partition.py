@@ -338,6 +338,9 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
             np.asarray([shares["S"], shares["S"] + shares["M"]]) / total,
             transition * scale_plan["reference_long_mm"] / unit,
         )
+    if scale_plan and "fidelity" in scale_plan:
+        # Soft fit only. Preserve the peak, grade shares and all hard gates.
+        settings["area_weight"] *= {"close": 1.6, "free": .65}[scale_plan["fidelity"]]
     if style and n >= 2*peak:
         settings["peak"] = largest
     result = solve(*args, **settings)

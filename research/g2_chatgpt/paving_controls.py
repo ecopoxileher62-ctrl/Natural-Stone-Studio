@@ -22,7 +22,13 @@ def controls(config):
             or (mode == "equal" and 0 < low == high)
             or (mode == "variable" and 0 < low < high)):
         raise ValueError("等宽缝须大于零，不等宽缝须满足 0 < 最小缝宽 < 最大缝宽")
-    return dict(stone_scale=size, area_mix=ratio, placement=spread,
+    fidelity = config.get("fidelity", "balanced")
+    if fidelity not in ("close", "balanced", "free"):
+        raise ValueError("风格保持程度无效")
+    extra = {} if fidelity == "balanced" else {"fidelity": fidelity}
+    if config.get("custom_sha"):
+        extra["custom_sha"] = config["custom_sha"]
+    return dict(**extra, stone_scale=size, area_mix=ratio, placement=spread,
                 joint_mode=mode, joint_mm=low, joint_max_mm=high)
 
 

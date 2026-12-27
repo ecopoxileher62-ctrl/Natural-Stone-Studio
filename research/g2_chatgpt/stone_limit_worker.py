@@ -118,6 +118,12 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
     original_allocate = curve_trial.allocate
 
     def partition(domain, n, seed, profile, deadline):
+        # A fresh profile is loaded per attempt. Its registered digest routes
+        # the stock and gate calibration. The drawing supplies the statistics.
+        if desktop and scale_plan and "custom_profile" in scale_plan:
+            measured = scale_plan["custom_profile"]
+            profile.update({k:v for k,v in measured.items() if k != "sha256"})
+            profile["custom_sha"] = measured["sha256"]
         stage("区域划分")
         deadline = max(deadline, time.monotonic() + budget)
         if desktop:

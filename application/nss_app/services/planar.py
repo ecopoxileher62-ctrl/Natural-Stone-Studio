@@ -81,13 +81,36 @@ def inspect(raw):
     return regions
 
 
+def measure_linework(path, digest):
+    from importlib.util import spec_from_file_location, module_from_spec
+    from PIL import Image
+    if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+        raise ValueError("自定义原图摘要不一致，请重新导入。")
+    script = ROOT/"development/records/G0-FIVE-JUNCTIONS/fit.py"
+    spec = spec_from_file_location("_private_line_fit", script)
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    # Isolated module per drawing. Do not modify the registered loader.
+    module.source = lambda key: (path, digest)
+    with Image.open(path) as image:
+        if image.width*image.height > 12000000:
+            raise ValueError("图片超过 1200 万像素，请缩小后导入。")
+        image.verify()
+    try:
+        result = module.fit("custom")
+        json.dumps(result, allow_nan=False)
+        return result
+    except (ValueError, OSError, IndexError, ArithmeticError) as exc:
+        raise ValueError("无法识别意向图，请使用白底深色闭合线稿，至少含 5 块完整石板及 5 条清晰共享缝。") from exc
+
+
 def design_controls(config):
     engine_path()
     from paving_controls import controls
     return controls(config)
 
 
-def generate(raw, settings, output, seed, progress, cancelled=lambda: False):
+def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, region_id=0, previous=(), images=None):
     started = time.monotonic()
     engine = engine_path()
     from multi_outer_source import build_region_native_view
@@ -124,6 +147,14 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False):
         # asks for it, so an old project cannot silently fall back to a
         # layout that is no longer the accepted one.
         request["layout"] = "reference"
+        if "custom_sha" in request:
+            digest = request["custom_sha"]
+            if digest not in (images or {}):
+                raise ValueError("项目缺少方案所用的自定义原图，请先导入该图片。")
+            source_image = folder/"custom-image.bin"
+            source_image.write_bytes(images[digest])
+            profile = measure_linework(source_image, digest)
+            (folder/"custom-profile.json").write_text(json.dumps(profile), encoding="utf8")
         if len(regions)>1:
             request["multi_region"] = True
         (folder / "request.json").write_text(json.dumps(request))
@@ -189,6 +220,20 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False):
                                  f"交叉 {len(nodes.get('intersections', []))} 处。请调整尺寸或边界。")
             raise ValueError(f"区域 {index} 生成失败，{tried}请检查边界和荒料尺寸。上版已保留。")
         return json.loads((folder / "layout.json").read_bytes())
+
+    if region_id:
+        if not 1 <= region_id <= len(regions):
+            raise ValueError("选区不在当前图纸内")
+        # The caller snapshots the active version of this CAD at job start.
+        # Never re-run grading, numbering or joint offsets on retained regions.
+        by_id = {item["request"]["region"]: item for item in previous}
+        if len(by_id) != len(previous) or any(k not in range(1, len(regions)+1) for k in by_id):
+            raise ValueError("历史版本区域编号无效")
+        replacement = compute(region_id, regions[region_id-1])
+        if abort():
+            raise InterruptedError("已取消，原版保留。")
+        by_id[region_id] = replacement
+        return [by_id[k] for k in sorted(by_id)]
 
     # Large jobs already use a process pool per region. Only overlap small,
     # independent requests, each with its own subprocess and output directory.

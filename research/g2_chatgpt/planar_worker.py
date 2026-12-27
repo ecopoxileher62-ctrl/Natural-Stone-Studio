@@ -44,6 +44,13 @@ def generate(folder):
         # interlocking of the accepted sample at every stock size.
         scale = plan_scale(style, request["reference"], area, (length, width))
         apply_design(scale, options, area)
+        if "fidelity" in options:
+            scale["fidelity"] = options["fidelity"]
+        if "custom_sha" in options:
+            profile = json.loads((folder/"custom-profile.json").read_bytes())
+            if profile["sha256"] != options["custom_sha"]:
+                raise ValueError("Custom profile mismatch")
+            scale["custom_profile"] = profile
         if request.get("multi_region") and scale["piece_count"] <= 20:
             scale["whole_board_targets"] = True
         plan["piece_count"] = scale["piece_count"]

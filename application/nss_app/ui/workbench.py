@@ -19,13 +19,14 @@ class Job(QThread):
     status = Signal(str)
     ready = Signal(object)
 
-    def __init__(self, *args):
+    def __init__(self, *args, **options):
         super().__init__()
         self.args = args
+        self.options = options
 
     def run(self):
         try:
-            layouts = planar.generate(*self.args, self.status.emit, self.isInterruptionRequested)
+            layouts = planar.generate(*self.args, self.status.emit, self.isInterruptionRequested, **self.options)
             self.ready.emit(layouts)
         except Exception as exc:
             self.status.emit(str(exc))
@@ -42,6 +43,31 @@ class Canvas(QGraphicsView):
         self.setTransformationAnchor(QGraphicsView.AnchorUnderMouse)
         self.setBackgroundBrush(QColor("#19282e"))
 
+    picked = Signal(int)
+    press_point = None
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.LeftButton:
+            self.press_point = event.position().toPoint()
+        super().mousePressEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        super().mouseReleaseEvent(event)
+        point = event.position().toPoint()
+        if (event.button() == Qt.LeftButton and self.press_point is not None
+                and (point-self.press_point).manhattanLength() < 4):
+            scene_point = self.mapToScene(point)
+            for i, path in enumerate(getattr(self, "regions", ()), 1):
+                if path.contains(scene_point):
+                    self.picked.emit(i)
+                    break
+        self.press_point = None
+
+    def mark(self, index):
+        if not hasattr(self, "highlight"):
+            return
+        self.highlight.setPath(self.regions[index-1] if 0 < index <= len(self.regions) else QPainterPath())
+
     def wheelEvent(self, event):
         factor = 1.2 if event.angleDelta().y() > 0 else 1 / 1.2
         self.scale(factor, factor)
@@ -56,6 +82,19 @@ class Canvas(QGraphicsView):
     def draw(self, boundaries, layouts, flags):
         scene = self.scene()
         scene.clear()
+        self.regions = []
+        for region in boundaries:
+            path = QPainterPath()
+            path.setFillRule(Qt.OddEvenFill)
+            for ring in region["paths"]:
+                for j, (x, y) in enumerate(ring):
+                    (path.lineTo if j else path.moveTo)(x, -y)
+                path.closeSubpath()
+            self.regions.append(path)
+        pen = QPen(QColor("#ffb343"), 3)
+        pen.setCosmetic(True)
+        self.highlight = scene.addPath(QPainterPath(), pen)
+        self.highlight.setZValue(10)
         colors = {"P": "#89b6ae", "M": "#d1c5a5", "S": "#ae9181"}
 
         def line(points, color, width=0, fill=None, physical=False):
@@ -174,11 +213,14 @@ class Workbench(QMainWindow):
             self.group.addButton(card)
             self.cards[key] = card
             cards.addWidget(card, i//3, i%3)
-            card.clicked.connect(self.edit)
-        cards.addWidget(button("＋ 存入图库", self.custom), 1, 2)
+            card.clicked.connect(self.select_registered)
+        cards.addWidget(button("＋ 意向图", self.custom), 1, 2)
         self.library = QComboBox()
         self.library.setIconSize(QSize(74, 42))
-        self.library.setToolTip("已存图片可随项目重开查看，暂不参与生成")
+        self.library.setToolTip("选线稿提取面积分布与曲线特征，沿用选中风格的荒料标定和质量门。点击 A–E 返回原图。")
+        self.library.currentIndexChanged.connect(self.edit)
+        self.library.setMinimumContentsLength(12)
+        self.library.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
         left.addWidget(self.library)
         heading("荒料最大尺寸  ·  mm")
         self.sizes = []
@@ -200,6 +242,9 @@ class Workbench(QMainWindow):
             self.mutations.append(box)
             return box
 
+        self.fidelity = choices([("close","更贴近意向图"),("balanced","均衡"),("free","更多自然变化")])
+        self.fidelity.setToolTip("控制布局求解对意向图板块面积目标的贴合强度，不改变质量门")
+        row(left, QLabel("风格保持"), self.fidelity)
         self.stone_scale = choices([("small", "偏小"), ("standard", "标准"), ("large", "偏大")])
         self.stone_scale.setToolTip("最大板按荒料旋转裁切极限，调整其余板的平均尺度")
         self.placement = choices([("reference", "原图分布"), ("mixed", "大小穿插")])
@@ -241,9 +286,11 @@ class Workbench(QMainWindow):
         self.compare = QComboBox()
         self.compare.currentIndexChanged.connect(self.draw)
         self.other = Canvas()
+        for view in (self.canvas, self.other):
+            view.picked.connect(self.pick_region)
         self.reuse = button("套用主版参数", self.reuse_version)
         self.reuse.setToolTip("恢复主版所有区域的生成设置，保留历史版本及下一次生成种子")
-        self.mutations.append(self.reuse)
+        self.mutations.extend([self.reuse, self.history, self.library])
         row(area, *self.layers, self.history, self.compare, self.reuse, button("适应窗口", self.fit_views))
         self.primary_title, self.other_title = QLabel(), QLabel()
         views = QGridLayout()
@@ -296,10 +343,10 @@ class Workbench(QMainWindow):
             self.compare.addItem(f"对比版本 {i+1}", key)
         self.history.setCurrentIndex(self.history.count()-1)
         self.library.clear()
-        self.library.addItem("自定义图库 · 可保存，生成暂未支持")
+        self.library.addItem("使用上方原图 · 或选自定义线稿")
         for asset in self.project.source_assets.values():
             if asset.kind == "reference":
-                self.library.addItem(QIcon(self.thumbnail(self.assets[asset.asset_id])), asset.name)
+                self.library.addItem(QIcon(self.thumbnail(self.assets[asset.asset_id])), asset.name, sha256(self.assets[asset.asset_id]).hexdigest())
         self.loading = False
         self.sync()
         self.draw()
@@ -324,6 +371,8 @@ class Workbench(QMainWindow):
         settings = self.settings()
         config = settings.get(str(self.region.currentIndex()), settings["all"])
         self.cards[config["style"]].setChecked(True)
+        self.library.setCurrentIndex(self.library.findData(config["custom_sha"]) if config.get("custom_sha") else 0)
+        self.fidelity.setCurrentIndex(self.fidelity.findData(config.get("fidelity","balanced")))
         for spin, value in zip(self.sizes, config["size"]):
             spin.setValue(value)
         for widget, key, default in ((self.stone_scale, "stone_scale", "standard"),
@@ -336,6 +385,25 @@ class Workbench(QMainWindow):
         self.show_widths()
         self.loading = False
 
+        self.mark_region()
+
+    def pick_region(self, index):
+        if not self.busy():
+            self.region.setCurrentIndex(index)
+            self.status.setText(f"已选区域 {index}，仅生成此区。选择全部区域可生成全图。")
+
+    def mark_region(self):
+        index = self.region.currentIndex()
+        self.canvas.mark(index)
+        if not self.other.isHidden():
+            self.other.mark(index)
+        if not self.busy():
+            ids = {v["request"]["region"] for v in getattr(self,"layouts",[])}
+            if index > 0:
+                self.generate.setText(("重新生成" if index in ids else "生成") + f"区域 {index}")
+            else:
+                self.generate.setText("重新生成全部区域" if ids else "生成铺装")
+
     def show_widths(self):
         mode = self.joint.currentData()
         self.widths[0].setVisible(mode != "tight")
@@ -346,6 +414,12 @@ class Workbench(QMainWindow):
     def change(self, label, fn):
         self.project = self.commands.apply(self.project, label, fn, actor="UI-02")
         self.schedule_save()
+
+    def select_registered(self):
+        self.library.blockSignals(True)
+        self.library.setCurrentIndex(0)
+        self.library.blockSignals(False)
+        self.edit()
 
     def edit(self):
         if self.loading:
@@ -359,6 +433,10 @@ class Workbench(QMainWindow):
                       layout="reference", joint_mode=mode, joint_mm=low, joint_max_mm=high,
                       stone_scale=self.stone_scale.currentData(), area_mix=self.area_mix.currentData(),
                       placement=self.placement.currentData())
+        if self.library.currentData():
+            config["custom_sha"] = self.library.currentData()
+        if self.fidelity.currentData() != "balanced":
+            config["fidelity"] = self.fidelity.currentData()
         index = self.region.currentIndex()
         if index:
             settings[str(index)] = config
@@ -370,8 +448,12 @@ class Workbench(QMainWindow):
     def restore(self, operation):
         project = operation(self.project)
         if project:
+            index = self.region.currentIndex()
+            same_cad = project.workspace.get("cad") == self.project.workspace.get("cad")
             self.project = project
             self.refresh()
+            if same_cad and 0 < index < self.region.count():
+                self.region.setCurrentIndex(index)
             self.schedule_save()
 
     def attach(self, kind, name, raw, update):
@@ -421,8 +503,15 @@ class Workbench(QMainWindow):
     def custom(self):
         name = QFileDialog.getOpenFileName(self, "保存自定义意向图", "", "图片 (*.png *.jpg *.webp)")[0]
         if name and not QPixmap(name).isNull():
-            self.attach("reference", Path(name).name, Path(name).read_bytes(), lambda ws, key: None)
-            self.status.setText("已保存原图及摘要到项目。自定义风格学习尚未开放。")
+            raw = Path(name).read_bytes()
+            digest = sha256(raw).hexdigest()
+            if self.library.findData(digest) < 0:
+                region, version = self.region.currentIndex(), self.history.currentIndex()
+                self.attach("reference", Path(name).name, raw, lambda ws, key: None)
+                self.history.setCurrentIndex(version)
+                self.region.setCurrentIndex(region)
+            self.library.setCurrentIndex(self.library.findData(digest))
+            self.status.setText("已选自定义线稿，生成时提取板块面积与曲线特征。上方字母为荒料和质量标定，点击可返回原图。")
 
     def schedule_save(self):
         self.dirty = True
@@ -495,6 +584,8 @@ class Workbench(QMainWindow):
             raise ValueError("荒料尺寸无效")
         config = dict(style=data["style"], size=list(data["size"]), layout="reference",
                       **planar.design_controls(data))
+        if config.get("custom_sha") and self.library.findData(config["custom_sha"]) < 0:
+            raise ValueError("请先将方案对应的原图导入图库")
         if (config["style"] not in self.cards or len(config["size"]) != 2 or
                 not all(type(v) in (int, float) and 0 < v <= 100000 for v in config["size"])):
             raise ValueError("风格或荒料尺寸无效")
@@ -539,8 +630,8 @@ class Workbench(QMainWindow):
                 self.change("加载方案", lambda p: p.workspace.update(settings=settings))
                 self.sync()
                 self.status.setText(f"已加载方案 · {self.region.currentText()}，生成后生效。")
-            except Exception:
-                self.status.setText("方案无效，请检查风格和尺寸。")
+            except Exception as exc:
+                self.status.setText(f"方案无效。{exc}")
 
     def busy(self):
         return self.job is not None
@@ -553,11 +644,16 @@ class Workbench(QMainWindow):
             self.generate.setText("正在取消…")
             return
         settings = self.settings()
-        if not self.raw or any(min(c["size"]) <= 0 for c in settings.values()):
+        index = self.region.currentIndex()
+        if index and not self.layouts and self.history.count() > 1:
+            self.status.setText("请先选一个铺装版本，作为局部重生成时保留其他区域的主版。")
+            return
+        active = [settings.get(str(index), settings["all"])] if index else settings.values()
+        if not self.raw or any(min(c["size"]) <= 0 for c in active):
             self.status.setText("请导入边界并填写荒料最大长度和宽度。")
             return
         try:
-            for config in settings.values():
+            for config in active:
                 planar.design_controls(config)
         except ValueError as exc:
             self.status.setText(str(exc))
@@ -567,14 +663,18 @@ class Workbench(QMainWindow):
         out = self.path.parent / "runs" / uuid4().hex
         seed = self.project.workspace.get("next_seed", 43)
         self.cancelled = False
-        self.job = Job(self.raw, settings, out, seed)
+        self.run_region = index
+        self.run_seed = seed
+        images = {sha256(self.assets[a.asset_id]).hexdigest(): self.assets[a.asset_id]
+                  for a in self.project.source_assets.values() if a.kind=="reference"}
+        self.job = Job(self.raw, settings, out, seed, region_id=index, previous=self.layouts, images=images)
         self.job.status.connect(self.status.setText)
         self.job.ready.connect(self.accept_layout)
         self.job.finished.connect(self.job_finished)
         for widget in self.mutations:
             widget.setEnabled(False)
         self.generate.setText("取消生成")
-        self.status.setText("正在准备铺装，计算期间可操作画布或查看历史版本。")
+        self.status.setText("正在准备铺装，计算期间可缩放或平移画布。")
         self.job.start()
 
     def job_finished(self):
@@ -593,9 +693,14 @@ class Workbench(QMainWindow):
 
         def commit(ws, key):
             ws.setdefault("versions", []).append(key)
-            ws["next_seed"] = layouts[0]["request"]["seed"] + 1
+            ws["next_seed"] = (self.run_seed if self.busy() else layouts[0]["request"]["seed"]) + 1
 
         self.attach("layout", "铺装版本", json.dumps(layouts).encode(), commit)
+        if self.busy() and self.run_region:
+            self.region.setCurrentIndex(self.run_region)
+        if len(layouts) < len(self.boundaries):
+            self.status.setText("当前选区已保存。请点击未铺区域继续生成，补齐后可导出全图。")
+            return
         errors = sum(len(layout.get("deviations") or []) for layout in layouts)
         self.status.setText(
             f"已生成，存在 {errors} 处未解析共享缝。仍可导出 DXF，请自行确认是否采用。"
@@ -617,7 +722,7 @@ class Workbench(QMainWindow):
                 for (x,y),(u,v) in zip(ring, ring[1:])))
         total = sum(areas.values())
         shares = " / ".join(f"{v/total:.1%}" for v in areas.values()) if total else "—"
-        styles = "、".join(dict.fromkeys(item["request"]["style"] for item in layouts))
+        styles = "、".join(dict.fromkeys(("自定义" if item["request"].get("custom_sha") else item["request"]["style"]) for item in layouts))
         return f"{label}  {styles}  {len(faces)} 块 · 大 / 中 / 小净面积 {shares}"
 
     def draw(self):
@@ -634,12 +739,11 @@ class Workbench(QMainWindow):
             self.compare.blockSignals(False)
             other = None
         self.compare.setEnabled(bool(key) and self.history.count() > 2)
-        self.reuse.setEnabled(bool(key) and not self.busy())
         self.other.setVisible(bool(other))
         self.other_title.setVisible(bool(other))
         self.primary_title.setVisible(bool(key))
         if key:
-            self.primary_title.setText(self.version_title("导出 · "+self.history.currentText(), self.layouts))
+            self.primary_title.setText(self.version_title("主版 · "+self.history.currentText(), self.layouts))
         if other:
             reference = json.loads(self.assets[other])
             self.other.draw(self.boundaries, reference, flags)
@@ -651,19 +755,22 @@ class Workbench(QMainWindow):
             QTimer.singleShot(0, self.fit_views)
         count = sum(len(item["faces"]) for item in self.layouts)
         errors = sum(len(item.get("deviations") or []) for item in self.layouts)
-        if not self.busy():
-            self.generate.setText("再生成一版" if count else "生成铺装")
-        self.export.setEnabled(bool(count))
+        self.mark_region()
+        complete = not self.boundaries or len(self.layouts) == len(self.boundaries)
+        self.export.setEnabled(bool(count) and complete)
+        self.export.setToolTip("" if complete else "请补齐剩余区域后导出全图")
+        self.reuse.setEnabled(bool(count) and complete and not self.busy())
         summary = f"{count} 块  ·  分缝偏差 {errors}  ·  二维试用，未作施工放行"
         if errors:
             issue = next(item["deviations"][0] for item in self.layouts if item["deviations"])
             x, y = issue.get("start_mm", [0, 0])
-            summary += f"  ·  首处局部坐标 ({x:.0f}, {y:.0f}) mm，可导出，请自行确认"
+            summary += f"  ·  首处局部坐标 ({x:.0f}, {y:.0f}) mm" + ("，可导出，请自行确认" if complete else "")
         if any((layout.get("grade_distribution") or {}).get("passed") is False
                for layout in self.layouts):
             summary = "面积比例未达标  ·  " + summary
         scale_notes = []
-        for i, layout in enumerate(self.layouts, 1):
+        for layout in self.layouts:
+            i = layout["request"]["region"]
             distribution = layout.get("grade_distribution") or {}
             if distribution.get("area_share"):
                 shares = distribution["area_share"]
@@ -686,6 +793,8 @@ class Workbench(QMainWindow):
             scale = self.layouts[0]["scale"]
             x, y = scale["envelope_mm"]
             summary = f"最大板 {x:.0f}×{y:.0f} mm  ·  " + summary
+        if count and not complete:
+            summary = f"已生成 {len(self.layouts)}/{len(self.boundaries)} 区 · 补齐后可导出全图 · " + summary
         self.result.setText(summary if count else "CAD 工作区")
 
     def export_file(self):
