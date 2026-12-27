@@ -1276,6 +1276,40 @@ def _install_scale_aware_seam_shapes():
     return frozen_bend
 
 
+@lru_cache(maxsize=512)
+def _wave_matrices(grid):
+    """Use all 64 normalized binary64 positions, including rounding differences."""
+    t = np.frombuffer(grid, dtype=np.float64)
+    matrices = np.empty((4, len(t), 3), dtype=np.float64)
+    matrices[:, :, 0] = 1.
+    for m, period in zip(matrices, (2, 3, 4, 5)):
+        phase = 2 * np.pi * period * t
+        m[:, 1] = np.sin(phase)
+        m[:, 2] = np.cos(phase)
+    matrices.setflags(write=False)
+    return matrices
+
+
+# Use the very same LAPACK gufunc as NumPy's float64 lstsq on the tested
+# build. Other versions retain the public scalar API and all four fits.
+_wave_solver = getattr(getattr(np.linalg, "_umath_linalg", None), "lstsq", None)
+if np.__version__ != "2.2.6":
+    _wave_solver = None
+
+
+def _wave_coefficients(matrices, offsets):
+    if _wave_solver is not None:
+        try:
+            with np.errstate(invalid="raise", over="ignore", divide="ignore", under="ignore"):
+                result = _wave_solver(matrices, offsets[:, None],
+                                      np.finfo(float).eps * max(matrices.shape[1:]),
+                                      signature="ddd->ddid")
+            return result[0][:, :, 0]
+        except (FloatingPointError, TypeError, ValueError, np.linalg.LinAlgError):
+            pass
+    return np.array([np.linalg.lstsq(m, offsets, rcond=None)[0] for m in matrices])
+
+
 def install_seam_math():
     """Give the frozen seam shapes the shape of a seam at every stone size.
 
@@ -1410,31 +1444,31 @@ def install_seam_math():
 
     # Frozen 64-sample mechanical wave check: reuse the exact lengths
     # and compute offset variance once for all four least-squares fits.
-    def _resample(p, count=64):
-        """Equal arclength samples of a seam, used for the profile checks."""
+    sample_index = np.arange(64, dtype=float)
+
+    def _resample(p):
+        """Equal arclength samples, preserving linspace endpoint rounding."""
         p = dedupe(array(p))
         if len(p) < 3:
             return None
         lengths, _, _ = angles(p.tobytes())
-        keep = lengths > 0
-        if not keep.any():
-            return None
-        lengths = lengths[keep]
-        s = np.concatenate([[0.0], np.cumsum(lengths)])
+        s = np.empty(len(p))
+        s[0] = 0.
+        np.cumsum(lengths, out=s[1:])
         total = s[-1]
         if total <= 0:
             return None
-        t = np.linspace(0.0, total, count)
-        x = np.interp(t, s, p[:, 0])
-        y = np.interp(t, s, p[:, 1])
-        a = np.array([x[0], y[0]])
-        b = np.array([x[-1], y[-1]])
-        chord = b - a
+        t = sample_index * (total / 63)
+        t[-1] = total
+        xy = np.empty((64, 2))
+        xy[:, 0] = np.interp(t, s, p[:, 0])
+        xy[:, 1] = np.interp(t, s, p[:, 1])
+        chord = xy[-1] - xy[0]
         norm = float(np.linalg.norm(chord))
         if norm < 1e-9:
             return None
         n = np.array([-chord[1], chord[0]]) / norm
-        offsets = np.stack([x - a[0], y - a[1]], axis=1) @ n
+        offsets = (xy - xy[0]) @ n
         return dict(t=t / total, offsets=offsets, chord_mm=norm)
 
 
@@ -1449,14 +1483,12 @@ def install_seam_math():
         t = sample["t"]
         total = float(np.sum((offsets - offsets.mean()) ** 2))
         best = None
-        for period in (2, 3, 4, 5):
-            if period * 2 > len(t):
-                continue
-            basis = [np.ones_like(t), np.sin(2 * np.pi * period * t), np.cos(2 * np.pi * period * t)]
-            matrix = np.stack(basis, axis=1)
-            coeffs, *_ = np.linalg.lstsq(matrix, offsets, rcond=None)
-            fitted = matrix @ coeffs
-            residual = float(np.sum((offsets - fitted) ** 2))
+        matrices = _wave_matrices(t.tobytes())
+        coeffs = _wave_coefficients(matrices, offsets)
+        fitted = (matrices @ coeffs[:, :, None])[:, :, 0]
+        residuals = np.sum((offsets - fitted) ** 2, axis=1)
+        for period, value in enumerate(residuals, 2):
+            residual = float(value)
             if total < 1e-12:
                 continue
             r2 = 1.0 - residual / total

@@ -1,0 +1,23 @@
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-38-WAVE\matrix_counts.py", line 25, in <module>
+    exec('for i,e in enumerate(edges):'+src.split('for i,e in enumerate(edges):')[1].split('    # Replace')[0]+'    n+=1\n    if n==32: break')
+  File "<string>", line 4, in <module>
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_speed.py", line 1493, in metrics
+    report = deepcopy(lookup(points, thresholds, style))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_speed.py", line 1490, in lookup
+    return measured(p.tobytes(), key)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_speed.py", line 1481, in measured
+    return original(points, {k: v for k, _, v in thresholds}, None)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\NSS-NATURAL-SEAM-QUALITY-001\seam_quality.py", line 328, in seam_metrics
+    wave = mechanical_profile(p)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_speed.py", line 1457, in mechanical_profile
+    coeffs, *_ = np.linalg.lstsq(matrix, offsets, rcond=None)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-38-WAVE\matrix_counts.py", line 16, in solve
+    result=old(a,b,rcond=rcond)
+           ^^^^^^^^^^^^^^^^^^^^
+TypeError: 'tuple' object is not callable

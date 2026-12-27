@@ -1,6 +1,7 @@
 """Concurrent candidate evaluation with ordered owner and RNG dependencies."""
 from collections import defaultdict
 from itertools import chain
+from time import perf_counter
 import numpy as np
 from shapely.geometry import LineString
 
@@ -13,7 +14,10 @@ def reserve_random(rng, profile, original):
     if np.linalg.norm(np.asarray(original[-1])-original[0]) >= 1e-6:
         for _ in range(6):
             rng.uniform(.30, .92)
-            rng.multivariate_normal(np.zeros(7), np.asarray(profile['second_moment']))
+            # Only reserve the seven standard normal draws. The worker
+            # still applies the full covariance transform to every actual
+            # candidate and verifies the resulting RNG state.
+            rng.standard_normal(7)
     return state, rng.bit_generator.state
 
 
@@ -37,7 +41,13 @@ def parallel_choices(edges, lines, incident, metrics, rules, style, net, limits,
                 raise ValueError("Cannot modify a native wall as an interior seam")
             key = tuple(versions[o] for o in edge["owners"]), predictor.bit_generator.state
             if j not in jobs or jobs[j][0] != key:
-                states = reserve_random(predictor, profile, edge["points"])
+                if j in jobs and jobs[j][0][1] == key[1]:
+                    # Changes on an adjacent ring cannot change this
+                    # candidate family's random draws.
+                    states = key[1], jobs[j][1]
+                    predictor.bit_generator.state = states[1]
+                else:
+                    states = reserve_random(predictor, profile, edge["points"])
                 replay = (None, None, None)
                 if j in jobs:
                     old, _, pending = jobs[j]
@@ -48,7 +58,9 @@ def parallel_choices(edges, lines, incident, metrics, rules, style, net, limits,
                     same_rng = old[1] == key[1]
                     stats["invalid_owner"] += old[0] != key[0]
                     stats["invalid_rng"] += not same_rng
+                    start = perf_counter()
                     _, _, previous = pending.result()
+                    stats["pending_wait"] += perf_counter() - start
                     unchanged = {o for o, a, b in zip(edge["owners"], old[0], key[0]) if a == b}
                     replay = (retain(previous[0], unchanged, stats),
                               retain(previous[1], unchanged, stats) if same_rng else None,
@@ -68,14 +80,18 @@ def parallel_choices(edges, lines, incident, metrics, rules, style, net, limits,
         # Only publish the front job. All following predictions are checked
         # against both owner versions and the full RNG state on every pass.
         key, predicted, job = jobs.pop(i)
+        start = perf_counter()
         (selected, change, rejected), consumed, _ = job.result()
+        stats["front_wait"] += perf_counter() - start
         if consumed:
             rng.bit_generator.state = predicted
         edge = edges[i]
         ready = searches.pop(i)
         if selected is None:
+            start = perf_counter()
             selected = _frozen_reselect(edges, lines, incident, i, edge, profile, seed,
                                         rules, style, net, limits, ready)
+            stats["reselect_seconds"] += perf_counter() - start
             if selected is not None:
                 change = dict(edge=i, owners=edge["owners"], start=edge["points"][0],
                               before=metrics[i]["failures"], family="frozen_reselect",
