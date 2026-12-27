@@ -384,6 +384,52 @@ def _frozen_reselect(edges, lines, incident, idx, edge, profile, seed, rules,
     return points.tolist()
 
 
+def try_choices(choices, lines, incident, idx, edge, before, rules, style, limits, net,
+                desktop, rejected):
+    original = edge["points"]
+    previous = lines[idx]
+    change = None
+    repaired = None
+    # Optional diagnostic: record why each candidate family was refused.
+    # Off by default so a normal run pays nothing for it.
+    trace = []
+    want_trace = os.environ.get("NSS_SEAM_TRACE") == "1"
+    for attempt, item in enumerate(choices, 1+sum(rejected.values())):
+        points = np.array(item["points"], dtype=float, copy=True)
+        # Some existing candidates round to five decimals, including
+        # junctions. Restore exact contacts before evaluating either owner.
+        points[0], points[-1] = original[0], original[-1]
+        if desktop:
+            points = points[np.r_[True, np.any(np.diff(points,axis=0) != 0, axis=1)]]
+        if not seam_quality.seam_metrics(points, rules, style)["passed"]:
+            rejected["curvature"] += 1
+            if want_trace:
+                trace.append({"edge": idx, "family": item["family"],
+                              "why": "curvature"})
+            continue
+        lines[idx] = LineString(points)
+        if lines[idx].is_simple and all(_owner_is_valid(lines, incident, o, limits, net) for o in edge["owners"]):
+            repaired = points.tolist()
+            change = {"edge": idx, "owners": edge["owners"], "start": original[0],
+                            "before": before["failures"], "family": item["family"], "attempt": attempt}
+            break
+        rejected["owner_or_topology"] += 1
+        if want_trace:
+            # The reason the owners refused the candidate, so a refused
+            # seam can be read rather than guessed at.
+            reasons = []
+            for owner in edge["owners"]:
+                for violation in _owner_violations(lines, incident, owner, limits, net):
+                    reasons.append(f"{owner}:{violation}")
+            trace.append({"edge": idx, "family": item["family"],
+                          "why": "owner_or_topology", "reasons": reasons[:6]})
+        # Put the original line back. A refused candidate must not be
+        # left in the layout, or the next candidate is judged against a
+        # seam that was already refused.
+        lines[idx] = previous
+    return repaired, change, trace
+
+
 def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, pool=None, desktop=False, progress=None, scale_factor=1.0):
     """Select once per shared edge. Keep both endpoints and all wall spans exact.
 
@@ -407,8 +453,6 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, poo
         for owner in e["owners"]:
             incident[owner].append(idx)
 
-    def valid_owner(owner):
-        return _owner_is_valid(lines, incident, owner, limits, net)
 
     # Only original independent geometry is measured concurrently.
     # Both owners and each edit are checked in the original order.
@@ -417,6 +461,7 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, poo
         from planar_speed import measure_seam
         tasks = ((edge["points"], rules, style) for edge in edges if len(edge["owners"]) == 2)
         original_metrics = pool.map(measure_seam, tasks, chunksize=16)
+    parallel = None
     pending = {}
     if pool is not None and desktop:
         from planar_speed import frozen_search_task, local_search_input
@@ -424,7 +469,13 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, poo
         todo = iter(i for i,m in metrics.items() if not m["passed"])
         # Frozen fallback reads original edges only. Start a bounded
         # window on large boards, then validate in order on current lines.
-        if sum(not m["passed"] for m in metrics.values()) >= 100:
+        if (sum(not m["passed"] for m in metrics.values()) >= 100 and
+                os.environ.get("NSS_SEAM_TRACE") != "1" and
+                os.environ.get("NSS_SERIAL_SEAMS") != "1"):
+            from parallel_seams import parallel_choices
+            parallel = parallel_choices(edges, lines, incident, metrics, rules, style,
+                                        net, limits, profile, seed, rng, pool, progress)
+        elif sum(not m["passed"] for m in metrics.values()) >= 100:
             def refill():
                 while len(pending) < 12:
                     j = next(todo, None)
@@ -443,7 +494,7 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, poo
     for idx, edge in enumerate(edges):
         if len(edge["owners"]) != 2:
             continue
-        if progress and done % 32 == 0:
+        if progress and parallel is None and done % 32 == 0:
             progress(f"共享缝校核（{done}/{total}）")
         done += 1
         original = edge["points"]
@@ -456,60 +507,30 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, poo
             refill()
         if edge.get("source_interval") is not None:
             raise ValueError("Cannot modify a native wall as an interior seam")
-        def fallback():
-            # Defer the full profile search if the existing shape suffices.
-            candidates = seam_curvature.candidates_for_seam(original, profile, rng, rules)
-            yield from candidates[:20]
-            yield from candidates[-6:]
+        if parallel is not None:
+            repaired, change, rejected = parallel[idx]
+            trace = []
+        else:
+            def fallback():
+                # Defer the full profile search if the existing shape suffices.
+                candidates = seam_curvature.candidates_for_seam(original, profile, rng, rules)
+                yield from candidates[:20]
+                yield from candidates[-6:]
 
-        choices = chain(redistributed(original, before["straight_run"]),
-                        shallow_bow(original, rules, style),
-                        fallback())
-        if desktop:
-            from planar_joint import shoulders, profile_arcs
-            choices = chain(choices, shoulders(original, rules), profile_arcs(original, rules))
-        rejected = defaultdict(int)
-        repaired = None
-        # Optional diagnostic: record why each candidate family was refused.
-        # Off by default so a normal run pays nothing for it.
-        trace = []
-        want_trace = os.environ.get("NSS_SEAM_TRACE") == "1"
-        for attempt, item in enumerate(choices, 1):
-            points = np.array(item["points"], dtype=float, copy=True)
-            # Some existing candidates round to five decimals, including
-            # junctions. Restore exact contacts before evaluating either owner.
-            points[0], points[-1] = original[0], original[-1]
+            choices = chain(redistributed(original, before["straight_run"]),
+                            shallow_bow(original, rules, style),
+                            fallback())
             if desktop:
-                points = points[np.r_[True, np.any(np.diff(points,axis=0) != 0, axis=1)]]
-            if not seam_quality.seam_metrics(points, rules, style)["passed"]:
-                rejected["curvature"] += 1
-                if want_trace:
-                    trace.append({"edge": idx, "family": item["family"],
-                                  "why": "curvature"})
-                continue
-            lines[idx] = LineString(points)
-            if lines[idx].is_simple and all(valid_owner(o) for o in edge["owners"]):
-                repaired = points.tolist()
-                changes.append({"edge": idx, "owners": edge["owners"], "start": original[0],
-                                "before": before["failures"], "family": item["family"], "attempt": attempt})
-                break
-            rejected["owner_or_topology"] += 1
-            if want_trace:
-                # The reason the owners refused the candidate, so a refused
-                # seam can be read rather than guessed at.
-                reasons = []
-                for owner in edge["owners"]:
-                    for violation in _owner_violations(lines, incident, owner, limits, net):
-                        reasons.append(f"{owner}:{violation}")
-                trace.append({"edge": idx, "family": item["family"],
-                              "why": "owner_or_topology", "reasons": reasons[:6]})
-            # Put the original line back. A refused candidate must not be
-            # left in the layout, or the next candidate is judged against a
-            # seam that was already refused.
-            lines[idx] = LineString(original)
+                from planar_joint import shoulders, profile_arcs
+                choices = chain(choices, shoulders(original, rules), profile_arcs(original, rules))
+            rejected = defaultdict(int)
+            repaired, change, trace = try_choices(choices, lines, incident, idx, edge, before, rules,
+                                                  style, limits, net, desktop, rejected)
+        if change is not None:
+            changes.append(change)
         if repaired is None:
             # Second chance with the frozen generator's own seam library.
-            candidate = _frozen_reselect(
+            candidate = None if parallel is not None else _frozen_reselect(
                 edges, lines, incident, idx, edge, profile, seed, rules, style,
                 net, limits, future)
             if candidate is not None:

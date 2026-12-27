@@ -530,7 +530,8 @@ def _init_score(style=None, largest_mm=None, upper_mm=None):
     from stone_limit_worker import LIVE
     sys.path.insert(0, str(LIVE))
     import curve_trial  # bootstrap frozen dependency paths
-    import field_limits
+    import field_limits, regions
+    regions.exact_stock_fit = batched_fit
     field_limits.exact_stock_fit = batched_fit
     set_largest_board(style, largest_mm, upper_mm)
     install_seam_math()

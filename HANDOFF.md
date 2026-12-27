@@ -1,3 +1,5 @@
+2026-12-27T17:35:13.3439031+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-32 C43 生成 147.515 → 64.016 秒，含导出 64.375 秒，共享缝校核约 43.36 秒。布局及候选记录一致，DXF 围合差 0，176 处既有偏差。未达 10 秒，下一步复用方向角计算。G5 暂停。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-32-PERF/README.md)。
+
 2026-12-27T12:29:43.5612063+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-31 限定评分子进程回收，C1800 种子 43 和双区域通过几何、面积和 DXF，保留偏差。下一步分析共享缝校核重复计算。 G5 暂停。Codex 单写至同步，接续核对远端。[证据](development/records/G4-CODEX/G4-31-EXIT/README.md)。
 
 2026-12-27T11:59:06.5675355+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-30 三份曲线及凹孔样板种子43生成、面积、围合通过，保留失败与分缝偏差。下一步核对 C1800 石板33和失败后进程退出。 G5 暂停。Codex 单写至同步，接续核对远端。[证据](development/records/G4-CODEX/G4-30-CURVES/README.md)。

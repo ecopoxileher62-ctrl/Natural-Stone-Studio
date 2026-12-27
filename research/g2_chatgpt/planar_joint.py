@@ -473,18 +473,41 @@ def repair_narrow_seams(edges, unresolved, rules, net, limits, unit, *, style):
         for owner in edge["owners"]:
             incident[owner].append(index)
 
-    def corners(owner):
+    from functools import lru_cache
+    from shapely.ops import polygonize_full
+    from shared_seam_runtime import _owner_is_valid
+
+    # Scope all caches to one layout and its fixed rules. Shapely 2 lines
+    # are immutable and compare structurally, including vertex order.
+    def ring(owner):
+        return tuple(lines[j] for j in incident[owner])
+
+    @lru_cache(maxsize=4096)
+    def corner_count(parts):
         try:
-            return count(regions.stone([lines[j] for j in incident[owner]])["face"])
+            cells, cuts, dangles, invalid = polygonize_full(parts)
+            if len(cells.geoms) != 1 or not (cuts.is_empty and dangles.is_empty and invalid.is_empty):
+                return -1
+            return count(cells.geoms[0])
         except (ValueError, AssertionError, KeyError):
             return -1
 
+    def corners(owner):
+        return corner_count(ring(owner))
+
+    @lru_cache(maxsize=4096)
+    def checked(parts):
+        return _owner_is_valid(parts, {0: range(len(parts))}, 0, limits, net)
+
     def valid(owner):
-        from shared_seam_runtime import _owner_violations
-        return not _owner_violations(lines, incident, owner, limits, net)
+        return checked(ring(owner))
+
+    @lru_cache(maxsize=4096)
+    def measure(line):
+        return seam_quality.seam_metrics(line.coords, rules, style)
 
     def metrics(index):
-        return seam_quality.seam_metrics(lines[index].coords, rules, style)
+        return measure(lines[index])
 
     def bow_error(measurement):
         return abs(measurement["bow"]["bow_ratio"] - rules["bow_ratio_p50"])
