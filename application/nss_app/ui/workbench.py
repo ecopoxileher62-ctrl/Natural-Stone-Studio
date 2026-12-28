@@ -194,7 +194,9 @@ class Workbench(QMainWindow):
             label.setObjectName("heading")
             left.addWidget(label)
 
-        heading("CAD 边界")
+        cad_title = QLabel("CAD 边界")
+        cad_title.setObjectName("heading")
+        row(left, cad_title, button("按图层导入", self.import_layers))
         self.info = QLabel()
         self.info.setWordWrap(True)
         left.addWidget(self.info)
@@ -336,7 +338,9 @@ class Workbench(QMainWindow):
         self.loading = True
         self.title.setText("   " + self.project.name[:25])
         original = self.assets.get(self.project.workspace.get("cad"))
-        self.raw = planar.calculation_view(original, self.project.workspace.get("confirmed_mm", False)) if original else None
+        layers = self.project.workspace.get("cad_layers")
+        self.raw = planar.calculation_view(original, True, layers=layers) if original else None
+        self.info.setToolTip("边界图层 · " + "、".join(layers) if layers else "全图导入")
         self.boundaries = planar.inspect(self.raw) if self.raw else []
         self.region.clear()
         self.region.addItem("全部区域共用设置")
@@ -501,23 +505,37 @@ class Workbench(QMainWindow):
         if name:
             self.import_path(Path(name))
 
-    def prepare_cad(self, raw, confirmed=False):
-        view = planar.calculation_view(raw, True)
+    def import_layers(self):
+        name = QFileDialog.getOpenFileName(self, "按图层导入", "", "DXF (*.dxf)")[0]
+        if not name:
+            return
+        try:
+            path = Path(name)
+            raw = path.read_bytes()
+            dialog = LayerPicker(self, raw)
+            if dialog.exec():
+                self.import_path(path, layers=dialog.selected(), source=raw)
+            dialog.deleteLater()
+        except Exception as exc:
+            self.status.setText(f"读取图层失败。{exc}")
+
+    def prepare_cad(self, raw, confirmed=False, layers=None):
+        view = planar.calculation_view(raw, True, layers=layers)
         try:
             planar.inspect(view)
         except ValueError as exc:
             raise ValueError(f"边界检查未通过，请检查重叠、自交或断点。{exc}") from exc
 
-    def import_path(self, path):
+    def import_path(self, path, *, layers=None, source=None):
         try:
-            raw = path.read_bytes()
-            self.prepare_cad(raw)
+            raw = path.read_bytes() if source is None else source
+            self.prepare_cad(raw, layers=layers)
             config = self.settings()["all"]
             self.attach("cad", path.name, raw, lambda ws, key: ws.update(
-                cad=key, confirmed_mm=True, pending_batch=None, versions=[], version_names={}, version_scopes={}, active_version=None, compare_version=None, settings={"all": config}))
+                cad=key, cad_layers=layers, confirmed_mm=True, pending_batch=None, versions=[], version_names={}, version_scopes={}, active_version=None, compare_version=None, settings={"all": config}))
             self.status.setText(f"{path.name}   ·   按毫米导入，原始边界已锁定")
         except Exception as exc:
-            self.status.setText(f"导入失败。{exc}")
+            self.status.setText(f"导入失败。{exc}  含辅助线时请用「按图层导入」。")
 
     def dragEnterEvent(self, event):
         if not self.busy() and event.mimeData().hasUrls() and event.mimeData().urls()[0].toLocalFile().lower().endswith(".dxf"):
@@ -581,7 +599,7 @@ class Workbench(QMainWindow):
                     project.workspace = {"cad": cad}
                     name = None
                 if project.workspace.get("cad"):
-                    self.prepare_cad(assets[project.workspace["cad"]], project.workspace.get("confirmed_mm", False))
+                    self.prepare_cad(assets[project.workspace["cad"]], layers=project.workspace.get("cad_layers"))
                     project.workspace["confirmed_mm"] = True
                 self.reset(project, assets, Path(name) if name else None)
             except Exception as exc:
@@ -589,7 +607,11 @@ class Workbench(QMainWindow):
 
     def cad_digest(self):
         # The calculation view may regenerate DXF metadata on every open.
-        return sha256(self.assets[self.project.workspace["cad"]]).hexdigest()
+        digest = sha256(self.assets[self.project.workspace["cad"]])
+        layers = self.project.workspace.get("cad_layers")
+        if layers:
+            digest.update(b"\0boundary-layers\0" + json.dumps(sorted(layers)).encode())
+        return digest.hexdigest()
 
     def snapshot_preset(self, *, full=False):
         index = self.region.currentIndex()
@@ -1327,3 +1349,54 @@ class PresetLibrary(QDialog):
             self.message.setText(str(exc))
             return
         self.accept()
+
+
+class LayerPicker(QDialog):
+    def __init__(self, parent, raw):
+        super().__init__(parent)
+        self.raw = raw
+        self.setWindowTitle("按图层导入 CAD")
+        self.resize(620, 440)
+        box = QVBoxLayout(self)
+        box.addWidget(QLabel("勾选完整的外边界和孔洞图层。未选图层仍保留在项目原件中。"))
+        layers = planar.drawing_layers(raw)
+        self.table = QTableWidget(len(layers), 2)
+        self.table.setHorizontalHeaderLabels(["边界图层", "实体类型及数量"])
+        self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        for i, (layer, counts) in enumerate(sorted(layers.items())):
+            name = QTableWidgetItem(layer)
+            name.setToolTip(layer)
+            name.setCheckState(Qt.Unchecked)
+            self.table.setItem(i, 0, name)
+            summary = "  ".join(f"{kind} × {count}" for kind, count in sorted(counts.items()))
+            self.table.setItem(i, 1, QTableWidgetItem(summary))
+        self.table.resizeColumnsToContents()
+        self.table.horizontalHeader().setStretchLastSection(True)
+        self.table.setColumnWidth(0, max(240, self.table.columnWidth(0)+28))
+        box.addWidget(self.table)
+        self.note = QLabel("请先勾选图层，再检查区域和孔洞数量。")
+        self.note.setWordWrap(True)
+        box.addWidget(self.note)
+        self.confirm = button("导入已检查区域", self.accept)
+        self.confirm.setEnabled(False)
+        self.table.itemChanged.connect(self.invalidate)
+        row(box, button("检查边界", self.check), self.confirm, button("取消", self.reject))
+
+    def selected(self):
+        items = (self.table.item(i, 0) for i in range(self.table.rowCount()))
+        return [item.text() for item in items if item.checkState() == Qt.Checked]
+
+    def invalidate(self):
+        self.confirm.setEnabled(False)
+        self.note.setText("选择已改变，请重新检查。")
+
+    def check(self):
+        self.confirm.setEnabled(False)
+        try:
+            regions = planar.inspect(planar.calculation_view(self.raw, True, layers=self.selected()))
+            holes = sum(len(r["hole_loops"]) for r in regions)
+            area = sum(r["outer_area_mm2"] - r["hole_area_mm2"] for r in regions)
+            self.note.setText(f"{len(regions)} 个区域 · {holes} 个孔洞 · 净面积 {area/1e6:.3f} m²")
+            self.confirm.setEnabled(True)
+        except Exception as exc:
+            self.note.setText(f"边界检查失败。{exc}")

@@ -168,6 +168,7 @@ def partition_source_loops(
     source_units: str | None = None,
     unit_scale_to_mm: float | None = None,
     entity_handles: list[str] | None = None,
+    include_paths: bool = False,
     tolerance_policy: dict | None = None,
 ) -> dict:
     """Find independent outer-region groups in one original DXF.
@@ -292,6 +293,13 @@ def partition_source_loops(
             "outer_area_mm2": outer["area"],
             "hole_area_mm2": sum(loops[hi]["area"] for hi in holes),
         })
+        # Only the desktop asks for display rings. Reuse the validated
+        # adjacency walk when a loop consists of multiple DXF entities.
+        # Keep native handles for generation/export and default payloads.
+        if include_paths and any(len(loops[k]["handles"]) > 1 for k in [oi, *holes]):
+            regions[-1]["paths"] = [
+                list(loops[k]["polygon"].exterior.coords) for k in [oi, *holes]
+            ]
 
     # A handle used by two different groups would make per-region selection
     # ambiguous and could duplicate source mapping. Reject explicitly.

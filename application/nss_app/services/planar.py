@@ -33,7 +33,20 @@ class UnitConfirmationRequired(ValueError):
     """An unlabelled model needs an explicit scale before area calculations."""
 
 
-def calculation_view(raw, confirmed_mm=False):
+def drawing_layers(raw):
+    from io import BytesIO
+    from collections import Counter
+    from ezdxf.recover import read
+    doc, audit = read(BytesIO(raw))
+    if audit.has_errors or audit.has_fixes:
+        raise ValueError("图纸需要修复")
+    layers = {}
+    for e in doc.modelspace():
+        layers.setdefault(e.dxf.layer, Counter())[e.dxftype()] += 1
+    return layers
+
+
+def calculation_view(raw, confirmed_mm=False, *, layers=None):
     """Keep the original project asset untouched, including dormant closing bulges."""
     from io import BytesIO, StringIO
     from ezdxf.recover import read
@@ -45,6 +58,15 @@ def calculation_view(raw, confirmed_mm=False):
     changed = doc.units != 4
     if changed:
         doc.units = 4
+    if layers is not None:
+        space = doc.modelspace()
+        wanted = set(layers)
+        if not wanted or not wanted <= {e.dxf.layer for e in space}:
+            raise ValueError("请勾选图中存在的边界图层")
+        for e in list(space):
+            if e.dxf.layer not in wanted:
+                space.delete_entity(e)
+                changed = True
     for entity in doc.modelspace().query("LWPOLYLINE"):
         # A closed polyline already includes the last-to-first segment.
         # Remove only its zero-length tail. The preceding bulge owns the arc.
@@ -74,8 +96,27 @@ def inspect(raw):
     doc, audit = read(BytesIO(raw))
     if audit.has_errors or audit.has_fixes or doc.units != 4:
         raise ValueError("请使用无损坏、单位为毫米的 DXF")
-    regions = partition_source_loops(raw)["regions"]
+    # Text and dimension annotations are not contour segments. Keep
+    # every possible boundary entity, including open and unsupported ones.
+    handles = [e.dxf.handle for e in doc.modelspace()
+               if e.dxftype() not in {"TEXT", "MTEXT", "DIMENSION", "LEADER", "MULTILEADER"}]
+    if not handles:
+        raise ValueError("图纸中没有可识别的边界实体")
+    try:
+        regions = partition_source_loops(raw, entity_handles=handles, include_paths=True)["regions"]
+    except ValueError as exc:
+        reason = {
+            "OPEN_OR_BRANCHED_CONTOUR": "存在断口或分叉，请检查端点和多余线段",
+            "LOOP_INVALID": "轮廓自交或面积为零",
+            "RINGS_INTERSECT_OR_UNRESOLVED": "轮廓相交、相切或距离过小",
+            "ZERO_SPAN": "存在零长度线段",
+        }.get(getattr(exc, "code", None))
+        if reason:
+            raise ValueError(reason) from exc
+        raise
     for region in regions:
+        if "paths" in region:
+            continue
         region["paths"] = [[(v.x, v.y) for v in make_path(doc.entitydb[h]).flattening(0.01)]
                            for h in region["entity_handles"]]
     return regions
@@ -408,12 +449,14 @@ def _region_domain(region):
         raise ValueError("区域边界为空")
     polygons = []
     for ring in rings:
-        if len(ring) < 4:
-            continue
-        try:
-            polygons.append(Polygon(ring))
-        except ValueError:
-            continue
+        # _dedupe removes the terminal copy of the first vertex. A
+        # three-vertex boundary (including a hole) is still a closed ring.
+        if len(ring) < 3:
+            raise ValueError("边界顶点不足")
+        polygon = Polygon(ring)
+        if not polygon.is_valid or polygon.area <= 0:
+            raise ValueError("轮廓自交或面积为零")
+        polygons.append(polygon)
     if not polygons:
         raise ValueError("区域边界无法闭合")
     outer = max(polygons, key=lambda item: item.area)
