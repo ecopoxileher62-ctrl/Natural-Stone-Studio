@@ -110,7 +110,42 @@ def design_controls(config):
     return controls(config)
 
 
-def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, region_id=0, previous=(), images=None, region_ids=None):
+JOINT_KEYS = ("joint_mode", "joint_mm", "joint_max_mm")
+
+
+def parameter_change(config, layout):
+    """Compare the canonical engine inputs, excluding seed and derived output."""
+    if not layout:
+        return "未生成"
+    old = layout["request"]
+    current, previous = design_controls(config), design_controls(old)
+    joints = tuple(current.pop(k) for k in JOINT_KEYS)
+    before = tuple(previous.pop(k) for k in JOINT_KEYS)
+    if current != previous or any(config[k] != old[k] for k in ("size", "style")):
+        return "重排"
+    return "调缝" if joints != before else "未改"
+
+
+def reapply_joints(layout, config):
+    from copy import deepcopy
+    from shapely.geometry import Polygon
+    if parameter_change(config, layout) != "调缝":
+        raise ValueError("仅允许调整原排板的缝宽")
+    from paving_controls import apply_joints, audit_joints
+    audit_joints(layout)
+    result = deepcopy(layout)
+    result["request"].update(design_controls(config))
+    for key in ("joint_widths_mm", "net_area_mm2", "joint_area_mm2"):
+        result.pop(key, None)
+    for face in result["faces"]:
+        face.pop("net_ring", None)
+        face["center"] = list(Polygon(face["ring"]).representative_point().coords[0])
+    result.update(apply_joints(result["faces"], result["seams"], result["request"]))
+    audit_joints(result)
+    return result
+
+
+def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, region_id=0, previous=(), images=None, region_ids=None, changed_only=False):
     started = time.monotonic()
     engine = engine_path()
     from multi_outer_source import build_region_native_view
@@ -238,12 +273,26 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, 
         by_id = {item["request"]["region"]: item for item in previous}
         if len(by_id) != len(previous) or any(k not in range(1, len(regions)+1) for k in by_id):
             raise ValueError("历史版本区域编号无效")
+        modified = False
         for step, index in enumerate(selected, 1):
             if abort():
                 raise InterruptedError("已取消，原版保留。")
             if len(selected)>1:
                 notify(f"批量生成 {step}/{len(selected)} · 区域 {index}")
+            if changed_only:
+                config = settings.get(str(index), settings["all"])
+                action = parameter_change(config, by_id.get(index))
+                if action == "未改":
+                    continue
+                if action == "调缝":
+                    notify(f"区域 {index} 保留排板，重新计算净板")
+                    by_id[index] = reapply_joints(by_id[index], config)
+                    modified = True
+                    continue
             by_id[index] = compute(index, regions[index-1])
+            modified = True
+        if not modified:
+            raise ValueError("勾选区域参数未改变，已保留原版。")
         if abort():
             raise InterruptedError("已取消，原版保留。")
         return [by_id[k] for k in sorted(by_id)]

@@ -2,6 +2,7 @@
 from copy import deepcopy
 from hashlib import sha256
 import json
+import base64
 from pathlib import Path
 from uuid import uuid4
 
@@ -439,6 +440,17 @@ class Workbench(QMainWindow):
         mode = self.joint.currentData()
         low = self.widths[0].value() if mode != "tight" else 0.
         high = self.widths[1].value() if mode == "variable" else low
+        if mode == "variable" and high <= low:
+            # Move the opposite endpoint, never silently reverse the interval.
+            if self.sender() is self.widths[1] or low >= 100:
+                high = max(.02, high) if self.sender() is self.widths[1] else 100.
+                low = round(high - .01, 2)
+            else:
+                high = round(low + .01, 2)
+            for spin, value in zip(self.widths, (low, high)):
+                spin.blockSignals(True)
+                spin.setValue(value)
+                spin.blockSignals(False)
         config = dict(style=self.group.checkedButton().text(), size=[s.value() for s in self.sizes],
                       layout="reference", joint_mode=mode, joint_mm=low, joint_max_mm=high,
                       stone_scale=self.stone_scale.currentData(), area_mix=self.area_mix.currentData(),
@@ -584,17 +596,31 @@ class Workbench(QMainWindow):
                 else:
                     data = self.apply_config(settings.get(str(index), settings["all"]))
                     label = "已保存单套参数，可在其他图纸使用。"
+                configs = data["settings"].values() if "settings" in data else [data]
+                required = {c["custom_sha"] for c in configs if c.get("custom_sha")}
+                if required:
+                    images = {}
+                    for asset in self.project.source_assets.values():
+                        if asset.kind == "reference":
+                            raw = self.assets[asset.asset_id]
+                            digest = sha256(raw).hexdigest()
+                            if digest in required:
+                                images[digest] = dict(name=asset.name, image=base64.b64encode(raw).decode("ascii"))
+                    if set(images) != required:
+                        raise ValueError("项目缺少方案原图")
+                    data["references"] = images
+                    label += "已包含自定义原图。"
                 Path(name).write_text(json.dumps(data), encoding="utf8")
                 self.status.setText(label)
             except (OSError, ValueError) as exc:
                 self.status.setText(f"方案保存失败。{exc}")
 
-    def apply_config(self, data):
+    def apply_config(self, data, supplied=()):
         if not isinstance(data["size"], (list, tuple)):
             raise ValueError("荒料尺寸无效")
         config = dict(style=data["style"], size=list(data["size"]), layout="reference",
                       **planar.design_controls(data))
-        if config.get("custom_sha") and self.library.findData(config["custom_sha"]) < 0:
+        if config.get("custom_sha") and config["custom_sha"] not in supplied and self.library.findData(config["custom_sha"]) < 0:
             raise ValueError("请先将方案对应的原图导入图库")
         if (config["style"] not in self.cards or len(config["size"]) != 2 or
                 not all(type(v) in (int, float) and 0 < v <= 100000 for v in config["size"])):
@@ -626,18 +652,36 @@ class Workbench(QMainWindow):
             try:
                 data = json.loads(Path(name).read_bytes())
                 index = self.region.currentIndex()
+                supplied = {}
+                for digest, entry in data.get("references", {}).items():
+                    raw = base64.b64decode(entry["image"], validate=True)
+                    if sha256(raw).hexdigest() != digest or not QPixmap().loadFromData(raw):
+                        raise ValueError("方案原图损坏或摘要不匹配")
+                    if self.library.findData(digest) < 0:
+                        supplied[digest] = (Path(entry["name"]).name, raw)
                 if data.get("format") == "regions-v1":
                     if index or not self.raw or data["cad"] != sha256(self.raw).hexdigest():
                         self.status.setText("多区域方案须在原图纸选择「全部区域共用设置」后加载。")
                         return
-                    settings = {k: self.apply_config(v) for k, v in data["settings"].items()}
+                    settings = {k: self.apply_config(v, supplied) for k, v in data["settings"].items()}
                     valid = {"all"} | {str(i+1) for i in range(len(self.boundaries))}
                     if "all" not in settings or not settings.keys() <= valid:
                         raise ValueError("区域编号无效")
                 else:
                     settings = deepcopy(self.settings())
-                    settings[str(index) if index else "all"] = self.apply_config(data)
-                self.change("加载方案", lambda p: p.workspace.update(settings=settings))
+                    settings[str(index) if index else "all"] = self.apply_config(data, supplied)
+                def load(project):
+                    for digest in {c.get("custom_sha") for c in settings.values()} & supplied.keys():
+                        filename, raw = supplied[digest]
+                        key = new_id("FILE")
+                        self.assets[key] = raw
+                        project.source_assets[key] = SourceAsset(
+                            key, "reference", filename, digest, len(raw), f"model/{key}.bin")
+                    project.workspace.update(settings=settings)
+                self.change("加载方案", load)
+                if supplied:
+                    self.refresh()
+                    self.region.setCurrentIndex(index)
                 self.sync()
                 self.status.setText(f"已加载方案 · {self.region.currentText()}，生成后生效。")
             except Exception as exc:
@@ -678,7 +722,7 @@ class Workbench(QMainWindow):
         dialog.exec()
         dialog.deleteLater()
 
-    def start(self, checked=False, *, selected=None):
+    def start(self, checked=False, *, selected=None, changed_only=False):
         if self.busy():
             self.cancelled = True
             self.job.requestInterruption()
@@ -716,7 +760,7 @@ class Workbench(QMainWindow):
         self.run_seed = seed
         images = {sha256(self.assets[a.asset_id]).hexdigest(): self.assets[a.asset_id]
                   for a in self.project.source_assets.values() if a.kind=="reference"}
-        self.job = Job(self.raw, settings, out, seed, region_id=index, previous=self.layouts, images=images, region_ids=selected)
+        self.job = Job(self.raw, settings, out, seed, region_id=index, previous=self.layouts, images=images, region_ids=selected, changed_only=changed_only)
         self.job.status.connect(self.status.setText)
         self.job.ready.connect(self.accept_layout)
         self.job.finished.connect(self.job_finished)
@@ -883,7 +927,7 @@ class RegionManager(QDialog):
         super().__init__(workbench)
         self.w = workbench
         self.setWindowTitle("区域管理")
-        self.resize(940, 500)
+        self.resize(1120, 520)
         box = QVBoxLayout(self)
         self.generated = {v["request"]["region"]: v for v in workbench.layouts}
         self.ids = tuple(range(1, len(workbench.boundaries)+1))
@@ -893,7 +937,7 @@ class RegionManager(QDialog):
         row(box, button("全选", lambda: self.select(self.ids)),
             button("仅选未生成", lambda: self.select(self.missing)),
             button("清空选择", lambda: self.select(())))
-        labels = ["区域", "面积 m²", "孔洞", "参数", "意向", "荒料 mm", "接缝 mm", "主版板数", "分缝偏差"]
+        labels = ["区域", "面积 m²", "孔洞", "参数", "意向", "荒料 mm", "接缝 mm", "尺度", "分布", "保持", "主版大/中/小 %", "主版板数", "分缝偏差", "待应用"]
         self.table = QTableWidget(len(self.ids), len(labels))
         self.table.setHorizontalHeaderLabels(labels)
         self.table.verticalHeader().hide()
@@ -904,10 +948,12 @@ class RegionManager(QDialog):
         box.addWidget(QLabel("参数修改后需重新生成才生效。批量生成成功后保存为一个新版本，未选区沿用主版。"))
         self.apply = button("勾选区套用当前参数", lambda: self.configure(False))
         self.reset = button("勾选区恢复共用", lambda: self.configure(True))
+        self.update_selected = button("应用勾选区变化", lambda: self.submit(self.selected(), True))
+        self.update_selected.setToolTip("未生成区补铺，仅调缝时保留原排板，其他参数变化重排，未变区跳过")
         self.run = button("生成勾选区", lambda: self.submit(self.selected()))
         self.fill = button("补齐未生成区域", lambda: self.submit(self.missing))
         self.fill.setEnabled(bool(self.missing))
-        row(box, self.apply, self.reset, self.run, self.fill, button("关闭", self.reject))
+        row(box, self.apply, self.reset, self.update_selected, self.run, self.fill, button("关闭", self.reject))
         self.table.itemChanged.connect(self.update_actions)
         self.refresh((current,) if current else self.missing or self.ids)
 
@@ -920,14 +966,26 @@ class RegionManager(QDialog):
             width = c.get("joint_mm", 0)
             high = c.get("joint_max_mm", width)
             seam = f"{width:g}–{high:g}" if high > width else (f"{width:g}" if width else "密拼")
+            try:
+                action = planar.parameter_change(c, result)
+            except ValueError:
+                action = "参数无效"
+            def label(box, key, default):
+                return box.itemText(box.findData(c.get(key, default)))
+            shares = ((result or {}).get("grade_distribution") or {}).get("area_share")
             values = [i, round((r["outer_area_mm2"]-r["hole_area_mm2"])/1e6, 3),
                       len(r["paths"])-1, "独立" if str(i) in settings else "共用",
                       "自定义" if c.get("custom_sha") else c["style"],
                       "%g × %g" % tuple(c["size"]), seam,
+                      label(self.w.stone_scale, "stone_scale", "standard"),
+                      label(self.w.placement, "placement", "reference"),
+                      label(self.w.fidelity, "fidelity", "balanced"),
+                      "/".join(f"{shares[k]*100:.1f}" for k in "PMS") if shares else "—",
                       len(result["faces"]) if result else "未生成",
-                      len(result.get("deviations") or []) if result else "—"]
+                      len(result.get("deviations") or []) if result else "—", action]
             for col, value in enumerate(values):
                 self.table.setItem(i-1, col, QTableWidgetItem(str(value)))
+            self.table.item(i-1, 9).setToolTip("目标面积比例 · " + label(self.w.area_mix, "area_mix", "reference"))
         self.select(selected)
         self.table.resizeColumnsToContents()
         self.table.horizontalHeader().setStretchLastSection(True)
@@ -945,7 +1003,7 @@ class RegionManager(QDialog):
     def update_actions(self):
         n = len(self.selected())
         self.run.setText(f"生成勾选区（{n}）")
-        for b in (self.run, self.apply, self.reset):
+        for b in (self.run, self.update_selected, self.apply, self.reset):
             b.setEnabled(bool(n))
 
     def configure(self, reset):
@@ -969,6 +1027,6 @@ class RegionManager(QDialog):
                 view.fitInView(view.regions[index].boundingRect(), Qt.KeepAspectRatio)
                 view.scale(.85, .85)
 
-    def submit(self, ids):
+    def submit(self, ids, changed_only=False):
         self.accept()
-        self.w.start(selected=ids)
+        self.w.start(selected=ids, changed_only=changed_only)

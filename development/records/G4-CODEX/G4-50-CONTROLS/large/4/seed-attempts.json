@@ -1,0 +1,29 @@
+[
+  {
+    "seed": 43,
+    "pass": false,
+    "report": "failed-seeds/43-report.json"
+  },
+  {
+    "seed": 44,
+    "pass": false,
+    "report": "failed-seeds/44-report.json"
+  },
+  {
+    "seed": 42,
+    "pass": false,
+    "report": "failed-seeds/42-report.json"
+  },
+  {
+    "seed": 45,
+    "pass": false,
+    "error": "ValueError",
+    "detail": "Source curve gap",
+    "trace": "\", style, candidate, plan[\"piece_count\"],\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\stone_limit_worker.py\", line 311, in run\n    return _generate_with_limits(\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\stone_limit_worker.py\", line 520, in _generate_with_limits\n    report = curve_trial.generate(src, style, seed, count, net, out)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\development\\records\\G0-LIVE-REGION\\curve_trial.py\", line 232, in generate\n    walls,_=project(pts,curves,refs,origin)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\development\\records\\G0-LIVE-REGION\\curve_trial.py\", line 56, in project\n    if np.linalg.norm(point-match)>JOIN:raise ValueError('Source curve gap')\n                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: Source curve gap\n"
+  },
+  {
+    "seed": 41,
+    "pass": false,
+    "report": "failed-seeds/41-report.json"
+  }
+]

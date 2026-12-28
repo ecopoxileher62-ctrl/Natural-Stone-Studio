@@ -1,0 +1,200 @@
+{
+  "junctions": {
+    "four": [],
+    "near": [],
+    "intersections": [],
+    "minimum_spacing": 0.46261674283913296,
+    "ok": true
+  },
+  "wall_drift_mm": 0.0,
+  "area_error_mm2": 0.0,
+  "overlap_mm2": 1.0244548320770264e-08,
+  "violations": [],
+  "grade_area": {
+    "Grade.P": 0.38081251338686695,
+    "Grade.M": 0.5119439816910044,
+    "Grade.S": 0.107243504922128
+  },
+  "local_pass": true,
+  "requested_stone_limits": {
+    "faces": [
+      {
+        "face_index": 0,
+        "area_mm2": 641069.2803127988,
+        "effective_width_mm": 515.430592062247,
+        "aspect_ratio": 2.4130403461688243,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 1,
+        "area_mm2": 371659.3142571667,
+        "effective_width_mm": 412.8084821295391,
+        "aspect_ratio": 2.1809604828713893,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 2,
+        "area_mm2": 450639.4879097639,
+        "effective_width_mm": 466.64552337662684,
+        "aspect_ratio": 2.0694504718320235,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 3,
+        "area_mm2": 393251.06698503805,
+        "effective_width_mm": 453.9595730936329,
+        "aspect_ratio": 1.9082512335210098,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 4,
+        "area_mm2": 387649.10043825145,
+        "effective_width_mm": 415.857987021334,
+        "aspect_ratio": 2.2415513202394495,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 5,
+        "area_mm2": 129406.78576972995,
+        "effective_width_mm": 284.9540296452361,
+        "aspect_ratio": 1.5937031993799147,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 6,
+        "area_mm2": 650554.7680187441,
+        "effective_width_mm": 521.6218576024706,
+        "aspect_ratio": 2.3909599495218408,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 7,
+        "area_mm2": 1284302.130890821,
+        "effective_width_mm": 717.4325657616887,
+        "aspect_ratio": 2.4951980967654372,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 8,
+        "area_mm2": 339474.3228237615,
+        "effective_width_mm": 433.55245561312915,
+        "aspect_ratio": 1.806024468297805,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 9,
+        "area_mm2": 293317.60997033975,
+        "effective_width_mm": 341.3094662585374,
+        "aspect_ratio": 2.5179173493203404,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 10,
+        "area_mm2": 532660.4255760123,
+        "effective_width_mm": 606.2977470595038,
+        "aspect_ratio": 1.4490338231972673,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 11,
+        "area_mm2": 387411.50507861574,
+        "effective_width_mm": 404.1405224777166,
+        "aspect_ratio": 2.3719619433957932,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 12,
+        "area_mm2": 256545.03201189503,
+        "effective_width_mm": 403.3699964348799,
+        "aspect_ratio": 1.576726716201473,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 13,
+        "area_mm2": 646348.915355954,
+        "effective_width_mm": 596.5707197559072,
+        "aspect_ratio": 1.8161142094877645,
+        "fits_requested_net": true,
+        "violations": []
+      }
+    ],
+    "violations": [],
+    "maximum_area_mm2": 1284302.130890821,
+    "minimum_effective_width_mm": 284.9540296452361,
+    "maximum_aspect_ratio": 2.5179173493203404
+  },
+  "grade_distribution": {
+    "area_share": {
+      "P": 0.38081251338686695,
+      "M": 0.5119439816910044,
+      "S": 0.107243504922128
+    },
+    "outside": [],
+    "complete": true,
+    "passed": true,
+    "target_area_share": {
+      "P": 0.3536,
+      "M": 0.4971,
+      "S": 0.1493
+    },
+    "area_share_delta": {
+      "P": 0.02721251338686692,
+      "M": 0.014843981691004426,
+      "S": -0.042056495077871986
+    }
+  },
+  "native_entities": 1,
+  "native_unchanged": true,
+  "contacts": 17,
+  "max_contact_mm": 0.0,
+  "chord_limit_mm": 0.01,
+  "cad_faces": 14,
+  "cad_delta_mm2": 0.0,
+  "cad_fragments": 0,
+  "seconds": 2.719000000040978,
+  "diagnostic_only": true,
+  "production_released": false,
+  "requested_seed": 43,
+  "effective_seed": 41,
+  "seed_attempts": [
+    {
+      "seed": 43,
+      "pass": false,
+      "report": "failed-seeds/43-report.json"
+    },
+    {
+      "seed": 44,
+      "pass": false,
+      "error": "ValueError",
+      "detail": "Folded shared graph after clearance solve",
+      "trace": " ^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\stone_limit_worker.py\", line 520, in _generate_with_limits\n    report = curve_trial.generate(src, style, seed, count, net, out)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\development\\records\\G0-LIVE-REGION\\curve_trial.py\", line 181, in generate\n    pts=optimize(pts,adj,w,h,n,unit,areas/unit**2,ALIGNED,net,domain)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\stone_limit_worker.py\", line 375, in optimize\n    return original_optimize(pts, adj, w, h, n, unit, target, clearance, net, domain)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\reference_partition.py\", line 408, in optimize\n    raise ValueError(\"Folded shared graph after clearance solve\")\nValueError: Folded shared graph after clearance solve\n"
+    },
+    {
+      "seed": 42,
+      "pass": false,
+      "report": "failed-seeds/42-report.json"
+    },
+    {
+      "seed": 45,
+      "pass": false,
+      "report": "failed-seeds/45-report.json"
+    },
+    {
+      "seed": 41,
+      "pass": true
+    }
+  ]
+}

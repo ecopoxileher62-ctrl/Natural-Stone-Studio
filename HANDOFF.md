@@ -1,3 +1,5 @@
+2026-12-28T18:40:22.5821217+08:00 Codex / Codex Desktop Windows / G4-50-CONTROLS-20261228 · PR #103 codex/g4-visual-1224 · 参数联动与跨项目原图方案。南京25区调缝及还原、DXF回读通过，23区未动。4区偏大失败、自定义三档面积未过，8区组合方案生成16块。下一步跨风格方案稳定性，暂停局部调参、性能和G5。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-50-CONTROLS/README.md)。
+
 2026-12-28T16:09:25.3656466+08:00 Codex / Codex Desktop Windows / G4-49-WORKBENCH-20261228 · PR #103 codex/g4-visual-1224 · G4-49 区域管理、批量生成、补空白、独立设置和版本命名恢复。双区生成重开、取消与南京既有25区重开、DXF回读通过。南京full有654处偏差，1区面积未过。下步南京多区不同接缝方案联调。暂停局部调参、性能和G5。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-49-WORKBENCH/README.md)。
 
 2026-12-28T15:57:52.0671008+08:00 Codex / Codex Desktop Windows / G4-48-NJ-20261228 · PR #103 codex/g4-visual-1224 · 南京全图新算 24/25 区面积通过，第25区小板最大连通组 14→7，重生为6。大板仍不足。未选24区不变，两份DXF围合差0，偏差652/656，未放行施工。下步复核宽段中板跨档空间。性能及G5暂停。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-48-NJ/README.md)。
