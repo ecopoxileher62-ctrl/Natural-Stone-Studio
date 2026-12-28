@@ -170,7 +170,10 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, 
             raise InterruptedError("已取消生成，原有版本保留。")
         notify(f"正在生成区域 {index} / {len(regions)}")
         folder = output / str(index)
-        folder.mkdir(parents=True)
+        try:
+            folder.mkdir(parents=True)
+        except OSError as exc:
+            raise ValueError(f"区域 {index} 无法创建工作目录，请检查项目目录或另存项目后重试。") from exc
         source = build_region_native_view(raw, region["entity_handles"])
         (folder / "source.dxf").write_bytes(source)
         config = settings.get(str(index), settings["all"])
@@ -286,7 +289,10 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, 
                     continue
                 if action == "调缝":
                     notify(f"区域 {index} 保留排板，重新计算净板")
-                    by_id[index] = reapply_joints(by_id[index], config)
+                    try:
+                        by_id[index] = reapply_joints(by_id[index], config)
+                    except ValueError as exc:
+                        raise ValueError(f"区域 {index} 调缝失败。{exc}") from exc
                     modified = True
                     continue
             by_id[index] = compute(index, regions[index-1])
@@ -486,10 +492,11 @@ def export_plan(raw, layouts, target):
         path = Path(temp) / "plan.dxf"
         original.saveas(path)
         check = ezdxf.readfile(path)
-        warnings.extend(_audit_export(check, boundary, regions, layouts, curved))
+        details = []
+        warnings.extend(_audit_export(check, boundary, regions, layouts, curved, details))
         os.replace(path, target)
         return {"faces": len(faces), "seams": len(seams), "deviations": deviations,
-                "curved_boundary": curved, "warnings": warnings}
+                "curved_boundary": curved, "warnings": warnings, "regions": details}
 
 
 def _readback_domain(entities, layout, region):
@@ -547,7 +554,7 @@ def _readback_domain(entities, layout, region):
     return translate(outer,*origin)
 
 
-def _audit_export(check, boundary, regions, layouts, curved):
+def _audit_export(check, boundary, regions, layouts, curved, details=None):
     """Every exported region must close on the decoded source geometry."""
     from shapely import STRtree
     if check.units != 4:
@@ -584,10 +591,13 @@ def _audit_export(check, boundary, regions, layouts, curved):
     from paving_controls import audit_joints
     notes = []
     index = 0
+    offset = 0
     for position, region in enumerate(regions):
         audit_joints(layouts[position])
         faces_here = layouts[position]["faces"]
-        seams_here = layouts[position]["seams"]
+        count = len(layouts[position]["seams"])
+        seams_here = [list(e.get_points("xy")) for e in joints[offset:offset+count]]
+        offset += count
         handles = set(region["entity_handles"])
         entities = [e for e in boundary_entities if e.dxf.handle in handles]
         domain = _readback_domain(entities,layouts[position],region)
@@ -605,10 +615,16 @@ def _audit_export(check, boundary, regions, layouts, curved):
             raise ValueError(f"区域 {position+1} 存在重线、断线或未闭合区域")
         if len(cells) != len(faces_here):
             raise ValueError("填充区域数量与石材块数不一致")
-        if domain.symmetric_difference(covered).area > 1e-5:
+        error = domain.symmetric_difference(covered).area
+        cell_error = domain.symmetric_difference(unary_union(cells)).area
+        if error > 1e-5 or cell_error > 1e-5:
             raise ValueError("填充区域与原边界不一致")
         if abs(sum(piece.area for piece in stones)-covered.area) > 1e-5:
             raise ValueError("石材块之间存在重叠")
+        if details is not None:
+            details.append(dict(region=position+1, cells=len(cells), seams=count,
+                                holes=len(domain.interiors), closure_error_mm2=cell_error,
+                                coverage_error_mm2=error))
         cell_index = STRtree(cells)
         for piece in stones:
             matches = cell_index.query(piece.representative_point(), predicate="within")

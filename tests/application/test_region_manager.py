@@ -50,3 +50,22 @@ class Regions(unittest.TestCase):
         with self.assertRaises(InterruptedError):
             planar.generate(*args, region_ids=(1, 2), cancelled=lambda: True)
         self.assertEqual(w.layouts, [])
+
+    def test_named_assignments_and_retry_selection(self):
+        w = self.w
+        w.project.workspace["presets"] = {
+            "shared": dict(style="C",size=[1800,1200]),
+            "drawing": w.snapshot_preset(full=True),
+        }
+        w.project.workspace["pending_batch"] = dict(base=None, ids=[2], changed_only=True)
+        d = RegionManager(w)
+        self.assertEqual(d.presets.count(), 1)
+        self.assertEqual(d.selected(), (2,))
+        d.assign.click()
+        self.assertEqual(w.settings()["2"]["style"], "C")
+        self.assertNotIn("1", w.settings())
+        d.select((1,2))
+        d.assign.click()
+        self.assertIsNot(w.settings()["1"], w.settings()["2"])
+        w.project.workspace["pending_batch"]["base"] = "other"
+        self.assertEqual(RegionManager(w).selected(), (1,2))

@@ -31,7 +31,7 @@ class Job(QThread):
             layouts = planar.generate(*self.args, self.status.emit, self.isInterruptionRequested, **self.options)
             self.ready.emit(layouts)
         except Exception as exc:
-            self.status.emit(str(exc))
+            self.status.emit(f"{exc} 本次生成未提交，可在区域管理中恢复选择。")
 
 
 class Canvas(QGraphicsView):
@@ -511,7 +511,7 @@ class Workbench(QMainWindow):
             self.prepare_cad(raw)
             config = self.settings()["all"]
             self.attach("cad", path.name, raw, lambda ws, key: ws.update(
-                cad=key, confirmed_mm=True, versions=[], version_names={}, active_version=None, compare_version=None, settings={"all": config}))
+                cad=key, confirmed_mm=True, pending_batch=None, versions=[], version_names={}, active_version=None, compare_version=None, settings={"all": config}))
             self.status.setText(f"{path.name}   ·   按毫米导入，原始边界已锁定")
         except Exception as exc:
             self.status.setText(f"导入失败。{exc}")
@@ -770,6 +770,16 @@ class Workbench(QMainWindow):
         except ValueError as exc:
             self.status.setText(str(exc))
             return
+        if changed_only:
+            existing = {v["request"]["region"]: v for v in self.layouts}
+            if all(planar.parameter_change(c, existing.get(i)) == "未改"
+                   for i, c in zip(ids, active)):
+                self.status.setText("勾选区参数与主版相同，无需重新生成。")
+                return
+        # Persist the selection before launching the worker. A failed or
+        # interrupted batch never publishes partial geometry.
+        self.project.workspace["pending_batch"] = dict(
+            base=self.history.currentData(), ids=list(ids), changed_only=changed_only)
         if not self.persist():
             return
         out = self.path.parent / "runs" / uuid4().hex
@@ -805,7 +815,7 @@ class Workbench(QMainWindow):
 
         def commit(ws, key):
             ws.setdefault("versions", []).append(key)
-            ws.update(active_version=key, compare_version=None)
+            ws.update(active_version=key, compare_version=None, pending_batch=None)
             ws["next_seed"] = (self.run_seed if self.busy() else layouts[0]["request"]["seed"]) + 1
 
         self.attach("layout", "铺装版本", json.dumps(layouts).encode(), commit)
@@ -930,7 +940,7 @@ class Workbench(QMainWindow):
                 report = planar.export_plan(self.raw, self.layouts, Path(name))
                 notes = list(report.get("warnings") or [])
                 note = ("　".join(notes[:3]) + ("　……" if len(notes) > 3 else "")) if notes else ""
-                self.status.setText("已导出当前版本，图层、编号与围合回读通过。"
+                self.status.setText(f"已导出主版 {len(self.layouts)} 区，共 {report['faces']} 块，图层、编号与围合回读通过。"
                                     + (note + "　" if note else "") + "仅供设计试用。")
             except Exception as exc:
                 self.status.setText(f"导出失败：{exc}")
@@ -956,6 +966,19 @@ class RegionManager(QDialog):
         row(box, button("全选", lambda: self.select(self.ids)),
             button("仅选未生成", lambda: self.select(self.missing)),
             button("清空选择", lambda: self.select(())))
+        self.presets = QComboBox()
+        for name, config in sorted(workbench.project.workspace.get("presets", {}).items()):
+            if "settings" not in config:
+                self.presets.addItem(name)
+        self.assign = button("套用到勾选区", self.assign_preset)
+        self.assign.setToolTip("使用项目方案库中的单套方案，保留其他区域的独立设置")
+        self.summary = QLabel()
+        if self.presets.count():
+            row(box, QLabel("项目单套方案"), self.presets, self.assign)
+        else:
+            self.presets.hide()
+            self.assign.hide()
+        box.addWidget(self.summary)
         labels = ["区域", "面积 m²", "孔洞", "参数", "意向", "荒料 mm", "接缝 mm", "尺度", "分布", "保持", "主版大/中/小 %", "主版板数", "分缝偏差", "待应用"]
         self.table = QTableWidget(len(self.ids), len(labels))
         self.table.setHorizontalHeaderLabels(labels)
@@ -974,7 +997,12 @@ class RegionManager(QDialog):
         self.fill.setEnabled(bool(self.missing))
         row(box, self.apply, self.reset, self.update_selected, self.run, self.fill, button("关闭", self.reject))
         self.table.itemChanged.connect(self.update_actions)
-        self.refresh((current,) if current else self.missing or self.ids)
+        pending = workbench.project.workspace.get("pending_batch") or {}
+        retry = pending.get("ids") if pending.get("base") == workbench.history.currentData() else None
+        self.refresh(retry or ((current,) if current else self.missing or self.ids))
+        if retry:
+            mode = "应用勾选区变化" if pending.get("changed_only") else "生成勾选区"
+            self.summary.setText(f"上次未完成，已恢复选择。检查参数后点击「{mode}」。")
 
     def refresh(self, selected):
         settings = self.w.settings()
@@ -1020,14 +1048,29 @@ class RegionManager(QDialog):
         return tuple(i for i in self.ids if self.table.item(i-1, 0).checkState() == Qt.Checked)
 
     def update_actions(self):
-        n = len(self.selected())
+        ids = self.selected()
+        n = len(ids)
+        actions = [self.table.item(i-1, self.table.columnCount()-1).text() for i in ids]
+        self.summary.setText("勾选区  ·  " + "    ".join(
+            f"{key} {actions.count(key)}" for key in ("未生成", "重排", "调缝", "未改", "参数无效")))
+        self.assign.setEnabled(bool(n and self.presets.count()))
         self.run.setText(f"生成勾选区（{n}）")
         for b in (self.run, self.update_selected, self.apply, self.reset):
             b.setEnabled(bool(n))
 
-    def configure(self, reset):
+    def assign_preset(self):
+        name = self.presets.currentText()
+        try:
+            config = self.w.apply_config(self.w.project.workspace["presets"][name])
+        except (KeyError, TypeError, ValueError) as exc:
+            self.summary.setText(f"方案无效。{exc}")
+            return
+        self.configure(False, config)
+
+    def configure(self, reset, config=None):
         settings = deepcopy(self.w.settings())
-        config = settings.get(str(self.w.region.currentIndex()), settings["all"])
+        if config is None:
+            config = settings.get(str(self.w.region.currentIndex()), settings["all"])
         ids = self.selected()
         for i in ids:
             if reset:
