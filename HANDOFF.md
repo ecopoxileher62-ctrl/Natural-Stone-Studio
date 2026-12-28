@@ -1,3 +1,5 @@
+2026-12-28T21:58:14.1360598+08:00 Codex / Codex Desktop Windows / G4-58-PREFLIGHT-2 · PR #103 codex/g4-visual-1224 · Windows 11 → Windows Server 2022 独立构建与迁移、局部重生成及 DXF 回读完成。未选区哈希不变。重生成区跨机坐标非逐点一致，最大位移约 0.0001493 mm。24 处分缝偏差和 1 区比例未达标。下一步复核跨平台数值一致性和普通用户桌面安装路径，暂不发布，性能及 G5 暂停。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-58-PREFLIGHT/README.md)。
+
 2026-12-28T21:32:24.6578633+08:00 Codex / Codex Desktop Windows / G4-57-TRIAL-20261228 · PR #103 codex/g4-visual-1224 · 独立包启动自测、混合图纸同层点选排除及项目重开。60 测试及 6 子测试通过，12㎡ DXF 围合覆盖误差为零，7 处分缝偏差保留。下一步在第二台干净 Windows 上验证启动和迁移，不发布，性能及 G5 暂停。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-57-TRIAL/README.md)。
 
 2026-12-28T21:22:38.7482367+08:00 Codex / Codex Desktop Windows / G4-56-TRANSFER-20261228 · PR #103 codex/g4-visual-1224 · 迁移副本与项目引用校验、CAD断口分叉和自交定位、换图隔离和导出待生成提示。三份项目独立进程打开，2份已有布局DXF回读。下一步独立安装环境与跨用户验证，性能与G5暂停。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-56-TRANSFER/README.md)。
