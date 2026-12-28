@@ -270,7 +270,8 @@ class Workbench(QMainWindow):
             self.widths.append(spin)
         self.mutations.extend(self.widths)
         row(left, QLabel("缝宽 mm"), self.joint, *self.widths)
-        row(left, button("保存方案", self.save_preset), button("加载方案", self.load_preset))
+        row(left, button("项目方案库", self.preset_library), button("导出方案", self.save_preset),
+            button("导入方案", self.load_preset))
         self.mutations.extend(panel.findChildren(QPushButton))
         self.mutations.extend([self.region, *self.cards.values(), *self.sizes])
         left.addStretch()
@@ -583,19 +584,30 @@ class Workbench(QMainWindow):
             except Exception as exc:
                 self.status.setText(f"打开失败。{exc}")
 
+    def cad_digest(self):
+        # The calculation view may regenerate DXF metadata on every open.
+        return sha256(self.assets[self.project.workspace["cad"]]).hexdigest()
+
+    def snapshot_preset(self, *, full=False):
+        index = self.region.currentIndex()
+        settings = self.settings()
+        if full or (not index and len(settings) > 1):
+            return dict(format="regions-v2", cad=self.cad_digest(),
+                        settings={k: self.apply_config(v) for k, v in settings.items()})
+        return self.apply_config(settings.get(str(index), settings["all"]))
+
+    def preset_library(self):
+        if not self.busy():
+            dialog = PresetLibrary(self)
+            dialog.exec()
+            dialog.deleteLater()
+
     def save_preset(self):
         name = QFileDialog.getSaveFileName(self, "保存参数方案", "铺装.json", "方案 (*.json)")[0]
         if name:
             try:
-                index = self.region.currentIndex()
-                settings = self.settings()
-                if not index and len(settings) > 1:
-                    data = dict(format="regions-v1", cad=sha256(self.raw).hexdigest(),
-                                settings={k: self.apply_config(v) for k, v in settings.items()})
-                    label = "已保存全部区域方案，仅适用于同一图纸。"
-                else:
-                    data = self.apply_config(settings.get(str(index), settings["all"]))
-                    label = "已保存单套参数，可在其他图纸使用。"
+                data = self.snapshot_preset()
+                label = "已保存全图分区方案，仅适用于同一图纸。" if "settings" in data else "已保存单套参数，可在其他图纸使用。"
                 configs = data["settings"].values() if "settings" in data else [data]
                 required = {c["custom_sha"] for c in configs if c.get("custom_sha")}
                 if required:
@@ -644,6 +656,45 @@ class Workbench(QMainWindow):
         self.sync()
         self.status.setText(f"已套用{self.history.currentText()}的各区域参数。再生成将使用新种子，可撤销。")
 
+    def install_preset(self, data):
+        index = self.region.currentIndex()
+        supplied = {}
+        for digest, entry in data.get("references", {}).items():
+            raw = base64.b64decode(entry["image"], validate=True)
+            if sha256(raw).hexdigest() != digest or not QPixmap().loadFromData(raw):
+                raise ValueError("方案原图损坏或摘要不匹配")
+            if self.library.findData(digest) < 0:
+                supplied[digest] = (Path(entry["name"]).name, raw)
+        if "format" in data and data["format"] not in ("regions-v1", "regions-v2"):
+            raise ValueError("无法识别方案版本")
+        if data.get("format") in ("regions-v1", "regions-v2"):
+            if index or not self.raw:
+                raise ValueError("请在原图纸选择「全部区域共用设置」后加载分区方案")
+            expected = self.cad_digest() if data["format"] == "regions-v2" else sha256(self.raw).hexdigest()
+            if data["cad"] != expected:
+                raise ValueError("图纸摘要不匹配，请在原项目中重新导出分区方案")
+            settings = {k: self.apply_config(v, supplied) for k, v in data["settings"].items()}
+            valid = {"all"} | {str(i+1) for i in range(len(self.boundaries))}
+            if "all" not in settings or not settings.keys() <= valid:
+                raise ValueError("区域编号无效")
+        else:
+            settings = deepcopy(self.settings())
+            settings[str(index) if index else "all"] = self.apply_config(data, supplied)
+        def load(project):
+            for digest in {c.get("custom_sha") for c in settings.values()} & supplied.keys():
+                filename, raw = supplied[digest]
+                key = new_id("FILE")
+                self.assets[key] = raw
+                project.source_assets[key] = SourceAsset(
+                    key, "reference", filename, digest, len(raw), f"model/{key}.bin")
+            project.workspace.update(settings=settings)
+        self.change("加载方案", load)
+        if supplied:
+            self.refresh()
+            self.region.setCurrentIndex(index)
+        self.sync()
+        self.status.setText(f"已加载方案 · {self.region.currentText()}，生成后生效。")
+
     def load_preset(self):
         if self.busy():
             return
@@ -651,39 +702,7 @@ class Workbench(QMainWindow):
         if name:
             try:
                 data = json.loads(Path(name).read_bytes())
-                index = self.region.currentIndex()
-                supplied = {}
-                for digest, entry in data.get("references", {}).items():
-                    raw = base64.b64decode(entry["image"], validate=True)
-                    if sha256(raw).hexdigest() != digest or not QPixmap().loadFromData(raw):
-                        raise ValueError("方案原图损坏或摘要不匹配")
-                    if self.library.findData(digest) < 0:
-                        supplied[digest] = (Path(entry["name"]).name, raw)
-                if data.get("format") == "regions-v1":
-                    if index or not self.raw or data["cad"] != sha256(self.raw).hexdigest():
-                        self.status.setText("多区域方案须在原图纸选择「全部区域共用设置」后加载。")
-                        return
-                    settings = {k: self.apply_config(v, supplied) for k, v in data["settings"].items()}
-                    valid = {"all"} | {str(i+1) for i in range(len(self.boundaries))}
-                    if "all" not in settings or not settings.keys() <= valid:
-                        raise ValueError("区域编号无效")
-                else:
-                    settings = deepcopy(self.settings())
-                    settings[str(index) if index else "all"] = self.apply_config(data, supplied)
-                def load(project):
-                    for digest in {c.get("custom_sha") for c in settings.values()} & supplied.keys():
-                        filename, raw = supplied[digest]
-                        key = new_id("FILE")
-                        self.assets[key] = raw
-                        project.source_assets[key] = SourceAsset(
-                            key, "reference", filename, digest, len(raw), f"model/{key}.bin")
-                    project.workspace.update(settings=settings)
-                self.change("加载方案", load)
-                if supplied:
-                    self.refresh()
-                    self.region.setCurrentIndex(index)
-                self.sync()
-                self.status.setText(f"已加载方案 · {self.region.currentText()}，生成后生效。")
+                self.install_preset(data)
             except Exception as exc:
                 self.status.setText(f"方案无效。{exc}")
 
@@ -1030,3 +1049,110 @@ class RegionManager(QDialog):
     def submit(self, ids, changed_only=False):
         self.accept()
         self.w.start(selected=ids, changed_only=changed_only)
+
+
+class PresetLibrary(QDialog):
+    def __init__(self, workbench):
+        super().__init__(workbench)
+        self.w = workbench
+        self.setWindowTitle("项目方案库")
+        self.resize(590, 260)
+        box = QVBoxLayout(self)
+        box.addWidget(QLabel("当前 · " + workbench.region.currentText() +
+                             "    切换只更新参数，生成后才改变铺装。"))
+        self.names = QComboBox()
+        self.names.currentIndexChanged.connect(self.describe)
+        box.addWidget(self.names)
+        self.details = QLabel()
+        self.details.setWordWrap(True)
+        self.preview = QLabel()
+        self.preview.setFixedSize(106, 86)
+        self.preview.setAlignment(Qt.AlignCenter)
+        row(box, self.preview, self.details)
+        self.message = QLabel()
+        box.addWidget(self.message)
+        self.rename = button("重命名", lambda: self.save(True))
+        self.remove = button("删除", self.delete)
+        self.use = button("切换到方案", self.activate)
+        row(box, button("另存当前参数", lambda: self.save(False)), self.rename,
+            self.remove, self.use, button("关闭", self.reject))
+        self.reload()
+
+    def presets(self):
+        return self.w.project.workspace.get("presets", {})
+
+    def reload(self, name=""):
+        self.names.blockSignals(True)
+        self.names.clear()
+        self.names.addItems(sorted(self.presets()))
+        if name:
+            self.names.setCurrentText(name)
+        self.names.blockSignals(False)
+        self.describe()
+
+    def describe(self):
+        self.message.clear()
+        self.preview.clear()
+        data = self.presets().get(self.names.currentText())
+        for b in (self.rename, self.remove, self.use):
+            b.setEnabled(bool(data))
+        if not data:
+            self.details.setText("暂无方案。另存当前参数后，可随项目一起保存和重新打开。")
+            return
+        if "settings" in data:
+            scope = f"全图 · 替换全部设置，含 {len(data['settings'])-1} 个独立区域"
+            data = data["settings"]["all"]
+        else:
+            scope = "单套 · 应用到当前区域，其他独立区域不变"
+        def label(combo, key, default):
+            return combo.itemText(combo.findData(data.get(key, default)))
+        style = data["style"]
+        if data.get("custom_sha"):
+            style += " · " + label(self.w.library, "custom_sha", "")
+            icon = self.w.library.itemIcon(self.w.library.findData(data["custom_sha"]))
+        else:
+            icon = self.w.cards[style].icon()
+        self.preview.setPixmap(icon.pixmap(104, 84))
+        width = f"{data['joint_mm']:g}"
+        if data["joint_mode"] == "variable":
+            width += f"–{data['joint_max_mm']:g}"
+        self.details.setText(scope + "\n" + "  ·  ".join([
+            style, "%g × %g mm" % tuple(data["size"]),
+            label(self.w.stone_scale, "stone_scale", "standard"),
+            label(self.w.area_mix, "area_mix", "reference"),
+            label(self.w.placement, "placement", "reference"),
+            label(self.w.fidelity, "fidelity", "balanced"),
+            label(self.w.joint, "joint_mode", "tight") + (" " + width + " mm" if data["joint_mm"] else "")]))
+
+    def save(self, rename):
+        old = self.names.currentText()
+        name, ok = QInputDialog.getText(self, "项目方案", "名称（最多 30 字）", text=old if rename else "")
+        name = name.strip()
+        if not ok or (rename and name == old):
+            return
+        bank = deepcopy(self.presets())
+        if not name or len(name) > 30 or name in bank:
+            self.message.setText("请输入不重复的名称，最多 30 字。")
+            return
+        try:
+            bank[name] = bank.pop(old) if rename else self.w.snapshot_preset(
+                full=bool(self.w.raw and not self.w.region.currentIndex()))
+        except ValueError as exc:
+            self.message.setText(str(exc))
+            return
+        self.w.change("项目方案命名", lambda p: p.workspace.update(presets=bank))
+        self.reload(name)
+
+    def delete(self):
+        name = self.names.currentText()
+        if QMessageBox.question(self, "删除项目方案", f"删除「{name}」？已有铺装版本将保留。") == QMessageBox.Yes:
+            self.w.change("删除项目方案", lambda p: p.workspace["presets"].pop(name))
+            self.reload()
+
+    def activate(self):
+        try:
+            self.w.install_preset(self.presets()[self.names.currentText()])
+        except (KeyError, TypeError, ValueError) as exc:
+            self.message.setText(str(exc))
+            return
+        self.accept()

@@ -1,3 +1,5 @@
+2026-12-28T19:09:50.9753543+08:00 Codex / Codex Desktop Windows / G4-51-SWITCH-20261228 · PR #103 codex/g4-visual-1224 · 项目方案库与多区原图摘要修复。南京25区切换不改布局，第8区五风格25组合生成24，面积通过21，B标准穿插失败。下一步跨区域方案批量生成及导出回读。暂停局部调参、性能和G5。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-51-SWITCH/README.md)。
+
 2026-12-28T18:40:22.5821217+08:00 Codex / Codex Desktop Windows / G4-50-CONTROLS-20261228 · PR #103 codex/g4-visual-1224 · 参数联动与跨项目原图方案。南京25区调缝及还原、DXF回读通过，23区未动。4区偏大失败、自定义三档面积未过，8区组合方案生成16块。下一步跨风格方案稳定性，暂停局部调参、性能和G5。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-50-CONTROLS/README.md)。
 
 2026-12-28T16:09:25.3656466+08:00 Codex / Codex Desktop Windows / G4-49-WORKBENCH-20261228 · PR #103 codex/g4-visual-1224 · G4-49 区域管理、批量生成、补空白、独立设置和版本命名恢复。双区生成重开、取消与南京既有25区重开、DXF回读通过。南京full有654处偏差，1区面积未过。下步南京多区不同接缝方案联调。暂停局部调参、性能和G5。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-49-WORKBENCH/README.md)。
