@@ -297,6 +297,9 @@ class Workbench(QMainWindow):
             view.picked.connect(self.pick_region)
         self.reuse = button("套用主版参数", self.reuse_version)
         self.reuse.setToolTip("恢复主版所有区域的生成设置，保留历史版本及下一次生成种子")
+        self.rollback = button("恢复此版", self.restore_version)
+        self.rollback.setToolTip("复制所选历史铺装及实际参数为新版本，保留后续版本，不重新生成")
+        self.mutations.append(self.rollback)
         self.rename = button("命名版本", self.rename_version)
         self.mutations.extend([self.reuse, self.history, self.library, self.rename, self.compare])
         row(area, *self.layers, self.history, self.compare, self.reuse, button("适应窗口", self.fit_views))
@@ -311,7 +314,7 @@ class Workbench(QMainWindow):
         self._view_keys = None
         self.result = QLabel()
         self.result.setWordWrap(True)
-        row(area, self.result, self.rename)
+        row(area, self.result, self.rename, self.rollback)
         self.status = QLabel()
         self.status.setWordWrap(True)
         base.addWidget(self.status)
@@ -511,7 +514,7 @@ class Workbench(QMainWindow):
             self.prepare_cad(raw)
             config = self.settings()["all"]
             self.attach("cad", path.name, raw, lambda ws, key: ws.update(
-                cad=key, confirmed_mm=True, pending_batch=None, versions=[], version_names={}, active_version=None, compare_version=None, settings={"all": config}))
+                cad=key, confirmed_mm=True, pending_batch=None, versions=[], version_names={}, version_scopes={}, active_version=None, compare_version=None, settings={"all": config}))
             self.status.setText(f"{path.name}   ·   按毫米导入，原始边界已锁定")
         except Exception as exc:
             self.status.setText(f"导入失败。{exc}")
@@ -717,6 +720,46 @@ class Workbench(QMainWindow):
                                       compare_version=self.compare.currentData())
         self.schedule_save()
 
+    def restore_version(self):
+        index = self.history.currentIndex()
+        if self.busy() or not 0 < index < self.history.count()-1 or not self.layouts:
+            return
+        try:
+            configs = {str(row["request"]["region"]): self.apply_config(row["request"])
+                       for row in self.layouts}
+            valid = {str(i+1) for i in range(len(self.boundaries))}
+            if len(configs) != len(self.layouts) or not configs.keys() <= valid:
+                raise ValueError("历史版本区域不匹配")
+            settings = deepcopy(self.settings())
+            scope = self.project.workspace.get("version_scopes", {}).get(self.history.currentData())
+            independent = set()
+            if scope:
+                settings["all"] = self.apply_config(scope["common"])
+                independent = set(scope["independent"])
+            elif configs.keys() == valid:
+                # Older projects kept only the actual per-region requests.
+                settings = {"all": configs["1"]}
+            for region, config in configs.items():
+                if region in independent or config != settings["all"]:
+                    settings[region] = config
+                else:
+                    settings.pop(region, None)
+        except (ValueError, KeyError, TypeError) as exc:
+            self.status.setText(f"恢复失败。{exc}")
+            return
+        source = self.history.currentData()
+        latest = self.history.itemData(self.history.count()-1)
+        label = f"版本 {self.history.count()} · 恢复自 {index}"
+        def commit(ws, key):
+            ws["versions"].append(key)
+            ws.setdefault("version_names", {})[key] = label
+            self.record_scope(ws, key, settings)
+            ws.update(active_version=key, compare_version=latest, settings=settings, pending_batch=None)
+        current = self.region.currentIndex()
+        self.attach("layout", label, self.assets[source], commit)
+        self.region.setCurrentIndex(current)
+        self.status.setText("已恢复铺装和实际参数，右侧为恢复前的最新版。历史保留，可撤销。")
+
     def rename_version(self):
         key = self.history.currentData()
         if not key or self.busy():
@@ -809,12 +852,21 @@ class Workbench(QMainWindow):
         self.generate.setEnabled(True)
         self.draw()
 
+    @staticmethod
+    def record_scope(ws, key, settings):
+        # Preserve explicitly independent settings even when their current
+        # values match the common ones. The layout itself owns actual values.
+        ws.setdefault("version_scopes", {})[key] = dict(
+            common=deepcopy(settings["all"]), independent=sorted(set(settings)-{"all"}))
+
     def accept_layout(self, layouts):
         if self.busy() and self.cancelled:
             return
 
         def commit(ws, key):
             ws.setdefault("versions", []).append(key)
+            if self.busy():
+                self.record_scope(ws, key, self.settings())
             ws.update(active_version=key, compare_version=None, pending_batch=None)
             ws["next_seed"] = (self.run_seed if self.busy() else layouts[0]["request"]["seed"]) + 1
 
@@ -861,6 +913,7 @@ class Workbench(QMainWindow):
             self.compare.setCurrentIndex(0)
             self.compare.blockSignals(False)
             other = None
+        self.rollback.setEnabled(bool(key) and self.history.currentIndex() < self.history.count()-1 and not self.busy())
         self.rename.setEnabled(bool(key) and not self.busy())
         self.manage.setEnabled(bool(self.boundaries) and not self.busy())
         self.compare.setEnabled(bool(key) and self.history.count() > 2 and not self.busy())
@@ -1117,9 +1170,78 @@ class PresetLibrary(QDialog):
         self.rename = button("重命名", lambda: self.save(True))
         self.remove = button("删除", self.delete)
         self.use = button("切换到方案", self.activate)
+        row(box, button("从其他项目导入方案", self.import_project))
         row(box, button("另存当前参数", lambda: self.save(False)), self.rename,
             self.remove, self.use, button("关闭", self.reject))
         self.reload()
+
+    def import_project(self):
+        path = QFileDialog.getOpenFileName(self, "导入项目方案", "", "项目 (*.nssproj)")[0]
+        if not path:
+            return
+        try:
+            source, files, warnings = project_store.open_project(path)
+            if warnings:
+                raise ValueError("来源项目资产不完整")
+            options = {}
+            def add(label, config):
+                title = label
+                suffix = 2
+                while title in options:
+                    title = f"{label} ({suffix})"
+                    suffix += 1
+                options[title] = config
+            # Never transfer region IDs or geometry to an unrelated drawing.
+            for name, entry in source.workspace.get("presets", {}).items():
+                if "settings" in entry:
+                    for region, config in entry["settings"].items():
+                        add(name + (" · 共用" if region == "all" else f" · 区域 {region}"), config)
+                else:
+                    add(name, entry)
+            for region, config in source.workspace.get("settings", {}).items():
+                add("当前共用" if region == "all" else f"当前区域 {region}", config)
+            if not options:
+                raise ValueError("来源项目没有保存参数")
+            name, ok = QInputDialog.getItem(self, "导入单套方案", "只复制参数和对应原图", list(options), 0, False)
+            if not ok:
+                return
+            data = options[name]
+            digest = data.get("custom_sha")
+            image = None
+            if digest and self.w.library.findData(digest) < 0:
+                for asset in source.source_assets.values():
+                    if asset.kind == "reference":
+                        raw = files[asset.asset_id]
+                        if sha256(raw).hexdigest() == digest and QPixmap().loadFromData(raw):
+                            image = (asset.name, raw)
+                            break
+                if image is None:
+                    raise ValueError("缺少对应原图或原图损坏")
+            config = self.w.apply_config(data, [digest] if image else ())
+            bank = self.presets()
+            title = name[:30]
+            suffix = 2
+            while title in bank and bank[title] != config:
+                tail = f" ({suffix})"
+                title = name[:30-len(tail)] + tail
+                suffix += 1
+            def add_to_bank(project):
+                if image:
+                    filename, raw = image
+                    key = new_id("FILE")
+                    self.w.assets[key] = raw
+                    project.source_assets[key] = SourceAsset(key, "reference", filename, digest,
+                                                             len(raw), f"model/{key}.bin")
+                project.workspace.setdefault("presets", {})[title] = config
+            index = self.w.region.currentIndex()
+            self.w.change("跨项目导入方案", add_to_bank)
+            if image:
+                self.w.refresh()
+                self.w.region.setCurrentIndex(index)
+            self.reload(title)
+            self.message.setText("已加入项目方案库。点击切换到方案后应用参数。")
+        except Exception as exc:
+            self.message.setText(f"导入失败。{exc}")
 
     def presets(self):
         return self.w.project.workspace.get("presets", {})
@@ -1147,6 +1269,12 @@ class PresetLibrary(QDialog):
             data = data["settings"]["all"]
         else:
             scope = "单套 · 应用到当前区域，其他独立区域不变"
+        try:
+            data = self.w.apply_config(data)
+        except (KeyError, ValueError, TypeError) as exc:
+            self.details.setText(f"方案参数无效。{exc}")
+            self.use.setEnabled(False)
+            return
         def label(combo, key, default):
             return combo.itemText(combo.findData(data.get(key, default)))
         style = data["style"]

@@ -45,3 +45,51 @@ class LibraryTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 w.install_preset(bad)
             self.assertEqual(w.settings(), before)
+
+    def test_import_only_selected_parameters_and_handle_name_collision(self):
+        from nss_app.ui.workbench import QFileDialog
+        w = self.w
+        source = w.path
+        w.project.workspace["presets"] = {"stone": dict(style="B", size=[1800,1200])}
+        assert w.persist()
+        w.new()
+        w.path = source.with_name("other.nssproj")
+        w.project.workspace["presets"] = {"stone": dict(style="D", size=[1800,1200])}
+        d = PresetLibrary(w)
+        with patch.object(QFileDialog,"getOpenFileName",return_value=(str(source),"")), patch.object(
+                QInputDialog,"getItem",return_value=("stone",True)):
+            d.import_project()
+            d.import_project()
+        self.assertEqual(set(d.presets()), {"stone","stone (2)"})
+        self.assertEqual(d.presets()["stone"]["style"],"D")
+        self.assertEqual(d.presets()["stone (2)"]["style"],"B")
+        self.assertFalse(w.raw)
+        self.assertEqual(w.settings()["all"]["style"],"A")
+        d.use.click()
+        self.assertEqual(w.settings()["all"]["style"],"B")
+
+    def test_restore_preserves_independent_regions_and_future_versions(self):
+        import json
+        from ._bootstrap import REPO_ROOT
+        w = self.w
+        data = [json.loads((REPO_ROOT/f"development/records/UI-02/A43/{i}/layout.json").read_bytes())
+                for i in (1,2)]
+        w.accept_layout(data)
+        original = w.history.currentData()
+        common = w.apply_config(data[0]["request"])
+        w.record_scope(w.project.workspace,original,{"all":common,"1":common})
+        w.accept_layout(data)
+        previous = w.history.currentData()
+        seed = w.project.workspace["next_seed"]
+        w.history.setCurrentIndex(1)
+        w.rollback.click()
+        self.assertEqual(w.settings()["1"],common)
+        self.assertEqual(w.compare.currentData(),previous)
+        self.assertEqual(w.history.count(),4)
+        self.assertEqual(w.project.workspace["next_seed"],seed)
+        self.assertEqual(w.assets[original],w.assets[w.history.currentData()])
+        self.assertFalse(w.rollback.isEnabled())
+        w.restore(w.commands.undo)
+        self.assertEqual(w.history.count(),3)
+        w.restore(w.commands.redo)
+        self.assertEqual(w.history.count(),4)
