@@ -9,7 +9,8 @@ from PySide6.QtCore import Qt, QSize, QThread, Signal, QTimer, QStandardPaths
 from PySide6.QtGui import QColor, QPen, QPainter, QPainterPath, QIcon, QPixmap, QFont
 from PySide6.QtWidgets import (QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, QLabel,
     QPushButton, QGraphicsView, QGraphicsScene, QComboBox, QCheckBox, QGridLayout,
-    QFileDialog, QMessageBox, QDoubleSpinBox, QSplitter, QButtonGroup, QToolButton)
+    QFileDialog, QMessageBox, QDoubleSpinBox, QSplitter, QButtonGroup, QToolButton,
+    QDialog, QTableWidget, QTableWidgetItem, QAbstractItemView, QInputDialog)
 from ..services import planar, project_store
 from ..domain.project import Project, SourceAsset, new_id
 from ..domain.commands import CommandStack
@@ -35,6 +36,7 @@ class Job(QThread):
 class Canvas(QGraphicsView):
     def __init__(self):
         super().__init__()
+        self.regions = []
         self.setScene(QGraphicsScene(self))
         self.setRenderHint(QPainter.Antialiasing)
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
@@ -197,7 +199,10 @@ class Workbench(QMainWindow):
         left.addWidget(self.info)
         self.region = QComboBox()
         self.region.currentIndexChanged.connect(self.sync)
-        left.addWidget(self.region)
+        self.manage = button("区域管理", self.manage_regions)
+        self.manage.setMaximumWidth(100)
+        self.region.setToolTip("共用设置保留独立区域的参数，可在区域管理中恢复共用。")
+        row(left, self.region, self.manage)
         heading("铺装风格")
         cards = QGridLayout()
         left.addLayout(cards)
@@ -282,15 +287,16 @@ class Workbench(QMainWindow):
             layer.setChecked(True)
             layer.toggled.connect(self.draw)
         self.history = QComboBox()
-        self.history.currentIndexChanged.connect(self.draw)
+        self.history.currentIndexChanged.connect(self.choose_version)
         self.compare = QComboBox()
-        self.compare.currentIndexChanged.connect(self.draw)
+        self.compare.currentIndexChanged.connect(self.choose_version)
         self.other = Canvas()
         for view in (self.canvas, self.other):
             view.picked.connect(self.pick_region)
         self.reuse = button("套用主版参数", self.reuse_version)
         self.reuse.setToolTip("恢复主版所有区域的生成设置，保留历史版本及下一次生成种子")
-        self.mutations.extend([self.reuse, self.history, self.library])
+        self.rename = button("命名版本", self.rename_version)
+        self.mutations.extend([self.reuse, self.history, self.library, self.rename, self.compare])
         row(area, *self.layers, self.history, self.compare, self.reuse, button("适应窗口", self.fit_views))
         self.primary_title, self.other_title = QLabel(), QLabel()
         views = QGridLayout()
@@ -303,7 +309,7 @@ class Workbench(QMainWindow):
         self._view_keys = None
         self.result = QLabel()
         self.result.setWordWrap(True)
-        area.addWidget(self.result)
+        row(area, self.result, self.rename)
         self.status = QLabel()
         self.status.setWordWrap(True)
         base.addWidget(self.status)
@@ -338,10 +344,14 @@ class Workbench(QMainWindow):
         self.compare.clear()
         self.compare.addItem("关闭对比")
         self.history.addItem("原始边界")
-        for i, key in enumerate(self.project.workspace.get("versions", [])):
-            self.history.addItem(f"版本 {i+1}", key)
-            self.compare.addItem(f"对比版本 {i+1}", key)
-        self.history.setCurrentIndex(self.history.count()-1)
+        ws = self.project.workspace
+        for i, key in enumerate(ws.get("versions", [])):
+            label = ws.get("version_names", {}).get(key) or f"版本 {i+1}"
+            self.history.addItem(label, key)
+            self.compare.addItem("对比"+label, key)
+        current = ws.get("active_version", self.history.itemData(self.history.count()-1))
+        self.history.setCurrentIndex(max(0,self.history.findData(current)) if current else 0)
+        self.compare.setCurrentIndex(max(0,self.compare.findData(ws.get("compare_version"))))
         self.library.clear()
         self.library.addItem("使用上方原图 · 或选自定义线稿")
         for asset in self.project.source_assets.values():
@@ -441,7 +451,7 @@ class Workbench(QMainWindow):
         if index:
             settings[str(index)] = config
         else:
-            settings = {"all": config}
+            settings["all"] = config
         self.change("设置铺装", lambda p: p.workspace.update(settings=settings))
         self.status.setText("参数已更新，已有版本保留原参数。点击生成以应用新设置。")
 
@@ -488,7 +498,7 @@ class Workbench(QMainWindow):
             self.prepare_cad(raw)
             config = self.settings()["all"]
             self.attach("cad", path.name, raw, lambda ws, key: ws.update(
-                cad=key, confirmed_mm=True, versions=[], settings={"all": config}))
+                cad=key, confirmed_mm=True, versions=[], version_names={}, active_version=None, compare_version=None, settings={"all": config}))
             self.status.setText(f"{path.name}   ·   按毫米导入，原始边界已锁定")
         except Exception as exc:
             self.status.setText(f"导入失败。{exc}")
@@ -625,7 +635,7 @@ class Workbench(QMainWindow):
                     if "all" not in settings or not settings.keys() <= valid:
                         raise ValueError("区域编号无效")
                 else:
-                    settings = deepcopy(self.settings()) if index else {}
+                    settings = deepcopy(self.settings())
                     settings[str(index) if index else "all"] = self.apply_config(data)
                 self.change("加载方案", lambda p: p.workspace.update(settings=settings))
                 self.sync()
@@ -636,7 +646,39 @@ class Workbench(QMainWindow):
     def busy(self):
         return self.job is not None
 
-    def start(self):
+    def choose_version(self):
+        if self.loading:
+            return
+        self.draw()
+        self.project.workspace.update(active_version=self.history.currentData(),
+                                      compare_version=self.compare.currentData())
+        self.schedule_save()
+
+    def rename_version(self):
+        key = self.history.currentData()
+        if not key or self.busy():
+            return
+        text, ok = QInputDialog.getText(self, "命名铺装版本", "版本名称", text=self.history.currentText())
+        text = text.strip()
+        if not ok or not text:
+            return
+        if len(text) > 18 or any(i != self.history.currentIndex() and self.history.itemText(i)==text
+                              for i in range(self.history.count())):
+            self.status.setText("请使用不重复的版本名称，最多 18 个字。")
+            return
+        self.change("命名版本", lambda p: p.workspace.setdefault("version_names", {}).update({key: text}))
+        self.history.setItemText(self.history.currentIndex(),text)
+        self.compare.setItemText(self.compare.findData(key),"对比"+text)
+        self.draw()
+
+    def manage_regions(self):
+        if not self.boundaries or self.busy():
+            return
+        dialog = RegionManager(self)
+        dialog.exec()
+        dialog.deleteLater()
+
+    def start(self, checked=False, *, selected=None):
         if self.busy():
             self.cancelled = True
             self.job.requestInterruption()
@@ -645,10 +687,17 @@ class Workbench(QMainWindow):
             return
         settings = self.settings()
         index = self.region.currentIndex()
-        if index and not self.layouts and self.history.count() > 1:
+        if selected is not None:
+            selected = tuple(selected)
+            if not selected:
+                self.status.setText("请先勾选需要生成的区域。")
+                return
+            index = 0
+        if (index or selected is not None) and not self.layouts and self.history.count() > 1:
             self.status.setText("请先选一个铺装版本，作为局部重生成时保留其他区域的主版。")
             return
-        active = [settings.get(str(index), settings["all"])] if index else settings.values()
+        ids = selected or ([index] if index else range(1,len(self.boundaries)+1))
+        active = [settings.get(str(i), settings["all"]) for i in ids]
         if not self.raw or any(min(c["size"]) <= 0 for c in active):
             self.status.setText("请导入边界并填写荒料最大长度和宽度。")
             return
@@ -667,7 +716,7 @@ class Workbench(QMainWindow):
         self.run_seed = seed
         images = {sha256(self.assets[a.asset_id]).hexdigest(): self.assets[a.asset_id]
                   for a in self.project.source_assets.values() if a.kind=="reference"}
-        self.job = Job(self.raw, settings, out, seed, region_id=index, previous=self.layouts, images=images)
+        self.job = Job(self.raw, settings, out, seed, region_id=index, previous=self.layouts, images=images, region_ids=selected)
         self.job.status.connect(self.status.setText)
         self.job.ready.connect(self.accept_layout)
         self.job.finished.connect(self.job_finished)
@@ -693,6 +742,7 @@ class Workbench(QMainWindow):
 
         def commit(ws, key):
             ws.setdefault("versions", []).append(key)
+            ws.update(active_version=key, compare_version=None)
             ws["next_seed"] = (self.run_seed if self.busy() else layouts[0]["request"]["seed"]) + 1
 
         self.attach("layout", "铺装版本", json.dumps(layouts).encode(), commit)
@@ -738,7 +788,9 @@ class Workbench(QMainWindow):
             self.compare.setCurrentIndex(0)
             self.compare.blockSignals(False)
             other = None
-        self.compare.setEnabled(bool(key) and self.history.count() > 2)
+        self.rename.setEnabled(bool(key) and not self.busy())
+        self.manage.setEnabled(bool(self.boundaries) and not self.busy())
+        self.compare.setEnabled(bool(key) and self.history.count() > 2 and not self.busy())
         self.other.setVisible(bool(other))
         self.other_title.setVisible(bool(other))
         self.primary_title.setVisible(bool(key))
@@ -824,3 +876,99 @@ class Workbench(QMainWindow):
         if self.busy() or not self.flush():
             event.ignore()
             self.status.setText("请等待生成完成或保存项目后关闭。")
+
+
+class RegionManager(QDialog):
+    def __init__(self, workbench):
+        super().__init__(workbench)
+        self.w = workbench
+        self.setWindowTitle("区域管理")
+        self.resize(940, 500)
+        box = QVBoxLayout(self)
+        self.generated = {v["request"]["region"]: v for v in workbench.layouts}
+        self.ids = tuple(range(1, len(workbench.boundaries)+1))
+        self.missing = tuple(i for i in self.ids if i not in self.generated)
+        current = workbench.region.currentIndex()
+        box.addWidget(QLabel(f"主版已生成 {len(self.generated)}/{len(self.ids)} 区    ·    双击定位区域    ·    参数来源为{workbench.region.currentText()}"))
+        row(box, button("全选", lambda: self.select(self.ids)),
+            button("仅选未生成", lambda: self.select(self.missing)),
+            button("清空选择", lambda: self.select(())))
+        labels = ["区域", "面积 m²", "孔洞", "参数", "意向", "荒料 mm", "接缝 mm", "主版板数", "分缝偏差"]
+        self.table = QTableWidget(len(self.ids), len(labels))
+        self.table.setHorizontalHeaderLabels(labels)
+        self.table.verticalHeader().hide()
+        self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.table.cellDoubleClicked.connect(self.locate)
+        box.addWidget(self.table)
+        box.addWidget(QLabel("参数修改后需重新生成才生效。批量生成成功后保存为一个新版本，未选区沿用主版。"))
+        self.apply = button("勾选区套用当前参数", lambda: self.configure(False))
+        self.reset = button("勾选区恢复共用", lambda: self.configure(True))
+        self.run = button("生成勾选区", lambda: self.submit(self.selected()))
+        self.fill = button("补齐未生成区域", lambda: self.submit(self.missing))
+        self.fill.setEnabled(bool(self.missing))
+        row(box, self.apply, self.reset, self.run, self.fill, button("关闭", self.reject))
+        self.table.itemChanged.connect(self.update_actions)
+        self.refresh((current,) if current else self.missing or self.ids)
+
+    def refresh(self, selected):
+        settings = self.w.settings()
+        self.table.blockSignals(True)
+        for i, r in enumerate(self.w.boundaries, 1):
+            c = settings.get(str(i), settings["all"])
+            result = self.generated.get(i)
+            width = c.get("joint_mm", 0)
+            high = c.get("joint_max_mm", width)
+            seam = f"{width:g}–{high:g}" if high > width else (f"{width:g}" if width else "密拼")
+            values = [i, round((r["outer_area_mm2"]-r["hole_area_mm2"])/1e6, 3),
+                      len(r["paths"])-1, "独立" if str(i) in settings else "共用",
+                      "自定义" if c.get("custom_sha") else c["style"],
+                      "%g × %g" % tuple(c["size"]), seam,
+                      len(result["faces"]) if result else "未生成",
+                      len(result.get("deviations") or []) if result else "—"]
+            for col, value in enumerate(values):
+                self.table.setItem(i-1, col, QTableWidgetItem(str(value)))
+        self.select(selected)
+        self.table.resizeColumnsToContents()
+        self.table.horizontalHeader().setStretchLastSection(True)
+
+    def select(self, ids):
+        self.table.blockSignals(True)
+        for i in self.ids:
+            self.table.item(i-1, 0).setCheckState(Qt.Checked if i in ids else Qt.Unchecked)
+        self.table.blockSignals(False)
+        self.update_actions()
+
+    def selected(self):
+        return tuple(i for i in self.ids if self.table.item(i-1, 0).checkState() == Qt.Checked)
+
+    def update_actions(self):
+        n = len(self.selected())
+        self.run.setText(f"生成勾选区（{n}）")
+        for b in (self.run, self.apply, self.reset):
+            b.setEnabled(bool(n))
+
+    def configure(self, reset):
+        settings = deepcopy(self.w.settings())
+        config = settings.get(str(self.w.region.currentIndex()), settings["all"])
+        ids = self.selected()
+        for i in ids:
+            if reset:
+                settings.pop(str(i), None)
+            else:
+                settings[str(i)] = deepcopy(config)
+        self.w.change("批量设置区域", lambda p: p.workspace.update(settings=settings))
+        self.w.sync()
+        self.refresh(ids)
+
+    def locate(self, index, column):
+        self.accept()
+        self.w.pick_region(index+1)
+        for view in (self.w.canvas, self.w.other):
+            if index < len(view.regions):
+                view.fitInView(view.regions[index].boundingRect(), Qt.KeepAspectRatio)
+                view.scale(.85, .85)
+
+    def submit(self, ids):
+        self.accept()
+        self.w.start(selected=ids)

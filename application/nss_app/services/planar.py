@@ -110,7 +110,7 @@ def design_controls(config):
     return controls(config)
 
 
-def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, region_id=0, previous=(), images=None):
+def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, region_id=0, previous=(), images=None, region_ids=None):
     started = time.monotonic()
     engine = engine_path()
     from multi_outer_source import build_region_native_view
@@ -226,18 +226,26 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, 
             raise ValueError(f"区域 {index} 生成失败，{tried}请检查边界和荒料尺寸。上版已保留。")
         return json.loads((folder / "layout.json").read_bytes())
 
-    if region_id:
-        if not 1 <= region_id <= len(regions):
-            raise ValueError("选区不在当前图纸内")
-        # The caller snapshots the active version of this CAD at job start.
-        # Never re-run grading, numbering or joint offsets on retained regions.
+    if region_id or region_ids is not None:
+        if region_id and region_ids is not None:
+            raise ValueError("不能同时指定单区和批量选区")
+        selected = (region_id,) if region_ids is None else tuple(region_ids)
+        if (not selected or any(type(i) is not int or not 1 <= i <= len(regions)
+                                for i in selected) or len(set(selected)) != len(selected)):
+            raise ValueError("选区为空、重复或不在当前图纸内")
+        # Publish only a complete batch. Retained regions are never passed
+        # through the generator or the numbering and joint-offset stages.
         by_id = {item["request"]["region"]: item for item in previous}
         if len(by_id) != len(previous) or any(k not in range(1, len(regions)+1) for k in by_id):
             raise ValueError("历史版本区域编号无效")
-        replacement = compute(region_id, regions[region_id-1])
+        for step, index in enumerate(selected, 1):
+            if abort():
+                raise InterruptedError("已取消，原版保留。")
+            if len(selected)>1:
+                notify(f"批量生成 {step}/{len(selected)} · 区域 {index}")
+            by_id[index] = compute(index, regions[index-1])
         if abort():
             raise InterruptedError("已取消，原版保留。")
-        by_id[region_id] = replacement
         return [by_id[k] for k in sorted(by_id)]
 
     # Large jobs already use a process pool per region. Only overlap small,

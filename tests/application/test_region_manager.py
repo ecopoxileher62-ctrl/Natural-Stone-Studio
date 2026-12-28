@@ -1,0 +1,52 @@
+import os
+from tempfile import TemporaryDirectory
+from pathlib import Path
+import unittest
+from ._bootstrap import REPO_ROOT
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+from PySide6.QtWidgets import QApplication
+from nss_app.ui.workbench import Workbench, RegionManager
+from nss_app.services import planar
+
+
+class Regions(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.w = Workbench()
+        self.w.path = Path(temp.name) / "test.nssproj"
+        self.addCleanup(self.w.close)
+        self.w.import_path(REPO_ROOT / "application/fixtures/two_small_regions.dxf")
+
+    def test_independent_settings_and_reset(self):
+        w = self.w
+        d = RegionManager(w)
+        self.assertEqual(d.selected(), (1, 2))
+        d.select(())
+        self.assertFalse(d.run.isEnabled())
+        d.select((2,))
+        d.apply.click()
+        old = w.settings()["2"]["size"][:]
+        w.sizes[0].setValue(1900)
+        w.edit()
+        self.assertEqual(w.settings()["2"]["size"], old)
+        d.reset.click()
+        self.assertNotIn("2", w.settings())
+        d.locate(1, 0)
+        self.assertEqual(w.region.currentIndex(), 2)
+        self.assertEqual(w.sizes[0].value(), 1900)
+
+    def test_batch_validation_cancel(self):
+        w = self.w
+        args = (w.raw, w.settings(), w.path.parent, 43, lambda msg: None)
+        for ids in [(), (2, 2), (0,), (3,), (True,)]:
+            with self.assertRaises(ValueError):
+                planar.generate(*args, region_ids=ids)
+        with self.assertRaises(InterruptedError):
+            planar.generate(*args, region_ids=(1, 2), cancelled=lambda: True)
+        self.assertEqual(w.layouts, [])
