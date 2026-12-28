@@ -260,6 +260,44 @@ def preserve_rings(base, fitted, adj, n):
     return base.copy()
 
 
+def distribute_neighbors(target, adj, profile):
+    """Reassign existing area quantiles locally without moving the stock anchor."""
+    pairs = sorted({tuple(sorted(pair)) for pair in adj.values() if len(pair)==2})
+    if len(target) < 8 or not pairs or np.min(target) <= 0:
+        return target
+    left, right = np.asarray(pairs).T
+    goal = profile["median_adjacent_ratio"]
+    small = np.quantile(target, .2)
+    count = round(len(pairs)*profile["small_pair_fraction"])
+    peak = int(np.argmax(target))
+
+    def cost(values):
+        a, b = values[left], values[right]
+        ratios = np.maximum(a,b)/np.minimum(a,b)
+        tail = np.count_nonzero(np.maximum(a,b) <= small)
+        # Smooth the median rank to avoid moving a pair just across a cut.
+        t = np.log(ratios/goal)
+        rank = np.mean(t/np.hypot(t,.12))
+        return abs(rank) + abs(tail-count)*2/len(pairs)
+
+    values = target.copy()
+    score = cost(values)
+    moved = {peak}
+    # One exchange per owner. Limit transport to neighboring, comparably
+    # sized cells so the receiving site still has room to grow.
+    for a,b in pairs:
+        if a in moved or b in moved or max(values[a],values[b]) > 1.8*min(values[a],values[b]):
+            continue
+        values[a],values[b] = values[b],values[a]
+        trial = cost(values)
+        if trial < score - 1e-10:
+            moved.update((a,b))
+            score = trial
+        else:
+            values[a],values[b] = values[b],values[a]
+    return values
+
+
 def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=None, scale_plan=None):
     """Euclidean clearance alone allows two triple points to pass each other."""
     from field_balance import rings
@@ -300,7 +338,6 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
         if n > peak and peak > target[largest]:
             target = target * ((n-peak)/(n-target[largest]))
             target[largest] = peak
-    args = (pts, adj, w, h, n, unit, target, clearance, net, domain)
     # Reinforce the registered size targets rather than scaling stones
     # independently. B already reaches its reference dispersion.
     settings = dict(area_weight=1.0 if style in ("A","C","D","E") else .25,
@@ -355,10 +392,18 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
         profile = json.loads(path.read_bytes())[style]
         if scale_plan.get("reference") == profile["sha256"]:
             settings["neighbor_ratio"] = profile["median_adjacent_ratio"]
+            if style == "E" and scale_plan.get("placement") == "reference":
+                target = distribute_neighbors(target, adj, profile)
+                settings["pair_targets"] = not settings.get("discrete_grades")
+                settings["area_weight"] *= 2.
             # B has a minimum target floor and a stronger effective-width
             # objective. Resolve its contrast before fixing grade membership
             # so small owners can still move along with the peak.
             settings["early_contrast"] = style == "B"
+            # D has a narrow central area distribution. Avoid pulling its
+            # neighbors back to equal sizes while resolving grade bounds.
+            if style == "D" and scale_plan.get("placement") == "reference":
+                settings["preserve_contrast"] = True
     if style and n >= 2*peak:
         settings["peak"] = largest
     constrained_arc = scale_plan and scale_plan.get("stock_based_count") and scale_plan.get("guided_perimeter")
@@ -366,6 +411,7 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
         # The convex rim sites must carry short spans, so compactness
         # along the corridor matters more than expanding the peak owner.
         settings["corridor"] = True
+    args = (pts, adj, w, h, n, unit, target, clearance, net, domain)
     result = solve(*args, **settings)
     from arc_sites import taper_sites
     tip = taper_sites(domain,unit) if not domain.interiors else None

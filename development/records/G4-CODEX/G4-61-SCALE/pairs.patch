@@ -1,0 +1,109 @@
+diff --git a/research/g2_chatgpt/planar_speed.py b/research/g2_chatgpt/planar_speed.py
+index ecc8040..498795f 100644
+--- a/research/g2_chatgpt/planar_speed.py
++++ b/research/g2_chatgpt/planar_speed.py
+@@ -711,6 +711,22 @@ def local_curve_room(points, gradient, start, end, rings, following, orientation
+ 
+ 
+ # Frozen slide.optimize with a sparse clearance neighborhood.
++def pair_deficit(area, pairs, target):
++    """Keep local size differences lost during constrained node moves.
++
++    Penalize only compression, in mean-area units. Transfer equal and opposite
++    gradients to both owners, never edit rings or move the CAD boundary.
++    """
++    i, j = pairs
++    gap = target[i] - target[j]
++    sign = np.sign(gap)
++    residual = np.minimum(0., sign*(area[i]-area[j])-np.abs(gap))
++    force = sign*residual
++    grad = np.bincount(i, force, minlength=len(area))
++    grad -= np.bincount(j, force, minlength=len(area))
++    return .5*(residual@residual), grad
++
++
+ def neighbor_pressure(area, pairs, ratio):
+     """Soft deficit of the median local contrast, with a bounded smooth sign.
+ 
+@@ -738,7 +754,7 @@ def neighbor_pressure(area, pairs, ratio):
+     return weight*len(i)*shortfall**2, grad
+ 
+ 
+-def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=False, area_weight=.25, curve_margin=False, peak=None, grade_area_plan=None, thin_weight=None, aspect_goal=None, curve_room=None, reserve_stock=False, discrete_grades=False, corridor=False, neighbor_ratio=None, early_contrast=False):
++def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=False, area_weight=.25, curve_margin=False, peak=None, grade_area_plan=None, thin_weight=None, aspect_goal=None, curve_room=None, reserve_stock=False, discrete_grades=False, corridor=False, neighbor_ratio=None, early_contrast=False, pair_targets=False):
+     from slide import minimize, rings
+     from scipy.spatial import cKDTree
+     base=pts/unit
+@@ -934,6 +950,10 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
+             penalty, gradient = neighbor_pressure(area, neighbor_pairs, neighbor_ratio)
+             val += penalty
+             da += gradient
++        if pair_targets and neighbor_pairs is not None:
++            penalty, gradient = pair_deficit(area, neighbor_pairs, target)
++            val += penalty
++            da += gradient
+         if curve_room is not None and len(room_faces):
+             val += local_curve_room(p, g, room_start, room_end, room_rings,
+                                     room_next, orientation, curve_room)
+diff --git a/research/g2_chatgpt/reference_partition.py b/research/g2_chatgpt/reference_partition.py
+index 71c42af..a0637c2 100644
+--- a/research/g2_chatgpt/reference_partition.py
++++ b/research/g2_chatgpt/reference_partition.py
+@@ -260,6 +260,44 @@ def preserve_rings(base, fitted, adj, n):
+     return base.copy()
+ 
+ 
++def distribute_neighbors(target, adj, profile):
++    """Reassign existing area quantiles locally without moving the stock anchor."""
++    pairs = sorted({tuple(sorted(pair)) for pair in adj.values() if len(pair)==2})
++    if len(target) < 8 or not pairs or np.min(target) <= 0:
++        return target
++    left, right = np.asarray(pairs).T
++    goal = profile["median_adjacent_ratio"]
++    small = np.quantile(target, .2)
++    count = round(len(pairs)*profile["small_pair_fraction"])
++    peak = int(np.argmax(target))
++
++    def cost(values):
++        a, b = values[left], values[right]
++        ratios = np.maximum(a,b)/np.minimum(a,b)
++        tail = np.count_nonzero(np.maximum(a,b) <= small)
++        # Smooth the median rank to avoid moving a pair just across a cut.
++        t = np.log(ratios/goal)
++        rank = np.mean(t/np.hypot(t,.12))
++        return abs(rank) + abs(tail-count)*2/len(pairs)
++
++    values = target.copy()
++    score = cost(values)
++    moved = {peak}
++    # One exchange per owner. Limit transport to neighboring, comparably
++    # sized cells so the receiving site still has room to grow.
++    for a,b in pairs:
++        if a in moved or b in moved or max(values[a],values[b]) > 1.8*min(values[a],values[b]):
++            continue
++        values[a],values[b] = values[b],values[a]
++        trial = cost(values)
++        if trial < score - 1e-10:
++            moved.update((a,b))
++            score = trial
++        else:
++            values[a],values[b] = values[b],values[a]
++    return values
++
++
+ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=None, scale_plan=None):
+     """Euclidean clearance alone allows two triple points to pass each other."""
+     from field_balance import rings
+@@ -355,6 +393,12 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
+         profile = json.loads(path.read_bytes())[style]
+         if scale_plan.get("reference") == profile["sha256"]:
+             settings["neighbor_ratio"] = profile["median_adjacent_ratio"]
++            if style in ("D", "E") and scale_plan.get("placement") == "reference":
++                if style == "E" or not settings.get("discrete_grades"):
++                    target = distribute_neighbors(target, adj, profile)
++                settings["pair_targets"] = style == "D" or not settings.get("discrete_grades")
++                settings["area_weight"] *= 2.
++                args = (pts, adj, w, h, n, unit, target, clearance, net, domain)
+             # B has a minimum target floor and a stronger effective-width
+             # objective. Resolve its contrast before fixing grade membership
+             # so small owners can still move along with the peak.

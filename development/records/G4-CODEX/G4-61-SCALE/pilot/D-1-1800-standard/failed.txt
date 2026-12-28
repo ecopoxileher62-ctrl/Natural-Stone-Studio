@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-61-SCALE\run.py", line 26, in run
+    planar.generate(raw,{"all":cfg},folder,43,lambda msg:None,region_ids=(idx,))
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\application\nss_app\services\planar.py", line 400, in generate
+    by_id[index] = compute(index, regions[index-1])
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\application\nss_app\services\planar.py", line 363, in compute
+    raise ValueError(f"区域 {index} 未通过检查，{tried}石材异常 {len(issues)} 块，"
+ValueError: 区域 1 未通过检查，已尝试种子 43，石材异常 1 块，近四岔 0 处，交叉 0 处。请调整尺寸或边界。

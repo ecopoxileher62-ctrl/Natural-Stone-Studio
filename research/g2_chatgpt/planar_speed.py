@@ -711,6 +711,22 @@ def local_curve_room(points, gradient, start, end, rings, following, orientation
 
 
 # Frozen slide.optimize with a sparse clearance neighborhood.
+def pair_deficit(area, pairs, target):
+    """Keep local size differences lost during constrained node moves.
+
+    Penalize only compression, in mean-area units. Transfer equal and opposite
+    gradients to both owners, never edit rings or move the CAD boundary.
+    """
+    i, j = pairs
+    gap = target[i] - target[j]
+    sign = np.sign(gap)
+    residual = np.minimum(0., sign*(area[i]-area[j])-np.abs(gap))
+    force = sign*residual
+    grad = np.bincount(i, force, minlength=len(area))
+    grad -= np.bincount(j, force, minlength=len(area))
+    return .5*(residual@residual), grad
+
+
 def neighbor_pressure(area, pairs, ratio):
     """Soft deficit of the median local contrast, with a bounded smooth sign.
 
@@ -738,7 +754,7 @@ def neighbor_pressure(area, pairs, ratio):
     return weight*len(i)*shortfall**2, grad
 
 
-def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=False, area_weight=.25, curve_margin=False, peak=None, grade_area_plan=None, thin_weight=None, aspect_goal=None, curve_room=None, reserve_stock=False, discrete_grades=False, corridor=False, neighbor_ratio=None, early_contrast=False):
+def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=False, area_weight=.25, curve_margin=False, peak=None, grade_area_plan=None, thin_weight=None, aspect_goal=None, curve_room=None, reserve_stock=False, discrete_grades=False, corridor=False, neighbor_ratio=None, early_contrast=False, pair_targets=False, preserve_contrast=False):
     from slide import minimize, rings
     from scipy.spatial import cKDTree
     base=pts/unit
@@ -930,8 +946,18 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
         da=_tgrad*thin-2*aspect_weight*aspect_goal*aspect+2*area_weight*gap
         # First establish the whole-board grade assignments. Pulling
         # neighbors apart during ranking can move an entire board into P.
-        if neighbor_pairs is not None and (early_contrast or refine_neighbors or grade_bounds is not None):
+        late = refine_neighbors or grade_bounds is not None
+        if neighbor_pairs is not None and (early_contrast or late or preserve_contrast):
             penalty, gradient = neighbor_pressure(area, neighbor_pairs, neighbor_ratio)
+            val += penalty
+            da += gradient
+            # D's middle quantiles are very close. Retain the initial
+            # contrast force alongside the grade-balancing term.
+            if preserve_contrast and late:
+                val += penalty
+                da += gradient
+        if pair_targets and neighbor_pairs is not None:
+            penalty, gradient = pair_deficit(area, neighbor_pairs, target)
             val += penalty
             da += gradient
         if curve_room is not None and len(room_faces):

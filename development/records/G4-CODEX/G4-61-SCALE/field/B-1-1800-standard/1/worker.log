@@ -1,0 +1,8 @@
+prediction {'submitted': 415, 'front_wait': 10.290410199668258, 'reselect_seconds': 0.0651872995076701, 'invalid_owner': 71, 'invalid_rng': 106, 'pending_wait': 1.621169199817814, 'replayed_candidates': 14678, 'retained_checks': 8703}
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 54, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 157, 'center': [8231.963963642776, 2112.116008534108], 'edges': [8, 8], 'width': 318.62205268053066, 'aspect': 2.693243219869284, 'stock': True}] True
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 223, in <module>
+    generate(Path(sys.argv[1]))
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 112, in generate
+    raise ValueError("Geometry failed")
+ValueError: Geometry failed
