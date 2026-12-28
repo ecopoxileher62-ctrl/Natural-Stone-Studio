@@ -1,0 +1,82 @@
+"""Validate a desktop project's internal links before opening or transferring it."""
+from copy import deepcopy
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from . import project_store, planar
+
+
+def check_links(project, assets, region_count, styles):
+    ws = project.workspace
+    versions = ws.get("versions", [])
+    if len(set(versions)) != len(versions):
+        raise ValueError("历史版本重复")
+    for key in ("active_version", "compare_version"):
+        if ws.get(key) is not None and ws[key] not in versions:
+            raise ValueError("主版或对比版引用失效")
+    images = {sha256(assets[a.asset_id]).hexdigest() for a in project.source_assets.values()
+              if a.kind == "reference"}
+    valid = set(range(1, region_count + 1))
+
+    def config(c, label):
+        if c.get("custom_sha") and c["custom_sha"] not in images:
+            raise ValueError(f"{label}缺少自定义原图")
+        style = c.get("style")
+        if style not in styles or c.get("reference", styles[style][1]) != styles[style][1]:
+            raise ValueError(f"{label}与本机登记的意向图不匹配")
+        planar.design_controls(c)
+
+    for value in ws.get("settings", {}).values():
+        config(value, "当前参数")
+    for name, data in ws.get("presets", {}).items():
+        for value in data.get("settings", {"all": data}).values():
+            config(value, f"方案「{name}」")
+    for number, key in enumerate(versions, 1):
+        label = f"版本 {number}"
+        if key not in assets or project.source_assets[key].kind != "layout":
+            raise ValueError(f"{label}缺少铺装数据")
+        layouts = json.loads(assets[key])
+        if not isinstance(layouts, list) or not layouts:
+            raise ValueError(f"{label}铺装数据无效")
+        ids = [item["request"]["region"] for item in layouts]
+        if len(set(ids)) != len(ids) or not set(ids) <= valid:
+            raise ValueError(f"{label}区域与项目图纸不符")
+        for item in layouts:
+            config(item["request"], label)
+        scope = ws.get("version_scopes", {}).get(key)
+        if scope:
+            config(scope["common"], label)
+    pending = ws.get("pending_batch")
+    if pending and (not set(pending["ids"]) <= valid or
+                    (pending.get("base") is not None and pending["base"] not in versions)):
+        raise ValueError("待恢复批次不属于当前图纸或版本")
+    return dict(regions=region_count, versions=len(versions), images=len(images),
+                presets=len(ws.get("presets", {})))
+
+
+def write_copy(project, assets, target, current, styles):
+    """Stage, reopen and check an independent .nssproj before publishing it."""
+    target = Path(target)
+    if current and target.resolve() == Path(current).resolve():
+        raise ValueError("请选择与当前项目不同的文件名")
+    if target.name.lower().endswith(".autosave.nssproj"):
+        raise ValueError("请勿使用自动恢复文件名")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=target.parent) as tmp:
+        staged = Path(tmp)/"transfer.nssproj"
+        project_store.save_project(deepcopy(project), staged, assets)
+        copy, contents, warnings = project_store.open_project(staged)
+        if warnings or copy.workspace != project.workspace:
+            raise ValueError("副本回读校验失败")
+        cad = copy.workspace.get("cad")
+        count = 0
+        if cad:
+            raw = planar.calculation_view(contents[cad], True, layers=copy.workspace.get("cad_layers"))
+            count = len(planar.inspect(raw))
+        report = check_links(copy, contents, count, styles)
+        report["sha256"] = sha256(staged.read_bytes()).hexdigest()
+        os.replace(staged, target)
+    return report

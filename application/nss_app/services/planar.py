@@ -145,6 +145,23 @@ def inspect(raw):
             "RINGS_INTERSECT_OR_UNRESOLVED": "轮廓相交、相切或距离过小",
             "ZERO_SPAN": "存在零长度线段",
         }.get(getattr(exc, "code", None))
+        def identify(handles):
+            return "、".join(f"{doc.entitydb[h].dxf.layer} 层 #{h}" for h in handles[:3])
+        if hasattr(exc, "defects"):
+            lines = []
+            for (x, y), degree, owners in exc.defects[:3]:
+                kind = "断口" if degree == 1 else f"{degree} 向分叉"
+                lines.append(f"{kind} {identify(owners)}  X={x:.5f}  Y={y:.5f}")
+            reason = f"{reason}（共 {len(exc.defects)} 处，单位 mm）。" + "  /  ".join(lines)
+        if hasattr(exc, "invalid_ring"):
+            owners, detail = exc.invalid_ring
+            location = detail[detail.index("["):] if "[" in detail else ""
+            reason = f"{reason}。{identify(owners)}  {location}"
+        if getattr(exc, "code", None) == "RINGS_INTERSECT_OR_UNRESOLVED":
+            reason += "。" + str(exc).split(" at ")[-1]
+        if str(exc).startswith("Unsupported contour entity "):
+            kind = str(exc).split()[-1]
+            reason = f"暂不支持 {kind}，请按图层排除该实体或在 CAD 中转换为二维轮廓"
         if reason:
             raise ValueError(reason) from exc
         raise

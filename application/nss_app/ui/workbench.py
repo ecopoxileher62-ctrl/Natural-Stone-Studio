@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, Q
     QPushButton, QGraphicsView, QGraphicsScene, QComboBox, QCheckBox, QGridLayout,
     QFileDialog, QMessageBox, QDoubleSpinBox, QSplitter, QButtonGroup, QToolButton,
     QDialog, QTableWidget, QTableWidgetItem, QAbstractItemView, QInputDialog)
-from ..services import planar, project_store
+from ..services import planar, project_store, transfer
 from ..domain.project import Project, SourceAsset, new_id
 from ..domain.commands import CommandStack
 
@@ -181,11 +181,13 @@ class Workbench(QMainWindow):
         save = button("保存", self.save_current)
         save_as = button("另存为", self.save_file)
         recent = button("最近与恢复", self.show_recent)
+        portable = button("迁移副本", self.transfer_copy)
+        portable.setToolTip("将当前项目、图纸、原图、方案和历史版本复制为一个可在其他电脑打开的项目文件")
         for widget, key in zip([*self.mutations[:2], save, save_as], ["Ctrl+N", "Ctrl+O", "Ctrl+S", "Ctrl+Shift+S"]):
             widget.setShortcut(key)
             widget.setToolTip(key)
-        row(base, self.title, *self.mutations[:2], recent, save, save_as, *self.mutations[2:], self.export)
-        self.mutations.extend([recent, save, save_as])
+        row(base, self.title, *self.mutations[:2], recent, save, save_as, portable, *self.mutations[2:], self.export)
+        self.mutations.extend([recent, save, save_as, portable])
         split = QSplitter()
         base.addWidget(split, 1)
         panel = QWidget()
@@ -324,6 +326,8 @@ class Workbench(QMainWindow):
         self.result.setWordWrap(True)
         row(area, self.result, self.rename, self.rollback)
         self.status = QLabel()
+        self.status.setTextFormat(Qt.PlainText)
+        self.status.setTextInteractionFlags(Qt.TextSelectableByMouse)
         self.status.setWordWrap(True)
         base.addWidget(self.status)
         self.reset(Project.create("未命名项目"), {}, None)
@@ -532,18 +536,40 @@ class Workbench(QMainWindow):
     def prepare_cad(self, raw, confirmed=False, layers=None):
         view = planar.calculation_view(raw, True, layers=layers)
         try:
-            planar.inspect(view)
+            return planar.inspect(view)
         except ValueError as exc:
-            raise ValueError(f"边界检查未通过，请检查重叠、自交或断点。{exc}") from exc
+            raise ValueError(f"边界检查未通过。{exc}") from exc
 
     def import_path(self, path, *, layers=None, source=None):
         try:
             raw = path.read_bytes() if source is None else source
+            current = self.project.workspace.get("cad")
+            if (current and self.assets[current] == raw and
+                    set(self.project.workspace.get("cad_layers") or ()) == set(layers or ())):
+                self.status.setText("同一图纸及图层已打开，原有版本和参数已保留。")
+                return
             self.prepare_cad(raw, layers=layers)
-            config = self.settings()["all"]
+            config = deepcopy(self.settings()["all"])
+            if current:
+                # The active file autosaves. Never replace its CAD/history
+                # when another file or a different layer selection is dropped.
+                if not self.flush() or (self.path is None and not self.persist()):
+                    return
+                new_project = Project.create(path.stem)
+                presets = {k: deepcopy(v) for k, v in self.project.workspace.get("presets", {}).items()
+                           if "settings" not in v}
+                new_project.workspace.update(settings={"all": config}, presets=presets)
+                images = {c.get("custom_sha") for c in [config, *presets.values()]}
+                keep = {}
+                for key, asset in self.project.source_assets.items():
+                    if asset.kind == "reference" and asset.sha256 in images:
+                        new_project.source_assets[key] = deepcopy(asset)
+                        keep[key] = self.assets[key]
+                self.reset(new_project, keep, None)
             self.attach("cad", path.name, raw, lambda ws, key: ws.update(
                 cad=key, cad_layers=layers, confirmed_mm=True, pending_batch=None, versions=[], version_names={}, version_scopes={}, active_version=None, compare_version=None, settings={"all": config}))
-            self.status.setText(f"{path.name}   ·   按毫米导入，原始边界已锁定")
+            note = "已新建项目，原项目可从「最近与恢复」打开。 " if current else ""
+            self.status.setText(note + f"{path.name}   ·   按毫米导入，原始边界已锁定")
         except Exception as exc:
             self.status.setText(f"导入失败。{exc}  含辅助线时请用「按图层导入」。")
 
@@ -641,6 +667,24 @@ class Workbench(QMainWindow):
             if self.persist(target):
                 self.status.setText(f"已保存到 {target}")
 
+    def transfer_copy(self):
+        if self.busy():
+            return
+        stem = self.path.stem if self.path else "设计"
+        name = QFileDialog.getSaveFileName(self, "创建跨电脑迁移副本", stem+"-迁移.nssproj", "项目 (*.nssproj)")[0]
+        if not name:
+            return
+        target = Path(name)
+        if target.suffix.lower() != ".nssproj":
+            target = target.with_name(target.name+".nssproj")
+        try:
+            result = transfer.write_copy(self.project, self.assets, target, self.path, self.styles)
+            self.status.setText(f"已校验 {target.name} · {result['regions']} 区 · {result['versions']} 版 · "
+                                f"{result['presets']} 套方案 · {result['images']} 张自定义图。"
+                                "将此文件复制到装有相同版本软件的电脑即可打开。")
+        except Exception as exc:
+            self.status.setText(f"迁移失败，未替换目标文件。{exc}")
+
     def open_file(self):
         name = QFileDialog.getOpenFileName(self, "打开项目", "", "项目 (*.nssproj)")[0]
         if name:
@@ -665,12 +709,11 @@ class Workbench(QMainWindow):
                 cad = next((a.asset_id for a in project.source_assets.values() if a.kind == "cad"), None)
                 project.workspace = {"cad": cad}
                 destination = None
+            regions = []
             if project.workspace.get("cad"):
-                self.prepare_cad(assets[project.workspace["cad"]], layers=project.workspace.get("cad_layers"))
+                regions = self.prepare_cad(assets[project.workspace["cad"]], layers=project.workspace.get("cad_layers"))
                 project.workspace["confirmed_mm"] = True
-            for key in project.workspace.get("versions", []):
-                if not isinstance(json.loads(assets[key]), list):
-                    raise ValueError("铺装版本无效")
+            transfer.check_links(project, assets, len(regions), self.styles)
             if recover:
                 # A recovery snapshot is never the next autosave target.
                 destination = self.root / "恢复副本" / uuid4().hex / "恢复.nssproj"
@@ -1010,9 +1053,7 @@ class Workbench(QMainWindow):
         styles = "、".join(dict.fromkeys(("自定义" if item["request"].get("custom_sha") else item["request"]["style"]) for item in layouts))
         return f"{label}  {styles}  {len(faces)} 块 · 大 / 中 / 小净面积 {shares}"
 
-    def update_pending(self):
-        if not self.layouts:
-            return
+    def pending_count(self):
         settings = self.settings()
         pending = 0
         for item in self.layouts:
@@ -1021,6 +1062,12 @@ class Workbench(QMainWindow):
                 pending += planar.parameter_change(config, item) != "未改"
             except ValueError:
                 pending += 1
+        return pending
+
+    def update_pending(self):
+        if not self.layouts:
+            return
+        pending = self.pending_count()
         text = self.version_title("主版 · "+self.history.currentText(), self.layouts)
         if pending:
             text += f"  ·  {pending} 区参数待生成"
@@ -1103,10 +1150,14 @@ class Workbench(QMainWindow):
 
     def export_file(self):
         errors = sum(len(item.get("deviations") or []) for item in self.layouts)
-        if errors:
+        pending = self.pending_count()
+        if errors or pending:
+            text = f"{pending} 区参数尚未生成，本次只导出画布主版。\n" if pending else ""
+            if errors:
+                text += f"当前版本有 {errors} 处未解析共享缝（分缝偏差）。\n"
             answer = QMessageBox.question(
-                self, "存在未解析共享缝",
-                f"当前版本有 {errors} 处未解析共享缝（分缝偏差）。\n\n"
+                self, "确认导出当前主版",
+                text + "\n"
                 "仍要导出 DXF 吗？导出文件仅供设计核对与后续工序参考，"
                 "不代表施工放行，请自行判断是否采用。",
                 QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
@@ -1480,6 +1531,8 @@ class LayerPicker(QDialog):
         box.addWidget(self.table)
         self.note = QLabel("请先勾选图层，再检查区域和孔洞数量。")
         self.note.setWordWrap(True)
+        self.note.setTextFormat(Qt.PlainText)
+        self.note.setTextInteractionFlags(Qt.TextSelectableByMouse)
         box.addWidget(self.note)
         self.confirm = button("导入已检查区域", self.accept)
         self.confirm.setEnabled(False)
