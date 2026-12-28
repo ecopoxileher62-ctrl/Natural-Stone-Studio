@@ -35,13 +35,35 @@ def convex_spans(domain):
             yield LineString(xy[np.arange(start-1,stop+1)%len(active)])
 
 
+def convex_rim_capacity(domain, runs):
+    """Budget for small closed convex rims and a staggered interior."""
+    if (domain.interiors or len(runs) != 1 or not runs[0].is_ring
+            or domain.area > 2*560 * domain.length or not domain.equals(domain.convex_hull)):
+        return 0
+    # A many-sided polygon can also be a ring without a sharp corner.
+    # Do not allocate curved-wall sites across genuine straight stretches.
+    xy = np.asarray(domain.exterior.coords)
+    if np.linalg.norm(np.diff(xy, axis=0), axis=1).max() > 140:
+        return 0
+    core = domain.buffer(-850)
+    if core.is_empty:
+        return 0
+    rim = int(np.ceil(domain.length/560))
+    return rim + max(1, int(np.ceil(core.area/(850*560))))
+
+
 def boundary_capacity(paths, count):
     """Reserve sites when the stock-based layout cannot cover a curved rim."""
     from shapely.geometry import Polygon
-    outer = max((Polygon(path) for path in paths), key=lambda p: p.area)
+    # Eliminate the duplicated endpoint within the registered node join
+    # tolerance for estimating capacity only, not in the native CAD source.
+    outer = max((Polygon(path[:-1] if np.linalg.norm(np.subtract(path[0], path[-1])) < 1e-7
+                         else path) for path in paths), key=lambda p: p.area)
     runs = list(curved_runs(outer))
     if not runs:
         return count
+    if len(paths) == 1 and len(runs) == 1:
+        count = max(count, convex_rim_capacity(outer, runs))
     if len(paths)==1 and len(runs)>=2 and 2*outer.area <= 3*560*outer.length:
         convex = list(convex_spans(outer))
         if convex and sum(run.length for run in convex) >= .15*outer.length:
@@ -72,7 +94,8 @@ def scaffold(domain, n, seed):
     runs = list(curved_runs(domain))
     holes = domain.interiors
     if not holes and len(runs)==1 and runs[0].is_ring:
-        return None  # Preserve the established unperforated ellipse route.
+        if n != convex_rim_capacity(domain, runs):
+            return None
     # A concave arc contributes no convex turn clusters. On returning
     # outlines, keep sites available for the convex runs and the interior.
     corridor = not holes and 2*domain.area <= 3*560*domain.exterior.length

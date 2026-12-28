@@ -1,3 +1,5 @@
+2026-12-28T21:06:18.7962762+08:00 Codex / Codex Desktop Windows / G4-55-RECOVERY-20261228 · PR #103 codex/g4-visual-1224 · 保存、另存、最近与恢复及二维图块、连续凸弧布点。五类DXF回读闭合差0，椭圆仍被拦截。下一步跨端项目与通用导入诊断，暂停性能、G5及单轮廓调参。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-55-RECOVERY/README.md)。
+
 2026-12-28T20:34:51.3019655+08:00 Codex / Codex Desktop Windows / G4-54-CONTOURS-20261228 · PR #103 codex/g4-visual-1224 · 优先工具完整性和通用适应性，停止针对单轮廓反复调参。多实体轮廓统一闭环，按图层导入，7类识别、2类完整生成及回读、2类拒绝。下一步通用项目恢复与混合图纸选区。暂停性能、G5。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-54-CONTOURS/README.md)。
 
 2026-12-28T19:44:53.5495071+08:00 Codex / Codex Desktop Windows / G4-53-NB-20261228 · PR #103 codex/g4-visual-1224 · 跨项目方案导入、版本回退及参数范围。宁波故障恢复及三版导出，南京第8区重排其余24区不变，4份DXF围合差0。分缝偏差未清，未施工放行。下步项目另存、异常恢复及跨端重开。暂停性能和G5。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-53-NB/README.md)。

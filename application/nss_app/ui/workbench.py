@@ -178,8 +178,14 @@ class Workbench(QMainWindow):
                           button("撤销", lambda: self.restore(self.commands.undo)),
                           button("重做", lambda: self.restore(self.commands.redo)),
                           button("导入 CAD", self.import_file)]
-        row(base, self.title, *self.mutations[:2],
-            button("保存项目", self.save_file), *self.mutations[2:], self.export)
+        save = button("保存", self.save_current)
+        save_as = button("另存为", self.save_file)
+        recent = button("最近与恢复", self.show_recent)
+        for widget, key in zip([*self.mutations[:2], save, save_as], ["Ctrl+N", "Ctrl+O", "Ctrl+S", "Ctrl+Shift+S"]):
+            widget.setShortcut(key)
+            widget.setToolTip(key)
+        row(base, self.title, *self.mutations[:2], recent, save, save_as, *self.mutations[2:], self.export)
+        self.mutations.extend([recent, save, save_as])
         split = QSplitter()
         base.addWidget(split, 1)
         panel = QWidget()
@@ -325,6 +331,7 @@ class Workbench(QMainWindow):
     def reset(self, project, assets, path):
         self.timer.stop()
         self.dirty = False
+        self.title.setToolTip(str(path or ""))
         self.project, self.assets, self.path = project, assets, path
         self.commands.clear()
         self.loading = True
@@ -332,7 +339,7 @@ class Workbench(QMainWindow):
         self.history.clear()
         self.loading = False
         self.refresh()
-        self.status.setText("滚轮缩放，按住左键平移   ·   选择历史版本对比   ·   仅供二维设计试用" if self.raw else "拖入毫米 DXF 开始设计   ·   滚轮缩放，按住左键平移")
+        self.status.setText("滚轮缩放，按住左键平移   ·   选择历史版本对比   ·   仅供二维设计试用" if self.raw else "拖入 DXF 或项目文件开始设计   ·   滚轮缩放，按住左键平移")
 
     def refresh(self):
         self.loading = True
@@ -405,6 +412,8 @@ class Workbench(QMainWindow):
         self.loading = False
 
         self.mark_region()
+        if hasattr(self, "layouts"):
+            self.update_pending()
 
     def pick_region(self, index):
         if not self.busy():
@@ -473,6 +482,7 @@ class Workbench(QMainWindow):
         else:
             settings["all"] = config
         self.change("设置铺装", lambda p: p.workspace.update(settings=settings))
+        self.update_pending()
         self.status.setText("参数已更新，已有版本保留原参数。点击生成以应用新设置。")
 
     def restore(self, operation):
@@ -538,11 +548,18 @@ class Workbench(QMainWindow):
             self.status.setText(f"导入失败。{exc}  含辅助线时请用「按图层导入」。")
 
     def dragEnterEvent(self, event):
-        if not self.busy() and event.mimeData().hasUrls() and event.mimeData().urls()[0].toLocalFile().lower().endswith(".dxf"):
+        urls = event.mimeData().urls()
+        if not self.busy() and len(urls) == 1 and urls[0].toLocalFile().lower().endswith((".dxf", ".nssproj")):
             event.acceptProposedAction()
 
     def dropEvent(self, event):
-        self.import_path(Path(event.mimeData().urls()[0].toLocalFile()))
+        if self.busy():
+            return
+        path = Path(event.mimeData().urls()[0].toLocalFile())
+        if path.suffix.lower() == ".nssproj":
+            self.open_path(path)
+        elif path.suffix.lower() == ".dxf":
+            self.import_path(path)
 
     def custom(self):
         name = QFileDialog.getOpenFileName(self, "保存自定义意向图", "", "图片 (*.png *.jpg *.webp)")[0]
@@ -561,17 +578,46 @@ class Workbench(QMainWindow):
         self.dirty = True
         self.timer.start()
 
-    def persist(self):
+    def recent_paths(self):
         try:
-            if not self.path:
-                self.path = self.root / self.project.project_id / "设计.nssproj"
-            project_store.save_project(self.project, self.path, self.assets)
+            names = json.loads((self.root/"recent.json").read_bytes())
+            return [Path(x) for x in names if isinstance(x, str)][:12]
+        except (OSError, TypeError, ValueError):
+            return []
+
+    def remember(self, path):
+        if not path:
+            return
+        path = Path(path).resolve()
+        recent = [path] + [x for x in self.recent_paths() if x != path]
+        try:
+            project_store._atomic_write(self.root/"recent.json",
+                json.dumps([str(x) for x in recent[:12]], ensure_ascii=False).encode())
+        except OSError:
+            pass  # Recent-file metadata must not invalidate a saved project.
+
+    def show_recent(self):
+        dialog = RecentProjects(self)
+        dialog.exec()
+        dialog.deleteLater()
+
+    def persist(self, destination=None):
+        try:
+            target = destination or self.path or self.root / self.project.project_id / "设计.nssproj"
+            candidate = self.project
+            if destination is not None:
+                candidate = deepcopy(self.project)
+                candidate.name = target.stem
+            project_store.save_project(candidate, target, self.assets)
+            self.project, self.path = candidate, target
             self.dirty = False
             self.timer.stop()
             self.title.setText("   " + self.project.name[:22] + "  ·  已保存")
+            self.title.setToolTip(str(target))
+            self.remember(target)
             return True
         except Exception as exc:
-            self.status.setText(f"保存失败，请另存项目。{exc}")
+            self.status.setText(f"保存失败，仍保留原项目。请另存到可用目录。{exc}")
             return False
 
     def flush(self):
@@ -580,30 +626,72 @@ class Workbench(QMainWindow):
             return self.persist()
         return True
 
+    def save_current(self):
+        if not self.path or self.path.parent == self.root / self.project.project_id:
+            self.save_file()
+        elif self.persist():
+            self.status.setText(f"已保存 {self.path.name}")
+
     def save_file(self):
-        name = QFileDialog.getSaveFileName(self, "保存项目", str(self.path or "设计.nssproj"), "项目 (*.nssproj)")[0]
+        name = QFileDialog.getSaveFileName(self, "另存项目", str(self.path or "设计.nssproj"), "项目 (*.nssproj)")[0]
         if name:
-            self.path = Path(name)
-            self.project.name = self.path.stem
-            self.persist()
+            target = Path(name)
+            if target.suffix.lower() != ".nssproj":
+                target = target.with_name(target.name + ".nssproj")
+            if self.persist(target):
+                self.status.setText(f"已保存到 {target}")
 
     def open_file(self):
         name = QFileDialog.getOpenFileName(self, "打开项目", "", "项目 (*.nssproj)")[0]
-        if name and self.flush():
+        if name:
+            self.open_path(Path(name))
+
+    def open_path(self, path, recover=False):
+        path = Path(path)
+        recover = recover or path.name.lower().endswith((".autosave.nssproj", ".nssproj.bak", ".nssproj.writing.zip"))
+        if self.busy():
+            return False
+        try:
+            # Saving a dirty project rotates its .bak. Pin the selected
+            # recovery point first, even if it is that exact backup.
+            snapshot = project_store.open_project(path) if recover else None
+            if not self.flush():
+                return False
+            project, assets, warnings = snapshot or project_store.open_project(path)
+            if warnings:
+                raise ValueError("项目资产不完整")
+            destination = path
+            if not project.workspace:
+                cad = next((a.asset_id for a in project.source_assets.values() if a.kind == "cad"), None)
+                project.workspace = {"cad": cad}
+                destination = None
+            if project.workspace.get("cad"):
+                self.prepare_cad(assets[project.workspace["cad"]], layers=project.workspace.get("cad_layers"))
+                project.workspace["confirmed_mm"] = True
+            for key in project.workspace.get("versions", []):
+                if not isinstance(json.loads(assets[key]), list):
+                    raise ValueError("铺装版本无效")
+            if recover:
+                # A recovery snapshot is never the next autosave target.
+                destination = self.root / "恢复副本" / uuid4().hex / "恢复.nssproj"
+                project_store.save_project(project, destination, assets)
+            previous = self.project, self.assets, self.path
+            commands = self.commands
+            self.commands = CommandStack()
             try:
-                project, assets, warnings = project_store.open_project(name)
-                if warnings:
-                    raise ValueError("项目资产不完整")
-                if not project.workspace:
-                    cad = next((a.asset_id for a in project.source_assets.values() if a.kind == "cad"), None)
-                    project.workspace = {"cad": cad}
-                    name = None
-                if project.workspace.get("cad"):
-                    self.prepare_cad(assets[project.workspace["cad"]], layers=project.workspace.get("cad_layers"))
-                    project.workspace["confirmed_mm"] = True
-                self.reset(project, assets, Path(name) if name else None)
-            except Exception as exc:
-                self.status.setText(f"打开失败。{exc}")
+                self.reset(project, assets, destination)
+            except Exception:
+                self.reset(*previous)
+                self.commands = commands
+                raise
+            self.title.setToolTip(str(destination or ""))
+            self.remember(destination)
+            if recover:
+                self.status.setText("已打开独立恢复副本，原项目和备份未覆盖。可另存到指定位置。")
+            return True
+        except Exception as exc:
+            self.status.setText(f"打开失败。{exc} 可在「最近与恢复」中查找备份。")
+            return False
 
     def cad_digest(self):
         # The calculation view may regenerate DXF metadata on every open.
@@ -922,6 +1010,22 @@ class Workbench(QMainWindow):
         styles = "、".join(dict.fromkeys(("自定义" if item["request"].get("custom_sha") else item["request"]["style"]) for item in layouts))
         return f"{label}  {styles}  {len(faces)} 块 · 大 / 中 / 小净面积 {shares}"
 
+    def update_pending(self):
+        if not self.layouts:
+            return
+        settings = self.settings()
+        pending = 0
+        for item in self.layouts:
+            config = settings.get(str(item["request"]["region"]), settings["all"])
+            try:
+                pending += planar.parameter_change(config, item) != "未改"
+            except ValueError:
+                pending += 1
+        text = self.version_title("主版 · "+self.history.currentText(), self.layouts)
+        if pending:
+            text += f"  ·  {pending} 区参数待生成"
+        self.primary_title.setText(text)
+
     def draw(self):
         if getattr(self, "loading", True):
             return
@@ -943,7 +1047,7 @@ class Workbench(QMainWindow):
         self.other_title.setVisible(bool(other))
         self.primary_title.setVisible(bool(key))
         if key:
-            self.primary_title.setText(self.version_title("主版 · "+self.history.currentText(), self.layouts))
+            self.update_pending()
         if other:
             reference = json.loads(self.assets[other])
             self.other.draw(self.boundaries, reference, flags)
@@ -1400,3 +1504,71 @@ class LayerPicker(QDialog):
             self.confirm.setEnabled(True)
         except Exception as exc:
             self.note.setText(f"边界检查失败。{exc}")
+
+
+class RecentProjects(QDialog):
+    def __init__(self, workbench):
+        super().__init__(workbench)
+        self.w = workbench
+        self.setWindowTitle("最近项目与异常恢复")
+        self.resize(790, 410)
+        box = QVBoxLayout(self)
+        box.addWidget(QLabel("双击打开。备份和中断快照通过完整性校验后，将作为独立副本打开。"))
+        self.table = QTableWidget(0, 3)
+        self.table.setHorizontalHeaderLabels(["来源", "修改时间", "项目文件"])
+        self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.table.setSelectionMode(QAbstractItemView.SingleSelection)
+        self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.table.cellDoubleClicked.connect(self.activate)
+        box.addWidget(self.table)
+        self.message = QLabel()
+        self.message.setWordWrap(True)
+        box.addWidget(self.message)
+        row(box, button("查找项目及备份", self.browse),
+            button("打开所选", lambda: self.activate(self.table.currentRow())), button("关闭", self.reject))
+        self.entries = []
+        paths = ([workbench.path] if workbench.path else []) + workbench.recent_paths()
+        self.populate(paths)
+
+    def populate(self, paths):
+        from datetime import datetime
+        self.table.setRowCount(0)
+        self.entries.clear()
+        for target in dict.fromkeys(paths):
+            for suffix, label in [("", "项目"), (".bak", "上次备份"),
+                                  (".autosave.nssproj", "自动快照"), (".writing.zip", "中断快照")]:
+                path = Path(str(target)+suffix)
+                try:
+                    stamp = datetime.fromtimestamp(path.stat().st_mtime).strftime("%Y-%m-%d %H:%M:%S")
+                except OSError:
+                    continue
+                index = len(self.entries)
+                self.entries.append((path, bool(suffix)))
+                self.table.insertRow(index)
+                for col, value in enumerate([label, stamp, str(path)]):
+                    item = QTableWidgetItem(value)
+                    item.setToolTip(value)
+                    self.table.setItem(index, col, item)
+        self.table.resizeColumnsToContents()
+        if self.entries:
+            self.table.selectRow(0)
+        self.message.setText("请选择项目或恢复点。" if self.entries else "暂无记录，可手动查找项目或备份。")
+
+    def browse(self):
+        name = QFileDialog.getOpenFileName(self, "查找项目及备份", "",
+            "项目及恢复点 (*.nssproj *.nssproj.bak *.nssproj.writing.zip)")[0]
+        if name:
+            for suffix in (".writing.zip", ".bak", ".autosave.nssproj"):
+                if name.lower().endswith(suffix):
+                    name = name[:-len(suffix)]
+                    break
+            self.populate([Path(name)])
+
+    def activate(self, index, column=0):
+        if index < 0:
+            return
+        path, recover = self.entries[index]
+        if self.w.open_path(path, recover):
+            self.accept()
+        else:
+            self.message.setText(self.w.status.text())

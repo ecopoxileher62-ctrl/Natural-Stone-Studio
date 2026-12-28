@@ -46,6 +46,31 @@ def drawing_layers(raw):
     return layers
 
 
+def _block_parts(insert, ancestors=()):
+    """Expand only exact planar similarities, never approximate a curve."""
+    name = insert.dxf.name
+    block = insert.block()
+    if block is None or block.block.is_xref or block.block.is_xref_overlay:
+        raise ValueError(f"图块 {name} 缺少本地定义，请先绑定外部参照")
+    if name.casefold() in ancestors or len(ancestors) >= 32:
+        raise ValueError("图块嵌套过深或存在循环引用")
+    if insert.has_extension_dict and "ACAD_FILTER" in insert.get_extension_dict():
+        raise ValueError(f"图块 {name} 有裁剪信息，请先提取可见边界")
+    if (insert.dxf.xscale <= 0 or insert.dxf.xscale != insert.dxf.yscale
+            or tuple(insert.dxf.extrusion) != (0, 0, 1)):
+        raise ValueError(f"图块 {name} 需要正向等比二维变换，请先分解该图块")
+    def reject(entity, reason):
+        raise ValueError(f"图块 {name} 无法无损展开 {entity.dxftype()}，{reason}")
+    for instance in insert.multi_insert() if insert.mcount > 1 else [insert]:
+        for child in instance.virtual_entities(skipped_entity_callback=reject):
+            if child.dxf.layer == "0":
+                child.dxf.layer = insert.dxf.layer
+            if child.dxftype() == "INSERT":
+                yield from _block_parts(child, ancestors + (name.casefold(),))
+            else:
+                yield child
+
+
 def calculation_view(raw, confirmed_mm=False, *, layers=None):
     """Keep the original project asset untouched, including dormant closing bulges."""
     from io import BytesIO, StringIO
@@ -67,6 +92,15 @@ def calculation_view(raw, confirmed_mm=False, *, layers=None):
             if e.dxf.layer not in wanted:
                 space.delete_entity(e)
                 changed = True
+    space = doc.modelspace()
+    for insert in list(space.query("INSERT")):
+        parts = list(_block_parts(insert))
+        if not parts:
+            raise ValueError("图块为空或无法读取")
+        for part in parts:
+            space.add_entity(part)
+        space.delete_entity(insert)
+        changed = True
     for entity in doc.modelspace().query("LWPOLYLINE"):
         # A closed polyline already includes the last-to-first segment.
         # Remove only its zero-length tail. The preceding bulge owns the arc.

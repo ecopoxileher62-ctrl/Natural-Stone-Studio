@@ -113,8 +113,9 @@ def partition(domain, n, seed, profile, deadline, live):
     from arc_sites import scaffold
     guided = scaffold(domain, n, seed)
     pts, adj, areas, unit, route = guided or live(domain, n, seed, profile, deadline)
-    from arc_sites import convex_spans, taper_sites
-    constrained = guided and (domain.interiors or taper_sites(domain,unit) or (2*domain.area <= 3*560*domain.exterior.length and
+    from arc_sites import convex_spans, taper_sites, convex_rim_capacity, curved_runs
+    constrained = guided and (domain.interiors or n == convex_rim_capacity(domain, list(curved_runs(domain)))
+        or taper_sites(domain,unit) or (2*domain.area <= 3*560*domain.exterior.length and
         sum(r.length for r in convex_spans(domain)) >= .15*domain.exterior.length))
     if not constrained:
         pts, adj = balance_degrees(pts, adj, unit, n, style)
