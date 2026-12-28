@@ -246,18 +246,23 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
             repaired, fitted = fit(repaired, unresolved, style, thresholds(style), unit,
                                    net, limits, scale_plan["target_area_share"],
                                    contacts=(curves,origin) if scale_plan.get("ring_contacts") else None)
-            changes.extend(fitted)
-            slides = {s["node"]:s for s in result["slides"]}
-            for change in fitted:
-                if change["family"] == "area_contact":
-                    slides[change["node"]] = {k:change[k] for k in ("node","span","to")}
-            result["slides"] = result["summary"]["slides"] = list(slides.values())
             if style == "A" and unresolved and scale_plan.get("stock_based_count") and scale_plan.get("guided_perimeter"):
                 from planar_joint import reuse_adjacent_seam_shapes
                 repaired, extra = reuse_adjacent_seam_shapes(
                     repaired, unresolved, thresholds(style), net, limits, unit,
                     style=style, whole_region=True)
                 changes.extend(extra)
+            if scale_plan.get("ring_contacts"):
+                from ring_balance import rebalance
+                repaired, paired = rebalance(repaired, unresolved, curves, origin,
+                    style, thresholds(style), unit, net, limits, scale_plan["target_area_share"])
+                fitted.extend(paired)
+            changes.extend(fitted)
+            slides = {s["node"]:s for s in result["slides"]}
+            for change in fitted:
+                if change["family"] == "area_contact":
+                    slides[change["node"]] = {k:change[k] for k in ("node","span","to")}
+            result["slides"] = result["summary"]["slides"] = list(slides.values())
         result["edges"] = repaired
         result["summary"]["shared_seam_changes"] = changes
         result["summary"]["shared_seam_unresolved"] = unresolved
