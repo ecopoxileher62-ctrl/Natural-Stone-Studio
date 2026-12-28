@@ -71,7 +71,7 @@ def _block_parts(insert, ancestors=()):
                 yield child
 
 
-def calculation_view(raw, confirmed_mm=False, *, layers=None):
+def calculation_view(raw, confirmed_mm=False, *, layers=None, excluded=()):
     """Keep the original project asset untouched, including dormant closing bulges."""
     from io import BytesIO, StringIO
     from ezdxf.recover import read
@@ -93,6 +93,16 @@ def calculation_view(raw, confirmed_mm=False, *, layers=None):
                 space.delete_entity(e)
                 changed = True
     space = doc.modelspace()
+    if excluded:
+        handles = set(excluded)
+        if not handles <= {e.dxf.handle for e in space}:
+            raise ValueError("排除编号不在已选图层中，请核对图层及实体编号")
+        for entity in list(space):
+            if entity.dxf.handle in handles:
+                space.delete_entity(entity)
+                changed = True
+        if not len(space):
+            raise ValueError("已排除全部实体，请保留完整边界")
     for insert in list(space.query("INSERT")):
         parts = list(_block_parts(insert))
         if not parts:

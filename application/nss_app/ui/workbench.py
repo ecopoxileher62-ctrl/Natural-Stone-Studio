@@ -11,7 +11,7 @@ from PySide6.QtGui import QColor, QPen, QPainter, QPainterPath, QIcon, QPixmap, 
 from PySide6.QtWidgets import (QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, QLabel,
     QPushButton, QGraphicsView, QGraphicsScene, QComboBox, QCheckBox, QGridLayout,
     QFileDialog, QMessageBox, QDoubleSpinBox, QSplitter, QButtonGroup, QToolButton,
-    QDialog, QTableWidget, QTableWidgetItem, QAbstractItemView, QInputDialog)
+    QDialog, QTableWidget, QTableWidgetItem, QAbstractItemView, QInputDialog, QLineEdit)
 from ..services import planar, project_store, transfer
 from ..domain.project import Project, SourceAsset, new_id
 from ..domain.commands import CommandStack
@@ -350,7 +350,8 @@ class Workbench(QMainWindow):
         self.title.setText("   " + self.project.name[:25])
         original = self.assets.get(self.project.workspace.get("cad"))
         layers = self.project.workspace.get("cad_layers")
-        self.raw = planar.calculation_view(original, True, layers=layers) if original else None
+        self.raw = planar.calculation_view(original, True, layers=layers,
+                                           excluded=self.project.workspace.get("cad_excluded", ())) if original else None
         self.info.setToolTip("边界图层 · " + "、".join(layers) if layers else "全图导入")
         self.boundaries = planar.inspect(self.raw) if self.raw else []
         self.region.clear()
@@ -528,27 +529,28 @@ class Workbench(QMainWindow):
             raw = path.read_bytes()
             dialog = LayerPicker(self, raw)
             if dialog.exec():
-                self.import_path(path, layers=dialog.selected(), source=raw)
+                self.import_path(path, layers=dialog.selected(), excluded=dialog.excluded(), source=raw)
             dialog.deleteLater()
         except Exception as exc:
             self.status.setText(f"读取图层失败。{exc}")
 
-    def prepare_cad(self, raw, confirmed=False, layers=None):
-        view = planar.calculation_view(raw, True, layers=layers)
+    def prepare_cad(self, raw, confirmed=False, layers=None, excluded=()):
+        view = planar.calculation_view(raw, True, layers=layers, excluded=excluded)
         try:
             return planar.inspect(view)
         except ValueError as exc:
             raise ValueError(f"边界检查未通过。{exc}") from exc
 
-    def import_path(self, path, *, layers=None, source=None):
+    def import_path(self, path, *, layers=None, source=None, excluded=()):
         try:
             raw = path.read_bytes() if source is None else source
             current = self.project.workspace.get("cad")
             if (current and self.assets[current] == raw and
-                    set(self.project.workspace.get("cad_layers") or ()) == set(layers or ())):
+                    set(self.project.workspace.get("cad_layers") or ()) == set(layers or ()) and
+                    set(self.project.workspace.get("cad_excluded", ())) == set(excluded)):
                 self.status.setText("同一图纸及图层已打开，原有版本和参数已保留。")
                 return
-            self.prepare_cad(raw, layers=layers)
+            self.prepare_cad(raw, layers=layers, excluded=excluded)
             config = deepcopy(self.settings()["all"])
             if current:
                 # The active file autosaves. Never replace its CAD/history
@@ -567,7 +569,7 @@ class Workbench(QMainWindow):
                         keep[key] = self.assets[key]
                 self.reset(new_project, keep, None)
             self.attach("cad", path.name, raw, lambda ws, key: ws.update(
-                cad=key, cad_layers=layers, confirmed_mm=True, pending_batch=None, versions=[], version_names={}, version_scopes={}, active_version=None, compare_version=None, settings={"all": config}))
+                cad=key, cad_layers=layers, cad_excluded=sorted(excluded), confirmed_mm=True, pending_batch=None, versions=[], version_names={}, version_scopes={}, active_version=None, compare_version=None, settings={"all": config}))
             note = "已新建项目，原项目可从「最近与恢复」打开。 " if current else ""
             self.status.setText(note + f"{path.name}   ·   按毫米导入，原始边界已锁定")
         except Exception as exc:
@@ -711,7 +713,8 @@ class Workbench(QMainWindow):
                 destination = None
             regions = []
             if project.workspace.get("cad"):
-                regions = self.prepare_cad(assets[project.workspace["cad"]], layers=project.workspace.get("cad_layers"))
+                regions = self.prepare_cad(assets[project.workspace["cad"]], layers=project.workspace.get("cad_layers"),
+                                           excluded=project.workspace.get("cad_excluded", ()))
                 project.workspace["confirmed_mm"] = True
             transfer.check_links(project, assets, len(regions), self.styles)
             if recover:
@@ -742,6 +745,9 @@ class Workbench(QMainWindow):
         layers = self.project.workspace.get("cad_layers")
         if layers:
             digest.update(b"\0boundary-layers\0" + json.dumps(sorted(layers)).encode())
+        excluded = self.project.workspace.get("cad_excluded")
+        if excluded:
+            digest.update(b"excluded-handles" + json.dumps(sorted(excluded)).encode())
         return digest.hexdigest()
 
     def snapshot_preset(self, *, full=False):
@@ -1506,12 +1512,79 @@ class PresetLibrary(QDialog):
         self.accept()
 
 
+class EntityPreview(QGraphicsView):
+    picked = Signal(str)
+
+    def __init__(self, raw):
+        from io import BytesIO
+        from ezdxf.recover import read
+        from ezdxf.path import make_path
+        from shapely.geometry import LineString
+        super().__init__()
+        self.setScene(QGraphicsScene(self))
+        self.setMinimumWidth(410)
+        self.setRenderHint(QPainter.Antialiasing)
+        self.paths = []
+        self.missing = []
+        doc, _ = read(BytesIO(raw))
+        for e in doc.modelspace():
+            if e.dxftype() in ("TEXT", "MTEXT", "DIMENSION", "LEADER", "MULTILEADER"):
+                continue
+            try:
+                parts = planar._block_parts(e) if e.dxftype() == "INSERT" else [e]
+                for part in parts:
+                    # Approximation only for picking. Import always reads original entities.
+                    pts = [(v.x, -v.y) for v in make_path(part).flattening(.2)]
+                    if len(pts) < 2:
+                        raise ValueError("empty path")
+                    path = QPainterPath()
+                    path.moveTo(*pts[0])
+                    for point in pts[1:]:
+                        path.lineTo(*point)
+                    item = self.scene().addPath(path)
+                    item.setToolTip(f"{e.dxf.layer} · {e.dxftype()} #{e.dxf.handle}")
+                    self.paths.append((e.dxf.layer, e.dxf.handle, item, LineString(pts)))
+            except Exception:
+                self.missing.append(f"{e.dxftype()} #{e.dxf.handle}")
+        self.active = set()
+
+    def update_selection(self, layers, excluded):
+        self.active = set(layers)
+        for layer, handle, item, _ in self.paths:
+            chosen = layer in self.active
+            color = "#bbc5cc" if not chosen else "#c23c26" if handle in excluded else "#007968"
+            pen = QPen(QColor(color), 2 if chosen else 1)
+            pen.setCosmetic(True)
+            if chosen and handle in excluded:
+                pen.setStyle(Qt.DashLine)
+            item.setPen(pen)
+            item.setZValue(int(chosen))
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.fitInView(self.scene().itemsBoundingRect(), Qt.KeepAspectRatio)
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.LeftButton:
+            from shapely.geometry import Point
+            pos = self.mapToScene(event.position().toPoint())
+            pt = Point(pos.x(), pos.y())
+            hits = [(line.distance(pt), handle) for layer, handle, _, line in self.paths
+                    if layer in self.active]
+            if hits:
+                distance, handle = min(hits)
+                if distance * self.transform().m11() <= 6:
+                    self.picked.emit(handle)
+                    return
+        super().mousePressEvent(event)
+
+
 class LayerPicker(QDialog):
     def __init__(self, parent, raw):
         super().__init__(parent)
         self.raw = raw
         self.setWindowTitle("按图层导入 CAD")
-        self.resize(620, 440)
+        self.resize(1030, 550)
         box = QVBoxLayout(self)
         box.addWidget(QLabel("勾选完整的外边界和孔洞图层。未选图层仍保留在项目原件中。"))
         layers = planar.drawing_layers(raw)
@@ -1528,7 +1601,19 @@ class LayerPicker(QDialog):
         self.table.resizeColumnsToContents()
         self.table.horizontalHeader().setStretchLastSection(True)
         self.table.setColumnWidth(0, max(240, self.table.columnWidth(0)+28))
-        box.addWidget(self.table)
+        self.preview = EntityPreview(raw)
+        row(box, self.table, self.preview)
+        box.addWidget(QLabel("勾选图层后点击绿线排除辅助实体，再点红虚线恢复。图块整组处理，请勿排除孔洞。"))
+        self.omit = QLineEdit()
+        self.omit.setPlaceholderText("可输入实体编号，用空格或逗号分隔")
+        row(box, QLabel("排除编号"), self.omit, button("全部恢复", self.omit.clear))
+        if self.preview.missing:
+            label = QLabel("未能预览，仍参与检查 · " + "、".join(self.preview.missing[:6]))
+            label.setWordWrap(True)
+            box.addWidget(label)
+        self.preview.picked.connect(self.toggle_handle)
+        self.omit.textChanged.connect(self.invalidate)
+        self.preview.update_selection([], set())
         self.note = QLabel("请先勾选图层，再检查区域和孔洞数量。")
         self.note.setWordWrap(True)
         self.note.setTextFormat(Qt.PlainText)
@@ -1543,14 +1628,22 @@ class LayerPicker(QDialog):
         items = (self.table.item(i, 0) for i in range(self.table.rowCount()))
         return [item.text() for item in items if item.checkState() == Qt.Checked]
 
+    def excluded(self):
+        text = self.omit.text().upper().replace("，", " ").replace(",", " ")
+        return {word.removeprefix("#") for word in text.split()}
+
+    def toggle_handle(self, handle):
+        self.omit.setText(" ".join(sorted(self.excluded() ^ {handle})))
+
     def invalidate(self):
+        self.preview.update_selection(self.selected(), self.excluded())
         self.confirm.setEnabled(False)
         self.note.setText("选择已改变，请重新检查。")
 
     def check(self):
         self.confirm.setEnabled(False)
         try:
-            regions = planar.inspect(planar.calculation_view(self.raw, True, layers=self.selected()))
+            regions = planar.inspect(planar.calculation_view(self.raw, True, layers=self.selected(), excluded=self.excluded()))
             holes = sum(len(r["hole_loops"]) for r in regions)
             area = sum(r["outer_area_mm2"] - r["hole_area_mm2"] for r in regions)
             self.note.setText(f"{len(regions)} 个区域 · {holes} 个孔洞 · 净面积 {area/1e6:.3f} m²")

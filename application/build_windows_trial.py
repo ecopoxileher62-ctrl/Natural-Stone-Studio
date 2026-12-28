@@ -72,7 +72,9 @@ Set fso = CreateObject("Scripting.FileSystemObject")
 here = fso.GetParentFolderName(WScript.ScriptFullName)
 shell.CurrentDirectory = here
 If WScript.Arguments.Count = 1 Then
-    If WScript.Arguments(0) = "--check" Then WScript.Quit 0
+    If WScript.Arguments(0) = "--check" Then
+        WScript.Quit shell.Run("""" & here & "\\python\\pythonw.exe"" -m nss_app --workbench-check", 0, True)
+    End If
 End If
 shell.Run """" & here & "\\python\\pythonw.exe"" -m nss_app", 1, False
 '''
@@ -143,31 +145,30 @@ def verify_package(package: Path) -> dict:
     repo = package / "repo"
     script = (
         "import sys\n"
-        "sys.path.insert(0, r'%s')\n"
-        "sys.path.insert(0, r'%s')\n"
+        "sys.path.insert(0, %r)\n"
+        "sys.path.insert(0, %r)\n"
         "import regions\n"
         "import curve_trial\n"
         "from fit import source\n"
         "for key in ('A','B','C','D','E'):\n"
         "    source(key)\n"
         "print('FROZEN_LOCK_OK')\n"
-        % (repo / "development" / "records" / "G0-FIVE-JUNCTIONS",
-           repo / "development" / "records" / "G0-LIVE-REGION")
+        % (str(repo / "development" / "records" / "G0-FIVE-JUNCTIONS"),
+           str(repo / "development" / "records" / "G0-LIVE-REGION"))
     )
     completed = subprocess.run([str(python), "-c", script], cwd=str(repo),
                                capture_output=True, text=True, timeout=600)
     if completed.returncode == 0:
-        import tempfile
-        with tempfile.TemporaryDirectory() as output:
-            subprocess.run([str(python), "-m", "nss_app", "--smoke", output],
-                           cwd=package, check=True, timeout=90)
-            subprocess.run(["cscript.exe", "//nologo", str(package / "启动软件.vbs"), "--check"],
-                           cwd=package, check=True, timeout=30)
+        subprocess.run([str(python), "-m", "nss_app", "--workbench-check"],
+                       cwd=package, check=True, timeout=90)
+        subprocess.run(["cscript.exe", "//nologo", str(package / "启动软件.vbs"), "--check"],
+                       cwd=package, check=True, timeout=90)
     passed = completed.returncode == 0 and "FROZEN_LOCK_OK" in completed.stdout
     return {
         "passed": passed,
         "check": "the package's own interpreter imports the frozen engine and the "
                  "five registered original images under the A-1.0 lock",
+        "workbench_and_vbs": passed,
         "returncode": completed.returncode,
         "stdout_tail": completed.stdout[-800:],
         "stderr_tail": completed.stderr[-2000:],
@@ -252,11 +253,13 @@ USAGE = """Natural Stone Studio 0.3.1  ·  Windows 二维设计试用版
 拖入毫米 DXF，或导入 repo/application/fixtures/two_small_regions.dxf。
 样例选 A，输入 1170 和 570 mm，密拼 0 mm，点击生成铺装。项目实际尺寸请按工程输入。
 左键平移，滚轮缩放。版本下拉框切换历史。P 青绿、M 沙色、S 棕色，w 标记围边。
-保存项目可指定位置，首次自动保存位置在文档/Natural Stone Studio/项目 ID 下。
+保存 Ctrl+S，另存为 Ctrl+Shift+S。最近与恢复可打开自动保存的项目或独立恢复副本。
+换电脑请创建迁移副本，把 .nssproj 文件复制到装有相同版本软件的电脑再打开。
+混合图纸可按图层导入，勾选完整边界及孔洞。检查无误再导入。
 导出铺装平面图 DXF 使用所选版本和全部区域，显示开关仅影响预览。
 导出支持曲线边界（圆弧、凸度多段线、圆、样条）与孔洞，边界按原图几何输出。
 存在未解析共享缝时导出会先提示，输出仅供二维试用，不作施工依据。
-五风格视觉复核版。旧项目保留历史布局，请重新生成。120㎡ 测试仍有分缝偏差，B 风格 112 处。
+旧项目保留历史布局。修改参数后需生成才能更新主版。
 点击区域单独生成，保留主版其他区域，补齐后可导出。
 自定义图支持白底深色闭合线稿，提取面积及曲线统计，所选字母用于标定。风格保持调整面积目标贴合程度。尺度、面积比例、分布和密拼、等宽缝、不等宽缝可分区设置。
 选全部区域保存分区方案，回到原图加载。单区方案可跨图使用。

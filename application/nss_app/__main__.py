@@ -80,7 +80,34 @@ def smoke(output_dir: str) -> int:
     return 0
 
 
+def workbench_check():
+    """Exercise the actual trial UI and persistence, including pythonw launch."""
+    import os
+    from tempfile import TemporaryDirectory
+    os.environ["QT_QPA_PLATFORM"] = "offscreen"
+    from PySide6.QtWidgets import QApplication
+    from .ui.workbench import Workbench
+    app = QApplication.instance() or QApplication([])
+    with TemporaryDirectory() as tmp:
+        w = Workbench()
+        w.root = Path(tmp)
+        w.path = w.root/"验证.nssproj"
+        w.show()
+        app.processEvents()
+        w.import_path(Path(__file__).resolve().parents[1]/"fixtures"/"two_small_regions.dxf")
+        if len(w.boundaries) != 2 or not w.persist():
+            raise RuntimeError(w.status.text())
+        path = w.path
+        w.new()
+        if not w.open_path(path) or len(w.boundaries) != 2:
+            raise RuntimeError(w.status.text())
+        w.close()
+    return 0
+
+
 def main() -> None:
+    if sys.argv[1:] == ["--workbench-check"]:
+        raise SystemExit(workbench_check())
     if len(sys.argv) > 1 and sys.argv[1] == "--smoke":
         raise SystemExit(smoke(sys.argv[2] if len(sys.argv) > 2 else "smoke-output"))
     raise SystemExit(run(sys.argv))

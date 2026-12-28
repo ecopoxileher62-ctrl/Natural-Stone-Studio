@@ -74,7 +74,8 @@ def write_copy(project, assets, target, current, styles):
         cad = copy.workspace.get("cad")
         count = 0
         if cad:
-            raw = planar.calculation_view(contents[cad], True, layers=copy.workspace.get("cad_layers"))
+            raw = planar.calculation_view(contents[cad], True, layers=copy.workspace.get("cad_layers"),
+                                          excluded=copy.workspace.get("cad_excluded", ()))
             count = len(planar.inspect(raw))
         report = check_links(copy, contents, count, styles)
         report["sha256"] = sha256(staged.read_bytes()).hexdigest()

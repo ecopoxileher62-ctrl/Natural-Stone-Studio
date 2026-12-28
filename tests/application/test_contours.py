@@ -56,3 +56,20 @@ class ContourTests(unittest.TestCase):
                 planar.calculation_view(raw,layers=layers)
         with self.assertRaises(ValueError):
             planar.inspect(drawing(lambda m:m.add_lwpolyline([(0,0),(3000,0),(3000,2000),(0,2000),(0,.001)])))
+
+
+class MixedEntityTests(unittest.TestCase):
+    def test_same_layer_guide_requires_explicit_exclusion(self):
+        handles = []
+        def build(space):
+            space.add_lwpolyline([(0,0),(5000,0),(5000,4000),(0,4000)], close=True)
+            space.add_circle((2000,2000),400)
+            handles.append(space.add_line((-100,2000),(5100,2000)).dxf.handle)
+        raw = drawing(build)
+        with self.assertRaises(ValueError):
+            planar.inspect(planar.calculation_view(raw, layers=["0"]))
+        regions = planar.inspect(planar.calculation_view(raw, layers=["0"], excluded=handles))
+        self.assertEqual(len(regions), 1)
+        self.assertEqual(len(regions[0]["hole_loops"]), 1)
+        with self.assertRaisesRegex(ValueError, "编号"):
+            planar.calculation_view(raw, layers=["0"], excluded=["FFFFF"])

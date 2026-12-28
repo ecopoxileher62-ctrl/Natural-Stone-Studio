@@ -1,3 +1,5 @@
+2026-12-28T21:32:24.6578633+08:00 Codex / Codex Desktop Windows / G4-57-TRIAL-20261228 · PR #103 codex/g4-visual-1224 · 独立包启动自测、混合图纸同层点选排除及项目重开。60 测试及 6 子测试通过，12㎡ DXF 围合覆盖误差为零，7 处分缝偏差保留。下一步在第二台干净 Windows 上验证启动和迁移，不发布，性能及 G5 暂停。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-57-TRIAL/README.md)。
+
 2026-12-28T21:22:38.7482367+08:00 Codex / Codex Desktop Windows / G4-56-TRANSFER-20261228 · PR #103 codex/g4-visual-1224 · 迁移副本与项目引用校验、CAD断口分叉和自交定位、换图隔离和导出待生成提示。三份项目独立进程打开，2份已有布局DXF回读。下一步独立安装环境与跨用户验证，性能与G5暂停。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-56-TRANSFER/README.md)。
 
 2026-12-28T21:06:18.7962762+08:00 Codex / Codex Desktop Windows / G4-55-RECOVERY-20261228 · PR #103 codex/g4-visual-1224 · 保存、另存、最近与恢复及二维图块、连续凸弧布点。五类DXF回读闭合差0，椭圆仍被拦截。下一步跨端项目与通用导入诊断，暂停性能、G5及单轮廓调参。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-55-RECOVERY/README.md)。
