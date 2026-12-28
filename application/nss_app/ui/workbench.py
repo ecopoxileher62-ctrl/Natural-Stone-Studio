@@ -148,7 +148,7 @@ def row(layout, *widgets):
 class Workbench(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Natural Stone Studio  ·  碎拼设计")
+        self.setWindowTitle("Natural Stone Studio  ·  v0.3.5-trial  ·  碎拼设计")
         self.resize(1280, 704)
         self.setAcceptDrops(True)
         self.setStyleSheet("""
@@ -166,6 +166,19 @@ class Workbench(QMainWindow):
         self.commands = CommandStack()
         self.job = None
         self.root = Path(QStandardPaths.writableLocation(QStandardPaths.DocumentsLocation)) / "Natural Stone Studio"
+        from tempfile import NamedTemporaryFile
+        fallback = False
+        try:
+            if not self.root.is_absolute():
+                raise OSError("Documents unavailable")
+            self.root.mkdir(parents=True, exist_ok=True)
+            with NamedTemporaryFile(dir=self.root):
+                pass
+        except OSError:
+            local = QStandardPaths.writableLocation(QStandardPaths.GenericDataLocation)
+            if local and Path(local).is_absolute():
+                self.root = Path(local) / "Natural Stone Studio" / "Projects"
+                fallback = True
         self.timer = QTimer(self, singleShot=True, interval=800)
         self.timer.timeout.connect(self.persist)
         body = QWidget()
@@ -331,6 +344,9 @@ class Workbench(QMainWindow):
         self.status.setWordWrap(True)
         base.addWidget(self.status)
         self.reset(Project.create("未命名项目"), {}, None)
+
+        if fallback:
+            self.status.setText(f"文档目录不可写，自动保存改用 {self.root}，也可另存项目。")
 
     def reset(self, project, assets, path):
         self.timer.stop()

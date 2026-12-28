@@ -63,33 +63,37 @@ SKIP_SITE_DIRS = {"PySide6": ("qml",)}
 SKIP_BASE = ("Lib/site-packages", "Scripts", "Doc", "NEWS.txt", "include", "share",
              "tcl/tcl8.6", "tcl/tk8.6", "tcl/tk8.6")
 
-LAUNCHER_VBS = '''\
-' Natural Stone Studio - Windows trial launcher (no console window).
-Option Explicit
-Dim shell, fso, here
+LAUNCHER_VBS = r'''Option Explicit
+Dim shell, fso, here, command, checking, code
 Set shell = CreateObject("WScript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")
 here = fso.GetParentFolderName(WScript.ScriptFullName)
 shell.CurrentDirectory = here
-If WScript.Arguments.Count = 1 Then
-    If WScript.Arguments(0) = "--check" Then
-        WScript.Quit shell.Run("""" & here & "\\python\\pythonw.exe"" -m nss_app --workbench-check", 0, True)
-    End If
+checking = False
+If WScript.Arguments.Count = 1 Then checking = (WScript.Arguments(0) = "--check")
+command = "python\pythonw.exe -B -m trial_start"
+If checking Then command = command & " --workbench-check"
+On Error Resume Next
+code = shell.Run(command, 0, True)
+If Err.Number <> 0 Then code = 1
+On Error GoTo 0
+If code <> 0 And Not checking Then
+    MsgBox "软件未正常运行。请先完整解压到新目录，再用「启动软件_带控制台.bat」重试。" & vbCrLf & "启动日志目录：" & shell.ExpandEnvironmentStrings("%LOCALAPPDATA%") & "\Natural Stone Studio", 48, "Natural Stone Studio"
 End If
-shell.Run """" & here & "\\python\\pythonw.exe"" -m nss_app", 1, False
+WScript.Quit code
 '''
 
-LAUNCHER_BAT = '''\
-@echo off
-rem Natural Stone Studio - Windows trial launcher with console and log.
+LAUNCHER_BAT = r'''@echo off
 setlocal DisableDelayedExpansion
 chcp 65001 >nul
 pushd "%~dp0" || exit /b 1
-"python\\python.exe" -m nss_app %* >> "运行日志.txt" 2>&1
+"python\python.exe" -B -m trial_start %*
 set "result=%errorlevel%"
-type "运行日志.txt"
 popd
-if not "%result%"=="0" pause
+if not "%result%"=="0" (
+    echo 请完整解压压缩包后重试。启动日志位于 "%LOCALAPPDATA%\Natural Stone Studio\startup.log"
+    if not "%~1"=="--workbench-check" pause
+)
 exit /b %result%
 '''
 
@@ -220,7 +224,7 @@ def build(output: Path, base_python: Path, venv: Path) -> dict:
         _copy_tree(source, repo_dir / relative)
 
     print("[4/5] writing the launchers")
-    (package / "启动软件.vbs").write_text(LAUNCHER_VBS, encoding="utf-8")
+    (package / "启动软件.vbs").write_text(LAUNCHER_VBS, encoding="utf-16")
     (package / "启动软件_带控制台.bat").write_text(LAUNCHER_BAT, encoding="utf-8")
     (package / "使用说明.txt").write_text(USAGE, encoding="utf-8")
 
@@ -250,10 +254,12 @@ def build(output: Path, base_python: Path, venv: Path) -> dict:
             "bytes": sum(item["bytes"] for item in manifest)}
 
 
-USAGE = """Natural Stone Studio  ·  Windows 二维设计试用版
-解压整个文件夹，双击「启动软件.vbs」。如有问题，用「启动软件_带控制台.bat」查看运行日志。
+USAGE = """Natural Stone Studio v0.3.5-trial  ·  Windows x64 二维设计试用版
+完整解压到本机短路径，例如 D:\\NSS35。请勿在压缩包内启动或覆盖旧版。
+无需安装 Python 或管理员权限。双击「启动软件.vbs」，若系统禁用脚本可用「启动软件_带控制台.bat」。
+启动异常请检查 %LOCALAPPDATA%\\Natural Stone Studio\\startup.log。重新解压到新目录，打开「最近与恢复」找回已保存项目。
 拖入毫米 DXF，或导入 repo/application/fixtures/two_small_regions.dxf。
-样例选 A，输入 1170 和 570 mm，密拼 0 mm，点击生成铺装。项目实际尺寸请按工程输入。
+样例选 A，保留默认尺寸，密拼 0 mm，点击生成铺装。项目实际尺寸请按工程输入。
 左键平移，滚轮缩放。版本下拉框切换历史。P 青绿、M 沙色、S 棕色，w 标记围边。
 保存 Ctrl+S，另存为 Ctrl+Shift+S。最近与恢复可打开自动保存的项目或独立恢复副本。
 换电脑请创建迁移副本，把 .nssproj 文件复制到装有相同版本软件的电脑再打开。
