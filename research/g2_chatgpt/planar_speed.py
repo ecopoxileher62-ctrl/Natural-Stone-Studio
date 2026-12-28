@@ -711,7 +711,34 @@ def local_curve_room(points, gradient, start, end, rings, following, orientation
 
 
 # Frozen slide.optimize with a sparse clearance neighborhood.
-def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=False, area_weight=.25, curve_margin=False, peak=None, grade_area_plan=None, thin_weight=None, aspect_goal=None, curve_room=None, reserve_stock=False, discrete_grades=False, corridor=False):
+def neighbor_pressure(area, pairs, ratio):
+    """Soft deficit of the median local contrast, with a bounded smooth sign.
+
+    One vote per pair even if its seam has multiple segments. Never require
+    every neighbor to differ: the original also contains similar neighbors.
+    Areas are expressed in mean-cell units, as for the main layout loss.
+    """
+    i, j = pairs
+    x, y = area[i], area[j]
+    denom = np.maximum(x+y, 1e-8)
+    contrast = (x-y)/denom
+    smooth = np.hypot(contrast, .01)
+    offset = (ratio-1)/(ratio+1)
+    # A smooth CDF at the reference median should not exceed one half.
+    width = .06
+    t = (offset-smooth)/width
+    norm = np.hypot(1., t)
+    shortfall = max(0., float(np.mean(t/norm)))
+    weight = .24
+    slope = -2*weight*shortfall*norm**-3*contrast/(smooth*width)
+    d = slope/denom
+    common = np.where(x+y > 1e-8, d*contrast, 0.)
+    grad = np.bincount(i, d-common, minlength=len(area))
+    grad -= np.bincount(j, d+common, minlength=len(area))
+    return weight*len(i)*shortfall**2, grad
+
+
+def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=False, area_weight=.25, curve_margin=False, peak=None, grade_area_plan=None, thin_weight=None, aspect_goal=None, curve_room=None, reserve_stock=False, discrete_grades=False, corridor=False, neighbor_ratio=None, early_contrast=False):
     from slide import minimize, rings
     from scipy.spatial import cKDTree
     base=pts/unit
@@ -831,6 +858,12 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
         orientation = np.where(np.any((room_rings == room_start[:, None]) &
                                       (room_next == room_end[:, None]), axis=1), 1., -1.)
 
+    refine_neighbors = False
+    neighbor_pairs = None
+    if neighbor_ratio is not None:
+        pairs = sorted({tuple(sorted(group)) for group in adj.values() if len(group)==2})
+        if len(pairs) >= 3:
+            neighbor_pairs = np.asarray(pairs, dtype=int).T
     from grade_bands import layout_area_objective
     grade_bounds = None
 
@@ -895,6 +928,12 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
         _tgrad = 2*_tw
         val+=np.sum(30*wide**2+20*long**2+_tw*thin**2+aspect_weight*aspect**2+area_weight*gap**2)
         da=_tgrad*thin-2*aspect_weight*aspect_goal*aspect+2*area_weight*gap
+        # First establish the whole-board grade assignments. Pulling
+        # neighbors apart during ranking can move an entire board into P.
+        if neighbor_pairs is not None and (early_contrast or refine_neighbors or grade_bounds is not None):
+            penalty, gradient = neighbor_pressure(area, neighbor_pairs, neighbor_ratio)
+            val += penalty
+            da += gradient
         if curve_room is not None and len(room_faces):
             val += local_curve_room(p, g, room_start, room_end, room_rings,
                                     room_next, orientation, curve_room)
@@ -938,9 +977,12 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
             axis = angle if slack[angle] >= cross[angle] else (angle+36)%72
             reach = max(slack[angle], cross[angle]) + 3/unit
             z = support[peak,:,axis]
-            val += 90*reach**2 + 8*gap[peak]**2
-            da[peak] += 16*gap[peak]
-            force = 180*reach*axes[:,axis]
+            # During grade balancing, retain the stock contact and area
+            # of the reference peak as the other stones change size.
+            anchor = 2. if neighbor_pairs is not None and not early_contrast and (grade_bounds is not None or refine_neighbors) else 1.
+            val += anchor*(90*reach**2 + 8*gap[peak]**2)
+            da[peak] += anchor*16*gap[peak]
+            force = anchor*180*reach*axes[:,axis]
             g[ids[peak,z.argmax()]] += force
             g[ids[peak,z.argmin()]] -= force
         np.add.at(g,mid,.5*np.stack([r[:,1]-l[:,1],l[:,0]-r[:,0]],1)*da[face,None])
@@ -957,6 +999,34 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
         return val,np.einsum('nj,nij->ni',g,frame)[free]
     result=minimize(loss,np.zeros(free.sum()),jac=True,method='L-BFGS-B',
         bounds=list(zip(lo[free],hi[free])),options={'maxiter':110,'maxfun':220})
+    if (not discrete_grades and not early_contrast and neighbor_pairs is not None
+            and peak is not None and grade_area_plan is not None):
+        # Continuous grading has no second pass. Keep its original solution
+        # unless shared-node refinement improves the measured objectives.
+        def deficits(x):
+            q = unpack(x)
+            areas = .5*np.bincount(face, q[mid,0]*q[nxt,1]-q[mid,1]*q[nxt,0])
+            if np.any(areas <= 0):
+                return None
+            spans = np.ptp((q@axes)[ids], axis=1)
+            cross = np.roll(spans, 36, axis=1)
+            side = np.argmin(spans*cross, axis=1)
+            lengths = np.maximum(spans[ix,side], cross[ix,side])
+            shares = (lengths < grade_area_plan[0][:,None]) @ areas / areas.sum()
+            grade_error = np.linalg.norm(shares-grade_area_plan[1])
+            a, b = areas[neighbor_pairs]
+            contrast = np.median(np.maximum(a,b)/np.minimum(a,b))
+            slack = np.maximum(spans-net[0]/unit, cross-net[1]/unit).min(axis=1)
+            return np.array([grade_error, abs(contrast-neighbor_ratio),
+                             abs(slack[areas.argmax()]+3/unit), max(0., slack.max())])
+        original = deficits(result.x)
+        if original is not None:
+            refine_neighbors = True
+            candidate = minimize(loss,result.x,jac=True,method='L-BFGS-B',
+                bounds=list(zip(lo[free],hi[free])),options={'maxiter':110,'maxfun':220})
+            revised = deficits(candidate.x)
+            if revised is not None and np.all(revised <= original) and np.any(revised < original):
+                result = candidate
     if discrete_grades and grade_area_plan is not None:
         from arc_sites import ranked_bounds
         p = unpack(result.x)

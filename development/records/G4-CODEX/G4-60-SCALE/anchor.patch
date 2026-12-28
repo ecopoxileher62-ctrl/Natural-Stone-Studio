@@ -1,0 +1,99 @@
+diff --git a/research/g2_chatgpt/planar_speed.py b/research/g2_chatgpt/planar_speed.py
+index c580046..822def5 100644
+--- a/research/g2_chatgpt/planar_speed.py
++++ b/research/g2_chatgpt/planar_speed.py
+@@ -711,7 +711,34 @@ def local_curve_room(points, gradient, start, end, rings, following, orientation
+ 
+ 
+ # Frozen slide.optimize with a sparse clearance neighborhood.
+-def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=False, area_weight=.25, curve_margin=False, peak=None, grade_area_plan=None, thin_weight=None, aspect_goal=None, curve_room=None, reserve_stock=False, discrete_grades=False, corridor=False):
++def neighbor_pressure(area, pairs, ratio):
++    """Soft deficit of the median local contrast, with a bounded smooth sign.
++
++    One vote per pair even if its seam has multiple segments. Never require
++    every neighbor to differ: the original also contains similar neighbors.
++    Areas are expressed in mean-cell units, as for the main layout loss.
++    """
++    i, j = pairs
++    x, y = area[i], area[j]
++    denom = np.maximum(x+y, 1e-8)
++    contrast = (x-y)/denom
++    smooth = np.hypot(contrast, .01)
++    offset = (ratio-1)/(ratio+1)
++    # A smooth CDF at the reference median should not exceed one half.
++    width = .06
++    t = (offset-smooth)/width
++    norm = np.hypot(1., t)
++    shortfall = max(0., float(np.mean(t/norm)))
++    weight = .24
++    slope = -2*weight*shortfall*norm**-3*contrast/(smooth*width)
++    d = slope/denom
++    common = np.where(x+y > 1e-8, d*contrast, 0.)
++    grad = np.bincount(i, d-common, minlength=len(area))
++    grad -= np.bincount(j, d+common, minlength=len(area))
++    return weight*len(i)*shortfall**2, grad
++
++
++def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=False, area_weight=.25, curve_margin=False, peak=None, grade_area_plan=None, thin_weight=None, aspect_goal=None, curve_room=None, reserve_stock=False, discrete_grades=False, corridor=False, neighbor_ratio=None):
+     from slide import minimize, rings
+     from scipy.spatial import cKDTree
+     base=pts/unit
+@@ -831,6 +858,11 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
+         orientation = np.where(np.any((room_rings == room_start[:, None]) &
+                                       (room_next == room_end[:, None]), axis=1), 1., -1.)
+ 
++    neighbor_pairs = None
++    if neighbor_ratio is not None:
++        pairs = sorted({tuple(sorted(group)) for group in adj.values() if len(group)==2})
++        if len(pairs) >= 3:
++            neighbor_pairs = np.asarray(pairs, dtype=int).T
+     from grade_bands import layout_area_objective
+     grade_bounds = None
+ 
+@@ -895,6 +927,12 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
+         _tgrad = 2*_tw
+         val+=np.sum(30*wide**2+20*long**2+_tw*thin**2+aspect_weight*aspect**2+area_weight*gap**2)
+         da=_tgrad*thin-2*aspect_weight*aspect_goal*aspect+2*area_weight*gap
++        # First establish the whole-board grade assignments. Pulling
++        # neighbors apart during ranking can move an entire board into P.
++        if neighbor_pairs is not None and grade_bounds is not None:
++            penalty, gradient = neighbor_pressure(area, neighbor_pairs, neighbor_ratio)
++            val += penalty
++            da += gradient
+         if curve_room is not None and len(room_faces):
+             val += local_curve_room(p, g, room_start, room_end, room_rings,
+                                     room_next, orientation, curve_room)
+@@ -938,9 +976,12 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
+             axis = angle if slack[angle] >= cross[angle] else (angle+36)%72
+             reach = max(slack[angle], cross[angle]) + 3/unit
+             z = support[peak,:,axis]
+-            val += 90*reach**2 + 8*gap[peak]**2
+-            da[peak] += 16*gap[peak]
+-            force = 180*reach*axes[:,axis]
++            # During grade balancing, retain the stock contact and area
++            # of the reference peak as the other stones change size.
++            anchor = 2. if neighbor_pairs is not None and grade_bounds is not None else 1.
++            val += anchor*(90*reach**2 + 8*gap[peak]**2)
++            da[peak] += anchor*16*gap[peak]
++            force = anchor*180*reach*axes[:,axis]
+             g[ids[peak,z.argmax()]] += force
+             g[ids[peak,z.argmin()]] -= force
+         np.add.at(g,mid,.5*np.stack([r[:,1]-l[:,1],l[:,0]-r[:,0]],1)*da[face,None])
+diff --git a/research/g2_chatgpt/reference_partition.py b/research/g2_chatgpt/reference_partition.py
+index 2476ee3..0d041ae 100644
+--- a/research/g2_chatgpt/reference_partition.py
++++ b/research/g2_chatgpt/reference_partition.py
+@@ -348,6 +348,13 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
+     if scale_plan and "fidelity" in scale_plan:
+         # Soft fit only. Preserve the peak, grade shares and all hard gates.
+         settings["area_weight"] *= {"close": 1.6, "free": .65}[scale_plan["fidelity"]]
++    if style and scale_plan and not scale_plan.get("custom_profile") and n >= 2*peak:
++        import json
++        from pathlib import Path
++        path = Path(__file__).resolve().parents[2]/"development/records/G0-FIVE-JUNCTIONS/profiles.json"
++        profile = json.loads(path.read_bytes())[style]
++        if scale_plan.get("reference") == profile["sha256"]:
++            settings["neighbor_ratio"] = profile["median_adjacent_ratio"]
+     if style and n >= 2*peak:
+         settings["peak"] = largest
+     constrained_arc = scale_plan and scale_plan.get("stock_based_count") and scale_plan.get("guided_perimeter")

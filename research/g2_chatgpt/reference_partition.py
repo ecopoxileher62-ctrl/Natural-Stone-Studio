@@ -348,6 +348,17 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
     if scale_plan and "fidelity" in scale_plan:
         # Soft fit only. Preserve the peak, grade shares and all hard gates.
         settings["area_weight"] *= {"close": 1.6, "free": .65}[scale_plan["fidelity"]]
+    if style and scale_plan and not scale_plan.get("custom_profile") and n >= 2*peak:
+        import json
+        from pathlib import Path
+        path = Path(__file__).resolve().parents[2]/"development/records/G0-FIVE-JUNCTIONS/profiles.json"
+        profile = json.loads(path.read_bytes())[style]
+        if scale_plan.get("reference") == profile["sha256"]:
+            settings["neighbor_ratio"] = profile["median_adjacent_ratio"]
+            # B has a minimum target floor and a stronger effective-width
+            # objective. Resolve its contrast before fixing grade membership
+            # so small owners can still move along with the peak.
+            settings["early_contrast"] = style == "B"
     if style and n >= 2*peak:
         settings["peak"] = largest
     constrained_arc = scale_plan and scale_plan.get("stock_based_count") and scale_plan.get("guided_perimeter")
