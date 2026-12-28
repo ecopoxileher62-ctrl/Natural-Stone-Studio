@@ -327,7 +327,7 @@ def coordinate_shared_nodes(edges, unresolved, rules, net, limits, unit, progres
     return output, changes
 
 
-def reuse_adjacent_seam_shapes(edges, unresolved, rules, net, limits, unit, *, style):
+def reuse_adjacent_seam_shapes(edges, unresolved, rules, net, limits, unit, *, style, whole_region=False):
     """Test same-field seam shapes from the immediate owners of a failed seam."""
     from collections import Counter, defaultdict
     import regions
@@ -399,6 +399,12 @@ def reuse_adjacent_seam_shapes(edges, unresolved, rules, net, limits, unit, *, s
             extra = sorted((donor_ids[k] for k in near if donor_ids[k] not in neighbours),
                            key=lambda j: (abs(np.log(originals[j][0] / length)), j))
             ordered.extend(extra[:6])
+        if whole_region:
+            # The opposite side of a hole may carry the only compatible
+            # short curve. Never borrow outside this real generated region.
+            seen = set(ordered)
+            ordered.extend(sorted((j for j in originals if j not in seen),
+                                  key=lambda j: (abs(np.log(originals[j][0]/length)),j)))
         previous = lines[i]
         for j in ordered:
             template = originals[j][1]

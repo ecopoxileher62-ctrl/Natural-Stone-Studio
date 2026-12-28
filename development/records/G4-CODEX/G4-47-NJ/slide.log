@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-47-NJ\case.py", line 13, in <module>
+    print(run(d/'source.dxf','A',43,count,(1800.,1200.),out,d/'limits.json',desktop=True,reference_layout=True,scale_plan=scale,budget=900))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\stone_limit_worker.py", line 295, in run
+    return _generate_with_limits(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\stone_limit_worker.py", line 504, in _generate_with_limits
+    report = curve_trial.generate(src, style, seed, count, net, out)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G0-LIVE-REGION\curve_trial.py", line 243, in generate
+    world,region_read,metrics=write_read(doc,curves,origin,pts,adj,refs,lines,out)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G0-LIVE-REGION\curve_trial.py", line 138, in write_read
+    if error>1e-6:raise ValueError('Seam contact drift')
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Seam contact drift

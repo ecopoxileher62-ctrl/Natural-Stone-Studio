@@ -1,0 +1,16 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+________________________________ test_capacity ________________________________
+
+    def test_capacity():
+        regions=p.inspect(raw)
+        for i,count in ((3,27),(6,22),(25,39)):
+            paths=regions[i-1]['paths']
+>           assert boundary_capacity(paths,0)==count
+E           assert 37 == 39
+E            +  where 37 = boundary_capacity([[(45078.74402273592, -58747.7806791497), (45075.49084431239, -58740.21130480859), (45072.20996414279, -58732.65592309...8574071, -59377.43800555068), (43827.56006322182, -59381.360188897175), (43831.17638062892, -59385.296035270425), ...]], 0)
+
+development\records\G4-CODEX\G4-46-NJ\test_nanjing.py:15: AssertionError
+=========================== short test summary info ===========================
+FAILED development/records/G4-CODEX/G4-46-NJ/test_nanjing.py::test_capacity
+1 failed in 1.37s

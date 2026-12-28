@@ -60,8 +60,9 @@ def boundary_capacity(paths, count):
             # One site per four frozen corner windows plus the deep interior.
             deep = outer.buffer(-850).difference(hole).area
             # The inner row serves the depth beyond the 850 mm rim. Its
-            # catchment spans that same depth, not the perimeter pitch.
-            return max(count, int(np.ceil(outer.length/560) + np.ceil(deep/850**2)))
+            # catchment spans the depth and two adjacent rim pitches.
+            # Leave partial pockets with the wide outer owners.
+            return max(count, int(np.ceil(outer.length/560) + np.floor(deep/(850*1120))))
     return count
 
 
@@ -118,8 +119,20 @@ def scaffold(domain, n, seed):
         # Short return fillets need a common owner across the arc end.
         inset = (corridor and len(runs)==1 and not run.is_ring and
                  len(list(curved_runs(domain))) > 1 and count >= 5)
+        if annulus:
+            # Center a cross-strip plate at the narrowest section. Anchor
+            # the stagger to geometry instead of the entity start point.
+            from shapely.ops import nearest_points
+            phase_origin = run.project(nearest_points(run,holes[0])[0])
         for i in range(int(inset), count-int(inset)):
             t = run.length*(i+.5)/count
+            if annulus:
+                # Spread a wide plate between two narrower neighbours where
+                # the two rims constrain the same owner.
+                t = (phase_origin+run.length*i/count) % run.length
+                width = run.interpolate(t).distance(holes[0])
+                fade = np.clip((1.6*unit-width)/(.6*unit),0.,1.)
+                t = (t + .17*fade*(run.length/count)*np.sin(2*np.pi*i*round(count/3)/count)) % run.length
             p = np.array(run.interpolate(t).coords[0])
             v = np.array(run.interpolate(t+1).coords[0])-run.interpolate(t-1).coords[0]
             inward = np.array([-v[1],v[0]]) / np.linalg.norm(v)
@@ -139,8 +152,11 @@ def scaffold(domain, n, seed):
         inner = np.asarray([holes[0].interpolate(holes[0].project(q)).coords[0] for q in probes])
         outer = np.asarray([q.coords[0] for q in probes])
         depth = np.linalg.norm(outer-inner,axis=1)
-        pool = inner + (outer-inner)*.24
-        score = np.minimum(depth-700.,unit*1.2)
+        pool = inner + (outer-inner)*.16
+        # Prefer gaps between outer sites. Let the inner row reach the
+        # second and penultimate site of the wide passage.
+        phase = ((np.arange(len(depth))/len(depth)-phase_origin/run.length)*count+.5) % 1.
+        score = np.minimum(depth-700.,unit*1.2) - .22*unit*np.minimum(phase,1-phase)
         while len(sites) < n:
             j = int(score.argmax())
             if score[j] <= 0:

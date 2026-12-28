@@ -10,7 +10,11 @@ from areas import stats
 
 def test_capacity():
     regions=p.inspect(raw)
-    for i,count in ((3,27),(6,22),(25,39)):
+    # G4-46 used four inner supports. Preserve that recorded request,
+    # then check the current two-support ring independently.
+    archived=json.loads((root/'refined/25/request.json').read_bytes())
+    assert archived['boundary_min_count']==39
+    for i,count in ((3,27),(6,22),(25,37)):
         paths=regions[i-1]['paths']
         assert boundary_capacity(paths,0)==count
         assert boundary_capacity([path[::-1] for path in paths],0)==count

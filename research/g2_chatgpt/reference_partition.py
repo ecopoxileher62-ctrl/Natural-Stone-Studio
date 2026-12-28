@@ -365,7 +365,7 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
         result[fixed_tip] = pts[fixed_tip]
     if constrained_arc:
         # Keep the staggered row inside its original radial corridor.
-        result = pts + (.2 if domain.interiors else .7)*(result-pts)
+        result = pts + (.5 if domain.interiors else .9)*(result-pts)
         # Preserve interior triple-point clearance after limiting radial motion.
         fixed = {k for e, owners in adj.items() if len(owners)==1 for k in e}
         nodes = sorted({k for e, owners in adj.items() if len(owners)==2 for k in e})

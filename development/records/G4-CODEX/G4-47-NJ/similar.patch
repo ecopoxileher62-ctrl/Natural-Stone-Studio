@@ -1,0 +1,179 @@
+diff --git a/research/g2_chatgpt/arc_sites.py b/research/g2_chatgpt/arc_sites.py
+index 8d6f366..1de1678 100644
+--- a/research/g2_chatgpt/arc_sites.py
++++ b/research/g2_chatgpt/arc_sites.py
+@@ -120,6 +120,12 @@ def scaffold(domain, n, seed):
+                  len(list(curved_runs(domain))) > 1 and count >= 5)
+         for i in range(int(inset), count-int(inset)):
+             t = run.length*(i+.5)/count
++            if annulus:
++                # Spread a wide plate between two narrower neighbours where
++                # the two rims constrain the same owner.
++                width = run.interpolate(t).distance(holes[0])
++                fade = np.clip((1.6*unit-width)/(.6*unit),0.,1.)
++                t += .17*fade*(run.length/count)*np.sin(2*np.pi*i*round(count/3)/count)
+             p = np.array(run.interpolate(t).coords[0])
+             v = np.array(run.interpolate(t+1).coords[0])-run.interpolate(t-1).coords[0]
+             inward = np.array([-v[1],v[0]]) / np.linalg.norm(v)
+@@ -140,7 +146,10 @@ def scaffold(domain, n, seed):
+         outer = np.asarray([q.coords[0] for q in probes])
+         depth = np.linalg.norm(outer-inner,axis=1)
+         pool = inner + (outer-inner)*.24
+-        score = np.minimum(depth-700.,unit*1.2)
++        # Prefer gaps between outer sites. Let the inner row reach the
++        # second and penultimate site of the wide passage.
++        phase = (np.arange(len(depth))*count/len(depth)) % 1.
++        score = np.minimum(depth-700.,unit*1.2) - .22*unit*np.minimum(phase,1-phase)
+         while len(sites) < n:
+             j = int(score.argmax())
+             if score[j] <= 0:
+diff --git a/research/g2_chatgpt/area_nodes.py b/research/g2_chatgpt/area_nodes.py
+index fbd4694..24e56b2 100644
+--- a/research/g2_chatgpt/area_nodes.py
++++ b/research/g2_chatgpt/area_nodes.py
+@@ -1,10 +1,10 @@
+-"""Fit area shares by moving interior triple nodes, never CAD contacts."""
++"""Fit area shares by moving triple nodes and native-curve contacts."""
+ from collections import defaultdict
+ import numpy as np
+ from shapely.geometry import LineString
+ 
+ 
+-def fit(edges, unresolved, style, rules, unit, net, limits, target):
++def fit(edges, unresolved, style, rules, unit, net, limits, target, contacts=None):
+     from field_limits import GRADER
+     from shared_seam_runtime import _owner_is_valid, _owner_shape, seam_quality
+     from junctions import audit
+@@ -19,8 +19,8 @@ def fit(edges, unresolved, style, rules, unit, net, limits, target):
+         for k in e["owners"]:
+             incident[k].append(i)
+ 
+-    def measure(k):
+-        face = _owner_shape(tuple(lines[j] for j in incident[k]), True)[0]
++    def measure(k,network=None):
++        face = _owner_shape(tuple((network if network is not None else lines)[j] for j in incident[k]), True)[0]
+         grade = GRADER.classify("sample",face).grade
+         return np.array([face.area if grade.value == g else 0. for g in target])
+ 
+@@ -41,7 +41,7 @@ def fit(edges, unresolved, style, rules, unit, net, limits, target):
+     pending = {r["edge"]:r for r in unresolved}
+     changes = []
+     fine = False
+-    for step,factor in enumerate((.14,.07,.035,.015,.0075,.12,.06,.03,.015)):
++    for step,factor in enumerate((.14,.07,.035,.015,.0075,.12,.06,.03,.015,.005,.002)):
+         if step == 5:
+             if not changes or not cost(shares) or cost(shares) > .10:
+                 break
+@@ -105,5 +105,71 @@ def fit(edges, unresolved, style, rules, unit, net, limits, target):
+                                       failures=m["failures"],straight_run_mm=m["straight_run"]["length_mm"],
+                                       straight_run_limit_mm=m["straight_run_limit_mm"],bow_ratio=m["bow"]["bow_ratio"])
+             changes.append(dict(family="area_node",node=node,neighbours=indices,shares=shares.tolist()))
++    if contacts is not None and cost(shares):
++        from joint_select import apply_move
++        curves,origin = contacts
++        fine = True
++        # Only slide within a single CAD span. Both adjacent wall intervals
++        # must be regenerated from the very same source parameter.
++        for fraction in (.36,.18,.08):
++            for node,indices in arms.items():
++                if not cost(shares):
++                    break
++                wall = [i for i in indices if output[i].get("source_interval")]
++                if len(indices)!=3 or len(wall)!=2:
++                    continue
++                seam, = set(indices)-set(wall)
++                owners = output[seam]["owners"]
++                if len(owners)!=2 or {output[i]["owners"][0] for i in wall}!=set(owners):
++                    continue
++                ends = []
++                for i in wall:
++                    span,a,b = output[i]["source_interval"]
++                    ends.append((span,a,b) if output[i]["nodes"][0]==node else (span,b,a))
++                span,current,_ = ends[0]
++                if ends[0][:2]!=ends[1][:2] or (ends[0][2]-current)*(ends[1][2]-current)>=0:
++                    continue
++                for _,_,end in ends:
++                    trial = apply_move(output,curves,origin,node,current+fraction*(end-current),span)
++                    # Similarity preserves bow and turn angles, unlike a
++                    # kink at the first sample of the moved seam.
++                    side = output[seam]["nodes"].index(node)
++                    xy = np.asarray(output[seam]["points"])
++                    z = xy[:,0]+1j*xy[:,1]
++                    base = z[-1 if side==0 else 0]
++                    anchor = z[0 if side==0 else -1]
++                    ends_xy = trial[seam]["points"]
++                    dest = complex(*ends_xy[0 if side==0 else -1])
++                    shifted = base+(z-base)*((dest-base)/(anchor-base))
++                    points = np.column_stack((shifted.real,shifted.imag)).tolist()
++                    points[0],points[-1] = ends_xy[0],ends_xy[-1]
++                    trial[seam]["points"] = points
++                    trial_lines = list(lines)
++                    for i in indices:
++                        trial_lines[i] = LineString(trial[i]["points"])
++                    if not all(_owner_is_valid(trial_lines,incident,k,limits,net) for k in owners):
++                        continue
++                    values = {k:measure(k,trial_lines) for k in owners}
++                    updated = areas.copy()
++                    updated.update(values)
++                    total_new = sum(updated.values())
++                    new = total_new / total_new.sum()
++                    if cost(new)>=cost(shares)-1.e-6:
++                        continue
++                    m = seam_quality.seam_metrics(trial[seam]["points"],rules,style)
++                    if not m["passed"] and (seam not in pending or
++                            not set(m["failures"]).issubset(pending[seam]["failures"])):
++                        continue
++                    if not audit(trial_lines,unit)["ok"]:
++                        continue
++                    if m["passed"]:
++                        pending.pop(seam,None)
++                    else:
++                        pending[seam] = dict(pending[seam],start_mm=trial[seam]["points"][0],
++                            failures=m["failures"],straight_run_mm=m["straight_run"]["length_mm"],
++                            straight_run_limit_mm=m["straight_run_limit_mm"],bow_ratio=m["bow"]["bow_ratio"])
++                    output,lines,areas,shares = trial,trial_lines,updated,new
++                    changes.append(dict(family="area_contact",node=node,edge=seam,span=span,to=current+fraction*(end-current),shares=new.tolist()))
++                    break
+     unresolved[:] = list(pending.values())
+     return output,changes
+diff --git a/research/g2_chatgpt/reference_partition.py b/research/g2_chatgpt/reference_partition.py
+index 15318ff..00469b0 100644
+--- a/research/g2_chatgpt/reference_partition.py
++++ b/research/g2_chatgpt/reference_partition.py
+@@ -365,7 +365,7 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
+         result[fixed_tip] = pts[fixed_tip]
+     if constrained_arc:
+         # Keep the staggered row inside its original radial corridor.
+-        result = pts + (.2 if domain.interiors else .7)*(result-pts)
++        result = pts + (.5 if domain.interiors else .9)*(result-pts)
+         # Preserve interior triple-point clearance after limiting radial motion.
+         fixed = {k for e, owners in adj.items() if len(owners)==1 for k in e}
+         nodes = sorted({k for e, owners in adj.items() if len(owners)==2 for k in e})
+diff --git a/research/g2_chatgpt/stone_limit_worker.py b/research/g2_chatgpt/stone_limit_worker.py
+index f7d29e8..c1b3cdb 100644
+--- a/research/g2_chatgpt/stone_limit_worker.py
++++ b/research/g2_chatgpt/stone_limit_worker.py
+@@ -134,6 +134,7 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
+             from reference_partition import partition as reference_partition
+             layout = reference_partition(domain, n, seed, profile, deadline, original_partition)
+             if scale_plan is not None:
++                scale_plan["ring_contacts"] = bool(domain.interiors and scale_plan.get("stock_based_count"))
+                 scale_plan["guided_perimeter"] = layout[-1] == "g0-arc-sites"
+                 scale_plan["taper"] = layout[-1] == "g0-taper"
+             return layout
+@@ -243,8 +244,14 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
+             from shared_seam_runtime import thresholds
+             stage("共享节点面积复核")
+             repaired, fitted = fit(repaired, unresolved, style, thresholds(style), unit,
+-                                   net, limits, scale_plan["target_area_share"])
++                                   net, limits, scale_plan["target_area_share"],
++                                   contacts=(curves,origin) if scale_plan.get("ring_contacts") else None)
+             changes.extend(fitted)
++            slides = {s["node"]:s for s in result["slides"]}
++            for change in fitted:
++                if change["family"] == "area_contact":
++                    slides[change["node"]] = {k:change[k] for k in ("node","span","to")}
++            result["slides"] = result["summary"]["slides"] = list(slides.values())
+         result["edges"] = repaired
+         result["summary"]["shared_seam_changes"] = changes
+         result["summary"]["shared_seam_unresolved"] = unresolved

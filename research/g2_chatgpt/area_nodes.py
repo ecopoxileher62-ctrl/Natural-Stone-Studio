@@ -1,10 +1,10 @@
-"""Fit area shares by moving interior triple nodes, never CAD contacts."""
+"""Fit area shares by moving triple nodes and native-curve contacts."""
 from collections import defaultdict
 import numpy as np
 from shapely.geometry import LineString
 
 
-def fit(edges, unresolved, style, rules, unit, net, limits, target):
+def fit(edges, unresolved, style, rules, unit, net, limits, target, contacts=None):
     from field_limits import GRADER
     from shared_seam_runtime import _owner_is_valid, _owner_shape, seam_quality
     from junctions import audit
@@ -19,8 +19,8 @@ def fit(edges, unresolved, style, rules, unit, net, limits, target):
         for k in e["owners"]:
             incident[k].append(i)
 
-    def measure(k):
-        face = _owner_shape(tuple(lines[j] for j in incident[k]), True)[0]
+    def measure(k,network=None):
+        face = _owner_shape(tuple((network if network is not None else lines)[j] for j in incident[k]), True)[0]
         grade = GRADER.classify("sample",face).grade
         return np.array([face.area if grade.value == g else 0. for g in target])
 
@@ -41,7 +41,7 @@ def fit(edges, unresolved, style, rules, unit, net, limits, target):
     pending = {r["edge"]:r for r in unresolved}
     changes = []
     fine = False
-    for step,factor in enumerate((.14,.07,.035,.015,.0075,.12,.06,.03,.015)):
+    for step,factor in enumerate((.14,.07,.035,.015,.0075,.12,.06,.03,.015,.005,.002)):
         if step == 5:
             if not changes or not cost(shares) or cost(shares) > .10:
                 break
@@ -105,5 +105,71 @@ def fit(edges, unresolved, style, rules, unit, net, limits, target):
                                       failures=m["failures"],straight_run_mm=m["straight_run"]["length_mm"],
                                       straight_run_limit_mm=m["straight_run_limit_mm"],bow_ratio=m["bow"]["bow_ratio"])
             changes.append(dict(family="area_node",node=node,neighbours=indices,shares=shares.tolist()))
+    if contacts is not None and cost(shares):
+        from joint_select import apply_move
+        curves,origin = contacts
+        fine = True
+        # Only slide within a single CAD span. Both adjacent wall intervals
+        # must be regenerated from the very same source parameter.
+        for fraction in (.36,.18,.08):
+            for node,indices in arms.items():
+                if not cost(shares):
+                    break
+                wall = [i for i in indices if output[i].get("source_interval")]
+                if len(indices)!=3 or len(wall)!=2:
+                    continue
+                seam, = set(indices)-set(wall)
+                owners = output[seam]["owners"]
+                if len(owners)!=2 or {output[i]["owners"][0] for i in wall}!=set(owners):
+                    continue
+                ends = []
+                for i in wall:
+                    span,a,b = output[i]["source_interval"]
+                    ends.append((span,a,b) if output[i]["nodes"][0]==node else (span,b,a))
+                span,current,_ = ends[0]
+                if ends[0][:2]!=ends[1][:2] or (ends[0][2]-current)*(ends[1][2]-current)>=0:
+                    continue
+                for _,_,end in ends:
+                    trial = apply_move(output,curves,origin,node,current+fraction*(end-current),span)
+                    # Similarity preserves bow and turn angles, unlike a
+                    # kink at the first sample of the moved seam.
+                    side = output[seam]["nodes"].index(node)
+                    xy = np.asarray(output[seam]["points"])
+                    z = xy[:,0]+1j*xy[:,1]
+                    base = z[-1 if side==0 else 0]
+                    anchor = z[0 if side==0 else -1]
+                    ends_xy = trial[seam]["points"]
+                    dest = complex(*ends_xy[0 if side==0 else -1])
+                    shifted = base+(z-base)*((dest-base)/(anchor-base))
+                    points = np.column_stack((shifted.real,shifted.imag)).tolist()
+                    points[0],points[-1] = ends_xy[0],ends_xy[-1]
+                    trial[seam]["points"] = points
+                    trial_lines = list(lines)
+                    for i in indices:
+                        trial_lines[i] = LineString(trial[i]["points"])
+                    if not all(_owner_is_valid(trial_lines,incident,k,limits,net) for k in owners):
+                        continue
+                    values = {k:measure(k,trial_lines) for k in owners}
+                    updated = areas.copy()
+                    updated.update(values)
+                    total_new = sum(updated.values())
+                    new = total_new / total_new.sum()
+                    if cost(new)>=cost(shares)-1.e-6:
+                        continue
+                    m = seam_quality.seam_metrics(trial[seam]["points"],rules,style)
+                    if not m["passed"] and (seam not in pending or
+                            not set(m["failures"]).issubset(pending[seam]["failures"])):
+                        continue
+                    if not audit(trial_lines,unit)["ok"]:
+                        continue
+                    if m["passed"]:
+                        pending.pop(seam,None)
+                    else:
+                        pending[seam] = dict(pending[seam],start_mm=trial[seam]["points"][0],
+                            failures=m["failures"],straight_run_mm=m["straight_run"]["length_mm"],
+                            straight_run_limit_mm=m["straight_run_limit_mm"],bow_ratio=m["bow"]["bow_ratio"])
+                    output,lines,areas,shares = trial,trial_lines,updated,new
+                    changes.append(dict(family="area_contact",node=node,edge=seam,span=span,to=current+fraction*(end-current),shares=new.tolist()))
+                    break
     unresolved[:] = list(pending.values())
     return output,changes

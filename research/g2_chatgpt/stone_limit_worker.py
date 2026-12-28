@@ -134,6 +134,7 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
             from reference_partition import partition as reference_partition
             layout = reference_partition(domain, n, seed, profile, deadline, original_partition)
             if scale_plan is not None:
+                scale_plan["ring_contacts"] = bool(domain.interiors and scale_plan.get("stock_based_count"))
                 scale_plan["guided_perimeter"] = layout[-1] == "g0-arc-sites"
                 scale_plan["taper"] = layout[-1] == "g0-taper"
             return layout
@@ -243,8 +244,20 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
             from shared_seam_runtime import thresholds
             stage("共享节点面积复核")
             repaired, fitted = fit(repaired, unresolved, style, thresholds(style), unit,
-                                   net, limits, scale_plan["target_area_share"])
+                                   net, limits, scale_plan["target_area_share"],
+                                   contacts=(curves,origin) if scale_plan.get("ring_contacts") else None)
             changes.extend(fitted)
+            slides = {s["node"]:s for s in result["slides"]}
+            for change in fitted:
+                if change["family"] == "area_contact":
+                    slides[change["node"]] = {k:change[k] for k in ("node","span","to")}
+            result["slides"] = result["summary"]["slides"] = list(slides.values())
+            if style == "A" and unresolved and scale_plan.get("stock_based_count") and scale_plan.get("guided_perimeter"):
+                from planar_joint import reuse_adjacent_seam_shapes
+                repaired, extra = reuse_adjacent_seam_shapes(
+                    repaired, unresolved, thresholds(style), net, limits, unit,
+                    style=style, whole_region=True)
+                changes.extend(extra)
         result["edges"] = repaired
         result["summary"]["shared_seam_changes"] = changes
         result["summary"]["shared_seam_unresolved"] = unresolved
