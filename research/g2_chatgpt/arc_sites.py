@@ -47,13 +47,21 @@ def boundary_capacity(paths, count):
         if convex and sum(run.length for run in convex) >= .15*outer.length:
             # Allow four corner windows per boundary site and enough interior
             # sites to avoid stretching them right through a narrow return.
-            return max(count, int(np.ceil(outer.area/560**2)))
+            # Only the actual convex runs need the full rim density.
+            rim = sum(int(np.ceil(run.length/560)) for run in convex)
+            free_area = max(0.,outer.area - rim*560**2)
+            # Opposing runs already anchor both sides of the corridor.
+            # A solitary run needs a supporting row on the free side.
+            pitch = 2*560 if len(convex)>1 else 1.2*560
+            return max(count, rim + int(np.ceil(free_area/pitch**2)))
     if len(paths)==2 and len(runs)==1 and runs[0].is_ring:
         hole = min((Polygon(path) for path in paths), key=lambda p: p.area)
         if hole.area >= .3*outer.area:
             # One site per four frozen corner windows plus the deep interior.
             deep = outer.buffer(-850).difference(hole).area
-            return max(count, int(np.ceil(outer.length/560) + np.ceil(deep/650**2)))
+            # The inner row serves the depth beyond the 850 mm rim. Its
+            # catchment spans that same depth, not the perimeter pitch.
+            return max(count, int(np.ceil(outer.length/560) + np.ceil(deep/850**2)))
     return count
 
 

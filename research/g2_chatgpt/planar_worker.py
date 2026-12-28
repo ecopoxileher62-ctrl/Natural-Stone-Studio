@@ -71,6 +71,8 @@ def generate(folder):
             shutil.rmtree(out)
         out.mkdir()
         recovery = candidate != request["seed"]
+        if scale and request.get("multi_region") and "custom_profile" not in scale:
+            scale["balance_nodes"] = bool(recovery or scale.get("stock_based_count"))
         phase(folder, f"重试种子{candidate}" if recovery else "生成")
         try:
             ok = run(folder / "source.dxf", style, candidate, plan["piece_count"],

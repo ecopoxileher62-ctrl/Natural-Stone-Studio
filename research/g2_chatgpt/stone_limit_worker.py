@@ -238,6 +238,13 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
                 repaired, budget_changes = repair_narrow_seams(
                     repaired, unresolved, thresholds(style), net, limits, unit, style=style, pool=pool)
                 changes.extend(budget_changes)
+        if desktop and reference_layout and scale_plan and scale_plan.get("balance_nodes"):
+            from area_nodes import fit
+            from shared_seam_runtime import thresholds
+            stage("共享节点面积复核")
+            repaired, fitted = fit(repaired, unresolved, style, thresholds(style), unit,
+                                   net, limits, scale_plan["target_area_share"])
+            changes.extend(fitted)
         result["edges"] = repaired
         result["summary"]["shared_seam_changes"] = changes
         result["summary"]["shared_seam_unresolved"] = unresolved
