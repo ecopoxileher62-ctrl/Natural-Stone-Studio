@@ -1,0 +1,1 @@
+2026-12-28T21:54:04.7419805+08:00 Codex / Codex Desktop Windows / G4-58-PREFLIGHT / PR #103 #85 #100 / codex/g4-visual-1224 / 7a0dee4。双区混合输入生成并迁移成功，26 处偏差保留。修改 application/build_windows_trial.py 解除开发机路径依赖、防止覆盖旧包，__main__.py 允许 Windows 插件自测，.github/workflows/trial-preflight.yml 与 development/records/G4-CODEX/G4-58-PREFLIGHT/check.py 及样本用于异机复测。远端待验，Codex 单写。

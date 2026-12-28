@@ -1,0 +1,60 @@
+name: Trial Windows transfer
+on:
+  push:
+    branches: [codex/g4-visual-1224]
+    paths:
+      - '.github/workflows/trial-preflight.yml'
+      - 'development/records/G4-CODEX/G4-58-PREFLIGHT/check.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  migrate:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      QT_QPA_PLATFORM: windows
+      CASE: development/records/G4-CODEX/G4-58-PREFLIGHT
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            application
+            architecture/G1
+            research/g2_chatgpt
+            tests/application/fixtures
+            references
+            recovery/0.8.6
+            development/records/G4-CODEX/G4-58-PREFLIGHT
+            development/records/G0-LIVE-REGION
+            development/records/G0-FIVE-JUNCTIONS
+            development/records/G0-BOUNDARY-PROTOTYPE
+            development/records/AB-VISUAL-RESTORE
+            development/records/G0-REF-PROBE
+            development/records/NSS-NATURAL-SEAM-QUALITY-001
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Build and verify desktop launch
+        run: |
+          python -m venv D:/env58
+          D:/env58/Scripts/python.exe -m pip install --only-binary=:all: -r "$env:CASE/requirements.txt"
+          python application/build_windows_trial.py D:/trial58 --venv D:/env58
+      - name: Relocate and regenerate only region two
+        run: |
+          $pkg = "D:/异机 58"
+          Rename-Item -LiteralPath D:/trial58/Natural-Stone-Studio -NewName "异机 58"
+          $pkg = "D:/trial58/异机 58"
+          $env:Path = "$env:SystemRoot/system32;$env:SystemRoot"
+          & "$pkg/python/python.exe" -B -u "$env:CASE/check.py" verify
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trial-readback
+          path: |
+            development/records/G4-CODEX/G4-58-PREFLIGHT/verified.dxf
+            development/records/G4-CODEX/G4-58-PREFLIGHT/after.nssproj
+            development/records/G4-CODEX/G4-58-PREFLIGHT/readback.json

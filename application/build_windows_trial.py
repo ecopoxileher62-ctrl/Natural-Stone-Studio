@@ -179,7 +179,9 @@ def build(output: Path, base_python: Path, venv: Path) -> dict:
     output.mkdir(parents=True, exist_ok=True)
     package = output / "Natural-Stone-Studio"
     if package.exists():
-        shutil.rmtree(package)
+        raise FileExistsError(f"目标已存在，请选择新的输出目录以保留旧版本：{package}")
+    if not (base_python / "python312.dll").is_file():
+        raise ValueError("需要 Windows Python 3.12，请检查 --base-python")
     package.mkdir(parents=True)
 
     print("[1/5] copying the Python runtime")
@@ -248,7 +250,7 @@ def build(output: Path, base_python: Path, venv: Path) -> dict:
             "bytes": sum(item["bytes"] for item in manifest)}
 
 
-USAGE = """Natural Stone Studio 0.3.1  ·  Windows 二维设计试用版
+USAGE = """Natural Stone Studio  ·  Windows 二维设计试用版
 解压整个文件夹，双击「启动软件.vbs」。如有问题，用「启动软件_带控制台.bat」查看运行日志。
 拖入毫米 DXF，或导入 repo/application/fixtures/two_small_regions.dxf。
 样例选 A，输入 1170 和 570 mm，密拼 0 mm，点击生成铺装。项目实际尺寸请按工程输入。
@@ -270,7 +272,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("output", type=Path)
     parser.add_argument("--base-python", type=Path,
-                        default=Path(r"C:\Users\Administrator\AppData\Local\Programs\Python\Python312"))
+                        default=Path(sys.base_prefix))
     parser.add_argument("--venv", type=Path,
                         default=REPO.parent / ".venv-nss-app")
     args = parser.parse_args()

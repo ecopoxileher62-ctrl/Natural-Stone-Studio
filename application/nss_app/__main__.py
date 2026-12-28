@@ -84,7 +84,7 @@ def workbench_check():
     """Exercise the actual trial UI and persistence, including pythonw launch."""
     import os
     from tempfile import TemporaryDirectory
-    os.environ["QT_QPA_PLATFORM"] = "offscreen"
+    os.environ.setdefault("QT_QPA_PLATFORM", "windows" if sys.platform == "win32" else "offscreen")
     from PySide6.QtWidgets import QApplication
     from .ui.workbench import Workbench
     app = QApplication.instance() or QApplication([])
