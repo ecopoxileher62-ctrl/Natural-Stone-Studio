@@ -1,0 +1,42 @@
+118453455.5384548 5 2
+prediction {'submitted': 364, 'front_wait': 8.176699401228689, 'invalid_owner': 51, 'invalid_rng': 70, 'pending_wait': 1.8598636996466666, 'replayed_candidates': 11839, 'retained_checks': 9252, 'reselect_seconds': 0.08030679891817272}
+source.dxf False {'native_entities': 3, 'native_unchanged': True, 'contacts': 51, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 28, 'center': [4480.780546989282, 4554.542858946899], 'edges': [11, 11], 'width': 623.46364334111, 'aspect': 2.2542252328462324, 'stock': False}] True
+prediction {'submitted': 361, 'front_wait': 7.541330200037919, 'reselect_seconds': 0.04247510072309524, 'invalid_owner': 69, 'invalid_rng': 63, 'pending_wait': 1.2261889998335391, 'replayed_candidates': 11782, 'retained_checks': 7903}
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 122, in generate
+    ok = run(folder / "source.dxf", style, candidate, plan["piece_count"],
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\stone_limit_worker.py", line 325, in run
+    return _generate_with_limits(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\stone_limit_worker.py", line 534, in _generate_with_limits
+    report = curve_trial.generate(src, style, seed, count, net, out)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G0-LIVE-REGION\curve_trial.py", line 181, in generate
+    pts=optimize(pts,adj,w,h,n,unit,areas/unit**2,ALIGNED,net,domain)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\stone_limit_worker.py", line 389, in optimize
+    return original_optimize(pts, adj, w, h, n, unit, target, clearance, net, domain)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\reference_partition.py", line 553, in optimize
+    raise ValueError("Folded shared graph after clearance solve")
+ValueError: Folded shared graph after clearance solve
+source.dxf False {'native_entities': 3, 'native_unchanged': True, 'contacts': 51, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 28, 'center': [4377.473481183397, 4569.781493250927], 'edges': [10, 10], 'width': 555.119325757356, 'aspect': 2.4153810478721187, 'stock': False}] True
+prediction {'submitted': 330, 'front_wait': 6.299985099467449, 'reselect_seconds': 0.04870600043796003, 'invalid_owner': 56, 'invalid_rng': 49, 'pending_wait': 0.8099683995824307, 'replayed_candidates': 9665, 'retained_checks': 6581}
+source.dxf False {'native_entities': 3, 'native_unchanged': True, 'contacts': 52, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 39, 'center': [10091.009002693272, 7694.095821866994], 'edges': [9, 9], 'width': 708.0749242578285, 'aspect': 1.6822332889768319, 'stock': True}] False
+prediction {'submitted': 329, 'front_wait': 6.192247500643134, 'reselect_seconds': 0.05162050016224384, 'invalid_owner': 51, 'invalid_rng': 42, 'pending_wait': 1.0723384990124032, 'replayed_candidates': 9140, 'retained_checks': 5301}
+source.dxf False {'native_entities': 3, 'native_unchanged': True, 'contacts': 53, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 75, 'center': [3264.1244888421884, 2846.257660040287], 'edges': [8, 8], 'width': 849.0059909466415, 'aspect': 1.8000106315769757, 'stock': False}] True
+prediction {'submitted': 332, 'front_wait': 6.833845600136556, 'invalid_owner': 47, 'invalid_rng': 46, 'pending_wait': 0.9951120004989207, 'replayed_candidates': 8793, 'retained_checks': 5876, 'reselect_seconds': 0.048222600598819554}
+source.dxf False {'native_entities': 3, 'native_unchanged': True, 'contacts': 49, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 11, 'center': [10029.173409425139, 7972.191744852847], 'edges': [9, 9], 'width': 651.8525288643766, 'aspect': 1.7221520572652866, 'stock': True}, {'id': 20, 'center': [10060.23001920696, 9365.39450190509], 'edges': [6, 6], 'width': 935.8741745077929, 'aspect': 1.7642024751233616, 'stock': False}, {'id': 29, 'center': [8884.124453428314, 7504.948976991507], 'edges': [9, 9], 'width': 622.7879227697148, 'aspect': 2.1307625224214677, 'stock': False}] True
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 331, in <module>
+    generate(Path(sys.argv[1]))
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 185, in generate
+    raise ValueError("Geometry failed")
+ValueError: Geometry failed
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-70-BLANK\generate.py", line 20, in <module>
+    subprocess.run([sys.executable,str(Path("research/g2_chatgpt/planar_worker.py")),str(folder)],check=True)
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python312\\python.exe', 'research\\g2_chatgpt\\planar_worker.py', 'C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\development\\records\\G4-CODEX\\G4-70-BLANK\\C-44-0']' returned non-zero exit status 1.

@@ -1,0 +1,26 @@
+F..                                                                      [100%]
+================================== FAILURES ===================================
+_______________________ test_blank_independent_domains ________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000216F531F500>
+
+    def test_blank_independent_domains(monkeypatch):
+        monkeypatch.syspath_prepend(str(planar.engine_path()))
+        from blank_partition import domains, frame
+        a, b = read("bridge-43.json"), read("ui-44.json")
+        assert a["seams"] != b["seams"]
+        first, pins, parts = domains(a)
+        other, locks, new = domains(b)
+        assert pins == locks and len(parts) == len(new) == 2
+        assert frame(a,pins) == frame(b,locks)
+        assert first.equals(other) and len(first.interiors)==2
+        assert all(x.equals(y) for x,y in zip(parts,new))
+        b["blank_domain"]["shell"][0][0] += 2
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\application\test_blank_partition.py:26: Failed
+=========================== short test summary info ===========================
+FAILED tests/application/test_blank_partition.py::test_blank_independent_domains
+1 failed, 2 passed in 2.57s

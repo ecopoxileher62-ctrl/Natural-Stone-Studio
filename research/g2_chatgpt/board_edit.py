@@ -368,6 +368,11 @@ def partition(source, number):
 
 
 def edit(source, number, mode, amount, click):
+    if mode=="blank":
+        from blank_partition import generate
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory(prefix="nss-blank-") as tmp:
+            return generate(source,Path(tmp))
     if mode=="partition":
         return partition(source,number)
     from stone_limit_worker import LIVE, stone_scale_factor

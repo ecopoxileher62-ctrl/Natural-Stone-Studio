@@ -284,15 +284,27 @@ def edit_stone(layout, number, mode, amount, click):
         (folder/"edit.json").write_text(json.dumps(dict(source=layout,number=number,
             mode=mode,amount=amount,click=click)),encoding="utf8")
         try:
-            proc = subprocess.run([str(python),str(engine_path()/"board_edit.py"),tmp],
-                capture_output=True,timeout=300 if mode in ("regenerate","partition") else 60,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+            with subprocess.Popen([str(python),str(engine_path()/"board_edit.py"),tmp],
+                    stdout=subprocess.PIPE,stderr=subprocess.PIPE,
+                    creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0)) as proc:
+                try:
+                    _,error_output=proc.communicate(timeout=2300 if mode=="blank" else
+                        300 if mode in ("regenerate","partition") else 60)
+                except subprocess.TimeoutExpired:
+                    if os.name=="nt":
+                        subprocess.run(["taskkill","/PID",str(proc.pid),"/T","/F"],
+                            capture_output=True,creationflags=subprocess.CREATE_NO_WINDOW)
+                    if proc.poll() is None:
+                        proc.kill()
+                    proc.communicate()
+                    raise
         except subprocess.TimeoutExpired:
             raise ValueError("局部修改校核超时，原版保留。") from None
         if proc.returncode:
             error = folder/"error.txt"
             if error.exists():
                 raise ValueError(error.read_text(encoding="utf8"))
-            raise RuntimeError("局部修改未完成，原版保留。" + proc.stderr.decode("utf8","replace")[-140:])
+            raise RuntimeError("局部修改未完成，原版保留。" + error_output.decode("utf8","replace")[-140:])
         return json.loads((folder/"result.json").read_bytes())
 
 def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, region_id=0, previous=(), images=None, region_ids=None, changed_only=False):
@@ -665,6 +677,17 @@ def _readback_domain(entities, layout, region):
         sys.path.insert(0,live)
     from native import collect, FINE, JOIN
     from shapely.affinity import translate
+    if "blank_domain" in layout:
+        base = dict(layout)
+        del base["blank_domain"]
+        native = _readback_domain(entities,base,region)
+        # Node the CAD ring at the new contacts, including oblique segments.
+        shell = unary_union([Polygon(f["ring"]) for f in layout["faces"]])
+        if (shell.geom_type!="Polygon" or len(shell.interiors)!=len(native.interiors)
+                or shell.symmetric_difference(native).area>1e-5
+                or shell.boundary.hausdorff_distance(native.boundary)>1e-7):
+            raise ValueError("空白重排边界与原始 CAD 不一致")
+        return shell
     spans = layout.get("wall_spans")
     if not spans:
         # Legacy projects have no parameter map. Compare the exact wall
