@@ -30,7 +30,7 @@ def interleave_targets(target, graph, max_degree):
     return result
 
 
-def score_layout(points, adjacency, target, *, trace=None):
+def score_layout(points, adjacency, target, *, trace=None, style="B", measure_room=False):
     """Pack compatible real arcs; both owners see earlier arcs in the same ring."""
     from field_balance import rings
     from planar_joint import profile_arcs
@@ -39,7 +39,7 @@ def score_layout(points, adjacency, target, *, trace=None):
     from shared_seam_runtime import thresholds, seam_quality
 
     paths = rings(adjacency, len(target))
-    rules = thresholds("B")
+    rules = thresholds(style)
     straight = rules["long_straight_min_mm"]
     curves = {}
     faces = [Polygon(points[path]) for path in paths]
@@ -67,7 +67,7 @@ def score_layout(points, adjacency, target, *, trace=None):
         enclosure = faces[left].union(faces[right])
         for item in profile_arcs(points[list(edge)], rules):
             arc = item["points"]
-            if not seam_quality.seam_metrics(arc, rules, "B")["passed"]:
+            if not seam_quality.seam_metrics(arc, rules, style)["passed"]:
                 continue
             if not enclosure.covers(LineString(arc)):
                 continue
@@ -90,6 +90,8 @@ def score_layout(points, adjacency, target, *, trace=None):
     small_small = sum(len(owners) == 2 and small.issuperset(owners)
                       for owners in adjacency.values())
     if trace is not None:
+        if measure_room:
+            trace["room"] = np.array([8-max(count(f), semantic_edge_count(f)) for f in faces])
         trace.update(curves=curves, rejected=rejected_edges, large=large)
     return rejected, small_large, small_small
 

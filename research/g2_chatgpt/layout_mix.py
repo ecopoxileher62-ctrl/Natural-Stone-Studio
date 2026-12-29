@@ -26,7 +26,12 @@ def metrics(folder, scale, style):
     ratios = [max(a[i], a[j])/min(a[i], a[j]) for i, j in pairs]
     gap = audit_scale(scale, [dict(number=k, ring=list(p.exterior.coords))
                               for k, p in faces.items()])["remaining_mm"]
-    return dict(count=len(a), gap=gap, equal=sum(r <= 1.2 for r in ratios)/max(1,len(ratios)),
+    feedback = {}
+    if style in "ADE" and len(a) > 40 and set(a) == set(range(len(a))):
+        from planar_speed import both_counts
+        feedback["board_room"] = [int(8-max(both_counts(faces[i]))) for i in range(len(a))]
+        feedback["board_area"] = [a[i] for i in range(len(a))]
+    return dict(**feedback, count=len(a), gap=gap, equal=sum(r <= 1.2 for r in ratios)/max(1,len(ratios)),
                 error=abs(median(ratios or [1.])-ref["median_adjacent_ratio"]),
                 deviations=len(data["joint_selection"].get("shared_seam_unresolved", [])))
 
@@ -39,7 +44,10 @@ def propose(scale, before, standard, mode, floor):
         count = max(count, round(1.15*standard))
     count = max(3, floor, count)
     if count > 40 and mode == "standard" and before["error"] > .02:
-        return dict(scale, piece_count=count, mix_refit=True, continuous_mix=True, field_mix=True)
+        trial = dict(scale, piece_count=count, mix_refit=True, continuous_mix=True, field_mix=True)
+        if "board_room" in before and count == before["count"]:
+            trial["board_feedback"] = (before["board_room"], before["board_area"])
+        return trial
     if count == before["count"] and before["gap"] < .02*min(scale["stock_mm"]) and before["error"] < .15:
         return None
     # On full fields a single grade transition affects little area. Keep

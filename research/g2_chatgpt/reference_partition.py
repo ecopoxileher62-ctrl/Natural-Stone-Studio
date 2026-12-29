@@ -262,7 +262,7 @@ def preserve_rings(base, fitted, adj, n):
     return base.copy()
 
 
-def distribute_neighbors(target, adj, profile, *, sites=None):
+def distribute_neighbors(target, adj, profile, *, sites=None, arc_style=None, feedback=None):
     """Reassign existing area quantiles locally without moving the stock anchor."""
     pairs = sorted({tuple(sorted(pair)) for pair in adj.values() if len(pair)==2})
     if len(target) < 8 or not pairs or np.min(target) <= 0:
@@ -291,6 +291,28 @@ def distribute_neighbors(target, adj, profile, *, sites=None):
         pressure = np.minimum(pressure, 6.)
         degree = np.bincount(np.r_[left,right], minlength=len(target))
 
+    room = None
+    if arc_style:
+        from reference_arc_layout import score_layout
+        trace = {}
+        if score_layout(sites, adj, target, style=arc_style, trace=trace, measure_room=True) is None:
+            return target
+        room = trace["room"]
+        conflicts = np.zeros(len(target))
+        for owners in trace["rejected"].values():
+            conflicts[list(owners)] += 1
+        # Protect both sides of an arc whose ring has no turns left.
+        if feedback is not None and len(feedback[0]) == len(room):
+            # Same count and seed. Keep saturated final rings out of
+            # transfers even when the scaffold predicted spare turns.
+            room = np.minimum(room, np.asarray(feedback[0]))
+            measured = np.asarray(feedback[1])
+            near = np.maximum(measured[left],measured[right]) <= 1.2*np.minimum(measured[left],measured[right])
+            crowded = np.bincount(np.r_[left[near],right[near]], minlength=len(room))
+            protected = (crowded < 2) | (np.arange(len(room)) == measured.argmax())
+            room[protected] = 0
+        pressure += (1 + conflicts) / np.maximum(1, room + 1)
+
     def cost(values):
         a, b = values[left], values[right]
         ratios = np.maximum(a,b)/np.minimum(a,b)
@@ -316,6 +338,10 @@ def distribute_neighbors(target, adj, profile, *, sites=None):
     for a,b in pairs:
         if a in moved or b in moved or max(values[a],values[b]) > 1.8*min(values[a],values[b]):
             continue
+        if room is not None:
+            donor = a if values[a] > values[b] else b
+            if min(room[a], room[b]) <= 0 or room[donor] <= conflicts[donor]:
+                continue
         values[a],values[b] = values[b],values[a]
         trial = cost(values)
         if trial < score - 1e-10:
@@ -448,16 +474,19 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
     if scale_plan and scale_plan.get("mix_refit") and "neighbor_ratio" in settings:
         if scale_plan.get("field_mix"):
             from shared_seam_runtime import thresholds
-            proposal = distribute_neighbors(target, adj, profile, sites=pts)
-            # Preserve shoulder space on the two profiles whose full
-            # exchanges displaced arc endpoints during field validation.
-            if style in ("A", "D"):
-                target = .75*target + .25*proposal
-            else:
-                target = proposal
-            settings.update(curve_room=thresholds(style)["bow_ratio_p50"],
-                            stock_anchor=4. if settings.get("pair_targets") else 2.,
-                            preserve_contrast=True)
+            proposal = distribute_neighbors(target, adj, profile, sites=pts,
+                                            arc_style=None if style == "C" else style,
+                                            feedback=scale_plan.get("board_feedback"))
+            target = proposal
+            # Keep each registered solver's existing curve forces. For E,
+            # whose pair objective already pulls the peak, reinforce its
+            # stock contact without pulling the other owners off their arcs.
+            if style in ("C", "B"):
+                settings.update(curve_room=thresholds(style)["bow_ratio_p50"],
+                                stock_anchor=2. if style == "C" else 3.,
+                                preserve_contrast=style == "C")
+            elif style == "E":
+                settings.update(stock_anchor=2., aspect_goal=1.85, preserve_contrast=True)
         elif scale_plan.get("continuous_mix"):
             if style != "E":
                 target = distribute_neighbors(target, adj, profile)
