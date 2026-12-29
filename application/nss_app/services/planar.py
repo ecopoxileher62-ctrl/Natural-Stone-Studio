@@ -33,6 +33,25 @@ class UnitConfirmationRequired(ValueError):
     """An unlabelled model needs an explicit scale before area calculations."""
 
 
+def drawing_source(path):
+    """Stage only one DWG. Never export over or modify the source file."""
+    path = Path(path)
+    if path.suffix.lower() != ".dwg":
+        return path, path.read_bytes()
+    from ezdxf.addons import odafc
+    if not odafc.is_installed():
+        raise ValueError("未检测到 ODA File Converter。请用 CAD 另存为 DXF 后导入。")
+    with tempfile.TemporaryDirectory(prefix="nss-cad-") as temp:
+        source = Path(temp)/"source.dwg"
+        source.write_bytes(path.read_bytes())
+        dest = Path(temp)/"converted.dxf"
+        odafc.convert(source,dest,version="R2018",audit=False)
+        raw = dest.read_bytes()
+        if not raw:
+            raise ValueError("DWG 转换未生成有效 DXF。")
+        return path.with_suffix(".dxf"), raw
+
+
 def drawing_layers(raw):
     from io import BytesIO
     from collections import Counter
@@ -247,6 +266,35 @@ def reapply_joints(layout, config):
     return result
 
 
+
+def guard_locks(layouts, selected):
+    blocked = [str(d["request"]["region"]) for d in layouts
+               if d.get("locked_stones") and d["request"]["region"] in selected]
+    if blocked:
+        raise ValueError("区域 " + "、".join(blocked) + " 有锁定板，请先解锁或只生成其他区域。")
+
+
+def edit_stone(layout, number, mode, amount, click):
+    """Keep frozen geometry imports and per-style configuration in a child."""
+    python = Path(sys.executable)
+    if python.name.lower()=="pythonw.exe":
+        python = python.with_name("python.exe")
+    with tempfile.TemporaryDirectory(prefix="nss-edit-") as tmp:
+        folder = Path(tmp)
+        (folder/"edit.json").write_text(json.dumps(dict(source=layout,number=number,
+            mode=mode,amount=amount,click=click)),encoding="utf8")
+        try:
+            proc = subprocess.run([str(python),str(engine_path()/"board_edit.py"),tmp],
+                capture_output=True,timeout=60,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+        except subprocess.TimeoutExpired:
+            raise ValueError("局部修改校核超时，原版保留。") from None
+        if proc.returncode:
+            error = folder/"error.txt"
+            if error.exists():
+                raise ValueError(error.read_text(encoding="utf8"))
+            raise RuntimeError("局部修改未完成，原版保留。" + proc.stderr.decode("utf8","replace")[-140:])
+        return json.loads((folder/"result.json").read_bytes())
+
 def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, region_id=0, previous=(), images=None, region_ids=None, changed_only=False):
     started = time.monotonic()
     engine = engine_path()
@@ -380,6 +428,8 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, 
         by_id = {item["request"]["region"]: item for item in previous}
         if len(by_id) != len(previous) or any(k not in range(1, len(regions)+1) for k in by_id):
             raise ValueError("历史版本区域编号无效")
+        guard_locks(previous,[i for i in selected if not changed_only or parameter_change(
+            settings.get(str(i),settings["all"]),by_id.get(i))!="未改"])
         modified = False
         for step, index in enumerate(selected, 1):
             if abort():
@@ -407,6 +457,7 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, 
             raise InterruptedError("已取消，原版保留。")
         return [by_id[k] for k in sorted(by_id)]
 
+    guard_locks(previous, range(1,len(regions)+1))
     # Large jobs already use a process pool per region. Only overlap small,
     # independent requests, each with its own subprocess and output directory.
     if (len(regions)<2 or (os.cpu_count() or 1)<4 or

@@ -254,8 +254,8 @@ def build(output: Path, base_python: Path, venv: Path) -> dict:
             "bytes": sum(item["bytes"] for item in manifest)}
 
 
-USAGE = """Natural Stone Studio v0.3.5-trial  ·  Windows x64 二维设计试用版
-完整解压到本机短路径，例如 D:\\NSS35。请勿在压缩包内启动或覆盖旧版。
+USAGE = """Natural Stone Studio v0.3.6-trial  ·  Windows x64 二维设计试用版
+完整解压到本机短路径，例如 D:\\NSS36。请勿在压缩包内启动或覆盖旧版。
 无需安装 Python 或管理员权限。双击「启动软件.vbs」，若系统禁用脚本可用「启动软件_带控制台.bat」。
 启动异常请检查 %LOCALAPPDATA%\\Natural Stone Studio\\startup.log。重新解压到新目录，打开「最近与恢复」找回已保存项目。
 拖入毫米 DXF，或导入 repo/application/fixtures/two_small_regions.dxf。
@@ -272,6 +272,11 @@ USAGE = """Natural Stone Studio v0.3.5-trial  ·  Windows x64 二维设计试用
 自定义图支持白底深色闭合线稿，提取面积及曲线统计，所选字母用于标定。风格保持调整面积目标贴合程度。尺度、面积比例、分布和密拼、等宽缝、不等宽缝可分区设置。
 选全部区域保存分区方案，回到原图加载。单区方案可跨图使用。
 选择对比版本可并排查看，导出仅使用主版。套用主版参数后再生成会使用新种子。
+右键点石板可锁定、解锁、调整大小、局部换形或调整最近共享弧线。金色轮廓表示锁定。
+勾选编辑石板后可在板内靠近共享弧线拖动，放大后更方便。调整量为弧线中部的偏移毫米数。
+锁定板所在区域不能整区重排或只调缝，请先解锁。其他区域可以独立生成。
+只调缝保留共享线和编号，更新净板。图库支持重命名、移除和恢复自定义线稿。
+DWG 需本机另有 ODA File Converter，未在本版验证，建议直接使用 DXF。
 复杂边界、大场地可能失败。二维尺寸检查不代表三维加工、排样、正式施工放行。
 """
 def main() -> None:

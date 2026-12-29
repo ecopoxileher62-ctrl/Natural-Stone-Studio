@@ -11,7 +11,7 @@ from PySide6.QtGui import QColor, QPen, QPainter, QPainterPath, QIcon, QPixmap, 
 from PySide6.QtWidgets import (QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, QLabel,
     QPushButton, QGraphicsView, QGraphicsScene, QComboBox, QCheckBox, QGridLayout,
     QFileDialog, QMessageBox, QDoubleSpinBox, QSplitter, QButtonGroup, QToolButton,
-    QDialog, QTableWidget, QTableWidgetItem, QAbstractItemView, QInputDialog, QLineEdit)
+    QDialog, QTableWidget, QTableWidgetItem, QAbstractItemView, QInputDialog, QLineEdit, QMenu)
 from ..services import planar, project_store, transfer
 from ..domain.project import Project, SourceAsset, new_id
 from ..domain.commands import CommandStack
@@ -34,6 +34,21 @@ class Job(QThread):
             self.status.emit(f"{exc} 本次生成未提交，可在区域管理中恢复选择。")
 
 
+class EditJob(QThread):
+    ready = Signal(object)
+    failed = Signal(str)
+
+    def __init__(self, *args):
+        super().__init__()
+        self.args = args
+
+    def run(self):
+        try:
+            self.ready.emit(planar.edit_stone(*self.args))
+        except Exception as exc:
+            self.failed.emit(str(exc))
+
+
 class Canvas(QGraphicsView):
     def __init__(self):
         super().__init__()
@@ -47,14 +62,34 @@ class Canvas(QGraphicsView):
         self.setBackgroundBrush(QColor("#19282e"))
 
     picked = Signal(int)
+    stone_clicked = Signal(object, object)
+    editing = False
+
+    def contextMenuEvent(self, event):
+        if self.editing:
+            event.accept()
+        else:
+            super().contextMenuEvent(event)
+
     press_point = None
 
     def mousePressEvent(self, event):
+        if self.editing and event.button() == Qt.LeftButton:
+            self.press_point = event.position().toPoint()
+            event.accept()
+            return
         if event.button() == Qt.LeftButton:
             self.press_point = event.position().toPoint()
         super().mousePressEvent(event)
 
     def mouseReleaseEvent(self, event):
+        if (event.button()==Qt.RightButton or (self.editing and event.button()==Qt.LeftButton)):
+            start = self.press_point if event.button()==Qt.LeftButton else None
+            self.press_point = None
+            point = event.position().toPoint()
+            self.stone_clicked.emit(start if start is not None else point, point)
+            event.accept()
+            return
         super().mouseReleaseEvent(event)
         point = event.position().toPoint()
         if (event.button() == Qt.LeftButton and self.press_point is not None
@@ -109,6 +144,7 @@ class Canvas(QGraphicsView):
             item = scene.addPath(path, pen)
             if fill:
                 item.setBrush(QColor(fill))
+            return item
 
         for layout in layouts:
             for face in layout["faces"]:
@@ -120,6 +156,8 @@ class Canvas(QGraphicsView):
                     x, y = face["center"]
                     box = label.boundingRect()
                     label.setPos(x - box.width()/2, -y - box.height()/2)
+                if face["number"] in layout.get("locked_stones", []):
+                    line(face["ring"], "#ffbb40", 3).setZValue(12)
             if flags[1]:
                 widths = layout.get("joint_widths_mm", [0.] * len(layout["seams"]))
                 for seam, width in zip(layout["seams"], widths, strict=True):
@@ -148,7 +186,7 @@ def row(layout, *widgets):
 class Workbench(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Natural Stone Studio  ·  v0.3.5-trial  ·  碎拼设计")
+        self.setWindowTitle("Natural Stone Studio  ·  v0.3.6-trial  ·  碎拼设计")
         self.resize(1280, 704)
         self.setAcceptDrops(True)
         self.setStyleSheet("""
@@ -250,7 +288,9 @@ class Workbench(QMainWindow):
         self.library.currentIndexChanged.connect(self.edit)
         self.library.setMinimumContentsLength(12)
         self.library.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
-        left.addWidget(self.library)
+        self.images = button("图库", self.manage_images)
+        self.mutations.append(self.images)
+        row(left, self.library, self.images)
         heading("荒料最大尺寸  ·  mm")
         self.sizes = []
         for prefix in ["长  ", "宽  "]:
@@ -292,7 +332,12 @@ class Workbench(QMainWindow):
             spin.valueChanged.connect(self.edit)
             self.widths.append(spin)
         self.mutations.extend(self.widths)
+        self.joint_only = button("只调缝", self.adjust_joints)
+        self.joint_only.setText("只调缝 · 保留现有排板")
+        self.joint_only.setToolTip("仅更新所选区域的缝宽，保留排板、编号及共享线")
+        self.mutations.append(self.joint_only)
         row(left, QLabel("缝宽 mm"), self.joint, *self.widths)
+        left.addWidget(self.joint_only)
         row(left, button("项目方案库", self.preset_library), button("导出方案", self.save_preset),
             button("导入方案", self.load_preset))
         self.mutations.extend(panel.findChildren(QPushButton))
@@ -337,7 +382,14 @@ class Workbench(QMainWindow):
         self._view_keys = None
         self.result = QLabel()
         self.result.setWordWrap(True)
-        row(area, self.result, self.rename, self.rollback)
+        self.edit_board = QPushButton("编辑石板")
+        self.edit_board.setCheckable(True)
+        self.edit_board.setStyleSheet("QPushButton:checked {background:#08796b;color:white;border-color:#08796b;}")
+        self.edit_board.setToolTip("左键选板，拖动弧线，右键打开石板菜单。取消勾选后可平移。")
+        self.canvas.stone_clicked.connect(self.board_menu)
+        self.edit_board.toggled.connect(self.edit_mode)
+        self.mutations.append(self.edit_board)
+        row(area, self.result, self.edit_board, self.rename, self.rollback)
         self.status = QLabel()
         self.status.setTextFormat(Qt.PlainText)
         self.status.setTextInteractionFlags(Qt.TextSelectableByMouse)
@@ -393,7 +445,11 @@ class Workbench(QMainWindow):
         self.library.addItem("使用上方原图 · 或选自定义线稿")
         for asset in self.project.source_assets.values():
             if asset.kind == "reference":
-                self.library.addItem(QIcon(self.thumbnail(self.assets[asset.asset_id])), asset.name, sha256(self.assets[asset.asset_id]).hexdigest())
+                digest = sha256(self.assets[asset.asset_id]).hexdigest()
+                if digest not in ws.get("hidden_images",[]) or any(
+                        c.get("custom_sha")==digest for c in self.settings().values()):
+                    name = ws.get("image_names",{}).get(digest, asset.name)
+                    self.library.addItem(QIcon(self.thumbnail(self.assets[asset.asset_id])),name,digest)
         self.loading = False
         self.sync()
         self.draw()
@@ -435,6 +491,164 @@ class Workbench(QMainWindow):
         self.mark_region()
         if hasattr(self, "layouts"):
             self.update_pending()
+
+    def edit_mode(self, enabled):
+        self.edit_board.setText("完成编辑" if enabled else "编辑石板")
+        self.canvas.editing = enabled
+        self.canvas.setDragMode(QGraphicsView.NoDrag if enabled else QGraphicsView.ScrollHandDrag)
+        self.status.setText("单击选板，靠近弧线拖动可调整分缝。金色边表示锁定。取消编辑可平移。"
+                            if enabled else "左键平移或选区，右键选板。")
+
+    def board_menu(self, start, end):
+        if self.busy() or not self.layouts:
+            return
+        from shapely.geometry import Polygon, Point, LineString
+        pos = self.canvas.mapToScene(start)
+        click = [pos.x(), -pos.y()]
+        hit = next(((i,f) for i,d in enumerate(self.layouts) for f in d["faces"]
+                    if Polygon(f["ring"]).covers(Point(click))), None)
+        if hit is None:
+            self.status.setText("请在已生成的石板内点击。")
+            return
+        i,face = hit
+        layout, number = self.layouts[i], face["number"]
+        locked = number in layout.get("locked_stones",[])
+        path = QPainterPath()
+        for k,(x,y) in enumerate(face["ring"]):
+            (path.lineTo if k else path.moveTo)(x,-y)
+        pen = QPen(QColor("#51e2ff"), 3)
+        pen.setCosmetic(True)
+        marker = self.canvas.scene().addPath(path,pen)
+        marker.setZValue(20)
+        try:
+            if (end-start).manhattanLength()>=4:
+                if locked:
+                    self.status.setText("请先解锁所选石板。")
+                    return
+                poly = Polygon(face["ring"])
+                edge = min((LineString(q) for q in layout["seams"]
+                            if poly.boundary.covers(LineString(q))), key=lambda l:l.distance(Point(click)),default=None)
+                if edge is None or edge.distance(Point(click))*self.canvas.transform().m11()>12:
+                    self.status.setText("请从石板内靠近共享弧线的位置起拖。")
+                    return
+                a,b = edge.coords[0],edge.coords[-1]
+                x,y = a[1]-b[1],b[0]-a[0]
+                dest = self.canvas.mapToScene(end)
+                delta = (x*(dest.x()-pos.x())-y*(dest.y()-pos.y()))/(x*x+y*y)**.5
+                if x*(poly.centroid.x-a[0])+y*(poly.centroid.y-a[1])>0:
+                    delta = -delta
+                if not .1<=abs(delta)<=50:
+                    self.status.setText("请放大画布，沿分缝法向拖动 0.1 至 50 mm。")
+                    return
+                self.apply_board(i,number,"bend",round(delta,2),click)
+                return
+            menu = QMenu(self)
+            menu.addSection(number)
+            toggle = menu.addAction("解锁此板" if locked else "锁定此板")
+            actions = {}
+            if not locked:
+                for label, mode in [("调整板面大小","size"),("调整最近共享弧线","bend"),("局部换形","shape")]:
+                    actions[menu.addAction(label)] = mode
+            chosen = menu.exec(self.canvas.viewport().mapToGlobal(start))
+            if chosen == toggle:
+                self.apply_board(i,number,"lock",0,click)
+            elif chosen in actions:
+                mode = actions[chosen]
+                label = "换形幅度，正负控制方向（mm）" if mode=="shape" else "弧线中部偏移，正值外扩，负值内收（mm）"
+                amount,ok = QInputDialog.getDouble(self,number,label,2.,-50.,50.,2)
+                if ok and amount:
+                    self.apply_board(i,number,mode,amount,click)
+            menu.deleteLater()
+        finally:
+            from shiboken6 import isValid
+            if isValid(marker):
+                self.canvas.scene().removeItem(marker)
+
+    def apply_board(self, index, number, mode, amount, click):
+        if self.busy():
+            return
+        layout = self.layouts[index]
+        if mode=="lock":
+            updated = deepcopy(layout)
+            locks = set(updated.get("locked_stones",[]))
+            locks.symmetric_difference_update({number})
+            updated["locked_stones"] = sorted(locks)
+            self.commit_board(updated,number+(" 已锁定" if number in locks else " 已解锁"))
+            return
+        self.job = EditJob(layout,number,mode,amount,click)
+        self.cancelled = False
+        self.job.ready.connect(self.board_ready)
+        self.job.failed.connect(self.board_error)
+        self.job.finished.connect(self.finish_board)
+        self.edit_message = "未修改，保留原版。"
+        for widget in self.mutations:
+            widget.setEnabled(False)
+        self.generate.setEnabled(False)
+        self.status.setText(f"正在校核 {number} 和相邻板…")
+        self.job.start()
+
+    def board_ready(self, layout):
+        self.commit_board(layout,layout["manual_edits"][-1]["number"]+" 已修改")
+
+    def board_error(self, message):
+        self.edit_message = message
+
+    def finish_board(self):
+        self.job_finished()
+        self.status.setText(self.edit_message)
+
+    def commit_board(self, updated, label):
+        layouts = [updated if v["request"]["region"]==updated["request"]["region"] else v
+                   for v in self.layouts]
+        self.commit_edits(layouts,label)
+
+    def adjust_joints(self):
+        if self.busy() or not self.layouts:
+            self.status.setText("请先生成铺装。")
+            return
+        region = self.region.currentIndex()
+        mode = self.joint.currentData()
+        low = self.widths[0].value() if mode!="tight" else 0.
+        high = self.widths[1].value() if mode=="variable" else low
+        result = []
+        try:
+            for layout in self.layouts:
+                old = layout["request"]
+                cfg = dict(old,joint_mode=mode,joint_mm=low,joint_max_mm=high)
+                if region in (0,old["region"]) and planar.parameter_change(cfg,layout)=="调缝":
+                    planar.guard_locks([layout],[old["region"]])
+                    result.append(planar.reapply_joints(layout,cfg))
+                else:
+                    result.append(layout)
+        except Exception as exc:
+            self.status.setText(f"调缝未生效，已保留原版。{exc}")
+            return
+        if result==self.layouts:
+            self.status.setText("所选区域尚未生成或缝宽未变。")
+            return
+        self.commit_edits(result,"仅调整接缝")
+
+    def commit_edits(self,layouts,label):
+        base = self.history.currentData()
+        def commit(ws,key):
+            ws.setdefault("versions",[]).append(key)
+            ws.setdefault("version_names",{})[key] = label
+            if base in ws.get("version_scopes",{}):
+                ws["version_scopes"][key] = deepcopy(ws["version_scopes"][base])
+            ws.update(active_version=key, compare_version=None, pending_batch=None)
+        view = self.canvas.transform()
+        center = self.canvas.mapToScene(self.canvas.viewport().rect().center())
+        region = self.region.currentIndex()
+        self.attach("layout",label,json.dumps(layouts).encode(),commit)
+        self.region.setCurrentIndex(region)
+        version = self.history.currentData()
+        def keep_view():
+            if self.history.currentData()==version:
+                self.canvas.setTransform(view)
+                self.canvas.centerOn(center)
+        QTimer.singleShot(0, self.canvas, keep_view)
+        self.edit_message = label+"，已保留上版，可撤销或对比。"
+        self.status.setText(self.edit_message)
 
     def pick_region(self, index):
         if not self.busy():
@@ -532,17 +746,16 @@ class Workbench(QMainWindow):
             self.reset(Project.create("未命名项目"), {}, None)
 
     def import_file(self):
-        name = QFileDialog.getOpenFileName(self, "导入 CAD", "", "DXF (*.dxf)")[0]
+        name = QFileDialog.getOpenFileName(self, "导入 CAD", "", "CAD (*.dxf *.dwg)")[0]
         if name:
             self.import_path(Path(name))
 
     def import_layers(self):
-        name = QFileDialog.getOpenFileName(self, "按图层导入", "", "DXF (*.dxf)")[0]
+        name = QFileDialog.getOpenFileName(self, "按图层导入", "", "CAD (*.dxf *.dwg)")[0]
         if not name:
             return
         try:
-            path = Path(name)
-            raw = path.read_bytes()
+            path,raw = planar.drawing_source(Path(name))
             dialog = LayerPicker(self, raw)
             if dialog.exec():
                 self.import_path(path, layers=dialog.selected(), excluded=dialog.excluded(), source=raw)
@@ -559,7 +772,10 @@ class Workbench(QMainWindow):
 
     def import_path(self, path, *, layers=None, source=None, excluded=()):
         try:
-            raw = path.read_bytes() if source is None else source
+            if source is None:
+                path,raw = planar.drawing_source(path)
+            else:
+                raw = source
             current = self.project.workspace.get("cad")
             if (current and self.assets[current] == raw and
                     set(self.project.workspace.get("cad_layers") or ()) == set(layers or ()) and
@@ -593,7 +809,7 @@ class Workbench(QMainWindow):
 
     def dragEnterEvent(self, event):
         urls = event.mimeData().urls()
-        if not self.busy() and len(urls) == 1 and urls[0].toLocalFile().lower().endswith((".dxf", ".nssproj")):
+        if not self.busy() and len(urls) == 1 and urls[0].toLocalFile().lower().endswith((".dxf", ".dwg", ".nssproj")):
             event.acceptProposedAction()
 
     def dropEvent(self, event):
@@ -602,14 +818,69 @@ class Workbench(QMainWindow):
         path = Path(event.mimeData().urls()[0].toLocalFile())
         if path.suffix.lower() == ".nssproj":
             self.open_path(path)
-        elif path.suffix.lower() == ".dxf":
+        elif path.suffix.lower() in (".dxf",".dwg"):
             self.import_path(path)
+
+    def manage_images(self):
+        images = [a for a in self.project.source_assets.values() if a.kind=="reference"]
+        if not images:
+            self.status.setText("请先通过「＋ 意向图」添加自定义线稿。")
+            return
+        ws = self.project.workspace
+        hidden = ws.get("hidden_images",[])
+        labels = [f"{i+1}   " + ("[已移除] " if a.sha256 in hidden else "") +
+                  ws.get("image_names",{}).get(a.sha256,a.name) for i,a in enumerate(images)]
+        item,ok = QInputDialog.getItem(self,"项目图库","选择线稿",labels,0,False)
+        if not ok:
+            return
+        asset = images[labels.index(item)]
+        digest = asset.sha256
+        if digest in hidden:
+            self.update_image(digest,hide=False)
+            return
+        menu = QMenu(self)
+        use = menu.addAction("使用此线稿")
+        rename = menu.addAction("重命名")
+        hide = menu.addAction("从列表移除（保留历史）")
+        action = menu.exec(self.images.mapToGlobal(self.images.rect().bottomLeft()))
+        if action==use:
+            self.library.setCurrentIndex(self.library.findData(digest))
+        elif action==rename:
+            text,ok = QInputDialog.getText(self,"项目图库","名称",text=ws.get("image_names",{}).get(digest,asset.name))
+            if ok and text.strip():
+                self.update_image(digest,name=text.strip())
+        elif action==hide:
+            self.update_image(digest,hide=True)
+        menu.deleteLater()
+
+    def update_image(self,digest,*,name=None,hide=None):
+        if hide and any(c.get("custom_sha")==digest for c in self.settings().values()):
+            self.status.setText("有选区正在使用此线稿，请先切换风格。")
+            return
+        def change(project):
+            ws = project.workspace
+            if name:
+                ws.setdefault("image_names",{})[digest] = name
+            if hide is not None:
+                archived = set(ws.get("hidden_images",[]))
+                (archived.add if hide else archived.discard)(digest)
+                ws["hidden_images"] = sorted(archived)
+        index = self.region.currentIndex()
+        self.change("更新项目图库",change)
+        self.refresh()
+        self.region.setCurrentIndex(index)
+        self.status.setText("图库已更新，已移除的线稿可从图库恢复。")
 
     def custom(self):
         name = QFileDialog.getOpenFileName(self, "保存自定义意向图", "", "图片 (*.png *.jpg *.webp)")[0]
-        if name and not QPixmap(name).isNull():
+        if name and QPixmap(name).isNull():
+            self.status.setText("无法读取图片，请选择 PNG、JPG 或 WebP 线稿。")
+            return
+        if name:
             raw = Path(name).read_bytes()
             digest = sha256(raw).hexdigest()
+            if digest in self.project.workspace.get("hidden_images",[]):
+                self.update_image(digest,hide=False)
             if self.library.findData(digest) < 0:
                 region, version = self.region.currentIndex(), self.history.currentIndex()
                 self.attach("reference", Path(name).name, raw, lambda ws, key: None)
@@ -841,6 +1112,8 @@ class Workbench(QMainWindow):
             raw = base64.b64decode(entry["image"], validate=True)
             if sha256(raw).hexdigest() != digest or not QPixmap().loadFromData(raw):
                 raise ValueError("方案原图损坏或摘要不匹配")
+            if digest in self.project.workspace.get("hidden_images",[]):
+                self.update_image(digest,hide=False)
             if self.library.findData(digest) < 0:
                 supplied[digest] = (Path(entry["name"]).name, raw)
         if "format" in data and data["format"] not in ("regions-v1", "regions-v2"):
@@ -985,6 +1258,13 @@ class Workbench(QMainWindow):
         try:
             for config in active:
                 planar.design_controls(config)
+        except ValueError as exc:
+            self.status.setText(str(exc))
+            return
+        try:
+            planar.guard_locks(self.layouts,[i for i,c in zip(ids,active) if not changed_only or any(
+                d["request"]["region"]==i and planar.parameter_change(c,d)!="未改"
+                for d in self.layouts if d.get("locked_stones"))])
         except ValueError as exc:
             self.status.setText(str(exc))
             return
@@ -1186,7 +1466,7 @@ class Workbench(QMainWindow):
             if answer != QMessageBox.Yes:
                 self.status.setText("已取消导出，未写入文件。")
                 return
-        name = QFileDialog.getSaveFileName(self, "导出铺装平面图", "铺装平面图.dxf", "DXF (*.dxf)")[0]
+        name = QFileDialog.getSaveFileName(self, "导出铺装平面图", "铺装平面图.dxf", "CAD (*.dxf *.dwg)")[0]
         if name:
             try:
                 report = planar.export_plan(self.raw, self.layouts, Path(name))
