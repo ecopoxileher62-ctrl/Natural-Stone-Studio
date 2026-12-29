@@ -45,7 +45,7 @@ def _style_of(profile):
     return None
 
 
-def partition(domain, n, seed, profile, deadline, live):
+def partition(domain, n, seed, profile, deadline, live, *, corner_exchange=False):
     import field_generator as field
     from field_balance import constrain
     x, y, w, h = domain.bounds
@@ -117,6 +117,8 @@ def partition(domain, n, seed, profile, deadline, live):
     constrained = guided and (domain.interiors or n == convex_rim_capacity(domain, list(curved_runs(domain)))
         or taper_sites(domain,unit) or (2*domain.area <= 3*560*domain.exterior.length and
         sum(r.length for r in convex_spans(domain)) >= .15*domain.exterior.length))
+    if corner_exchange:
+        pts, adj = open_corner_triangles(pts, adj, unit, n, straight_only=True)
     if not constrained:
         pts, adj = balance_degrees(pts, adj, unit, n, style)
     # A relaxed partition has the right topology but its measured areas
@@ -354,7 +356,9 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
         # pull that would flatten the size spread of the original.
         settings["thin_weight"] = float(_os.environ.get("NSS_B_THIN_WEIGHT", "50"))
         settings["area_weight"] = float(_os.environ.get("NSS_B_AREA_WEIGHT", "0.7"))
-        settings["aspect_goal"] = float(_os.environ.get("NSS_B_ASPECT_GOAL", "1.25"))
+        # Preserve the historical default, but honor an explicit objective.
+        if "NSS_B_ASPECT_GOAL" in _os.environ:
+            settings["aspect_goal"] = float(_os.environ["NSS_B_ASPECT_GOAL"])
         if scale_plan is not None and unit > 4 * 140:
             from shared_seam_runtime import thresholds
             # A stronger per-stone area target preserves the reference
@@ -411,6 +415,10 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
         # The convex rim sites must carry short spans, so compactness
         # along the corridor matters more than expanding the peak owner.
         settings["corridor"] = True
+    if scale_plan and scale_plan.get("shape_refit"):
+        settings.update(corridor=True, thin_weight=80., curve_margin=True)
+        if scale_plan.get("stock_pressure"):
+            settings["reserve_stock"] = True
     args = (pts, adj, w, h, n, unit, target, clearance, net, domain)
     result = solve(*args, **settings)
     from arc_sites import taper_sites
@@ -467,7 +475,7 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
     return result
 
 
-def open_corner_triangles(pts, adj, unit, n):
+def open_corner_triangles(pts, adj, unit, n, *, straight_only=False):
     """Exchange a short wall span for an interior seam at triangular corners."""
     from collections import Counter
     from field_balance import rings
@@ -501,7 +509,15 @@ def open_corner_triangles(pts, adj, unit, n):
                     continue
                 choices.append((np.linalg.norm(pts[x]-pts[a]),a,b,x,wall,arm,donor))
         for length,a,b,x,wall,arm,donor in sorted(choices):
-            if length > .6*unit:
+            if straight_only:
+                # A nonrectangular site can only slide on a straight
+                # continuation. Never remove or move an original bend.
+                line = pts[x]-pts[corner]
+                if length <= 0 or np.dot(pts[x]-pts[a],pts[a]-pts[corner]) <= 0:
+                    continue
+                if abs(np.linalg.det([line,pts[a]-pts[corner]])) > 1.e-8*np.linalg.norm(line):
+                    continue
+            if length > .6*unit and not straight_only:
                 continue
             # The old wall endpoint becomes a triple point. Keep the CAD
             # corner fixed and slide the other endpoint along the wall.
@@ -517,7 +533,12 @@ def open_corner_triangles(pts, adj, unit, n):
             if len(trial)!=len(adj):
                 continue
             changed = pts.copy()
-            changed[x] = (pts[a]+pts[x])/2
+            if straight_only:
+                # Transfer only the local portion of the straight span.
+                travel = min(.3*unit, length/2)
+                changed[x] = pts[a] + travel*(pts[x]-pts[a])/length
+            else:
+                changed[x] = (pts[a]+pts[x])/2
             changed[a] = changed[x]+.32*(pts[b]-pts[corner])
             ids = [owner,donor,other]
             before = rings(adj,n)

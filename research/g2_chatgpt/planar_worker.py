@@ -19,6 +19,49 @@ from score_cleanup import ScoreCleanupError
 SEED_RECOVERY = (1, -1, 2, -2)
 
 
+def shape_plan(scale, report, geometry, request):
+    """Repartition a trapped triangular site or redistribute shared nodes."""
+    bad = report.get("violations", [])
+    if not scale or "custom_profile" in scale or not bad:
+        return None
+    from collections import Counter
+    degree = Counter(owner for edge in geometry["edges"] for owner in edge["owners"])
+    trapped = any(degree[item["id"]] < 4 for item in bad)
+    walls = Counter(edge["owners"][0] for edge in geometry["edges"]
+                    if len(edge["owners"]) == 1 and len(edge.get("points", ())) == 2)
+    corner = any(degree[v["id"]] == 3 and walls[v["id"]] == 2 for v in bad)
+    stock = any(not item["stock"] for item in bad)
+    count = scale["piece_count"]
+    # A three-contact owner is invalid regardless of the curve edge
+    # count. More pressure on its coordinates cannot change its topology.
+    # Keep the peak fixed and adjust the free field by at most one site.
+    size = request.get("stone_scale","standard")
+    minimum = max(3, request.get("boundary_min_count",0))
+    # Splitting the available space across an extra site introduces
+    # a new contact for triangular cells. The same capacity conflict
+    # arises with simultaneous oversized and under-edged owners.
+    low_edges = any(min(item.get("edges", [5])) < 5 for item in bad)
+    # A very thin four-contact tip requires a new junction rather than
+    # removing a supporting neighbor. Compare with the registered minimum.
+    from planar_speed import default_minimum_width
+    narrow_tip = any(degree[v["id"]] == 4 and v["width"] < default_minimum_width()
+                     for v in bad)
+    if corner:
+        # Keep the requested count: exchange a wall interval for a shared edge.
+        return dict(scale, shape_refit=True, whole_board_targets=True,
+                    stock_pressure=stock, balance_nodes=True, corner_exchange=True)
+    if trapped or (stock and low_edges) or narrow_tip:
+        count += 1
+    elif size == "small" and not stock:
+        import math
+        standard = math.ceil(request["area"]/scale["unit_mm"]**2)
+        if count > max(minimum,standard+1):
+            count -= 1
+    return dict(scale, shape_refit=True, whole_board_targets=True,
+                stock_pressure=stock, balance_nodes=True, piece_count=count,
+                initial_count=scale["piece_count"], trapped_site=trapped)
+
+
 def generate(folder):
     from planar_speed import phase
     phase(folder, "读取边界")
@@ -102,6 +145,35 @@ def generate(folder):
             saved = diagnostics / f"{candidate}-report.json"
             shutil.copyfile(report_path, saved)
             attempt["report"] = saved.relative_to(folder).as_posix()
+            # Only the requested seed gets a constrained shared-node solve.
+            # Keep the failed evidence, requested input and seed.
+            geometry = out/"geometry.json"
+            corrected = None
+            if not recovery and scale and geometry.is_file():
+                corrected = shape_plan(scale, json.loads(saved.read_bytes()),
+                                       json.loads(geometry.read_bytes()), request)
+            if corrected:
+                alternate = folder/"shape-refit"
+                alternate.mkdir()
+                phase(folder, "按板形与荒料约束重排共享节点")
+                try:
+                    valid = run(folder/"source.dxf", style, candidate, corrected["piece_count"],
+                                tuple(plan["generation_net_mm"]), alternate, limits, desktop=True,
+                                reference_layout=True, scale_plan=corrected,
+                                budget=RECOVERY_BUDGET_SECONDS)
+                except ScoreCleanupError:
+                    raise
+                except (ValueError, TimeoutError) as exc:
+                    (alternate/"failure.txt").write_text(str(exc),encoding="utf8")
+                    valid = False
+                attempt["shape_refit"] = bool(valid)
+                if valid and json.loads((alternate/"report.json").read_bytes())["local_pass"]:
+                    out.rename(folder/"before-shape")
+                    alternate.rename(out)
+                    scale = corrected
+                    plan["piece_count"] = corrected["piece_count"]
+                    (folder/"scale-plan.json").write_text(json.dumps(scale,indent=2))
+                    attempt["pass"] = ok = True
         attempts.append(attempt)
         if ok:
             passed = True
@@ -125,12 +197,17 @@ def generate(folder):
         # C uses the narrow grade transition. Additional compactness pressure
         # caused owner rejection on its measured curved profile.
         refit = dict(scale, whole_board_targets=True, compact_owners=style != "C")
+        if region_refit and (scale.get("taper") or style not in ("D","E")
+                             or options["stone_scale"] != "standard"):
+            baseline = json.loads((out/"report.json").read_bytes())["grade_distribution"]
+            refit["layout_feedback"] = baseline["area_share_delta"]
+            if not scale.get("taper"):
+                refit["balance_nodes"] = True
+                refit["balance_contacts"] = bool(scale.get("shape_refit"))
         if region_refit and scale.get("taper"):
             # The fixed end board cannot absorb any grade correction.
             # Compensate the free boards only, leaving validation unchanged.
             refit["compact_owners"] = False
-            baseline = json.loads((out/"report.json").read_bytes())["grade_distribution"]
-            refit["layout_feedback"] = baseline["area_share_delta"]
         try:
             valid = run(folder/"source.dxf",style,candidate,plan["piece_count"],
                         tuple(plan["generation_net_mm"]),alternate,limits,desktop=True,

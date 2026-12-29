@@ -841,7 +841,8 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
         wall_count = np.bincount([pair[0] for pair in adj.values() if len(pair)==1], minlength=n)
         width_goal = np.where(wall_count >= 3, 265., 229.)/unit
 
-    aspect_goal = 1.85 if domain is not None and domain.interiors else 2.22
+    if aspect_goal is None:
+        aspect_goal = 1.85 if domain is not None and domain.interiors else 2.22
     if reserve_stock:
         # Area transfers can lengthen another owner across the same vertex.
         # Keep the major-axis penalty active before the final shape gate.
@@ -854,7 +855,7 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
         aspect_goal = float(aspect_goal)
     aspect_weight = 10. if domain is not None and domain.interiors else 2.
     if corridor:
-        aspect_goal, aspect_weight = 1.85, 20.
+        aspect_goal, aspect_weight = min(aspect_goal, 1.85), 20.
 
     if curve_room is not None:
         longest = {}

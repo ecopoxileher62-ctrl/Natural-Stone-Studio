@@ -1,0 +1,10 @@
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 25, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 1, 'center': [187382.18004259898, 5670.736507332053], 'edges': [5, 5], 'width': 239.890975282855, 'aspect': 2.2416707377688465, 'stock': True}] True
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 24, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 0, 'center': [187394.5739920142, 5693.651879565903], 'edges': [4, 4], 'width': 244.54967930690103, 'aspect': 1.779888055761715, 'stock': True}] True
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 287, in <module>
+    (edge["nodes"], edge["source_interval"]) for edge in data["edges"]
+^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 172, in generate
+    passed = True
+^^^^^^^^^^^^^^^^^^
+ValueError: Geometry failed

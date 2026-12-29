@@ -132,7 +132,8 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
             planar_speed.set_scale_factor(stone_scale_factor(style, unit))
         if desktop and reference_layout:
             from reference_partition import partition as reference_partition
-            layout = reference_partition(domain, n, seed, profile, deadline, original_partition)
+            layout = reference_partition(domain, n, seed, profile, deadline, original_partition,
+                                         corner_exchange=bool(scale_plan and scale_plan.get("corner_exchange")))
             if scale_plan is not None:
                 scale_plan["ring_contacts"] = bool(domain.interiors and scale_plan.get("stock_based_count"))
                 scale_plan["guided_perimeter"] = layout[-1] == "g0-arc-sites"
@@ -245,7 +246,8 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
             stage("共享节点面积复核")
             repaired, fitted = fit(repaired, unresolved, style, thresholds(style), unit,
                                    net, limits, scale_plan["target_area_share"],
-                                   contacts=(curves,origin) if scale_plan.get("ring_contacts") else None)
+                                   contacts=(curves,origin) if (scale_plan.get("ring_contacts")
+                                       or scale_plan.get("balance_contacts")) else None)
             if style == "A" and unresolved and scale_plan.get("stock_based_count") and scale_plan.get("guided_perimeter"):
                 from planar_joint import reuse_adjacent_seam_shapes
                 repaired, extra = reuse_adjacent_seam_shapes(
