@@ -1,0 +1,90 @@
+diff --git a/research/g2_chatgpt/layout_mix.py b/research/g2_chatgpt/layout_mix.py
+index c084c14..6beb20e 100644
+--- a/research/g2_chatgpt/layout_mix.py
++++ b/research/g2_chatgpt/layout_mix.py
+@@ -38,6 +38,8 @@ def propose(scale, before, standard, mode, floor):
+     elif mode == "small":
+         count = max(count, round(1.15*standard))
+     count = max(3, floor, count)
++    if count > 40 and mode == "standard" and before["error"] > .02:
++        return dict(scale, piece_count=count, mix_refit=True, continuous_mix=True, field_mix=True)
+     if count == before["count"] and before["gap"] < .02*min(scale["stock_mm"]) and before["error"] < .15:
+         return None
+     # On full fields a single grade transition affects little area. Keep
+diff --git a/research/g2_chatgpt/reference_partition.py b/research/g2_chatgpt/reference_partition.py
+index dd3fec5..2ebf884 100644
+--- a/research/g2_chatgpt/reference_partition.py
++++ b/research/g2_chatgpt/reference_partition.py
+@@ -262,7 +262,7 @@ def preserve_rings(base, fitted, adj, n):
+     return base.copy()
+ 
+ 
+-def distribute_neighbors(target, adj, profile):
++def distribute_neighbors(target, adj, profile, *, sites=None):
+     """Reassign existing area quantiles locally without moving the stock anchor."""
+     pairs = sorted({tuple(sorted(pair)) for pair in adj.values() if len(pair)==2})
+     if len(target) < 8 or not pairs or np.min(target) <= 0:
+@@ -273,6 +273,24 @@ def distribute_neighbors(target, adj, profile):
+     count = round(len(pairs)*profile["small_pair_fraction"])
+     peak = int(np.argmax(target))
+ 
++    if sites is not None:
++        # Long chords need room on BOTH owners. Estimate depth from the
++        # initial cell centroid, then verify the evolving rings in solve().
++        from field_balance import rings as rings_for_sites
++        paths = rings_for_sites(adj, len(target))
++        centers = np.array([sites[path].mean(axis=0) for path in paths])
++        pressure = np.zeros(len(target))
++        for (i,j), owners in adj.items():
++            if len(owners) != 2:
++                continue
++            v = sites[j] - sites[i]
++            for owner in owners:
++                offset = centers[owner]-sites[i]
++                depth = abs(v[0]*offset[1]-v[1]*offset[0])
++                pressure[owner] = max(pressure[owner], v.dot(v)/max(depth, 1e-8))
++        pressure = np.minimum(pressure, 6.)
++        degree = np.bincount(np.r_[left,right], minlength=len(target))
++
+     def cost(values):
+         a, b = values[left], values[right]
+         ratios = np.maximum(a,b)/np.minimum(a,b)
+@@ -280,7 +298,15 @@ def distribute_neighbors(target, adj, profile):
+         # Smooth the median rank to avoid moving a pair just across a cut.
+         t = np.log(ratios/goal)
+         rank = np.mean(t/np.hypot(t,.12))
+-        return abs(rank) + abs(tail-count)*2/len(pairs)
++        score = abs(rank) + abs(tail-count)*2/len(pairs)
++        if sites is not None:
++            # Penalize clusters of similar neighbors rather than imposing
++            # alternating large/small rows. Do not move the largest stone.
++            close = 1/(1+((ratios-1)/.22)**2)
++            local = np.bincount(np.r_[left,right], weights=np.tile(close,2),
++                                minlength=len(values))/np.maximum(1,degree)
++            score += np.mean(local**2) + .04*np.mean(pressure/values)
++        return score
+ 
+     values = target.copy()
+     score = cost(values)
+@@ -420,11 +446,18 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
+         if scale_plan.get("stock_pressure"):
+             settings["reserve_stock"] = True
+     if scale_plan and scale_plan.get("mix_refit") and "neighbor_ratio" in settings:
+-        if style != "E":
+-            target = distribute_neighbors(target, adj, profile)
+-        if scale_plan.get("continuous_mix"):
++        if scale_plan.get("field_mix"):
++            from shared_seam_runtime import thresholds
++            target = distribute_neighbors(target, adj, profile, sites=pts)
++            settings.update(curve_room=thresholds(style)["bow_ratio_p50"],
++                            stock_anchor=2., preserve_contrast=True)
++        elif scale_plan.get("continuous_mix"):
++            if style != "E":
++                target = distribute_neighbors(target, adj, profile)
+             settings.update(pair_targets=True, stock_anchor=1.5)
+         else:
++            if style != "E":
++                target = distribute_neighbors(target, adj, profile)
+             settings.update(preserve_contrast=True, stock_anchor=4.)
+             settings["area_weight"] *= 1.5
+     args = (pts, adj, w, h, n, unit, target, clearance, net, domain)

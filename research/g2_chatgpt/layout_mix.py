@@ -38,6 +38,8 @@ def propose(scale, before, standard, mode, floor):
     elif mode == "small":
         count = max(count, round(1.15*standard))
     count = max(3, floor, count)
+    if count > 40 and mode == "standard" and before["error"] > .02:
+        return dict(scale, piece_count=count, mix_refit=True, continuous_mix=True, field_mix=True)
     if count == before["count"] and before["gap"] < .02*min(scale["stock_mm"]) and before["error"] < .15:
         return None
     # On full fields a single grade transition affects little area. Keep
