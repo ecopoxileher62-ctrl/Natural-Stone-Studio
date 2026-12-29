@@ -754,7 +754,7 @@ def neighbor_pressure(area, pairs, ratio):
     return weight*len(i)*shortfall**2, grad
 
 
-def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=False, area_weight=.25, curve_margin=False, peak=None, grade_area_plan=None, thin_weight=None, aspect_goal=None, curve_room=None, reserve_stock=False, discrete_grades=False, corridor=False, neighbor_ratio=None, early_contrast=False, pair_targets=False, preserve_contrast=False):
+def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=False, area_weight=.25, curve_margin=False, peak=None, grade_area_plan=None, thin_weight=None, aspect_goal=None, curve_room=None, reserve_stock=False, discrete_grades=False, corridor=False, neighbor_ratio=None, early_contrast=False, pair_targets=False, preserve_contrast=False, stock_anchor=1.):
     from slide import minimize, rings
     from scipy.spatial import cKDTree
     base=pts/unit
@@ -1007,6 +1007,7 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
             # During grade balancing, retain the stock contact and area
             # of the reference peak as the other stones change size.
             anchor = 2. if neighbor_pairs is not None and not early_contrast and (grade_bounds is not None or refine_neighbors) else 1.
+            anchor *= stock_anchor
             val += anchor*(90*reach**2 + 8*gap[peak]**2)
             da[peak] += anchor*16*gap[peak]
             force = anchor*180*reach*axes[:,axis]

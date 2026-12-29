@@ -86,6 +86,7 @@ def generate(folder):
         # and do not change with that size, so the layout keeps the
         # interlocking of the accepted sample at every stock size.
         scale = plan_scale(style, request["reference"], area, (length, width))
+        standard_count = scale["piece_count"]
         apply_design(scale, options, area)
         if request.get("boundary_min_count", 0) > scale["piece_count"]:
             scale["stock_based_count"] = scale["piece_count"]
@@ -225,6 +226,36 @@ def generate(folder):
             alternate.rename(out)
             scale = refit
             (folder/"scale-plan.json").write_text(json.dumps(scale,indent=2))
+    if (scale and scale.get("placement") == "reference" and "custom_profile" not in scale
+            and not scale.get("stock_based_count") and not scale.get("taper")
+            and json.loads((out/"report.json").read_bytes()).get("grade_distribution", {}).get("passed")):
+        from layout_mix import propose, metrics, improves
+        mode = request.get("stone_scale", "standard")
+        before = metrics(out, scale, style)
+        trial = propose(scale, before, standard_count, mode, request.get("boundary_min_count", 0))
+        if trial:
+            alternate = folder/"mix-refit"
+            alternate.mkdir()
+            audit = dict(before=before, trial=trial, accepted=False)
+            try:
+                valid = run(folder/"source.dxf", style, candidate, trial["piece_count"],
+                            tuple(plan["generation_net_mm"]), alternate, limits, desktop=True,
+                            reference_layout=True, scale_plan=trial, budget=EXECUTION_BUDGET_SECONDS)
+                if valid:
+                    check = json.loads((alternate/"report.json").read_bytes())
+                    if check["local_pass"] and check["grade_distribution"]["passed"]:
+                        after = metrics(alternate, trial, style)
+                        audit.update(after=after, accepted=improves(before, after, standard_count, mode))
+            except ScoreCleanupError:
+                raise
+            except (ValueError, TimeoutError) as exc:
+                audit["failure"] = str(exc)
+            (folder/"mix.json").write_text(json.dumps(audit, indent=2))
+            if audit["accepted"]:
+                out.rename(folder/"before-mix")
+                alternate.rename(out)
+                scale = trial
+                (folder/"scale-plan.json").write_text(json.dumps(scale, indent=2))
     if candidate != request["seed"]:
         # A recovered region says so. A region that passed on the requested
         # seed keeps its files byte for byte, so the recorded digests of the

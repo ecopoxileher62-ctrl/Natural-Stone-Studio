@@ -419,6 +419,14 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
         settings.update(corridor=True, thin_weight=80., curve_margin=True)
         if scale_plan.get("stock_pressure"):
             settings["reserve_stock"] = True
+    if scale_plan and scale_plan.get("mix_refit") and "neighbor_ratio" in settings:
+        if style != "E":
+            target = distribute_neighbors(target, adj, profile)
+        if scale_plan.get("continuous_mix"):
+            settings.update(pair_targets=True, stock_anchor=1.5)
+        else:
+            settings.update(preserve_contrast=True, stock_anchor=4.)
+            settings["area_weight"] *= 1.5
     args = (pts, adj, w, h, n, unit, target, clearance, net, domain)
     result = solve(*args, **settings)
     from arc_sites import taper_sites
