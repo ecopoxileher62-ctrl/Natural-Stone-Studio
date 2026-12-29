@@ -32,3 +32,22 @@ def close_scores(pool, timeout=8., grace=3.):
         if errors:
             raise ScoreCleanupError("评分进程回收失败") from errors[0]
     return stopped
+
+
+def wait_scores(pending, tasks, deadline, sweep, done, folder, idle=90.):
+    """Bound a stalled sweep, not the total time of a progressing sweep."""
+    import json
+    import time
+    from pathlib import Path
+    from concurrent.futures import FIRST_COMPLETED, wait
+    timeout = min(idle, max(0., deadline-time.monotonic()))
+    completed, remaining = wait(pending, timeout=timeout, return_when=FIRST_COMPLETED)
+    if completed:
+        return completed, remaining
+    detail = dict(sweep=sweep+1, completed=done, timeout=timeout,
+                  tasks={tasks[f]: ("running" if f.running() else "queued") for f in remaining})
+    print("Score wait expired", detail, flush=True)
+    if folder is not None:
+        Path(folder, "score-stall.json").write_text(json.dumps(detail), encoding="utf8")
+    # The caller's finally closes this pool, escalating only for stuck children.
+    raise ScoreCleanupError(f"分缝评分第{sweep+1}轮未返回结果，已完成{done}项，原版保留。")

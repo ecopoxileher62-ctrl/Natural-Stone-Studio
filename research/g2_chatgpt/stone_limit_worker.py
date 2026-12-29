@@ -269,6 +269,18 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
         result["summary"]["shared_seam_changes"] = changes
         result["summary"]["shared_seam_unresolved"] = unresolved
         stage("几何检验")
+        if (desktop and reference_layout and style in ("A", "B", "D") and scale_plan
+                and scale_plan.get("field_mix") and out.name == "mix-refit"):
+            from field_interleave import anchored_partition
+            from shared_seam_runtime import thresholds
+            base = json.loads((out.parent/"actual"/"geometry.json").read_bytes())
+            signature = lambda seq: [(tuple(e["nodes"]), tuple(e["owners"])) for e in seq]
+            if (base["style"] == style and base["seed"] == seed
+                    and signature(base["edges"]) == signature(repaired)
+                    and len(unresolved) >= len(base["joint_selection"]["shared_seam_unresolved"])):
+                candidate = anchored_partition(base, profile, thresholds(style,stone_scale_factor(style,unit)))
+                if candidate is not None:
+                    return candidate
         return result
 
     original_separate = curve_trial.separate

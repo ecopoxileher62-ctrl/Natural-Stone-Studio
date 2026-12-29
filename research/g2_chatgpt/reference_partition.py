@@ -471,7 +471,9 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
         settings.update(corridor=True, thin_weight=80., curve_margin=True)
         if scale_plan.get("stock_pressure"):
             settings["reserve_stock"] = True
-    if scale_plan and scale_plan.get("mix_refit") and "neighbor_ratio" in settings:
+    local_mix = (style in ("A", "B", "D") and scale_plan and scale_plan.get("field_mix")
+                 and scale_plan.get("board_feedback") and "neighbor_ratio" in settings)
+    if not local_mix and scale_plan and scale_plan.get("mix_refit") and "neighbor_ratio" in settings:
         if scale_plan.get("field_mix"):
             from shared_seam_runtime import thresholds
             proposal = distribute_neighbors(target, adj, profile, sites=pts,
@@ -549,6 +551,9 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
                 raise ValueError("Hole contact order could not be preserved")
         if any(not Polygon(result[path]).is_valid for path in paths):
             raise ValueError("Folded shared graph after clearance solve")
+    if local_mix:
+        from field_interleave import redistribute
+        result = redistribute(result, adj, target, scale_plan["board_feedback"], style, unit, profile)
     return result
 
 

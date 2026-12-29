@@ -350,6 +350,8 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, 
                         if result.poll() is None:
                             result.kill()
         if result.returncode:
+            if (folder / "score-stall.json").is_file():
+                raise TimeoutError(f"区域 {index} 分缝评分未返回，已停止本次生成并保留原版。")
             report = folder / "actual/report.json"
             attempts = folder / "seed-attempts.json"
             tried = ""

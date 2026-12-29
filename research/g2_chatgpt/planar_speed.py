@@ -604,7 +604,7 @@ def allocate(pts,adj,key,seed,style,unit,net,deadline,walls, limits, trace, fold
                 variant[[0,-1]]=pts[[a,b]]
         lines.append(walls[(a,b)] if walls and (a,b) in walls else LineString(xy))
     owners=list(adj.values())
-    from concurrent.futures import FIRST_COMPLETED, wait
+    from score_cleanup import wait_scores
     from heapq import heappop, heappush
 
     # Scope snapshots to a single allocation. Candidates, style, stock and
@@ -628,6 +628,7 @@ def allocate(pts,adj,key,seed,style,unit,net,deadline,walls, limits, trace, fold
             if not waiting[j]:
                 heappush(ready, (-depth[j], j))
         pending = set()
+        tasks = {}
         done = 0
         while ready or pending:
             if time.monotonic() > deadline:
@@ -645,9 +646,12 @@ def allocate(pts,adj,key,seed,style,unit,net,deadline,walls, limits, trace, fold
                     trace["reused_owner_scores"] = trace.get("reused_owner_scores", 0) + (
                         len(variants[j]) * sides.count(None))
                 task = (j, variants[j], sides, key, net, limits, sweep, prior)
-                pending.add(pool.submit(_score_seam, task))
-            completed, pending = wait(pending, return_when=FIRST_COMPLETED)
+                job = pool.submit(_score_seam, task)
+                pending.add(job)
+                tasks[job] = j
+            completed, pending = wait_scores(pending, tasks, deadline, sweep, done, folder)
             for future in completed:
+                tasks.pop(future)
                 j, k, calls, cpu, saved = future.result()
                 if not sweep:
                     snapshots[j] = snapshots[j], saved

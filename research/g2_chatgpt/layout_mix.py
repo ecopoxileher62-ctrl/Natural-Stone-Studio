@@ -27,7 +27,7 @@ def metrics(folder, scale, style):
     gap = audit_scale(scale, [dict(number=k, ring=list(p.exterior.coords))
                               for k, p in faces.items()])["remaining_mm"]
     feedback = {}
-    if style in "ADE" and len(a) > 40 and set(a) == set(range(len(a))):
+    if style in "ABDE" and len(a) > 40 and set(a) == set(range(len(a))):
         from planar_speed import both_counts
         feedback["board_room"] = [int(8-max(both_counts(faces[i]))) for i in range(len(a))]
         feedback["board_area"] = [a[i] for i in range(len(a))]
