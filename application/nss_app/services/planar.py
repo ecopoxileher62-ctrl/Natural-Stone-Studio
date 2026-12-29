@@ -261,7 +261,7 @@ def reapply_joints(layout, config):
     for face in result["faces"]:
         face.pop("net_ring", None)
         face["center"] = list(Polygon(face["ring"]).representative_point().coords[0])
-    result.update(apply_joints(result["faces"], result["seams"], result["request"]))
+    result.update(apply_joints(result["faces"], result["seams"], result["request"], result.get("joint_slots")))
     audit_joints(result)
     return result
 
@@ -285,7 +285,7 @@ def edit_stone(layout, number, mode, amount, click):
             mode=mode,amount=amount,click=click)),encoding="utf8")
         try:
             proc = subprocess.run([str(python),str(engine_path()/"board_edit.py"),tmp],
-                capture_output=True,timeout=300 if mode=="regenerate" else 60,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+                capture_output=True,timeout=300 if mode in ("regenerate","partition") else 60,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
         except subprocess.TimeoutExpired:
             raise ValueError("局部修改校核超时，原版保留。") from None
         if proc.returncode:

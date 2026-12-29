@@ -547,7 +547,8 @@ class Workbench(QMainWindow):
             toggle = menu.addAction("解锁此板" if locked else "锁定此板")
             actions = {}
             if layout.get("locked_stones"):
-                actions[menu.addAction("保留锁定板，重生成本区其余板的弧线")] = "regenerate"
+                actions[menu.addAction("保留锁定板，重新分区生成其余板")] = "partition"
+                actions[menu.addAction("保留节点，仅重生成未锁定弧线")] = "regenerate"
             if not locked:
                 actions[menu.addAction("自由轮廓 · 调整点击处")] = "free"
                 actions[menu.addAction("拆分此板 · 自动寻找合格切线")] = "split"
@@ -559,7 +560,7 @@ class Workbench(QMainWindow):
                 self.apply_board(i,number,"lock",0,click)
             elif chosen in actions:
                 mode = actions[chosen]
-                if mode in ("regenerate","split","merge"):
+                if mode in ("partition","regenerate","split","merge"):
                     self.apply_board(i,number,mode,1,click)
                     menu.deleteLater()
                     return
@@ -595,13 +596,17 @@ class Workbench(QMainWindow):
         for widget in self.mutations:
             widget.setEnabled(False)
         self.generate.setEnabled(False)
-        self.status.setText(f"正在校核 {number} 和相邻板…")
+        self.status.setText("正在保留锁定板并重新分区，请稍候…" if mode=="partition" else f"正在校核 {number} 和相邻板…")
         self.job.start()
 
     def board_ready(self, layout):
         edit = layout["manual_edits"][-1]
-        label = {"regenerate":"保留锁定板，已重生成弧线","merge":"合并完成","split":"拆分完成"}.get(edit["mode"],"轮廓已修改")
-        self.commit_board(layout,f"{label} · 涉及 {len(edit['affected'])} 个板号")
+        label = {"partition":"保留锁定板，已重新分区","regenerate":"保留锁定板，已重生成弧线","merge":"合并完成","split":"拆分完成"}.get(edit["mode"],"轮廓已修改")
+        if edit["mode"]=="partition":
+            label += f" · 锁定 {len(layout['locked_stones'])} 块，本区共 {len(layout['faces'])} 块"
+        else:
+            label += f" · 涉及 {len(edit['affected'])} 个板号"
+        self.commit_board(layout,label)
 
     def board_error(self, message):
         self.edit_message = message

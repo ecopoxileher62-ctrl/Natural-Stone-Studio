@@ -23,6 +23,7 @@ def reshape(layout, number, mode, click, partners, locked, classify, good, rules
     faces, seams = layout["faces"], layout["seams"]
     by_name = {f["number"]:f for f in faces}
     member = by_name[number]
+    slots = layout.get("joint_slots",list(range(len(seams))))
     old = {number}
     incident = [i for i,pair in enumerate(partners) if number in pair and len(pair)==2]
     incident.sort(key=lambda i:LineString(seams[i]).distance(Point(click)))
@@ -71,7 +72,13 @@ def reshape(layout, number, mode, click, partners, locked, classify, good, rules
             if good(joined):
                 options.append((joined,by_name[name]["ring"]))
             if name not in locked:
-                for arc in profile_arcs(joined,rules,skews=(0.,)):
+                for original in layout.get("split_arcs",[]):
+                    for seq in (original,original[::-1]):
+                        if seq[0]==joined[0] and seq[-1]==joined[-1] and good(seq):
+                            adjusted = replace(by_name[name]["ring"],joined,seq)
+                            if classify(adjusted)==by_name[name]["grade"]:
+                                options.append((seq,adjusted))
+                for arc in profile_arcs(joined,rules):
                     fresh = arc["points"].tolist()
                     if good(fresh):
                         adjusted = replace(by_name[name]["ring"],joined,fresh)
@@ -95,6 +102,7 @@ def reshape(layout, number, mode, click, partners, locked, classify, good, rules
                 neighbors[name] = adjusted
                 by_name[name]["ring"] = adjusted
         seams[:] = [l for k,l in enumerate(seams) if k not in removed]
+        layout["joint_slots"] = [k for i,k in enumerate(slots) if i not in removed]
         rings = [trial]
     else:
         from junctions import SHORT, audit
@@ -165,9 +173,12 @@ def reshape(layout, number, mode, click, partners, locked, classify, good, rules
             del seams[-len(wall):]
         for idx,first,second in ((i,x,y),(j,z,w)):
             if len(partners[idx])==2:
+                layout.setdefault("split_arcs",[]).append(seams[idx])
                 seams[idx] = first
                 seams.append(second)
         seams.append(line)
+        start = max(slots,default=-1)+1
+        layout["joint_slots"] = slots+list(range(start,start+len(seams)-len(slots)))
 
     edges = {segment(a,b) for line in seams for a,b in zip(line,line[1:])}
     next_id = max(f["id"] for f in faces)+1
@@ -195,7 +206,170 @@ def reshape(layout, number, mode, click, partners, locked, classify, good, rules
     return old | set(neighbors)
 
 
+def repartition(layout, partners, pinned, pinned_edges, classify, metric, unit):
+    """Solve new triple-point coordinates across the whole unlocked mesh."""
+    import random
+    from junctions import SHORT, ALIGNED, audit
+    req = layout["request"]
+    rng = random.Random(f"mesh/{req['seed']}/{len(layout.get('manual_edits',[]))}")
+    faces = {f["number"]:f for f in layout["faces"]}
+    seams = layout["seams"]
+    locks = set(layout["locked_stones"])
+    arms = defaultdict(list)
+    for i,line in enumerate(seams):
+        for q in (line[0],line[-1]):
+            arms[tuple(q)].append(i)
+    nodes = list(arms)
+    rng.shuffle(nodes)
+    position = dict(zip(nodes,nodes))
+    changed = set()
+    origin = np.array(layout["origin"])
+    reports = {}
+    for d in layout.get("deviations",[]):
+        start = np.array(d["start_mm"])+origin
+        for i,line in enumerate(seams):
+            if {faces[n]["id"] for n in partners[i]}!=set(d["owners"]):
+                continue
+            end = min((0,-1),key=lambda j:math.dist(start,line[j]))
+            if math.dist(start,line[end])<1e-4:
+                reports[i] = (d,end)
+                break
+        else:
+            raise ValueError("分缝记录与原版不一致。")
+    locked_nodes = {tuple(q) for n in locks for q in faces[n]["ring"]}
+    # Keep the cap and tangent at the locked junction, not the opposite node.
+    fixed = set(pinned)
+    walls = defaultdict(list)
+    for a,b in pinned_edges:
+        walls[a].append(LineString([a,b]))
+        walls[b].append(LineString([a,b]))
+    for node in nodes:
+        indices = arms[node]
+        if node in fixed or len(indices)!=3:
+            continue
+        group = set.union(*(partners[i] for i in indices))
+        if len(group)!=3 or group & locks:
+            continue
+        angle = rng.uniform(0,math.tau)
+        for step in (.105,-.068,.027,-.012,.004):
+            target = np.array(node)+unit*step*np.array([math.cos(angle),math.sin(angle)])
+            if any(k!=node and math.dist(target,v)<=SHORT*unit for k,v in position.items()):
+                continue
+            mapping = {node:target.tolist()}
+            candidate = {}
+            for i in indices:
+                line = seams[i]
+                rev = tuple(line[-1])==node
+                pts = np.asarray(line[::-1] if rev else line)
+                # Similarity about the opposite end preserves the registered curve.
+                z = pts[:,0]+1j*pts[:,1]
+                z = z[-1]+(z-z[-1])*(complex(*target)-z[-1])/(z[0]-z[-1])
+                fresh = np.column_stack((z.real,z.imag)).tolist()
+                if req.get("joint_mm") and tuple(pts[-1]) in locked_nodes:
+                    dist = np.linalg.norm(pts-pts[-1],axis=1)
+                    span = max(2*req.get("joint_max_mm",req["joint_mm"]),dist[-2])
+                    if dist[0]<=span:
+                        break
+                    t = np.clip((dist-span)/(dist[0]-span),0,1)[:,None]
+                    fresh = (pts+(np.asarray(fresh)-pts)*t*t*(3-2*t)).tolist()
+                fresh[0],fresh[-1] = target.tolist(),pts[-1].tolist()
+                if rev:
+                    fresh.reverse()
+                result = metric(fresh)
+                if not result["passed"] and (i not in reports or
+                        not set(result["failures"]).issubset(reports[i][0]["failures"])):
+                    break
+                mapping.update((tuple(a),b) for a,b in zip(line[1:-1],fresh[1:-1]))
+                candidate[i] = (fresh,result)
+            if len(candidate)!=3:
+                continue
+            rings = {n:[mapping.get(tuple(q),q) for q in faces[n]["ring"]] for n in group}
+            if not all(classify(ring)==faces[n]["grade"] for n,ring in rings.items()):
+                continue
+            moved = [node]+[next(q for q in (tuple(seams[i][0]),tuple(seams[i][-1])) if q!=position[node]) for i in indices]
+            centers = [target]+moved[1:]
+            nearby = [k for k,v in position.items() if k==node or any(math.dist(v,c)<=ALIGNED*unit for c in centers)]
+            local = {i for k in nearby for i in arms[k]}
+            lines = [LineString(candidate[i][0] if i in candidate else seams[i]) for i in local]
+            if not audit(lines+[l for k in nearby for l in walls[k] if tuple(l.coords[0])==k or tuple(l.coords[0]) not in nearby],unit)["ok"]:
+                continue
+            for n,ring in rings.items():
+                faces[n]["ring"] = ring
+            for i,(fresh,m) in candidate.items():
+                seams[i] = fresh
+                if i in reports:
+                    d,end = reports[i]
+                    d.update(start_mm=(np.array(fresh[end])-origin).tolist(),
+                             failures=m["failures"],straight_run_mm=m["straight_run"]["length_mm"],
+                             straight_run_limit_mm=m["straight_run_limit_mm"],bow_ratio=m["bow"]["bow_ratio"])
+            changed.update(group)
+            position[node] = tuple(target)
+            break
+    layout["deviations"] = [d for d in layout.get("deviations",[]) if d["failures"]]
+    layout["moved_nodes"] = sum(k!=v for k,v in position.items())
+    return changed
+
+
+def partition(source, number):
+    """Change connectivity, then jointly rebuild the unrestricted partition.
+
+    Each intermediate result remains private until both validation passes finish.
+    """
+    locked = set(source.get("locked_stones",[]))
+    original = {f["number"]:Polygon(f["ring"]) for f in source["faces"]}
+    if not locked or number not in original or not locked.issubset(original):
+        raise ValueError("请先锁定需要保留的板。")
+    available = [f for f in source["faces"] if f["number"] not in locked]
+    if not available:
+        raise ValueError("本区已全部锁定。")
+    owners = defaultdict(list)
+    for f in available:
+        for a,b in zip(f["ring"],f["ring"][1:]):
+            owners[segment(a,b)].append(f)
+
+    def proposals():
+        # Prefer coalescing a small pair before introducing an additional cut.
+        for line in source["seams"]:
+            pair = owners[segment(*line[:2])]
+            if len(pair)==2 and all(f["grade"]=="S" for f in pair):
+                yield "merge",pair[0]["number"],line[len(line)//2]
+        for grade in ("P","M"):
+            for f in available:
+                if f["grade"]==grade and "w" in f["number"]:
+                    yield "split",f["number"],f["center"]
+            for f in available:
+                if f["grade"]==grade and "w" not in f["number"]:
+                    yield "split",f["number"],f["center"]
+
+    for op,name,pt in proposals():
+        try:
+            base = edit(source,name,op,1,pt)
+        except ValueError:
+            continue
+        break
+    else:
+        raise ValueError("当前锁定范围内没有合格的新分区，已保留原版。")
+    recut = base["manual_edits"].pop()
+    base.pop("split_arcs",None)
+    result = edit(base,number,"mesh",1,None)
+    current = {f["number"]:Polygon(f["ring"]) for f in result["faces"]}
+    from shapely import STRtree
+    tree = STRtree(list(current.values()))
+    unchanged = [n for n,poly in original.items() if n not in locked and
+                 any(poly.equals(tree.geometries[i]) for i in tree.query(poly))]
+    for name in locked:
+        if next(f for f in source["faces"] if f["number"]==name) not in result["faces"]:
+            raise ValueError("锁定板数据发生变化，已保留原版。")
+    if unchanged:
+        raise ValueError(f"有 {len(unchanged)} 块未锁定板无法安全重新分区，已保留原版。")
+    record = result["manual_edits"][-1]
+    record.update(mode="partition",topology=recut,affected=sorted((original.keys()|current.keys())-locked))
+    return result
+
+
 def edit(source, number, mode, amount, click):
+    if mode=="partition":
+        return partition(source,number)
     from stone_limit_worker import LIVE, stone_scale_factor
     sys.path.insert(0, str(LIVE))
     import curve_trial  # bootstrap the frozen geometry modules
@@ -214,10 +388,10 @@ def edit(source, number, mode, amount, click):
     scale = layout.get("scale")
     if not scale or not layout.get("grade_distribution", {}).get("passed"):
         raise ValueError("此区缺少合格的面积分级，暂不能改形。")
-    if mode not in ("size", "bend", "shape", "free", "regenerate", "split", "merge") or not 0 < abs(amount) <= 50:
+    if mode not in ("size", "bend", "shape", "free", "regenerate", "mesh", "split", "merge") or not 0 < abs(amount) <= 50:
         raise ValueError("调整量应在 ±50 mm 以内且不能为零。")
     locked = set(layout.get("locked_stones", []))
-    if number in locked and mode!="regenerate":
+    if number in locked and mode not in ("regenerate","mesh"):
         raise ValueError("请先解锁所选石板。")
     if number not in {f["number"] for f in faces}:
         raise ValueError("未找到选中的石板。")
@@ -267,7 +441,12 @@ def edit(source, number, mode, amount, click):
 
     by_name = {f["number"]:f for f in faces}
     affected = set()
-    if mode=="regenerate":
+    if mode=="mesh":
+        if not locked or not locked.issubset(by_name):
+            raise ValueError("请先锁定需要保留的板。")
+        affected = repartition(layout,partners,pinned,[k for k,v in owners.items() if len(v)==1],classify,
+            lambda line:seam_quality.seam_metrics(line,rules,style),unit)
+    elif mode=="regenerate":
         from planar_joint import profile_arcs
         import random
         if not locked or not locked.issubset(by_name):
@@ -397,7 +576,17 @@ def edit(source, number, mode, amount, click):
         layout.pop(k,None)
     for f in faces:
         f.pop("net_ring",None)
-    layout.update(apply_joints(faces,seams,req))
+    layout.update(apply_joints(faces,seams,req,layout.get("joint_slots")))
+    # JSON stores points as lists. A GEOS ring may also rotate its starting vertex.
+    for f in faces:
+        if "net_ring" in f:
+            f["net_ring"] = [list(q) for q in f["net_ring"]]
+        if f["number"] in locked:
+            prior_face = next(o for o in source["faces"] if o["number"]==f["number"])
+            if f["ring"]!=prior_face["ring"] or ("net_ring" in f and not
+                    Polygon(f["net_ring"]).equals(Polygon(prior_face["net_ring"]))):
+                raise ValueError("修改将改变锁定板净轮廓，已保留原版。")
+            f.update(deepcopy(prior_face))
     audit_joints(layout)
     final = {f["number"]:f for f in faces}
     for old in source["faces"]:

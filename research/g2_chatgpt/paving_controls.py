@@ -89,11 +89,18 @@ def joint_widths(request, count):
     return [round(rng.uniform(low, high), 2) for _ in range(count)]
 
 
-def apply_joints(faces, seams, request):
+def apply_joints(faces, seams, request, slots=None):
     """Keep the tiling for topology and subtract the shared joint network for net area."""
     from shapely import STRtree, union_all
     from shapely.geometry import LineString, Polygon
-    widths = joint_widths(request, len(seams))
+    if slots is None:
+        widths = joint_widths(request, len(seams))
+    else:
+        if (len(slots)!=len(seams) or any(type(i)!=int or not 0<=i<1000000 for i in slots)
+                or len(set(slots))!=len(slots)):
+            raise ValueError("分缝宽度索引不一致")
+        pool = joint_widths(request, max(slots,default=-1)+1)
+        widths = [pool[i] for i in slots]
     if not any(widths):
         return {}
     strips = [LineString(edge).buffer(width/2, cap_style="round", join_style="round")
@@ -125,7 +132,7 @@ def audit_joints(layout):
             raise ValueError("密拼板面包含未登记的缝宽")
         return
     expected = [dict(ring=f["ring"]) for f in faces]
-    computed = apply_joints(expected, layout["seams"], request)
+    computed = apply_joints(expected, layout["seams"], request, layout.get("joint_slots"))
     if not computed or widths != computed["joint_widths_mm"]:
         raise ValueError("分缝宽度与生成参数不一致")
     for key in ("net_area_mm2", "joint_area_mm2"):
