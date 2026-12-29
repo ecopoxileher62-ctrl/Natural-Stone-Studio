@@ -285,7 +285,7 @@ def edit_stone(layout, number, mode, amount, click):
             mode=mode,amount=amount,click=click)),encoding="utf8")
         try:
             proc = subprocess.run([str(python),str(engine_path()/"board_edit.py"),tmp],
-                capture_output=True,timeout=60,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+                capture_output=True,timeout=300 if mode=="regenerate" else 60,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
         except subprocess.TimeoutExpired:
             raise ValueError("局部修改校核超时，原版保留。") from None
         if proc.returncode:

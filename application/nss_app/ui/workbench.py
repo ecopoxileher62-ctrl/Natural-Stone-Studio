@@ -496,7 +496,7 @@ class Workbench(QMainWindow):
         self.edit_board.setText("完成编辑" if enabled else "编辑石板")
         self.canvas.editing = enabled
         self.canvas.setDragMode(QGraphicsView.NoDrag if enabled else QGraphicsView.ScrollHandDrag)
-        self.status.setText("单击选板，靠近弧线拖动可调整分缝。金色边表示锁定。取消编辑可平移。"
+        self.status.setText("右键锁定、重生成、拆分或合并，拖动调整弧线。金色边表示锁定。取消编辑可平移。"
                             if enabled else "左键平移或选区，右键选板。")
 
     def board_menu(self, start, end):
@@ -546,7 +546,12 @@ class Workbench(QMainWindow):
             menu.addSection(number)
             toggle = menu.addAction("解锁此板" if locked else "锁定此板")
             actions = {}
+            if layout.get("locked_stones"):
+                actions[menu.addAction("保留锁定板，重生成本区其余板的弧线")] = "regenerate"
             if not locked:
+                actions[menu.addAction("自由轮廓 · 调整点击处")] = "free"
+                actions[menu.addAction("拆分此板 · 自动寻找合格切线")] = "split"
+                actions[menu.addAction("与点击处最近共享边对面的板合并")] = "merge"
                 for label, mode in [("调整板面大小","size"),("调整最近共享弧线","bend"),("局部换形","shape")]:
                     actions[menu.addAction(label)] = mode
             chosen = menu.exec(self.canvas.viewport().mapToGlobal(start))
@@ -554,7 +559,13 @@ class Workbench(QMainWindow):
                 self.apply_board(i,number,"lock",0,click)
             elif chosen in actions:
                 mode = actions[chosen]
+                if mode in ("regenerate","split","merge"):
+                    self.apply_board(i,number,mode,1,click)
+                    menu.deleteLater()
+                    return
                 label = "换形幅度，正负控制方向（mm）" if mode=="shape" else "弧线中部偏移，正值外扩，负值内收（mm）"
+                if mode=="free":
+                    label = "点击处局部偏移，正值外扩，负值内收（mm）"
                 amount,ok = QInputDialog.getDouble(self,number,label,2.,-50.,50.,2)
                 if ok and amount:
                     self.apply_board(i,number,mode,amount,click)
@@ -588,7 +599,9 @@ class Workbench(QMainWindow):
         self.job.start()
 
     def board_ready(self, layout):
-        self.commit_board(layout,layout["manual_edits"][-1]["number"]+" 已修改")
+        edit = layout["manual_edits"][-1]
+        label = {"regenerate":"保留锁定板，已重生成弧线","merge":"合并完成","split":"拆分完成"}.get(edit["mode"],"轮廓已修改")
+        self.commit_board(layout,f"{label} · 涉及 {len(edit['affected'])} 个板号")
 
     def board_error(self, message):
         self.edit_message = message
