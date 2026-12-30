@@ -89,7 +89,7 @@ def joint_widths(request, count):
     return [round(rng.uniform(low, high), 2) for _ in range(count)]
 
 
-def apply_joints(faces, seams, request, slots=None):
+def apply_joints(faces, seams, request, slots=None, runs=None):
     """Keep the tiling for topology and subtract the shared joint network for net area."""
     from shapely import STRtree, union_all
     from shapely.geometry import LineString, Polygon
@@ -103,8 +103,26 @@ def apply_joints(faces, seams, request, slots=None):
         widths = [pool[i] for i in slots]
     if not any(widths):
         return {}
+    # A split PL still has the original continuous offset. Separate round caps
+    # at an inserted contact would change the locked net contour.
+    strips_by_slot = dict(zip(slots if slots is not None else range(len(seams)),
+                              zip(seams,widths,strict=True),strict=True))
+    groups = []
+    for run in runs or ():
+        path = []
+        for k in run:
+            if k not in strips_by_slot:
+                raise ValueError("连续缝索引无效")
+            edge,width = strips_by_slot.pop(k)
+            if path and (tuple(path[-1])!=tuple(edge[0]) or width!=last):
+                raise ValueError("连续缝接点或宽度不一致")
+            path.extend(edge[1:] if path else edge)
+            last = width
+        if not path:
+            raise ValueError("空的连续缝")
+        groups.append((path,last))
     strips = [LineString(edge).buffer(width/2, cap_style="round", join_style="round")
-              for edge, width in zip(seams, widths, strict=True)]
+              for edge, width in [*groups,*strips_by_slot.values()]]
     tree = STRtree(strips)
     gross = net = 0.
     for face in faces:
@@ -132,7 +150,7 @@ def audit_joints(layout):
             raise ValueError("密拼板面包含未登记的缝宽")
         return
     expected = [dict(ring=f["ring"]) for f in faces]
-    computed = apply_joints(expected, layout["seams"], request, layout.get("joint_slots"))
+    computed = apply_joints(expected, layout["seams"], request, layout.get("joint_slots"),layout.get("joint_runs"))
     if not computed or widths != computed["joint_widths_mm"]:
         raise ValueError("分缝宽度与生成参数不一致")
     for key in ("net_area_mm2", "joint_area_mm2"):

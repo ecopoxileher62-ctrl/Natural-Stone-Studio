@@ -1,0 +1,13 @@
+source.dxf False {'native_entities': 2, 'native_unchanged': True, 'contacts': 35, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [] False
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 335, in <module>
+    generate(Path(sys.argv[1]))
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 189, in generate
+    raise ValueError("Geometry failed")
+ValueError: Geometry failed
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-71-REPACK\variant.py", line 13, in <module>
+    subprocess.run([sys.executable,"research/g2_chatgpt/planar_worker.py",str(dst)],check=True)
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python312\\python.exe', 'research/g2_chatgpt/planar_worker.py', 'C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\development\\records\\G4-CODEX\\G4-71-REPACK\\Aminus']' returned non-zero exit status 1.

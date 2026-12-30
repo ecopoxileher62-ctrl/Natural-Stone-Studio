@@ -88,6 +88,10 @@ def generate(folder):
         scale = plan_scale(style, request["reference"], area, (length, width))
         standard_count = scale["piece_count"]
         apply_design(scale, options, area)
+        if "blank_variant" in request:
+            scale["blank_repack"]=True
+            if request["blank_variant"] and style=="C" and scale["piece_count"]>=10:
+                scale["piece_count"]+=1
         if request.get("boundary_min_count", 0) > scale["piece_count"]:
             scale["stock_based_count"] = scale["piece_count"]
             scale["piece_count"] = request["boundary_min_count"]

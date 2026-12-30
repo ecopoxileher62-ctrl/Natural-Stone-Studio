@@ -1,0 +1,18 @@
+prediction {'submitted': 333, 'front_wait': 8.867576200864278, 'reselect_seconds': 0.10623970034066588, 'invalid_owner': 42, 'invalid_rng': 35, 'pending_wait': 1.2631817996734753, 'replayed_candidates': 7676, 'retained_checks': 4832}
+source.dxf False {'native_entities': 3, 'native_unchanged': True, 'contacts': 54, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 16, 'center': [5174.670626920268, 4599.33205808843], 'edges': [9, 9], 'width': 671.5729634648949, 'aspect': 1.822915226716145, 'stock': True}, {'id': 22, 'center': [10135.55852793953, 9406.08327044754], 'edges': [6, 6], 'width': 1051.6353899269106, 'aspect': 1.4753168280409212, 'stock': False}] False
+prediction {'submitted': 354, 'front_wait': 7.069603800307959, 'reselect_seconds': 0.052787998924031854, 'invalid_owner': 69, 'invalid_rng': 54, 'pending_wait': 1.6028602992882952, 'replayed_candidates': 11375, 'retained_checks': 7213}
+source.dxf False {'native_entities': 3, 'native_unchanged': True, 'contacts': 54, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 16, 'center': [5191.8446675349105, 4767.707264182747], 'edges': [9, 9], 'width': 670.9625562944151, 'aspect': 1.9600913440003818, 'stock': True}, {'id': 94, 'center': [5707.247395987463, 5404.144459741599], 'edges': [8, 8], 'width': 646.4602067571218, 'aspect': 2.668533072863341, 'stock': True}] False
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 331, in <module>
+    production_released=False)), encoding="utf8")
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 185, in generate
+    break
+^^^^^^^^^^
+ValueError: Geometry failed
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-71-REPACK\run.py", line 13, in <module>
+    subprocess.run([sys.executable,"research/g2_chatgpt/planar_worker.py",str(dst)],check=True)
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python312\\python.exe', 'research/g2_chatgpt/planar_worker.py', 'C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\development\\records\\G4-CODEX\\G4-71-REPACK\\C']' returned non-zero exit status 1.

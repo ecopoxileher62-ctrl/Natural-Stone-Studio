@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-71-REPACK\double.py", line 14, in <module>
+    report=planar.export_plan(raw,[result],root/"double.dxf")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\application\nss_app\services\planar.py", line 666, in export_plan
+    warnings.extend(_audit_export(check, boundary, regions, layouts, curved, details))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\application\nss_app\services\planar.py", line 784, in _audit_export
+    domain = _readback_domain(entities,layouts[position],region)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\application\nss_app\services\planar.py", line 690, in _readback_domain
+    raise ValueError("空白重排边界与原始 CAD 不一致")
+ValueError: 空白重排边界与原始 CAD 不一致

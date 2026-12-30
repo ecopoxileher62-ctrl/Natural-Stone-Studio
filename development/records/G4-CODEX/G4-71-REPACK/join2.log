@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-71-REPACK\double.py", line 13, in <module>
+    raw=planar.calculation_view(old.parent/"G4-29-MATRIX/B43.dxf".read_bytes(),True)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'str' object has no attribute 'read_bytes'

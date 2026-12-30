@@ -581,7 +581,7 @@ def edit(source, number, mode, amount, click):
         layout.pop(k,None)
     for f in faces:
         f.pop("net_ring",None)
-    layout.update(apply_joints(faces,seams,req,layout.get("joint_slots")))
+    layout.update(apply_joints(faces,seams,req,layout.get("joint_slots"),layout.get("joint_runs")))
     # JSON stores points as lists. A GEOS ring may also rotate its starting vertex.
     for f in faces:
         if "net_ring" in f:

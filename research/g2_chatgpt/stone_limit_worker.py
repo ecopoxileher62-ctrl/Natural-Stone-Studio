@@ -265,6 +265,12 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
                 if change["family"] == "area_contact":
                     slides[change["node"]] = {k:change[k] for k in ("node","span","to")}
             result["slides"] = result["summary"]["slides"] = list(slides.values())
+        if scale_plan and scale_plan.get("blank_repack"):
+            from blank_clearance import separate as slide_contacts
+            from shared_seam_runtime import thresholds
+            repaired,moves=slide_contacts(repaired,curves,origin,unit,net,thresholds(style),style,unresolved)
+            if moves:
+                result["slides"]=result["summary"]["slides"]=[*result["slides"],*moves]
         result["edges"] = repaired
         result["summary"]["shared_seam_changes"] = changes
         result["summary"]["shared_seam_unresolved"] = unresolved

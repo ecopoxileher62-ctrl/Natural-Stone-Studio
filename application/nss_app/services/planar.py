@@ -256,6 +256,7 @@ def reapply_joints(layout, config):
     audit_joints(layout)
     result = deepcopy(layout)
     result["request"].update(design_controls(config))
+    result.pop("joint_runs",None)
     for key in ("joint_widths_mm", "net_area_mm2", "joint_area_mm2"):
         result.pop(key, None)
     for face in result["faces"]:
@@ -682,7 +683,19 @@ def _readback_domain(entities, layout, region):
         del base["blank_domain"]
         native = _readback_domain(entities,base,region)
         # Node the CAD ring at the new contacts, including oblique segments.
-        shell = unary_union([Polygon(f["ring"]) for f in layout["faces"]])
+        rings = []
+        for face in layout["faces"]:
+            original = Polygon(face["ring"])
+            ring = layout.get("pin_nodes",{}).get(face["number"])
+            if ring is None:
+                rings.append(original)
+                continue
+            noded = Polygon(ring)
+            if (not noded.is_valid or noded.symmetric_difference(original).area>1e-5
+                    or noded.boundary.hausdorff_distance(original.boundary)>1e-7):
+                raise ValueError("锁定板接点偏离原始轮廓")
+            rings.append(noded)
+        shell = unary_union(rings)
         if (shell.geom_type!="Polygon" or len(shell.interiors)!=len(native.interiors)
                 or shell.symmetric_difference(native).area>1e-5
                 or shell.boundary.hausdorff_distance(native.boundary)>1e-7):

@@ -32,6 +32,7 @@ def prepare(source,part,folder,seed):
     doc.saveas(folder/"source.dxf")
     req = dict(source["request"],seed=seed,area=part.area)
     req.pop("boundary_min_count",None)
+    req["blank_variant"]=1-int(source.get("blank_variant",0))
     (folder/"request.json").write_text(json.dumps(req),encoding="utf8")
 
 from collections import defaultdict, Counter
@@ -50,11 +51,72 @@ def key(a,b):
 def frame(source,pins):
     segments = {key(a,b) for f in pins for a,b in zip(f["ring"],f["ring"][1:])}
     slots = source.get("joint_slots",range(len(source["seams"])))
-    return [(line,slot) for line,slot in zip(source["seams"],slots)
-            if key(*line[:2]) in segments]
+    pieces={k:l for l,k in zip(source["seams"],slots) if key(*l[:2]) in segments}
+    for slot,original in source.get("pin_sources",[]):
+        if key(*original[:2]) in segments:
+            pieces[slot]=original
+    for run in source.get("joint_runs",[]):
+        if run[0] in dict(source.get("pin_sources",[])):
+            for k in run[1:]:
+                pieces.pop(k,None)
+            continue
+        if all(k in pieces for k in run):
+            for k in run[1:]:
+                pieces[run[0]]=pieces[run[0]]+pieces.pop(k)[1:]
+    return [(l,k) for k,l in pieces.items()]
+
+
+class ContactFailure(ValueError):
+    def __init__(self,cell):
+        super().__init__("锁定板附近的板形不合格，已保留原版。")
+        self.cell=cell
+
+
+def widen_contacts(cell,outputs,unit):
+    """Open the narrow side by moving a free end and all its incident arcs."""
+    box=np.array(cell.minimum_rotated_rectangle.exterior.coords)
+    spans=np.diff(box,axis=0)
+    normal=min(spans,key=lambda d:np.linalg.norm(d))
+    normal=normal/np.linalg.norm(normal)
+    center=np.array(cell.centroid.coords[0])
+    for j,output in enumerate(outputs):
+        links=defaultdict(list)
+        for i,line in enumerate(output["seams"]):
+            for end in (0,-1):
+                links[tuple(line[end])].append((i,end))
+        for pt,arms in links.items():
+            if len(arms)!=3 or cell.boundary.distance(Point(pt))>1e-6:
+                continue
+            direction=normal if (pt-center)@normal>0 else -normal
+            for fraction in (.15,.08):
+                target=np.array(pt)+unit*fraction*direction
+                trial=list(outputs)
+                trial[j]=dict(output,seams=output["seams"].copy())
+                for i,end in arms:
+                    line=output["seams"][i]
+                    arr=np.array(line if end==0 else line[::-1])
+                    z=arr[:,0]+1j*arr[:,1]
+                    z=z[-1]+(z-z[-1])*(complex(*target)-z[-1])/(z[0]-z[-1])
+                    seq=np.column_stack((z.real,z.imag)).tolist()
+                    seq[0],seq[-1]=target.tolist(),arr[-1].tolist()
+                    trial[j]["seams"][i]=seq if end==0 else seq[::-1]
+                yield trial
 
 
 def assemble(source,outputs,seed):
+    try:
+        return build(source,outputs,seed)
+    except ContactFailure as exc:
+        unit=math.sqrt(source["request"]["area"]/sum(len(v["faces"]) for v in outputs))
+        for trial in widen_contacts(exc.cell,outputs,unit):
+            try:
+                return build(source,trial,seed)
+            except ValueError:
+                continue
+        raise
+
+
+def build(source,outputs,seed):
     from stone_limit_worker import LIVE,stone_scale_factor
     import sys
     sys.path.insert(0,str(LIVE))
@@ -83,7 +145,23 @@ def assemble(source,outputs,seed):
     protected={tuple(pt) for line,_ in fixed for pt in (line[0],line[-1])
                if domain.boundary.distance(Point(pt))<1e-6}
     fixed_network=union_all([LineString(l) for l,_ in fixed])
-    # New contacts terminate at existing lock samples. Never resample a pin.
+    originals=list(fixed)
+    # On tight joints, node an auxiliary copy at the actual worker contacts.
+    # Pin rings and their original samples remain immutable.
+    if not req.get("joint_mm"):
+        for line in fresh:
+            for pt in (line[0],line[-1]):
+                if tuple(pt) in fixed_points or fixed_network.distance(Point(pt))>1e-7:
+                    continue
+                for idx,(chain,k) in enumerate(fixed):
+                    edge=LineString(chain)
+                    if edge.distance(Point(pt))>1e-7:
+                        continue
+                    j=min(range(1,len(chain)),key=lambda j:LineString(chain[j-1:j+1]).distance(Point(pt)))
+                    fixed[idx]=(chain[:j]+[pt]+chain[j:],k)
+                    fixed_points.add(tuple(pt))
+                    break
+    # Offset joints retain their exact original buffer sampling.
     for l in fresh:
         for end in (0,-1):
             if Point(l[end]).distance(fixed_network)>1e-5:
@@ -141,6 +219,8 @@ def assemble(source,outputs,seed):
         check=polygon_metrics(cell,state["measure"],limits,net,regions.exact_stock_fit)
         grade=getattr(state["grade"],"value",None)
         if state["hard"] or check["violations"] or grade not in ("P","M","S"):
+            if cell.distance(fixed_network)<1e-6:
+                raise ContactFailure(cell)
             raise ValueError(f"重排板未通过板形或荒料校核 {cell.bounds} {state['measure'].effective_edge_count} {check['violations']}")
         i=len(tiles)
         while i in ids:
@@ -156,11 +236,19 @@ def assemble(source,outputs,seed):
         raise ValueError("重排区域覆盖不完整。")
     owners=defaultdict(set)
     shares=defaultdict(float)
+    refined={key(a,b):[] for l,k in originals for a,b in zip(l,l[1:])}
+    for (original,_),(chain,_) in zip(originals,fixed):
+        start=0
+        for a,b in zip(original,original[1:]):
+            end=chain.index(b,start+1)
+            refined[key(a,b)]=[key(x,y) for x,y in zip(chain[start:end],chain[start+1:end+1])]
+            start=end
     for f in faces:
         counts[f["grade"]]+=1
         shares["Grade."+f["grade"]]+=Polygon(f["ring"]).area/req["area"]
         for a,b in zip(f["ring"],f["ring"][1:]):
-            owners[key(a,b)].add(f["id"])
+            for segment in refined.get(key(a,b),[key(a,b)]):
+                owners[segment].add(f["id"])
     grade=evaluate_area_share(shares,style,target=scale.get("target_area_share"))
     if not grade["passed"]:
         raise ValueError("整区大小板面积比例超限，已保留原版。")
@@ -168,7 +256,9 @@ def assemble(source,outputs,seed):
     walls=[LineString(k) for k,v in owners.items() if len(v)==1]
     seams=[]
     slots=[]
+    runs=[]
     for l,slot in fixed:
+        first=len(slots)
         start=0
         for j in range(1,len(l)):
             if j==len(l)-1 or owners[key(l[j-1],l[j])]!=owners[key(l[j],l[j+1])]:
@@ -183,9 +273,27 @@ def assemble(source,outputs,seed):
                         raise ValueError("无法保留锁定缝宽。")
                 slots.append(slot)
                 start=j
+        if len(slots)-first>1:
+            runs.append(slots[first:])
     used=set(slots)
+    from paving_controls import joint_widths
+    # A terminating joint must not cut into the fixed side of an existing strip.
+    widths=joint_widths(req,max(2048,len(fresh)+len(used)+1,max(used,default=0)+1))
+    incident=defaultdict(list)
+    for line,k in fixed:
+        for pt in line:
+            incident[tuple(pt)].append(widths[k])
+    assigned={}
+    for i,line in enumerate(fresh):
+        caps=incident.get(tuple(line[0]),[])+incident.get(tuple(line[-1]),[])
+        if caps:
+            k=next((j for j,w in enumerate(widths) if j not in used and w<=min(caps)),None)
+            if k is None:
+                raise ValueError("没有可保留锁定板净轮廓的接缝宽度。")
+            used.add(k)
+            assigned[i]=k
     indices=(i for i in range(len(fresh)+len(used)) if i not in used)
-    slots.extend(next(indices) for _ in fresh)
+    slots.extend(assigned[i] if i in assigned else next(indices) for i in range(len(fresh)))
     seams.extend(fresh)
     diagnostics=[]
     for i,l in enumerate(seams):
@@ -205,11 +313,29 @@ def assemble(source,outputs,seed):
         scale=audit_scale(scale,faces),grade_distribution=grade,origin=source["origin"],
         blank_domain=dict(shell=list(domain.exterior.coords),holes=[list(r.coords) for r in domain.interiors]),
         wall_spans=source.get("wall_spans"),deviations=diagnostics,production_released=False,
-        manual_edits=deepcopy(source.get("manual_edits",[])),blank_seed=seed,joint_slots=slots)
-    result.update(apply_joints(faces,seams,req,slots))
+        manual_edits=deepcopy(source.get("manual_edits",[])),blank_seed=seed,blank_variant=1-int(source.get("blank_variant",0)),joint_slots=slots)
+    if any(l!=chain for (l,k),(chain,_) in zip(originals,fixed)):
+        result["pin_nodes"]={}
+        for f in pins:
+            path=[]
+            for a,b in zip(f["ring"],f["ring"][1:]):
+                path.append(a)
+                pieces=refined.get(key(a,b),[])
+                if len(pieces)>1:
+                    point=tuple(a)
+                    if point not in pieces[0]:
+                        pieces=pieces[::-1]
+                    for edge in pieces[:-1]:
+                        point=next(pt for pt in edge if pt!=point)
+                        path.append(list(point))
+            path.append(path[0])
+            result["pin_nodes"][f["number"]]=path
+    result["joint_runs"]=runs
+    result["pin_sources"]=[[k,l] for (l,k),(chain,_) in zip(originals,fixed) if l!=chain]
+    result.update(apply_joints(faces,seams,req,slots,runs))
     for i,f in enumerate(pins):
         if "net_ring" in f and not Polygon(f["net_ring"]).equals(Polygon(faces[i]["net_ring"])):
-            raise ValueError("新接缝触及锁定板净轮廓。")
+            raise ValueError(f"新接缝触及锁定板净轮廓。{Polygon(f['net_ring']).symmetric_difference(Polygon(faces[i]['net_ring'])).area}")
         faces[i]=deepcopy(f)
     audit_joints(result)
     result["manual_edits"].append(dict(mode="blank",number=pins[0]["number"],seed=seed,
@@ -245,7 +371,41 @@ def generate(source,folder):
                 pt[1]+=y
         outputs.append(v)
     result=assemble(source,outputs,seed)
-    if result["seams"]==source["seams"]:
-        raise ValueError("本次生成与原版相同，未新增重复版本。")
+    result=ensure_change(source,result)
     result["manual_edits"][-1]["effective_seeds"]=[v.get("effective_seed",seed) for v in outputs]
     return result
+
+def graph_signature(layout):
+    """An invariant under renumbering. Different signatures prove a change."""
+    owners=defaultdict(list)
+    neighbors={f["id"]:set() for f in layout["faces"]}
+    for f in layout["faces"]:
+        ring=layout.get("pin_nodes",{}).get(f["number"],f["ring"])
+        for a,b in zip(ring,ring[1:]):
+            owners[key(a,b)].append(f["id"])
+    for pair in owners.values():
+        if len(pair)==2:
+            a,b=pair
+            neighbors[a].add(b)
+            neighbors[b].add(a)
+    return sorted(tuple(sorted(len(neighbors[n]) for n in group)) for group in neighbors.values())
+
+
+def ensure_change(source,result):
+    # The old layout is consulted only after generating an independent plan.
+    if graph_signature(source)!=graph_signature(result):
+        return result
+    from board_edit import edit
+    locked=set(result["locked_stones"])
+    for f in result["faces"]:
+        if f["grade"]!="P" or f["number"] in locked:
+            continue
+        try:
+            revised=edit(result,f["number"],"split",1,f["center"])
+        except ValueError:
+            continue
+        operation=revised["manual_edits"].pop()
+        revised["manual_edits"][-1].update(topology=operation,
+            affected=[v["number"] for v in revised["faces"] if v["number"] not in locked])
+        return revised
+    raise ValueError("新分区未能安全改变邻接关系，已保留原版。")

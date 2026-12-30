@@ -538,8 +538,18 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
         # Corner balancing must not displace the tangent end board.
         if tip and scale_plan.get("taper"):
             result[fixed_tip] = pts[fixed_tip]
-    if any(not Polygon(result[path]).is_valid for path in paths):
+    def invalid_rings(candidate):
+        for path in paths:
+            ring = Polygon(candidate[path])
+            if not ring.is_valid or (domain.interiors and
+                    ring.exterior.is_ccw != Polygon(pts[path]).exterior.is_ccw):
+                return True
+        return False
+
+    if invalid_rings(result):
         result = solve(*args, protect=True, **settings)
+        if domain.interiors and invalid_rings(result):
+            result = preserve_rings(pts,result.copy(),adj,n)
         if domain.interiors and settings.get("discrete_grades"):
             for _ in range(16):
                 if all(Polygon(result[path]).is_valid and
@@ -549,7 +559,7 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
                 result = (pts+result)/2
             else:
                 raise ValueError("Hole contact order could not be preserved")
-        if any(not Polygon(result[path]).is_valid for path in paths):
+        if invalid_rings(result):
             raise ValueError("Folded shared graph after clearance solve")
     if local_mix:
         from field_interleave import redistribute
