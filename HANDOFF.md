@@ -1,3 +1,5 @@
+2026-12-30T12:00:49.2006266+08:00 Codex · Codex Desktop Windows · G4-75-TRIAL-20261230 · PR #103 #83 #85 #100 codex/g4-visual-1224 · v0.3.7-trial 迁移校验修复，双目录三区四版恢复、启动和导出通过。待上传最终 ZIP 并下载复核。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-75-TRIAL/README.md)。
+
 2026-12-30T11:49:39.3472195+08:00 Codex · Codex Desktop Windows · G4-74-BATCH-20261230 · PR #103 #85 #100 codex/g4-visual-1224 · 区域管理支持从共用或指定区按项复制并更新变化区。Shift 多选、框选追加、反选、锁定及解锁。三区实算51板108缝围合误差0，仍有35处分缝偏差，未施工放行。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-74-BATCH/README.md)。
 
 2026-12-30T11:33:51.3272341+08:00 Codex · Codex Desktop Windows · G4-73-PLANS-20261230 · PR #103 #85 #100 codex/g4-visual-1224 · 整图方案保存切换、双版联动及分区组合、框选区域与批量锁定解锁。双区223板4孔DXF围合误差均0，应用回归75通过。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-73-PLANS/README.md)。

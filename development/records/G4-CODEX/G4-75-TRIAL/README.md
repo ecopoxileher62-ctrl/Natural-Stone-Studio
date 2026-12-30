@@ -1,0 +1,5 @@
+# G4-75 Windows 便携包
+基线 0d0b828b19c97b66b9bf55bc57ec8705a812f3a3。工作台与打包脚本更新版本、操作说明。迁移校验补上整图方案的图纸、版本和配置引用，失效引用测试见 receive.log。
+build.log 和 pack.log 为修复前内部中间构建，未发布。最终用 Python 3.12.10 执行 application/build_windows_trial.py 新目录 --venv 指向 G4-67 的独立 runtime，再执行 pack.py 新目录。以 final-build.log、final-pack.log、manifest.json.gz 为准。A-1.0 和五张原图检查通过。压缩包 CRC 检查，中文空格 & 路径启动测试 launch.py 含不完整解压和重新启动，复核8579文件。受限令牌实验 limited.py 初次句柄错误，修正后进程初始化 0xc0000142，改用 Windows runas /trustlevel:0x20000 启动解压包 pythonw.exe -B standard.py standard.log，通过非管理员及文档不可写回退测试。
+清空 PYTHONPATH，PATH 仅 Windows 与 system32，QT_QPA_PLATFORM=windows。最终构建目录 python.exe -B desktop.py 隐藏窗口自动运行真实三区生成、调缝、局部重生成、锁定、撤销、重做和创建迁移副本。复制 transfer.nssproj 为迁移 & 副本.nssproj，ZIP 解压目录的独立进程 python.exe -B receive.py 重开、激活整图、比对 final.json、取消后确认导出 out.dxf。文件对话框与确认选择由测试提供。非两台实机。51板围合通过，35处分缝偏差未处理，不作施工放行。应用 pytest tests/application -k "not fabrication" 75通过，1跳过14排除。P5取消，性能、G5暂停，不做评分。
+2026-12-30T12:00:49.2006266+08:00 Codex · Codex Desktop Windows · G4-75-TRIAL-20261230 · PR #103 #83 #85 #100 codex/g4-visual-1224 · v0.3.7-trial 迁移校验修复，双目录三区四版恢复、启动和导出通过。待上传最终 ZIP 并下载复核。 Codex 单写，检查点为本条所在提交。

@@ -34,6 +34,15 @@ def check_links(project, assets, region_count, styles):
     for name, data in ws.get("presets", {}).items():
         for value in data.get("settings", {"all": data}).values():
             config(value, f"方案「{name}」")
+    for name, plan in ws.get("drawing_plans", {}).items():
+        label = f"整图方案「{name}」"
+        if plan.get("cad") != ws.get("cad") or plan.get("version") not in versions:
+            raise ValueError(f"{label}图纸或版本引用失效")
+        settings = plan.get("settings", {})
+        if "all" not in settings or set(settings) - {"all", *map(str, valid)}:
+            raise ValueError(f"{label}区域参数与图纸不匹配")
+        for value in settings.values():
+            config(value, label)
     for number, key in enumerate(versions, 1):
         label = f"版本 {number}"
         if key not in assets or project.source_assets[key].kind != "layout":
