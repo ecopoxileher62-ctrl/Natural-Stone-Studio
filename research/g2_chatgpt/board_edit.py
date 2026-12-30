@@ -65,7 +65,7 @@ def reshape(layout, number, mode, click, partners, locked, classify, good, rules
             raise ValueError("未找到可合并的共同分缝。")
         # Remove interior seams together. Retain exterior widths and original
         # adjacent faces. Join runs only when their original offsets agree.
-        widths=layout.get("joint_widths_mm",[0.]*len(seams))
+        parts=layout.get("joint_parts",{})
         active={i:pair-old for i,pair in enumerate(partners) if i not in removed and pair&old}
         while True:
             ends=defaultdict(list)
@@ -79,11 +79,31 @@ def reshape(layout, number, mode, click, partners, locked, classify, good, rules
             q,i,j=join
             a,c=seams[i],seams[j]
             joined=(a if tuple(a[-1])==q else a[::-1])[:-1]+(c if tuple(c[0])==q else c[::-1])
-            if widths[i]!=widths[j] or not good(joined):
+            if not good(joined):
                 raise ValueError("合并将改变外侧缝宽或产生不合格长缝，请调整选区。")
+            run=next((r for r in layout.get("joint_runs",[]) if slots[i] in r and slots[j] in r),None)
+            if run is not None:
+                if abs(run.index(slots[i])-run.index(slots[j]))!=1:
+                    raise ValueError("不能跨段合并连续缝。")
+                if run.index(slots[i])>run.index(slots[j]):
+                    joined=joined[::-1]
+            elif layout.get("joint_widths_mm"):
+                left=parts.pop(str(slots[i]),[[len(a)-1,slots[i]]])
+                right=parts.pop(str(slots[j]),[[len(c)-1,slots[j]]])
+                def reverse(group):
+                    return [[-n,k] for n,k in reversed(group)]
+                parts[str(slots[i])]=(left if tuple(a[-1])==q else reverse(left))+(right if tuple(c[0])==q else reverse(right))
             seams[i]=joined
             removed.add(j)
             del active[j]
+        for idx in removed:
+            parts.pop(str(slots[idx]),None)
+        if "joint_runs" in layout:
+            dropped={slots[idx] for idx in removed}
+            remaining=[[k for k in r if k not in dropped] for r in layout["joint_runs"]]
+            layout["joint_runs"]=[r for r in remaining if len(r)>1]
+        if parts:
+            layout["joint_parts"]=parts
         seams[:]=[l for k,l in enumerate(seams) if k not in removed]
         layout["joint_slots"]=[v for k,v in enumerate(slots) if k not in removed]
     elif mode=="merge":
@@ -235,14 +255,33 @@ def reshape(layout, number, mode, click, partners, locked, classify, good, rules
             by_name[name]["ring"] = ring
         if wall:
             del seams[-len(wall):]
+        extra=[]
+        reserved=set(slots)|{k for group in layout.get("joint_parts",{}).values() for _,k in group}
         for idx,first,second in ((i,x,y),(j,z,w)):
             if len(partners[idx])==2:
                 layout.setdefault("split_arcs",[]).append(seams[idx])
                 seams[idx] = first
                 seams.append(second)
+                slot=slots[idx]
+                if str(slot) in layout.get("joint_parts",{}):
+                    raise ValueError("切口位于组合缝，请另选落点。")
+                if layout["request"].get("joint_mode")=="variable":
+                    from paving_controls import joint_widths
+                    pool=joint_widths(layout["request"],min(1000000,max(20000,max(reserved)+1000)))
+                    inherited=next((k for k,v in enumerate(pool) if v==pool[slot] and k not in reserved),None)
+                    if inherited is None:
+                        raise ValueError("无法保留原缝宽。")
+                    extra.append(inherited)
+                    reserved.add(inherited)
+                    runs=layout.setdefault("joint_runs",[])
+                    run=next((r for r in runs if slot in r),None)
+                    if run is None:
+                        runs.append([slot,inherited])
+                    else:
+                        run.insert(run.index(slot)+1,inherited)
         seams.append(line)
-        start = max(slots,default=-1)+1
-        layout["joint_slots"] = slots+list(range(start,start+len(seams)-len(slots)))
+        free=(k for k in range(max(slots,default=-1)+1,1000000) if k not in reserved)
+        layout["joint_slots"]=slots+extra+[next(free) for _ in range(len(seams)-len(slots)-len(extra))]
 
     edges = {segment(a,b) for line in seams for a,b in zip(line,line[1:])}
     next_id = max(f["id"] for f in faces)+1
@@ -641,10 +680,14 @@ def edit(source, number, mode, amount, click):
     walls = [LineString(k) for k,v in boundary.items() if v==1]
     if not regions.audit([LineString(s) for s in seams]+walls,unit)["ok"]:
         raise ValueError("节点过近或分缝交叉，已保留原版。")
+    # Use the same gross stone area as generation. The analytic DXF area
+    # differs from the sampled wall polygon. Freeze the denominator before
+    # applying edits so missing/extra faces still fail the completeness gate.
+    gross = math.fsum(p.area for p in polygons.values())
     polygons.update(updated)
     shares = defaultdict(float)
     for f in faces:
-        shares["Grade."+f["grade"]] += polygons[f["number"]].area/req["area"]
+        shares["Grade."+f["grade"]] += polygons[f["number"]].area/gross
     grade = evaluate_area_share(shares,style,target=scale.get("target_area_share"))
     if not grade["passed"]:
         raise ValueError("修改后大小板面积比例超限。")
@@ -655,7 +698,7 @@ def edit(source, number, mode, amount, click):
         layout.pop(k,None)
     for f in faces:
         f.pop("net_ring",None)
-    layout.update(apply_joints(faces,seams,req,layout.get("joint_slots"),layout.get("joint_runs")))
+    layout.update(apply_joints(faces,seams,req,layout.get("joint_slots"),layout.get("joint_runs"),layout.get("joint_parts")))
     # JSON stores points as lists. A GEOS ring may also rotate its starting vertex.
     for f in faces:
         if "net_ring" in f:
@@ -664,7 +707,7 @@ def edit(source, number, mode, amount, click):
             prior_face = next(o for o in source["faces"] if o["number"]==f["number"])
             if f["ring"]!=prior_face["ring"] or ("net_ring" in f and not
                     Polygon(f["net_ring"]).equals(Polygon(prior_face["net_ring"]))):
-                raise ValueError("修改将改变锁定板净轮廓，已保留原版。")
+                raise ValueError(f"{f['number']} 未选或锁定板净轮廓将改变，已保留原版。")
             f.update(deepcopy(prior_face))
     audit_joints(layout)
     final = {f["number"]:f for f in faces}

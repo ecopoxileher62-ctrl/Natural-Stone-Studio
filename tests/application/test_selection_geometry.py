@@ -83,3 +83,41 @@ def test_shape_selection(label):
         assert data["joint_widths_mm"]==result["joint_widths_mm"]
         changed=sum(a!=b for a,b in zip(data["seams"],result["seams"],strict=True))
         assert changed>=2 if label=="seams" else changed==1
+
+
+def test_piecewise_merge_and_curve_contact():
+    from shapely import Polygon,union_all
+    planar.engine_path()
+    from paving_controls import joint_segments,audit_joints
+    root=BASE/"G4-79-RIM"
+    for name,case in [("variable.json","merges.json"),
+                      ("../G4-30-CURVES/final/concave_hole/1/layout.json","curve-case.json")]:
+        original=json.loads((root/name).read_bytes())
+        spec=json.loads((root/case).read_bytes())
+        if case=="merges.json":
+            spec=spec["merge3"]
+        after=planar.edit_stone(original,**spec)
+        untouched=[f for f in original["faces"] if f["number"] not in spec["click"]["selected"]]
+        assert all(f in after["faces"] for f in untouched)
+        def domain(data):
+            return union_all([Polygon(f["ring"]) for f in data["faces"]])
+        assert domain(original).equals(domain(after))
+        audit_joints(after)
+        if case=="merges.json":
+            pieces=next(group for group in joint_segments(after) if len(group)>1)
+            assert len({width for _,width in pieces})==2
+            for path,width in pieces:
+                index=next(i for i,edge in enumerate(original["seams"]) if edge in (path,path[::-1]))
+                assert width==original["joint_widths_mm"][index]
+            next(iter(after["joint_parts"].values()))[0][0]+=1
+            with pytest.raises(ValueError):
+                audit_joints(after)
+
+
+def test_cut_width_inheritance():
+    data=json.loads((BASE/"G4-70-BLANK/bridge-43.json").read_bytes())
+    for op in json.loads((BASE/"G4-78-SHAPE/cuts.json").read_bytes()):
+        data=planar.edit_stone(data,**op)
+        widths=dict(zip(data["joint_slots"],data["joint_widths_mm"],strict=True))
+        assert all(len({widths[k] for k in run})==1 for run in data["joint_runs"])
+    assert len(data["joint_runs"])==2

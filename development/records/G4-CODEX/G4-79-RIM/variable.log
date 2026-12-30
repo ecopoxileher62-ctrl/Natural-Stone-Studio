@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-79-RIM\variable.py", line 12, in <module>
+    out=edit(json.loads((root/"variable.json").read_bytes()),**spec)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\board_edit.py", line 700, in edit
+    raise ValueError(f"{f['number']} 未选或锁定板净轮廓将改变，已保留原版。")
+ValueError: R1-Pw30 未选或锁定板净轮廓将改变，已保留原版。

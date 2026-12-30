@@ -1,3 +1,5 @@
+2026-12-31T02:59:15.2359898+08:00 Codex · Codex Desktop Windows · G4-79-RIM-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · 沿曲线收口、变宽组合缝分段保宽、连续拆分继承宽度。应用 88 通过，三组 DXF 围合和覆盖误差为零。拆后重合仍可能被拒绝。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-79-RIM/README.md)。
+
 2026-12-31T02:40:35.5414106+08:00 Codex · Codex Desktop Windows · G4-78-SHAPE-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · 多选编辑新增轮廓控制点、直边收口、多缝联动、相邻板组合合并、多步拆分及回退。86 通过，五组 DXF 围合和覆盖误差均为零。不等宽缝合并仍有限制。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-78-SHAPE/README.md)。
 
 2026-12-30T22:22:58.5739464+08:00 Codex · Codex Desktop Windows · G4-77-EDIT-20261230 · PR #103 #85 #100 codex/g4-visual-1224 · P1 选板拖动共享节点、指定拆分切口和弓高、同区批量移动内部节点。预览确认/取消、未选与锁板保护、撤销重做、重开、DXF回读通过。下次先用复杂孔洞复核自定义拆分与批量变形，后续按实机反馈处理。v0.3.8未改包。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-77-EDIT/README.md)。

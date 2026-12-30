@@ -227,8 +227,14 @@ class Canvas(QGraphicsView):
                 if face["number"] in layout.get("locked_stones", []):
                     line(face["ring"], "#ffbb40", 3).setZValue(12)
             if flags[1]:
-                widths = layout.get("joint_widths_mm", [0.] * len(layout["seams"]))
-                for seam, width in zip(layout["seams"], widths, strict=True):
+                if layout.get("joint_parts"):
+                    planar.engine_path()
+                    from paving_controls import joint_segments
+                    lines=(item for group in joint_segments(layout) for item in group)
+                else:
+                    widths=layout.get("joint_widths_mm",[0.]*len(layout["seams"]))
+                    lines=zip(layout["seams"],widths,strict=True)
+                for seam,width in lines:
                     if width and flags[3]:
                         continue
                     line(seam, "#162329" if flags[3] else "#cadbd9", width or 1, physical=bool(width))
@@ -2703,7 +2709,7 @@ class GeometryDialog(QDialog):
         self.mode.addItem("拖动共享节点","node")
         self.mode.addItem("画线拆分","cut")
         self.mode.addItem("批量移动选区内部节点","group")
-        for label,key in (("轮廓控制点","control"),("直边收口","rim"),("多缝联动","seams"),("合并选中板","combine")):
+        for label,key in (("轮廓控制点","control"),("沿边收口","rim"),("多缝联动","seams"),("合并选中板","combine")):
             self.mode.addItem(label,key)
         self.steps=[(data,self.names)]
         self.target=QComboBox()
@@ -2820,7 +2826,7 @@ class GeometryDialog(QDialog):
             hint="选中相连石板后点击预览合并。无法保持邻板或缝宽时将阻止合并。"
         elif mode in ("control","rim","seams"):
             hint={"control":"拖动橙点调整局部轮廓，保持两端不动。",
-                  "rim":"拖动橙点沿同一直边移动收口，保留原始边界。",
+                  "rim":"沿边拖动橙点，曲线吸附原轮廓采样点，不跨越邻接收口。",
                   "seams":"拖动任一橙点，联动选区中标出的全部分缝。"}[mode]
             if not self.nodes:
                 hint+=" 当前无可用点，请选中分缝两侧石板。"

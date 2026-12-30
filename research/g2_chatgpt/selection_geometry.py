@@ -95,6 +95,8 @@ def cut_arc(a, b, bow, skew=0.):
 def apply_drag(layout, partners, pinned, good, mode, click):
     selected=set(click["selected"])
     changes=deform(layout,selected,mode,click["start"],click["end"])
+    if mode=="rim":
+        handles_before=handles(layout,selected,mode)[tuple(click["start"])]
     mapping={}
     affected=set()
     for i,fresh in changes.items():
@@ -111,10 +113,62 @@ def apply_drag(layout, partners, pinned, good, mode, click):
                     raise ValueError("不能移动边界、锁定板或产生分离节点。")
         layout["seams"][i]=fresh
         affected.update(partners[i])
+    if mode=="rim":
+        info=handles_before
+        if len(info)==4:
+            target=tuple(mapping[tuple(click["start"])])
+            path=next(p for p in info[3] if target in p)
+            transfer_wall(layout,affected,mapping,path[:path.index(target)+1])
+            return affected
     for f in layout["faces"]:
         if f["number"] in affected:
             f["ring"]=[mapping.get(tuple(q),q) for q in f["ring"]]
     return affected
+
+
+def rim_path(walls, ends, start, first):
+    # Stop before the next contact, sharp corner or non-manifold vertex.
+    path=[start,first]
+    while not ends[path[-1]] and len(walls[path[-1]])==2:
+        a,b=path[-2:]
+        c=next((p for p in walls[b] if p!=a),None)
+        if c is None or c in path or not smooth(a,b,c):
+            break
+        path.append(c)
+    return path
+
+
+def smooth(a,b,c):
+    return sum((y-x)*(z-y) for x,y,z in zip(a,b,c))>.96593*dist(a,b)*dist(b,c)
+
+
+def transfer_wall(layout, affected, mapping, path):
+    # One face gives the exact wall chain to the other. Do not flatten it.
+    points=list(map(list,path))
+    start=points[0]
+    shortened=0
+    for face in layout["faces"]:
+        if face["number"] not in affected:
+            continue
+        ring=face["ring"][:-1]
+        i=ring.index(start)
+        ring=ring[i:]+ring[:i]
+        reverse=ring[-1]==points[1]
+        if reverse:
+            ring=ring[:1]+ring[:0:-1]
+        if ring[:len(points)]==points:
+            ring=ring[len(points)-1:]
+            shortened+=1
+        elif tuple(ring[1]) in mapping:
+            ring=points[-1:]+ring[1:]+points[:-1]
+        else:
+            ring=points[:0:-1]+ring
+        if reverse:
+            ring=ring[::-1]
+        ring=[mapping.get(tuple(q),q) if q!=start else q for q in ring]
+        face["ring"]=ring+ring[:1]
+    if shortened!=1:
+        raise ValueError("边界归属冲突，请缩短移动距离。")
 
 
 def handles(layout, selected, mode):
@@ -153,6 +207,10 @@ def handles(layout, selected, mode):
                 # never substituted for an arc or a corner of the input.
                 if a!=b and LineString([a,b]).distance(Point(pt))<1e-9:
                     result[pt]=(i,a,b)
+                elif smooth(a,pt,b):
+                    paths=[rim_path(walls,ends,pt,v) for v in (a,b)]
+                    if any(len(chain)>2 for chain in paths):
+                        result[pt]=(i,a,b,paths)
         else:
             samples=(.25,.5,.75) if mode=="control" else (.5,)
             for t in samples:
@@ -176,11 +234,14 @@ def bend_lines(layout, selected, mode, start, end):
         i=info[0]
         line=layout["seams"][i]
         if mode=="rim":
-            wall=LineString(info[1:])
-            t=wall.project(Point(end),normalized=True)
-            if not 0<t<1:
-                raise ValueError("收口不能跨越边界转角或相邻节点。")
-            target=list(wall.interpolate(t,normalized=True).coords[0])
+            if len(info)==4:
+                target=list(min((q for path in info[3] for q in path[:-1]),key=lambda q:dist(q,end)))
+            else:
+                wall=LineString(info[1:])
+                t=wall.project(Point(end),normalized=True)
+                if not 0<t<1:
+                    raise ValueError("收口不能跨越边界转角或相邻节点。")
+                target=list(wall.interpolate(t,normalized=True).coords[0])
             if dist(target,start)<1e-7:
                 raise ValueError("请沿原边界移动收口。")
             seq=line if tuple(line[0])==key else line[::-1]

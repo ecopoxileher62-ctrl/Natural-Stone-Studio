@@ -257,6 +257,7 @@ def reapply_joints(layout, config):
     result = deepcopy(layout)
     result["request"].update(design_controls(config))
     result.pop("joint_runs",None)
+    result.pop("joint_parts",None)
     for key in ("joint_widths_mm", "net_area_mm2", "joint_area_mm2"):
         result.pop(key, None)
     for face in result["faces"]:
@@ -657,13 +658,20 @@ def export_plan(raw, layouts, target):
             original.layers.add(layer, color=color)
     faces = [face for layout in layouts for face in layout["faces"]]
     seams = [edge for layout in layouts for edge in layout["seams"]]
+    engine_path()
+    from paving_controls import joint_segments
     for layout in layouts:
-        widths = layout.get("joint_widths_mm", [0.] * len(layout["seams"]))
-        for edge, width in zip(layout["seams"], widths, strict=True):
+        for group in joint_segments(layout):
             attributes = {"layer": JOINT}
-            if width:
-                attributes["const_width"] = width
-            space.add_lwpolyline(edge, dxfattribs=attributes)
+            if len(group)>1:
+                vertices=[(x,y,width,width) for path,width in group for x,y in path[:-1]]
+                vertices.append((*group[-1][0][-1],0.,0.))
+                space.add_lwpolyline(vertices,format="xyse",dxfattribs=attributes)
+            else:
+                edge,width=group[0]
+                if width:
+                    attributes["const_width"]=width
+                space.add_lwpolyline(edge,dxfattribs=attributes)
     for face in faces:
         space.add_text(face["number"], height=22, dxfattribs={"layer": LABEL}).set_placement(
             face["center"], align=TextEntityAlignment.MIDDLE_CENTER)
@@ -776,10 +784,14 @@ def _audit_export(check, boundary, regions, layouts, curved, details=None):
         raise ValueError("分缝数量不一致")
     if len(labels) != len(faces) or len({e.dxf.text for e in labels}) != len(faces):
         raise ValueError("编号数量不一致")
-    widths = [width for layout in layouts for width in
-              layout.get("joint_widths_mm", [0.] * len(layout["seams"]))]
-    for entity, edge, width in zip(joints, seams, widths, strict=True):
-        if entity.dxf.get("const_width", 0.) != width:
+    engine_path()
+    from paving_controls import joint_segments
+    groups=(group for layout in layouts for group in joint_segments(layout))
+    for entity, edge, group in zip(joints, seams, groups, strict=True):
+        width=group[0][1] if len(group)==1 else 0.
+        expected=([(v,v) for path,v in group for _ in path[:-1]]+[(0.,0.)]
+                  if len(group)>1 else [(0.,0.)]*len(edge))
+        if entity.dxf.get("const_width",0.)!=width or list(entity.get_points("se"))!=expected:
             raise ValueError("分缝宽度回读不一致")
         coords = list(entity.get_points("xy"))
         if entity.closed or coords != list(map(tuple, edge)):

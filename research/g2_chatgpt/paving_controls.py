@@ -89,7 +89,37 @@ def joint_widths(request, count):
     return [round(rng.uniform(low, high), 2) for _ in range(count)]
 
 
-def apply_joints(faces, seams, request, slots=None, runs=None):
+def joint_segments(layout):
+    parts=layout.get("joint_parts",{})
+    slots=layout.get("joint_slots",range(len(layout["seams"])))
+    widths=layout.get("joint_widths_mm",[0.]*len(layout["seams"]))
+    pool=part_pool(parts,layout["request"]) if parts else []
+    for edge,k,width in zip(layout["seams"],slots,widths,strict=True):
+        if str(k) not in parts:
+            yield [(edge,width)]
+            continue
+        yield list(part_edges(edge,parts[str(k)],pool))
+
+
+def part_pool(parts,request):
+    keys=[k for group in parts.values() for n,k in group]
+    if any(type(k)!=int or not 0<=k<1000000 for k in keys) or len(set(keys))!=len(keys):
+        raise ValueError("组合缝索引无效")
+    return joint_widths(request,max(keys,default=-1)+1)
+
+
+def part_edges(edge,group,pool):
+    pos=0
+    for n,k in group:
+        if type(n)!=int or n==0 or pos+abs(n)>=len(edge):
+            raise ValueError("组合缝分段无效")
+        yield edge[pos:pos+abs(n)+1],pool[k]
+        pos+=abs(n)
+    if pos!=len(edge)-1:
+        raise ValueError("组合缝未完整覆盖")
+
+
+def apply_joints(faces, seams, request, slots=None, runs=None, parts=None):
     """Keep the tiling for topology and subtract the shared joint network for net area."""
     from shapely import STRtree, union_all
     from shapely.geometry import LineString, Polygon
@@ -108,6 +138,15 @@ def apply_joints(faces, seams, request, slots=None, runs=None):
     strips_by_slot = dict(zip(slots if slots is not None else range(len(seams)),
                               zip(seams,widths,strict=True),strict=True))
     groups = []
+    if parts:
+        pool=part_pool(parts,request)
+        for key,group in parts.items():
+            slot=int(key)
+            if slot not in strips_by_slot or slot not in {p[1] for p in group}:
+                raise ValueError("组合缝未绑定")
+            edge,_=strips_by_slot.pop(slot)
+            for (path,width),(n,_) in zip(part_edges(edge,group,pool),group,strict=True):
+                groups.append((path if n>0 else path[::-1],width))
     for run in runs or ():
         path = []
         for k in run:
@@ -150,7 +189,7 @@ def audit_joints(layout):
             raise ValueError("密拼板面包含未登记的缝宽")
         return
     expected = [dict(ring=f["ring"]) for f in faces]
-    computed = apply_joints(expected, layout["seams"], request, layout.get("joint_slots"),layout.get("joint_runs"))
+    computed = apply_joints(expected, layout["seams"], request, layout.get("joint_slots"),layout.get("joint_runs"),layout.get("joint_parts"))
     if not computed or widths != computed["joint_widths_mm"]:
         raise ValueError("分缝宽度与生成参数不一致")
     for key in ("net_area_mm2", "joint_area_mm2"):
