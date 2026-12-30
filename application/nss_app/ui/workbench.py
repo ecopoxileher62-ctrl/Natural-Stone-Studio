@@ -34,6 +34,14 @@ class Job(QThread):
             self.status.emit(f"{exc} 本次生成未提交，可在区域管理中恢复选择。")
 
 
+class BatchRepackJob(Job):
+    def run(self):
+        try:
+            self.ready.emit(planar.batch_repack(*self.args,self.status.emit,self.isInterruptionRequested))
+        except Exception as exc:
+            self.status.emit(str(exc))
+
+
 class EditJob(QThread):
     ready = Signal(object)
     failed = Signal(str)
@@ -1251,6 +1259,53 @@ class Workbench(QMainWindow):
         dialog.exec()
         dialog.deleteLater()
 
+    def start_repack(self,ids):
+        if self.busy() or not ids or not self.raw:
+            return
+        self.batch_ids=tuple(ids)
+        self.project.workspace["pending_batch"]=dict(
+            base=self.history.currentData(),ids=list(ids),repack=True)
+        if not self.persist():
+            return
+        self.cancelled=False
+        self.run_seed=self.project.workspace.get("next_seed",43)
+        images={sha256(self.assets[a.asset_id]).hexdigest():self.assets[a.asset_id]
+                for a in self.project.source_assets.values() if a.kind=="reference"}
+        self.job=BatchRepackJob(self.raw,self.settings(),self.path.parent/"runs"/uuid4().hex,
+            self.run_seed,self.batch_ids,self.layouts,images)
+        self.job.status.connect(self.status.setText)
+        self.job.ready.connect(self.repack_ready)
+        self.job.finished.connect(self.job_finished)
+        for widget in self.mutations:
+            widget.setEnabled(False)
+        self.generate.setText("取消生成")
+        self.job.start()
+
+    def repack_ready(self,result):
+        if self.cancelled:
+            return
+        layouts,failed=result
+        done=len(self.batch_ids)-len(failed)
+        def commit(ws,key):
+            ws.setdefault("versions",[]).append(key)
+            ws.setdefault("version_names",{})[key]=f"批量重排 · {done} 区"
+            self.record_scope(ws,key,self.settings())
+            ws.update(active_version=key,compare_version=None,next_seed=self.run_seed+1,
+                      pending_batch=pending(key))
+        def pending(key):
+            if failed:
+                return dict(base=key,ids=list(failed),repack=True,
+                            errors={str(i):e for i,e in failed.items()})
+        if done:
+            self.attach("layout","批量重排",json.dumps(layouts).encode(),commit)
+        else:
+            self.project.workspace["pending_batch"]=pending(self.history.currentData())
+        if self.persist():
+            message=f"已重排 {done} 区。"
+            if failed:
+                message+=f"{len(failed)} 区失败，保留原状。打开区域管理查看原因并重试。"
+            self.status.setText(message)
+
     def start(self, checked=False, *, selected=None, changed_only=False):
         if self.busy():
             self.cancelled = True
@@ -1547,11 +1602,26 @@ class RegionManager(QDialog):
         self.fill = button("补齐未生成区域", lambda: self.submit(self.missing))
         self.fill.setEnabled(bool(self.missing))
         row(box, self.apply, self.reset, self.update_selected, self.run, self.fill, button("关闭", self.reject))
+        self.repack=button("批量重排勾选区",self.submit_repack)
+        self.retry_info=QLabel("有锁定板的区域沿用原参数从空白重排，其余区域按当前参数生成。失败区保留原状。")
+        self.retry_info.setWordWrap(True)
+        self.locked_ids=tuple(i for i,d in self.generated.items() if d.get("locked_stones"))
+        locked_only=button("只选有锁定板的区",lambda:self.select(self.locked_ids))
+        locked_only.setEnabled(bool(self.locked_ids))
+        row(box,locked_only,self.repack,self.retry_info)
         self.table.itemChanged.connect(self.update_actions)
         pending = workbench.project.workspace.get("pending_batch") or {}
         retry = pending.get("ids") if pending.get("base") == workbench.history.currentData() else None
         self.refresh(retry or ((current,) if current else self.missing or self.ids))
         if retry:
+            if pending.get("repack"):
+                for i in retry:
+                    error=pending.get("errors",{}).get(str(i),"未完成")
+                    cell=self.table.item(i-1,self.table.columnCount()-1)
+                    cell.setText("待重试")
+                    cell.setToolTip(error)
+                self.retry_info.setText("已勾选未完成区域。悬停在“待重试”查看原因。")
+                return
             mode = "应用勾选区变化" if pending.get("changed_only") else "生成勾选区"
             self.summary.setText(f"上次未完成，已恢复选择。检查参数后点击「{mode}」。")
 
@@ -1604,6 +1674,8 @@ class RegionManager(QDialog):
         actions = [self.table.item(i-1, self.table.columnCount()-1).text() for i in ids]
         self.summary.setText("勾选区  ·  " + "    ".join(
             f"{key} {actions.count(key)}" for key in ("未生成", "重排", "调缝", "未改", "参数无效")))
+        self.repack.setEnabled(bool(n))
+        self.repack.setText(f"批量重排 {n} 区（含锁定 {len(set(ids)&set(self.locked_ids))} 区）")
         self.assign.setEnabled(bool(n and self.presets.count()))
         self.run.setText(f"生成勾选区（{n}）")
         for b in (self.run, self.update_selected, self.apply, self.reset):
@@ -1639,6 +1711,11 @@ class RegionManager(QDialog):
             if index < len(view.regions):
                 view.fitInView(view.regions[index].boundingRect(), Qt.KeepAspectRatio)
                 view.scale(.85, .85)
+
+    def submit_repack(self):
+        ids=self.selected()
+        self.accept()
+        self.w.start_repack(ids)
 
     def submit(self, ids, changed_only=False):
         self.accept()

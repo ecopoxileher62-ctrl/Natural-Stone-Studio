@@ -275,7 +275,7 @@ def guard_locks(layouts, selected):
         raise ValueError("区域 " + "、".join(blocked) + " 有锁定板，请先解锁或只生成其他区域。")
 
 
-def edit_stone(layout, number, mode, amount, click):
+def edit_stone(layout, number, mode, amount, click, *, cancelled=None):
     """Keep frozen geometry imports and per-style configuration in a child."""
     python = Path(sys.executable)
     if python.name.lower()=="pythonw.exe":
@@ -289,9 +289,18 @@ def edit_stone(layout, number, mode, amount, click):
                     stdout=subprocess.PIPE,stderr=subprocess.PIPE,
                     creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0)) as proc:
                 try:
-                    _,error_output=proc.communicate(timeout=2300 if mode=="blank" else
+                    deadline=time.monotonic()+(2300 if mode=="blank" else
                         300 if mode in ("regenerate","partition") else 60)
-                except subprocess.TimeoutExpired:
+                    while True:
+                        if cancelled and cancelled():
+                            raise InterruptedError("已取消，原版保留。")
+                        try:
+                            _,error_output=proc.communicate(timeout=.3 if cancelled else deadline-time.monotonic())
+                            break
+                        except subprocess.TimeoutExpired:
+                            if time.monotonic()>=deadline or not cancelled:
+                                raise
+                except (subprocess.TimeoutExpired,InterruptedError):
                     if os.name=="nt":
                         subprocess.run(["taskkill","/PID",str(proc.pid),"/T","/F"],
                             capture_output=True,creationflags=subprocess.CREATE_NO_WINDOW)
@@ -835,3 +844,38 @@ def _audit_export(check, boundary, regions, layouts, curved, details=None):
                     or int(ids[0]) != number):
                 raise ValueError("石材编号与实际围合轮廓不匹配")
     return notes
+
+def batch_repack(raw,settings,output,seed,selected,previous,images,progress,cancelled):
+    """Stage each result independently. Publish once, or discard on cancellation."""
+    staged={d["request"]["region"]:d for d in previous}
+    if len(staged)!=len(previous) or not selected or len(set(selected))!=len(selected):
+        raise ValueError("批量区域编号无效。")
+    failed={}
+    for step,i in enumerate(selected,1):
+        if cancelled():
+            raise InterruptedError("已取消整批，原版保留。")
+        old=staged.get(i)
+        locks=(old or {}).get("locked_stones",[])
+        prefix=f"批量重排 {step}/{len(selected)} · 第 {i} 区"
+        progress(prefix+(" · 保留锁定板" if locks else " · 生成中"))
+        try:
+            if locks:
+                new=edit_stone(old,locks[0],"blank",1,None,cancelled=cancelled)
+                before={f["number"]:f for f in old["faces"] if f["number"] in locks}
+                after={f["number"]:f for f in new["faces"] if f["number"] in locks}
+                if set(before)!=set(locks) or before!=after or new.get("locked_stones")!=locks:
+                    raise ValueError("锁定板数据不一致。")
+            else:
+                result=generate(raw,settings,output,seed,lambda msg:progress(prefix+" · "+msg),
+                                cancelled,region_ids=(i,),previous=previous,images=images)
+                new=next(d for d in result if d["request"]["region"]==i)
+            if new["request"]["region"]!=i or not new["faces"]:
+                raise ValueError("生成结果不完整。")
+            staged[i]=new
+        except InterruptedError:
+            raise
+        except Exception as exc:
+            failed[i]=str(exc) or type(exc).__name__
+    if cancelled():
+        raise InterruptedError("已取消整批，原版保留。")
+    return [staged[i] for i in sorted(staged)],failed

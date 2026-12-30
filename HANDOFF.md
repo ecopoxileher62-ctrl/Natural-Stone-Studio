@@ -1,3 +1,5 @@
+2026-12-30T11:25:04.2807264+08:00 Codex · Codex Desktop Windows · G4-72-BATCH-20261230 · PR #103 #85 #100 codex/g4-visual-1224 · 优先整图功能。区域管理新增批量重排、锁定区筛选、失败保留与重试、整批撤销。下一步按用户大功能优先核对整图方案对比和交付操作。停止评分，P5取消，性能及G5暂停。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-72-BATCH/README.md)。
+
 2026-12-30T11:18:28.8276977+08:00 Codex · Codex Desktop Windows · G4-71-REPACK-20261230 · PR #103 #85 #100 codex/g4-visual-1224 · A 曲线锁板、C 120㎡双锁空白重排已通过固定种子44生成与DXF回读。双孔隔断3–8 mm连续实生111→112→111，每轮邻接变化8对，锁板与其他区域不变。下一步复测更多锁板组合，关注C的218条遗留分缝偏差。停止评分，P5取消，性能及G5暂停。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-71-REPACK/README.md)。
 
 2026-12-29T22:49:38.5105124+08:00 Codex · Codex Desktop Windows · G4-70-BLANK-20261229 · PR #103 #85 #100 codex/g4-visual-1224 · 右键保留锁定板从空白重排。双孔隔断不等宽缝连续两次、撤销重开、DXF 与跨区对照通过。两次邻接对相同，另以111/112块不同旧网格回放证明无旧分区约束。下一步处理锁定曲边接点和 C 双锁板形失败。停止评分，P5取消，性能与G5暂停。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-70-BLANK/README.md)。
