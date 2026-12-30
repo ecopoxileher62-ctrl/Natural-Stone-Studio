@@ -1,0 +1,10 @@
+prediction {'submitted': 183, 'front_wait': 7.005203400000028, 'reselect_seconds': 0.051245900000139954, 'invalid_owner': 24, 'invalid_rng': 61, 'pending_wait': 1.0760995000002822, 'replayed_candidates': 6151, 'retained_checks': 5132}
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 89, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 44, 'center': [-119567.38797807606, -22663.04837015816], 'edges': [9, 9], 'width': 457.8925929391513, 'aspect': 1.9014173725678152, 'stock': True}, {'id': 181, 'center': [-121464.32751352512, -22872.948682813054], 'edges': [8, 8], 'width': 404.1491208079007, 'aspect': 2.6441860250523215, 'stock': True}] True
+prediction {'submitted': 197, 'front_wait': 5.375964300000533, 'reselect_seconds': 0.037253000002010594, 'invalid_owner': 19, 'invalid_rng': 76, 'pending_wait': 0.5747579000005771, 'replayed_candidates': 6835, 'retained_checks': 5983}
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 89, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 43, 'center': [-119126.59164529498, -22216.728289367333], 'edges': [9, 9], 'width': 459.9159956113035, 'aspect': 1.917623589344135, 'stock': True}, {'id': 44, 'center': [-119633.98207187984, -22729.200145292518], 'edges': [9, 9], 'width': 446.41723275842037, 'aspect': 1.9496954635056991, 'stock': True}, {'id': 73, 'center': [-124481.52588337887, -25062.177026014633], 'edges': [8, 8], 'width': 386.77828221915, 'aspect': 2.839798073375946, 'stock': True}, {'id': 248, 'center': [-118702.35698772274, -22498.10354163649], 'edges': [8, 8], 'width': 390.097144678876, 'aspect': 2.800625480239103, 'stock': True}] True
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 341, in <module>
+    generate(Path(sys.argv[1]))
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 195, in generate
+    raise ValueError("Geometry failed")
+ValueError: Geometry failed

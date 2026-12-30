@@ -879,3 +879,41 @@ def batch_repack(raw,settings,output,seed,selected,previous,images,progress,canc
     if cancelled():
         raise InterruptedError("已取消整批，原版保留。")
     return [staged[i] for i in sorted(staged)],failed
+
+def repack_picks(previous, picks, progress, cancelled):
+    """Only the complement of the selection is pinned for this operation."""
+    from copy import deepcopy
+    groups = {}
+    for region, number in picks:
+        groups.setdefault(region, set()).add(number)
+    if not groups or not groups.keys() <= {d["request"]["region"] for d in previous}:
+        raise ValueError("所选区域已失效，请重新选择。")
+    staged = []
+    for old in previous:
+        region = old["request"]["region"]
+        if region not in groups:
+            staged.append(old)
+            continue
+        chosen = groups[region]
+        by_id = {f["number"]: f for f in old["faces"]}
+        if not chosen <= by_id.keys() or chosen.intersection(old.get("locked_stones", [])):
+            raise ValueError(f"第 {region} 区含锁定板或失效板号，请重新选择。")
+        fixed = by_id.keys() - chosen
+        if not fixed or len(chosen)<2:
+            raise ValueError(f"第 {region} 区请选至少两块并保留外部板。整区请使用区域管理。")
+        if cancelled():
+            raise InterruptedError("已取消，保留原版。")
+        progress(f"第 {region} 区局部重排 {len(chosen)} 块，保护其余 {len(fixed)} 块")
+        work = deepcopy(old)
+        work["locked_stones"] = sorted(fixed)
+        result = edit_stone(work, min(fixed), "blank", 1, None, cancelled=cancelled)
+        after = {f["number"]: f for f in result["faces"]}
+        if (len(after)!=len(result["faces"]) or result["request"]["region"]!=region or
+                any(after.get(k)!=by_id[k] for k in fixed)):
+            raise ValueError("选区外石板发生变化，已拒绝修改。")
+        result["locked_stones"] = list(old.get("locked_stones", []))
+        result["manual_edits"][-1]["selected"] = sorted(chosen)
+        staged.append(result)
+    if cancelled():
+        raise InterruptedError("已取消，保留原版。")
+    return staged

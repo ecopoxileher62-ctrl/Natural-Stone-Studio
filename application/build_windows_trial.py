@@ -254,14 +254,14 @@ def build(output: Path, base_python: Path, venv: Path) -> dict:
             "bytes": sum(item["bytes"] for item in manifest)}
 
 
-USAGE = """Natural Stone Studio v0.3.7-trial  ·  Windows x64 二维设计试用版
+USAGE = """Natural Stone Studio v0.3.8-trial  ·  Windows x64 二维设计试用版
 完整解压到本机短路径，例如 D:\\NSS36。请勿在压缩包内启动或覆盖旧版。
 无需安装 Python 或管理员权限。双击「启动软件.vbs」，若系统禁用脚本可用「启动软件_带控制台.bat」。
 启动异常请检查 %LOCALAPPDATA%\\Natural Stone Studio\\startup.log。重新解压到新目录，打开「最近与恢复」找回已保存项目。
 拖入毫米 DXF，或导入 repo/application/fixtures/two_small_regions.dxf。
 样例选 A，保留默认尺寸，密拼 0 mm，点击生成铺装。项目实际尺寸请按工程输入。
 Ctrl 拖框选择区域，在区域管理中选择参数来源及要复制的项目。整图方案可保存、对比和组合版本。注意组合前先保存项目。
-编辑石板时 Shift 点选，Ctrl 框选追加，点击多选锁定或解锁。锁定后可保留锁定板重排，失败时保留原版。
+编辑石板时 Shift 点选，Ctrl 框选追加，点击多选锁定、解锁或仅重排已选石板。局部重排预览左侧为原图，右侧为新图，确认后才保存。锁定后可保留锁定板重排，失败时保留原版。
 左键平移，滚轮缩放。版本下拉框切换历史。P 青绿、M 沙色、S 棕色，w 标记围边。
 保存 Ctrl+S，另存为 Ctrl+Shift+S。最近与恢复可打开自动保存的项目或独立恢复副本。
 换电脑请创建迁移副本，把 .nssproj 文件复制到装有相同版本软件的电脑再打开。

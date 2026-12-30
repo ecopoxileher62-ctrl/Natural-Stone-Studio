@@ -240,6 +240,19 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
                 repaired, budget_changes = repair_narrow_seams(
                     repaired, unresolved, thresholds(style), net, limits, unit, style=style, pool=pool)
                 changes.extend(budget_changes)
+        if desktop and reference_layout and style in ("B","E"):
+            from board_clearance import redistribute
+            adjusted, moves = redistribute(repaired, net, limits, unit, (curves,origin))
+            if moves:
+                stage(f"共享节点与整板轮廓联调 {len(moves)} 组")
+                slides = {s["node"]:s for s in result["slides"]}
+                slides.update({m["node"]:m for m in moves if isinstance(m,dict)})
+                result["slides"] = result["summary"]["slides"] = list(slides.values())
+                unresolved.clear()
+                repaired, extra = coordinate(adjusted, style, profile, seed, net, limits,
+                    unresolved, pool=pool, desktop=True, progress=stage,
+                    scale_factor=stone_scale_factor(style, unit))
+                changes.extend(extra)
         if desktop and reference_layout and scale_plan and scale_plan.get("balance_nodes"):
             from area_nodes import fit
             from shared_seam_runtime import thresholds
@@ -271,6 +284,11 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
             repaired,moves=slide_contacts(repaired,curves,origin,unit,net,thresholds(style),style,unresolved)
             if moves:
                 result["slides"]=result["summary"]["slides"]=[*result["slides"],*moves]
+        if desktop and reference_layout:
+            from board_clearance import ease_reversals
+            repaired, eased = ease_reversals(repaired,style,limits,net,unit,unresolved)
+            changes.extend(eased)
+            stage(f"连续反弯调整 {len(eased)} 条")
         result["edges"] = repaired
         result["summary"]["shared_seam_changes"] = changes
         result["summary"]["shared_seam_unresolved"] = unresolved

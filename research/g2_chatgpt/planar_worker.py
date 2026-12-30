@@ -104,6 +104,13 @@ def generate(folder):
             scale["custom_profile"] = profile
         if request.get("multi_region") and scale["piece_count"] <= 20:
             scale["whole_board_targets"] = True
+        # Dense reference fields need room for the native curved rim and
+        # the adjacent seams before their triple junctions become fixed.
+        if (style in ("B","E") and request.get("stone_scale")=="small"
+                and not request.get("multi_region") and not scale.get("custom_profile")):
+            scale.update(balance_nodes=True, balance_contacts=True)
+            if style == "E":
+                scale.update(compact_owners=True, whole_board_targets=True)
         plan["piece_count"] = scale["piece_count"]
         (folder/"scale-plan.json").write_text(json.dumps(scale, indent=2))
     apply_limits(plan, dict(maximum_length_mm=length, maximum_width_mm=width))

@@ -34,6 +34,14 @@ class Job(QThread):
             self.status.emit(f"{exc} 本次生成未提交，可在区域管理中恢复选择。")
 
 
+class SelectedJob(Job):
+    def run(self):
+        try:
+            self.ready.emit(planar.repack_picks(*self.args,self.status.emit,self.isInterruptionRequested))
+        except Exception as exc:
+            self.status.emit(f"局部重排未提交，保留原版。{exc}")
+
+
 class BatchRepackJob(Job):
     def run(self):
         try:
@@ -246,7 +254,7 @@ def row(layout, *widgets):
 class Workbench(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Natural Stone Studio  ·  v0.3.7-trial  ·  碎拼设计")
+        self.setWindowTitle("Natural Stone Studio  ·  v0.3.8-trial  ·  碎拼设计")
         self.resize(1280, 704)
         self.setAcceptDrops(True)
         self.setStyleSheet("""
@@ -576,7 +584,7 @@ class Workbench(QMainWindow):
         if not enabled:
             self.show_picks(set())
         self.canvas.setDragMode(QGraphicsView.NoDrag if enabled else QGraphicsView.ScrollHandDrag)
-        self.status.setText("Shift 点选，Ctrl 框选，点多选批量处理，右键编辑单板，拖动调整弧线。金色边表示锁定。"
+        self.status.setText("Shift 点选，Ctrl 框选，点多选可重排选中板或批量处理，右键编辑单板，拖动调整弧线。金色边表示锁定。"
                             if enabled else "左键平移或选区，Ctrl + 左键框选多个区域，双击适应窗口。")
 
     def board_menu(self, start, end):
@@ -1372,6 +1380,8 @@ class Workbench(QMainWindow):
         protect=menu.addAction("锁定所选区内其余板（保留已有锁）")
         for action in (lock,unlock,protect):
             action.setEnabled(bool(self.picks))
+        repack=menu.addAction("仅重排已选石板…")
+        repack.setEnabled(len(self.picks)>=2)
         inverse=menu.addAction("在已选区域反选")
         inverse.setEnabled(bool(self.picks))
         clear=menu.addAction("取消全部选择")
@@ -1382,11 +1392,58 @@ class Workbench(QMainWindow):
         ids={i for i,n in self.picks}
         rest={(i,f["number"]) for d in self.layouts for i in [d["request"]["region"]]
               if i in ids for f in d["faces"]}-self.picks
+        if action==repack:
+            self.repack_picks()
+            return
         if action in (clear,inverse):
             self.show_picks(rest if action==inverse else set())
             return
         targets=rest if action==protect else self.picks
         self.batch_lock({i:[n for j,n in targets if j==i] for i in ids},action!=unlock)
+
+    def repack_picks(self):
+        if self.busy() or not self.picks or not self.persist():
+            return
+        self.cancelled=False
+        self.job=SelectedJob(self.layouts,frozenset(self.picks))
+        self.job.status.connect(self.status.setText)
+        self.job.ready.connect(self.preview_picks)
+        self.job.finished.connect(self.job_finished)
+        for widget in self.mutations:
+            widget.setEnabled(False)
+        self.generate.setText("取消生成")
+        self.job.start()
+
+    def preview_picks(self,layouts):
+        if self.cancelled:
+            return
+        dialog=QDialog(self)
+        dialog.resize(1080,600)
+        dialog.setWindowTitle("局部重排预览")
+        box=QVBoxLayout(dialog)
+        box.addWidget(QLabel("左侧原版，右侧重排结果。未选板保持原样。取消将丢弃此次修改。"))
+        views=[Canvas(),Canvas()]
+        row(box,*views)
+        flags=[True,True,False,True]
+        for view,data in zip(views,(self.layouts,layouts)):
+            view.draw(self.boundaries,data,flags)
+        def focus():
+            rect=QPainterPath()
+            for d in self.layouts:
+                for f in d["faces"]:
+                    if (d["request"]["region"],f["number"]) in self.picks:
+                        for i,(x,y) in enumerate(f["ring"]):
+                            (rect.lineTo if i else rect.moveTo)(x,-y)
+            for v in views:
+                v.fitInView(rect.boundingRect(),Qt.KeepAspectRatio)
+                v.scale(.9,.9)
+        row(box,button("定位选区",focus),button("取消",dialog.reject),button("采用并保存新版",dialog.accept))
+        QTimer.singleShot(0,dialog,focus)
+        if dialog.exec()==QDialog.Accepted:
+            self.commit_edits(layouts,"已选石板局部重排")
+        else:
+            self.status.setText("已取消预览，原版保留。")
+        dialog.deleteLater()
 
     def box_action(self,rect):
         if self.busy():
