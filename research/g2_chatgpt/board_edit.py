@@ -26,7 +26,9 @@ def reshape(layout, number, mode, click, partners, locked, classify, good, rules
     slots = layout.get("joint_slots",list(range(len(seams))))
     old = {number}
     incident = [i for i,pair in enumerate(partners) if number in pair and len(pair)==2]
-    incident.sort(key=lambda i:LineString(seams[i]).distance(Point(click)))
+    manual = mode=="cut"
+    if not manual:
+        incident.sort(key=lambda i:LineString(seams[i]).distance(Point(click)))
     diagnostics = {}
     for d in layout.get("deviations",[]):
         start = np.asarray(d["start_mm"])+layout["origin"]
@@ -36,7 +38,7 @@ def reshape(layout, number, mode, click, partners, locked, classify, good, rules
         if len(matches)!=1:
             raise ValueError("无法定位原分缝记录，已保留原版。")
         diagnostics[id(matches[0])] = (matches[0],d)
-    if not incident or partners[incident[0]] & locked:
+    if not manual and (not incident or partners[incident[0]] & locked):
         raise ValueError("所选边没有可编辑的邻板。")
     def replace(ring, line, fresh):
         path = ring[:-1]
@@ -114,13 +116,26 @@ def reshape(layout, number, mode, click, partners, locked, classify, good, rules
             incident.append(len(seams))
             seams.append(line)
             partners.append({number})
+        anchors={}
+        if manual:
+            from selection_geometry import cut_points
+            for pt in cut_points(member, click["start"], click["end"]):
+                idx=min(incident, key=lambda k:LineString(seams[k]).distance(Point(pt)),default=None)
+                if idx is None or LineString(seams[idx]).distance(Point(pt))>1e-6 or idx in anchors:
+                    raise ValueError("请在两条不同的可拆分边上指定切口，避开短边和节点。")
+                if partners[idx] & locked:
+                    raise ValueError("切口涉及未选或锁定邻板，请一并选择可编辑的邻板。")
+                anchors[idx]=pt
+            incident=list(anchors)
         def contacts(i):
             line = seams[i]
             if partners[i] & locked or LineString(line).length<=2*minimum:
                 return
             neighbor = next(iter(partners[i]-{number}),None)
-            for t in (.5,.40,.60,.32,.68):
-                pt = list(LineString(line).interpolate(t,normalized=True).coords[0])
+            points = [anchors[i]] if manual else [
+                list(LineString(line).interpolate(t,normalized=True).coords[0])
+                for t in (.5,.40,.60,.32,.68)]
+            for pt in points:
                 if min(math.dist(pt,e) for e in (line[0],line[-1]))<=minimum:
                     continue
                 if neighbor is None:
@@ -128,7 +143,7 @@ def reshape(layout, number, mode, click, partners, locked, classify, good, rules
                         yield i,None,None,[line[0],pt],[pt,line[-1]]
                     continue
                 j = min(range(len(line)),key=lambda j:math.dist(pt,line[j]))
-                if j>1 and j<len(line)-2 and good(line[:j+1]) and good(line[j:]):
+                if (not manual or math.dist(pt,line[j])<1e-7) and j>1 and j<len(line)-2 and good(line[:j+1]) and good(line[j:]):
                     yield i,neighbor,by_name[neighbor]["ring"],line[:j+1],line[j:]
                 for first,second in zip(profile_arcs([line[0],pt],rules,skews=(0.,)),
                                         profile_arcs([pt,line[-1]],rules,skews=(0.,))):
@@ -139,6 +154,18 @@ def reshape(layout, number, mode, click, partners, locked, classify, good, rules
                     if classify(ring)==by_name[neighbor]["grade"]:
                         yield i,neighbor,ring,x,y
                         break
+
+        def options(start,end):
+            if manual and click.get("bow_mm"):
+                from selection_geometry import cut_arc
+                reverse = math.dist(start,anchors[incident[0]])>1e-6
+                if reverse:
+                    yield cut_arc(end,start,click["bow_mm"],click.get("skew",0.))[::-1]
+                else:
+                    yield cut_arc(start,end,click["bow_mm"],click.get("skew",0.))
+            else:
+                for arc in profile_arcs([start,end],rules):
+                    yield arc["points"].tolist()
 
         def cuts():
             choices = [list(contacts(i)) for i in reversed(incident)]
@@ -152,8 +179,7 @@ def reshape(layout, number, mode, click, partners, locked, classify, good, rules
                         a,b = sorted((path.index(y[0]),path.index(w[0])))
                         if math.dist(path[a],path[b])<=minimum:
                             continue
-                        for arc in profile_arcs([path[a],path[b]],rules):
-                            line = arc["points"].tolist()
+                        for line in options(path[a],path[b]):
                             if not good(line):
                                 continue
                             pair = [path[a:b]+line[::-1],path[b:]+path[:a]+line]
@@ -165,6 +191,8 @@ def reshape(layout, number, mode, click, partners, locked, classify, good, rules
                                 yield i,j,x,y,z,w,line,pair,{k:v for k,v in ((n,r),(m,h)) if k}
         result = next(cuts(),None)
         if result is None:
+            if manual:
+                raise ValueError("指定切口不能形成两块合格板，请移动切口或改选较大的板。")
             raise ValueError("此板无法安全拆分，请选择更大的板。")
         i,j,x,y,z,w,line,rings,neighbors = result
         for name,ring in neighbors.items():
@@ -393,9 +421,16 @@ def edit(source, number, mode, amount, click):
     scale = layout.get("scale")
     if not scale or not layout.get("grade_distribution", {}).get("passed"):
         raise ValueError("此区缺少合格的面积分级，暂不能改形。")
-    if mode not in ("size", "bend", "shape", "free", "regenerate", "mesh", "split", "merge") or not 0 < abs(amount) <= 50:
+    if mode not in ("size", "bend", "shape", "free", "regenerate", "mesh", "split", "merge", "cut", "node", "group") or not 0 < abs(amount) <= 50:
         raise ValueError("调整量应在 ±50 mm 以内且不能为零。")
     locked = set(layout.get("locked_stones", []))
+    interactive = mode in ("cut","node","group")
+    if interactive:
+        selected=set(click["selected"])
+        names={f["number"] for f in faces}
+        if number not in selected or not selected<=names or selected & locked:
+            raise ValueError("选板已失效或包含锁定板，请重新选择。")
+        locked.update(names-selected)
     if number in locked and mode not in ("regenerate","mesh"):
         raise ValueError("请先解锁所选石板。")
     if number not in {f["number"] for f in faces}:
@@ -446,7 +481,10 @@ def edit(source, number, mode, amount, click):
 
     by_name = {f["number"]:f for f in faces}
     affected = set()
-    if mode=="mesh":
+    if mode in ("node","group"):
+        from selection_geometry import apply_drag
+        affected=apply_drag(layout, partners, pinned, good, mode, click)
+    elif mode=="mesh":
         if not locked or not locked.issubset(by_name):
             raise ValueError("请先锁定需要保留的板。")
         affected = repartition(layout,partners,pinned,[k for k,v in owners.items() if len(v)==1],classify,
@@ -497,7 +535,7 @@ def edit(source, number, mode, amount, click):
                     seams[i] = points
                     affected.update(pair)
                     break
-    elif mode in ("split","merge"):
+    elif mode in ("split","merge","cut"):
         affected = reshape(layout,number,mode,click,partners,locked,classify,good,rules)
     else:
         center = np.array(polygons[number].centroid.coords[0])
@@ -600,6 +638,8 @@ def edit(source, number, mode, amount, click):
             raise ValueError("修改影响锁定板，已保留原版。")
     layout["production_released"] = False
     layout.setdefault("manual_edits",[]).append(dict(number=number,mode=mode,mm=amount if mode in ("free","size","shape","bend") else None,affected=sorted(affected)))
+    if interactive:
+        layout["manual_edits"][-1]["gesture"]=deepcopy(click)
     return layout
 
 

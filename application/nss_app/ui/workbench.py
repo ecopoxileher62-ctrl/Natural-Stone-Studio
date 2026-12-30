@@ -584,7 +584,7 @@ class Workbench(QMainWindow):
         if not enabled:
             self.show_picks(set())
         self.canvas.setDragMode(QGraphicsView.NoDrag if enabled else QGraphicsView.ScrollHandDrag)
-        self.status.setText("Shift 点选，Ctrl 框选，点多选可重排选中板或批量处理，右键编辑单板，拖动调整弧线。金色边表示锁定。"
+        self.status.setText("Shift 点选，Ctrl 框选，点多选可拖节点、画线拆分、批量变形或重排，右键编辑单板，拖动调整弧线。金色边表示锁定。"
                             if enabled else "左键平移或选区，Ctrl + 左键框选多个区域，双击适应窗口。")
 
     def board_menu(self, start, end):
@@ -1380,6 +1380,8 @@ class Workbench(QMainWindow):
         protect=menu.addAction("锁定所选区内其余板（保留已有锁）")
         for action in (lock,unlock,protect):
             action.setEnabled(bool(self.picks))
+        geometry=menu.addAction("拖动节点 / 画线拆分 / 批量变形…")
+        geometry.setEnabled(bool(self.picks))
         repack=menu.addAction("仅重排已选石板…")
         repack.setEnabled(len(self.picks)>=2)
         inverse=menu.addAction("在已选区域反选")
@@ -1392,6 +1394,9 @@ class Workbench(QMainWindow):
         ids={i for i,n in self.picks}
         rest={(i,f["number"]) for d in self.layouts for i in [d["request"]["region"]]
               if i in ids for f in d["faces"]}-self.picks
+        if action==geometry:
+            self.edit_selection()
+            return
         if action==repack:
             self.repack_picks()
             return
@@ -1400,6 +1405,24 @@ class Workbench(QMainWindow):
             return
         targets=rest if action==protect else self.picks
         self.batch_lock({i:[n for j,n in targets if j==i] for i in ids},action!=unlock)
+
+    def edit_selection(self):
+        if self.busy() or not self.picks:
+            return
+        ids={i for i,_ in self.picks}
+        if len(ids)!=1:
+            self.status.setText("几何编辑请一次选择同一区域内的相邻石板。")
+            return
+        number=next(iter(ids))
+        data=next(d for d in self.layouts if d["request"]["region"]==number)
+        names={n for _,n in self.picks}
+        if names.intersection(data.get("locked_stones",[])):
+            self.status.setText("选区包含锁定板，请取消选择锁定板后再编辑。")
+            return
+        dialog=GeometryDialog(self,data,names)
+        if dialog.exec()==QDialog.Accepted and dialog.candidate is not None:
+            self.commit_board(dialog.candidate,dialog.mode.currentText())
+        dialog.deleteLater()
 
     def repack_picks(self):
         if self.busy() or not self.picks or not self.persist():
@@ -2620,3 +2643,216 @@ class RecentProjects(QDialog):
             self.accept()
         else:
             self.message.setText(self.w.status.text())
+
+class GeometryJob(Job):
+    def run(self):
+        try:
+            self.ready.emit(planar.edit_stone(*self.args, cancelled=self.isInterruptionRequested))
+        except Exception as exc:
+            self.status.emit(str(exc))
+
+
+class DragView(Canvas):
+    def __init__(self, editor):
+        super().__init__()
+        self.editor=editor
+        self.anchor=None
+
+    def world(self,event):
+        q=self.mapToScene(event.position().toPoint())
+        return [q.x(),-q.y()]
+
+    def mousePressEvent(self,event):
+        if event.button()==Qt.LeftButton and not event.modifiers() and not self.editor.job:
+            self.anchor=self.editor.begin(self.world(event))
+            event.accept()
+            return
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self,event):
+        if self.anchor is not None:
+            self.editor.draft(self.anchor,self.world(event))
+            event.accept()
+            return
+        super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self,event):
+        if self.anchor is not None and event.button()==Qt.LeftButton:
+            start,self.anchor=self.anchor,None
+            self.editor.submit(start,self.world(event))
+            event.accept()
+            return
+        super().mouseReleaseEvent(event)
+
+
+class GeometryDialog(QDialog):
+    def __init__(self,parent,data,names):
+        super().__init__(parent)
+        planar.engine_path()
+        from selection_geometry import vertices
+        self.setWindowTitle("石板几何编辑")
+        self.resize(1100,650)
+        self.data=data
+        self.names=sorted(names)
+        self.nodes=vertices(data,names)
+        self.members={f["number"]:f for f in data["faces"] if f["number"] in names}
+        self.job=self.candidate=None
+        self.cancelling=False
+        box=QVBoxLayout(self)
+        self.mode=QComboBox()
+        self.mode.addItem("拖动共享节点","node")
+        self.mode.addItem("画线拆分","cut")
+        self.mode.addItem("批量移动选区内部节点","group")
+        self.target=QComboBox()
+        self.target.addItems(self.names)
+        self.bow=QDoubleSpinBox()
+        self.bow.setRange(-1000,1000)
+        self.bow.setSuffix(" mm")
+        self.bow.setToolTip("0 按原风格自动找弧线。正值偏向拖动方向左侧，负值偏向右侧。")
+        self.bow.setPrefix("弓高 ")
+        self.skew=QComboBox()
+        for text,value in (("弧顶居中",0.),("偏起点",-.55),("偏终点",.55)):
+            self.skew.addItem(text,value)
+        self.view=DragView(self)
+        self.note=QLabel()
+        self.note.setWordWrap(True)
+        self.confirm=button("确认并保存新版",self.accept)
+        self.reset_button=button("恢复原图",self.reset_view)
+        row(box,QLabel(f"已选 {len(names)} 块"),self.mode,QLabel("拆分目标"),self.target,self.bow,self.skew,
+            button("定位选区",self.focus),self.reset_button)
+        box.addWidget(self.view,1)
+        box.addWidget(self.note)
+        row(box,QLabel("滚轮缩放，按住 Alt 拖动平移。每次试改都从原版开始。"),
+            button("取消",self.reject),self.confirm)
+        if not self.nodes:
+            self.mode.setCurrentIndex(1)
+        self.mode.currentIndexChanged.connect(self.reset_view)
+        self.target.currentIndexChanged.connect(self.reset_view)
+        self.bow.valueChanged.connect(self.reset_view)
+        self.skew.currentIndexChanged.connect(self.reset_view)
+        self.reset_view()
+        QTimer.singleShot(0,self,self.focus)
+
+    def focus(self):
+        self.view.fitInView(self.bounds,Qt.KeepAspectRatio)
+        self.view.scale(.82,.82)
+
+    def reset_view(self):
+        self.view.anchor=None
+        self.candidate=None
+        self.confirm.setEnabled(False)
+        cut=self.mode.currentData()=="cut"
+        self.target.setEnabled(cut)
+        self.bow.setEnabled(cut)
+        self.skew.setEnabled(cut and bool(self.bow.value()))
+        self.view.draw([], [self.data], [False,True,False,True])
+        rect=self.view.scene().itemsBoundingRect()
+        self.view.setSceneRect(rect.adjusted(-rect.width(),-rect.height(),rect.width(),rect.height()))
+        path=QPainterPath()
+        for f in self.members.values():
+            for j,(x,y) in enumerate(f["ring"]):
+                (path.lineTo if j else path.moveTo)(x,-y)
+        self.bounds=path.boundingRect()
+        self.stroke(path,"#00e5ff",2)
+        if cut:
+            target=QPainterPath()
+            for j,(x,y) in enumerate(self.members[self.target.currentText()]["ring"]):
+                (target.lineTo if j else target.moveTo)(x,-y)
+            self.stroke(target,"#ffcb44",3)
+            hint="从黄色板的一边拖到另一边。两端吸附轮廓，弓高 0 自动找弧，正负控制左右。切口两侧邻板也需选中。"
+        else:
+            for x,y in self.nodes:
+                dot=self.view.scene().addEllipse(-5,-5,10,10,QPen(QColor("#ffffff")),QColor("#e45312"))
+                dot.setFlag(dot.GraphicsItemFlag.ItemIgnoresTransformations)
+                dot.setPos(x,-y)
+            hint="拖动橙色节点，松手后校核。" if self.mode.currentData()=="node" else "拖动一个橙点，所有橙点同步移动，选区外保持原样。"
+            if not self.nodes:
+                hint="没有可用节点。请选中三岔点全部邻板，避开原始偏差缝和边界。"
+        self.note.setText(hint)
+        self.overlay=self.stroke(QPainterPath(),"#e83954",3)
+
+    def stroke(self,path,color,size):
+        pen=QPen(QColor(color),size)
+        pen.setCosmetic(True)
+        return self.view.scene().addPath(path,pen)
+
+    def begin(self,q):
+        from math import dist
+        if self.mode.currentData()!="cut":
+            node=min(self.nodes,key=lambda p:dist(p,q),default=None)
+            if node is None or dist(node,q)*self.view.transform().m11()>16:
+                self.note.setText("请从橙色共享节点开始拖动。")
+                return None
+            q=list(node)
+        self.reset_view()
+        return q
+
+    def draft(self,start,end):
+        from selection_geometry import cut_points,cut_arc,deform
+        from math import dist
+        mode=self.mode.currentData()
+        path=QPainterPath()
+        try:
+            if mode=="cut":
+                a,b=cut_points(self.members[self.target.currentText()],start,end)
+                lines=[cut_arc(a,b,self.bow.value(),self.skew.currentData())]
+            else:
+                lines=deform(self.data,self.names,mode,start,end).values()
+            for line in lines:
+                for j,(x,y) in enumerate(line):
+                    (path.lineTo if j else path.moveTo)(x,-y)
+            self.note.setText(f"红线为试改，拖动距离 {dist(start,end):.1f} mm，松手查看校核后的实际结果。")
+        except ValueError as exc:
+            self.note.setText(str(exc))
+        self.overlay.setPath(path)
+
+    def submit(self,start,end):
+        if self.job:
+            return
+        self.confirm.setEnabled(False)
+        self.candidate=None
+        self.note.setText("正在校核共享线、整板轮廓、面积分布和净板…")
+        spec=dict(selected=self.names,start=start,end=end)
+        if self.mode.currentData()=="cut":
+            spec.update(bow_mm=self.bow.value(),skew=self.skew.currentData())
+        self.job=GeometryJob(self.data,self.target.currentText(),self.mode.currentData(),1,spec)
+        self.job.ready.connect(self.validated)
+        self.job.status.connect(self.note.setText)
+        self.job.finished.connect(self.finished_check)
+        for control in (self.mode,self.target,self.bow,self.skew,self.reset_button,self.view):
+            control.setEnabled(False)
+        self.job.start()
+
+    def validated(self,data):
+        self.candidate=data
+
+    def finished_check(self):
+        self.job.wait()
+        self.job=None
+        if self.cancelling:
+            super().reject()
+            return
+        self.mode.setEnabled(True)
+        self.target.setEnabled(self.mode.currentData()=="cut")
+        self.bow.setEnabled(self.mode.currentData()=="cut")
+        self.skew.setEnabled(self.bow.isEnabled() and bool(self.bow.value()))
+        self.view.setEnabled(True)
+        self.reset_button.setEnabled(True)
+        if self.candidate is None:
+            self.overlay.setPath(QPainterPath())
+            return
+        self.view.draw([], [self.candidate], [False,True,False,True])
+        self.note.setText("已通过编辑校核，当前显示修改后的实际铺装。确认后写入新版本，取消保留原版。")
+        self.confirm.setEnabled(True)
+
+    def accept(self):
+        if self.job is None and self.candidate is not None:
+            super().accept()
+
+    def reject(self):
+        if self.job:
+            self.cancelling=True
+            self.job.requestInterruption()
+            self.note.setText("正在取消校核…")
+            return
+        super().reject()
