@@ -79,9 +79,42 @@ class Canvas(QGraphicsView):
         else:
             super().contextMenuEvent(event)
 
+    navigated=Signal(object)
+    box_selected=Signal(object)
+    box_start=None
     press_point = None
 
+    def mouseDoubleClickEvent(self,event):
+        if event.button()==Qt.LeftButton and not self.editing:
+            self.press_point=None
+            self.fit()
+            self.navigated.emit(self)
+            event.accept()
+            return
+        super().mouseDoubleClickEvent(event)
+
+    def mouseMoveEvent(self,event):
+        if self.box_start is not None:
+            from PySide6.QtCore import QRect
+            self.rubber.setGeometry(QRect(self.box_start,event.position().toPoint()).normalized())
+            event.accept()
+            return
+        super().mouseMoveEvent(event)
+        if self.press_point is not None and not self.editing:
+            self.navigated.emit(self)
+
+
     def mousePressEvent(self, event):
+        if event.button()==Qt.LeftButton and event.modifiers() & Qt.ControlModifier and getattr(self,"allow_box",False):
+            from PySide6.QtWidgets import QRubberBand
+            from PySide6.QtCore import QRect
+            if not hasattr(self,"rubber"):
+                self.rubber=QRubberBand(QRubberBand.Rectangle,self.viewport())
+            self.box_start=event.position().toPoint()
+            self.rubber.setGeometry(QRect(self.box_start,self.box_start))
+            self.rubber.show()
+            event.accept()
+            return
         if self.editing and event.button() == Qt.LeftButton:
             self.press_point = event.position().toPoint()
             event.accept()
@@ -91,6 +124,14 @@ class Canvas(QGraphicsView):
         super().mousePressEvent(event)
 
     def mouseReleaseEvent(self, event):
+        if self.box_start is not None and event.button()==Qt.LeftButton:
+            from PySide6.QtCore import QRect
+            box=QRect(self.box_start,event.position().toPoint()).normalized()
+            self.box_start=None
+            self.rubber.hide()
+            event.accept()
+            self.box_selected.emit(self.mapToScene(box).boundingRect())
+            return
         if (event.button()==Qt.RightButton or (self.editing and event.button()==Qt.LeftButton)):
             start = self.press_point if event.button()==Qt.LeftButton else None
             self.press_point = None
@@ -117,6 +158,7 @@ class Canvas(QGraphicsView):
     def wheelEvent(self, event):
         factor = 1.2 if event.angleDelta().y() > 0 else 1 / 1.2
         self.scale(factor, factor)
+        self.navigated.emit(self)
 
     def fit(self):
         rect = self.scene().itemsBoundingRect()
@@ -397,7 +439,17 @@ class Workbench(QMainWindow):
         self.canvas.stone_clicked.connect(self.board_menu)
         self.edit_board.toggled.connect(self.edit_mode)
         self.mutations.append(self.edit_board)
-        row(area, self.result, self.edit_board, self.rename, self.rollback)
+        self.plans=button("整图方案",self.plan_center)
+        self.mutations.append(self.plans)
+        self.link_views=QCheckBox("联动")
+        self.link_views.setChecked(True)
+        self.link_views.toggled.connect(lambda on:self.link_canvas(self.canvas) if on else None)
+        for view in (self.canvas,self.other):
+            view.navigated.connect(self.link_canvas)
+        self.canvas.allow_box=True
+        self.canvas.box_selected.connect(self.box_action)
+        self.canvas.setToolTip("滚轮缩放，双击适应窗口。Ctrl + 左键框选区域，编辑石板时框选多块板。")
+        row(area, self.result, self.plans,self.edit_board,self.rename,self.rollback,self.link_views)
         self.status = QLabel()
         self.status.setTextFormat(Qt.PlainText)
         self.status.setTextInteractionFlags(Qt.TextSelectableByMouse)
@@ -504,8 +556,8 @@ class Workbench(QMainWindow):
         self.edit_board.setText("完成编辑" if enabled else "编辑石板")
         self.canvas.editing = enabled
         self.canvas.setDragMode(QGraphicsView.NoDrag if enabled else QGraphicsView.ScrollHandDrag)
-        self.status.setText("右键锁定、重生成、拆分或合并，拖动调整弧线。金色边表示锁定。取消编辑可平移。"
-                            if enabled else "左键平移或选区，右键选板。")
+        self.status.setText("Ctrl + 左键框选批量锁定或解锁，右键编辑单板，拖动调整弧线。金色边表示锁定。"
+                            if enabled else "左键平移或选区，Ctrl + 左键框选多个区域，双击适应窗口。")
 
     def board_menu(self, start, end):
         if self.busy() or not self.layouts:
@@ -828,7 +880,7 @@ class Workbench(QMainWindow):
                         keep[key] = self.assets[key]
                 self.reset(new_project, keep, None)
             self.attach("cad", path.name, raw, lambda ws, key: ws.update(
-                cad=key, cad_layers=layers, cad_excluded=sorted(excluded), confirmed_mm=True, pending_batch=None, versions=[], version_names={}, version_scopes={}, active_version=None, compare_version=None, settings={"all": config}))
+                cad=key, cad_layers=layers, cad_excluded=sorted(excluded), confirmed_mm=True, pending_batch=None, drawing_plans={}, versions=[], version_names={}, version_scopes={}, active_version=None, compare_version=None, settings={"all": config}))
             note = "已新建项目，原项目可从「最近与恢复」打开。 " if current else ""
             self.status.setText(note + f"{path.name}   ·   按毫米导入，原始边界已锁定")
         except Exception as exc:
@@ -1252,6 +1304,123 @@ class Workbench(QMainWindow):
         self.compare.setItemText(self.compare.findData(key),"对比"+text)
         self.draw()
 
+    def link_canvas(self,view):
+        if self.other.isHidden() or not self.link_views.isChecked():
+            return
+        peer=self.other if view is self.canvas else self.canvas
+        peer.setTransform(view.transform())
+        peer.centerOn(view.mapToScene(view.viewport().rect().center()))
+
+    def box_action(self,rect):
+        if self.busy():
+            return
+        if not self.canvas.editing:
+            ids=[i for i,path in enumerate(self.canvas.regions,1) if path.intersects(rect)]
+            if ids:
+                dlg=RegionManager(self)
+                dlg.select(ids)
+                dlg.exec()
+                dlg.deleteLater()
+            else:
+                self.status.setText("框内没有区域。")
+            return
+        from PySide6.QtCore import QPointF
+        chosen={d["request"]["region"]:[f["number"] for f in d["faces"]
+                if rect.contains(QPointF(f["center"][0],-f["center"][1]))] for d in self.layouts}
+        count=sum(map(len,chosen.values()))
+        if not count:
+            self.status.setText("请框住石板编号位置。")
+            return
+        menu=QMenu(self)
+        lock=menu.addAction(f"锁定框内 {count} 块板")
+        unlock=menu.addAction(f"解锁框内 {count} 块板")
+        from PySide6.QtGui import QCursor
+        action=menu.exec(QCursor.pos())
+        if action in (lock,unlock):
+            self.batch_lock(chosen,action==lock)
+        menu.deleteLater()
+
+    def batch_lock(self,chosen,lock):
+        if self.busy():
+            return
+        layouts=deepcopy(self.layouts)
+        total=0
+        for d in layouts:
+            ids=set(chosen.get(d["request"]["region"],())) & {f["number"] for f in d["faces"]}
+            before=set(d.get("locked_stones",[]))
+            after=before|ids if lock else before-ids
+            if after!=before:
+                total+=len(after^before)
+                d["locked_stones"]=sorted(after)
+        if total:
+            self.commit_edits(layouts,("批量锁定" if lock else "批量解锁")+f" {total} 块")
+        else:
+            self.status.setText("选中板已是目标状态。")
+
+    def plan_center(self):
+        if not self.busy():
+            dlg=PlanCenter(self)
+            dlg.exec()
+            dlg.deleteLater()
+
+    def plan_data(self,key):
+        if key not in self.project.workspace.get("versions",[]):
+            raise ValueError("版本不属于当前图纸。")
+        rows=json.loads(self.assets[key])
+        data={d["request"]["region"]:d for d in rows}
+        if len(data)!=len(rows) or not set(data)<=set(range(1,len(self.boundaries)+1)):
+            raise ValueError("方案与图纸不匹配。")
+        return data
+
+    def save_plan(self,name):
+        key=self.history.currentData()
+        ws=self.project.workspace
+        name=name.strip()
+        if not key or len(self.plan_data(key))!=len(self.boundaries):
+            raise ValueError("请先生成完整铺装。")
+        if not name or len(name)>30 or name in ws.get("drawing_plans",{}):
+            raise ValueError("方案名应唯一，最多30字。")
+        item=dict(version=key,settings=deepcopy(self.settings()),cad=ws["cad"])
+        self.change("保存整图方案",lambda p:p.workspace.setdefault("drawing_plans",{}).update({name:item}))
+
+    def activate_plan(self,name,compare=None):
+        ws=self.project.workspace
+        item=ws["drawing_plans"][name]
+        key=item["version"]
+        if item["cad"]!=ws["cad"] or len(self.plan_data(key))!=len(self.boundaries):
+            raise ValueError("此方案不能用于当前图纸。")
+        settings={k:self.apply_config(v) for k,v in item["settings"].items()}
+        if compare:
+            self.plan_data(compare)
+        self.change("切换整图方案",lambda p:p.workspace.update(active_version=key,
+            compare_version=compare if compare!=key else None,settings=settings,pending_batch=None))
+        self.refresh()
+        self.status.setText(f"已切换到「{name}」，铺装与保存时参数已恢复，可撤销。")
+
+    def combine_versions(self,left,right,ids):
+        primary,other=self.plan_data(left),self.plan_data(right)
+        ids=set(ids)
+        if not ids or not ids<=other.keys() or left==right:
+            raise ValueError("请选择对比版中已生成的区域。")
+        for i in ids:
+            old=primary.get(i,{})
+            locks=set(old.get("locked_stones",[]))
+            if locks and (not locks<=set(other[i].get("locked_stones",[])) or
+                    any(f not in other[i]["faces"] for f in old["faces"] if f["number"] in locks)):
+                raise ValueError(f"第 {i} 区存在冲突的锁定板，请先解锁或取消勾选。")
+        primary.update({i:other[i] for i in ids})
+        if len(primary)!=len(self.boundaries):
+            raise ValueError("组合后仍缺少区域，请先补齐。")
+        settings={"all":self.apply_config(primary[1]["request"])}
+        settings.update({str(i):self.apply_config(d["request"]) for i,d in primary.items()})
+        label=f"组合方案 · {len(ids)} 区"
+        def commit(ws,key):
+            ws["versions"].append(key)
+            ws.setdefault("version_names",{})[key]=label
+            self.record_scope(ws,key,settings)
+            ws.update(active_version=key,compare_version=left,settings=settings,pending_batch=None)
+        self.attach("layout",label,json.dumps([primary[i] for i in sorted(primary)]).encode(),commit)
+
     def manage_regions(self):
         if not self.boundaries or self.busy():
             return
@@ -1467,6 +1636,8 @@ class Workbench(QMainWindow):
         self.manage.setEnabled(bool(self.boundaries) and not self.busy())
         self.compare.setEnabled(bool(key) and self.history.count() > 2 and not self.busy())
         self.other.setVisible(bool(other))
+        self.link_views.setVisible(bool(other))
+        self.plans.setEnabled(self.history.count()>1 and not self.busy())
         self.other_title.setVisible(bool(other))
         self.primary_title.setVisible(bool(key))
         if key:
@@ -1555,6 +1726,153 @@ class Workbench(QMainWindow):
         if self.busy() or not self.flush():
             event.ignore()
             self.status.setText("请等待生成完成或保存项目后关闭。")
+
+
+class PlanCenter(QDialog):
+    def __init__(self,w):
+        super().__init__(w)
+        self.w=w
+        self.setWindowTitle("整图方案与版本对比")
+        self.resize(930,520)
+        box=QVBoxLayout(self)
+        self.names=QComboBox()
+        self.names.setMinimumWidth(200)
+        self.names.addItems(list(w.project.workspace.get("drawing_plans",{})))
+        row(box,QLabel("整图方案"),self.names,button("保存当前整图",self.save),
+            button("切换到方案",self.activate),button("重命名",self.rename),button("移除",self.remove))
+        box.addWidget(QLabel("保存包含铺装、锁定板和面板参数。切换不重新生成。移除方案仍保留历史版本。"))
+        self.left,self.right=QComboBox(),QComboBox()
+        for i in range(1,w.history.count()):
+            for combo in (self.left,self.right):
+                combo.addItem(f"{i} · "+w.history.itemText(i),w.history.itemData(i))
+        active=w.history.currentData() or self.left.itemData(self.left.count()-1)
+        self.left.setCurrentIndex(self.left.findData(active))
+        self.right.setCurrentIndex(max(0,self.right.findData(w.compare.currentData())))
+        if self.right.currentData()==active and self.left.count()>1:
+            self.right.setCurrentIndex((self.left.currentIndex()-1)%self.left.count())
+        row(box,QLabel("主版"),self.left,button("交换",self.swap),QLabel("对比版"),self.right,
+            button("并排查看",self.show_pair))
+        self.table=QTableWidget(len(w.boundaries),6)
+        self.table.setHorizontalHeaderLabels(["采用右侧","变化","主版 · 风格 / 块数 / 锁定","对比版 · 风格 / 块数 / 锁定","主版接缝","对比版接缝"])
+        self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.table.verticalHeader().hide()
+        box.addWidget(self.table)
+        self.note=QLabel()
+        self.note.setWordWrap(True)
+        box.addWidget(self.note)
+        row(box,button("勾选所有变化区",self.select_changed),button("组合为新版",self.combine),
+            button("关闭",self.reject))
+        for combo in (self.left,self.right):
+            combo.currentIndexChanged.connect(self.refresh)
+        self.names.currentIndexChanged.connect(self.preview)
+        self.refresh()
+
+    def preview(self):
+        item=self.w.project.workspace.get("drawing_plans",{}).get(self.names.currentText())
+        if item:
+            self.right.setCurrentIndex(self.right.findData(item["version"]))
+
+    def refresh(self):
+        a,b=[self.w.plan_data(c.currentData()) for c in (self.left,self.right)]
+        self.changed=[]
+        def label(d):
+            if not d:
+                return ["未生成","—"]
+            req=d["request"]
+            low=req.get("joint_mm",0)
+            high=req.get("joint_max_mm",low)
+            joint="密拼" if not low else f"{low:g} mm" if low==high else f"{low:g}–{high:g} mm"
+            style="自定义" if req.get("custom_sha") else req["style"]
+            return [f"{style} · {len(d['faces'])} 块 · 锁 {len(d.get('locked_stones',[]))}",joint]
+        for i in range(1,self.table.rowCount()+1):
+            x,y=a.get(i),b.get(i)
+            reasons=[]
+            for field,title in (("request","参数"),("faces","板面"),("seams","分缝"),("locked_stones","锁定")):
+                if (x or {}).get(field)!=(y or {}).get(field):
+                    reasons.append(title)
+            if y and reasons:
+                self.changed.append(i)
+            l,j=label(x)
+            r,k=label(y)
+            for col,text in enumerate((f"第 {i} 区","、".join(reasons) or "相同",l,r,j,k)):
+                cell=QTableWidgetItem(text)
+                if col==0:
+                    if i in self.changed:
+                        cell.setCheckState(Qt.Unchecked)
+                    else:
+                        cell.setFlags(Qt.NoItemFlags)
+                self.table.setItem(i-1,col,cell)
+        self.table.resizeColumnsToContents()
+        self.table.horizontalHeader().setStretchLastSection(True)
+        self.note.setText(f"{len(self.changed)} 个变化区可采用对比版。其余保留主版，组合后沿用各区实际生成参数。")
+
+    def select_changed(self):
+        for i in self.changed:
+            self.table.item(i-1,0).setCheckState(Qt.Checked)
+
+    def swap(self):
+        a,b=self.left.currentIndex(),self.right.currentIndex()
+        self.left.setCurrentIndex(b)
+        self.right.setCurrentIndex(a)
+
+    def show_pair(self):
+        a,b=self.left.currentData(),self.right.currentData()
+        if a==b:
+            self.note.setText("请选择不同版本。")
+            return
+        self.w.history.setCurrentIndex(self.w.history.findData(a))
+        self.w.compare.setCurrentIndex(self.w.compare.findData(b))
+        self.accept()
+
+    def combine(self):
+        try:
+            self.w.combine_versions(self.left.currentData(),self.right.currentData(),
+                [i for i in self.changed if self.table.item(i-1,0).checkState()==Qt.Checked])
+            self.accept()
+        except (ValueError,KeyError) as e:
+            self.note.setText(str(e))
+
+    def activate(self):
+        if not self.names.currentText():
+            self.note.setText("请先保存一个整图方案。")
+            return
+        try:
+            self.w.activate_plan(self.names.currentText(),self.left.currentData())
+            self.accept()
+        except (ValueError,KeyError) as e:
+            self.note.setText(str(e))
+
+    def save(self):
+        name,ok=QInputDialog.getText(self,"保存当前整图","方案名称")
+        if ok:
+            try:
+                self.w.save_plan(name)
+                self.names.addItem(name.strip())
+                self.names.setCurrentText(name.strip())
+                self.note.setText("已保存到当前项目。")
+            except ValueError as e:
+                self.note.setText(str(e))
+
+    def rename(self):
+        current=self.names.currentText()
+        if current:
+            name,ok=QInputDialog.getText(self,"重命名","方案名称",text=current)
+            name=name.strip()
+            if ok and name!=current:
+                if not name or len(name)>30 or self.names.findText(name)>=0:
+                    self.note.setText("名称为空、过长或已存在。")
+                    return
+                def action(p):
+                    bank=p.workspace["drawing_plans"]
+                    bank[name]=bank.pop(current)
+                self.w.change("重命名整图方案",action)
+                self.names.setItemText(self.names.currentIndex(),name)
+
+    def remove(self):
+        name=self.names.currentText()
+        if name and QMessageBox.question(self,"移除整图方案",f"移除「{name}」？历史铺装仍保留。")==QMessageBox.Yes:
+            self.w.change("移除整图方案",lambda p:p.workspace["drawing_plans"].pop(name))
+            self.names.removeItem(self.names.currentIndex())
 
 
 class RegionManager(QDialog):

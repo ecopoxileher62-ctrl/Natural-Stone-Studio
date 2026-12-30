@@ -1,0 +1,34 @@
+{
+  "endpoint": "Codex Desktop Windows",
+  "files": [
+    "HANDOFF.md",
+    "application/nss_app/ui/workbench.py",
+    "development/records/G4-CODEX/G4-73-PLANS/README.md",
+    "development/records/G4-CODEX/G4-73-PLANS/pair.png",
+    "development/records/G4-CODEX/G4-73-PLANS/plans.png",
+    "development/records/G4-CODEX/G4-73-PLANS/tests.log",
+    "development/records/G4-CODEX/G4-73-PLANS/two-out.dxf",
+    "development/records/G4-CODEX/G4-73-PLANS/two-report.json",
+    "development/records/G4-CODEX/G4-73-PLANS/two.dxf",
+    "development/records/G4-CODEX/G4-73-PLANS/ui.log",
+    "development/records/G4-CODEX/G4-73-PLANS/ui.py",
+    "development/updates/G4-Codex-20261230-Plans73.json"
+  ],
+  "timestamp": "2026-12-30T11:33:51.3272341+08:00",
+  "baseline": "21b2393e938172f58f11f9b721424b6af0977715",
+  "validation": [
+    "ui.py",
+    "tests.log"
+  ],
+  "related_issues": [
+    100,
+    85
+  ],
+  "branch": "codex/g4-visual-1224",
+  "author_name": "Codex",
+  "evidence": "development/records/G4-CODEX/G4-73-PLANS/README.md",
+  "pull_request": 103,
+  "summary": "整图方案保存切换、双版联动及分区组合、框选区域与批量锁定解锁。双区223板4孔DXF围合误差均0，应用回归75通过。",
+  "task": "G4-73",
+  "session_id": "G4-73-PLANS-20261230"
+}
