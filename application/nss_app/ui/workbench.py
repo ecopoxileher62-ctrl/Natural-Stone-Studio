@@ -81,6 +81,7 @@ class Canvas(QGraphicsView):
 
     navigated=Signal(object)
     box_selected=Signal(object)
+    toggle_board=Signal(object)
     box_start=None
     press_point = None
 
@@ -115,6 +116,10 @@ class Canvas(QGraphicsView):
             self.rubber.show()
             event.accept()
             return
+        if self.editing and event.button()==Qt.LeftButton and event.modifiers() & Qt.ShiftModifier:
+            self.pick_start=True
+            event.accept()
+            return
         if self.editing and event.button() == Qt.LeftButton:
             self.press_point = event.position().toPoint()
             event.accept()
@@ -124,6 +129,11 @@ class Canvas(QGraphicsView):
         super().mousePressEvent(event)
 
     def mouseReleaseEvent(self, event):
+        if getattr(self,"pick_start",False) and event.button()==Qt.LeftButton:
+            self.pick_start=False
+            self.toggle_board.emit(self.mapToScene(event.position().toPoint()))
+            event.accept()
+            return
         if self.box_start is not None and event.button()==Qt.LeftButton:
             from PySide6.QtCore import QRect
             box=QRect(self.box_start,event.position().toPoint()).normalized()
@@ -448,8 +458,15 @@ class Workbench(QMainWindow):
             view.navigated.connect(self.link_canvas)
         self.canvas.allow_box=True
         self.canvas.box_selected.connect(self.box_action)
+        self.canvas.toggle_board.connect(self.toggle_board)
+        self.picks=set()
+        self.markers=[]
+        self.multi=button("多选 0",self.pick_menu)
+        self.multi.setToolTip("Shift 点选增减石板，Ctrl 框选可追加。青色表示已选。")
+        self.multi.hide()
+        self.mutations.append(self.multi)
         self.canvas.setToolTip("滚轮缩放，双击适应窗口。Ctrl + 左键框选区域，编辑石板时框选多块板。")
-        row(area, self.result, self.plans,self.edit_board,self.rename,self.rollback,self.link_views)
+        row(area, self.result, self.plans,self.edit_board,self.multi,self.rename,self.rollback,self.link_views)
         self.status = QLabel()
         self.status.setTextFormat(Qt.PlainText)
         self.status.setTextInteractionFlags(Qt.TextSelectableByMouse)
@@ -555,8 +572,11 @@ class Workbench(QMainWindow):
     def edit_mode(self, enabled):
         self.edit_board.setText("完成编辑" if enabled else "编辑石板")
         self.canvas.editing = enabled
+        self.multi.setVisible(enabled)
+        if not enabled:
+            self.show_picks(set())
         self.canvas.setDragMode(QGraphicsView.NoDrag if enabled else QGraphicsView.ScrollHandDrag)
-        self.status.setText("Ctrl + 左键框选批量锁定或解锁，右键编辑单板，拖动调整弧线。金色边表示锁定。"
+        self.status.setText("Shift 点选，Ctrl 框选，点多选批量处理，右键编辑单板，拖动调整弧线。金色边表示锁定。"
                             if enabled else "左键平移或选区，Ctrl + 左键框选多个区域，双击适应窗口。")
 
     def board_menu(self, start, end):
@@ -1311,6 +1331,63 @@ class Workbench(QMainWindow):
         peer.setTransform(view.transform())
         peer.centerOn(view.mapToScene(view.viewport().rect().center()))
 
+    def toggle_board(self,pos):
+        if self.busy():
+            return
+        from shapely.geometry import Point, Polygon
+        point=Point(pos.x(),-pos.y())
+        for d in self.layouts:
+            for f in d["faces"]:
+                if Polygon(f["ring"]).covers(point):
+                    self.show_picks(self.picks^{(d["request"]["region"],f["number"])})
+                    return
+
+    def show_picks(self,picks):
+        scene=self.canvas.scene()
+        for marker in self.markers:
+            scene.removeItem(marker)
+        self.markers=[]
+        self.picks=set(picks)
+        self.multi.setText(f"多选 {len(picks)}")
+        if not picks:
+            return
+        pen=QPen(QColor("#00ddff"),3)
+        pen.setCosmetic(True)
+        for d in self.layouts:
+            for f in d["faces"]:
+                if (d["request"]["region"],f["number"]) in picks:
+                    path=QPainterPath()
+                    for j,(x,y) in enumerate(f["ring"]):
+                        (path.lineTo if j else path.moveTo)(x,-y)
+                    marker=scene.addPath(path,pen)
+                    marker.setZValue(21)
+                    self.markers.append(marker)
+
+    def pick_menu(self):
+        if self.busy() or not self.layouts:
+            return
+        menu=QMenu(self)
+        lock=menu.addAction("锁定已选")
+        unlock=menu.addAction("解锁已选")
+        protect=menu.addAction("锁定所选区内其余板（保留已有锁）")
+        for action in (lock,unlock,protect):
+            action.setEnabled(bool(self.picks))
+        inverse=menu.addAction("在已选区域反选")
+        inverse.setEnabled(bool(self.picks))
+        clear=menu.addAction("取消全部选择")
+        action=menu.exec(self.multi.mapToGlobal(self.multi.rect().bottomLeft()))
+        menu.deleteLater()
+        if not action:
+            return
+        ids={i for i,n in self.picks}
+        rest={(i,f["number"]) for d in self.layouts for i in [d["request"]["region"]]
+              if i in ids for f in d["faces"]}-self.picks
+        if action in (clear,inverse):
+            self.show_picks(rest if action==inverse else set())
+            return
+        targets=rest if action==protect else self.picks
+        self.batch_lock({i:[n for j,n in targets if j==i] for i in ids},action!=unlock)
+
     def box_action(self,rect):
         if self.busy():
             return
@@ -1334,8 +1411,11 @@ class Workbench(QMainWindow):
         menu=QMenu(self)
         lock=menu.addAction(f"锁定框内 {count} 块板")
         unlock=menu.addAction(f"解锁框内 {count} 块板")
+        add=menu.addAction("追加到多选")
         from PySide6.QtGui import QCursor
         action=menu.exec(QCursor.pos())
+        if action==add:
+            self.show_picks(self.picks|{(i,n) for i,nums in chosen.items() for n in nums})
         if action in (lock,unlock):
             self.batch_lock(chosen,action==lock)
         menu.deleteLater()
@@ -1624,7 +1704,12 @@ class Workbench(QMainWindow):
         key = self.history.currentData()
         self.layouts = json.loads(self.assets[key]) if key else []
         flags = [box.isChecked() for box in self.layers]
+        if getattr(self,"pick_key",None)!=key:
+            self.picks.clear()
+        self.pick_key=key
+        self.markers=[]
         self.canvas.draw(self.boundaries, self.layouts, flags)
+        self.show_picks(self.picks)
         other = self.compare.currentData()
         if other == key or not key:
             self.compare.blockSignals(True)
@@ -1886,7 +1971,7 @@ class RegionManager(QDialog):
         self.ids = tuple(range(1, len(workbench.boundaries)+1))
         self.missing = tuple(i for i in self.ids if i not in self.generated)
         current = workbench.region.currentIndex()
-        box.addWidget(QLabel(f"主版已生成 {len(self.generated)}/{len(self.ids)} 区    ·    双击定位区域    ·    参数来源为{workbench.region.currentText()}"))
+        box.addWidget(QLabel(f"主版已生成 {len(self.generated)}/{len(self.ids)} 区    ·    双击定位区域    ·    整套套用来源为{workbench.region.currentText()}"))
         row(box, button("全选", lambda: self.select(self.ids)),
             button("仅选未生成", lambda: self.select(self.missing)),
             button("清空选择", lambda: self.select(())))
@@ -1912,6 +1997,20 @@ class RegionManager(QDialog):
         self.table.cellDoubleClicked.connect(self.locate)
         box.addWidget(self.table)
         box.addWidget(QLabel("参数修改后需重新生成才生效。批量生成成功后保存为一个新版本，未选区沿用主版。"))
+        self.fields={}
+        for label,keys in [("意向",("style","custom_sha")),("荒料",("size",)),
+                           ("尺度",("stone_scale",)),("比例",("area_mix",)),
+                           ("分布",("placement",)),("保持",("fidelity",)),("接缝",planar.JOINT_KEYS)]:
+            self.fields[keys]=QCheckBox(label)
+        self.source=QComboBox()
+        self.source.addItem("共用",0)
+        for i in self.ids:
+            self.source.addItem(f"第 {i} 区",i)
+        self.source.setCurrentIndex(max(0,current))
+        self.source.setToolTip("只复制右侧勾选项，保留目标区域的其他参数。应用变化时将同时处理目标区已有的待生成修改。")
+        row(box,QLabel("复制自"),self.source,*self.fields.values(),
+            button("仅套用勾选项",self.partial_apply_only),
+            button("套用并更新变化区",lambda:self.partial_apply(True)))
         self.apply = button("勾选区套用当前参数", lambda: self.configure(False))
         self.reset = button("勾选区恢复共用", lambda: self.configure(True))
         self.update_selected = button("应用勾选区变化", lambda: self.submit(self.selected(), True))
@@ -2007,6 +2106,42 @@ class RegionManager(QDialog):
             self.summary.setText(f"方案无效。{exc}")
             return
         self.configure(False, config)
+
+    def partial_apply_only(self):
+        self.partial_apply(False)
+
+    def partial_apply(self,run):
+        ids=self.selected()
+        keys=[k for group,box in self.fields.items() if box.isChecked() for k in group]
+        if not ids or not keys:
+            self.summary.setText("请勾选目标区域和要复制的参数项。")
+            return
+        settings=deepcopy(self.w.settings())
+        try:
+            source=self.w.apply_config(settings.get(str(self.source.currentData()),settings["all"]))
+            changed=[]
+            for i in ids:
+                config=deepcopy(settings.get(str(i),settings["all"]))
+                for k in keys:
+                    config.pop(k,None)
+                    if k in source:
+                        config[k]=deepcopy(source[k])
+                settings[str(i)]=self.w.apply_config(config)
+                if planar.parameter_change(settings[str(i)],self.generated.get(i))!="未改":
+                    changed.append(i)
+            if run:
+                planar.guard_locks(self.w.layouts,changed)
+        except (ValueError,KeyError,TypeError) as exc:
+            self.summary.setText(str(exc))
+            return
+        if settings!=self.w.settings():
+            self.w.change("批量套用指定参数",lambda p:p.workspace.update(settings=settings))
+            self.w.sync()
+        self.refresh(ids)
+        if run and changed:
+            self.submit(changed,True)
+        else:
+            self.summary.setText(f"已套用 {len(ids)} 区，其中 {len(changed)} 区需要生成。")
 
     def configure(self, reset, config=None):
         settings = deepcopy(self.w.settings())

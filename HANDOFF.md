@@ -1,3 +1,5 @@
+2026-12-30T11:49:39.3472195+08:00 Codex · Codex Desktop Windows · G4-74-BATCH-20261230 · PR #103 #85 #100 codex/g4-visual-1224 · 区域管理支持从共用或指定区按项复制并更新变化区。Shift 多选、框选追加、反选、锁定及解锁。三区实算51板108缝围合误差0，仍有35处分缝偏差，未施工放行。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-74-BATCH/README.md)。
+
 2026-12-30T11:33:51.3272341+08:00 Codex · Codex Desktop Windows · G4-73-PLANS-20261230 · PR #103 #85 #100 codex/g4-visual-1224 · 整图方案保存切换、双版联动及分区组合、框选区域与批量锁定解锁。双区223板4孔DXF围合误差均0，应用回归75通过。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-73-PLANS/README.md)。
 
 2026-12-30T11:25:04.2807264+08:00 Codex · Codex Desktop Windows · G4-72-BATCH-20261230 · PR #103 #85 #100 codex/g4-visual-1224 · 优先整图功能。区域管理新增批量重排、锁定区筛选、失败保留与重试、整批撤销。下一步按用户大功能优先核对整图方案对比和交付操作。停止评分，P5取消，性能及G5暂停。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-72-BATCH/README.md)。

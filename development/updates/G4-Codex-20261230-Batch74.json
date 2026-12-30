@@ -1,0 +1,37 @@
+{
+  "task": "G4-74",
+  "summary": "区域管理支持从共用或指定区按项复制并更新变化区。Shift 多选、框选追加、反选、锁定及解锁。三区实算51板108缝围合误差0，仍有35处分缝偏差，未施工放行。",
+  "evidence": "development/records/G4-CODEX/G4-74-BATCH/README.md",
+  "author_name": "Codex",
+  "session_id": "G4-74-BATCH-20261230",
+  "endpoint": "Codex Desktop Windows",
+  "branch": "codex/g4-visual-1224",
+  "baseline": "23333a3de5384ff8e7f47b2900f70b4144792a14",
+  "timestamp": "2026-12-30T11:49:39.3472195+08:00",
+  "pull_request": 103,
+  "validation": [
+    "flow.py",
+    "tests.log"
+  ],
+  "files": [
+    "HANDOFF.md",
+    "application/nss_app/ui/workbench.py",
+    "development/records/G4-CODEX/G4-74-BATCH/README.md",
+    "development/records/G4-CODEX/G4-74-BATCH/batch.png",
+    "development/records/G4-CODEX/G4-74-BATCH/final.json",
+    "development/records/G4-CODEX/G4-74-BATCH/first.log",
+    "development/records/G4-CODEX/G4-74-BATCH/flow.log",
+    "development/records/G4-CODEX/G4-74-BATCH/flow.py",
+    "development/records/G4-CODEX/G4-74-BATCH/multi.png",
+    "development/records/G4-CODEX/G4-74-BATCH/original.json",
+    "development/records/G4-CODEX/G4-74-BATCH/out.dxf",
+    "development/records/G4-CODEX/G4-74-BATCH/report.json",
+    "development/records/G4-CODEX/G4-74-BATCH/tests.log",
+    "development/records/G4-CODEX/G4-74-BATCH/three.dxf",
+    "development/updates/G4-Codex-20261230-Batch74.json"
+  ],
+  "related_issues": [
+    100,
+    85
+  ]
+}
