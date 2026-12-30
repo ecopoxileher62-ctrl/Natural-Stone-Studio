@@ -1,3 +1,5 @@
+2026-12-30T12:02:25.2497858+08:00 Codex · Codex Desktop Windows · G4-75-TRIAL-20261230 · PR #103 #83 #85 #100 codex/g4-visual-1224 · [v0.3.7-trial](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/releases/download/v0.3.7-trial/Natural-Stone-Studio-v0.3.7-trial-win64.zip) 已发布，源提交 d9a92028e3ed58ea6e29aea98a1c9d3b15838ba2，233593952 字节，SHA-256 3cc48f5aeb2aba4fac36b902ad623c2cbc31f53b0ffc3e09821b0494a3534ca1，匿名下载一致。下一步在第二台 Windows 电脑复验迁移并跟进试用反馈。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-75-TRIAL/README.md)。
+
 2026-12-30T12:00:49.2006266+08:00 Codex · Codex Desktop Windows · G4-75-TRIAL-20261230 · PR #103 #83 #85 #100 codex/g4-visual-1224 · v0.3.7-trial 迁移校验修复，双目录三区四版恢复、启动和导出通过。待上传最终 ZIP 并下载复核。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-75-TRIAL/README.md)。
 
 2026-12-30T11:49:39.3472195+08:00 Codex · Codex Desktop Windows · G4-74-BATCH-20261230 · PR #103 #85 #100 codex/g4-visual-1224 · 区域管理支持从共用或指定区按项复制并更新变化区。Shift 多选、框选追加、反选、锁定及解锁。三区实算51板108缝围合误差0，仍有35处分缝偏差，未施工放行。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-74-BATCH/README.md)。
