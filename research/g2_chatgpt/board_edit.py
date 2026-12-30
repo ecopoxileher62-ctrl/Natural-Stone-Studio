@@ -27,7 +27,7 @@ def reshape(layout, number, mode, click, partners, locked, classify, good, rules
     old = {number}
     incident = [i for i,pair in enumerate(partners) if number in pair and len(pair)==2]
     manual = mode=="cut"
-    if not manual:
+    if not manual and mode!="combine":
         incident.sort(key=lambda i:LineString(seams[i]).distance(Point(click)))
     diagnostics = {}
     for d in layout.get("deviations",[]):
@@ -38,7 +38,7 @@ def reshape(layout, number, mode, click, partners, locked, classify, good, rules
         if len(matches)!=1:
             raise ValueError("无法定位原分缝记录，已保留原版。")
         diagnostics[id(matches[0])] = (matches[0],d)
-    if not manual and (not incident or partners[incident[0]] & locked):
+    if not manual and mode!="combine" and (not incident or partners[incident[0]] & locked):
         raise ValueError("所选边没有可编辑的邻板。")
     def replace(ring, line, fresh):
         path = ring[:-1]
@@ -50,7 +50,43 @@ def reshape(layout, number, mode, click, partners, locked, classify, good, rules
                     return seq+shifted[len(chain):]+[seq[0]]
         raise ValueError("共享边与原轮廓不一致。")
     neighbors = {}
-    if mode=="merge":
+    if mode=="combine":
+        old=set(click["selected"])
+        if len(old)<2 or old & locked:
+            raise ValueError("请至少选择两块相邻的未锁定板。")
+        merged=union_all([Polygon(by_name[n]["ring"]) for n in sorted(old)])
+        if merged.geom_type!="Polygon" or merged.interiors:
+            raise ValueError("所选板不连通或围住孔洞，无法合并。")
+        rings=[[list(q) for q in merged.exterior.coords]]
+        if not classify(rings[0]):
+            raise ValueError("组合轮廓超出板形、有效边或荒料限制。")
+        removed={i for i,pair in enumerate(partners) if len(pair)==2 and pair<=old}
+        if not removed:
+            raise ValueError("未找到可合并的共同分缝。")
+        # Remove interior seams together. Retain exterior widths and original
+        # adjacent faces. Join runs only when their original offsets agree.
+        widths=layout.get("joint_widths_mm",[0.]*len(seams))
+        active={i:pair-old for i,pair in enumerate(partners) if i not in removed and pair&old}
+        while True:
+            ends=defaultdict(list)
+            for i in active:
+                for q in (seams[i][0],seams[i][-1]):
+                    ends[tuple(q)].append(i)
+            join=next(((q,i,j) for q,ids in ends.items() if len(ids)==2
+                       for i,j in [ids] if active[i]==active[j]),None)
+            if join is None:
+                break
+            q,i,j=join
+            a,c=seams[i],seams[j]
+            joined=(a if tuple(a[-1])==q else a[::-1])[:-1]+(c if tuple(c[0])==q else c[::-1])
+            if widths[i]!=widths[j] or not good(joined):
+                raise ValueError("合并将改变外侧缝宽或产生不合格长缝，请调整选区。")
+            seams[i]=joined
+            removed.add(j)
+            del active[j]
+        seams[:]=[l for k,l in enumerate(seams) if k not in removed]
+        layout["joint_slots"]=[v for k,v in enumerate(slots) if k not in removed]
+    elif mode=="merge":
         idx = incident[0]
         old.update(partners[idx])
         merged = union_all([Polygon(by_name[n]["ring"]) for n in old])
@@ -421,10 +457,10 @@ def edit(source, number, mode, amount, click):
     scale = layout.get("scale")
     if not scale or not layout.get("grade_distribution", {}).get("passed"):
         raise ValueError("此区缺少合格的面积分级，暂不能改形。")
-    if mode not in ("size", "bend", "shape", "free", "regenerate", "mesh", "split", "merge", "cut", "node", "group") or not 0 < abs(amount) <= 50:
+    if mode not in ("size", "bend", "shape", "free", "regenerate", "mesh", "split", "merge", "cut", "node", "group", "rim", "seams", "control", "combine") or not 0 < abs(amount) <= 50:
         raise ValueError("调整量应在 ±50 mm 以内且不能为零。")
     locked = set(layout.get("locked_stones", []))
-    interactive = mode in ("cut","node","group")
+    interactive = mode in ("cut","node","group","control","seams","rim","combine")
     if interactive:
         selected=set(click["selected"])
         names={f["number"] for f in faces}
@@ -481,7 +517,7 @@ def edit(source, number, mode, amount, click):
 
     by_name = {f["number"]:f for f in faces}
     affected = set()
-    if mode in ("node","group"):
+    if mode in ("node","group","control","seams","rim"):
         from selection_geometry import apply_drag
         affected=apply_drag(layout, partners, pinned, good, mode, click)
     elif mode=="mesh":
@@ -535,7 +571,7 @@ def edit(source, number, mode, amount, click):
                     seams[i] = points
                     affected.update(pair)
                     break
-    elif mode in ("split","merge","cut"):
+    elif mode in ("split","merge","cut","combine"):
         affected = reshape(layout,number,mode,click,partners,locked,classify,good,rules)
     else:
         center = np.array(polygons[number].centroid.coords[0])

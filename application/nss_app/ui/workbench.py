@@ -1380,7 +1380,7 @@ class Workbench(QMainWindow):
         protect=menu.addAction("锁定所选区内其余板（保留已有锁）")
         for action in (lock,unlock,protect):
             action.setEnabled(bool(self.picks))
-        geometry=menu.addAction("拖动节点 / 画线拆分 / 批量变形…")
+        geometry=menu.addAction("轮廓 / 收口 / 批量调缝 / 节点及拆并…")
         geometry.setEnabled(bool(self.picks))
         repack=menu.addAction("仅重排已选石板…")
         repack.setEnabled(len(self.picks)>=2)
@@ -1421,7 +1421,7 @@ class Workbench(QMainWindow):
             return
         dialog=GeometryDialog(self,data,names)
         if dialog.exec()==QDialog.Accepted and dialog.candidate is not None:
-            self.commit_board(dialog.candidate,dialog.mode.currentText())
+            self.commit_board(dialog.candidate,"组合编辑" if len(dialog.steps)>1 else dialog.mode.currentText())
         dialog.deleteLater()
 
     def repack_picks(self):
@@ -2703,6 +2703,9 @@ class GeometryDialog(QDialog):
         self.mode.addItem("拖动共享节点","node")
         self.mode.addItem("画线拆分","cut")
         self.mode.addItem("批量移动选区内部节点","group")
+        for label,key in (("轮廓控制点","control"),("直边收口","rim"),("多缝联动","seams"),("合并选中板","combine")):
+            self.mode.addItem(label,key)
+        self.steps=[(data,self.names)]
         self.target=QComboBox()
         self.target.addItems(self.names)
         self.bow=QDoubleSpinBox()
@@ -2717,12 +2720,18 @@ class GeometryDialog(QDialog):
         self.note=QLabel()
         self.note.setWordWrap(True)
         self.confirm=button("确认并保存新版",self.accept)
-        self.reset_button=button("恢复原图",self.reset_view)
-        row(box,QLabel(f"已选 {len(names)} 块"),self.mode,QLabel("拆分目标"),self.target,self.bow,self.skew,
+        self.reset_button=button("重试本步",self.reset_view)
+        self.merge_btn=button("预览合并",lambda:self.submit([0,0],[1,1]))
+        self.stage=button("保留并继续编辑",self.advance)
+        self.back=button("退回上一步",self.previous_step)
+        self.save_steps=button("仅保存已保留步骤",self.finish_steps)
+        self.counter=QLabel()
+        row(box,self.counter,self.merge_btn,self.stage,self.back,self.save_steps)
+        row(box,self.mode,QLabel("拆分目标"),self.target,self.bow,self.skew,
             button("定位选区",self.focus),self.reset_button)
         box.addWidget(self.view,1)
         box.addWidget(self.note)
-        row(box,QLabel("滚轮缩放，按住 Alt 拖动平移。每次试改都从原版开始。"),
+        row(box,QLabel("滚轮缩放，按住 Alt 拖动平移。切换工具前请保留本步。取消将放弃全部步骤。"),
             button("取消",self.reject),self.confirm)
         if not self.nodes:
             self.mode.setCurrentIndex(1)
@@ -2733,6 +2742,40 @@ class GeometryDialog(QDialog):
         self.reset_view()
         QTimer.singleShot(0,self,self.focus)
 
+    def advance(self):
+        before={face["number"] for face in self.data["faces"]}
+        current={face["number"] for face in self.candidate["faces"]}
+        names=sorted(current-(before-set(self.names)))
+        self.steps.append((self.candidate,names))
+        self.load_step()
+
+    def finish_steps(self):
+        self.candidate=self.steps[-1][0]
+        self.accept()
+
+    def previous_step(self):
+        self.steps.pop()
+        self.load_step()
+
+    def load_step(self):
+        self.data,self.names=self.steps[-1]
+        self.members={f["number"]:f for f in self.data["faces"] if f["number"] in self.names}
+        self.target.blockSignals(True)
+        self.target.clear()
+        self.target.addItems(self.names)
+        self.target.blockSignals(False)
+        if len(self.names)==1:
+            self.mode.setCurrentIndex(1)
+        self.reset_view()
+        self.focus()
+
+    def step_controls(self):
+        self.counter.setText(f"选中 {len(self.names)} 块 · 已保留 {len(self.steps)-1} 步")
+        self.stage.setEnabled(self.candidate is not None)
+        self.back.setEnabled(len(self.steps)>1)
+        self.save_steps.setEnabled(len(self.steps)>1 and self.candidate is None)
+        self.merge_btn.setEnabled(self.mode.currentData()=="combine" and len(self.names)>1)
+
     def focus(self):
         self.view.fitInView(self.bounds,Qt.KeepAspectRatio)
         self.view.scale(.82,.82)
@@ -2741,7 +2784,12 @@ class GeometryDialog(QDialog):
         self.view.anchor=None
         self.candidate=None
         self.confirm.setEnabled(False)
-        cut=self.mode.currentData()=="cut"
+        from selection_geometry import vertices,handles
+        self.step_controls()
+        mode=self.mode.currentData()
+        self.nodes=(handles(self.data,self.names,mode) if mode in ("control","rim","seams")
+                    else {} if mode=="combine" else vertices(self.data,self.names))
+        cut=mode=="cut"
         self.target.setEnabled(cut)
         self.bow.setEnabled(cut)
         self.skew.setEnabled(cut and bool(self.bow.value()))
@@ -2768,6 +2816,14 @@ class GeometryDialog(QDialog):
             hint="拖动橙色节点，松手后校核。" if self.mode.currentData()=="node" else "拖动一个橙点，所有橙点同步移动，选区外保持原样。"
             if not self.nodes:
                 hint="没有可用节点。请选中三岔点全部邻板，避开原始偏差缝和边界。"
+        if mode=="combine":
+            hint="选中相连石板后点击预览合并。无法保持邻板或缝宽时将阻止合并。"
+        elif mode in ("control","rim","seams"):
+            hint={"control":"拖动橙点调整局部轮廓，保持两端不动。",
+                  "rim":"拖动橙点沿同一直边移动收口，保留原始边界。",
+                  "seams":"拖动任一橙点，联动选区中标出的全部分缝。"}[mode]
+            if not self.nodes:
+                hint+=" 当前无可用点，请选中分缝两侧石板。"
         self.note.setText(hint)
         self.overlay=self.stroke(QPainterPath(),"#e83954",3)
 
@@ -2778,6 +2834,7 @@ class GeometryDialog(QDialog):
 
     def begin(self,q):
         from math import dist
+        if self.mode.currentData()=="combine":return None
         if self.mode.currentData()!="cut":
             node=min(self.nodes,key=lambda p:dist(p,q),default=None)
             if node is None or dist(node,q)*self.view.transform().m11()>16:
@@ -2819,7 +2876,7 @@ class GeometryDialog(QDialog):
         self.job.ready.connect(self.validated)
         self.job.status.connect(self.note.setText)
         self.job.finished.connect(self.finished_check)
-        for control in (self.mode,self.target,self.bow,self.skew,self.reset_button,self.view):
+        for control in (self.mode,self.target,self.bow,self.skew,self.reset_button,self.view,self.stage,self.back,self.save_steps,self.merge_btn):
             control.setEnabled(False)
         self.job.start()
 
@@ -2838,6 +2895,7 @@ class GeometryDialog(QDialog):
         self.skew.setEnabled(self.bow.isEnabled() and bool(self.bow.value()))
         self.view.setEnabled(True)
         self.reset_button.setEnabled(True)
+        self.step_controls()
         if self.candidate is None:
             self.overlay.setPath(QPainterPath())
             return

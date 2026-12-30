@@ -63,3 +63,23 @@ def test_custom_curve_does_not_fall_back(sample):
     spec["click"]["bow_mm"] = 1000
     with pytest.raises(ValueError):
         planar.edit_stone(data,**spec)
+
+
+@pytest.mark.parametrize("label", ["rim","control","seams","merge3"])
+def test_shape_selection(label):
+    merge=label=="merge3"
+    source="G4-66-FIELD/field/A-1-1800-standard/1/layout.json" if merge else "G4-70-BLANK/bridge-43.json"
+    data=json.loads((BASE/source).read_bytes())
+    spec=json.loads((BASE/"G4-78-SHAPE"/("merges.json" if merge else "cases.json")).read_bytes())[label]
+    before=deepcopy(data)
+    result=planar.edit_stone(data,**spec)
+    assert data==before and result!=data
+    selected=spec["click"]["selected"]
+    assert all(face in result["faces"] for face in data["faces"] if face["number"] not in selected)
+    assert result.get("locked_stones")==data.get("locked_stones")
+    if merge:
+        assert len(result["faces"])==len(data["faces"])-2
+    else:
+        assert data["joint_widths_mm"]==result["joint_widths_mm"]
+        changed=sum(a!=b for a,b in zip(data["seams"],result["seams"],strict=True))
+        assert changed>=2 if label=="seams" else changed==1

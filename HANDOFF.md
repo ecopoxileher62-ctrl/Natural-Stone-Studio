@@ -1,3 +1,5 @@
+2026-12-31T02:40:35.5414106+08:00 Codex · Codex Desktop Windows · G4-78-SHAPE-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · 多选编辑新增轮廓控制点、直边收口、多缝联动、相邻板组合合并、多步拆分及回退。86 通过，五组 DXF 围合和覆盖误差均为零。不等宽缝合并仍有限制。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-78-SHAPE/README.md)。
+
 2026-12-30T22:22:58.5739464+08:00 Codex · Codex Desktop Windows · G4-77-EDIT-20261230 · PR #103 #85 #100 codex/g4-visual-1224 · P1 选板拖动共享节点、指定拆分切口和弓高、同区批量移动内部节点。预览确认/取消、未选与锁板保护、撤销重做、重开、DXF回读通过。下次先用复杂孔洞复核自定义拆分与批量变形，后续按实机反馈处理。v0.3.8未改包。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-77-EDIT/README.md)。
 
 2026-12-30T22:00:25.7838027+08:00 Codex · Codex Desktop Windows · G4-76-BE-20261230 · PR #103 #85 #100 codex/g4-visual-1224 · [v0.3.8-trial](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/releases/download/v0.3.8-trial/Natural-Stone-Studio-v0.3.8-trial-win64.zip) 源提交4b70d2ea2fea2d09a1ceba4411bdb18b428946ad，233602380字节，SHA-256 7308cd7a9377121758618d35cf551025a1dbea5f36a871345c71046307053c1b。匿名下载一致。原图B44/45、E44几何及面积过门，DXF回读通过，仍有分缝偏差。下一步对接实机反馈，继续自由节点和自定义拆分线，不做评分。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-76-BE/README.md)。
