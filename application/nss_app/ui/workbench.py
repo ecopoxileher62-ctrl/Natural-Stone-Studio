@@ -1388,6 +1388,11 @@ class Workbench(QMainWindow):
             action.setEnabled(bool(self.picks))
         geometry=menu.addAction("轮廓 / 收口 / 批量调缝 / 节点及拆并…")
         geometry.setEnabled(bool(self.picks))
+        pick_cut=menu.addAction("选中上次拆分涉及的全部板")
+        groups=[{(d["request"]["region"],n) for n in d.get("last_cut",{}).get("changed",[])}
+                for d in self.layouts]
+        matches=[group for group in groups if group & self.picks]
+        pick_cut.setEnabled(len(matches)==1)
         repack=menu.addAction("仅重排已选石板…")
         repack.setEnabled(len(self.picks)>=2)
         inverse=menu.addAction("在已选区域反选")
@@ -1400,6 +1405,10 @@ class Workbench(QMainWindow):
         ids={i for i,n in self.picks}
         rest={(i,f["number"]) for d in self.layouts for i in [d["request"]["region"]]
               if i in ids for f in d["faces"]}-self.picks
+        if action==pick_cut:
+            self.show_picks(matches[0])
+            self.status.setText("已选中拆分涉及的板。进入几何编辑，选择重合上次拆分后预览。")
+            return
         if action==geometry:
             self.edit_selection()
             return
@@ -2709,7 +2718,7 @@ class GeometryDialog(QDialog):
         self.mode.addItem("拖动共享节点","node")
         self.mode.addItem("画线拆分","cut")
         self.mode.addItem("批量移动选区内部节点","group")
-        for label,key in (("轮廓控制点","control"),("沿边收口","rim"),("多缝联动","seams"),("合并选中板","combine")):
+        for label,key in (("轮廓控制点","control"),("沿边收口","rim"),("多缝联动","seams"),("合并选中板","combine"),("重合上次拆分","rejoin")):
             self.mode.addItem(label,key)
         self.steps=[(data,self.names)]
         self.target=QComboBox()
@@ -2780,7 +2789,7 @@ class GeometryDialog(QDialog):
         self.stage.setEnabled(self.candidate is not None)
         self.back.setEnabled(len(self.steps)>1)
         self.save_steps.setEnabled(len(self.steps)>1 and self.candidate is None)
-        self.merge_btn.setEnabled(self.mode.currentData()=="combine" and len(self.names)>1)
+        self.merge_btn.setEnabled(self.mode.currentData() in ("combine","rejoin") and len(self.names)>1)
 
     def focus(self):
         self.view.fitInView(self.bounds,Qt.KeepAspectRatio)
@@ -2794,7 +2803,7 @@ class GeometryDialog(QDialog):
         self.step_controls()
         mode=self.mode.currentData()
         self.nodes=(handles(self.data,self.names,mode) if mode in ("control","rim","seams")
-                    else {} if mode=="combine" else vertices(self.data,self.names))
+                    else {} if mode in ("combine","rejoin") else vertices(self.data,self.names))
         cut=mode=="cut"
         self.target.setEnabled(cut)
         self.bow.setEnabled(cut)
@@ -2822,11 +2831,17 @@ class GeometryDialog(QDialog):
             hint="拖动橙色节点，松手后校核。" if self.mode.currentData()=="node" else "拖动一个橙点，所有橙点同步移动，选区外保持原样。"
             if not self.nodes:
                 hint="没有可用节点。请选中三岔点全部邻板，避开原始偏差缝和边界。"
-        if mode=="combine":
+        if mode=="rejoin":
+            needed=set(self.data.get("last_cut",{}).get("changed",[]))
+            missing=needed-set(self.names)
+            self.merge_btn.setEnabled(bool(needed) and not missing)
+            hint=("请补选 "+", ".join(sorted(missing)) if missing else
+                  "恢复上次拆分涉及的轮廓和原缝宽，重新校核后确认。" if needed else "当前版本没有可重合的拆分。")
+        elif mode=="combine":
             hint="选中相连石板后点击预览合并。无法保持邻板或缝宽时将阻止合并。"
         elif mode in ("control","rim","seams"):
             hint={"control":"拖动橙点调整局部轮廓，保持两端不动。",
-                  "rim":"沿边拖动橙点，曲线吸附原轮廓采样点，不跨越邻接收口。",
+                  "rim":"沿边拖动橙点，曲线沿原轮廓连续移动，不跨越邻接收口。",
                   "seams":"拖动任一橙点，联动选区中标出的全部分缝。"}[mode]
             if not self.nodes:
                 hint+=" 当前无可用点，请选中分缝两侧石板。"
@@ -2840,7 +2855,7 @@ class GeometryDialog(QDialog):
 
     def begin(self,q):
         from math import dist
-        if self.mode.currentData()=="combine":return None
+        if self.mode.currentData() in ("combine","rejoin"):return None
         if self.mode.currentData()!="cut":
             node=min(self.nodes,key=lambda p:dist(p,q),default=None)
             if node is None or dist(node,q)*self.view.transform().m11()>16:

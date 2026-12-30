@@ -117,13 +117,42 @@ def apply_drag(layout, partners, pinned, good, mode, click):
         info=handles_before
         if len(info)==4:
             target=tuple(mapping[tuple(click["start"])])
-            path=next(p for p in info[3] if target in p)
+            path,idx,_=project_contact(info[3],click["end"])
+            a,b=path[idx:idx+2]
+            if target not in (a,b):
+                for face in layout["faces"]:
+                    if face["number"] not in affected:
+                        continue
+                    ring=face["ring"]
+                    for j,(u,v) in enumerate(zip(ring,ring[1:])):
+                        if {tuple(u),tuple(v)}=={a,b}:
+                            ring.insert(j+1,list(target))
+                            break
+                path=path[:idx+1]+[target]
             transfer_wall(layout,affected,mapping,path[:path.index(target)+1])
             return affected
     for f in layout["faces"]:
         if f["number"] in affected:
             f["ring"]=[mapping.get(tuple(q),q) for q in f["ring"]]
     return affected
+
+
+def project_contact(paths,end):
+    point=Point(end)
+    def projections():
+        for path in paths:
+            for i,(a,b) in enumerate(zip(path,path[1:])):
+                edge=LineString([a,b])
+                q=edge.interpolate(edge.project(point)).coords[0]
+                if dist(q,a)<1e-8:
+                    q=a
+                elif dist(q,b)<1e-8:
+                    q=b
+                yield path,i,q
+    item=min(projections(),key=lambda record:dist(record[-1],end))
+    if item[-1]==item[0][-1]:
+        raise ValueError("收口不能跨越相邻节点或转角。")
+    return item
 
 
 def rim_path(walls, ends, start, first):
@@ -203,14 +232,12 @@ def handles(layout, selected, mode):
                 if ends[pt]!=1 or len(walls[pt])!=2:
                     continue
                 a,b=walls[pt]
-                # Project only onto a continuous straight run. A chord is
-                # never substituted for an arc or a corner of the input.
-                if a!=b and LineString([a,b]).distance(Point(pt))<1e-9:
-                    result[pt]=(i,a,b)
-                elif smooth(a,pt,b):
+                if smooth(a,pt,b):
                     paths=[rim_path(walls,ends,pt,v) for v in (a,b)]
                     if any(len(chain)>2 for chain in paths):
                         result[pt]=(i,a,b,paths)
+                    elif LineString([a,b]).distance(Point(pt))<1e-9:
+                        result[pt]=(i,a,b)
         else:
             samples=(.25,.5,.75) if mode=="control" else (.5,)
             for t in samples:
@@ -235,7 +262,7 @@ def bend_lines(layout, selected, mode, start, end):
         line=layout["seams"][i]
         if mode=="rim":
             if len(info)==4:
-                target=list(min((q for path in info[3] for q in path[:-1]),key=lambda q:dist(q,end)))
+                target=list(project_contact(info[3],end)[-1])
             else:
                 wall=LineString(info[1:])
                 t=wall.project(Point(end),normalized=True)

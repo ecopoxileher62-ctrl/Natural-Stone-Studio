@@ -17,6 +17,60 @@ def segment(a, b):
     return tuple(sorted((tuple(a), tuple(b))))
 
 
+def partition_widths(original,first,second,parts,reserved,request):
+    """Map signed width intervals onto both children at their original stations."""
+    from paving_controls import joint_widths
+    profile=LineString(original)
+    cut=profile.project(Point(first[-1]))
+    pool=joint_widths(request,min(1000000,max(20000,max(reserved)+1000)))
+    if not 0<cut<profile.length:
+        raise ValueError("切口不能位于组合缝端点。")
+    # Contacts retain the original samples or use a new validated curve.
+    # Width switches are inserted explicitly before validating that curve.
+    result=[[],[]]
+    pos=0
+    for n,k in parts:
+        sign=1 if n>0 else -1
+        pos+=abs(n)
+        station=profile.project(Point(original[pos]))
+        for side,(a,z,line) in enumerate(((0.,cut,first),(cut,profile.length,second))):
+            prev=profile.project(Point(original[pos-abs(n)]))
+            if station<=a+1e-8 or prev>=z-1e-8:
+                continue
+            key=k
+            if side and prev<cut-1e-8:
+                key=next((j for j,v in enumerate(pool) if v==pool[k] and j not in reserved),None)
+                if key is None:
+                    raise ValueError("无法保留组合缝原宽。")
+                reserved.add(key)
+            path=LineString(line)
+            end=path.interpolate(min(1.,(station-a)/(z-a)),normalized=True)
+            index=min(range(len(line)),key=lambda j:end.distance(Point(line[j])))
+            if end.distance(Point(line[index]))>1e-6:
+                raise ValueError("组合缝宽度切换点未保留。")
+            length=index-sum(abs(v) for v,_ in result[side])
+            if length<=0:
+                raise ValueError("切口过于接近缝宽切换点。")
+            result[side].append([sign*length,key])
+    return result
+
+
+def width_vertices(original,x,y,parts):
+    profile=LineString(original)
+    cut=profile.project(Point(x[-1]))
+    pos=0
+    for n,_ in parts[:-1]:
+        pos+=abs(n)
+        d=profile.project(Point(original[pos]))
+        if abs(d-cut)<1e-8:
+            continue
+        line,t=(x,d/cut) if d<cut else (y,(d-cut)/(profile.length-cut))
+        q=LineString(line).interpolate(t,normalized=True)
+        if min(q.distance(Point(v)) for v in line)>1e-6:
+            i=min(range(1,len(line)),key=lambda j:q.distance(LineString(line[j-1:j+1])))
+            line.insert(i,list(q.coords[0]))
+
+
 def reshape(layout, number, mode, click, partners, locked, classify, good, rules):
     """Change the shared graph, then rebind seam diagnostics by chain identity."""
     from planar_joint import profile_arcs
@@ -204,6 +258,9 @@ def reshape(layout, number, mode, click, partners, locked, classify, good, rules
                 for first,second in zip(profile_arcs([line[0],pt],rules,skews=(0.,)),
                                         profile_arcs([pt,line[-1]],rules,skews=(0.,))):
                     x,y = first["points"].tolist(),second["points"].tolist()
+                    parts=layout.get("joint_parts",{}).get(str(slots[i]))
+                    if parts:
+                        width_vertices(line,x,y,parts)
                     if not good(x) or not good(y):
                         continue
                     ring = replace(by_name[neighbor]["ring"],line,x[:-1]+y)
@@ -264,7 +321,15 @@ def reshape(layout, number, mode, click, partners, locked, classify, good, rules
                 seams.append(second)
                 slot=slots[idx]
                 if str(slot) in layout.get("joint_parts",{}):
-                    raise ValueError("切口位于组合缝，请另选落点。")
+                    profiles=layout["joint_parts"]
+                    left,right=partition_widths(layout["split_arcs"][-1],first,second,
+                                                profiles.pop(str(slot)),reserved,layout["request"])
+                    slots[idx]=left[0][1]
+                    extra.append(right[0][1])
+                    for group in (left,right):
+                        if len(group)>1 or group[0][0]<0:
+                            profiles[str(group[0][1])]=group
+                    continue
                 if layout["request"].get("joint_mode")=="variable":
                     from paving_controls import joint_widths
                     pool=joint_widths(layout["request"],min(1000000,max(20000,max(reserved)+1000)))
@@ -496,10 +561,10 @@ def edit(source, number, mode, amount, click):
     scale = layout.get("scale")
     if not scale or not layout.get("grade_distribution", {}).get("passed"):
         raise ValueError("此区缺少合格的面积分级，暂不能改形。")
-    if mode not in ("size", "bend", "shape", "free", "regenerate", "mesh", "split", "merge", "cut", "node", "group", "rim", "seams", "control", "combine") or not 0 < abs(amount) <= 50:
+    if mode not in ("size", "bend", "shape", "free", "regenerate", "mesh", "split", "merge", "cut", "node", "group", "rim", "seams", "control", "combine", "rejoin") or not 0 < abs(amount) <= 50:
         raise ValueError("调整量应在 ±50 mm 以内且不能为零。")
     locked = set(layout.get("locked_stones", []))
-    interactive = mode in ("cut","node","group","control","seams","rim","combine")
+    interactive = mode in ("cut","node","group","control","seams","rim","combine","rejoin")
     if interactive:
         selected=set(click["selected"])
         names={f["number"] for f in faces}
@@ -556,7 +621,39 @@ def edit(source, number, mode, amount, click):
 
     by_name = {f["number"]:f for f in faces}
     affected = set()
-    if mode in ("node","group","control","seams","rim"):
+    patch=layout.pop("last_cut",None)
+    if mode=="rejoin":
+        if not patch or not layout.get("manual_edits") or layout["manual_edits"][-1]["mode"]!="cut":
+            raise ValueError("请在拆分后的版本中选择原切口及涉及的邻板。")
+        changed=set(patch["changed"])
+        if not changed<=selected:
+            raise ValueError("请补选拆分涉及的板 "+", ".join(sorted(changed-selected)))
+        original=patch["faces"]
+        affected=changed|{f["number"] for f in original}
+        if affected & locked or len(changed)!=len(original)+1:
+            raise ValueError("原板与保留板冲突。")
+        count=patch["count"]
+        if len(seams)-count not in (1,2,3) or any(not pair<=changed for pair in partners[count:]):
+            raise ValueError("切口拓扑已发生变化。")
+        del seams[count:]
+        for i,line in patch["lines"]:
+            if not partners[i]<=changed or not good(line):
+                raise ValueError("原分缝未通过复核。")
+            seams[i]=line
+        faces[:]=[f for f in faces if f["number"] not in changed]+original
+        for field in ("joint_slots","joint_parts","joint_runs","deviations"):
+            layout.pop(field,None)
+            if field in patch:
+                layout[field]=patch[field]
+        links=defaultdict(set)
+        for face in faces:
+            for a,b in zip(face["ring"],face["ring"][1:]):
+                links[segment(a,b)].add(face["number"])
+        for line in seams:
+            pair=links[segment(*line[:2])]
+            if len(pair)!=2 or any(links[segment(a,b)]!=pair for a,b in zip(line,line[1:])):
+                raise ValueError("重合后的分缝归属不一致。")
+    elif mode in ("node","group","control","seams","rim"):
         from selection_geometry import apply_drag
         affected=apply_drag(layout, partners, pinned, good, mode, click)
     elif mode=="mesh":
@@ -715,6 +812,13 @@ def edit(source, number, mode, amount, click):
         new = final.get(old["number"])
         if old["number"] in locked and new!=old:
             raise ValueError("修改影响锁定板，已保留原版。")
+    if mode=="cut":
+        # Persist only the affected rings and replaced arcs, never a nested layout.
+        patch={k:deepcopy(source[k]) for k in ("joint_slots","joint_parts","joint_runs","deviations") if k in source}
+        patch.update(count=len(source["seams"]),changed=sorted(affected & final.keys()),
+                     faces=[f for f in source["faces"] if f["number"] in affected],
+                     lines=[[i,line] for i,line in enumerate(source["seams"]) if line!=seams[i]])
+        layout["last_cut"]=deepcopy(patch)
     layout["production_released"] = False
     layout.setdefault("manual_edits",[]).append(dict(number=number,mode=mode,mm=amount if mode in ("free","size","shape","bend") else None,affected=sorted(affected)))
     if interactive:

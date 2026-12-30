@@ -121,3 +121,38 @@ def test_cut_width_inheritance():
         widths=dict(zip(data["joint_slots"],data["joint_widths_mm"],strict=True))
         assert all(len({widths[k] for k in run})==1 for run in data["joint_runs"])
     assert len(data["joint_runs"])==2
+
+
+def test_compound_cut_roundtrip():
+    root=BASE/"G4-80-COMPOUND"
+    sample=json.loads((root/"fixture.json").read_bytes())
+    op=json.loads((BASE/"G4-78-SHAPE/cuts.json").read_bytes())[0]
+    split=planar.edit_stone(sample,**op)
+    from paving_controls import joint_segments
+    groups=list(joint_segments(split))
+    before=list(joint_segments(sample))[227]
+    assert [v for _,v in groups[227]]==[v for _,v in before]
+    assert groups[-2][0][1]==before[-1][1]
+    spec=json.loads((root/"join.json").read_bytes())
+    restored=planar.edit_stone(split,**spec)
+    for key in ("seams","joint_parts","joint_widths_mm","locked_stones"):
+        assert restored[key]==sample[key]
+    assert {f["number"]:f["ring"] for f in sample["faces"]}=={f["number"]:f["ring"] for f in restored["faces"]}
+    protected=spec["click"]["selected"][-1]
+    frozen=deepcopy(split)
+    frozen["locked_stones"].append(protected)
+    with pytest.raises(ValueError,match="锁定"):
+        planar.edit_stone(frozen,**spec)
+    spec["click"]["selected"].remove(protected)
+    with pytest.raises(ValueError,match="补选"):
+        planar.edit_stone(split,**spec)
+
+
+def test_rim_drag_between_samples():
+    data=json.loads((BASE/"G4-30-CURVES/final/concave_hole/1/layout.json").read_bytes())
+    spec=json.loads((BASE/"G4-80-COMPOUND/curve-case.json").read_bytes())
+    out=planar.edit_stone(data,**spec)
+    q=spec["click"]["end"]
+    assert all(q not in f["ring"] for f in data["faces"])
+    assert sum(q in f["ring"] for f in out["faces"])==2
+    assert out["wall_spans"]==data["wall_spans"]
