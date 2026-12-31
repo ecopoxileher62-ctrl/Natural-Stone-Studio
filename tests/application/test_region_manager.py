@@ -41,6 +41,28 @@ class Regions(unittest.TestCase):
         self.assertEqual(w.region.currentIndex(), 2)
         self.assertEqual(w.sizes[0].value(), 1900)
 
+    def test_preflight_preserves_invalid_selection(self):
+        w=self.w
+        settings=w.settings()
+        settings["2"]=dict(settings["all"],size=[0,1200])
+        failures={}
+        previous=[{"request":{"region":i}} for i in (1,2)]
+        result=planar.generate(w.raw,settings,w.path.parent/"run",43,lambda _:None,
+                               region_id=2,previous=previous,failures=failures)
+        self.assertEqual(result,previous)
+        self.assertIn("荒料",failures[2])
+        self.assertFalse((w.path.parent/"run/2").exists())
+        with self.assertRaisesRegex(ValueError,"区域 2"):
+            planar.generate(w.raw,settings,w.path.parent/"run",43,lambda _:None,region_id=2)
+
+    def test_irregular_preflight(self):
+        root=REPO_ROOT/"development/records/G4-CODEX/G4-84-REGIONS"
+        for name,feature in (("concave","凹形"),("strip","狭长"),("holes","2孔")):
+            region,=planar.inspect((root/(name+".dxf")).read_bytes())
+            check=planar.region_preflight(region,dict(style="A",size=[1200,900]))
+            self.assertIn(feature,check["features"])
+            self.assertGreater(check["area_mm2"],0)
+
     def test_batch_validation_cancel(self):
         w = self.w
         args = (w.raw, w.settings(), w.path.parent, 43, lambda msg: None)

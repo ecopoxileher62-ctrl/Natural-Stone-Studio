@@ -318,7 +318,37 @@ def edit_stone(layout, number, mode, amount, click, *, cancelled=None):
             raise RuntimeError("局部修改未完成，原版保留。" + error_output.decode("utf8","replace")[-140:])
         return json.loads((folder/"result.json").read_bytes())
 
-def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, region_id=0, previous=(), images=None, region_ids=None, changed_only=False):
+def region_preflight(region, config, images=None):
+    """Validate a single request without healing, clipping or mutating the CAD."""
+    import math
+    size=config.get("size",())
+    if not isinstance(size,(list,tuple)) or len(size)!=2 or not all(type(v) in (int,float) and math.isfinite(v) and v>0 for v in size):
+        raise ValueError("请填写有效的荒料长宽（毫米）。")
+    if config.get("style") not in tuple("ABCDE"):
+        raise ValueError("请重新选择意向图或标定风格。")
+    options=design_controls(config)
+    digest=options.get("custom_sha")
+    if digest and digest not in (images or {}):
+        raise ValueError("缺少自定义意向图，请重新导入。")
+    area=region["outer_area_mm2"]-region["hole_area_mm2"]
+    domain=_region_domain(region)
+    if (not math.isfinite(area) or area<=0 or not domain.is_valid or
+            len(domain.interiors)!=len(region["paths"])-1):
+        raise ValueError("请检查外轮廓、孔洞的相交、内外关系及净面积。")
+    box=list(domain.minimum_rotated_rectangle.exterior.coords)
+    width,length=sorted(math.dist(box[i],box[i+1]) for i in (0,1))
+    kinds=[]
+    if domain.interiors:
+        kinds.append(f"{len(domain.interiors)}孔")
+    shell=Polygon(domain.exterior)
+    if shell.convex_hull.area-shell.area>1e-5:
+        kinds.append("凹形")
+    if length>=4*width:
+        kinds.append("狭长")
+    return dict(features=kinds,span_mm=width,area_mm2=area)
+
+
+def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, region_id=0, previous=(), images=None, region_ids=None, changed_only=False, failures=None):
     started = time.monotonic()
     engine = engine_path()
     from multi_outer_source import build_region_native_view
@@ -338,10 +368,42 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, 
         with callbacks:
             progress(message)
 
+    checks={}
+    def prepare(ids):
+        for i in ids:
+            if abort():
+                raise InterruptedError("已取消生成。")
+            config=settings.get(str(i),settings["all"])
+            try:
+                if changed_only and parameter_change(config,prior.get(i))=="未改":
+                    continue
+                checks[i]=region_preflight(regions[i-1],config,images)
+            except ValueError as exc:
+                if failures is None:
+                    raise ValueError(f"区域 {i} 预检失败。{exc}") from exc
+                failures[i]=f"预检失败。{exc}"
+                notify(f"第 {i} 区预检失败，保留原版。{exc}")
+
+    def checked(index,region):
+        if index not in checks:
+            return prior.get(index)
+        try:
+            return compute(index,region)
+        except (ValueError,TimeoutError,OSError) as exc:
+            if failures is None or isinstance(exc,InterruptedError):
+                raise
+            with callbacks:
+                failures[index]=str(exc)
+            notify(f"第 {index} 区未完成，保留原版并继续其余区域。")
+            return prior.get(index)
+
+    prior={row["request"]["region"]:row for row in previous}
     def compute(index, region):
         if abort():
             raise InterruptedError("已取消生成，原有版本保留。")
-        notify(f"正在生成区域 {index} / {len(regions)}")
+        config=settings.get(str(index),settings["all"])
+        check=checks[index]
+        notify(f"正在生成区域 {index} / {len(regions)} · "+ " ".join(check["features"]))
         folder = output / str(index)
         try:
             folder.mkdir(parents=True)
@@ -358,6 +420,9 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, 
         # asks for it, so an old project cannot silently fall back to a
         # layout that is no longer the accepted one.
         request["layout"] = "reference"
+        if check["features"]:
+            request["boundary_features"]=check["features"]
+        (folder/"preflight.json").write_text(json.dumps(check),encoding="utf8")
         if len(region["paths"]) <= 2:
             from arc_sites import boundary_capacity
             minimum = boundary_capacity(region["paths"], 0)
@@ -453,10 +518,13 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, 
             raise ValueError("历史版本区域编号无效")
         guard_locks(previous,[i for i in selected if not changed_only or parameter_change(
             settings.get(str(i),settings["all"]),by_id.get(i))!="未改"])
+        prepare(selected)
         modified = False
         for step, index in enumerate(selected, 1):
             if abort():
                 raise InterruptedError("已取消，原版保留。")
+            if index not in checks:
+                continue
             if len(selected)>1:
                 notify(f"批量生成 {step}/{len(selected)} · 区域 {index}")
             if changed_only:
@@ -469,26 +537,33 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, 
                     try:
                         by_id[index] = reapply_joints(by_id[index], config)
                     except ValueError as exc:
+                        if failures is not None:
+                            failures[index]=f"调缝失败。{exc}"
+                            continue
                         raise ValueError(f"区域 {index} 调缝失败。{exc}") from exc
                     modified = True
                     continue
-            by_id[index] = compute(index, regions[index-1])
+            result=checked(index,regions[index-1])
+            if failures is not None and index in failures:
+                continue
+            by_id[index]=result
             modified = True
-        if not modified:
+        if not modified and not failures:
             raise ValueError("勾选区域参数未改变，已保留原版。")
         if abort():
             raise InterruptedError("已取消，原版保留。")
         return [by_id[k] for k in sorted(by_id)]
 
     guard_locks(previous, range(1,len(regions)+1))
+    prepare(range(1,len(regions)+1))
     # Large jobs already use a process pool per region. Only overlap small,
     # independent requests, each with its own subprocess and output directory.
     if (len(regions)<2 or (os.cpu_count() or 1)<4 or
             any(r["outer_area_mm2"]>12_000_000 for r in regions)):
-        return [compute(i,r) for i,r in enumerate(regions,1)]
+        return [data for i,r in enumerate(regions,1) if (data:=checked(i,r)) is not None]
     layouts = [None]*len(regions)
     with ThreadPoolExecutor(max_workers=2) as workers:
-        jobs = {workers.submit(compute,i+1,r): i for i,r in enumerate(regions)}
+        jobs = {workers.submit(checked,i+1,r): i for i,r in enumerate(regions)}
         try:
             for job in as_completed(jobs):
                 layouts[jobs[job]] = job.result()
@@ -497,7 +572,7 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, 
             for job in jobs:
                 job.cancel()
             raise
-    return layouts
+    return [item for item in layouts if item is not None]
 
 
 def _has_curves(entities):

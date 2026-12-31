@@ -1,3 +1,5 @@
+2026-12-31T14:26:46.6415940+08:00 Codex · Codex Desktop Windows · G4-84-REGIONS-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · P1 复杂单区复核、区域预检、失败定位及单区重试。15 组小样均有 DXF，13 组面积达标，双孔 B 小及 E 标准仍需处理。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-84-REGIONS/README.md)。
+
 2026-12-31T11:45:58.7615569+08:00 Codex · Codex Desktop Windows · G4-83-TRIAL-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · v0.3.9-trial 已发布，标签 c828c6b，匿名下载 SHA-256 一致。待普通用户实机反馈。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-83-TRIAL/README.md)。
 
 2026-12-31T11:18:15.4801061+08:00 Codex · Codex Desktop Windows · G4-83-TRIAL-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · v0.3.9-trial 构建及非管理员迁移验证通过，修正方案计数。待发布核验。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-83-TRIAL/README.md)。

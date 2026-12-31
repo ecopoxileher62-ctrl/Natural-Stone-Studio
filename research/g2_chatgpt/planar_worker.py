@@ -127,7 +127,7 @@ def generate(folder):
         out.mkdir()
         recovery = candidate != request["seed"]
         if scale and request.get("multi_region") and "custom_profile" not in scale:
-            scale["balance_nodes"] = bool(recovery or scale.get("stock_based_count"))
+            scale["balance_nodes"] = bool(scale.get("balance_nodes") or recovery or scale.get("stock_based_count"))
         phase(folder, f"重试种子{candidate}" if recovery else "生成")
         try:
             ok = run(folder / "source.dxf", style, candidate, plan["piece_count"],
@@ -199,7 +199,7 @@ def generate(folder):
     # Never publish a failed refit or replace an already compliant layout.
     custom_refit = (scale and "custom_profile" in scale and scale["piece_count"] <= 40
                     and not scale.get("whole_board_targets"))
-    region_refit = (scale and request.get("multi_region") and "custom_profile" not in scale
+    region_refit = (scale and (request.get("multi_region") or request.get("boundary_features")) and "custom_profile" not in scale
                     and request.get("layout") == "reference")
     if ((custom_refit or region_refit)
             and json.loads((out/"report.json").read_bytes()).get("grade_distribution",{}).get("passed") is False):
@@ -215,7 +215,7 @@ def generate(folder):
             refit["layout_feedback"] = baseline["area_share_delta"]
             if not scale.get("taper"):
                 refit["balance_nodes"] = True
-                refit["balance_contacts"] = bool(scale.get("shape_refit"))
+                refit["balance_contacts"] = bool(scale.get("balance_contacts") or scale.get("shape_refit"))
         if region_refit and scale.get("taper"):
             # The fixed end board cannot absorb any grade correction.
             # Compensate the free boards only, leaving validation unchanged.

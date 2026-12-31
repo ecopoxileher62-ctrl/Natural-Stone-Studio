@@ -25,10 +25,11 @@ class Job(QThread):
         super().__init__()
         self.args = args
         self.options = options
+        self.failures = {}
 
     def run(self):
         try:
-            layouts = planar.generate(*self.args, self.status.emit, self.isInterruptionRequested, **self.options)
+            layouts = planar.generate(*self.args, self.status.emit, self.isInterruptionRequested, failures=self.failures, **self.options)
             self.ready.emit(layouts)
         except Exception as exc:
             self.status.emit(f"{exc} 本次生成未提交，可在区域管理中恢复选择。")
@@ -757,6 +758,9 @@ class Workbench(QMainWindow):
             if base in ws.get("version_scopes",{}):
                 ws["version_scopes"][key] = deepcopy(ws["version_scopes"][base])
             ws.update(active_version=key, compare_version=None, pending_batch=None)
+            issues=ws.get("generation_errors",{}).get(base)
+            if issues:
+                self.save_issues(ws,key,issues)
         view = self.canvas.transform()
         center = self.canvas.mapToScene(self.canvas.viewport().rect().center())
         region = self.region.currentIndex()
@@ -922,7 +926,7 @@ class Workbench(QMainWindow):
                         keep[key] = self.assets[key]
                 self.reset(new_project, keep, None)
             self.attach("cad", path.name, raw, lambda ws, key: ws.update(
-                cad=key, cad_layers=layers, cad_excluded=sorted(excluded), confirmed_mm=True, pending_batch=None, drawing_plans={}, versions=[], version_names={}, version_scopes={}, active_version=None, compare_version=None, settings={"all": config}))
+                cad=key, cad_layers=layers, cad_excluded=sorted(excluded), confirmed_mm=True, pending_batch=None, generation_errors={}, drawing_plans={}, versions=[], version_names={}, version_scopes={}, active_version=None, compare_version=None, settings={"all": config}))
             note = "已新建项目，原项目可从「最近与恢复」打开。 " if current else ""
             self.status.setText(note + f"{path.name}   ·   按毫米导入，原始边界已锁定")
         except Exception as exc:
@@ -1755,14 +1759,8 @@ class Workbench(QMainWindow):
             return
         ids = selected or ([index] if index else range(1,len(self.boundaries)+1))
         active = [settings.get(str(i), settings["all"]) for i in ids]
-        if not self.raw or any(min(c["size"]) <= 0 for c in active):
+        if not self.raw:
             self.status.setText("请导入边界并填写荒料最大长度和宽度。")
-            return
-        try:
-            for config in active:
-                planar.design_controls(config)
-        except ValueError as exc:
-            self.status.setText(str(exc))
             return
         try:
             planar.guard_locks(self.layouts,[i for i,c in zip(ids,active) if not changed_only or any(
@@ -1777,8 +1775,11 @@ class Workbench(QMainWindow):
                    for i, c in zip(ids, active)):
                 self.status.setText("勾选区参数与主版相同，无需重新生成。")
                 return
-        # Persist the selection before launching the worker. A failed or
-        # interrupted batch never publishes partial geometry.
+        # A cancellation discards the entire run. Individual rejected regions
+        # retain their previous layout and remain visible for a targeted retry.
+        self.run_ids=set(ids)
+        self.run_base=self.history.currentData()
+        self.run_before=self.generation_failures()
         self.project.workspace["pending_batch"] = dict(
             base=self.history.currentData(), ids=list(ids), changed_only=changed_only)
         if not self.persist():
@@ -1792,7 +1793,7 @@ class Workbench(QMainWindow):
                   for a in self.project.source_assets.values() if a.kind=="reference"}
         self.job = Job(self.raw, settings, out, seed, region_id=index, previous=self.layouts, images=images, region_ids=selected, changed_only=changed_only)
         self.job.status.connect(self.status.setText)
-        self.job.ready.connect(self.accept_layout)
+        self.job.ready.connect(self.finish_generation)
         self.job.finished.connect(self.job_finished)
         for widget in self.mutations:
             widget.setEnabled(False)
@@ -1817,7 +1818,42 @@ class Workbench(QMainWindow):
         ws.setdefault("version_scopes", {})[key] = dict(
             common=deepcopy(settings["all"]), independent=sorted(set(settings)-{"all"}))
 
-    def accept_layout(self, layouts):
+    def generation_failures(self):
+        key=self.history.currentData() or "empty"
+        return self.project.workspace.get("generation_errors",{}).get(key,{})
+
+    def finish_generation(self,layouts):
+        if self.cancelled:
+            return
+        failed=self.job.failures
+        errors={k:v for k,v in self.run_before.items() if int(k) not in self.run_ids}
+        errors.update({str(i):msg for i,msg in failed.items()})
+        if layouts!=self.layouts:
+            self.accept_layout(layouts,errors)
+        else:
+            self.save_issues(self.project.workspace,self.run_base,errors)
+        if not self.persist():
+            return
+        if failed:
+            i=min(failed)
+            self.region.setCurrentIndex(i)
+            for view in (self.canvas,self.other):
+                if i<=len(view.regions):
+                    view.fitInView(view.regions[i-1].boundingRect(),Qt.KeepAspectRatio)
+                    view.scale(.85,.85)
+            self.status.setText(f"未完成 {len(errors)} 区，已定位第 {i} 区。{failed[i]} 区域管理可单独重试。")
+
+    @staticmethod
+    def save_issues(ws,key,errors):
+        records=ws.setdefault("generation_errors",{})
+        if errors:
+            records[key or "empty"]=dict(errors)
+            ws["pending_batch"]=dict(base=key,ids=sorted(map(int,errors)),errors=errors,changed_only=False)
+        else:
+            records.pop(key or "empty",None)
+            ws["pending_batch"]=None
+
+    def accept_layout(self, layouts, errors=None):
         if self.busy() and self.cancelled:
             return
 
@@ -1826,6 +1862,8 @@ class Workbench(QMainWindow):
             if self.busy():
                 self.record_scope(ws, key, self.settings())
             ws.update(active_version=key, compare_version=None, pending_batch=None)
+            if errors:
+                self.save_issues(ws,key,errors)
             ws["next_seed"] = (self.run_seed if self.busy() else layouts[0]["request"]["seed"]) + 1
 
         self.attach("layout", "铺装版本", json.dumps(layouts).encode(), commit)
@@ -1959,12 +1997,24 @@ class Workbench(QMainWindow):
         if count and not complete:
             summary = f"已生成 {len(self.layouts)}/{len(self.boundaries)} 区 · 补齐后可导出全图 · " + summary
         self.result.setText(summary if count else "CAD 工作区")
+        failures=self.generation_failures()
+        grade_issues=[str(d["request"]["region"]) for d in self.layouts if d.get("grade_distribution",{}).get("passed") is False]
+        if grade_issues:
+            self.result.setText(self.result.text()+" · 面积比例待核 "+ "、".join(grade_issues))
+        self.manage.setText(f"待重试 {len(failures)} 区" if failures else "区域管理")
+        self.manage.setToolTip("\n".join(f"第 {k} 区 · {v}" for k,v in failures.items()))
 
     def export_file(self):
         errors = sum(len(item.get("deviations") or []) for item in self.layouts)
         pending = self.pending_count()
-        if errors or pending:
+        rejected=self.generation_failures()
+        grade_issues=[str(d["request"]["region"]) for d in self.layouts if d.get("grade_distribution",{}).get("passed") is False]
+        if errors or pending or rejected or grade_issues:
             text = f"{pending} 区参数尚未生成，本次只导出画布主版。\n" if pending else ""
+            if grade_issues:
+                text+="第 "+"、".join(grade_issues)+" 区大小板面积比例未达标。\n"
+            if rejected:
+                text+="第 "+ "、".join(rejected)+" 区上次生成失败，只能导出保留的旧铺装。\n"
             if errors:
                 text += f"当前版本有 {errors} 处未解析共享缝（分缝偏差）。\n"
             answer = QMessageBox.question(
@@ -2188,7 +2238,7 @@ class RegionManager(QDialog):
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.cellDoubleClicked.connect(self.locate)
         box.addWidget(self.table)
-        box.addWidget(QLabel("参数修改后需重新生成才生效。批量生成成功后保存为一个新版本，未选区沿用主版。"))
+        box.addWidget(QLabel("参数修改后需重新生成才生效。成功区保存为一个新版本，失败区和未选区保留原版。"))
         self.fields={}
         for label,keys in [("意向",("style","custom_sha")),("荒料",("size",)),
                            ("尺度",("stone_scale",)),("比例",("area_mix",)),
@@ -2217,11 +2267,32 @@ class RegionManager(QDialog):
         self.locked_ids=tuple(i for i,d in self.generated.items() if d.get("locked_stones"))
         locked_only=button("只选有锁定板的区",lambda:self.select(self.locked_ids))
         locked_only.setEnabled(bool(self.locked_ids))
-        row(box,locked_only,self.repack,self.retry_info)
+        self.precheck=button("预检勾选区",self.check_selected)
+        row(box,locked_only,self.precheck,self.repack,self.retry_info)
         self.table.itemChanged.connect(self.update_actions)
         pending = workbench.project.workspace.get("pending_batch") or {}
         retry = pending.get("ids") if pending.get("base") == workbench.history.currentData() else None
-        self.refresh(retry or ((current,) if current else self.missing or self.ids))
+        failures={k:v for k,v in workbench.generation_failures().items() if k in {str(i) for i in self.ids}}
+        self.refresh(retry or tuple(map(int,failures)) or ((current,) if current else self.missing or self.ids))
+        if failures and not pending.get("repack"):
+            self.retry_region=QComboBox()
+            for k in sorted(failures,key=int):
+                self.retry_region.addItem(f"第 {k} 区",int(k))
+                cell=self.table.item(int(k)-1,self.table.columnCount()-1)
+                cell.setText("待重试")
+                cell.setToolTip(failures[k])
+            self.reason=QLabel()
+            self.reason.setWordWrap(True)
+            def reason():
+                self.reason.setText(failures[str(self.retry_region.currentData())])
+                self.table.selectRow(self.retry_region.currentData()-1)
+            self.retry_region.currentIndexChanged.connect(reason)
+            reason()
+            row(box,self.retry_region,button("定位失败区",lambda:self.locate(self.retry_region.currentData()-1,0)),
+                button("只重试此区",self.retry_one),
+                button("仅勾选失败区",lambda:self.select(tuple(map(int,failures)))))
+            box.addWidget(self.reason)
+            return
         if retry:
             if pending.get("repack"):
                 for i in retry:
@@ -2233,6 +2304,34 @@ class RegionManager(QDialog):
                 return
             mode = "应用勾选区变化" if pending.get("changed_only") else "生成勾选区"
             self.summary.setText(f"上次未完成，已恢复选择。检查参数后点击「{mode}」。")
+
+    def retry_one(self):
+        i=self.retry_region.currentData()
+        errors=self.w.generation_failures()
+        self.submit([i],errors.get(str(i),"").startswith("调缝失败"))
+
+    def check_selected(self):
+        settings=self.w.settings()
+        images={sha256(self.w.assets[a.asset_id]).hexdigest():self.w.assets[a.asset_id]
+                for a in self.w.project.source_assets.values() if a.kind=="reference"}
+        blocked=[]
+        for i in self.selected():
+            config=settings.get(str(i),settings["all"])
+            item=self.table.item(i-1,0)
+            try:
+                info=planar.region_preflight(self.w.boundaries[i-1],config,images)
+                if i in self.locked_ids:
+                    raise ValueError("有锁定板，请用保留锁定板重排。")
+                features="、".join(info["features"]) or "常规"
+                item.setText(f"第 {i} 区 · {features}")
+                item.setToolTip(f"净面积 {info['area_mm2']/1e6:.3f} m²，外包短边 {info['span_mm']:.1f} mm")
+            except ValueError as exc:
+                blocked.append(f"第 {i} 区 {exc}")
+                item.setText(f"第 {i} 区 · 待处理")
+                item.setToolTip(str(exc))
+        self.table.resizeColumnToContents(0)
+        self.retry_info.setText(("；".join(blocked[:3])+" 双击表中区域定位。") if blocked else
+                                f"{len(self.selected())} 区通过输入预检，实际铺装仍须几何及面积复核。")
 
     def refresh(self, selected):
         settings = self.w.settings()
@@ -2283,6 +2382,7 @@ class RegionManager(QDialog):
         actions = [self.table.item(i-1, self.table.columnCount()-1).text() for i in ids]
         self.summary.setText("勾选区  ·  " + "    ".join(
             f"{key} {actions.count(key)}" for key in ("未生成", "重排", "调缝", "未改", "参数无效")))
+        self.precheck.setEnabled(bool(n))
         self.repack.setEnabled(bool(n))
         self.repack.setText(f"批量重排 {n} 区（含锁定 {len(set(ids)&set(self.locked_ids))} 区）")
         self.assign.setEnabled(bool(n and self.presets.count()))
