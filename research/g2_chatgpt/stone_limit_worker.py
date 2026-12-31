@@ -196,11 +196,12 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
         else:
             from contextlib import nullcontext
             plan = nullcontext()
-            if desktop and reference_layout and style == "B":
-                from planar_joint import contact_plan
-                failing = set(joint_select.gate_violations(edges, range(n), net))
+            if desktop and reference_layout:
+                from planar_joint import boundary_plan
+                failing = (set(joint_select.gate_violations(edges, range(n), net))
+                           if style == "B" else None)
                 plan = patch.object(joint_select, "plan_slides",
-                                    partial(contact_plan, failing=failing, original=joint_select.plan_slides))
+                                    partial(boundary_plan, failing=failing, original=joint_select.plan_slides))
             with plan:
                 # The search is stopped early when the violation count stops
                 # falling. The layout it returns is the best one it found

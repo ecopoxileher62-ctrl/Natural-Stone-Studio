@@ -127,6 +127,24 @@ def resolve_local(edges, adj, unit, net, n, style, limits):
             break
     return result, None
 
+def boundary_plan(edges, curves, *, original, failing=None):
+    """Only slide contacts interior to one CAD span, never its fixed junctions."""
+    from collections import defaultdict
+    spans = defaultdict(list)
+    for edge in edges:
+        ref = edge.get("source_interval")
+        if ref:
+            for node in edge["nodes"]:
+                spans[node].append(ref[0])
+    rows = (original(edges, curves) if failing is None else
+            contact_plan(edges, curves, failing, original))
+    # Keep offender records for diagnostics. Each endpoint parameter must
+    # be meaningful on both incident edges during contour reconstruction.
+    return [dict(row, movable=[(side, node) for side, node in row["movable"]
+                               if spans[node] == [row["span"], row["span"]]])
+            for row in rows]
+
+
 def contact_plan(edges, curves, failing, original):
     """Include the short arc contacts of failed owners before unrelated walls."""
     from joint_select import arc_of

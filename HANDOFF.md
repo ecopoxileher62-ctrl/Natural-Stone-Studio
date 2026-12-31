@@ -1,3 +1,5 @@
+2026-12-31T16:41:48.2380697+08:00 Codex · Codex Desktop Windows · G4-85-CONTACT-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · P1 固定 CAD 跨段转角，双孔 B 小档面积达标，E 标准仍未达标，两个 DXF 回读围合覆盖误差为零。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-85-CONTACT/README.md)。
+
 2026-12-31T14:26:46.6415940+08:00 Codex · Codex Desktop Windows · G4-84-REGIONS-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · P1 复杂单区复核、区域预检、失败定位及单区重试。15 组小样均有 DXF，13 组面积达标，双孔 B 小及 E 标准仍需处理。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-84-REGIONS/README.md)。
 
 2026-12-31T11:45:58.7615569+08:00 Codex · Codex Desktop Windows · G4-83-TRIAL-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · v0.3.9-trial 已发布，标签 c828c6b，匿名下载 SHA-256 一致。待普通用户实机反馈。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-83-TRIAL/README.md)。

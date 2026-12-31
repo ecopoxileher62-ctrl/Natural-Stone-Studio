@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-85-CONTACT\replay.py", line 15, in <module>
+{'edge': '(27, 28)', 'node': '27', 'point': '[4675.111903 2500.      ]', 'match': '[4850.        1562.3321455]'}
+[((26, 27), [9, 0.1985744833333333, 0.21861012124999996]), ((27, 28), [10, 0.21861012124999996, 1.0])]
+    print(run(folder/"source.dxf",style,43,scale["piece_count"],(1800,1200),out,folder/"limits.json",desktop=True,reference_layout=True,scale_plan=scale,budget=EXECUTION_BUDGET_SECONDS))
+[{'node': 27, 'span': 9, 'from': 1.0, 'to': 0.21861012124999996}]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\stone_limit_worker.py", line 349, in run
+    return _generate_with_limits(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\stone_limit_worker.py", line 558, in _generate_with_limits
+    report = curve_trial.generate(src, style, seed, count, net, out)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G0-LIVE-REGION\curve_trial.py", line 232, in generate
+    walls,_=project(pts,curves,refs,origin)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G0-LIVE-REGION\curve_trial.py", line 56, in project
+    if np.linalg.norm(point-match)>JOIN:raise ValueError('Source curve gap')
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Source curve gap
