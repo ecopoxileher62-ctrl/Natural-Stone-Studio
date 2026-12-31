@@ -1,3 +1,5 @@
+2026-12-31T21:48:10.6801817+08:00 Codex · Codex Desktop Windows · G4-91-TRIAL-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · v0.3.10-trial 已公开发布，匿名下载哈希核对成功。构建标签 1ad8b5c。已测普通用户、双目录、连续编辑与中断续做。下一步接收用户实机反馈。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-91-TRIAL/README.md)
+
 2026-12-31T21:45:41.0341219+08:00 Codex · Codex Desktop Windows · G4-91-TRIAL-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · 基线 fe2a78d。首包启动复核出现 pyc 改写，构建校验、排板与编辑子进程统一 -B。新包 6016 文件校验通过，ZIP 216738192 字节，SHA-256 c17cb48266e17b864990f1cc18406b181750fa4d332dfd498610d0a2476d1aa9。待完成桌面复测及发行。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-91-TRIAL/README.md)
 
 2026-12-31T21:35:45.3667757+08:00 Codex · Codex Desktop Windows · G4-90-GROUPS-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · 修正取消时完成数量表述，排除自动轮换备份及本机最近路径缓存，保留全部实测项目、失败输入和输出。 复核 71db810 远端可取，下一步独立构建验测。Codex 单写。
