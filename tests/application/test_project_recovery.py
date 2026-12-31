@@ -16,6 +16,39 @@ class Recovery(unittest.TestCase):
         test_region_manager.Regions.setUp(self)
         self.w.root = self.w.path.parent/"recent"
 
+    def test_edit_snapshot_failure_and_backup(self):
+        import json
+        from ._bootstrap import REPO_ROOT
+        records=REPO_ROOT/"development/records/G4-CODEX"
+        w=self.w
+        w.import_path(records/"G4-70-BLANK/bridge.dxf")
+        layouts=[json.loads((records/"G4-70-BLANK/bridge-43.json").read_bytes())]
+        w.accept_layout(layouts)
+        self.assertTrue(w.persist())
+        source=w.path
+        original=source.read_bytes()
+        target=Path(str(source)+".edits-case.autosave.nssproj")
+        w.edit_checkpoint(target,layouts,"first")
+        snapshot=target.read_bytes()
+        with patch.object(project_store,"save_project",side_effect=OSError("full")):
+            with self.assertRaises(OSError):
+                w.edit_checkpoint(target,layouts,"second")
+        self.assertEqual(target.read_bytes(),snapshot)
+        w.edit_checkpoint(target,layouts,"third")
+        backup=Path(str(target)+".bak")
+        self.assertEqual(backup.read_bytes(),snapshot)
+        target.write_bytes(b"broken")
+        self.assertTrue(w.open_path(source))
+        self.assertIn("编辑恢复",w.status.text())
+        dialog=RecentProjects(w)
+        self.assertIn((backup,True),dialog.entries)
+        self.assertFalse(w.open_path(target))
+        self.assertEqual(w.path,source)
+        self.assertTrue(w.open_path(backup),w.status.text())
+        self.assertNotEqual(w.path,source)
+        self.assertEqual(source.read_bytes(),original)
+        dialog.close()
+
     def test_save_as_failure_does_not_redirect_autosave(self):
         w = self.w
         self.assertTrue(w.persist())

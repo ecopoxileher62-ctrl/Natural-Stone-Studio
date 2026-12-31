@@ -257,6 +257,14 @@ def row(layout, *widgets):
         group.addWidget(widget)
 
 
+def edit_recovery_files(target):
+    from glob import escape,glob
+    pattern=escape(str(target))+".edits-*.autosave.nssproj"
+    for tail,label in (("", "编辑恢复"),(".bak","上步编辑备份"),(".writing.zip","中断编辑快照")):
+        for file in glob(pattern+tail):
+            yield file[len(str(target)):],label
+
+
 class Workbench(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -1134,6 +1142,8 @@ class Workbench(QMainWindow):
             self.remember(destination)
             if recover:
                 self.status.setText("已打开独立恢复副本，原项目和备份未覆盖。可另存到指定位置。")
+            elif next(edit_recovery_files(path),None):
+                self.status.setText("发现未完成的编辑。可从「最近与恢复」打开编辑恢复副本。")
             return True
         except Exception as exc:
             self.status.setText(f"打开失败。{exc} 可在「最近与恢复」中查找备份。")
@@ -1421,23 +1431,82 @@ class Workbench(QMainWindow):
         targets=rest if action==protect else self.picks
         self.batch_lock({i:[n for j,n in targets if j==i] for i in ids},action!=unlock)
 
+    def edit_checkpoint(self,path,layouts,label):
+        # Write a self-contained recovery project without changing the command stack.
+        project=deepcopy(self.project)
+        ws=project.workspace
+        raw=json.dumps(layouts).encode()
+        key=new_id("FILE")
+        project.source_assets[key]=SourceAsset(key,"layout",label,sha256(raw).hexdigest(),
+                                                len(raw),f"model/{key}.bin")
+        base=self.history.currentData()
+        ws.setdefault("versions",[]).append(key)
+        ws.setdefault("version_names",{})[key]=label
+        if base in ws.get("version_scopes",{}):
+            ws["version_scopes"][key]=deepcopy(ws["version_scopes"][base])
+        ws.update(active_version=key,compare_version=base,pending_batch=None)
+        project_store.save_project(project,path,{**self.assets,key:raw})
+
     def edit_selection(self):
-        if self.busy() or not self.picks:
+        if self.busy() or not self.picks or not self.persist():
             return
-        ids={i for i,_ in self.picks}
-        if len(ids)!=1:
-            self.status.setText("几何编辑请一次选择同一区域内的相邻石板。")
-            return
-        number=next(iter(ids))
-        data=next(d for d in self.layouts if d["request"]["region"]==number)
-        names={n for _,n in self.picks}
-        if names.intersection(data.get("locked_stones",[])):
-            self.status.setText("选区包含锁定板，请取消选择锁定板后再编辑。")
-            return
-        dialog=GeometryDialog(self,data,names)
-        if dialog.exec()==QDialog.Accepted and dialog.candidate is not None:
-            self.commit_board(dialog.candidate,"组合编辑" if len(dialog.steps)>1 else dialog.mode.currentText())
-        dialog.deleteLater()
+        groups={}
+        for region,name in self.picks:
+            groups.setdefault(region,set()).add(name)
+        staged={d["request"]["region"]:d for d in self.layouts}
+        for region,names in groups.items():
+            data=staged.get(region)
+            if not data or not names<={f["number"] for f in data["faces"]}:
+                self.status.setText(f"第 {region} 区选板已变更，请重新选择。")
+                return
+            if names.intersection(data.get("locked_stones",[])):
+                self.status.setText(f"第 {region} 区包含锁定板，请取消选择锁定板后再编辑。")
+                return
+        path=self.path.with_name(self.path.name+".edits-"+uuid4().hex[:12]+".autosave.nssproj")
+        def rows():
+            return [staged[d["request"]["region"]] for d in self.layouts]
+        def checkpoint(candidate):
+            region=candidate["request"]["region"]
+            data=[candidate if d["request"]["region"]==region else d for d in rows()]
+            self.edit_checkpoint(path,data,f"编辑恢复 · 第 {region} 区")
+        def discard():
+            try:
+                for suffix in (".bak",".writing.zip",""):
+                    Path(str(path)+suffix).unlink(missing_ok=True)
+            except OSError:
+                self.status.setText("恢复副本仍保留在项目目录。")
+        changed=[]
+        for index,region in enumerate(sorted(groups),1):
+            dialog=GeometryDialog(self,staged[region],groups[region])
+            dialog.checkpoint=checkpoint
+            dialog.setWindowTitle(f"第 {region} 区 · {index}/{len(groups)} · 取消将放弃本批编辑")
+            if len(groups)>1:
+                dialog.skip.show()
+                dialog.confirm.setText("确认并继续" if index<len(groups) else "确认并保存整批")
+            result=dialog.exec()
+            dialog.deleteLater()
+            if result==2:
+                if changed:
+                    try:
+                        self.edit_checkpoint(path,rows(),"编辑恢复 · 已确认区域")
+                    except Exception as exc:
+                        self.status.setText(f"恢复副本更新失败，原项目未修改。{exc}")
+                        return
+                else:
+                    discard()
+                continue
+            if result!=QDialog.Accepted or dialog.candidate is None:
+                discard()
+                self.status.setText("已放弃本批编辑，保留原版。")
+                return
+            staged[region]=dialog.candidate
+            changed.append(region)
+            label="组合编辑" if len(dialog.steps)>1 else dialog.mode.currentText()
+        if changed:
+            self.commit_edits(rows(),label if len(groups)==1 else f"批量编辑 · {len(changed)} 区")
+            if not self.persist():
+                return
+        discard()
 
     def repack_picks(self):
         if self.busy() or not self.picks or not self.persist():
@@ -1573,17 +1642,33 @@ class Workbench(QMainWindow):
         self.status.setText(f"已切换到「{name}」，铺装与保存时参数已恢复，可撤销。")
 
     def combine_versions(self,left,right,ids):
-        primary,other=self.plan_data(left),self.plan_data(right)
-        ids=set(ids)
-        if not ids or not ids<=other.keys() or left==right:
-            raise ValueError("请选择对比版中已生成的区域。")
+        self.combine_sources(left,{i:right for i in ids})
+
+    def combine_sources(self,left,sources):
+        primary=self.plan_data(left)
+        ids=set(sources)
+        if not ids or left in sources.values():
+            raise ValueError("请选择其他版本中已生成的区域。")
+        cache={key:self.plan_data(key) for key in set(sources.values())}
+        other={}
+        for i,key in sources.items():
+            if i not in cache[key]:
+                raise ValueError(f"第 {i} 区在所选版本中尚未生成。")
+            other[i]=cache[key][i]
         for i in ids:
             old=primary.get(i,{})
             locks=set(old.get("locked_stones",[]))
             if locks and (not locks<=set(other[i].get("locked_stones",[])) or
                     any(f not in other[i]["faces"] for f in old["faces"] if f["number"] in locks)):
                 raise ValueError(f"第 {i} 区存在冲突的锁定板，请先解锁或取消勾选。")
-        primary.update({i:other[i] for i in ids})
+        primary.update(other)
+        for current in self.layouts:
+            i=current["request"]["region"]
+            locks=set(current.get("locked_stones",[]))
+            candidate=primary.get(i,{})
+            if locks and (not locks<=set(candidate.get("locked_stones",[])) or
+                    any(f not in candidate.get("faces",[]) for f in current["faces"] if f["number"] in locks)):
+                raise ValueError(f"组合会改变当前第 {i} 区的锁定板，请调整来源。")
         if len(primary)!=len(self.boundaries):
             raise ValueError("组合后仍缺少区域，请先补齐。")
         settings={"all":self.apply_config(primary[1]["request"])}
@@ -1913,7 +1998,7 @@ class PlanCenter(QDialog):
         super().__init__(w)
         self.w=w
         self.setWindowTitle("整图方案与版本对比")
-        self.resize(930,520)
+        self.resize(1120,560)
         box=QVBoxLayout(self)
         self.names=QComboBox()
         self.names.setMinimumWidth(200)
@@ -1932,8 +2017,8 @@ class PlanCenter(QDialog):
             self.right.setCurrentIndex((self.left.currentIndex()-1)%self.left.count())
         row(box,QLabel("主版"),self.left,button("交换",self.swap),QLabel("对比版"),self.right,
             button("并排查看",self.show_pair))
-        self.table=QTableWidget(len(w.boundaries),6)
-        self.table.setHorizontalHeaderLabels(["采用右侧","变化","主版 · 风格 / 块数 / 锁定","对比版 · 风格 / 块数 / 锁定","主版接缝","对比版接缝"])
+        self.table=QTableWidget(len(w.boundaries),7)
+        self.table.setHorizontalHeaderLabels(["采用右侧","变化","主版 · 风格 / 块数 / 锁定","对比版 · 风格 / 块数 / 锁定","主版接缝","对比版接缝","指定来源（优先）"])
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.table.verticalHeader().hide()
         box.addWidget(self.table)
@@ -1982,9 +2067,16 @@ class PlanCenter(QDialog):
                     else:
                         cell.setFlags(Qt.NoItemFlags)
                 self.table.setItem(i-1,col,cell)
+            choice=QComboBox()
+            choice.addItem("按左侧勾选",None)
+            for k in range(self.left.count()):
+                if k!=self.left.currentIndex():
+                    choice.addItem(self.left.itemText(k),self.left.itemData(k))
+            choice.setMaximumWidth(190)
+            self.table.setCellWidget(i-1,6,choice)
         self.table.resizeColumnsToContents()
         self.table.horizontalHeader().setStretchLastSection(True)
-        self.note.setText(f"{len(self.changed)} 个变化区可采用对比版。其余保留主版，组合后沿用各区实际生成参数。")
+        self.note.setText(f"{len(self.changed)} 个变化区可采用对比版。可逐区指定不同来源，未选择的区域保留主版。切换对比将重置选择。")
 
     def select_changed(self):
         for i in self.changed:
@@ -2006,8 +2098,13 @@ class PlanCenter(QDialog):
 
     def combine(self):
         try:
-            self.w.combine_versions(self.left.currentData(),self.right.currentData(),
-                [i for i in self.changed if self.table.item(i-1,0).checkState()==Qt.Checked])
+            sources={i:self.right.currentData() for i in self.changed
+                     if self.table.item(i-1,0).checkState()==Qt.Checked}
+            for row in range(self.table.rowCount()):
+                key=self.table.cellWidget(row,6).currentData()
+                if key:
+                    sources[row+1]=key
+            self.w.combine_sources(self.left.currentData(),sources)
             self.accept()
         except (ValueError,KeyError) as e:
             self.note.setText(str(e))
@@ -2621,7 +2718,8 @@ class RecentProjects(QDialog):
         self.table.setRowCount(0)
         self.entries.clear()
         for target in dict.fromkeys(paths):
-            for suffix, label in [("", "项目"), (".bak", "上次备份"),
+            edits=list(edit_recovery_files(target))
+            for suffix, label in edits+[("", "项目"), (".bak", "上次备份"),
                                   (".autosave.nssproj", "自动快照"), (".writing.zip", "中断快照")]:
                 path = Path(str(target)+suffix)
                 try:
@@ -2722,6 +2820,9 @@ class GeometryDialog(QDialog):
             self.mode.addItem(label,key)
         self.steps=[(data,self.names)]
         self.future=[]
+        self.checkpoint=None
+        self.skip=button("跳过本区",lambda:self.done(2))
+        self.skip.hide()
         self.versions=QComboBox()
         self.versions.setMaximumWidth(270)
         for i in reversed(range(1,parent.history.count())):
@@ -2762,7 +2863,7 @@ class GeometryDialog(QDialog):
         box.addWidget(self.view,1)
         box.addWidget(self.note)
         row(box,QLabel("滚轮缩放，按住 Alt 拖动平移。切换工具前请保留本步。取消将放弃全部步骤。"),
-            button("取消",self.reject),self.confirm)
+            self.skip,button("取消",self.reject),self.confirm)
         if not self.nodes:
             self.mode.setCurrentIndex(1)
         self.mode.currentIndexChanged.connect(self.reset_view)
@@ -2786,7 +2887,18 @@ class GeometryDialog(QDialog):
         (self.merge_names.add if checked else self.merge_names.discard)(name)
         self.reset_view()
 
+    def protect_step(self,data):
+        if self.checkpoint:
+            try:
+                self.checkpoint(data)
+            except Exception as exc:
+                self.note.setText(f"编辑恢复点保存失败，请检查项目目录后重试。{exc}")
+                return False
+        return True
+
     def advance(self):
+        if not self.protect_step(self.candidate):
+            return
         before={face["number"] for face in self.data["faces"]}
         current={face["number"] for face in self.candidate["faces"]}
         names=sorted(current-(before-set(self.names)))
@@ -2799,14 +2911,17 @@ class GeometryDialog(QDialog):
         self.accept()
 
     def previous_step(self):
+        if not self.protect_step(self.steps[-2][0]):return
         self.future.append(self.steps.pop())
         self.load_step()
 
     def forward_step(self):
+        if not self.protect_step(self.future[-1][0]):return
         self.steps.append(self.future.pop())
         self.load_step()
 
     def start_over(self):
+        if not self.protect_step(self.steps[0][0]):return
         while len(self.steps)>1:
             self.future.append(self.steps.pop())
         self.load_step()
@@ -2960,7 +3075,7 @@ class GeometryDialog(QDialog):
         self.job.ready.connect(self.validated)
         self.job.status.connect(self.note.setText)
         self.job.finished.connect(self.finished_check)
-        for control in (self.mode,self.target,self.bow,self.skew,self.reset_button,self.view,self.stage,self.back,self.save_steps,self.merge_btn,self.redo_step,self.restart,self.versions,self.subset):
+        for control in (self.mode,self.target,self.bow,self.skew,self.reset_button,self.view,self.stage,self.back,self.save_steps,self.merge_btn,self.redo_step,self.restart,self.versions,self.subset,self.skip):
             control.setEnabled(False)
         self.job.start()
 
@@ -2973,6 +3088,7 @@ class GeometryDialog(QDialog):
         if self.cancelling:
             super().reject()
             return
+        self.skip.setEnabled(True)
         self.subset.setEnabled(True)
         self.versions.setEnabled(True)
         self.mode.setEnabled(True)
@@ -2990,7 +3106,7 @@ class GeometryDialog(QDialog):
         self.confirm.setEnabled(True)
 
     def accept(self):
-        if self.job is None and self.candidate is not None:
+        if self.job is None and self.candidate is not None and self.protect_step(self.candidate):
             super().accept()
 
     def reject(self):
