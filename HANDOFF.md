@@ -1,3 +1,5 @@
+2026-12-31T11:18:15.4801061+08:00 Codex · Codex Desktop Windows · G4-83-TRIAL-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · v0.3.9-trial 构建及非管理员迁移验证通过，修正方案计数。待发布核验。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-83-TRIAL/README.md)。
+
 2026-12-31T10:58:19.8960547+08:00 Codex · Codex Desktop Windows · G4-82-RECOVER-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · 跨区独立编辑整批提交、逐区指定历史来源、异常编辑恢复及备份。应用 92 通过，新生成及局部重排和恢复、组合 DXF 回读通过。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-82-RECOVER/README.md)。
 
 2026-12-31T10:29:22.8832602+08:00 Codex · Codex Desktop Windows · G4-81-HISTORY-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · 多步退回、重做、回到编辑前，连续拆分重合，选区内指定合并及历史恢复。应用 91 通过，五组 DXF 围合及覆盖误差为零。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-81-HISTORY/README.md)。

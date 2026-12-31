@@ -254,10 +254,12 @@ def build(output: Path, base_python: Path, venv: Path) -> dict:
             "bytes": sum(item["bytes"] for item in manifest)}
 
 
-USAGE = """Natural Stone Studio v0.3.8-trial  ·  Windows x64 二维设计试用版
-完整解压到本机短路径，例如 D:\\NSS36。请勿在压缩包内启动或覆盖旧版。
+USAGE = """Natural Stone Studio v0.3.9-trial  ·  Windows x64 二维设计试用版
+完整解压到本机短路径，例如 D:\\NSS39。请勿在压缩包内启动或覆盖旧版。
 无需安装 Python 或管理员权限。双击「启动软件.vbs」，若系统禁用脚本可用「启动软件_带控制台.bat」。
 启动异常请检查 %LOCALAPPDATA%\\Natural Stone Studio\\startup.log。重新解压到新目录，打开「最近与恢复」找回已保存项目。
+多选石板后按区编辑，可保留步骤、退回、重做。异常退出后从「最近与恢复」打开编辑恢复副本。
+整图方案中可逐区指定历史来源，锁定冲突将阻止组合。
 拖入毫米 DXF，或导入 repo/application/fixtures/two_small_regions.dxf。
 样例选 A，保留默认尺寸，密拼 0 mm，点击生成铺装。项目实际尺寸请按工程输入。
 Ctrl 拖框选择区域，在区域管理中选择参数来源及要复制的项目。整图方案可保存、对比和组合版本。注意组合前先保存项目。

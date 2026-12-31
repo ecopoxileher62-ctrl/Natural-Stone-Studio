@@ -268,7 +268,7 @@ def edit_recovery_files(target):
 class Workbench(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Natural Stone Studio  ·  v0.3.8-trial  ·  碎拼设计")
+        self.setWindowTitle("Natural Stone Studio  ·  v0.3.9-trial  ·  碎拼设计")
         self.resize(1280, 704)
         self.setAcceptDrops(True)
         self.setStyleSheet("""
@@ -1090,7 +1090,7 @@ class Workbench(QMainWindow):
         try:
             result = transfer.write_copy(self.project, self.assets, target, self.path, self.styles)
             self.status.setText(f"已校验 {target.name} · {result['regions']} 区 · {result['versions']} 版 · "
-                                f"{result['presets']} 套方案 · {result['images']} 张自定义图。"
+                                f"{len(self.project.workspace.get('drawing_plans',{}))} 套整图方案 · {result['presets']} 套参数预设 · {result['images']} 张自定义图。"
                                 "将此文件复制到装有相同版本软件的电脑即可打开。")
         except Exception as exc:
             self.status.setText(f"迁移失败，未替换目标文件。{exc}")
