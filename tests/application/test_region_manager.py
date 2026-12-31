@@ -64,6 +64,31 @@ class Regions(unittest.TestCase):
             self.assertEqual(check["hole_count"], 2 if name=="holes" else 0)
             self.assertGreater(check["area_mm2"],0)
 
+    def test_invalid_changes_isolated_and_unchanged_lock_skipped(self):
+        w = self.w
+        base = dict(style="A", size=[1800,1200])
+        previous = [dict(request=dict(base, region=i)) for i in (1,2)]
+        previous[0]["locked_stones"] = [3]
+        settings = {"all":base, "2":dict(base, joint_mode="variable", joint_mm=5, joint_max_mm=2)}
+        self.assertEqual(planar.changed_regions(settings, previous, [1,2]), (2,))
+        errors = {}
+        result = planar.generate(w.raw, settings, w.path.parent, 43, lambda _:None,
+                                 previous=previous, changed_only=True, failures=errors)
+        self.assertEqual(result, previous)
+        self.assertEqual(set(errors), {2})
+        self.assertIn("缝", errors[2])
+
+    def test_pending_retry_survives_skipped_selection(self):
+        from unittest.mock import patch
+        w = self.w
+        base = dict(style="A", size=[1800,1200])
+        w.layouts = [dict(request=dict(base, region=i)) for i in (1,2)]
+        w.project.workspace["settings"] = {"all":base,"2":dict(base, style="E")}
+        with patch.object(w, "persist", return_value=False):
+            w.start(selected=(1,2), changed_only=True)
+        self.assertEqual(w.run_ids, {2})
+        self.assertEqual(w.project.workspace["pending_batch"]["ids"], [2])
+
     def test_batch_validation_cancel(self):
         w = self.w
         args = (w.raw, w.settings(), w.path.parent, 43, lambda msg: None)

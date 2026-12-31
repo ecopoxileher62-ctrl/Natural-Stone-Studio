@@ -241,6 +241,12 @@ def generate(folder):
             # The fixed end board cannot absorb any grade correction.
             # Compensate the free boards only, leaving validation unchanged.
             refit["compact_owners"] = False
+        if (region_refit and perforated and style == "A" and options["stone_scale"] == "standard"
+                and not scale.get("taper") and scale.get("placement") == "reference"):
+            # The discrete hole solver already feeds back measured residuals.
+            # Start it at the requested shares, with stock fit on every owner.
+            refit.pop("layout_feedback", None)
+            refit["fit_free_boards"] = True
         if (region_refit and style == "A" and options["stone_scale"] != "standard"
                 and not scale.get("taper") and scale.get("placement") == "reference"):
             rebalance_scale(refit, standard_count, options["stone_scale"], area,

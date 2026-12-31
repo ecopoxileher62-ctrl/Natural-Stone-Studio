@@ -247,6 +247,23 @@ def parameter_change(config, layout):
     return "调缝" if joints != before else "未改"
 
 
+def changed_regions(settings, layouts, ids):
+    """Leave invalid settings to per-region preflight, not the batch dispatcher."""
+    existing = {row["request"]["region"]: row for row in layouts}
+    changed = []
+    for index in ids:
+        config = settings.get(str(index), settings["all"])
+        try:
+            if parameter_change(config, existing.get(index)) == "未改":
+                continue
+        except (KeyError, TypeError, ValueError):
+            # Cannot certify this region unchanged. Keep it in the work list
+            # so locks and per-region diagnostics still apply.
+            pass
+        changed.append(index)
+    return tuple(changed)
+
+
 def reapply_joints(layout, config):
     from copy import deepcopy
     from shapely.geometry import Polygon
@@ -326,7 +343,10 @@ def region_preflight(region, config, images=None):
         raise ValueError("请填写有效的荒料长宽（毫米）。")
     if config.get("style") not in tuple("ABCDE"):
         raise ValueError("请重新选择意向图或标定风格。")
-    options=design_controls(config)
+    try:
+        options=design_controls(config)
+    except TypeError as exc:
+        raise ValueError("请检查区域的尺度和缝宽参数。") from exc
     digest=options.get("custom_sha")
     if digest and digest not in (images or {}):
         raise ValueError("缺少自定义意向图，请重新导入。")
@@ -375,8 +395,6 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, 
                 raise InterruptedError("已取消生成。")
             config=settings.get(str(i),settings["all"])
             try:
-                if changed_only and parameter_change(config,prior.get(i))=="未改":
-                    continue
                 checks[i]=region_preflight(regions[i-1],config,images)
             except ValueError as exc:
                 if failures is None:
@@ -505,6 +523,8 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, 
             raise ValueError(f"区域 {index} 生成失败，{tried}请检查边界和荒料尺寸。上版已保留。")
         return json.loads((folder / "layout.json").read_bytes())
 
+    if changed_only and not region_id and region_ids is None:
+        region_ids = range(1, len(regions) + 1)
     if region_id or region_ids is not None:
         if region_id and region_ids is not None:
             raise ValueError("不能同时指定单区和批量选区")
@@ -517,8 +537,9 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, 
         by_id = {item["request"]["region"]: item for item in previous}
         if len(by_id) != len(previous) or any(k not in range(1, len(regions)+1) for k in by_id):
             raise ValueError("历史版本区域编号无效")
-        guard_locks(previous,[i for i in selected if not changed_only or parameter_change(
-            settings.get(str(i),settings["all"]),by_id.get(i))!="未改"])
+        if changed_only:
+            selected = changed_regions(settings, previous, selected)
+        guard_locks(previous, selected)
         prepare(selected)
         modified = False
         for step, index in enumerate(selected, 1):

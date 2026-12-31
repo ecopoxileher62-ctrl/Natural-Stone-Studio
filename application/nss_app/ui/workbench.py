@@ -1758,23 +1758,23 @@ class Workbench(QMainWindow):
             self.status.setText("请先选一个铺装版本，作为局部重生成时保留其他区域的主版。")
             return
         ids = selected or ([index] if index else range(1,len(self.boundaries)+1))
-        active = [settings.get(str(i), settings["all"]) for i in ids]
         if not self.raw:
             self.status.setText("请导入边界并填写荒料最大长度和宽度。")
             return
+        if changed_only:
+            # A skipped region may still have an unresolved generation error.
+            # Only actual work belongs to this version's recovery scope.
+            ids = planar.changed_regions(settings, self.layouts, ids)
+            if not ids:
+                self.status.setText("勾选区参数与主版相同，无需重新生成。")
+                return
+            selected = ids
+            index = 0
         try:
-            planar.guard_locks(self.layouts,[i for i,c in zip(ids,active) if not changed_only or any(
-                d["request"]["region"]==i and planar.parameter_change(c,d)!="未改"
-                for d in self.layouts if d.get("locked_stones"))])
+            planar.guard_locks(self.layouts, ids)
         except ValueError as exc:
             self.status.setText(str(exc))
             return
-        if changed_only:
-            existing = {v["request"]["region"]: v for v in self.layouts}
-            if all(planar.parameter_change(c, existing.get(i)) == "未改"
-                   for i, c in zip(ids, active)):
-                self.status.setText("勾选区参数与主版相同，无需重新生成。")
-                return
         # A cancellation discards the entire run. Individual rejected regions
         # retain their previous layout and remain visible for a targeted retry.
         self.run_ids=set(ids)
