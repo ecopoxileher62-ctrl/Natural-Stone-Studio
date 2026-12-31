@@ -30,6 +30,32 @@ class EquivalenceTests(unittest.TestCase):
         import curve_trial
         cls.engine = curve_trial
 
+    def test_nan_bounds_only_match_identical_rejections(self):
+        from joint_audit_cache import same_report
+        def rejected():
+            return dict(ok=False, intersections=[["cross_or_overlap", 1, 2, [float("nan")]*4]])
+        a, b = rejected(), rejected()
+        self.assertTrue(same_report(a, b))
+        self.assertFalse(same_report(a, dict(b, ok=True)))
+        b["intersections"][0][1] = 3
+        self.assertFalse(same_report(a, b))
+
+    def test_owner_gate_is_ordered_and_request_local(self):
+        from joint_audit_cache import owner_gate, make_audit
+        line, _ = make_audit()
+        calls = []
+        def gate(edges, owners, net):
+            calls.append(owners)
+            return {o: {"id": o, "bad": [net]} for o in owners}
+        edges = [dict(owners=[0, 1], points=[[0., 0.], [1., 1.]]),
+                 dict(owners=[1], points=[[0., 0.], [2., 0.]])]
+        check = owner_gate(gate, edges, line, {})
+        check(edges, [0, 1], (3, 4))[0]["bad"].clear()
+        edges[1]["points"].reverse()
+        self.assertTrue(check(edges, [0, 1], (3, 4))[0]["bad"])
+        check(edges, [0, 1], (4, 5))
+        self.assertEqual(calls, [[0, 1], [1], [0, 1]])
+
     def test_junction_reuse_matches_original(self):
         from shapely.geometry import LineString
         from joint_audit_cache import make_audit

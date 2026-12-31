@@ -13,6 +13,11 @@ search asks its budget whether it is finished, so a budget that answers
 search returns is the best one it found, and the caller can try another
 seed.
 
+For the accelerated desktop audit, a window counts fully evaluated
+slides instead of repeatedly waiting for a wall-clock interval. Only a
+strict improvement after the junction audit restarts that window. The
+ordinary execution deadline still applies.
+
 Nothing here changes what the search considers valid. The frozen gate set
 still decides every candidate, and a layout that passes is accepted exactly
 as before.
@@ -33,6 +38,9 @@ class StallBudget:
         self.patience = float(patience)
         self.minimum = float(minimum)
         self.start = time.monotonic()
+        self.completed = 0
+        self.last_progress = 0
+        self.window = None
         self.best = None
         self.best_at = self.start
 
@@ -47,13 +55,22 @@ class StallBudget:
         """
         count = len(violations) if violations is not None else 0
         if self.best is None or count < self.best:
+            self.last_progress = self.completed
             self.best = count
             self.best_at = time.monotonic()
         return self
 
+    def complete(self, failing, junctions_ok):
+        self.completed += 1
+        if junctions_ok:
+            self.note(range(failing))
+
     @property
     def stalled(self):
         """True when the search has not improved for long enough."""
+        if self.window is not None:
+            return ((self.best is None or self.best > self.minimum) and
+                    self.completed - self.last_progress >= self.window)
         if self.best is None:
             return False
         if time.monotonic() - self.best_at < self.patience:

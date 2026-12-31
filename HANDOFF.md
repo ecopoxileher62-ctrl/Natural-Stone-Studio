@@ -1,3 +1,5 @@
+2027-01-01T07:39:56.1493681+08:00 Codex · Codex Desktop Windows · G4-94-SEARCH-20270101 · PR #103 #95 #100 codex/g4-visual-1224 · 交点停滞改为完整有效候选进展，E 157.86→113.45秒，C 34.38→35.17秒未提速。布局同基线，四次DXF回读通过。下一步针对C并行候选失效重放。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-94-SEARCH/README.md)
+
 2027-01-01T03:57:02.8341771+08:00 Codex · Codex Desktop Windows · G4-93-REUSE-20270101 · PR #103 #95 #100 codex/g4-visual-1224 · 仅整板复用 E 201.93秒，未达提速目标，两项实验均关闭，结果一致。下一步追踪移动中间态与终检改善计时。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-93-REUSE/README.md)
 
 2027-01-01T03:53:55.9754194+08:00 Codex · Codex Desktop Windows · G4-93-REUSE-20270101 · PR #103 #95 #100 codex/g4-visual-1224 · 整板围合复用，交点缓存实验整图未提速，默认关闭。双孔两种留缝回读通过，下一步核验默认 E 耗时。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-93-REUSE/README.md)

@@ -405,26 +405,67 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
         watch.start = time.monotonic()
         watch.best = None
         watch.best_at = watch.start
-        # Faster audits can discover a late partial improvement and restart
-        # the 45 s patience timer. Keep this experiment opt-in until measured
-        # end-to-end times improve, without shortening the search budget.
-        if os.environ.get("NSS_INCREMENTAL_AUDIT") != "1":
+        if os.environ.get("NSS_INCREMENTAL_AUDIT") == "0":
             return original_solve_joint(edges, adj, curves, origin, profile,
                                         seed, unit, net, n, watch)
         import junctions
-        from joint_audit_cache import make_audit
+        from joint_audit_cache import make_audit, same_report
         line, cached = make_audit()
         original = junctions.audit
 
+        samples = []
+        fallback = False
+        trace["joint_progress"] = []
+        trace["search_order"] = []
+        move = joint_select.apply_move
+
+        def record_move(edges, curves, origin, node, param, span):
+            trace["search_order"].append([int(node), float(param), int(span)])
+            return move(edges, curves, origin, node, param, span)
+
+        state["junctions_ok"] = False
+
         def audit(lines, unit):
-            report = cached(lines, unit)
+            nonlocal fallback
+            state["junctions_ok"] = False
+            report = original(lines, unit) if fallback else cached(lines, unit)
+            state["junctions_ok"] = report["ok"]
+            if len(samples) < 3:
+                start = time.perf_counter()
+                reference = original(lines, unit)
+                samples.append(time.perf_counter() - start)
+                if not same_report(report, reference):
+                    trace["audit_difference"] = dict(cached=report, reference=reference)
+                    fallback = True
+                    report = reference
+                    state["junctions_ok"] = report["ok"]
+                if len(samples) == 3 and not fallback:
+                    # Preserve at least 1.5 times the number of whole-field
+                    # audits the frozen path alone could perform in 45 s.
+                    # Use the fastest sample and cap the cost of slow hosts.
+                    import math
+                    watch.window = math.ceil(1.5 * watch.patience / min(.2, max(1e-9, min(samples))))
+                    trace["audit_seconds"] = samples
+                    trace["search_window"] = watch.window
             if os.environ.get("NSS_VERIFY_JUNCTIONS") == "1":
-                if report != original(lines, unit):
+                if not same_report(report, original(lines, unit)):
                     raise AssertionError("junction audit mismatch")
                 trace["verified_audits"] = trace.get("verified_audits", 0) + 1
             return report
 
-        with patch.object(joint_select, "LineString", line), patch.object(junctions, "audit", audit):
+        from joint_audit_cache import owner_gate
+        shape_check = owner_gate(joint_select.gate_for_owners, edges, line, trace)
+
+        def requested(current, owners, stock):
+            return {item["id"]: item for item in limit_gate(current, owners, stock)}
+
+        limits_check = owner_gate(requested, edges, line, trace)
+        with (patch.object(joint_select, "LineString", line),
+              patch.object(junctions, "audit", audit),
+              patch.object(joint_select, "apply_move", record_move),
+              patch.object(joint_select, "gate_for_owners", shape_check),
+              patch.object(joint_select, "LIMIT_GATE",
+                           lambda *args: list(limits_check(*args).values()))):
             return original_solve_joint(edges, adj, curves, origin, profile, seed,
                                         unit, net, n, watch)
 
@@ -471,9 +512,7 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
         trace["allocation_candidate_scores"] += 1
         return original_score(lines, net) + penalty(lines)
 
-    # Both accelerated variants can reset the time-based stall watchdog.
-    # Preserve the shipped search until total latency is verified.
-    reuse = desktop and os.environ.get("NSS_REUSE_RINGS") == "1"
+    reuse = desktop and os.environ.get("NSS_REUSE_RINGS") != "0"
     joint_cache = OrderedDict()
     polygonize = field_joint.polygonize_full
     active = rings = None
@@ -538,29 +577,18 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
         # A search that stops improving is stopped early, so the region can
         # try another seed instead of spending its whole budget.
         watch = state.get("joint_budget")
-        if watch is not None:
+        if watch is not None and report.get("junctions_ok"):
             watch.note(report.get("violations"))
         return report
 
-    original_local_violations = joint_select.local_violations
-
-    def local_violations(edges, owners, base, net):
-        # The joint search measures its candidates here, once per candidate,
-        # so this is where the search's progress can be seen. The complete
-        # report is only measured at the start and at the end.
-        result = original_local_violations(edges, owners, base, net)
+    def report_hook(failing):
         watch = state.get("joint_budget")
         if watch is not None:
-            watch.note(list(result.values()))
-            if os.environ.get("NSS_STALL_TRACE") == "1":
-                import sys as _sys
-                print("STALL_TRACE local best=%s age=%.0f stalled=%s n=%d" % (
-                    watch.best, time.monotonic() - watch.best_at, watch.stalled,
-                    len(result)), file=_sys.stderr, flush=True)
-        return result
-
-    def report_hook(failing):
-        """Report the gate progress of the joint search."""
+            previous = watch.best
+            watch.complete(failing, state.pop("junctions_ok", False))
+            trace["completed_slides"] = watch.completed
+            if watch.best != previous:
+                trace.setdefault("joint_progress", []).append([watch.completed, failing])
         trace["joint_layout_gate_calls"] += 1
         stage(f"交点优化（第{trace['joint_layout_gate_calls']}次，{failing}块待校核）")
 
@@ -614,7 +642,6 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
              patch.object(field_joint, "polygonize_full", shared_polygonize if reuse else polygonize), \
              patch.object(field_joint, "cost", joint_cost), \
              patch.object(joint_select, "layout_report", layout_report), \
-             patch.object(joint_select, "local_violations", local_violations), \
              patch.object(joint_select, "LIMIT_GATE", limit_gate), \
              patch.object(joint_select, "REPORT_HOOK", report_hook), \
              patch.object(curve_trial, "check", check), \

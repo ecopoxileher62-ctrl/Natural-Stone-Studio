@@ -16,6 +16,22 @@ from joint_stall_watch import StallBudget
 
 
 class StallBudgetTests(unittest.TestCase):
+    def test_only_complete_valid_improvements_restart_window(self):
+        budget = StallBudget(500.)
+        budget.window = 3
+        budget.note([1, 2, 3])
+        budget.complete(0, False)
+        budget.complete(3, True)
+        self.assertEqual(budget.last_progress, 0)
+        budget.complete(2, True)
+        self.assertEqual(budget.last_progress, 3)
+        budget.complete(1, False)
+        budget.complete(2, True)
+        self.assertFalse(budget.stalled)
+        budget.complete(3, True)
+        self.assertTrue(budget.stalled)
+        self.assertEqual(budget.best, 2)
+
     def test_the_ordinary_limit_still_ends_the_search(self):
         budget = StallBudget(0.05, patience=1000.0)
         self.assertFalse(budget > 0.05)

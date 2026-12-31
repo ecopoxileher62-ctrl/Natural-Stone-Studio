@@ -6,7 +6,8 @@ from shapely.geometry import LineString
 
 def redistribute(edges, net, limits, unit, contacts=None):
     from shared_seam_runtime import _owner_is_valid
-    from junctions import audit
+    from joint_audit_cache import make_audit
+    _, audit = make_audit()
     output = list(edges)
     lines = [LineString(e["points"]) for e in edges]
     arms, incident = defaultdict(list), defaultdict(list)
@@ -168,7 +169,8 @@ def ease_reversals(edges,style,limits,net,unit,unresolved):
     from shared_seam_runtime import thresholds, try_choices, seam_quality
     from planar_joint import profile_arcs, shoulders
     from itertools import chain
-    from junctions import audit
+    from joint_audit_cache import make_audit
+    _, audit = make_audit()
     output=list(edges)
     lines=[LineString(e["points"]) for e in edges]
     rules=thresholds(style)
