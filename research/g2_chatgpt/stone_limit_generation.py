@@ -89,7 +89,7 @@ def evaluate_edges(edges, n, limits, net):
             "maximum_aspect_ratio": max(m["aspect_ratio"] for m in faces)}
 
 
-def evaluate_owners(edges, owners, limits, net):
+def evaluate_owners(edges, owners, limits, net, *, filter_first=False):
     """The requested-limit violations of the given owners only.
 
     This is the same measurement as :func:`evaluate_edges`, restricted to
@@ -102,7 +102,7 @@ def evaluate_owners(edges, owners, limits, net):
     wanted = set(owners)
     links = defaultdict(list)
     for edge in edges:
-        if wanted.isdisjoint(edge['owners']):
+        if filter_first and wanted.isdisjoint(edge['owners']):
             continue
         line = LineString(edge["points"])
         for owner in edge["owners"]:

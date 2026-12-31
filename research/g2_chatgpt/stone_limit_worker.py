@@ -471,6 +471,9 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
         trace["allocation_candidate_scores"] += 1
         return original_score(lines, net) + penalty(lines)
 
+    # Both accelerated variants can reset the time-based stall watchdog.
+    # Preserve the shipped search until total latency is verified.
+    reuse = desktop and os.environ.get("NSS_REUSE_RINGS") == "1"
     joint_cache = OrderedDict()
     polygonize = field_joint.polygonize_full
     active = rings = None
@@ -500,6 +503,13 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
             return original_joint_cost(lines) + penalty(lines)
         # Entire ordered rings, fixed constraints, one request only.
         key = tuple(serialized(line) for line in lines)
+        if not reuse:
+            if key in joint_cache:
+                return joint_cache[key]
+            value = original_joint_cost(lines) + penalty(lines)
+            if len(joint_cache) < 4096:
+                joint_cache[key] = value
+            return value
         if key in joint_cache:
             joint_cache.move_to_end(key)
             return joint_cache[key]
@@ -564,7 +574,7 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
         """
         return [{"id": v["face_index"],
                  "requested_limit_violations": v["violations"]}
-                for v in evaluate_owners(edges, owners, limits, net)]
+                for v in evaluate_owners(edges, owners, limits, net, filter_first=reuse)]
 
     def readback(decoded, domain, origin, n):
         # The merge of two stones leaves one stone fewer, so the CAD
@@ -601,7 +611,7 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
         # patched by the caller for the whole of this call.
         with patch.object(curve_trial, "optimize", optimize), \
              patch.object(regions, "score", score), \
-             patch.object(field_joint, "polygonize_full", shared_polygonize), \
+             patch.object(field_joint, "polygonize_full", shared_polygonize if reuse else polygonize), \
              patch.object(field_joint, "cost", joint_cost), \
              patch.object(joint_select, "layout_report", layout_report), \
              patch.object(joint_select, "local_violations", local_violations), \
