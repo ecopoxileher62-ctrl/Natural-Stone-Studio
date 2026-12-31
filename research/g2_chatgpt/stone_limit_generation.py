@@ -102,6 +102,8 @@ def evaluate_owners(edges, owners, limits, net):
     wanted = set(owners)
     links = defaultdict(list)
     for edge in edges:
+        if wanted.isdisjoint(edge['owners']):
+            continue
         line = LineString(edge["points"])
         for owner in edge["owners"]:
             if owner in wanted:

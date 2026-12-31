@@ -405,8 +405,28 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
         watch.start = time.monotonic()
         watch.best = None
         watch.best_at = watch.start
-        return original_solve_joint(edges, adj, curves, origin, profile, seed,
-                                    unit, net, n, watch)
+        # Faster audits can discover a late partial improvement and restart
+        # the 45 s patience timer. Keep this experiment opt-in until measured
+        # end-to-end times improve, without shortening the search budget.
+        if os.environ.get("NSS_INCREMENTAL_AUDIT") != "1":
+            return original_solve_joint(edges, adj, curves, origin, profile,
+                                        seed, unit, net, n, watch)
+        import junctions
+        from joint_audit_cache import make_audit
+        line, cached = make_audit()
+        original = junctions.audit
+
+        def audit(lines, unit):
+            report = cached(lines, unit)
+            if os.environ.get("NSS_VERIFY_JUNCTIONS") == "1":
+                if report != original(lines, unit):
+                    raise AssertionError("junction audit mismatch")
+                trace["verified_audits"] = trace.get("verified_audits", 0) + 1
+            return report
+
+        with patch.object(joint_select, "LineString", line), patch.object(junctions, "audit", audit):
+            return original_solve_joint(edges, adj, curves, origin, profile, seed,
+                                        unit, net, n, watch)
 
     def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain):
         trace["layout_calls"] += 1
@@ -451,7 +471,13 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
         trace["allocation_candidate_scores"] += 1
         return original_score(lines, net) + penalty(lines)
 
-    joint_cache = {}
+    joint_cache = OrderedDict()
+    polygonize = field_joint.polygonize_full
+    active = rings = None
+
+    def shared_polygonize(lines):
+        return rings if lines is active else polygonize(lines)
+
     line_bytes = {}
 
     def serialized(line):
@@ -468,16 +494,25 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
         return raw
 
     def joint_cost(lines):
+        nonlocal active, rings
         trace["joint_candidate_scores"] += 1
         if not desktop:
             return original_joint_cost(lines) + penalty(lines)
         # Entire ordered rings, fixed constraints, one request only.
         key = tuple(serialized(line) for line in lines)
         if key in joint_cache:
+            joint_cache.move_to_end(key)
             return joint_cache[key]
-        value = original_joint_cost(lines) + penalty(lines)
-        if len(joint_cache) < 4096:
-            joint_cache[key] = value
+        from stone_limit_generation import polygon_penalty
+        active, rings = lines, polygonize(lines)
+        try:
+            value = original_joint_cost(lines) + polygon_penalty(
+                rings, limits, net, grader=GRADER, stock_fit=regions.exact_stock_fit)
+        finally:
+            active = rings = None
+        joint_cache[key] = value
+        if len(joint_cache) > 16384:
+            joint_cache.popitem(last=False)
         return value
 
     def layout_report(edges, adj, unit, net, n):
@@ -566,6 +601,7 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
         # patched by the caller for the whole of this call.
         with patch.object(curve_trial, "optimize", optimize), \
              patch.object(regions, "score", score), \
+             patch.object(field_joint, "polygonize_full", shared_polygonize), \
              patch.object(field_joint, "cost", joint_cost), \
              patch.object(joint_select, "layout_report", layout_report), \
              patch.object(joint_select, "local_violations", local_violations), \

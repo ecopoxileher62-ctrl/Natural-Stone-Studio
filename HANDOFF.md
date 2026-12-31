@@ -1,3 +1,5 @@
+2027-01-01T03:53:55.9754194+08:00 Codex · Codex Desktop Windows · G4-93-REUSE-20270101 · PR #103 #95 #100 codex/g4-visual-1224 · 整板围合复用，交点缓存实验整图未提速，默认关闭。双孔两种留缝回读通过，下一步核验默认 E 耗时。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-93-REUSE/README.md)
+
 2026-12-31T23:49:19.6771790+08:00 Codex · Codex Desktop Windows · G4-92-JOINT-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · 修复复杂圆弧接点受困，主按钮仅改缝宽保留排板。E 最终157.86秒，布局一致，双缝宽回读通过。未发布，下一步扩展带孔图实测。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-92-JOINT/README.md)
 
 2026-12-31T21:48:10.6801817+08:00 Codex · Codex Desktop Windows · G4-91-TRIAL-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · v0.3.10-trial 已公开发布，匿名下载哈希核对成功。构建标签 1ad8b5c。已测普通用户、双目录、连续编辑与中断续做。下一步接收用户实机反馈。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-91-TRIAL/README.md)

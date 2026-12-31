@@ -30,6 +30,25 @@ class EquivalenceTests(unittest.TestCase):
         import curve_trial
         cls.engine = curve_trial
 
+    def test_junction_reuse_matches_original(self):
+        from shapely.geometry import LineString
+        from joint_audit_cache import make_audit
+        from junctions import audit
+        line, check = make_audit()
+        a = [[0., 0.], [1., 1.]]
+        b = [[0., 1.], [1., 0.]]
+        star = [[[0., 0.], end] for end in ((1, 1), (1, -1), (-1, 1), (-1, -1))]
+        for paths in ([a, b], [a, a], [a, b[::-1]], star, star[:-1],
+                      [[[1., 0.], [1., 0.]]], [a, b]):
+            for scale in (1., 4.):
+                self.assertEqual(check(list(map(line, paths)), scale),
+                                 audit(list(map(LineString, paths)), scale))
+        first = line(a)
+        a[0][0] += .125
+        self.assertNotEqual(line(a), first)
+        self.assertEqual(check([line(a), line(b)], 1.),
+                         audit([LineString(a), LineString(b)], 1.))
+
     def test_complete_scores_and_seam_measurements(self):
         import json
         from shapely.geometry import LineString
