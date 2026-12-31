@@ -160,10 +160,10 @@ def verify_package(package: Path) -> dict:
         % (str(repo / "development" / "records" / "G0-FIVE-JUNCTIONS"),
            str(repo / "development" / "records" / "G0-LIVE-REGION"))
     )
-    completed = subprocess.run([str(python), "-c", script], cwd=str(repo),
+    completed = subprocess.run([str(python), "-B", "-c", script], cwd=str(repo),
                                capture_output=True, text=True, timeout=600)
     if completed.returncode == 0:
-        subprocess.run([str(python), "-m", "nss_app", "--workbench-check"],
+        subprocess.run([str(python), "-B", "-m", "nss_app", "--workbench-check"],
                        cwd=package, check=True, timeout=90)
         subprocess.run(["cscript.exe", "//nologo", str(package / "启动软件.vbs"), "--check"],
                        cwd=package, check=True, timeout=90)
@@ -254,8 +254,8 @@ def build(output: Path, base_python: Path, venv: Path) -> dict:
             "bytes": sum(item["bytes"] for item in manifest)}
 
 
-USAGE = """Natural Stone Studio v0.3.9-trial  ·  Windows x64 二维设计试用版
-完整解压到本机短路径，例如 D:\\NSS39。请勿在压缩包内启动或覆盖旧版。
+USAGE = """Natural Stone Studio v0.3.10-trial  ·  Windows x64 二维设计试用版
+完整解压到本机短路径，例如 D:\\NSS310。请勿在压缩包内启动或覆盖旧版。
 无需安装 Python 或管理员权限。双击「启动软件.vbs」，若系统禁用脚本可用「启动软件_带控制台.bat」。
 启动异常请检查 %LOCALAPPDATA%\\Natural Stone Studio\\startup.log。重新解压到新目录，打开「最近与恢复」找回已保存项目。
 多选石板后按区编辑，可保留步骤、退回、重做。异常退出后从「最近与恢复」打开编辑恢复副本。
@@ -266,6 +266,7 @@ Ctrl 拖框选择区域，在区域管理中选择参数来源及要复制的项
 编辑石板时 Shift 点选，Ctrl 框选追加，点击多选锁定、解锁或仅重排已选石板。局部重排预览左侧为原图，右侧为新图，确认后才保存。锁定后可保留锁定板重排，失败时保留原版。
 左键平移，滚轮缩放。版本下拉框切换历史。P 青绿、M 沙色、S 棕色，w 标记围边。
 保存 Ctrl+S，另存为 Ctrl+Shift+S。最近与恢复可打开自动保存的项目或独立恢复副本。
+区域管理中可保存勾选组、排除锁定区。批量生成中断后可继续上次生成，未完成的单区从头计算。新任务会替换同版本的中断记录。
 换电脑请创建迁移副本，把 .nssproj 文件复制到装有相同版本软件的电脑再打开。
 混合图纸可按图层导入，勾选完整边界及孔洞。检查无误再导入。
 导出铺装平面图 DXF 使用所选版本和全部区域，显示开关仅影响预览。

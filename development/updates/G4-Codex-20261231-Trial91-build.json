@@ -1,0 +1,49 @@
+{
+  "endpoint": "Codex Desktop Windows",
+  "session_id": "G4-91-TRIAL-20261231",
+  "branch": "codex/g4-visual-1224",
+  "author_name": "Codex",
+  "task": "G4-91",
+  "timestamp": "2026-12-31T21:45:41.0341219+08:00",
+  "evidence": "development/records/G4-CODEX/G4-91-TRIAL/README.md",
+  "pull_request": 103,
+  "baseline": "fe2a78d971f03a86a439001148a78e529b301f55",
+  "summary": "基线 fe2a78d。首包启动复核出现 pyc 改写，构建校验、排板与编辑子进程统一 -B。新包 6016 文件校验通过，ZIP 216738192 字节，SHA-256 c17cb48266e17b864990f1cc18406b181750fa4d332dfd498610d0a2476d1aa9。待完成桌面复测及发行。",
+  "related_issues": [
+    100,
+    85
+  ],
+  "files": [
+    "HANDOFF.md",
+    "application/build_windows_trial.py",
+    "application/nss_app/services/planar.py",
+    "application/nss_app/ui/workbench.py",
+    "development/records/G4-CODEX/G4-91-TRIAL/README.md",
+    "development/records/G4-CODEX/G4-91-TRIAL/build.log",
+    "development/records/G4-CODEX/G4-91-TRIAL/download.py",
+    "development/records/G4-CODEX/G4-91-TRIAL/final/PACKAGE-VERIFICATION.json",
+    "development/records/G4-CODEX/G4-91-TRIAL/final/build.log",
+    "development/records/G4-CODEX/G4-91-TRIAL/final/desktop.py",
+    "development/records/G4-CODEX/G4-91-TRIAL/final/large.py",
+    "development/records/G4-CODEX/G4-91-TRIAL/final/launch.log",
+    "development/records/G4-CODEX/G4-91-TRIAL/final/launch.py",
+    "development/records/G4-CODEX/G4-91-TRIAL/final/manifest.json.gz",
+    "development/records/G4-CODEX/G4-91-TRIAL/final/pack.log",
+    "development/records/G4-CODEX/G4-91-TRIAL/final/pack.py",
+    "development/records/G4-CODEX/G4-91-TRIAL/final/receive.py",
+    "development/records/G4-CODEX/G4-91-TRIAL/final/restricted.ps1",
+    "development/records/G4-CODEX/G4-91-TRIAL/final/standard.py",
+    "development/records/G4-CODEX/G4-91-TRIAL/final/verify.py",
+    "development/records/G4-CODEX/G4-91-TRIAL/launch.log",
+    "development/records/G4-CODEX/G4-91-TRIAL/manifest.json.gz",
+    "development/records/G4-CODEX/G4-91-TRIAL/pack.log",
+    "development/records/G4-CODEX/G4-91-TRIAL/publish.py",
+    "development/records/G4-CODEX/G4-91-TRIAL/release.md",
+    "development/updates/G4-Codex-20261231-Trial91-build.json"
+  ],
+  "validation": [
+    "launch.log",
+    "final/pack.log",
+    "final/launch.log"
+  ]
+}

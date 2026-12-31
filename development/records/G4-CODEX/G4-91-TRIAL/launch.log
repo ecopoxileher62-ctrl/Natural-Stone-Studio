@@ -1,0 +1,9 @@
+cscript.exe PASS
+cmd.exe PASS
+incomplete extraction rejected
+full extraction restart PASS
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-91-TRIAL\launch.py", line 24, in <module>
+    assert hashlib.sha256(path.read_bytes()).hexdigest()==item["sha256"],path
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: C:\Users\Administrator\AppData\Local\Temp\nss91win\桌面 & 测试\Natural-Stone-Studio\python\Lib\__pycache__\__future__.cpython-312.pyc

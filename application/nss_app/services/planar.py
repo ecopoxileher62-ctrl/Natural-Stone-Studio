@@ -324,7 +324,7 @@ def edit_stone(layout, number, mode, amount, click, *, cancelled=None):
         (folder/"edit.json").write_text(json.dumps(dict(source=layout,number=number,
             mode=mode,amount=amount,click=click)),encoding="utf8")
         try:
-            with subprocess.Popen([str(python),str(engine_path()/"board_edit.py"),tmp],
+            with subprocess.Popen([str(python),"-B",str(engine_path()/"board_edit.py"),tmp],
                     stdout=subprocess.PIPE,stderr=subprocess.PIPE,
                     creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0)) as proc:
                 try:
@@ -486,7 +486,7 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, 
         if python.name.lower() == "pythonw.exe":
             python = python.with_name("python.exe")
         with (folder / "worker.log").open("wb") as log:
-            with subprocess.Popen([str(python), str(engine / "planar_worker.py"), str(folder)],
+            with subprocess.Popen([str(python), "-B", str(engine / "planar_worker.py"), str(folder)],
                                   stdout=log, stderr=subprocess.STDOUT,
                                   creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)) as result:
                 deadline = time.monotonic() + 2300
