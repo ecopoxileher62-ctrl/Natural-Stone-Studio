@@ -420,6 +420,8 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
     if scale_plan is not None:
         if style == "B" and scale_plan.get("reserve_stock"):
             settings["reserve_stock"] = True
+        if scale_plan.get("fit_free_boards"):
+            settings["reserve_stock"] = True
         shares = scale_plan["target_area_share"]
         if scale_plan.get("layout_feedback"):
             delta = scale_plan["layout_feedback"]

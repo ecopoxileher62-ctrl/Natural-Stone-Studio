@@ -19,6 +19,24 @@ from score_cleanup import ScoreCleanupError
 SEED_RECOVERY = (1, -1, 2, -2)
 
 
+def rebalance_scale(plan, standard, mode, area, minimum=0):
+    """Transfer excess area in whole free-board units without crossing standard."""
+    delta = plan["layout_feedback"]
+    count = plan["piece_count"]
+    small = mode == "small"
+    excess = delta["S" if small else "P"]
+    if excess <= 0 or mode not in ("small", "large"):
+        return
+    free = area - plan["peak_area_mm2"]
+    if free <= 0 or count <= 1:
+        return
+    units = round(excess * area * (count - 1) / free)
+    room = count - max(standard + 1, minimum, 3) if small else standard - 1 - count
+    change = min(units, max(0, room))
+    if change:
+        plan.update(initial_count=count, piece_count=count + (-change if small else change))
+
+
 def shape_plan(scale, report, geometry, request):
     """Repartition a trapped triangular site or redistribute shared nodes."""
     bad = report.get("violations", [])
@@ -223,8 +241,17 @@ def generate(folder):
             # The fixed end board cannot absorb any grade correction.
             # Compensate the free boards only, leaving validation unchanged.
             refit["compact_owners"] = False
+        if (region_refit and style == "A" and options["stone_scale"] != "standard"
+                and not scale.get("taper") and scale.get("placement") == "reference"):
+            rebalance_scale(refit, standard_count, options["stone_scale"], area,
+                            request.get("boundary_min_count", 0))
+            refit["fit_free_boards"] = True
+            # In a narrow field most owners touch the boundary. If the
+            # scale leaves no spare count, use movable same-span contacts.
+            if refit["piece_count"] == scale["piece_count"]:
+                refit["balance_contacts"] = True
         try:
-            valid = run(folder/"source.dxf",style,candidate,plan["piece_count"],
+            valid = run(folder/"source.dxf",style,candidate,refit["piece_count"],
                         tuple(plan["generation_net_mm"]),alternate,limits,desktop=True,
                         reference_layout=True,scale_plan=refit,budget=EXECUTION_BUDGET_SECONDS)
             if valid:
@@ -239,6 +266,7 @@ def generate(folder):
             out.rename(folder/"before-refit")
             alternate.rename(out)
             scale = refit
+            plan["piece_count"] = scale["piece_count"]
             (folder/"scale-plan.json").write_text(json.dumps(scale,indent=2))
     if (scale and scale.get("placement") == "reference" and "custom_profile" not in scale
             and not scale.get("stock_based_count") and not scale.get("taper")

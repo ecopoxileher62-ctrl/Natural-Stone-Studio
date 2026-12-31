@@ -1,4 +1,4 @@
-from planar_worker import shape_plan
+from planar_worker import shape_plan, rebalance_scale
 
 
 def recover(degree, *, count=19, mode="standard", width=300, stock=True, edges=6, floor=0):
@@ -36,3 +36,22 @@ def test_two_straight_walls_keep_corner_count():
     plan=shape_plan(dict(piece_count=31,unit_mm=540,peak_area_mm2=900000),
                     {"violations":[violation]},geometry,dict(stone_scale="small",area=9e6))
     assert plan["corner_exchange"] and plan["piece_count"]==31
+
+
+def test_area_correction_keeps_scale_order_and_stock_peak():
+    for mode, count, minimum, expected in [
+            ("small", 25, 0, 21), ("small", 25, 23, 23),
+            ("large", 16, 0, 19), ("large", 19, 0, 19), ("standard", 20, 0, 20)]:
+        plan = dict(piece_count=count, peak_area_mm2=1e6,
+                    layout_feedback={"P": .25, "S": .25})
+        rebalance_scale(plan, 20, mode, 12e6, minimum)
+        assert plan["piece_count"] == expected
+        assert plan["peak_area_mm2"] == 1e6
+
+
+def test_only_excess_in_requested_grade_moves_free_count():
+    for mode, count in [("small", 25), ("large", 16)]:
+        plan = dict(piece_count=count, peak_area_mm2=1e6,
+                    layout_feedback={"P": -.1, "S": -.1})
+        rebalance_scale(plan, 20, mode, 12e6)
+        assert plan["piece_count"] == count
