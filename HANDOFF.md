@@ -1,3 +1,5 @@
+2026-12-31T21:35:45.3667757+08:00 Codex · Codex Desktop Windows · G4-90-GROUPS-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · 修正取消时完成数量表述，排除自动轮换备份及本机最近路径缓存，保留全部实测项目、失败输入和输出。 复核 71db810 远端可取，下一步独立构建验测。Codex 单写。
+
 2026-12-31T21:35:09.6698660+08:00 Codex · Codex Desktop Windows · G4-90-GROUPS-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · 区域勾选组、取消后即时迁移修复，南京 25 区连续编辑与独立 DXF 回读通过。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-90-GROUPS/README.md)。
 
 2026-12-31T20:37:20.9899220+08:00 Codex · Codex Desktop Windows · G4-89-RESUME-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · 多区域中断后按版本续做，五区锁板、批量调缝、恢复及 DXF 回读通过。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-89-RESUME/README.md)。
