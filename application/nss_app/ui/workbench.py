@@ -798,7 +798,10 @@ class Workbench(QMainWindow):
             self.other.mark(index)
         if not self.busy():
             ids = {v["request"]["region"] for v in getattr(self,"layouts",[])}
-            if index > 0:
+            targets = [index] if index else range(1, len(self.boundaries) + 1)
+            if ids and planar.joint_changes_only(self.settings(), self.layouts, targets):
+                self.generate.setText("应用缝宽 · 保留排板")
+            elif index > 0:
                 self.generate.setText(("重新生成" if index in ids else "生成") + f"区域 {index}")
             else:
                 self.generate.setText("重新生成全部区域" if ids else "生成铺装")
@@ -854,6 +857,7 @@ class Workbench(QMainWindow):
             settings["all"] = config
         self.change("设置铺装", lambda p: p.workspace.update(settings=settings))
         self.update_pending()
+        self.mark_region()
         self.status.setText("参数已更新，已有版本保留原参数。点击生成以应用新设置。")
 
     def restore(self, operation):
@@ -1819,6 +1823,8 @@ class Workbench(QMainWindow):
         if not self.raw:
             self.status.setText("请导入边界并填写荒料最大长度和宽度。")
             return
+        if selected is None and not resume and not changed_only:
+            changed_only = planar.joint_changes_only(settings, self.layouts, ids)
         if changed_only:
             # A skipped region may still have an unresolved generation error.
             # Only actual work belongs to this version's recovery scope.

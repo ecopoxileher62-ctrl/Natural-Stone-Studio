@@ -606,7 +606,10 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, poo
         todo = iter(i for i,m in metrics.items() if not m["passed"])
         # Frozen fallback reads original edges only. Start a bounded
         # window on large boards, then validate in order on current lines.
-        if (sum(not m["passed"] for m in metrics.values()) >= 100 and
+        # A second pass on a large field often has fewer than 100 failures
+        # but still thousands of candidates. Reuse the live pool. Selection,
+        # ownership invalidation and RNG commits stay in original order.
+        if (sum(not m["passed"] for m in metrics.values()) >= 16 and
                 os.environ.get("NSS_SEAM_TRACE") != "1" and
                 os.environ.get("NSS_SERIAL_SEAMS") != "1"):
             from parallel_seams import parallel_choices

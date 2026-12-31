@@ -242,6 +242,7 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
                     repaired, unresolved, thresholds(style), net, limits, unit, style=style, pool=pool)
                 changes.extend(budget_changes)
         if desktop and reference_layout and style in ("B","E"):
+            stage("整板净空校核")
             from board_clearance import redistribute
             adjusted, moves = redistribute(repaired, net, limits, unit, (curves,origin))
             if moves:
@@ -313,7 +314,10 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
     def separate(points, adj, curves, refs, origin, unit):
         original_separate(points, adj, curves, refs, origin, unit)
         if desktop and reference_layout:
-            from planar_joint import separate_interior
+            from planar_joint import separate_interior, separate_rim_contacts
+            shifted = separate_rim_contacts(points, adj, curves, refs, origin, unit)
+            if shifted:
+                stage(f"曲线边界接触点协调 {shifted} 处")
             separate_interior(points, adj, unit)
 
     with patch.object(curve_trial, "separate", separate), patch.object(curve_trial, "partition", partition), \
@@ -448,13 +452,27 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
         return original_score(lines, net) + penalty(lines)
 
     joint_cache = {}
+    line_bytes = {}
+
+    def serialized(line):
+        # GEOS LineStrings are immutable. Keep the object as well as its
+        # identity to rule out id recycling during a long contact search.
+        key = id(line)
+        hit = line_bytes.get(key)
+        if hit is not None and hit[0] is line:
+            return hit[1]
+        if len(line_bytes) >= 8192:
+            line_bytes.clear()
+        raw = line.wkb
+        line_bytes[key] = (line, raw)
+        return raw
 
     def joint_cost(lines):
         trace["joint_candidate_scores"] += 1
         if not desktop:
             return original_joint_cost(lines) + penalty(lines)
         # Entire ordered rings, fixed constraints, one request only.
-        key = tuple(line.wkb for line in lines)
+        key = tuple(serialized(line) for line in lines)
         if key in joint_cache:
             return joint_cache[key]
         value = original_joint_cost(lines) + penalty(lines)

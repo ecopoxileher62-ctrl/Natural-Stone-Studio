@@ -247,6 +247,16 @@ def parameter_change(config, layout):
     return "调缝" if joints != before else "未改"
 
 
+def joint_changes_only(settings, layouts, ids):
+    existing = {row["request"]["region"]: row for row in layouts}
+    try:
+        actions = {parameter_change(settings.get(str(i), settings["all"]), existing.get(i))
+                   for i in ids}
+    except (KeyError, TypeError, ValueError):
+        return False
+    return "调缝" in actions and actions <= {"调缝", "未改"}
+
+
 def checkpoint_digest(layout):
     import hashlib
     # Canonicalize integer dictionary keys as they appear after project reload.
@@ -531,6 +541,10 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, 
         if result.returncode:
             if (folder / "score-stall.json").is_file():
                 raise TimeoutError(f"区域 {index} 分缝评分未返回，已停止本次生成并保留原版。")
+            error = folder / "joint-error.json"
+            if error.exists():
+                reason = json.loads(error.read_bytes())["reason"]
+                raise ValueError(f"区域 {index} 留缝失败，{reason}。已保留原版。")
             report = folder / "actual/report.json"
             attempts = folder / "seed-attempts.json"
             tried = ""

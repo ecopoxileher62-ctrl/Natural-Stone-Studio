@@ -188,6 +188,94 @@ def profile_arcs(original, rules, *, skews=(0., .55, -.55)):
 
 
 
+def separate_rim_contacts(points, adj, curves, refs, origin, unit):
+    """Slide trapped contacts on one native span, preserving all rim intervals."""
+    from collections import defaultdict
+    from scipy.spatial import cKDTree
+    from junctions import SHORT, ALIGNED
+    walls = defaultdict(list)
+    for edge in refs:
+        for node in edge:
+            walls[node].append(edge)
+    nodes = sorted({n for edge, owners in adj.items() if len(owners)==2 for n in edge})
+    if len(nodes)<2:
+        return 0
+    junctions = set(nodes)
+    pairs = sorted(cKDTree(points[nodes]).query_pairs(SHORT*unit))
+    moved = 0
+    for index in sorted({i for pair in pairs for i in pair}):
+        node = nodes[index]
+        if len(walls[node])!=2:
+            continue
+        others = points[nodes[:index]+nodes[index+1:]]
+        limit = SHORT*unit
+        if np.linalg.norm(others-points[node],axis=1).min()>limit:
+            continue
+        span = refs[walls[node][0]][0]
+        if any(refs[e][0]!=span for e in walls[node]):
+            continue
+        chains = []
+        for first in walls[node]:
+            chain = []
+            edge, current = first, node
+            while True:
+                side = edge.index(current)
+                end = edge[1-side]
+                chain.append((edge,side))
+                if end in junctions or len(walls[end])!=2:
+                    break
+                following = next(e for e in walls[end] if e!=edge)
+                if refs[following][0]!=span or following==first:
+                    break
+                current,edge = end,following
+            chains.append(chain)
+        # Periodic curves may wrap from the last parameter back to the
+        # first. Never interpolate across that discontinuity.
+        if any(refs[a][2-i] != refs[c][1+j] for chain in chains
+               for (a,i),(c,j) in zip(chain,chain[1:])):
+            continue
+        if refs[chains[0][0][0]][1+chains[0][0][1]] != refs[chains[1][0][0]][1+chains[1][0][1]]:
+            continue
+        if max(map(len,chains))==1:
+            continue
+        def bound(chain):
+            e,k=chain[-1]
+            return refs[e][2-k]
+        left,right=sorted(map(bound,chains))
+        e,k=chains[0][0]
+        old=refs[e][1+k]
+        if not left<old<right:
+            continue
+        # Sampling knots are not CAD corners. Move them monotonically only
+        # along their own source span, stopping at the next real junction.
+        target=(ALIGNED+.012)*unit
+        curve=curves[span]
+        options=np.linspace(left+.05*(old-left),right-.05*(right-old),101)
+        xy=np.asarray([curve.at(t)-origin for t in options])
+        gaps=cKDTree(others).query(xy)[0]
+        possible=np.flatnonzero(gaps>limit)
+        if not len(possible):
+            continue
+        best=min(possible,key=lambda i:(max(0.,target-gaps[i]),abs(options[i]-old)))
+        value=float(options[best])
+        for chain in chains:
+            stop=bound(chain)
+            for edge,side in chain:
+                _,a,z=refs[edge]
+                def remap(t):
+                    if t==stop:
+                        return t
+                    if t==old:
+                        return value
+                    return value+(t-old)*(stop-value)/(stop-old)
+                refs[edge]=[span,remap(a),remap(z)]
+                for k,n in enumerate(edge):
+                    if n==node or n not in junctions and refs[edge][1+k]!=stop:
+                        points[n]=curve.at(refs[edge][1+k])-origin
+        moved+=1
+    return moved
+
+
 def separate_interior(points, adj, unit):
     """Clear interior triple points after the native wall contacts are projected."""
     from collections import Counter

@@ -361,7 +361,12 @@ def generate(folder):
         from collections import Counter
         counts = Counter(face["grade"] for face in faces)
         distribution["count_share"] = {key: counts[key] / len(faces) for key in "PMS"}
-    joint_data = apply_joints(faces, seams, request)
+    try:
+        joint_data = apply_joints(faces, seams, request)
+    except ValueError as exc:
+        (folder / "joint-error.json").write_text(json.dumps({
+            "reason": str(exc), "mode": request.get("joint_mode")}), encoding="utf-8")
+        raise
     (folder / "layout.json").write_text(json.dumps(dict(
         faces=faces, seams=seams, deviations=deviations, request=request, **joint_data,
         **({"grade_distribution": distribution} if distribution is not None else {}),
