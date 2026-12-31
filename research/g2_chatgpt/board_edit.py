@@ -561,10 +561,10 @@ def edit(source, number, mode, amount, click):
     scale = layout.get("scale")
     if not scale or not layout.get("grade_distribution", {}).get("passed"):
         raise ValueError("此区缺少合格的面积分级，暂不能改形。")
-    if mode not in ("size", "bend", "shape", "free", "regenerate", "mesh", "split", "merge", "cut", "node", "group", "rim", "seams", "control", "combine", "rejoin") or not 0 < abs(amount) <= 50:
+    if mode not in ("size", "bend", "shape", "free", "regenerate", "mesh", "split", "merge", "cut", "node", "group", "rim", "seams", "control", "combine", "rejoin","history") or not 0 < abs(amount) <= 50:
         raise ValueError("调整量应在 ±50 mm 以内且不能为零。")
     locked = set(layout.get("locked_stones", []))
-    interactive = mode in ("cut","node","group","control","seams","rim","combine","rejoin")
+    interactive = mode in ("cut","node","group","control","seams","rim","combine","rejoin","history")
     if interactive:
         selected=set(click["selected"])
         names={f["number"] for f in faces}
@@ -622,8 +622,36 @@ def edit(source, number, mode, amount, click):
     by_name = {f["number"]:f for f in faces}
     affected = set()
     patch=layout.pop("last_cut",None)
-    if mode=="rejoin":
-        if not patch or not layout.get("manual_edits") or layout["manual_edits"][-1]["mode"]!="cut":
+    older=layout.pop("earlier_cuts",[])
+    if mode=="history":
+        target=deepcopy(click["snapshot"])
+        if any(target.get(k)!=source.get(k) for k in ("request","origin","wall_spans")):
+            raise ValueError("版本边界或生成参数不一致，请选择同一排板的版本。")
+        audit_joints(target)
+        saved={f["number"]:f for f in target["faces"]}
+        if len(saved)!=len(target["faces"]) or len({f["id"] for f in saved.values()})!=len(saved):
+            raise ValueError("历史版本石板编号重复。")
+        missing=[n for n in locked if saved.get(n)!=by_name[n]]
+        if missing:
+            raise ValueError("恢复会改变未选或锁定板，请检查选区："+", ".join(sorted(missing)[:8]))
+        affected={k for k in saved.keys()|by_name.keys() if saved.get(k)!=by_name.get(k)}
+        if not affected:
+            raise ValueError("所选版本轮廓已与当前相同。")
+        # Use a complete saved topology. Never splice a stale seam into the mesh.
+        target["locked_stones"]=deepcopy(source.get("locked_stones",[]))
+        target["manual_edits"]=deepcopy(source.get("manual_edits",[]))
+        layout=target
+        faces,seams=layout["faces"],layout["seams"]
+        links=defaultdict(set)
+        for face in faces:
+            for a,b in zip(face["ring"],face["ring"][1:]):
+                links[segment(a,b)].add(face["number"])
+        for line in seams:
+            pair=links[segment(*line[:2])]
+            if len(pair)!=2 or any(links[segment(a,b)]!=pair for a,b in zip(line,line[1:])):
+                raise ValueError("历史分缝与石板不匹配。")
+    elif mode=="rejoin":
+        if not patch or not layout.get("manual_edits") or layout["manual_edits"][-1]["mode"] not in ("cut","rejoin","history"):
             raise ValueError("请在拆分后的版本中选择原切口及涉及的邻板。")
         changed=set(patch["changed"])
         if not changed<=selected:
@@ -813,16 +841,23 @@ def edit(source, number, mode, amount, click):
         if old["number"] in locked and new!=old:
             raise ValueError("修改影响锁定板，已保留原版。")
     if mode=="cut":
+        previous=source.get("last_cut")
+        if previous:
+            layout["earlier_cuts"]=older+[deepcopy(previous)]
         # Persist only the affected rings and replaced arcs, never a nested layout.
         patch={k:deepcopy(source[k]) for k in ("joint_slots","joint_parts","joint_runs","deviations") if k in source}
         patch.update(count=len(source["seams"]),changed=sorted(affected & final.keys()),
                      faces=[f for f in source["faces"] if f["number"] in affected],
                      lines=[[i,line] for i,line in enumerate(source["seams"]) if line!=seams[i]])
         layout["last_cut"]=deepcopy(patch)
+    elif mode=="rejoin" and older:
+        layout["last_cut"]=older.pop()
+        if older:
+            layout["earlier_cuts"]=older
     layout["production_released"] = False
     layout.setdefault("manual_edits",[]).append(dict(number=number,mode=mode,mm=amount if mode in ("free","size","shape","bend") else None,affected=sorted(affected)))
     if interactive:
-        layout["manual_edits"][-1]["gesture"]=deepcopy(click)
+        layout["manual_edits"][-1]["gesture"]=deepcopy({k:v for k,v in click.items() if k!="snapshot"})
     return layout
 
 

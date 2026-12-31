@@ -156,3 +156,29 @@ def test_rim_drag_between_samples():
     assert all(q not in f["ring"] for f in data["faces"])
     assert sum(q in f["ring"] for f in out["faces"])==2
     assert out["wall_spans"]==data["wall_spans"]
+
+
+def test_cut_stack_and_historical_recovery():
+    base=json.loads((BASE/"G4-70-BLANK/bridge-43.json").read_bytes())
+    cuts=json.loads((BASE/"G4-78-SHAPE/cuts.json").read_bytes())
+    data=base
+    for cut in cuts:
+        data=planar.edit_stone(data,**cut)
+    latest=data
+    for _ in cuts:
+        names=data["last_cut"]["changed"]
+        data=planar.edit_stone(data,names[0],"rejoin",1,dict(selected=names))
+    assert data["seams"]==base["seams"]
+    assert "last_cut" not in data and "earlier_cuts" not in data
+    names=[f["number"] for f in latest["faces"] if f not in base["faces"]]
+    spec=dict(selected=names,snapshot=base,version="original")
+    out=planar.edit_stone(latest,names[0],"history",1,spec)
+    assert out["seams"]==base["seams"]
+    assert out["locked_stones"]==latest["locked_stones"]
+    assert "snapshot" not in out["manual_edits"][-1]["gesture"]
+    with pytest.raises(ValueError,match="未选"):
+        planar.edit_stone(latest,names[0],"history",1,dict(spec,selected=names[:-1]))
+    locked=deepcopy(latest)
+    locked["locked_stones"].append(names[-1])
+    with pytest.raises(ValueError,match="锁定"):
+        planar.edit_stone(locked,names[0],"history",1,spec)

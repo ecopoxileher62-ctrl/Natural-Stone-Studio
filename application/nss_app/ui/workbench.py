@@ -2721,6 +2721,14 @@ class GeometryDialog(QDialog):
         for label,key in (("轮廓控制点","control"),("沿边收口","rim"),("多缝联动","seams"),("合并选中板","combine"),("重合上次拆分","rejoin")):
             self.mode.addItem(label,key)
         self.steps=[(data,self.names)]
+        self.future=[]
+        self.versions=QComboBox()
+        self.versions.setMaximumWidth(270)
+        for i in reversed(range(1,parent.history.count())):
+            self.versions.addItem(parent.history.itemText(i),parent.history.itemData(i))
+        if self.versions.count():
+            self.mode.addItem("从历史版本恢复选区","history")
+            self.versions.setCurrentIndex(min(1,self.versions.count()-1))
         self.target=QComboBox()
         self.target.addItems(self.names)
         self.bow=QDoubleSpinBox()
@@ -2741,7 +2749,14 @@ class GeometryDialog(QDialog):
         self.back=button("退回上一步",self.previous_step)
         self.save_steps=button("仅保存已保留步骤",self.finish_steps)
         self.counter=QLabel()
-        row(box,self.counter,self.merge_btn,self.stage,self.back,self.save_steps)
+        self.redo_step=button("重做",self.forward_step)
+        self.restart=button("回到编辑前",self.start_over)
+        row(box,self.counter,self.merge_btn,self.stage,self.back,self.redo_step,self.restart,self.save_steps)
+        box.addWidget(self.versions)
+        self.subset=button("选择参与合并的板",self.pick_merge)
+        self.merge_names=set(self.names)
+        box.addWidget(self.subset)
+        self.versions.currentIndexChanged.connect(self.reset_view)
         row(box,self.mode,QLabel("拆分目标"),self.target,self.bow,self.skew,
             button("定位选区",self.focus),self.reset_button)
         box.addWidget(self.view,1)
@@ -2757,10 +2772,25 @@ class GeometryDialog(QDialog):
         self.reset_view()
         QTimer.singleShot(0,self,self.focus)
 
+    def pick_merge(self):
+        menu=QMenu(self)
+        for name in self.names:
+            item=menu.addAction(name)
+            item.setCheckable(True)
+            item.setChecked(name in self.merge_names)
+            item.toggled.connect(lambda checked,n=name:self.toggle_merge(n,checked))
+        menu.exec(self.subset.mapToGlobal(self.subset.rect().bottomLeft()))
+        menu.deleteLater()
+
+    def toggle_merge(self,name,checked):
+        (self.merge_names.add if checked else self.merge_names.discard)(name)
+        self.reset_view()
+
     def advance(self):
         before={face["number"] for face in self.data["faces"]}
         current={face["number"] for face in self.candidate["faces"]}
         names=sorted(current-(before-set(self.names)))
+        self.future.clear()
         self.steps.append((self.candidate,names))
         self.load_step()
 
@@ -2769,11 +2799,21 @@ class GeometryDialog(QDialog):
         self.accept()
 
     def previous_step(self):
-        self.steps.pop()
+        self.future.append(self.steps.pop())
+        self.load_step()
+
+    def forward_step(self):
+        self.steps.append(self.future.pop())
+        self.load_step()
+
+    def start_over(self):
+        while len(self.steps)>1:
+            self.future.append(self.steps.pop())
         self.load_step()
 
     def load_step(self):
         self.data,self.names=self.steps[-1]
+        self.merge_names=set(self.names)
         self.members={f["number"]:f for f in self.data["faces"] if f["number"] in self.names}
         self.target.blockSignals(True)
         self.target.clear()
@@ -2788,8 +2828,15 @@ class GeometryDialog(QDialog):
         self.counter.setText(f"选中 {len(self.names)} 块 · 已保留 {len(self.steps)-1} 步")
         self.stage.setEnabled(self.candidate is not None)
         self.back.setEnabled(len(self.steps)>1)
+        self.redo_step.setEnabled(bool(self.future))
+        self.restart.setEnabled(len(self.steps)>1)
+        history=self.mode.currentData()=="history"
+        self.versions.setVisible(history)
+        self.subset.setVisible(self.mode.currentData()=="combine")
+        self.subset.setText(f"选择参与合并的板（{len(self.merge_names)} / {len(self.names)}）")
+        self.merge_btn.setText("预览恢复" if history else "预览合并")
         self.save_steps.setEnabled(len(self.steps)>1 and self.candidate is None)
-        self.merge_btn.setEnabled(self.mode.currentData() in ("combine","rejoin") and len(self.names)>1)
+        self.merge_btn.setEnabled(history or (self.mode.currentData() in ("combine","rejoin") and len(self.names)>1))
 
     def focus(self):
         self.view.fitInView(self.bounds,Qt.KeepAspectRatio)
@@ -2803,7 +2850,7 @@ class GeometryDialog(QDialog):
         self.step_controls()
         mode=self.mode.currentData()
         self.nodes=(handles(self.data,self.names,mode) if mode in ("control","rim","seams")
-                    else {} if mode in ("combine","rejoin") else vertices(self.data,self.names))
+                    else {} if mode in ("combine","rejoin","history") else vertices(self.data,self.names))
         cut=mode=="cut"
         self.target.setEnabled(cut)
         self.bow.setEnabled(cut)
@@ -2812,7 +2859,9 @@ class GeometryDialog(QDialog):
         rect=self.view.scene().itemsBoundingRect()
         self.view.setSceneRect(rect.adjusted(-rect.width(),-rect.height(),rect.width(),rect.height()))
         path=QPainterPath()
-        for f in self.members.values():
+        for name,f in self.members.items():
+            if mode=="combine" and name not in self.merge_names:
+                continue
             for j,(x,y) in enumerate(f["ring"]):
                 (path.lineTo if j else path.moveTo)(x,-y)
         self.bounds=path.boundingRect()
@@ -2831,14 +2880,17 @@ class GeometryDialog(QDialog):
             hint="拖动橙色节点，松手后校核。" if self.mode.currentData()=="node" else "拖动一个橙点，所有橙点同步移动，选区外保持原样。"
             if not self.nodes:
                 hint="没有可用节点。请选中三岔点全部邻板，避开原始偏差缝和边界。"
-        if mode=="rejoin":
+        if mode=="history":
+            hint="选择此前保存的版本，再点预览恢复。仅接受同参数、未选板和锁定板完全一致的版本。"
+        elif mode=="rejoin":
             needed=set(self.data.get("last_cut",{}).get("changed",[]))
             missing=needed-set(self.names)
             self.merge_btn.setEnabled(bool(needed) and not missing)
             hint=("请补选 "+", ".join(sorted(missing)) if missing else
                   "恢复上次拆分涉及的轮廓和原缝宽，重新校核后确认。" if needed else "当前版本没有可重合的拆分。")
         elif mode=="combine":
-            hint="选中相连石板后点击预览合并。无法保持邻板或缝宽时将阻止合并。"
+            self.merge_btn.setEnabled(len(self.merge_names)>1)
+            hint="青色轮廓参与合并。点击上方选板按钮调整范围，至少选两块相邻板。"
         elif mode in ("control","rim","seams"):
             hint={"control":"拖动橙点调整局部轮廓，保持两端不动。",
                   "rim":"沿边拖动橙点，曲线沿原轮廓连续移动，不跨越邻接收口。",
@@ -2855,7 +2907,7 @@ class GeometryDialog(QDialog):
 
     def begin(self,q):
         from math import dist
-        if self.mode.currentData() in ("combine","rejoin"):return None
+        if self.mode.currentData() in ("combine","rejoin","history"):return None
         if self.mode.currentData()!="cut":
             node=min(self.nodes,key=lambda p:dist(p,q),default=None)
             if node is None or dist(node,q)*self.view.transform().m11()>16:
@@ -2893,11 +2945,22 @@ class GeometryDialog(QDialog):
         spec=dict(selected=self.names,start=start,end=end)
         if self.mode.currentData()=="cut":
             spec.update(bow_mm=self.bow.value(),skew=self.skew.currentData())
-        self.job=GeometryJob(self.data,self.target.currentText(),self.mode.currentData(),1,spec)
+        if self.mode.currentData()=="history":
+            key=self.versions.currentData()
+            try:
+                spec.update(version=key,snapshot=self.parent().plan_data(key)[self.data["request"]["region"]])
+            except (KeyError,TypeError,ValueError):
+                self.note.setText("此版本缺少当前区域或无法读取。")
+                return
+        target=self.target.currentText()
+        if self.mode.currentData()=="combine":
+            spec["selected"]=sorted(self.merge_names)
+            target=spec["selected"][0]
+        self.job=GeometryJob(self.data,target,self.mode.currentData(),1,spec)
         self.job.ready.connect(self.validated)
         self.job.status.connect(self.note.setText)
         self.job.finished.connect(self.finished_check)
-        for control in (self.mode,self.target,self.bow,self.skew,self.reset_button,self.view,self.stage,self.back,self.save_steps,self.merge_btn):
+        for control in (self.mode,self.target,self.bow,self.skew,self.reset_button,self.view,self.stage,self.back,self.save_steps,self.merge_btn,self.redo_step,self.restart,self.versions,self.subset):
             control.setEnabled(False)
         self.job.start()
 
@@ -2910,6 +2973,8 @@ class GeometryDialog(QDialog):
         if self.cancelling:
             super().reject()
             return
+        self.subset.setEnabled(True)
+        self.versions.setEnabled(True)
         self.mode.setEnabled(True)
         self.target.setEnabled(self.mode.currentData()=="cut")
         self.bow.setEnabled(self.mode.currentData()=="cut")

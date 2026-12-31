@@ -1,3 +1,5 @@
+2026-12-31T10:29:22.8832602+08:00 Codex · Codex Desktop Windows · G4-81-HISTORY-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · 多步退回、重做、回到编辑前，连续拆分重合，选区内指定合并及历史恢复。应用 91 通过，五组 DXF 围合及覆盖误差为零。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-81-HISTORY/README.md)。
+
 2026-12-31T05:11:06.1619982+08:00 Codex · Codex Desktop Windows · G4-80-COMPOUND-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · 沿采样轮廓连续收口、跨分段变宽缝拆分、重合上次拆分及选组。应用 90 通过，三组 DXF 回读通过，双孔洞仍有 36 条既有偏差。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-80-COMPOUND/README.md)。
 
 2026-12-31T02:59:15.2359898+08:00 Codex · Codex Desktop Windows · G4-79-RIM-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · 沿曲线收口、变宽组合缝分段保宽、连续拆分继承宽度。应用 88 通过，三组 DXF 围合和覆盖误差为零。拆后重合仍可能被拒绝。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-79-RIM/README.md)。
