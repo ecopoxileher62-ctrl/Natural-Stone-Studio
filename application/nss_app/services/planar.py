@@ -345,7 +345,7 @@ def region_preflight(region, config, images=None):
         kinds.append("凹形")
     if length>=4*width:
         kinds.append("狭长")
-    return dict(features=kinds,span_mm=width,area_mm2=area)
+    return dict(features=kinds,hole_count=len(domain.interiors),span_mm=width,area_mm2=area)
 
 
 def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, region_id=0, previous=(), images=None, region_ids=None, changed_only=False, failures=None):
@@ -422,6 +422,7 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, 
         request["layout"] = "reference"
         if check["features"]:
             request["boundary_features"]=check["features"]
+            request["hole_count"]=check["hole_count"]
         (folder/"preflight.json").write_text(json.dumps(check),encoding="utf8")
         if len(region["paths"]) <= 2:
             from arc_sites import boundary_capacity

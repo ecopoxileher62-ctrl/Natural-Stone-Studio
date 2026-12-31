@@ -61,6 +61,7 @@ class Regions(unittest.TestCase):
             region,=planar.inspect((root/(name+".dxf")).read_bytes())
             check=planar.region_preflight(region,dict(style="A",size=[1200,900]))
             self.assertIn(feature,check["features"])
+            self.assertEqual(check["hole_count"], 2 if name=="holes" else 0)
             self.assertGreater(check["area_mm2"],0)
 
     def test_batch_validation_cancel(self):

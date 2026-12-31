@@ -209,13 +209,16 @@ def generate(folder):
         # C uses the narrow grade transition. Additional compactness pressure
         # caused owner rejection on its measured curved profile.
         refit = dict(scale, whole_board_targets=True, compact_owners=style != "C")
-        if region_refit and (scale.get("taper") or style not in ("D","E")
+        # Hole rims remove area and constrain the adjacent owners even at
+        # standard scale. Feed the measured deficit back to the partition.
+        perforated = bool(request.get("hole_count"))
+        if region_refit and (perforated or scale.get("taper") or style not in ("D","E")
                              or options["stone_scale"] != "standard"):
             baseline = json.loads((out/"report.json").read_bytes())["grade_distribution"]
             refit["layout_feedback"] = baseline["area_share_delta"]
             if not scale.get("taper"):
                 refit["balance_nodes"] = True
-                refit["balance_contacts"] = bool(scale.get("balance_contacts") or scale.get("shape_refit"))
+                refit["balance_contacts"] = bool(perforated or scale.get("balance_contacts") or scale.get("shape_refit"))
         if region_refit and scale.get("taper"):
             # The fixed end board cannot absorb any grade correction.
             # Compensate the free boards only, leaving validation unchanged.
