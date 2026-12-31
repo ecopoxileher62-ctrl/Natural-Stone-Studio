@@ -23,6 +23,45 @@ class Migration(unittest.TestCase):
             transfer.write_copy(w.project,w.assets,w.path,w.path,w.styles)
         self.assertEqual(before,w.path.read_bytes())
 
+    def test_named_groups_transfer_and_reject_invalid_members(self):
+        from nss_app.ui.workbench import RegionManager, QInputDialog
+        w = self.w
+        dlg = RegionManager(w)
+        dlg.select((1,2))
+        dlg.locked_ids = (2,)
+        dlg.exclude_locked()
+        with patch.object(QInputDialog,"getText",return_value=("北区",True)):
+            dlg.save_group()
+        dlg.select((2,))
+        dlg.pick_group.click()
+        self.assertEqual(dlg.selected(), (1,))
+        dest = w.path.with_name("groups.nssproj")
+        report = transfer.write_copy(w.project,w.assets,dest,w.path,w.styles)
+        self.assertEqual(report["groups"],1)
+        saved = dest.read_bytes()
+        for bad in [[3], [1,1], [True], []]:
+            w.project.workspace["region_groups"]["北区"] = bad
+            with self.assertRaisesRegex(ValueError,"勾选组"):
+                transfer.write_copy(w.project,w.assets,dest,w.path,w.styles)
+            self.assertEqual(saved,dest.read_bytes())
+
+    def test_cancel_checkpoint_portable_before_reopening(self):
+        w = self.w
+        cfg = dict(style="A",size=[1800,1200])
+        batch = dict(ids=[1,2], configs={"1":cfg,"2":cfg}, base=None,
+                     cad=w.project.workspace["cad"], completed={}, digests={})
+        w.project.workspace["interrupted_batches"]={"empty":batch}
+        w.run_ids={1,2}
+        w.cancelled=False
+        row=dict(request=dict(cfg,region=1),faces=[dict(net_ring=[(1.,2.)])])
+        w.checkpoint_region(1,row)
+        self.assertEqual(batch["completed"]["1"]["faces"][0]["net_ring"],[[1.,2.]])
+        w.cancelled=True
+        w.checkpoint_region(2,dict(request=dict(cfg,region=2)))
+        self.assertEqual(list(batch["completed"]),["1"])
+        dest=w.path.with_name("resume.nssproj")
+        self.assertEqual(transfer.write_copy(w.project,w.assets,dest,w.path,w.styles)["batches"],1)
+
     def test_external_reference_not_silently_dropped(self):
         w = self.w
         dest = w.path.with_name("other.nssproj")

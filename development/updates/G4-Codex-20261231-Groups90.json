@@ -1,0 +1,53 @@
+{
+  "files": [
+    "HANDOFF.md",
+    "application/nss_app/services/transfer.py",
+    "application/nss_app/ui/workbench.py",
+    "development/records/G4-CODEX/G4-90-GROUPS/README.md",
+    "development/records/G4-CODEX/G4-90-GROUPS/first/before.json",
+    "development/records/G4-CODEX/G4-90-GROUPS/first/original.nssproj",
+    "development/records/G4-CODEX/G4-90-GROUPS/groups.png",
+    "development/records/G4-CODEX/G4-90-GROUPS/readback.log",
+    "development/records/G4-CODEX/G4-90-GROUPS/receive2.log",
+    "development/records/G4-CODEX/G4-90-GROUPS/restricted.ps1",
+    "development/records/G4-CODEX/G4-90-GROUPS/second/audit.json",
+    "development/records/G4-CODEX/G4-90-GROUPS/second/batch.nssproj",
+    "development/records/G4-CODEX/G4-90-GROUPS/second/before.json",
+    "development/records/G4-CODEX/G4-90-GROUPS/second/original.nssproj",
+    "development/records/G4-CODEX/G4-90-GROUPS/second/plan.dxf",
+    "development/records/G4-CODEX/G4-90-GROUPS/second/resume.png",
+    "development/records/G4-CODEX/G4-90-GROUPS/second/transfer.json",
+    "\"development/records/G4-CODEX/G4-90-GROUPS/second/\\346\\216\\245\\346\\224\\266\\347\\253\\257 & \\347\\247\\273\\344\\272\\244/\\345\\215\\227\\344\\272\\254 25 \\345\\214\\272.nssproj\"",
+    "development/records/G4-CODEX/G4-90-GROUPS/send.log",
+    "development/records/G4-CODEX/G4-90-GROUPS/send2.log",
+    "development/records/G4-CODEX/G4-90-GROUPS/standard.log",
+    "development/records/G4-CODEX/G4-90-GROUPS/standard.py",
+    "development/records/G4-CODEX/G4-90-GROUPS/tests.log",
+    "development/records/G4-CODEX/G4-90-GROUPS/unit.log",
+    "development/records/G4-CODEX/G4-90-GROUPS/verify.py",
+    "development/records/G4-CODEX/G4-90-GROUPS/workflow.py",
+    "\"development/records/G4-CODEX/G4-90-GROUPS/\\346\\231\\256\\351\\200\\232\\347\\224\\250\\346\\210\\267/\\347\\273\\255\\347\\274\\226 & \\345\\275\\222\\346\\241\\243.nssproj\"",
+    "tests/application/test_migration.py",
+    "development/updates/G4-Codex-20261231-Groups90.json"
+  ],
+  "task": "G4-90",
+  "pull_request": 103,
+  "endpoint": "Codex Desktop Windows",
+  "related_issues": [
+    100,
+    85
+  ],
+  "session_id": "G4-90-GROUPS-20261231",
+  "summary": "区域勾选组、取消后即时迁移修复，南京 25 区连续编辑与独立 DXF 回读通过。",
+  "validation": [
+    "second/audit.json",
+    "standard.log",
+    "readback.log",
+    "tests.log"
+  ],
+  "author_name": "Codex",
+  "evidence": "development/records/G4-CODEX/G4-90-GROUPS/README.md",
+  "baseline": "bb59e729899ff01b5f85a491c6a35075a70359ac",
+  "timestamp": "2026-12-31T21:35:09.6698660+08:00",
+  "branch": "codex/g4-visual-1224"
+}

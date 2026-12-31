@@ -937,7 +937,7 @@ class Workbench(QMainWindow):
                         keep[key] = self.assets[key]
                 self.reset(new_project, keep, None)
             self.attach("cad", path.name, raw, lambda ws, key: ws.update(
-                cad=key, cad_layers=layers, cad_excluded=sorted(excluded), confirmed_mm=True, pending_batch=None, interrupted_batches={}, generation_errors={}, drawing_plans={}, versions=[], version_names={}, version_scopes={}, active_version=None, compare_version=None, settings={"all": config}))
+                cad=key, cad_layers=layers, cad_excluded=sorted(excluded), confirmed_mm=True, region_groups={}, pending_batch=None, interrupted_batches={}, generation_errors={}, drawing_plans={}, versions=[], version_names={}, version_scopes={}, active_version=None, compare_version=None, settings={"all": config}))
             note = "已新建项目，原项目可从「最近与恢复」打开。 " if current else ""
             self.status.setText(note + f"{path.name}   ·   按毫米导入，原始边界已锁定")
         except Exception as exc:
@@ -1106,7 +1106,7 @@ class Workbench(QMainWindow):
             result = transfer.write_copy(self.project, self.assets, target, self.path, self.styles)
             self.status.setText(f"已校验 {target.name} · {result['regions']} 区 · {result['versions']} 版 · "
                                 f"{len(self.project.workspace.get('drawing_plans',{}))} 套整图方案 · {result['presets']} 套参数预设 · {result['images']} 张自定义图。"
-                                "将此文件复制到装有相同版本软件的电脑即可打开。")
+                                f"{result['groups']} 个勾选组 · {result['batches']} 个中断批次。可在同版本软件打开。")
         except Exception as exc:
             self.status.setText(f"迁移失败，未替换目标文件。{exc}")
 
@@ -1157,6 +1157,9 @@ class Workbench(QMainWindow):
             self.remember(destination)
             if recover:
                 self.status.setText("已打开独立恢复副本，原项目和备份未覆盖。可另存到指定位置。")
+            elif self.interrupted_batch():
+                batch = self.interrupted_batch()
+                self.status.setText(f"上次生成完成 {len(batch['completed'])}/{len(batch['ids'])} 区，可在区域管理继续。")
             elif next(edit_recovery_files(path),None):
                 self.status.setText("发现未完成的编辑。可从「最近与恢复」打开编辑恢复副本。")
             return True
@@ -1768,10 +1771,14 @@ class Workbench(QMainWindow):
         return batch
 
     def checkpoint_region(self, index, layout):
-        if self.sender() != self.job or index not in self.run_ids:
+        if self.cancelled or self.sender() != self.job or index not in self.run_ids:
             return
         batch = self.interrupted_batch()
         if batch and len(batch["ids"]) > 1:
+            # Joint offsets contain coordinate tuples. Store the actual JSON
+            # representation so a transfer immediately after cancellation
+            # compares equal to its readback without relaxing that check.
+            layout = json.loads(json.dumps(layout, allow_nan=False))
             batch["digests"][str(index)] = planar.checkpoint_digest(layout)
             batch["completed"][str(index)] = layout
             if not self.persist():
@@ -2276,9 +2283,18 @@ class RegionManager(QDialog):
         self.missing = tuple(i for i in self.ids if i not in self.generated)
         current = workbench.region.currentIndex()
         box.addWidget(QLabel(f"主版已生成 {len(self.generated)}/{len(self.ids)} 区    ·    双击定位区域    ·    整套套用来源为{workbench.region.currentText()}"))
+        self.groups = QComboBox()
+        self.groups.setMaximumWidth(200)
+        self.groups.addItems(sorted(workbench.project.workspace.get("region_groups", {})))
+        self.pick_group = button("勾选组", self.load_group)
+        self.remove_group = button("删除组", self.delete_group)
+        self.pick_group.setEnabled(bool(self.groups.count()))
+        self.remove_group.setEnabled(bool(self.groups.count()))
         row(box, button("全选", lambda: self.select(self.ids)),
             button("仅选未生成", lambda: self.select(self.missing)),
-            button("清空选择", lambda: self.select(())))
+            button("清空选择", lambda: self.select(())),
+            button("排除锁定区", self.exclude_locked),
+            self.groups, self.pick_group, button("保存勾选组", self.save_group), self.remove_group)
         self.presets = QComboBox()
         for name, config in sorted(workbench.project.workspace.get("presets", {}).items()):
             if "settings" not in config:
@@ -2467,6 +2483,40 @@ class RegionManager(QDialog):
         self.run.setText(f"生成勾选区（{n}）")
         for b in (self.run, self.update_selected, self.apply, self.reset):
             b.setEnabled(bool(n))
+
+    def exclude_locked(self):
+        self.select(tuple(i for i in self.selected() if i not in self.locked_ids))
+
+    def save_group(self):
+        ids = self.selected()
+        if not ids:
+            self.summary.setText("请先勾选区域。")
+            return
+        name, ok = QInputDialog.getText(self, "保存勾选组", "名称（只保存区域编号，不修改参数）")
+        if not ok:
+            return
+        name = name.strip()
+        if not name or len(name)>30 or self.groups.findText(name)>=0:
+            self.summary.setText("组名应唯一，长度为 1 至 30 字。")
+            return
+        self.w.change("保存勾选组", lambda p: p.workspace.setdefault("region_groups", {}).update({name:list(ids)}))
+        self.groups.addItem(name)
+        self.groups.setCurrentText(name)
+        self.pick_group.setEnabled(True)
+        self.remove_group.setEnabled(True)
+
+    def load_group(self):
+        groups = self.w.project.workspace.get("region_groups", {})
+        self.select(groups[self.groups.currentText()])
+
+    def delete_group(self):
+        name = self.groups.currentText()
+        if QMessageBox.question(self, "删除勾选组", f"删除「{name}」？区域和铺装将保留。") != QMessageBox.Yes:
+            return
+        self.w.change("删除勾选组", lambda p: p.workspace["region_groups"].pop(name))
+        self.groups.removeItem(self.groups.currentIndex())
+        self.pick_group.setEnabled(bool(self.groups.count()))
+        self.remove_group.setEnabled(bool(self.groups.count()))
 
     def assign_preset(self):
         name = self.presets.currentText()

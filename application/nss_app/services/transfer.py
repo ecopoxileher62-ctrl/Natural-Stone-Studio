@@ -58,6 +58,15 @@ def check_links(project, assets, region_count, styles):
         scope = ws.get("version_scopes", {}).get(key)
         if scope:
             config(scope["common"], label)
+    groups = ws.get("region_groups", {})
+    if not isinstance(groups, dict):
+        raise ValueError("项目勾选组格式无效")
+    for name, ids in groups.items():
+        if (not isinstance(name, str) or not name.strip() or len(name)>30
+                or not isinstance(ids, list) or not ids
+                or any(type(i) is not int or i not in valid for i in ids)
+                or len(set(ids)) != len(ids)):
+            raise ValueError("勾选组与当前图纸不匹配")
     for key, batch in ws.get("interrupted_batches", {}).items():
         if key != (batch["base"] or "empty") or (batch["base"] and key not in versions):
             raise ValueError("中断批次的来源版本不存在")
@@ -69,6 +78,7 @@ def check_links(project, assets, region_count, styles):
                     (pending.get("base") is not None and pending["base"] not in versions)):
         raise ValueError("待恢复批次不属于当前图纸或版本")
     return dict(regions=region_count, versions=len(versions), images=len(images),
+                groups=len(groups), batches=len(ws.get("interrupted_batches", {})),
                 presets=len(ws.get("presets", {})))
 
 
