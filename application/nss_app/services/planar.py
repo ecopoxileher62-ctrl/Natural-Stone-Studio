@@ -247,6 +247,27 @@ def parameter_change(config, layout):
     return "调缝" if joints != before else "未改"
 
 
+def checkpoint_digest(layout):
+    import hashlib
+    # Canonicalize integer dictionary keys as they appear after project reload.
+    data = json.dumps(json.loads(json.dumps(layout)), sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(data.encode()).hexdigest()
+
+
+def validate_batch(batch, cad, count):
+    """Never publish a staged row against a different drawing or selection."""
+    ids = batch["ids"]
+    if (batch["cad"] != cad or not ids or len(ids) != len(set(ids))
+            or any(type(i) is not int or not 1 <= i <= count for i in ids)
+            or set(batch["configs"]) != set(map(str, ids))):
+        raise ValueError("中断批次与当前图纸或选区不一致")
+    for key, layout in batch["completed"].items():
+        if (key not in batch["configs"] or layout["request"]["region"] != int(key)
+                or checkpoint_digest(layout) != batch["digests"].get(key)
+                or parameter_change(batch["configs"][key], layout) != "未改"):
+            raise ValueError("中断批次的区域数据不完整")
+
+
 def changed_regions(settings, layouts, ids):
     """Leave invalid settings to per-region preflight, not the batch dispatcher."""
     existing = {row["request"]["region"]: row for row in layouts}
@@ -368,7 +389,7 @@ def region_preflight(region, config, images=None):
     return dict(features=kinds,hole_count=len(domain.interiors),span_mm=width,area_mm2=area)
 
 
-def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, region_id=0, previous=(), images=None, region_ids=None, changed_only=False, failures=None):
+def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, region_id=0, previous=(), images=None, region_ids=None, changed_only=False, failures=None, checkpoint=None):
     started = time.monotonic()
     engine = engine_path()
     from multi_outer_source import build_region_native_view
@@ -406,7 +427,10 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, 
         if index not in checks:
             return prior.get(index)
         try:
-            return compute(index,region)
+            layout = compute(index,region)
+            if checkpoint is not None:
+                checkpoint(index, layout)
+            return layout
         except (ValueError,TimeoutError,OSError) as exc:
             if failures is None or isinstance(exc,InterruptedError):
                 raise
@@ -558,6 +582,8 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *, 
                     notify(f"区域 {index} 保留排板，重新计算净板")
                     try:
                         by_id[index] = reapply_joints(by_id[index], config)
+                        if checkpoint is not None:
+                            checkpoint(index, by_id[index])
                     except ValueError as exc:
                         if failures is not None:
                             failures[index]=f"调缝失败。{exc}"

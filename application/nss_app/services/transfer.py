@@ -58,6 +58,12 @@ def check_links(project, assets, region_count, styles):
         scope = ws.get("version_scopes", {}).get(key)
         if scope:
             config(scope["common"], label)
+    for key, batch in ws.get("interrupted_batches", {}).items():
+        if key != (batch["base"] or "empty") or (batch["base"] and key not in versions):
+            raise ValueError("中断批次的来源版本不存在")
+        planar.validate_batch(batch, ws.get("cad"), region_count)
+        for value in batch["configs"].values():
+            config(value, "中断批次")
     pending = ws.get("pending_batch")
     if pending and (not set(pending["ids"]) <= valid or
                     (pending.get("base") is not None and pending["base"] not in versions)):

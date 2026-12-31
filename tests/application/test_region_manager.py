@@ -89,6 +89,34 @@ class Regions(unittest.TestCase):
         self.assertEqual(w.run_ids, {2})
         self.assertEqual(w.project.workspace["pending_batch"]["ids"], [2])
 
+    def test_resume_checks_drawing_membership_parameters_and_contents(self):
+        cfg = dict(style="A", size=[1800,1200])
+        row = dict(request=dict(cfg, region=1), faces=[{"number":"R1-P01"}])
+        batch = dict(ids=[1,2], configs={"1":cfg, "2":cfg}, cad="current",
+                     completed={"1":row}, digests={"1":planar.checkpoint_digest(row)})
+        planar.validate_batch(batch, "current", 2)
+        for cad, count in [("other",2), ("current",1)]:
+            with self.assertRaises(ValueError):
+                planar.validate_batch(batch, cad, count)
+        cfg["style"] = "E"
+        with self.assertRaises(ValueError):
+            planar.validate_batch(batch, "current", 2)
+        cfg["style"] = "A"
+        row["faces"].clear()
+        with self.assertRaises(ValueError):
+            planar.validate_batch(batch, "current", 2)
+
+    def test_checkpoint_belongs_only_to_its_source_version(self):
+        w = self.w
+        ws = w.project.workspace
+        batch = dict(base=None, cad=ws["cad"], ids=[1,2])
+        ws["interrupted_batches"] = {"empty":batch}
+        self.assertEqual(w.interrupted_batch(), batch)
+        batch["base"] = "different"
+        self.assertIsNone(w.interrupted_batch())
+        batch.update(base=None, cad="other")
+        self.assertIsNone(w.interrupted_batch())
+
     def test_batch_validation_cancel(self):
         w = self.w
         args = (w.raw, w.settings(), w.path.parent, 43, lambda msg: None)

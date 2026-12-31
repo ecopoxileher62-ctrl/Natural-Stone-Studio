@@ -18,6 +18,7 @@ from ..domain.commands import CommandStack
 
 
 class Job(QThread):
+    completed_region = Signal(int, object)
     status = Signal(str)
     ready = Signal(object)
 
@@ -29,7 +30,17 @@ class Job(QThread):
 
     def run(self):
         try:
-            layouts = planar.generate(*self.args, self.status.emit, self.isInterruptionRequested, failures=self.failures, **self.options)
+            done = self.options.pop("completed", {})
+            if done:
+                prior = {d["request"]["region"]: d for d in self.options["previous"]}
+                prior.update({int(i): row for i, row in done.items()})
+                self.options["previous"] = [prior[i] for i in sorted(prior)]
+                self.options["region_ids"] = [i for i in self.options["region_ids"] if str(i) not in done]
+                if not self.options["region_ids"]:
+                    self.ready.emit(self.options["previous"])
+                    return
+            layouts = planar.generate(*self.args, self.status.emit, self.isInterruptionRequested,
+                                      checkpoint=self.completed_region.emit, failures=self.failures, **self.options)
             self.ready.emit(layouts)
         except Exception as exc:
             self.status.emit(f"{exc} 本次生成未提交，可在区域管理中恢复选择。")
@@ -926,7 +937,7 @@ class Workbench(QMainWindow):
                         keep[key] = self.assets[key]
                 self.reset(new_project, keep, None)
             self.attach("cad", path.name, raw, lambda ws, key: ws.update(
-                cad=key, cad_layers=layers, cad_excluded=sorted(excluded), confirmed_mm=True, pending_batch=None, generation_errors={}, drawing_plans={}, versions=[], version_names={}, version_scopes={}, active_version=None, compare_version=None, settings={"all": config}))
+                cad=key, cad_layers=layers, cad_excluded=sorted(excluded), confirmed_mm=True, pending_batch=None, interrupted_batches={}, generation_errors={}, drawing_plans={}, versions=[], version_names={}, version_scopes={}, active_version=None, compare_version=None, settings={"all": config}))
             note = "已新建项目，原项目可从「最近与恢复」打开。 " if current else ""
             self.status.setText(note + f"{path.name}   ·   按毫米导入，原始边界已锁定")
         except Exception as exc:
@@ -1330,6 +1341,7 @@ class Workbench(QMainWindow):
             ws.setdefault("version_names", {})[key] = label
             self.record_scope(ws, key, settings)
             ws.update(active_version=key, compare_version=latest, settings=settings, pending_batch=None)
+            self.save_issues(ws, key, ws.get("generation_errors", {}).get(source, {}))
         current = self.region.currentIndex()
         self.attach("layout", label, self.assets[source], commit)
         self.region.setCurrentIndex(current)
@@ -1449,6 +1461,7 @@ class Workbench(QMainWindow):
         if base in ws.get("version_scopes",{}):
             ws["version_scopes"][key]=deepcopy(ws["version_scopes"][base])
         ws.update(active_version=key,compare_version=base,pending_batch=None)
+        self.save_issues(ws,key,ws.get("generation_errors",{}).get(base,{}))
         project_store.save_project(project,path,{**self.assets,key:raw})
 
     def edit_selection(self):
@@ -1683,6 +1696,13 @@ class Workbench(QMainWindow):
             ws.setdefault("version_names",{})[key]=label
             self.record_scope(ws,key,settings)
             ws.update(active_version=key,compare_version=left,settings=settings,pending_batch=None)
+            issues = ws.get("generation_errors", {})
+            inherited = {}
+            for i in primary:
+                error = issues.get(sources.get(i, left), {}).get(str(i))
+                if error:
+                    inherited[str(i)] = error
+            self.save_issues(ws, key, inherited)
         self.attach("layout",label,json.dumps([primary[i] for i in sorted(primary)]).encode(),commit)
 
     def manage_regions(self):
@@ -1739,7 +1759,25 @@ class Workbench(QMainWindow):
                 message+=f"{len(failed)} 区失败，保留原状。打开区域管理查看原因并重试。"
             self.status.setText(message)
 
-    def start(self, checked=False, *, selected=None, changed_only=False):
+    def interrupted_batch(self):
+        ws = self.project.workspace
+        base = self.history.currentData()
+        batch = ws.get("interrupted_batches", {}).get(base or "empty")
+        if not batch or batch.get("cad") != ws.get("cad") or batch.get("base") != base:
+            return None
+        return batch
+
+    def checkpoint_region(self, index, layout):
+        if self.sender() != self.job or index not in self.run_ids:
+            return
+        batch = self.interrupted_batch()
+        if batch and len(batch["ids"]) > 1:
+            batch["digests"][str(index)] = planar.checkpoint_digest(layout)
+            batch["completed"][str(index)] = layout
+            if not self.persist():
+                self.checkpoint_failed = True
+
+    def start(self, checked=False, *, selected=None, changed_only=False, resume=False):
         if self.busy():
             self.cancelled = True
             self.job.requestInterruption()
@@ -1748,6 +1786,19 @@ class Workbench(QMainWindow):
             return
         settings = self.settings()
         index = self.region.currentIndex()
+        batch = self.interrupted_batch() if resume else None
+        if resume:
+            try:
+                planar.validate_batch(batch, self.project.workspace["cad"], len(self.boundaries))
+            except (KeyError, TypeError, ValueError):
+                self.status.setText("中断数据不完整，请重新生成勾选区。原版保留。")
+                return
+            if any(settings.get(str(i),settings["all"]) != batch["configs"][str(i)]
+                                for i in batch["ids"]):
+                self.status.setText("区域参数已变化，请重新生成勾选区或恢复原参数再继续。")
+                return
+            selected = batch["ids"]
+            changed_only = batch["changed_only"]
         if selected is not None:
             selected = tuple(selected)
             if not selected:
@@ -1780,18 +1831,25 @@ class Workbench(QMainWindow):
         self.run_ids=set(ids)
         self.run_base=self.history.currentData()
         self.run_before=self.generation_failures()
-        self.project.workspace["pending_batch"] = dict(
-            base=self.history.currentData(), ids=list(ids), changed_only=changed_only)
+        ws = self.project.workspace
+        seed = batch["seed"] if resume else ws.get("next_seed", 43)
+        self.checkpoint_failed = False
+        if not resume:
+            batch = dict(base=self.run_base, ids=list(ids), changed_only=changed_only,
+                         seed=seed, cad=ws["cad"], completed={}, digests={},
+                         configs={str(i):deepcopy(settings.get(str(i),settings["all"])) for i in ids})
+            ws.setdefault("interrupted_batches", {})[self.run_base or "empty"] = batch
+        ws["pending_batch"] = dict(base=self.run_base, ids=list(ids), changed_only=changed_only)
         if not self.persist():
             return
         out = self.path.parent / "runs" / uuid4().hex
-        seed = self.project.workspace.get("next_seed", 43)
         self.cancelled = False
         self.run_region = index
         self.run_seed = seed
         images = {sha256(self.assets[a.asset_id]).hexdigest(): self.assets[a.asset_id]
                   for a in self.project.source_assets.values() if a.kind=="reference"}
-        self.job = Job(self.raw, settings, out, seed, region_id=index, previous=self.layouts, images=images, region_ids=selected, changed_only=changed_only)
+        self.job = Job(self.raw, settings, out, seed, region_id=index, previous=self.layouts, images=images, region_ids=selected, changed_only=changed_only, completed=batch["completed"])
+        self.job.completed_region.connect(self.checkpoint_region)
         self.job.status.connect(self.status.setText)
         self.job.ready.connect(self.finish_generation)
         self.job.finished.connect(self.job_finished)
@@ -1807,7 +1865,9 @@ class Workbench(QMainWindow):
         for widget in self.mutations:
             widget.setEnabled(True)
         if self.cancelled:
-            self.status.setText("已取消生成，原有版本保留。")
+            self.status.setText("已取消生成，原有版本保留。" + (
+                "中断进度保存失败，请另存项目。" if getattr(self,"checkpoint_failed",False)
+                else "可在区域管理继续。" if self.interrupted_batch() else ""))
         self.generate.setEnabled(True)
         self.draw()
 
@@ -1825,6 +1885,7 @@ class Workbench(QMainWindow):
     def finish_generation(self,layouts):
         if self.cancelled:
             return
+        self.project.workspace.get("interrupted_batches", {}).pop(self.run_base or "empty", None)
         failed=self.job.failures
         errors={k:v for k,v in self.run_before.items() if int(k) not in self.run_ids}
         errors.update({str(i):msg for i,msg in failed.items()})
@@ -1864,7 +1925,8 @@ class Workbench(QMainWindow):
             ws.update(active_version=key, compare_version=None, pending_batch=None)
             if errors:
                 self.save_issues(ws,key,errors)
-            ws["next_seed"] = (self.run_seed if self.busy() else layouts[0]["request"]["seed"]) + 1
+            seed = self.run_seed if self.busy() else layouts[0]["request"]["seed"]
+            ws["next_seed"] = max(ws.get("next_seed", 0), seed + 1)
 
         self.attach("layout", "铺装版本", json.dumps(layouts).encode(), commit)
         if self.busy() and self.run_region:
@@ -2274,6 +2336,22 @@ class RegionManager(QDialog):
         retry = pending.get("ids") if pending.get("base") == workbench.history.currentData() else None
         failures={k:v for k,v in workbench.generation_failures().items() if k in {str(i) for i in self.ids}}
         self.refresh(retry or tuple(map(int,failures)) or ((current,) if current else self.missing or self.ids))
+        interrupted = workbench.interrupted_batch()
+        if interrupted:
+            def resume():
+                self.accept()
+                workbench.start(resume=True)
+            self.resume_button = button(
+                f"继续上次生成（已完成 {len(interrupted['completed'])}/{len(interrupted['ids'])} 区）", resume)
+            self.resume_button.setToolTip("按原批次选区、参数及种子继续，保留已完成区域。")
+            def restore_parameters():
+                def apply(project):
+                    settings = project.workspace["settings"]
+                    settings.update(deepcopy(interrupted["configs"]))
+                workbench.change("恢复中断批次选区参数", apply)
+                workbench.refresh()
+                self.refresh(interrupted["ids"])
+            row(box, self.resume_button, button("恢复上次批次参数", restore_parameters))
         if failures and not pending.get("repack"):
             self.retry_region=QComboBox()
             for k in sorted(failures,key=int):

@@ -1,3 +1,5 @@
+2026-12-31T20:37:20.9899220+08:00 Codex · Codex Desktop Windows · G4-89-RESUME-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · 多区域中断后按版本续做，五区锁板、批量调缝、恢复及 DXF 回读通过。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-89-RESUME/README.md)。
+
 2026-12-31T18:36:45.1581261+08:00 Codex · Codex Desktop Windows · G4-88-BATCH-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · P1 五区混合图面积及几何通过，批量改动隔离与失败重试修复。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-88-BATCH/README.md)。
 
 2026-12-31T18:25:38.4950864+08:00 Codex · Codex Desktop Windows · G4-87-AREA-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · P1 荒料约束下的面积分配，15/15 几何、面积与 DXF 通过，BCDE 和 A 标准几何保持。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-87-AREA/README.md)。
