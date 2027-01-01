@@ -112,6 +112,7 @@ def _coordinate(edges, lines, incident, metrics, rules, style, net, limits,
     from planar_speed import local_search_input, frozen_search_task
     from shared_seam_runtime import _frozen_reselect
     import os
+    priority = os.environ.get("NSS_PRIMARY_FIRST") == "1"
     submit = pool.submit
     if os.environ.get("NSS_PROFILE_QUEUE") == "1":
         def submit(fn, *args):
@@ -193,18 +194,24 @@ def _coordinate(edges, lines, incident, metrics, rules, style, net, limits,
                 future = jobs[j][2]
                 if future.done() and future.result()[0][0] is not None:
                     project(j, LineString(future.result()[0][0]), projected, revisions)
-            if j not in searches:
+            if not priority and j not in searches:
                 subset, local = local_search_input(edges, incident, j)
                 searches[j] = submit(frozen_search_task,
                                      (subset, local, profile, seed, net, limits))
 
-        # Fallback selection uses only the original immutable edge set.
-        # Overlap the next two searches without extending the mutable window.
-        for upcoming in todo[rank+_WINDOW:rank+_WINDOW+2]:
-            if upcoming not in searches:
-                subset, local = local_search_input(edges, incident, upcoming)
-                searches[upcoming] = submit(frozen_search_task,
-                    (subset, local, profile, seed, net, limits))
+        # Experimental mode queues primary work first and only defers
+        # fallback for an already successful prediction. Recheck on commit.
+        upcoming_edges = window if priority else todo[rank+_WINDOW:rank+_WINDOW+2]
+        for upcoming in upcoming_edges:
+            if upcoming in searches:
+                continue
+            if priority:
+                future = jobs[upcoming][2]
+                if future is not None and future.done() and future.result()[0][0] is not None:
+                    continue
+            subset, local = local_search_input(edges, incident, upcoming)
+            searches[upcoming] = submit(frozen_search_task,
+                (subset, local, profile, seed, net, limits))
 
         # Only publish the front job. All following predictions are checked
         # against both owner versions and the full RNG state on every pass.
@@ -221,9 +228,11 @@ def _coordinate(edges, lines, incident, metrics, rules, style, net, limits,
         if consumed:
             rng.bit_generator.state = predicted
         edge = edges[i]
-        ready = searches.pop(i)
+        ready = searches.pop(i, None)
         if selected is None:
             start = perf_counter()
+            if ready is None:
+                raise RuntimeError("Missing front fallback prediction")
             selected = _frozen_reselect(edges, lines, incident, i, edge, profile, seed,
                                         rules, style, net, limits, ready)
             stats["reselect_seconds"] += perf_counter() - start
@@ -232,7 +241,10 @@ def _coordinate(edges, lines, incident, metrics, rules, style, net, limits,
                               before=metrics[i]["failures"], family="frozen_reselect",
                               attempt=len(rejected)+1)
         if selected is not None:
-            ready.cancel()
+            if ready is not None:
+                ready.cancel()
+            else:
+                stats['fallback_avoided'] += 1
             project(i, LineString(selected), lines, versions)
         results[i] = selected, change, rejected
     print("prediction", dict(stats), flush=True)

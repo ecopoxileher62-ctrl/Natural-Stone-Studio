@@ -1,0 +1,96 @@
+diff --git a/research/g2_chatgpt/planar_joint.py b/research/g2_chatgpt/planar_joint.py
+index b7d681f4..14f020dc 100644
+--- a/research/g2_chatgpt/planar_joint.py
++++ b/research/g2_chatgpt/planar_joint.py
+@@ -737,15 +737,20 @@ def repair_narrow_seams(edges, unresolved, rules, net, limits, unit, *, style, p
+     from functools import lru_cache
+     from shared_seam_runtime import _owner_is_valid
+ 
+-    def ring(owner):
+-        return tuple(lines[j] for j in incident[owner])
+-
+-    @lru_cache(maxsize=4096)
+-    def checked(parts):
+-        return _owner_is_valid(parts, {0: range(len(parts))}, 0, limits, net)
++    # The partner search repeatedly combines the same immutable lines.
++    # Keep a bounded identity key and strong references together, avoiding
++    # per-lookup GEOS serialization and ruling out recycled object ids.
++    verdicts = {}
+ 
+     def valid(owner):
+-        return checked(ring(owner))
++        parts = tuple(lines[j] for j in incident[owner])
++        key = tuple(map(id, parts))
++        if key not in verdicts:
++            if len(verdicts) >= 4096:
++                verdicts.clear()
++            verdicts[key] = parts, _owner_is_valid(
++                parts, {0: range(len(parts))}, 0, limits, net)
++        return verdicts[key][1]
+ 
+     @lru_cache(maxsize=4096)
+     def measure(line):
+@@ -838,6 +843,15 @@ def repair_narrow_seams(edges, unresolved, rules, net, limits, unit, *, style, p
+         for owner in owners:
+             found = [item for item in options[owner] if item is not None]
+             pools.append([()] + [(item,) for item in found[:3]])
++        original_line = lines[target]
++        shapes = {}
++
++        def as_line(coords):
++            key = id(coords)
++            if key not in shapes:
++                shapes[key] = coords, LineString(coords.tolist())
++            return shapes[key][1]
++
+         tried = set()
+         for round_index in (1, 2, 3):
+             if accepted:
+@@ -868,7 +882,7 @@ def repair_narrow_seams(edges, unresolved, rules, net, limits, unit, *, style, p
+                 tried.add(key)
+                 saved = {index: lines[index] for index in used}
+                 for index, kind, partner_shape, freed in combo:
+-                    lines[index] = LineString(partner_shape.tolist())
++                    lines[index] = as_line(partner_shape)
+                 # Keep the zone's total bow closer to its registered
+                 # style even when a previously failing partner is reshaped.
+                 repair_edges = used | {target}
+@@ -877,32 +891,25 @@ def repair_narrow_seams(edges, unresolved, rules, net, limits, unit, *, style, p
+                 for points_count, positions, factor, shape, error in bows:
+                     if partner_error + error > expected_error + 1e-12:
+                         continue
+-                    lines[target] = LineString(shape.tolist())
++                    lines[target] = as_line(shape)
+                     affected = {owner for i in used | {target} for owner in output[i]["owners"]}
+                     if not all(valid(owner) for owner in sorted(affected)) or not junction_ok(lines):
+                         continue
+-                    accepted = (points_count, positions, factor, combo)
++                    accepted = (points_count, positions, factor, combo, shape)
+                     break
+                 for index, line in saved.items():
+                     lines[index] = line
+-                lines[target] = LineString(output[target]["points"])
++                lines[target] = original_line
+                 if accepted:
+                     break
+         if not accepted:
+             continue
+-        points_count, positions, factor, combo = accepted
++        points_count, positions, factor, combo, shape = accepted
+         for index, kind, partner_shape, freed in combo:
+             output[index] = dict(output[index], points=partner_shape.tolist())
+-            lines[index] = LineString(partner_shape.tolist())
+-        shape = None
+-        for count_now, positions_now, factor_now, candidate in _bow_candidates(output[target], rules):
+-            if (count_now, positions_now, factor_now) == (points_count, positions, factor):
+-                shape = candidate
+-                break
+-        if shape is None:
+-            continue
++            lines[index] = as_line(partner_shape)
+         output[target] = dict(output[target], points=shape.tolist())
+-        lines[target] = LineString(shape.tolist())
++        lines[target] = as_line(shape)
+         for index in {item[0] for item in combo} | {target}:
+             base_state[index] = metrics(index)
+             if base_state[index]["passed"]:

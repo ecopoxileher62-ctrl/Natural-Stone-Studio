@@ -115,6 +115,35 @@ class EquivalenceTests(unittest.TestCase):
         self.assertEqual([line.coords[1][1] for line in lines], [10, 11, 12, 13])
         self.assertEqual(rng.bit_generator.state, state)
 
+    def test_submit_primary_before_fallback_and_preserve_order(self):
+        from concurrent.futures import Future
+        from unittest.mock import patch
+        from shapely.geometry import LineString
+        import parallel_seams as q
+        from planar_speed import frozen_search_task
+        calls = []
+        class Pool:
+            def submit(self, fn, *args):
+                calls.append(fn)
+                future = Future()
+                if fn is q.trial:
+                    i, edge = args[:2]
+                    selected = edge["points"] if i == 1 else None
+                    future.set_result(((selected, {}, {}), False, [None]*3))
+                else:
+                    future.set_result((None, False))
+                return future
+        edges = [dict(owners=[2*i, 2*i+1], points=[[0., i], [3., i]]) for i in range(3)]
+        incident = {owner: [i] for i, e in enumerate(edges) for owner in e["owners"]}
+        lines = [LineString(e["points"]) for e in edges]
+        metrics = {i: {"passed": False} for i in range(3)}
+        with (patch.dict("os.environ", NSS_PRIMARY_FIRST="1"),
+              patch("shared_seam_runtime._frozen_reselect", return_value=None) as fallback):
+            q._coordinate(edges, lines, incident, metrics, {}, "C", (), {}, {},
+                          43, np.random.default_rng(43), Pool(), None, None)
+        self.assertEqual(calls, [q.trial]*3 + [frozen_search_task]*2)
+        self.assertEqual([call.args[3] for call in fallback.call_args_list], [0, 2])
+
     def test_invalidated_winner_resumes_untested_tail(self):
         from unittest.mock import patch
         from collections import defaultdict

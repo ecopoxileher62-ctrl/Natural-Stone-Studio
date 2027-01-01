@@ -1,3 +1,5 @@
+2027-01-01T14:07:18.5631405+08:00 Codex · Codex Desktop Windows · G4-97-PRIORITY-20270101 · PR #103 #95 codex/g4-visual-1224 · 主任务优先实验，C均值32.54秒，E107.40秒，未证实提速，保留原默认。六次布局一致，12次DXF通过，独立12项、应用等119项通过，1项跳过，14项加工排除。下一步定位整板校核成本。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-97-PRIORITY/README.md)
+
 2027-01-01T13:51:28.8340662+08:00 Codex · Codex Desktop Windows · G4-96-NEIGHBOR-20270101 · PR #103 #95 codex/g4-visual-1224 · 预测相邻板变更并复用区域进程池。C平均31.46秒，E平均108秒，4次布局一致，8次DXF通过，119+11测试通过。下一步定位主任务和后备任务争用。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-96-NEIGHBOR/README.md)
 
 2027-01-01T12:08:04.1923537+08:00 Codex · Codex Desktop Windows · G4-95-QUEUE-20270101 · PR #103 #95 codex/g4-visual-1224 · 保留已验证候选前缀，失效后继续遍历未测尾部。C 34.50/30.09秒，E 104.76秒，布局一致，6次DXF通过。119+9测试通过。下一步定位相邻板版本失效。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-95-QUEUE/README.md)
