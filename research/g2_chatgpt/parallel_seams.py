@@ -121,20 +121,24 @@ def _coordinate(edges, lines, incident, metrics, rules, style, net, limits,
         if progress and rank % 32 == 0:
             progress(f"共享缝候选（{rank}/{len(todo)}）")
         predictor.bit_generator.state = rng.bit_generator.state
+        front_replay = None
         window = todo[rank:rank+_WINDOW]
         for position, j in enumerate(window, rank):
             edge = edges[j]
             if edge.get("source_interval") is not None:
                 raise ValueError("Cannot modify a native wall as an interior seam")
             key = tuple(versions[o] for o in edge["owners"]), predictor.bit_generator.state
+            if j in jobs:
+                old, _, pending = jobs[j]
+                # An accepted phase-zero repair never reads RNG. If both
+                # rings are current, keep it even across an RNG correction
+                # and stop predicting draws it will never consume.
+                if old[0] == key[0] and pending.done() and not pending.result()[1]:
+                    stats["draws_avoided"] += 1
+                    jobs[j] = key, key[1], pending
+                    continue
             if j not in jobs or jobs[j][0] != key:
-                if j in jobs and jobs[j][0][1] == key[1]:
-                    # Changes on an adjacent ring cannot change this
-                    # candidate family's random draws.
-                    states = key[1], jobs[j][1]
-                    predictor.bit_generator.state = states[1]
-                else:
-                    states = reserve_random(predictor, profile, edge["points"])
+                states = reserve_random(predictor, profile, edge["points"])
                 replay = (None, None, None)
                 if j in jobs:
                     old, _, pending = jobs[j]
@@ -158,7 +162,13 @@ def _coordinate(edges, lines, incident, metrics, rules, style, net, limits,
                         profile, states, replay)
                 # Absolute positions are unique modulo the window while live.
                 # Previous jobs are consumed above before any slot is reused.
-                if arena is None:
+                if j == i and any(part is not None for part in replay):
+                    # No other consumer needs this edge after commit. While
+                    # pool workers process later seams, replay the invalidated
+                    # front locally instead of joining the back of their queue.
+                    front_replay = args
+                    job = None
+                elif arena is None:
                     job = submit(trial, *args)
                 else:
                     job = submit(_shared_trial, (arena.name, position % _WINDOW), *args)
@@ -174,7 +184,13 @@ def _coordinate(edges, lines, incident, metrics, rules, style, net, limits,
         # against both owner versions and the full RNG state on every pass.
         key, predicted, job = jobs.pop(i)
         start = perf_counter()
-        (selected, change, rejected), consumed, _ = job.result()
+        if front_replay is None:
+            outcome = job.result()
+        else:
+            stats["inline_replays"] += 1
+            outcome = (trial(*front_replay) if arena is None else
+                       _shared_trial((arena.name, rank % _WINDOW), *front_replay))
+        (selected, change, rejected), consumed, _ = outcome
         stats["front_wait"] += perf_counter() - start
         if consumed:
             rng.bit_generator.state = predicted
@@ -202,7 +218,6 @@ def _coordinate(edges, lines, incident, metrics, rules, style, net, limits,
 def trial(index, edge, rings, before, rules, style, net, limits, profile, states, replay):
     from shared_seam_runtime import redistributed, shallow_bow, try_choices
     from planar_joint import shoulders, profile_arcs
-    import seam_curvature
 
     lines = {}
     incident = {}
@@ -223,16 +238,9 @@ def trial(index, edge, rings, before, rules, style, net, limits, profile, states
             elif phase == 1:
                 rng = np.random.default_rng()
                 rng.bit_generator.state = states[0]
-                borrowing = getattr(seam_curvature.seam_quality.seam_metrics, "borrowing", None)
-                token = borrowing.set(True) if borrowing is not None else None
-                try:
-                    candidates = seam_curvature.candidates_for_seam(original, profile, rng, rules)
-                finally:
-                    if token is not None:
-                        borrowing.reset(token)
+                choices = phase_one(original, profile, rng, rules)
                 if rng.bit_generator.state != states[1]:
                     raise RuntimeError("Frozen candidate RNG sequence changed")
-                choices = chain(candidates[:20], candidates[-6:])
             else:
                 choices = chain(shoulders(original, rules), profile_arcs(original, rules))
         records = []
@@ -260,3 +268,45 @@ def retain(history, unchanged, stats):
         stats["retained_checks"] += len(kept)
         result.append((family, raw, kept))
     return result
+
+
+def phase_one(original, profile, rng, rules):
+    """Same ordered geometry as candidates_for_seam[:20] + [-6:].
+
+    Intermediate fill steps only read the straight run and its threshold.
+    The complete public verdict is still evaluated by try_choices on the
+    final, endpoint-corrected coordinates of every candidate.
+    """
+    import seam_curvature as sc
+    sq = sc.seam_quality
+    ratio_limit = float(rules.get("max_straight_run_ratio", sq.LONG_STRAIGHT_RATIO))
+    minimum = float(rules.get("long_straight_min_mm", sq.MIN_STONE_WIDTH_MM))
+    initial = [tuple(map(float, point)) for point in original]
+    out = []
+    def measure(points):
+        clean = sq._dedupe(sq._array(points))
+        return sq.straight_run(clean), max(minimum, ratio_limit * sq.bow_stats(clean)["chord_mm"])
+    first = measure(initial)
+    for sign in (-1., 1.):
+        for strength in (.35, .6, 1.):
+            for side in (None, "start", "end"):
+                p = initial
+                ratio = float(sc.quantiles(profile["sag_quantiles"], rng.uniform(.35, .90)))
+                for step in range(6):
+                    run, limit = measure(p) if step else first
+                    if run["length_mm"] < limit:
+                        break
+                    use = side or sc._fill_side(p, run)
+                    filled = sc._fill_run(p, run, use, sign, ratio * strength)
+                    if len(filled) == len(p):
+                        break
+                    p = filled
+                out.append(dict(family="local_fill", points=np.round(np.asarray(p, dtype=float), 5)))
+    for factor in (1.05, 1.15):
+        out.append(dict(family="depth_scale", points=sc.scale_offsets(original, factor)))
+    a, b = np.asarray(original[0], dtype=float), np.asarray(original[-1], dtype=float)
+    for double in (False, True):
+        for gain in (1., 1.3, .85):
+            out.append(dict(family="style_shape", points=sc.natural_seam(
+                a, b, profile, rng, double=double, gain=gain)))
+    return out

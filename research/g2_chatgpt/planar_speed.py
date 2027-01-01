@@ -1705,6 +1705,32 @@ def install_seam_math():
         report["style"] = style
         return report
 
+    def candidate_passes(points, rules):
+        # Exact conjunction of the frozen seam_metrics predicates. A failed
+        # gate is final for this candidate; a survivor must pass every gate.
+        # Full reports still go through original() for all diagnostics.
+        p = dedupe(points)
+        bow = rule.bow_stats(p)
+        if bow["bow_mm"] <= 1e-6:
+            return False
+        minimum = float(rules.get("min_bow_ratio", 0.))
+        if minimum > 0 and bow["bow_ratio"] + 1e-9 < minimum:
+            return False
+        distinct = set()
+        for x, y in p:
+            distinct.add((round(float(x), 6), round(float(y), 6)))
+            if len(distinct) >= 3:
+                break
+        if len(distinct) < 3:
+            return False
+        limit = max(float(rules.get("long_straight_min_mm", rule.MIN_STONE_WIDTH_MM)),
+                    float(rules.get("max_straight_run_ratio", rule.LONG_STRAIGHT_RATIO))
+                    * bow["chord_mm"])
+        if run(p)["length_mm"] >= limit:
+            return False
+        return not (rule.jitter_profile(p)["jitter"] or fake_kink_profile(p)["fake_kink"]
+                    or mechanical_profile(p)["mechanical"])
+
     # The selection loop only reads a boolean. Never expose the cached dict.
     def passes(points, rules, style):
         p = array(points)
@@ -1717,7 +1743,7 @@ def install_seam_math():
             return previous
         token = verdict_only.set(True)
         try:
-            return remember(key, original(p, rules, style))["passed"]
+            return remember(key, {"passed": candidate_passes(p, rules)})["passed"]
         finally:
             verdict_only.reset(token)
 

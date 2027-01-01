@@ -75,6 +75,34 @@ class EquivalenceTests(unittest.TestCase):
         self.assertEqual(check([line(a), line(b)], 1.),
                          audit([LineString(a), LineString(b)], 1.))
 
+    def test_queue_replay_geometry_and_verdict(self):
+        import json
+        import seam_curvature as sc
+        from parallel_seams import phase_one, reserve_random
+        from shared_seam_runtime import thresholds, seam_quality
+        profiles = json.loads((LIVE.parent / "G0-FIVE-JUNCTIONS/profiles.json").read_bytes())
+        fast.install_seam_math()
+        for style in "ABCDE":
+            rules = thresholds(style)
+            profile = profiles[style]
+            for points in ([[0., 0.], [700., 0.]],
+                           [[10., 20.], [100., 130.], [400., 110.], [670., 15.]]):
+                ref = np.random.default_rng(43)
+                rng = np.random.default_rng(43)
+                _, predicted = reserve_random(np.random.default_rng(43), profile, points)
+                new = phase_one(points, profile, rng, rules)
+                # Evaluate the fast verdict before the full reports populate
+                # the geometry cache.
+                passes = [seam_quality.seam_metrics.passes(item["points"], rules, style)
+                          for item in new]
+                old = sc.candidates_for_seam(points, profile, ref, rules)
+                self.assertEqual(predicted, rng.bit_generator.state)
+                self.assertEqual(ref.bit_generator.state, predicted)
+                for a, b, ok in zip(new, old[:20]+old[-6:], passes, strict=True):
+                    self.assertEqual(a["family"], b["family"])
+                    np.testing.assert_array_equal(a["points"], b["points"])
+                    self.assertEqual(ok, b["metrics"]["passed"])
+
     def test_complete_scores_and_seam_measurements(self):
         import json
         from shapely.geometry import LineString
