@@ -330,31 +330,58 @@ def _owner_violations(lines, incident, owner, limits, net):
     )["violations"])
 
 
+@lru_cache(maxsize=4096)
+def _turn_block(data, tol, turn):
+    """Exact ordered XY bytes, including one guard vertex at each end."""
+    from struct import iter_unpack
+    coords = iter_unpack("=dd", data)
+    prev = next(coords)
+    xy = next(coords)
+    ax, ay = xy[0]-prev[0], xy[1]-prev[1]
+    la = math.hypot(ax, ay)
+    turns = []
+    anchor = None
+    for nxt in coords:
+        bx, by = nxt[0]-xy[0], nxt[1]-xy[1]
+        lb = math.hypot(bx, by)
+        cross, dot = ax * by - ay * bx, ax * bx + ay * by
+        if lb <= 1e-12 or (dot > 0 and abs(cross) <= tol * la * lb):
+            return None
+        angle = math.degrees(math.atan2(cross, dot))
+        if angle < -turn and (anchor is None or (angle, xy) < turns[anchor][:2]):
+            anchor = len(turns)
+        turns.append((angle, xy, lb))
+        ax, ay, la, xy = bx, by, lb, nxt
+    return tuple(turns), anchor
+
+
 def _circular_count(face, canonical=None):
     """Reuse each signed turn after rotating to the frozen concavity anchor."""
     from ring_edges import geometry, WINDOW, TURN, orient, count
     from shapely import get_coordinates
-    points = get_coordinates(orient(face, 1.)).tolist()[:-1]
-    # Fuse cleaning, collinearity detection, lengths and signed turns.
-    # If either cleanup would change a vertex, use the frozen algorithm
-    # including all subsequent collapse passes and its exact anchor rules.
-    tol = geometry._COLLINEAR_REL_TOL
+    coords = get_coordinates(orient(face, 1.))
+    n = len(coords)-1
+    if n < 3:
+        return count(face)
+    # Chunk from both ends so a change in one seam's vertex count does
+    # not invalidate all later blocks. Preserve the original summation order.
+    raw = coords[-2].tobytes() + coords.tobytes()
     turns = []
     anchor = None
-    ax = points[0][0] - points[-1][0]
-    ay = points[0][1] - points[-1][1]
-    la = math.hypot(ax, ay)
-    for xy, nxt in zip(points, points[1:] + points[:1]):
-        bx, by = nxt[0] - xy[0], nxt[1] - xy[1]
-        lb = math.hypot(bx, by)
-        cross, dot = ax * by - ay * bx, ax * bx + ay * by
-        if lb <= 1e-12 or (dot > 0 and abs(cross) <= tol * la * lb):
+    step = 16
+    middle = (n // (2*step))*step
+    offset = n % step
+    lo = 0
+    while lo < n:
+        hi = lo + (offset if lo == middle and offset else step)
+        block = _turn_block(raw[16*lo:16*(hi+2)], geometry._COLLINEAR_REL_TOL, TURN)
+        if block is None:
             return count(face)
-        angle = math.degrees(math.atan2(cross, dot))
-        if angle < -TURN and (anchor is None or (angle, xy) < turns[anchor][:2]):
-            anchor = len(turns)
-        turns.append((angle, xy, lb))
-        ax, ay, la = bx, by, lb
+        rows, local = block
+        if local is not None and (anchor is None or rows[local][:2] < turns[anchor][:2]):
+            anchor = len(turns) + local
+        turns.extend(rows)
+        lo = hi
     if anchor is None:
         return count(face)
     rotated = turns[anchor:] + turns[:anchor]

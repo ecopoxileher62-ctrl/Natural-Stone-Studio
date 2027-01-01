@@ -205,6 +205,22 @@ class EquivalenceTests(unittest.TestCase):
                     np.testing.assert_array_equal(a["points"], b["points"])
                     self.assertEqual(ok, b["metrics"]["passed"])
 
+    def test_turn_blocks_preserve_frozen_counts_across_boundaries(self):
+        from ring_edges import count
+        from shared_seam_runtime import _circular_count, _turn_block
+        _turn_block.cache_clear()
+        for n in (15, 16, 17, 31, 32, 33, 64, 65):
+            theta = np.arange(n) * (2 * np.pi / n)
+            radius = np.where(np.arange(n) % 5 == 0, 370., 500.)
+            ring = np.column_stack((radius*np.cos(theta), radius*np.sin(theta)))
+            for index in (0, min(15, n-1), min(16, n-1), n-1):
+                moved = ring.copy()
+                moved[index, 0] += 0.01
+                for coords in (moved, moved[::-1], np.insert(moved, index, moved[index], axis=0)):
+                    face = Polygon(coords)
+                    self.assertEqual(count(face), _circular_count(face))
+        self.assertGreater(_turn_block.cache_info().hits, 0)
+
     def test_complete_scores_and_seam_measurements(self):
         import json
         from shapely.geometry import LineString
