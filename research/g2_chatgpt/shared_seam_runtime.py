@@ -10,6 +10,7 @@ import math
 
 import numpy as np
 from shapely.geometry import LineString
+from shapely import lib as _geos
 
 from stone_limit_generation import polygon_metrics
 
@@ -417,12 +418,13 @@ def _circular_count(face, canonical=None):
 @lru_cache(maxsize=512)
 def _owner_shape(parts, include_edges=False):
     """Geometry only. Ordered immutable lines include every candidate vertex."""
-    from shapely import polygonize_full, get_num_geometries, get_geometry
-    cells, cuts, dangles, invalid = polygonize_full(parts)
-    if get_num_geometries(cells) != 1 or not (cuts.is_empty and dangles.is_empty and invalid.is_empty):
+    # Scalar Shapely 2 ufuncs, same GEOS topology and validity predicates.
+    cells, cuts, dangles, invalid = _geos.polygonize_full(parts)
+    if (_geos.get_num_geometries(cells) != 1 or not _geos.is_empty(cuts)
+            or not _geos.is_empty(dangles) or not _geos.is_empty(invalid)):
         return None, -1
-    face = get_geometry(cells, 0)
-    if not face.is_valid or face.interiors:
+    face = _geos.get_geometry(cells, np.intc(0))
+    if not _geos.is_valid(face) or _geos.get_num_interior_rings(face):
         return None, -1
     if not include_edges:
         return face, _circular_count(face)
@@ -431,13 +433,16 @@ def _owner_shape(parts, include_edges=False):
     return face, corners, canonical[0] if canonical else None
 
 
-def _owner_is_valid(lines, incident, owner, limits, net):
+def _owner_is_valid(lines, incident, owner, limits, net, *, trial_local=False):
     from field_limits import GRADER
     from stone_limit_generation import polygon_metrics
     import regions
     try:
         from natural_stone_studio.core.grading import GradeClassifier, _measure_stone_with_canonical_edges
-        shape = _owner_shape(tuple(lines[j] for j in incident[owner]), True)
+        # Trial-local memo already keys every candidate by its exact bytes
+        # on fixed owner rings. Avoid hashing the same GEOS lines again.
+        build = _owner_shape.__wrapped__ if trial_local else _owner_shape
+        shape = build(tuple(lines[j] for j in incident[owner]), True)
         face, corners = shape[:2]
         if not 5 <= corners <= 8:
             return False
@@ -567,12 +572,12 @@ def try_choices(choices, lines, incident, idx, edge, before, rules, style, limit
             prior = memo.setdefault(raw, {})
             prior.update(checks)
             checks = prior
-        lines[idx] = LineString(points)
-        valid = lines[idx].is_simple
+        lines[idx] = _geos.linestrings(points, np.intc(0))
+        valid = _geos.is_simple(lines[idx])
         if valid:
             for owner in edge["owners"]:
                 if owner not in checks:
-                    checks[owner] = _owner_is_valid(lines, incident, owner, limits, net)
+                    checks[owner] = _owner_is_valid(lines, incident, owner, limits, net, trial_local=memo is not None)
                 if not checks[owner]:
                     valid = False
                     break

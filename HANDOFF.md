@@ -1,3 +1,5 @@
+2027-01-01T21:29:04.1667504+08:00 Codex · Codex Desktop Windows · G4-100-CHECK-20270101 · PR #103 #95 codex/g4-visual-1224 · G4-100 复用队列预测几何并避免整板重复哈希。C 29.59→29.12/28.81 秒，E 104.24→104.53 秒，E2 加量对照 105.92 秒，布局一致，8 次回读通过。专项14、回归119通过，未达10秒。下一步分解 C 校核外耗时。详见 development/records/G4-CODEX/G4-100-CHECK。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-100-CHECK/README.md)
+
 2027-01-01T21:16:09.6540244+08:00 Codex · Codex Desktop Windows · G4-99-MEASURE-20270101 · PR #103 #95 codex/g4-visual-1224 · G4-99 相邻整板复用实验以 measure.patch 保存，默认路径未变。C 29.59→32.48/28.75 秒，E 104.24→104.30 秒，布局一致、DXF 双回读通过，专项14和回归119通过，未证实稳定提速。下一步按 Cref/1/phases.log 拆分共享缝校核候选等待及整板计算。见 development/records/G4-CODEX/G4-99-MEASURE。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-99-MEASURE/README.md)
 
 2027-01-01T20:59:50.9388411+08:00 Codex · Codex Desktop Windows · G4-98-RINGS-20270101 · PR #103 #95 codex/g4-visual-1224 · 整板转角复用。120㎡ C 用时29.22及29.33秒，74㎡ E 104.60秒。三次布局逐项相同、6次DXF通过。119项通过1项跳过14项加工排除，另13项独立测试通过。小样本耗时未达到10秒。下一步定位两轮共享缝候选测量的重复开销。未发包。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-98-RINGS/README.md)

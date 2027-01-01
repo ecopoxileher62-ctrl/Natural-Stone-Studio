@@ -120,12 +120,23 @@ def _coordinate(edges, lines, incident, metrics, rules, style, net, limits,
     todo = [i for i,m in metrics.items() if not m['passed']]
     stats = defaultdict(int)
     versions = defaultdict(tuple)
+    projections = {}
 
-    def project(index, shape, changed, revisions):
+    def project_ready(index, future, changed, revisions):
+        # A future publishes one immutable outcome. Drop stale predictions
+        # when a replacement completes and release each entry at commit.
+        item = projections.get(index)
+        if item is None or item[0] is not future:
+            shape = LineString(future.result()[0][0])
+            item = projections[index] = (future, shape, shape.wkb)
+        project(index, item[1], changed, revisions, item[2])
+
+
+    def project(index, shape, changed, revisions, raw=None):
         # A prediction and its later commit must match every changed edge
         # byte-for-byte, including order. A revision count alone is unsafe.
         changed[index] = shape
-        token = (index, shape.wkb)
+        token = (index, shape.wkb if raw is None else raw)
         for owner in edges[index]["owners"]:
             revisions[owner] = revisions[owner] + (token,)
     jobs, searches, results = {}, {}, {}
@@ -151,7 +162,7 @@ def _coordinate(edges, lines, incident, metrics, rules, style, net, limits,
                 if old[0] == key[0] and pending.done() and not pending.result()[1]:
                     stats["draws_avoided"] += 1
                     jobs[j] = key, key[1], pending
-                    project(j, LineString(pending.result()[0][0]), projected, revisions)
+                    project_ready(j, pending, projected, revisions)
                     continue
             if j not in jobs or jobs[j][0] != key:
                 states = reserve_random(predictor, profile, edge["points"])
@@ -193,7 +204,7 @@ def _coordinate(edges, lines, incident, metrics, rules, style, net, limits,
                 predictor.bit_generator.state = jobs[j][1]
                 future = jobs[j][2]
                 if future.done() and future.result()[0][0] is not None:
-                    project(j, LineString(future.result()[0][0]), projected, revisions)
+                    project_ready(j, future, projected, revisions)
             if not priority and j not in searches:
                 subset, local = local_search_input(edges, incident, j)
                 searches[j] = submit(frozen_search_task,
@@ -215,6 +226,7 @@ def _coordinate(edges, lines, incident, metrics, rules, style, net, limits,
 
         # Only publish the front job. All following predictions are checked
         # against both owner versions and the full RNG state on every pass.
+        projections.pop(i, None)
         key, predicted, job = jobs.pop(i)
         start = perf_counter()
         if front_replay is None:

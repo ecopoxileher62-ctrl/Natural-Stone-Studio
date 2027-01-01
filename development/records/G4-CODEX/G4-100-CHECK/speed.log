@@ -1,0 +1,41 @@
+prediction {'submitted': 10, 'front_wait': 8.69997893460095e-06, 'invalid_owner': 6, 'invalid_rng': 6, 'pending_wait': 1.1299998732283711e-05}
+test_adjacent_prediction_never_publishes_a_stale_ring (__main__.EquivalenceTests.test_adjacent_prediction_never_publishes_a_stale_ring) ... ok
+test_complete_scores_and_seam_measurements (__main__.EquivalenceTests.test_complete_scores_and_seam_measurements) ... C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\NSS-NATURAL-SEAM-QUALITY-001\seam_quality.py:124: DeprecationWarning: Arrays of 2-dimensional vectors are deprecated. Use arrays of 3-dimensional vectors instead. (deprecated in NumPy 2.0)
+  drift = abs(float(np.cross(p[k + 1] - reference, direction)))
+ok
+test_fit_all_fields (__main__.EquivalenceTests.test_fit_all_fields) ... ok
+test_full_scaffold (__main__.EquivalenceTests.test_full_scaffold) ... ok
+test_invalidated_winner_resumes_untested_tail (__main__.EquivalenceTests.test_invalidated_winner_resumes_untested_tail) ... ERROR
+test_junction_reuse_matches_original (__main__.EquivalenceTests.test_junction_reuse_matches_original) ... ok
+test_nan_bounds_only_match_identical_rejections (__main__.EquivalenceTests.test_nan_bounds_only_match_identical_rejections) ... ok
+test_owner_gate_is_ordered_and_request_local (__main__.EquivalenceTests.test_owner_gate_is_ordered_and_request_local) ... ok
+test_power_clip_order (__main__.EquivalenceTests.test_power_clip_order) ... ok
+test_queue_replay_geometry_and_verdict (__main__.EquivalenceTests.test_queue_replay_geometry_and_verdict) ... ok
+test_region_pool_is_closed_even_when_export_fails (__main__.EquivalenceTests.test_region_pool_is_closed_even_when_export_fails) ... ok
+test_scalar_owner_topology_matches_public_api (__main__.EquivalenceTests.test_scalar_owner_topology_matches_public_api) ... ok
+prediction {'submitted': 3, 'front_wait': 4.2000028770416975e-06, 'reselect_seconds': 4.5199994929134846e-05, 'draws_avoided': 3, 'fallback_avoided': 1}
+test_submit_primary_before_fallback_and_preserve_order (__main__.EquivalenceTests.test_submit_primary_before_fallback_and_preserve_order) ... ok
+test_turn_blocks_preserve_frozen_counts_across_boundaries (__main__.EquivalenceTests.test_turn_blocks_preserve_frozen_counts_across_boundaries) ... ok
+
+======================================================================
+ERROR: test_invalidated_winner_resumes_untested_tail (__main__.EquivalenceTests.test_invalidated_winner_resumes_untested_tail)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\test_planar_speed.py", line 195, in test_invalidated_winner_resumes_untested_tail
+    _, consumed, history = run(2., empty)
+                           ^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\test_planar_speed.py", line 192, in run
+    return queue.trial(0, edge, rings, {"straight_run": {}, "failures": []},
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\parallel_seams.py", line 306, in trial
+    selected, change, _ = try_choices(choices, lines, incident, index, edge, before,
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\shared_seam_runtime.py", line 580, in try_choices
+    checks[owner] = _owner_is_valid(lines, incident, owner, limits, net, trial_local=memo is not None)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: EquivalenceTests.test_invalidated_winner_resumes_untested_tail.<locals>.run.<locals>.valid() got an unexpected keyword argument 'trial_local'
+
+----------------------------------------------------------------------
+Ran 14 tests in 3.855s
+
+FAILED (errors=1)

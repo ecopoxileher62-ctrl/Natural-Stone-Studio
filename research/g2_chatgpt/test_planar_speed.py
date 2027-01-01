@@ -30,6 +30,31 @@ class EquivalenceTests(unittest.TestCase):
         import curve_trial
         cls.engine = curve_trial
 
+    def test_scalar_owner_topology_matches_public_api(self):
+        from shapely import polygonize_full, get_geometry, get_num_geometries
+        from shapely.geometry import LineString
+        from shared_seam_runtime import _owner_shape, _circular_count
+        def ring(coords):
+            return tuple(LineString([a,b]) for a,b in zip(coords, coords[1:]))
+        outer = ring([(0,0),(500,0),(700,300),(500,700),(0,700),(-200,300),(0,0)])
+        hole = ring([(100,100),(200,100),(200,200),(100,200),(100,100)])
+        bow = ring([(0,0),(400,400),(0,400),(400,0),(0,0)])
+        for parts in (outer, outer[::-1], outer[:-1], outer + hole, bow,
+                      outer + (outer[1],), outer + (LineString([(0,0),(20,20)]),)):
+            cells, cuts, dangles, invalid = polygonize_full(parts)
+            expected = None
+            if get_num_geometries(cells) == 1 and cuts.is_empty and dangles.is_empty and invalid.is_empty:
+                cell = get_geometry(cells, 0)
+                if cell.is_valid and not cell.interiors:
+                    expected = cell
+            for build in (_owner_shape, _owner_shape.__wrapped__):
+                result = build(parts, True)
+                if expected is None:
+                    self.assertEqual(result, (None, -1))
+                else:
+                    self.assertEqual(result[0].wkb, expected.wkb)
+                    self.assertEqual(result[1], _circular_count(expected))
+
     def test_nan_bounds_only_match_identical_rejections(self):
         from joint_audit_cache import same_report
         def rejected():
@@ -157,7 +182,8 @@ class EquivalenceTests(unittest.TestCase):
                 yield dict(family="test", points=[points[0], [5., height], points[1]])
         def run(minimum, replay):
             rings = {o: {0: LineString(points)} for o in edge["owners"]}
-            def valid(lines, incident, owner, limits, net):
+            def valid(lines, incident, owner, limits, net, *, trial_local=False):
+                self.assertTrue(trial_local)
                 return owner == 0 or lines[0].coords[1][1] >= minimum
             with (patch.object(runtime, 'redistributed', choices),
                   patch.object(runtime, 'shallow_bow', return_value=[]),
