@@ -1,0 +1,136 @@
+diff --git a/research/g2_chatgpt/planar_speed.py b/research/g2_chatgpt/planar_speed.py
+index 9af25d2f..0ab4b21a 100644
+--- a/research/g2_chatgpt/planar_speed.py
++++ b/research/g2_chatgpt/planar_speed.py
+@@ -553,29 +553,33 @@ _score_trace = os.environ.get("NSS_SCORE_TRACE") == "1"
+ 
+ def _score_seam(task):
+     from shared_seam_runtime import seam_quality
+-    j, alternatives, sides, key, net, limits, sweep, prior = task
++    j, alternatives, sides, key, net, limits, sweep, prior, current, carried = task
+     cpu_start = time.process_time()
+     preferences = [0,.03,.8,1.8,9,{'A':2.,'B':1.2,'C':.35,'D':-.4,'E':-.2}[key]]
+     rules = _score_rules(key)
+     passes = getattr(seam_quality.seam_metrics, "passes", None)
+     values = []
+-    saved = np.empty((len(sides)+1, len(alternatives))) if not sweep else None
++    saved = np.empty((len(sides)+1, len(alternatives)))
+     for k, (variant, preference) in enumerate(zip(alternatives, preferences, strict=True)):
+-        line = LineString(variant)
++        line = None
+         scores = []
+         for i, side in enumerate(sides):
+             if side is None:
+                 scores.append(prior[i,k])
++            elif k == current and carried[i] is not None:
++                scores.append(carried[i])
+             else:
++                if line is None:
++                    line = LineString(variant)
+                 face = [line if edge is None else edge for edge in side]
+                 scores.append(combined_score(face, net, limits))
+         if not sweep:
+             passed = (passes(variant, rules, key) if passes is not None else
+                       seam_quality.seam_metrics(variant, rules, key)["passed"])
+-            saved[:-1,k] = scores
+-            saved[-1,k] = passed
+         else:
+             passed = prior[-1,k]
++        saved[:-1,k] = scores
++        saved[-1,k] = passed
+         values.append(sum(scores) + preference + (0 if passed else 12.))
+     result = (j, int(np.argmin(values)), len(values)*len(sides),
+               time.process_time()-cpu_start, saved)
+@@ -593,6 +597,7 @@ def allocate(pts,adj,key,seed,style,unit,net,deadline,walls, limits, trace, fold
+ 
+     rng=np.random.default_rng(seed)
+     lines=[];links=defaultdict(list);variants={}
++    current_index = {}
+     for j,((a,b),owners) in enumerate(adj.items()):
+         for i in owners:links[i].append(j)
+         xy=pts[[a,b]]
+@@ -603,12 +608,23 @@ def allocate(pts,adj,key,seed,style,unit,net,deadline,walls, limits, trace, fold
+             for variant in variants[j]:
+                 variant[[0,-1]]=pts[[a,b]]
+         lines.append(walls[(a,b)] if walls and (a,b) in walls else LineString(xy))
++        if j in variants:
++            # Compare exact ordered doubles, including signed zero.
++            raw = np.asarray(lines[-1].coords, dtype=np.float64)
++            current_index[j] = next((k for k, v in enumerate(variants[j])
++                                     if np.shape(v) == raw.shape and
++                                     np.asarray(v, dtype=np.float64).tobytes() == raw.tobytes()), -1)
++    from concurrent.futures import Future
+     owners=list(adj.values())
+     from score_cleanup import wait_scores
+     from heapq import heappop, heappush
+ 
+     # Scope snapshots to a single allocation. Candidates, style, stock and
+     # thresholds are fixed; only the other ordered edges can change a side.
++    # The last committed candidate for an owner has already measured its
++    # entire current ring. The dependency DAG serializes every write to that
++    # ring; no other edge can change it until the next incident job commits.
++    current_score = {}
+     snapshots = {}
+     for sweep, order in enumerate((list(variants), list(variants)[::-1])):
+         # Release a task as soon as both owners are ready. A slow seam
+@@ -645,8 +661,20 @@ def allocate(pts,adj,key,seed,style,unit,net,deadline,walls, limits, trace, fold
+                              for current, previous in zip(sides, old, strict=True)]
+                     trace["reused_owner_scores"] = trace.get("reused_owner_scores", 0) + (
+                         len(variants[j]) * sides.count(None))
+-                task = (j, variants[j], sides, key, net, limits, sweep, prior)
+-                job = pool.submit(_score_seam, task)
++                current = current_index[j]
++                carried = tuple(current_score.get(o) for o in owners[j])
++                trace["carried_scores"] = trace.get("carried_scores", 0) + sum(
++                    current >= 0 and side is not None and score is not None
++                    for side, score in zip(sides, carried))
++                task = (j, variants[j], sides, key, net, limits, sweep, prior, current, carried)
++                if sweep and all(side is None for side in sides) and not _score_trace:
++                    # Both full score vectors and tie order are unchanged.
++                    # No other job writes this seam between sweeps.
++                    job = Future()
++                    job.set_result((j, current, prior.shape[1]*len(sides), 0., prior))
++                    trace["local_replays"] = trace.get("local_replays", 0) + 1
++                else:
++                    job = pool.submit(_score_seam, task)
+                 pending.add(job)
+                 tasks[job] = j
+             completed, pending = wait_scores(pending, tasks, deadline, sweep, done, folder)
+@@ -657,6 +685,9 @@ def allocate(pts,adj,key,seed,style,unit,net,deadline,walls, limits, trace, fold
+                     snapshots[j] = snapshots[j], saved
+                 trace["score_cpu"] = trace.get("score_cpu", 0.) + cpu
+                 lines[j] = LineString(variants[j][k])
++                current_index[j] = k
++                for slot, owner in enumerate(owners[j]):
++                    current_score[owner] = float(saved[slot, k])
+                 trace["allocation_candidate_scores"] += calls
+                 done += 1
+                 for t in successors[j]:
+diff --git a/research/g2_chatgpt/test_planar_speed.py b/research/g2_chatgpt/test_planar_speed.py
+index b67b2b64..b1d8d561 100644
+--- a/research/g2_chatgpt/test_planar_speed.py
++++ b/research/g2_chatgpt/test_planar_speed.py
+@@ -30,6 +30,23 @@ class EquivalenceTests(unittest.TestCase):
+         import curve_trial
+         cls.engine = curve_trial
+ 
++    def test_committed_ring_reuse(self):
++        from unittest.mock import patch
++        variants = [np.array([[0., 0.], [1., float(k)]]) for k in range(6)]
++        prior = np.ones((3, 6))
++        def measure(face, net, limits):
++            return face[0].coords[-1][1] + len(face)
++        for sides, expected in [([(None,), (None, 0)], 10),
++                                ([None, (None, 0)], 5)]:
++            task = (0, variants, sides, "C", None, None, 1, prior)
++            with patch.object(fast, "combined_score", side_effect=measure) as run:
++                full = fast._score_seam(task + (-1, (None, None)))
++                run.reset_mock()
++                reused = fast._score_seam(task + (2, (3., 4.)))
++                self.assertEqual(run.call_count, expected)
++                self.assertEqual(full[:3], reused[:3])
++                np.testing.assert_array_equal(full[-1], reused[-1])
++
+     def test_nan_bounds_only_match_identical_rejections(self):
+         from joint_audit_cache import same_report
+         def rejected():
