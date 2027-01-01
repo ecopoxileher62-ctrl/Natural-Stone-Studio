@@ -134,6 +134,14 @@ def calculation_view(raw, confirmed_mm=False, *, layers=None, excluded=()):
         # A closed polyline already includes the last-to-first segment.
         # Remove only its zero-length tail. The preceding bulge owns the arc.
         vertices = list(entity.get_points())
+        # Only a zero-length straight segment is redundant. Keep the
+        # following vertex with its outgoing bulge and start/end widths.
+        compact = [v for v, nxt in zip(vertices, vertices[1:])
+                   if v[:2] != nxt[:2] or v[4] != 0] + vertices[-1:]
+        if len(compact) >= 3 and len(compact) != len(vertices):
+            vertices = compact
+            entity.set_points(vertices)
+            changed = True
         if len(vertices) >= 4 and vertices[0][:2] == vertices[-1][:2] and not entity.closed:
             entity.closed = True
             changed = True
@@ -295,6 +303,44 @@ def changed_regions(settings, layouts, ids):
     return tuple(changed)
 
 
+def _retune_runs(record, request):
+    """Keep the two halves of a cut on the same width after a range change."""
+    from paving_controls import joint_widths
+    runs = record.get("joint_runs")
+    if not runs or request.get("joint_mode") != "variable":
+        return
+    slots = record["joint_slots"]
+    used = set(slots) | {k for group in record.get("joint_parts", {}).values() for _, k in group}
+    positions = {slot: i for i, slot in enumerate(slots)}
+    pool = joint_widths(request, max(used)+1)
+    replacements = {}
+    for run in runs:
+        width = pool[run[0]]
+        for slot in run[1:]:
+            if pool[slot] != width:
+                replacements[slot] = width
+    if not replacements:
+        return
+    # Same deterministic slot space and cap as the split tool.
+    needed = set(replacements.values())
+    available = {w: [] for w in needed}
+    size = max(len(pool), 20000)
+    while True:
+        for k, width in enumerate(joint_widths(request, size)):
+            if k not in used and width in needed:
+                available[width].append(k)
+        if all(len(available[w]) >= list(replacements.values()).count(w) for w in needed):
+            break
+        if size >= 1000000:
+            raise ValueError("无法保留拆分处的连续缝宽，原版保留。")
+        size = min(size*2, 1000000)
+        available = {w: [] for w in needed}
+    for run in runs:
+        for i, slot in enumerate(run):
+            if slot in replacements:
+                slots[positions[slot]] = run[i] = available[replacements[slot]].pop(0)
+
+
 def reapply_joints(layout, config):
     from copy import deepcopy
     from shapely.geometry import Polygon
@@ -304,14 +350,19 @@ def reapply_joints(layout, config):
     audit_joints(layout)
     result = deepcopy(layout)
     result["request"].update(design_controls(config))
-    result.pop("joint_runs",None)
-    result.pop("joint_parts",None)
+    for record in (result, result.get("last_cut"), *result.get("earlier_cuts", [])):
+        if record:
+            _retune_runs(record, result["request"])
     for key in ("joint_widths_mm", "net_area_mm2", "joint_area_mm2"):
         result.pop(key, None)
     for face in result["faces"]:
         face.pop("net_ring", None)
         face["center"] = list(Polygon(face["ring"]).representative_point().coords[0])
-    result.update(apply_joints(result["faces"], result["seams"], result["request"], result.get("joint_slots")))
+    result.update(apply_joints(result["faces"], result["seams"], result["request"], result.get("joint_slots"),
+                               result.get("joint_runs"), result.get("joint_parts")))
+    for face in result["faces"]:
+        if "net_ring" in face:
+            face["net_ring"] = [list(pt) for pt in face["net_ring"]]
     audit_joints(result)
     return result
 
@@ -788,9 +839,16 @@ def export_plan(raw, layouts, target):
     curved = _has_curves(boundary)
     for entity in boundary:
         entity.dxf.layer = OUTLINE
+        entity.dxf.color = 256
+        entity.dxf.discard("true_color")
+        entity.dxf.discard("invisible")
     for layer, color in LAYERS.items():
         if layer in original.layers:
-            original.layers.get(layer).dxf.color = color
+            entry = original.layers.get(layer)
+            entry.on()
+            entry.thaw()
+            entry.dxf.discard("true_color")
+            entry.dxf.color = color
         else:
             original.layers.add(layer, color=color)
     faces = [face for layout in layouts for face in layout["faces"]]
@@ -907,7 +965,11 @@ def _audit_export(check, boundary, regions, layouts, curved, details=None):
     if check.units != 4:
         raise ValueError("单位回读不一致")
     for layer, color in LAYERS.items():
-        if layer not in check.layers or check.layers.get(layer).color != color:
+        if layer not in check.layers:
+            raise ValueError("缺少必要图层")
+        entry = check.layers.get(layer)
+        if (entry.color != color or entry.is_off() or entry.is_frozen()
+                or entry.dxf.hasattr("true_color")):
             raise ValueError("图层回读不一致")
     space = check.modelspace()
     boundary_entities = [e for e in space if e.dxf.layer == OUTLINE]
@@ -934,6 +996,9 @@ def _audit_export(check, boundary, regions, layouts, curved, details=None):
         if entity.closed or coords != list(map(tuple, edge)):
             raise ValueError("分缝回读不一致")
     for source, written in zip(boundary, boundary_entities):
+        if (written.dxf.color != 256 or written.dxf.hasattr("true_color")
+                or written.dxf.get("invisible", 0)):
+            raise ValueError("边界显示属性回读不一致")
         if source.dxftype() != written.dxftype():
             raise ValueError("边界实体类型回读不一致")
         if _entity_points(source) != _entity_points(written):

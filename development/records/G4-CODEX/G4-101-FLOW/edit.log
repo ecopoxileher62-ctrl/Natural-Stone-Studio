@@ -1,0 +1,16 @@
+curve {'R1-Mw02', 'R1-Mw01'} ['R1-Sw03']
+已通过编辑校核，当前显示修改后的实际铺装。确认后写入新版本，取消保留原版。
+back cancel OK
+parts None runs None
+{'number': 'R1-Mw01', 'mode': 'rim', 'mm': None, 'affected': ['R1-Mw01', 'R1-Mw02'], 'gesture': {'selected': ['R1-Mw01', 'R1-Mw02'], 'start': [400.0, 550.0], 'end': [400.02368656352115, 546.9841950761305]}}
+undo redo save reopen DXF OK 13
+cross {'R1-Sw45', 'R1-Pw46'} ['R1-Mw201']
+已通过编辑校核，当前显示修改后的实际铺装。确认后写入新版本，取消保留原版。
+parts {'227': [[26, 227], [23, 262]]} runs None
+{'number': 'R1-Pw46', 'mode': 'cut', 'mm': None, 'affected': ['R1-Pw202', 'R1-Pw46', 'R1-Sw45', 'R1-Sw46'], 'gesture': {'selected': ['R1-Pw46', 'R1-Sw45'], 'start': [10970.743535505277, 3653.654708803898], 'end': [11470.937040772234, 4000.0], 'bow_mm': 0.0, 'skew': 0.0}}
+undo redo save reopen DXF OK 112
+rejoin {'R1-Pw202', 'R1-Sw45', 'R1-Sw46'} ['R1-Mw201']
+已通过编辑校核，当前显示修改后的实际铺装。确认后写入新版本，取消保留原版。
+parts {'227': [[7, 227], [16, 262]]} runs None
+{'number': 'R1-Pw202', 'mode': 'rejoin', 'mm': None, 'affected': ['R1-Pw202', 'R1-Pw46', 'R1-Sw45', 'R1-Sw46'], 'gesture': {'selected': ['R1-Pw202', 'R1-Sw45', 'R1-Sw46'], 'start': [0, 0], 'end': [1, 1]}}
+undo redo save reopen DXF OK 111

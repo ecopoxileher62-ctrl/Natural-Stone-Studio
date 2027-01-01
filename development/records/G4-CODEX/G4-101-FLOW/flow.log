@@ -1,0 +1,10 @@
+第 2 区预检失败，保留原版。等宽缝须大于零，不等宽缝须满足 0 < 最小缝宽 < 最大缝宽
+批量生成 2/2 · 区域 3
+区域 3 保留排板，重新计算净板
+批量生成 1/3 · 区域 2
+区域 2 保留排板，重新计算净板
+批量生成 2/3 · 区域 4
+区域 4 保留排板，重新计算净板
+批量生成 3/3 · 区域 5
+区域 5 保留排板，重新计算净板
+PASS {'faces': 128, 'seams': 270, 'deviations': 53, 'curved_boundary': True, 'warnings': ['当前版本有 53 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序'], 'regions': [{'region': 1, 'cells': 38, 'seams': 80, 'holes': 2, 'closure_error_mm2': 0.0, 'coverage_error_mm2': 0.0}, {'region': 2, 'cells': 41, 'seams': 98, 'holes': 0, 'closure_error_mm2': 0.0, 'coverage_error_mm2': 0.0}, {'region': 3, 'cells': 12, 'seams': 15, 'holes': 0, 'closure_error_mm2': 0.0, 'coverage_error_mm2': 0.0}, {'region': 4, 'cells': 20, 'seams': 42, 'holes': 0, 'closure_error_mm2': 0.0, 'coverage_error_mm2': 0.0}, {'region': 5, 'cells': 17, 'seams': 35, 'holes': 0, 'closure_error_mm2': 0.0, 'coverage_error_mm2': 0.0}]}
