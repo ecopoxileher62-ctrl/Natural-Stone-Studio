@@ -75,6 +75,46 @@ class EquivalenceTests(unittest.TestCase):
         self.assertEqual(check([line(a), line(b)], 1.),
                          audit([LineString(a), LineString(b)], 1.))
 
+    def test_region_pool_is_closed_even_when_export_fails(self):
+        import score_cleanup
+        from unittest.mock import patch
+        pool = object()
+        with patch.object(score_cleanup, "close_scores") as close:
+            with self.assertRaises(ValueError):
+                with score_cleanup.region_scores():
+                    score_cleanup.idle_scores.get()["context"] = pool
+                    raise ValueError("failed")
+            close.assert_called_once_with(pool)
+            self.assertIsNone(score_cleanup.idle_scores.get())
+
+    def test_adjacent_prediction_never_publishes_a_stale_ring(self):
+        from concurrent.futures import Future
+        from unittest.mock import patch
+        from shapely.geometry import LineString
+        import parallel_seams as q
+        edges = [dict(owners=[0, i+1], points=[[0., i], [3., i]]) for i in range(4)]
+        lines = [LineString(e["points"]) for e in edges]
+        incident = {0: list(range(4)), **{i+1: [i] for i in range(4)}}
+        metrics = {i: {"passed": False} for i in range(4)}
+
+        class Immediate:
+            def submit(self, fn, *args):
+                future = Future()
+                if fn is q.trial:
+                    i, edge, rings = args[:3]
+                    height = rings[0][i-1].coords[1][1]+1 if i else 10
+                    result = [[0., i], [1., height], [3., i]]
+                    future.set_result(((result, {}, {}), False, [None]*3))
+                else:
+                    future.set_result((None, False))
+                return future
+        rng = np.random.default_rng(43)
+        state = rng.bit_generator.state
+        q._coordinate(edges, lines, incident, metrics, {}, "C", (), {}, {},
+                      43, rng, Immediate(), None, None)
+        self.assertEqual([line.coords[1][1] for line in lines], [10, 11, 12, 13])
+        self.assertEqual(rng.bit_generator.state, state)
+
     def test_invalidated_winner_resumes_untested_tail(self):
         from unittest.mock import patch
         from collections import defaultdict

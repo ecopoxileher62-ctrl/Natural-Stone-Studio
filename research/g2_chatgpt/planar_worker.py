@@ -381,4 +381,6 @@ def generate(folder):
 
 
 if __name__ == "__main__":
-    generate(Path(sys.argv[1]))
+    from score_cleanup import region_scores
+    with region_scores():
+        generate(Path(sys.argv[1]))

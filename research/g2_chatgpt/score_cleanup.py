@@ -1,5 +1,24 @@
 """Bound cleanup of a completed scoring pool, never the geometry search."""
 import threading
+from contextlib import contextmanager
+from contextvars import ContextVar
+
+
+idle_scores = ContextVar("idle_scores", default=None)
+
+
+@contextmanager
+def region_scores():
+    """Only successful passes of one desktop request may share processes."""
+    idle = {}
+    token = idle_scores.set(idle)
+    try:
+        yield
+    finally:
+        idle_scores.reset(token)
+        for pool in idle.values():
+            close_scores(pool)
+
 
 
 class ScoreCleanupError(RuntimeError):

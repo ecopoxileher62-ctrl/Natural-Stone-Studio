@@ -118,7 +118,15 @@ def _coordinate(edges, lines, incident, metrics, rules, style, net, limits,
             return pool.submit(_timed, perf_counter(), fn, args)
     todo = [i for i,m in metrics.items() if not m['passed']]
     stats = defaultdict(int)
-    versions = defaultdict(int)
+    versions = defaultdict(tuple)
+
+    def project(index, shape, changed, revisions):
+        # A prediction and its later commit must match every changed edge
+        # byte-for-byte, including order. A revision count alone is unsafe.
+        changed[index] = shape
+        token = (index, shape.wkb)
+        for owner in edges[index]["owners"]:
+            revisions[owner] = revisions[owner] + (token,)
     jobs, searches, results = {}, {}, {}
     predictor = np.random.default_rng()
     for rank, i in enumerate(todo):
@@ -126,12 +134,14 @@ def _coordinate(edges, lines, incident, metrics, rules, style, net, limits,
             progress(f"共享缝候选（{rank}/{len(todo)}）")
         predictor.bit_generator.state = rng.bit_generator.state
         front_replay = None
+        projected = {}
+        revisions = versions.copy()
         window = todo[rank:rank+_WINDOW]
         for position, j in enumerate(window, rank):
             edge = edges[j]
             if edge.get("source_interval") is not None:
                 raise ValueError("Cannot modify a native wall as an interior seam")
-            key = tuple(versions[o] for o in edge["owners"]), predictor.bit_generator.state
+            key = tuple(revisions[o] for o in edge["owners"]), predictor.bit_generator.state
             if j in jobs:
                 old, _, pending = jobs[j]
                 # An accepted phase-zero repair never reads RNG. If both
@@ -140,6 +150,7 @@ def _coordinate(edges, lines, incident, metrics, rules, style, net, limits,
                 if old[0] == key[0] and pending.done() and not pending.result()[1]:
                     stats["draws_avoided"] += 1
                     jobs[j] = key, key[1], pending
+                    project(j, LineString(pending.result()[0][0]), projected, revisions)
                     continue
             if j not in jobs or jobs[j][0] != key:
                 states = reserve_random(predictor, profile, edge["points"])
@@ -160,7 +171,7 @@ def _coordinate(edges, lines, incident, metrics, rules, style, net, limits,
                     replay = (retain(previous[0], unchanged, stats),
                               retain(previous[1], unchanged, stats) if same_rng else None,
                               retain(previous[2], unchanged, stats))
-                rings = {o: {k: lines[k] for k in incident[o]} for o in edge["owners"]}
+                rings = {o: {k: projected.get(k, lines[k]) for k in incident[o]} for o in edge["owners"]}
                 stats["submitted"] += 1
                 args = (j, edge, rings, metrics[j], rules, style, net, limits,
                         profile, states, replay)
@@ -179,10 +190,21 @@ def _coordinate(edges, lines, incident, metrics, rules, style, net, limits,
                 jobs[j] = key, states[1], job
             else:
                 predictor.bit_generator.state = jobs[j][1]
+                future = jobs[j][2]
+                if future.done() and future.result()[0][0] is not None:
+                    project(j, LineString(future.result()[0][0]), projected, revisions)
             if j not in searches:
                 subset, local = local_search_input(edges, incident, j)
                 searches[j] = submit(frozen_search_task,
                                      (subset, local, profile, seed, net, limits))
+
+        # Fallback selection uses only the original immutable edge set.
+        # Overlap the next two searches without extending the mutable window.
+        for upcoming in todo[rank+_WINDOW:rank+_WINDOW+2]:
+            if upcoming not in searches:
+                subset, local = local_search_input(edges, incident, upcoming)
+                searches[upcoming] = submit(frozen_search_task,
+                    (subset, local, profile, seed, net, limits))
 
         # Only publish the front job. All following predictions are checked
         # against both owner versions and the full RNG state on every pass.
@@ -211,9 +233,7 @@ def _coordinate(edges, lines, incident, metrics, rules, style, net, limits,
                               attempt=len(rejected)+1)
         if selected is not None:
             ready.cancel()
-            lines[i] = LineString(selected)
-            for owner in edge["owners"]:
-                versions[owner] += 1
+            project(i, LineString(selected), lines, versions)
         results[i] = selected, change, rejected
     print("prediction", dict(stats), flush=True)
     return results

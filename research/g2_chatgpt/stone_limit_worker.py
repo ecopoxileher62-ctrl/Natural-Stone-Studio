@@ -100,6 +100,7 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
         grading_args = (style, largest, large_band_upper_mm(*net) if largest is not None else None)
         planar_speed.set_largest_board(*grading_args)
     pool = None
+    idle = None
     original_selection = curve_trial.joint_selection
     # Shared between the joint selection and the final check: a merge of
     # two stones changes how many stones the layout has, and the check
@@ -347,13 +348,24 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
                 from planar_speed import _init_score
                 workers = min(8, max(1, (os.cpu_count() or 2)//2))
                 trace["processes"] = workers
-                pool = ProcessPoolExecutor(workers, initializer=_init_score, initargs=grading_args)
-                # Spawn while the main process partitions the region.
-                for _ in range(workers):
-                    pool.submit(os.getpid)
-            return _generate_with_limits(
+                from score_cleanup import idle_scores, close_scores
+                idle = idle_scores.get()
+                key = workers, grading_args, tuple(net), json.dumps(limits, sort_keys=True)
+                if idle and key not in idle:
+                    close_scores(idle.popitem()[1])
+                pool = idle.pop(key, None) if idle else None
+                trace["reused_pool"] = pool is not None
+                if pool is None:
+                    pool = ProcessPoolExecutor(workers, initializer=_init_score, initargs=grading_args)
+                    for _ in range(workers):
+                        pool.submit(os.getpid)
+            result = _generate_with_limits(
                 curve_trial, src, style, seed, count, net, out, limits, trace, stage,
                 desktop, state, reference_layout=reference_layout)
+            if idle is not None and pool is not None and result:
+                idle[key] = pool
+                pool = None
+            return result
         finally:
             if pool is not None:
                 from score_cleanup import close_scores
