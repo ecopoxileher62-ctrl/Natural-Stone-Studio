@@ -1,3 +1,5 @@
+2027-01-01T12:08:04.1923537+08:00 Codex · Codex Desktop Windows · G4-95-QUEUE-20270101 · PR #103 #95 codex/g4-visual-1224 · 保留已验证候选前缀，失效后继续遍历未测尾部。C 34.50/30.09秒，E 104.76秒，布局一致，6次DXF通过。119+9测试通过。下一步定位相邻板版本失效。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-95-QUEUE/README.md)
+
 2027-01-01T12:02:23.3894397+08:00 Codex · Codex Desktop Windows · G4-95-QUEUE-20270101 · PR #103 #95 codex/g4-visual-1224 · 恢复中断检查点。首阶段未消耗随机数时复用有效预测，队首失效就地复核，保留候选及质量门。C 36.89/35.31 秒，E 116.45 秒，compare.py C C2 E 对照 G4-94 全布局一致，双缝宽 DXF 回读通过，8 项测试通过。下一步处理重复整板校核。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-95-QUEUE/README.md)
 
 2027-01-01T07:39:56.1493681+08:00 Codex · Codex Desktop Windows · G4-94-SEARCH-20270101 · PR #103 #95 #100 codex/g4-visual-1224 · 交点停滞改为完整有效候选进展，E 157.86→113.45秒，C 34.38→35.17秒未提速。布局同基线，四次DXF回读通过。下一步针对C并行候选失效重放。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-94-SEARCH/README.md)

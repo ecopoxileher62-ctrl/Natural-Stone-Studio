@@ -1,6 +1,6 @@
 """Concurrent candidate evaluation with ordered owner and RNG dependencies."""
 from collections import defaultdict
-from itertools import chain
+from itertools import chain, islice
 from multiprocessing.shared_memory import SharedMemory
 from time import perf_counter
 import numpy as np
@@ -60,10 +60,14 @@ _WINDOW = 8
 _SLOT_SIZE = 512 * 1024
 
 
+class Prefix(list):
+    """A selected candidate ended this phase. The tail has not been tested."""
+
+
 def _map_coordinates(history, convert):
-    return [None if phase is None else [
+    return [None if phase is None else type(phase)(
         None if item is None else (item[0], convert(item[1]), item[2])
-        for item in phase] for phase in history]
+        for item in phase) for phase in history]
 
 
 def _shared_trial(slot, *args):
@@ -230,35 +234,48 @@ def trial(index, edge, rings, before, rules, style, net, limits, profile, states
     # Only phase 1 consumes random draws. Phases 0 and 2 depend solely
     # on this seam's original geometry and this invocation's fixed rules.
     memo = {}
+    def fresh(phase):
+        if phase == 0:
+            return chain(redistributed(original, before["straight_run"]),
+                         shallow_bow(original, rules, style))
+        if phase == 1:
+            rng = np.random.default_rng()
+            rng.bit_generator.state = states[0]
+            family = phase_one(original, profile, rng, rules)
+            if rng.bit_generator.state != states[1]:
+                raise RuntimeError("Frozen candidate RNG sequence changed")
+            return family
+        return chain(shoulders(original, rules), profile_arcs(original, rules))
+
+    def resume(phase, prefix):
+        yield from prefix
+        # Only reached if all earlier candidates now fail. Generate the
+        # untouched suffix in its original order from the same RNG snapshot.
+        yield from islice(fresh(phase), len(prefix), None)
+
     for phase, choices in enumerate(replay):
         if choices is None:
-            if phase == 0:
-                choices = chain(redistributed(original, before["straight_run"]),
-                                shallow_bow(original, rules, style))
-            elif phase == 1:
-                rng = np.random.default_rng()
-                rng.bit_generator.state = states[0]
-                choices = phase_one(original, profile, rng, rules)
-                if rng.bit_generator.state != states[1]:
-                    raise RuntimeError("Frozen candidate RNG sequence changed")
-            else:
-                choices = chain(shoulders(original, rules), profile_arcs(original, rules))
+            choices = fresh(phase)
+        elif isinstance(choices, Prefix):
+            choices = resume(phase, choices)
         records = []
         selected, change, _ = try_choices(choices, lines, incident, index, edge, before,
                                           rules, style, limits, net, True, rejected, records, memo)
         if selected is not None:
-            # Never transfer a phase that stopped before exhaustion.
+            history[phase] = Prefix(records)
             break
         history[phase] = records
     return (selected, change, rejected), phase != 0, history
 
 
 def retain(history, unchanged, stats):
-    """Transfer only complete ladders and unchanged owner predicates."""
+    """Retain phase completeness and only unchanged owner predicates."""
     if history is None:
         return None
     stats["replayed_candidates"] += len(history)
-    result = []
+    result = type(history)()
+    if isinstance(history, Prefix):
+        stats["prefix_replays"] += 1
     for item in history:
         if item is None:
             result.append(None)

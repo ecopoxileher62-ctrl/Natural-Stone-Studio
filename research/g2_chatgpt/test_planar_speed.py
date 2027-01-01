@@ -75,6 +75,39 @@ class EquivalenceTests(unittest.TestCase):
         self.assertEqual(check([line(a), line(b)], 1.),
                          audit([LineString(a), LineString(b)], 1.))
 
+    def test_invalidated_winner_resumes_untested_tail(self):
+        from unittest.mock import patch
+        from collections import defaultdict
+        import parallel_seams as queue
+        import shared_seam_runtime as runtime
+        from shapely.geometry import LineString
+        points = [[0., 0.], [10., 0.]]
+        edge = dict(points=points, owners=[0, 1])
+        def choices(*_):
+            for height in (1., 2., 3.):
+                yield dict(family="test", points=[points[0], [5., height], points[1]])
+        def run(minimum, replay):
+            rings = {o: {0: LineString(points)} for o in edge["owners"]}
+            def valid(lines, incident, owner, limits, net):
+                return owner == 0 or lines[0].coords[1][1] >= minimum
+            with (patch.object(runtime, 'redistributed', choices),
+                  patch.object(runtime, 'shallow_bow', return_value=[]),
+                  patch.object(runtime, '_owner_is_valid', valid),
+                  patch.object(runtime.seam_quality, 'seam_metrics') as metrics):
+                metrics.passes.return_value = True
+                return queue.trial(0, edge, rings, {"straight_run": {}, "failures": []},
+                                   {}, "C", (), {}, {}, (), replay)
+        empty = [None] * 3
+        _, consumed, history = run(2., empty)
+        self.assertFalse(consumed)
+        restored = queue._map_coordinates(history, bytes)
+        prefix = queue.retain(restored[0], {0}, defaultdict(int))
+        self.assertIsInstance(prefix, queue.Prefix)
+        self.assertEqual(len(prefix), 2)
+        result = run(3., [prefix, None, None])[0]
+        self.assertEqual(result, run(3., empty)[0])
+        self.assertEqual(result[1]["attempt"], 3)
+
     def test_queue_replay_geometry_and_verdict(self):
         import json
         import seam_curvature as sc

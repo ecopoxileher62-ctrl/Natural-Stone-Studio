@@ -504,6 +504,12 @@ def try_choices(choices, lines, incident, idx, edge, before, rules, style, limit
             continue
         if isinstance(item, tuple):
             family, raw, checks = item
+            # A failed predicate on either unchanged owner rejects this
+            # exact geometry even when its other neighbour has changed.
+            if False in checks.values() and history is not None and not want_trace:
+                history.append(item)
+                rejected["owner_or_topology"] += 1
+                continue
             points = np.frombuffer(raw, dtype=float).reshape(-1, 2)
         else:
             family = item["family"]
