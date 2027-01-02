@@ -361,7 +361,9 @@ class Workbench(QMainWindow):
         self.manage = button("区域管理", self.manage_regions)
         self.manage.setMaximumWidth(100)
         self.region.setToolTip("共用设置保留独立区域的参数，可在区域管理中恢复共用。")
-        row(left, self.region, self.manage)
+        self.find_failure = button("定位失败", self.next_failure)
+        self.find_failure.hide()
+        row(left, self.region, self.manage, self.find_failure)
         heading("铺装风格")
         cards = QGridLayout()
         left.addLayout(cards)
@@ -1146,7 +1148,9 @@ class Workbench(QMainWindow):
                 regions = self.prepare_cad(assets[project.workspace["cad"]], layers=project.workspace.get("cad_layers"),
                                            excluded=project.workspace.get("cad_excluded", ()))
                 project.workspace["confirmed_mm"] = True
+            reset_widths = transfer.restore_draft_widths(project, assets)
             transfer.check_links(project, assets, len(regions), self.styles)
+            recover = recover or bool(reset_widths)
             if recover:
                 # A recovery snapshot is never the next autosave target.
                 destination = self.root / "恢复副本" / uuid4().hex / "恢复.nssproj"
@@ -1162,7 +1166,9 @@ class Workbench(QMainWindow):
                 raise
             self.title.setToolTip(str(destination or ""))
             self.remember(destination)
-            if recover:
+            if reset_widths:
+                self.status.setText("已打开独立恢复副本，原文件保留。以下区域无效缝宽已恢复为原排板值，请核对：" + "、".join(reset_widths))
+            elif recover:
                 self.status.setText("已打开独立恢复副本，原项目和备份未覆盖。可另存到指定位置。")
             elif self.interrupted_batch():
                 batch = self.interrupted_batch()
@@ -1790,6 +1796,10 @@ class Workbench(QMainWindow):
             batch["completed"][str(index)] = layout
             if not self.persist():
                 self.checkpoint_failed = True
+                self.dirty = True
+                self.cancelled = True
+                self.job.requestInterruption()
+                self.generate.setEnabled(False)
 
     def start(self, checked=False, *, selected=None, changed_only=False, resume=False):
         if self.busy():
@@ -1897,6 +1907,22 @@ class Workbench(QMainWindow):
     def generation_failures(self):
         key=self.history.currentData() or "empty"
         return self.project.workspace.get("generation_errors",{}).get(key,{})
+
+    def next_failure(self):
+        if self.busy():
+            return
+        failures = self.generation_failures()
+        ids = sorted(int(i) for i in failures if 0 < int(i) <= len(self.boundaries))
+        if not ids:
+            return
+        i = next((k for k in ids if k > self.region.currentIndex()), ids[0])
+        self.pick_region(i)
+        for view in (self.canvas, self.other):
+            if i <= len(view.regions):
+                view.mark(i)
+                view.fitInView(view.regions[i-1].boundingRect(), Qt.KeepAspectRatio)
+                view.scale(.85, .85)
+        self.status.setText(f"第 {i} 区（失败区 {ids.index(i)+1}/{len(ids)}）· {failures[str(i)]} · 可单独生成该区")
 
     def finish_generation(self,layouts):
         if self.cancelled:
@@ -2079,6 +2105,8 @@ class Workbench(QMainWindow):
         grade_issues=[str(d["request"]["region"]) for d in self.layouts if d.get("grade_distribution",{}).get("passed") is False]
         if grade_issues:
             self.result.setText(self.result.text()+" · 面积比例待核 "+ "、".join(grade_issues))
+        self.find_failure.setVisible(bool(failures))
+        self.find_failure.setToolTip("依次放大失败区域，显示原因并选中该区")
         self.manage.setText(f"待重试 {len(failures)} 区" if failures else "区域管理")
         self.manage.setToolTip("\n".join(f"第 {k} 区 · {v}" for k,v in failures.items()))
 
@@ -2817,6 +2845,8 @@ class EntityPreview(QGraphicsView):
             try:
                 parts = planar._block_parts(e) if e.dxftype() == "INSERT" else [e]
                 for part in parts:
+                    if part.dxftype() in ("TEXT", "MTEXT", "DIMENSION", "LEADER", "MULTILEADER"):
+                        continue
                     # Approximation only for picking. Import always reads original entities.
                     pts = [(v.x, -v.y) for v in make_path(part).flattening(.2)]
                     if len(pts) < 2:
@@ -2826,7 +2856,9 @@ class EntityPreview(QGraphicsView):
                     for point in pts[1:]:
                         path.lineTo(*point)
                     item = self.scene().addPath(path)
-                    item.setToolTip(f"{e.dxf.layer} · {e.dxftype()} #{e.dxf.handle}")
+                    inner = planar.BLOCK_LAYER + part.dxf.layer if e.dxftype()=="INSERT" else ""
+                    item.setData(1, inner)
+                    item.setToolTip(f"{e.dxf.layer} · {e.dxftype()} #{e.dxf.handle} {inner}")
                     self.paths.append((e.dxf.layer, e.dxf.handle, item, LineString(pts)))
             except Exception:
                 self.missing.append(f"{e.dxftype()} #{e.dxf.handle}")
@@ -2835,7 +2867,7 @@ class EntityPreview(QGraphicsView):
     def update_selection(self, layers, excluded):
         self.active = set(layers)
         for layer, handle, item, _ in self.paths:
-            chosen = layer in self.active
+            chosen = layer in self.active or item.data(1) in self.active
             color = "#bbc5cc" if not chosen else "#c23c26" if handle in excluded else "#007968"
             pen = QPen(QColor(color), 2 if chosen else 1)
             pen.setCosmetic(True)
@@ -2853,8 +2885,8 @@ class EntityPreview(QGraphicsView):
             from shapely.geometry import Point
             pos = self.mapToScene(event.position().toPoint())
             pt = Point(pos.x(), pos.y())
-            hits = [(line.distance(pt), handle) for layer, handle, _, line in self.paths
-                    if layer in self.active]
+            hits = [(line.distance(pt), handle) for layer, handle, item, line in self.paths
+                    if layer in self.active or item.data(1) in self.active]
             if hits:
                 distance, handle = min(hits)
                 if distance * self.transform().m11() <= 6:
@@ -2887,7 +2919,7 @@ class LayerPicker(QDialog):
         self.table.setColumnWidth(0, max(240, self.table.columnWidth(0)+28))
         self.preview = EntityPreview(raw)
         row(box, self.table, self.preview)
-        box.addWidget(QLabel("勾选图层后点击绿线排除辅助实体，再点红虚线恢复。图块整组处理，请勿排除孔洞。"))
+        box.addWidget(QLabel("勾选图层后点击绿线排除辅助实体，再点红虚线恢复。选外层包含整块；仅选“图块内”可筛分内部图层。点选排除仍按整块，请保留孔洞。"))
         self.omit = QLineEdit()
         self.omit.setPlaceholderText("可输入实体编号，用空格或逗号分隔")
         row(box, QLabel("排除编号"), self.omit, button("全部恢复", self.omit.clear))

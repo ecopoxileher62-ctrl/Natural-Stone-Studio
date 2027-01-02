@@ -172,6 +172,81 @@ def phase(folder, name):
 
 
 
+def _inside_pool(domain, draws):
+    """Map the same draws into interior triangles if the bounding box missed."""
+    from shapely import constrained_delaunay_triangles, contains_xy
+    triangles = list(constrained_delaunay_triangles(domain).geoms)
+    areas = np.cumsum([t.area for t in triangles])
+    if not triangles or areas[-1] <= 0:
+        raise ValueError("No interior seed candidate")
+    u,v = draws.T
+    x = u*areas[-1]
+    idx = np.minimum(np.searchsorted(areas,x,side="right"),len(triangles)-1)
+    left = np.r_[0.,areas[:-1]][idx]
+    radius = np.sqrt((x-left)/(areas[idx]-left))
+    vertices = np.array([list(t.exterior.coords)[:3] for t in triangles])[idx]
+    points = (vertices[:,0]*(1-radius[:,None]) +
+              (vertices[:,1]*(1-v[:,None])+vertices[:,2]*v[:,None])*radius[:,None])
+    return points[contains_xy(domain,*points.T)]
+
+
+def _repair_initial_sites(centres, weights, domain, cells):
+    """Reassign a nearby site across a hole or onto a disconnected component.
+    Only reached for an infeasible initial diagram. Keep stock, domain and n.
+    """
+    from shapely.geometry import Point
+    def valid(c):
+        return c.geom_type=="Polygon" and not c.is_empty and not c.interiors and c.is_valid
+    def interior(c):
+        point = c.centroid
+        return point if c.contains(point) else c.representative_point()
+    for i in range(len(cells)):
+        cell = cells[i]
+        if valid(cell):
+            continue
+        donors = [j for j,c in enumerate(cells) if j!=i and valid(c)]
+        trial = centres.copy()
+        if cell.geom_type=="MultiPolygon" and donors:
+            pieces = sorted(cell.geoms,key=lambda p:p.area,reverse=True)
+            if len(pieces)<2:
+                return centres,cells
+            first,second = [interior(part) for part in pieces[:2]]
+            if Point(centres[i]).distance(first)>Point(centres[i]).distance(second):
+                first,second = second,first
+            j = min(donors,key=lambda j:second.distance(Point(centres[j])))
+            trial[i],trial[j] = first.coords[0],second.coords[0]
+        elif cell.geom_type=="Polygon" and cell.interiors and len(donors)>=2:
+            # A single bisector through a hole leaves two disjoint seams
+            # between the same owners. Place a three-way vertex IN the void.
+            hole = Polygon(max(cell.interiors,key=lambda r:r.length))
+            center = interior(hole)
+            origin = np.array(center.coords[0])
+            radius = np.linalg.norm(np.asarray(hole.exterior.coords)-origin,axis=1).max()
+            if radius >= center.distance(domain.exterior):
+                return centres,cells
+            donors.sort(key=lambda j:center.distance(Point(centres[j])))
+            r = radius + min(.5, (center.distance(domain.exterior)-radius)/2)
+            angle = np.arange(3)*(2*np.pi/3)
+            points = origin + r*np.column_stack([np.cos(angle),np.sin(angle)])
+            if not all(domain.contains(Point(q)) for q in points):
+                return centres,cells
+            trial[[i,*donors[:2]]] = points
+        else:
+            return centres,cells
+        # All initial weights are zero. Build shared ridges together so
+        # independent half-plane roundoff cannot leave slivers at the void.
+        from shapely import MultiPoint, voronoi_polygons
+        if np.any(weights) or len(np.unique(trial,axis=0)) != len(trial):
+            return centres,cells
+        diagram = voronoi_polygons(MultiPoint(trial),extend_to=domain,ordered=True)
+        rebuilt = [cell.intersection(domain) for cell in diagram.geoms]
+        if not valid(rebuilt[i]) or any(valid(old) and not valid(new)
+                                        for old,new in zip(cells,rebuilt)):
+            return centres,cells
+        centres,cells = trial,rebuilt
+    return centres,cells
+
+
 # Based on frozen prototype.scaffold and regions.extract. Spatial queries
 # only filter candidates. Exact boundary predicates and ordering are retained.
 def scaffold(domain, n, seed, style, deadline, reference_layout=False,
@@ -191,7 +266,11 @@ def scaffold(domain, n, seed, style, deadline, reference_layout=False,
     centres = []
     for _ in range(n):
         pool = rng.uniform([xmin,ymin],[xmax,ymax],(256,2))
-        pool = pool[contains_xy(normalized, *pool.T)]
+        inside = contains_xy(normalized, *pool.T)
+        if inside.any():
+            pool = pool[inside]
+        else:
+            pool = _inside_pool(normalized,(pool-[xmin,ymin])/[xmax-xmin,ymax-ymin])
         if not len(pool):
             raise ValueError('No interior seed candidate')
         if centres:
@@ -227,6 +306,8 @@ def scaffold(domain, n, seed, style, deadline, reference_layout=False,
     if reference_layout:
         initial = power_cells(centres,weights,normalized)
         if any(c.geom_type != 'Polygon' or c.interiors for c in initial):
+            centres,initial = _repair_initial_sites(centres,weights,normalized,initial)
+        if any(c.geom_type != 'Polygon' or c.interiors or c.is_empty for c in initial):
             raise ValueError('Disconnected or holed scaffold cell')
         target = distribution(initial,style,rng)
         # A small target needs room for the minimum width on both sides.
@@ -246,6 +327,8 @@ def scaffold(domain, n, seed, style, deadline, reference_layout=False,
         # deviation.
         initial = power_cells(centres,weights,normalized)
         if any(c.geom_type != 'Polygon' or c.interiors for c in initial):
+            centres,initial = _repair_initial_sites(centres,weights,normalized,initial)
+        if any(c.geom_type != 'Polygon' or c.interiors or c.is_empty for c in initial):
             raise ValueError('Disconnected or holed scaffold cell')
         target = distribution(initial,style,rng)
         target = np.maximum(target,floor)
@@ -255,7 +338,7 @@ def scaffold(domain, n, seed, style, deadline, reference_layout=False,
     for iteration in range(20):
         if monotonic() > deadline:
             raise TimeoutError('Scaffold budget')
-        cells = power_cells(centres,weights,normalized)
+        cells = initial if iteration == 0 else power_cells(centres,weights,normalized)
         actual = np.array([p.area for p in cells])
         if min(actual) <= 1e-7:
             raise ValueError('Empty scaffold cell')

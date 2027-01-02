@@ -9,6 +9,42 @@ from tempfile import TemporaryDirectory
 from . import project_store, planar
 
 
+def restore_draft_widths(project, assets):
+    """Restore invalid input fields only. Caller must validate and save separately."""
+    ws = project.workspace
+    active = ws.get("active_version")
+    changed = set()
+    def restore(key, draft, version):
+        try:
+            planar.design_controls(draft)
+            return
+        except ValueError:
+            pass
+        # Reject any unrelated invalid control. Never edit stored geometry,
+        # completed entries, presets or the underlying layout requests.
+        prior = None
+        if version in assets:
+            if key == "all":
+                prior = ws.get("version_scopes", {}).get(version, {}).get("common")
+            else:
+                prior = next((item["request"] for item in json.loads(assets[version])
+                              if str(item["request"]["region"]) == key), None)
+        if not prior:
+            return
+        controls = planar.design_controls(prior)
+        reset = {k:controls[k] for k in planar.JOINT_KEYS}
+        planar.design_controls(dict(draft, **reset))
+        draft.update(reset)
+        changed.add("共用" if key == "all" else key)
+    for key,draft in ws.get("settings",{}).items():
+        restore(key,draft,active)
+    for batch in ws.get("interrupted_batches",{}).values():
+        for key,draft in batch["configs"].items():
+            if key not in batch["completed"]:
+                restore(key,draft,batch["base"])
+    return sorted(changed)
+
+
 def check_links(project, assets, region_count, styles):
     ws = project.workspace
     versions = ws.get("versions", [])

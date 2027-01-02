@@ -30,6 +30,34 @@ class EquivalenceTests(unittest.TestCase):
         import curve_trial
         cls.engine = curve_trial
 
+    def test_rotated_strip_interior_draws_and_hole_reassignment(self):
+        from shapely import contains_xy, union_all
+        from shapely.affinity import rotate
+        from shapely.geometry import box
+        domain = rotate(box(0,0,10000,1),43)
+        pts = fast._inside_pool(domain,np.random.default_rng(43).random((256,2)))
+        self.assertEqual(len(pts),256)
+        self.assertTrue(contains_xy(domain,*pts.T).all())
+        domain = box(0,0,12,4).difference(box(2,1,3,3)).difference(box(9,1,10,3))
+        centres = np.array([[1.,2.],[6.,2.],[11.,2.]])
+        weights = np.zeros(len(centres))
+        original = fast.power_cells(centres,weights,domain)
+        self.assertTrue(any(c.interiors for c in original))
+        # Three sites cannot supply a pair of distinct triple junctions.
+        _, rejected = fast._repair_initial_sites(centres,weights,domain,original)
+        self.assertTrue(any(c.interiors for c in rejected))
+        domain = box(0,0,20,8).difference(box(4,3,6,5)).difference(box(14,3,16,5))
+        centres = np.array([[5.,4.],[1.,1.],[1.,7.],[15.,4.],[19.,1.],[19.,7.]])
+        weights = np.zeros(len(centres))
+        original = fast.power_cells(centres,weights,domain)
+        self.assertEqual(sum(len(c.interiors) for c in original),2)
+        sites,cells = fast._repair_initial_sites(centres,weights,domain,original)
+        self.assertEqual(len(cells),len(centres))
+        self.assertTrue(all(c.is_valid and not c.interiors for c in cells))
+        self.assertTrue(union_all(cells).equals(domain))
+        self.assertAlmostEqual(sum(c.area for c in cells),domain.area)
+        self.assertTrue(contains_xy(domain,*sites.T).all())
+
     def test_scalar_owner_topology_matches_public_api(self):
         from shapely import polygonize_full, get_geometry, get_num_geometries
         from shapely.geometry import LineString

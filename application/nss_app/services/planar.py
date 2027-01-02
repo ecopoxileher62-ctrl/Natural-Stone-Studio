@@ -52,6 +52,9 @@ def drawing_source(path):
         return path.with_suffix(".dxf"), raw
 
 
+BLOCK_LAYER = "图块内 / "
+
+
 def drawing_layers(raw):
     from io import BytesIO
     from collections import Counter
@@ -62,6 +65,13 @@ def drawing_layers(raw):
     layers = {}
     for e in doc.modelspace():
         layers.setdefault(e.dxf.layer, Counter())[e.dxftype()] += 1
+        if e.dxftype() == "INSERT":
+            try:
+                children = list(_block_parts(e))
+            except ValueError:
+                continue  # still selectable as a whole, or explicitly excluded
+            for child in children:
+                layers.setdefault(BLOCK_LAYER + child.dxf.layer, Counter())[child.dxftype()] += 1
     return layers
 
 
@@ -102,16 +112,35 @@ def calculation_view(raw, confirmed_mm=False, *, layers=None, excluded=()):
     changed = doc.units != 4
     if changed:
         doc.units = 4
-    if layers is not None:
-        space = doc.modelspace()
-        wanted = set(layers)
-        if not wanted or not wanted <= {e.dxf.layer for e in space}:
-            raise ValueError("请勾选图中存在的边界图层")
-        for e in list(space):
-            if e.dxf.layer not in wanted:
-                space.delete_entity(e)
-                changed = True
     space = doc.modelspace()
+    partial = {}
+    if layers is not None:
+        wanted = set(layers)
+        available = {e.dxf.layer for e in space}
+        nested = {k for k in wanted if k.startswith(BLOCK_LAYER)}
+        for e in list(space):
+            if e.dxf.layer in wanted:
+                continue
+            if nested and e.dxftype() == "INSERT":
+                try:
+                    parts = list(_block_parts(e))
+                except ValueError:
+                    # Never partially import an unreadable block.
+                    if e.dxf.handle not in excluded:
+                        raise
+                    continue  # remove by handle in the exclusion pass below
+                keys = [BLOCK_LAYER + part.dxf.layer for part in parts]
+                available.update(keys)
+                selected = [part for part,k in zip(parts, keys) if k in wanted]
+                if selected:
+                    partial[e.dxf.handle] = selected
+                    continue
+            space.delete_entity(e)
+            changed = True
+        if not wanted or not (wanted - nested) <= available:
+            raise ValueError("请勾选图中存在的边界图层")
+        if nested - available and not nested <= set(drawing_layers(raw)):
+            raise ValueError("所选图块内部图层已不存在，请重新选择")
     if excluded:
         handles = set(excluded)
         if not handles <= {e.dxf.handle for e in space}:
@@ -123,7 +152,7 @@ def calculation_view(raw, confirmed_mm=False, *, layers=None, excluded=()):
         if not len(space):
             raise ValueError("已排除全部实体，请保留完整边界")
     for insert in list(space.query("INSERT")):
-        parts = list(_block_parts(insert))
+        parts = partial.get(insert.dxf.handle) or list(_block_parts(insert))
         if not parts:
             raise ValueError("图块为空或无法读取")
         for part in parts:

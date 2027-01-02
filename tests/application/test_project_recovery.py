@@ -133,6 +133,54 @@ class Recovery(unittest.TestCase):
                 write.assert_not_called()
                 self.assertEqual(source.read_bytes(),data)
 
+    def test_nested_curve_layer_roundtrip(self):
+        w=self.w
+        doc=ezdxf.new(units=4)
+        inner=doc.blocks.new("inside")
+        inner.add_circle((0,0),2000,dxfattribs={"layer":"STONE"})
+        inner.add_circle((0,0),500,dxfattribs={"layer":"STONE"})
+        inner.add_line((-3000,0),(3000,0),dxfattribs={"layer":"AXIS"})
+        outer=doc.blocks.new("outside")
+        outer.add_blockref("inside",(0,0),dxfattribs={"rotation":32})
+        doc.modelspace().add_blockref("outside",(6000,9000),dxfattribs={"layer":"SITE"})
+        path=w.path.parent/"nested.dxf"
+        doc.saveas(path)
+        raw=path.read_bytes()
+        layer=planar.BLOCK_LAYER+"STONE"
+        self.assertEqual(planar.drawing_layers(raw)[layer]["CIRCLE"],2)
+        w.import_path(path,layers=[layer])
+        self.assertEqual(len(w.boundaries),1,w.status.text())
+        self.assertEqual(len(w.boundaries[0]["paths"]),2)
+        self.assertTrue(w.persist())
+        self.assertTrue(w.open_path(w.path),w.status.text())
+        self.assertEqual(w.assets[w.project.workspace["cad"]],raw)
+        self.assertEqual(len(w.boundaries[0]["paths"]),2)
+
+    def test_failure_cycle_focus_and_checkpoint_interrupt(self):
+        from unittest.mock import Mock
+        w=self.w
+        ws=w.project.workspace
+        w.save_issues(ws,None,{"1":"one","2":"two"})
+        w.draw()
+        self.assertFalse(w.find_failure.isHidden())
+        for i in (1,2,1):
+            w.find_failure.click()
+            self.assertEqual(w.region.currentIndex(),i)
+            self.assertEqual(w.canvas.highlight.path(),w.canvas.regions[i-1])
+        job=Mock()
+        w.job=job
+        w.run_ids=[1,2]
+        w.cancelled=False
+        batch={"ids":[1,2],"digests":{},"completed":{}}
+        try:
+            with patch.object(w,"sender",return_value=job), patch.object(w,"interrupted_batch",return_value=batch), patch.object(w,"persist",return_value=False):
+                w.checkpoint_region(1,{"faces":[]})
+            self.assertTrue(w.dirty and w.cancelled and w.checkpoint_failed)
+            job.requestInterruption.assert_called_once()
+            self.assertEqual(batch["completed"]["1"],{"faces":[]})
+        finally:
+            w.job=None
+
     def test_corrupt_recovery_leaves_active_project(self):
         w = self.w
         old = w.project.project_id

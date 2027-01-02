@@ -1,3 +1,5 @@
+2027-01-02T17:58:17.8615282+08:00 Codex · Codex Desktop Windows · G4-104-MIXED-20270102 · PR #103 #85 #100 codex/g4-visual-1224 · G4-104 块内图层、狭长和带孔初始分区、失败定位及异常恢复。三类图和南京25区续做均回读通过。app-final.log 排除fabrication后135通过1跳过14未选，几何15通过。下一步验证复合通道及无历史项目恢复。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-104-MIXED/README.md)
+
 2027-01-02T17:26:16.5488765+08:00 Codex · Codex Desktop Windows · G4-103-SAFE-20270102 · PR #103 #85 #100 codex/g4-visual-1224 · G4-103 修复导出格式与原图保护、独立中断快照、备份校验及旧式二维轮廓。五区局部重生成、带孔曲线、三种缝和故障恢复共8份DXF回读通过。app.log 排除 fabrication 后126通过、1跳过、14未选。下一步覆盖混合块参照及嵌套曲线，提速和G5暂停。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-103-SAFE/README.md)
 
 2027-01-02T13:49:29.2477852+08:00 Codex · Codex Desktop Windows · G4-102-TRIAL-20270102 · PR #103 #85 #100 codex/g4-visual-1224 · v0.3.11-trial 已发布。独立包普通用户启动、凹弧带孔三种缝、双孔编辑、项目迁移与DXF回读通过，6017项复核通过。匿名完整下载216751883字节哈希一致，见development/records/G4-CODEX/G4-102-TRIAL。三区35处告警保留。下一步收集实机试用反馈。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-102-TRIAL/README.md)

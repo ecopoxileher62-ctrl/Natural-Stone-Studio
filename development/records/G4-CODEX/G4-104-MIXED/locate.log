@@ -1,0 +1,8 @@
+未完成 2 区，已定位第 1 区。预检失败。等宽缝须大于零，不等宽缝须满足 0 < 最小缝宽 < 最大缝宽 区域管理可单独重试。 {'1': '预检失败。等宽缝须大于零，不等宽缝须满足 0 < 最小缝宽 < 最大缝宽', '3': '预检失败。等宽缝须大于零，不等宽缝须满足 0 < 最小缝宽 < 最大缝宽'}
+第 3 区（失败区 2/2）· 预检失败。等宽缝须大于零，不等宽缝须满足 0 < 最小缝宽 < 最大缝宽 · 可单独生成该区
+第 1 区（失败区 1/2）· 预检失败。等宽缝须大于零，不等宽缝须满足 0 < 最小缝宽 < 最大缝宽 · 可单独生成该区
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-104-MIXED\locate.py", line 52, in <module>
+    assert w.open_path(w.path) and w.layouts==rows
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
