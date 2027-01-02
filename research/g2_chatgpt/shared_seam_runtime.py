@@ -1,5 +1,6 @@
 """Use the registered curvature rule on shared geometry before native export."""
 from collections import defaultdict
+from functools import lru_cache
 from itertools import chain
 from pathlib import Path
 import os
@@ -9,6 +10,7 @@ import math
 
 import numpy as np
 from shapely.geometry import LineString
+from shapely import lib as _geos
 
 from stone_limit_generation import polygon_metrics
 
@@ -170,6 +172,16 @@ def _steps_for_wave(base_steps, lobes, ratio):
     return max(base_steps, min(MAX_WAVE_STEPS, needed))
 
 
+@lru_cache(maxsize=128)
+def _wave_samples(steps, lobes):
+    """Reuse only dimensionless samples. Each candidate owns its coordinates."""
+    t = np.linspace(0.0, 1.0, steps)
+    wave = np.sin(np.pi * lobes * t)
+    t.setflags(write=False)
+    wave.setflags(write=False)
+    return t, wave
+
+
 def shallow_bow(points, rules, style):
     """Candidates that clear the curvature rule with the smallest bow.
 
@@ -249,10 +261,7 @@ def shallow_bow(points, rules, style):
                 # sharp reads as a risk in the plan, so the wave is sampled
                 # finely enough to stay a curve.
                 steps = _steps_for_wave(base_steps, lobes_used, ratio)
-                tt = np.linspace(0.0, 1.0, steps)
-                shape = np.sin(np.pi * lobes_used * tt)
-                if lobes_used % 2 == 0:
-                    shape = np.sin(np.pi * (lobes_used + 1) * tt)
+                tt, shape = _wave_samples(steps, lobes_used if lobes_used % 2 else lobes_used + 1)
                 bow = sign * ratio * length
                 candidate = a + np.outer(tt, chord) + np.outer(shape * bow, normal)
                 candidate[0] = a
@@ -322,9 +331,153 @@ def _owner_violations(lines, incident, owner, limits, net):
     )["violations"])
 
 
-def _owner_is_valid(lines, incident, owner, limits, net):
-    """One owner stone must stay a valid stone after a seam is changed."""
-    return not _owner_violations(lines, incident, owner, limits, net)
+@lru_cache(maxsize=4096)
+def _turn_block(data, tol, turn):
+    """Exact ordered XY bytes, including one guard vertex at each end."""
+    from struct import iter_unpack
+    coords = iter_unpack("=dd", data)
+    prev = next(coords)
+    xy = next(coords)
+    ax, ay = xy[0]-prev[0], xy[1]-prev[1]
+    la = math.hypot(ax, ay)
+    turns = []
+    anchor = None
+    for nxt in coords:
+        bx, by = nxt[0]-xy[0], nxt[1]-xy[1]
+        lb = math.hypot(bx, by)
+        cross, dot = ax * by - ay * bx, ax * bx + ay * by
+        if lb <= 1e-12 or (dot > 0 and abs(cross) <= tol * la * lb):
+            return None
+        angle = math.degrees(math.atan2(cross, dot))
+        if angle < -turn and (anchor is None or (angle, xy) < turns[anchor][:2]):
+            anchor = len(turns)
+        turns.append((angle, xy, lb))
+        ax, ay, la, xy = bx, by, lb, nxt
+    return tuple(turns), anchor
+
+
+def _circular_count(face, canonical=None):
+    """Reuse each signed turn after rotating to the frozen concavity anchor."""
+    from ring_edges import geometry, WINDOW, TURN, orient, count
+    from shapely import get_coordinates
+    coords = get_coordinates(orient(face, 1.))
+    n = len(coords)-1
+    if n < 3:
+        return count(face)
+    # Chunk from both ends so a change in one seam's vertex count does
+    # not invalidate all later blocks. Preserve the original summation order.
+    raw = coords[-2].tobytes() + coords.tobytes()
+    turns = []
+    anchor = None
+    step = 16
+    middle = (n // (2*step))*step
+    offset = n % step
+    lo = 0
+    while lo < n:
+        hi = lo + (offset if lo == middle and offset else step)
+        block = _turn_block(raw[16*lo:16*(hi+2)], geometry._COLLINEAR_REL_TOL, TURN)
+        if block is None:
+            return count(face)
+        rows, local = block
+        if local is not None and (anchor is None or rows[local][:2] < turns[anchor][:2]):
+            anchor = len(turns) + local
+        turns.extend(rows)
+        lo = hi
+    if anchor is None:
+        return count(face)
+    rotated = turns[anchor:] + turns[:anchor]
+    # Accumulate again from the anchor in the original order. Do not
+    # subtract prefix lengths: rounding could move a turn across WINDOW.
+    groups = []
+    group = []
+    position = 0.
+    for angle, _, length in rotated:
+        if angle < -TURN:
+            group = []
+        elif angle > 0:
+            if not group or position - start > WINDOW + 1e-9:
+                group = []
+                start = position
+                groups.append(group)
+            group.append(angle)
+        position += length
+    corners = sum(sum(g) + 1e-12 >= TURN for g in groups)
+    if canonical is not None and 5 <= corners <= 8:
+        # Keep the original vertex order for the independent canonical test.
+        position = 0.
+        rows = []
+        for angle, xy, length in turns:
+            rows.append((position, angle, xy))
+            position += length
+        perimeter = sum(row[2] for row in turns)
+        canonical.append(sum(sum(row[1] for row in group)+1e-12 >= TURN
+                             for group in geometry._cluster_convex_turns(rows, perimeter, WINDOW)))
+    return corners
+
+
+@lru_cache(maxsize=512)
+def _owner_shape(parts, include_edges=False):
+    """Geometry only. Ordered immutable lines include every candidate vertex."""
+    # Scalar Shapely 2 ufuncs, same GEOS topology and validity predicates.
+    cells, cuts, dangles, invalid = _geos.polygonize_full(parts)
+    if (_geos.get_num_geometries(cells) != 1 or not _geos.is_empty(cuts)
+            or not _geos.is_empty(dangles) or not _geos.is_empty(invalid)):
+        return None, -1
+    face = _geos.get_geometry(cells, np.intc(0))
+    if not _geos.is_valid(face) or _geos.get_num_interior_rings(face):
+        return None, -1
+    if not include_edges:
+        return face, _circular_count(face)
+    canonical = []
+    corners = _circular_count(face, canonical)
+    return face, corners, canonical[0] if canonical else None
+
+
+def _owner_is_valid(lines, incident, owner, limits, net, *, trial_local=False):
+    from field_limits import GRADER
+    from stone_limit_generation import polygon_metrics
+    import regions
+    try:
+        from natural_stone_studio.core.grading import GradeClassifier, _measure_stone_with_canonical_edges
+        # Trial-local memo already keys every candidate by its exact bytes
+        # on fixed owner rings. Avoid hashing the same GEOS lines again.
+        build = _owner_shape.__wrapped__ if trial_local else _owner_shape
+        shape = build(tuple(lines[j] for j in incident[owner]), True)
+        face, corners = shape[:2]
+        if not 5 <= corners <= 8:
+            return False
+        canonical = shape[2]
+        if canonical is None or type(GRADER) is not GradeClassifier:
+            grade = GRADER.classify("sample", face)
+            if not grade.valid or not 5 <= grade.measure.effective_edge_count <= 8:
+                return False
+            measure = grade.measure
+        else:
+            if not 5 <= canonical <= 8:
+                return False
+            measure = _measure_stone_with_canonical_edges("sample", face, canonical)
+            # Same ordered bands and inclusive last endpoint as GradeClassifier.
+            bands = sorted(GRADER.config.bands, key=lambda b: b.min_length_mm)
+            length = measure.major_length_mm
+            for i, band in enumerate(bands):
+                if band.min_length_mm <= length and (length < band.max_length_mm or
+                        (i == len(bands)-1 and length == band.max_length_mm)):
+                    if (measure.effective_width_mm < band.min_effective_width_mm or
+                            measure.aspect_ratio > band.max_aspect_ratio):
+                        return False
+                    break
+            else:
+                return False
+    except (AssertionError, ValueError):
+        return False
+    # An axis-aligned placement is an exact witness for the boolean
+    # stock gate. Keep the full rotation solver for every tight/rotated
+    # case and every request with additional size constraints.
+    if limits.keys() <= {"maximum_length_mm", "maximum_width_mm"}:
+        x, y, u, v = face.bounds
+        if max(u-x, v-y) < net[0]-1e-6 and min(u-x, v-y) < net[1]-1e-6:
+            return True
+    return not polygon_metrics(face, measure, limits, net, regions.exact_stock_fit)["violations"]
 
 def _frozen_reselect(edges, lines, incident, idx, edge, profile, seed, rules,
                       style, net, limits, future=None):
@@ -364,6 +517,94 @@ def _frozen_reselect(edges, lines, incident, idx, edge, profile, seed, rules,
     return points.tolist()
 
 
+def try_choices(choices, lines, incident, idx, edge, before, rules, style, limits, net,
+                desktop, rejected, history=None, memo=None):
+    original = edge["points"]
+    previous = lines[idx]
+    change = None
+    repaired = None
+    # Optional diagnostic: record why each candidate family was refused.
+    # Off by default so a normal run pays nothing for it.
+    trace = []
+    want_trace = os.environ.get("NSS_SEAM_TRACE") == "1"
+    passes = getattr(seam_quality.seam_metrics, "passes", None)
+    for attempt, item in enumerate(choices, 1+sum(rejected.values())):
+        if item is None:
+            # Previously measured curvature failure on this exact ladder.
+            rejected["curvature"] += 1
+            history.append(None)
+            continue
+        if isinstance(item, tuple):
+            family, raw, checks = item
+            # A failed predicate on either unchanged owner rejects this
+            # exact geometry even when its other neighbour has changed.
+            if False in checks.values() and history is not None and not want_trace:
+                history.append(item)
+                rejected["owner_or_topology"] += 1
+                continue
+            points = np.frombuffer(raw, dtype=float).reshape(-1, 2)
+        else:
+            family = item["family"]
+            points = np.array(item["points"], dtype=float, copy=True)
+            points[0], points[-1] = original[0], original[-1]
+            if desktop:
+                # Keep every vertex except exact adjacent duplicates.
+                keep = np.empty(len(points), dtype=bool)
+                keep[0] = True
+                keep[1:] = ((points[1:, 0] != points[:-1, 0]) |
+                            (points[1:, 1] != points[:-1, 1]))
+                if not keep.all():
+                    points = points[keep]
+            passed = (passes(points, rules, style) if passes is not None else
+                      seam_quality.seam_metrics(points, rules, style)["passed"])
+            if not passed:
+                rejected["curvature"] += 1
+                if history is not None:
+                    history.append(None)
+                if want_trace:
+                    trace.append({"edge": idx, "family": family, "why": "curvature"})
+                continue
+            raw = points.tobytes()
+            checks = {}
+        # A memo lives only for one seam on an immutable pair of owner
+        # snapshots. Equal candidate bytes imply equal complete rings here.
+        if memo is not None:
+            prior = memo.setdefault(raw, {})
+            prior.update(checks)
+            checks = prior
+        lines[idx] = _geos.linestrings(points, np.intc(0))
+        valid = _geos.is_simple(lines[idx])
+        if valid:
+            for owner in edge["owners"]:
+                if owner not in checks:
+                    checks[owner] = _owner_is_valid(lines, incident, owner, limits, net, trial_local=memo is not None)
+                if not checks[owner]:
+                    valid = False
+                    break
+        if history is not None:
+            history.append((family, raw, checks))
+        if valid:
+            repaired = points.tolist()
+            change = {"edge": idx, "owners": edge["owners"], "start": original[0],
+                            "before": before["failures"], "family": family, "attempt": attempt}
+            break
+        rejected["owner_or_topology"] += 1
+        if want_trace:
+            # The reason the owners refused the candidate, so a refused
+            # seam can be read rather than guessed at.
+            reasons = []
+            for owner in edge["owners"]:
+                for violation in _owner_violations(lines, incident, owner, limits, net):
+                    reasons.append(f"{owner}:{violation}")
+            trace.append({"edge": idx, "family": item["family"],
+                          "why": "owner_or_topology", "reasons": reasons[:6]})
+        # Put the original line back. A refused candidate must not be
+        # left in the layout, or the next candidate is judged against a
+        # seam that was already refused.
+        lines[idx] = previous
+    return repaired, change, trace
+
+
 def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, pool=None, desktop=False, progress=None, scale_factor=1.0):
     """Select once per shared edge. Keep both endpoints and all wall spans exact.
 
@@ -387,8 +628,6 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, poo
         for owner in e["owners"]:
             incident[owner].append(idx)
 
-    def valid_owner(owner):
-        return _owner_is_valid(lines, incident, owner, limits, net)
 
     # Only original independent geometry is measured concurrently.
     # Both owners and each edit are checked in the original order.
@@ -397,6 +636,7 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, poo
         from planar_speed import measure_seam
         tasks = ((edge["points"], rules, style) for edge in edges if len(edge["owners"]) == 2)
         original_metrics = pool.map(measure_seam, tasks, chunksize=16)
+    parallel = None
     pending = {}
     if pool is not None and desktop:
         from planar_speed import frozen_search_task, local_search_input
@@ -404,7 +644,16 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, poo
         todo = iter(i for i,m in metrics.items() if not m["passed"])
         # Frozen fallback reads original edges only. Start a bounded
         # window on large boards, then validate in order on current lines.
-        if sum(not m["passed"] for m in metrics.values()) >= 100:
+        # A second pass on a large field often has fewer than 100 failures
+        # but still thousands of candidates. Reuse the live pool. Selection,
+        # ownership invalidation and RNG commits stay in original order.
+        if (sum(not m["passed"] for m in metrics.values()) >= 16 and
+                os.environ.get("NSS_SEAM_TRACE") != "1" and
+                os.environ.get("NSS_SERIAL_SEAMS") != "1"):
+            from parallel_seams import parallel_choices
+            parallel = parallel_choices(edges, lines, incident, metrics, rules, style,
+                                        net, limits, profile, seed, rng, pool, progress)
+        elif sum(not m["passed"] for m in metrics.values()) >= 100:
             def refill():
                 while len(pending) < 12:
                     j = next(todo, None)
@@ -423,7 +672,7 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, poo
     for idx, edge in enumerate(edges):
         if len(edge["owners"]) != 2:
             continue
-        if progress and done % 32 == 0:
+        if progress and parallel is None and done % 32 == 0:
             progress(f"共享缝校核（{done}/{total}）")
         done += 1
         original = edge["points"]
@@ -436,60 +685,30 @@ def coordinate(edges, style, profile, seed, net, limits, unresolved=None, *, poo
             refill()
         if edge.get("source_interval") is not None:
             raise ValueError("Cannot modify a native wall as an interior seam")
-        def fallback():
-            # Defer the full profile search if the existing shape suffices.
-            candidates = seam_curvature.candidates_for_seam(original, profile, rng, rules)
-            yield from candidates[:20]
-            yield from candidates[-6:]
+        if parallel is not None:
+            repaired, change, rejected = parallel[idx]
+            trace = []
+        else:
+            def fallback():
+                # Defer the full profile search if the existing shape suffices.
+                candidates = seam_curvature.candidates_for_seam(original, profile, rng, rules)
+                yield from candidates[:20]
+                yield from candidates[-6:]
 
-        choices = chain(redistributed(original, before["straight_run"]),
-                        shallow_bow(original, rules, style),
-                        fallback())
-        if desktop:
-            from planar_joint import shoulders, profile_arcs
-            choices = chain(choices, shoulders(original, rules), profile_arcs(original, rules))
-        rejected = defaultdict(int)
-        repaired = None
-        # Optional diagnostic: record why each candidate family was refused.
-        # Off by default so a normal run pays nothing for it.
-        trace = []
-        want_trace = os.environ.get("NSS_SEAM_TRACE") == "1"
-        for attempt, item in enumerate(choices, 1):
-            points = np.array(item["points"], dtype=float, copy=True)
-            # Some existing candidates round to five decimals, including
-            # junctions. Restore exact contacts before evaluating either owner.
-            points[0], points[-1] = original[0], original[-1]
+            choices = chain(redistributed(original, before["straight_run"]),
+                            shallow_bow(original, rules, style),
+                            fallback())
             if desktop:
-                points = points[np.r_[True, np.any(np.diff(points,axis=0) != 0, axis=1)]]
-            if not seam_quality.seam_metrics(points, rules, style)["passed"]:
-                rejected["curvature"] += 1
-                if want_trace:
-                    trace.append({"edge": idx, "family": item["family"],
-                                  "why": "curvature"})
-                continue
-            lines[idx] = LineString(points)
-            if lines[idx].is_simple and all(valid_owner(o) for o in edge["owners"]):
-                repaired = points.tolist()
-                changes.append({"edge": idx, "owners": edge["owners"], "start": original[0],
-                                "before": before["failures"], "family": item["family"], "attempt": attempt})
-                break
-            rejected["owner_or_topology"] += 1
-            if want_trace:
-                # The reason the owners refused the candidate, so a refused
-                # seam can be read rather than guessed at.
-                reasons = []
-                for owner in edge["owners"]:
-                    for violation in _owner_violations(lines, incident, owner, limits, net):
-                        reasons.append(f"{owner}:{violation}")
-                trace.append({"edge": idx, "family": item["family"],
-                              "why": "owner_or_topology", "reasons": reasons[:6]})
-            # Put the original line back. A refused candidate must not be
-            # left in the layout, or the next candidate is judged against a
-            # seam that was already refused.
-            lines[idx] = LineString(original)
+                from planar_joint import shoulders, profile_arcs
+                choices = chain(choices, shoulders(original, rules), profile_arcs(original, rules))
+            rejected = defaultdict(int)
+            repaired, change, trace = try_choices(choices, lines, incident, idx, edge, before, rules,
+                                                  style, limits, net, desktop, rejected)
+        if change is not None:
+            changes.append(change)
         if repaired is None:
             # Second chance with the frozen generator's own seam library.
-            candidate = _frozen_reselect(
+            candidate = None if parallel is not None else _frozen_reselect(
                 edges, lines, incident, idx, edge, profile, seed, rules, style,
                 net, limits, future)
             if candidate is not None:

@@ -1,0 +1,220 @@
+diff --git a/research/g2_chatgpt/parallel_seams.py b/research/g2_chatgpt/parallel_seams.py
+index 7216aa9..fc2574e 100644
+--- a/research/g2_chatgpt/parallel_seams.py
++++ b/research/g2_chatgpt/parallel_seams.py
+@@ -1,6 +1,7 @@
+ """Concurrent candidate evaluation with ordered owner and RNG dependencies."""
+ from collections import defaultdict
+ from itertools import chain
++from time import perf_counter
+ import numpy as np
+ from shapely.geometry import LineString
+ 
+@@ -13,7 +14,10 @@ def reserve_random(rng, profile, original):
+     if np.linalg.norm(np.asarray(original[-1])-original[0]) >= 1e-6:
+         for _ in range(6):
+             rng.uniform(.30, .92)
+-            rng.multivariate_normal(np.zeros(7), np.asarray(profile['second_moment']))
++            # Reserve only the random draws. The real candidate generator
++            # still performs the complete covariance transform and verifies
++            # its final bit-generator state against this prediction.
++            rng.standard_normal(7)
+     return state, rng.bit_generator.state
+ 
+ 
+@@ -27,7 +31,29 @@ def parallel_choices(edges, lines, incident, metrics, rules, style, net, limits,
+     versions = defaultdict(int)
+     jobs, searches, results = {}, {}, {}
+     predictor = np.random.default_rng()
++    def dispatch(j, key, states):
++        edge = edges[j]
++        replay = (None, None, None)
++        if j in jobs:
++            old, _, pending = jobs[j]
++            same_rng = old[1] == key[1]
++            stats["invalid_owner"] += old[0] != key[0]
++            stats["invalid_rng"] += not same_rng
++            start = perf_counter()
++            _, _, previous = pending.result()
++            stats["pending_wait"] += perf_counter() - start
++            unchanged = {o for o, a, b in zip(edge["owners"], old[0], key[0]) if a == b}
++            replay = (retain(previous[0], unchanged, stats),
++                      retain(previous[1], unchanged, stats) if same_rng else None,
++                      retain(previous[2], unchanged, stats))
++        rings = {o: {k: lines[k] for k in incident[o]} for o in edge["owners"]}
++        stats["submitted"] += 1
++        job = pool.submit(trial, j, edge, rings, metrics[j], rules, style,
++                          net, limits, profile, states, replay)
++        jobs[j] = key, states[1], job
++
+     for rank, i in enumerate(todo):
++        deferred = None
+         if progress and rank % 32 == 0:
+             progress(f"共享缝候选（{rank}/{len(todo)}）")
+         predictor.bit_generator.state = rng.bit_generator.state
+@@ -37,27 +63,19 @@ def parallel_choices(edges, lines, incident, metrics, rules, style, net, limits,
+                 raise ValueError("Cannot modify a native wall as an interior seam")
+             key = tuple(versions[o] for o in edge["owners"]), predictor.bit_generator.state
+             if j not in jobs or jobs[j][0] != key:
+-                states = reserve_random(predictor, profile, edge["points"])
+-                replay = (None, None, None)
+-                if j in jobs:
+-                    old, _, pending = jobs[j]
+-                    # Coalesce invalidations while the previous job runs.
+-                    # Only the front job can publish or advance the real RNG.
+-                    if j != i and not pending.done():
+-                        continue
+-                    same_rng = old[1] == key[1]
+-                    stats["invalid_owner"] += old[0] != key[0]
+-                    stats["invalid_rng"] += not same_rng
+-                    _, _, previous = pending.result()
+-                    unchanged = {o for o, a, b in zip(edge["owners"], old[0], key[0]) if a == b}
+-                    replay = (retain(previous[0], unchanged, stats),
+-                              retain(previous[1], unchanged, stats) if same_rng else None,
+-                              retain(previous[2], unchanged, stats))
+-                rings = {o: {k: lines[k] for k in incident[o]} for o in edge["owners"]}
+-                stats["submitted"] += 1
+-                job = pool.submit(trial, j, edge, rings, metrics[j], rules, style,
+-                                  net, limits, profile, states, replay)
+-                jobs[j] = key, states[1], job
++                if j in jobs and jobs[j][0][1] == key[1]:
++                    # A changed owner cannot change the random stream.
++                    states = key[1], jobs[j][1]
++                    predictor.bit_generator.state = states[1]
++                else:
++                    states = reserve_random(predictor, profile, edge["points"])
++                if j in jobs and not jobs[j][2].done():
++                    # Fill the rest of the window before waiting for stale
++                    # front work. Nothing publishes until the front is fresh.
++                    if j == i:
++                        deferred = (j, key, states)
++                    continue
++                dispatch(j, key, states)
+             else:
+                 predictor.bit_generator.state = jobs[j][1]
+             if j not in searches:
+@@ -67,8 +85,12 @@ def parallel_choices(edges, lines, incident, metrics, rules, style, net, limits,
+ 
+         # Only publish the front job. All following predictions are checked
+         # against both owner versions and the full RNG state on every pass.
++        if deferred is not None:
++            dispatch(*deferred)
+         key, predicted, job = jobs.pop(i)
++        start = perf_counter()
+         (selected, change, rejected), consumed, _ = job.result()
++        stats["front_wait"] += perf_counter() - start
+         if consumed:
+             rng.bit_generator.state = predicted
+         edge = edges[i]
+diff --git a/research/g2_chatgpt/planar_speed.py b/research/g2_chatgpt/planar_speed.py
+index d192d72..58656a3 100644
+--- a/research/g2_chatgpt/planar_speed.py
++++ b/research/g2_chatgpt/planar_speed.py
+@@ -1276,6 +1276,40 @@ def _install_scale_aware_seam_shapes():
+     return frozen_bend
+ 
+ 
++@lru_cache(maxsize=512)
++def _wave_matrices(grid):
++    """Use all 64 normalized binary64 positions, including rounding differences."""
++    t = np.frombuffer(grid, dtype=np.float64)
++    matrices = np.empty((4, len(t), 3), dtype=np.float64)
++    matrices[:, :, 0] = 1.
++    for m, period in zip(matrices, (2, 3, 4, 5)):
++        phase = 2 * np.pi * period * t
++        m[:, 1] = np.sin(phase)
++        m[:, 2] = np.cos(phase)
++    matrices.setflags(write=False)
++    return matrices
++
++
++# Use the very same LAPACK gufunc as NumPy's float64 lstsq on the tested
++# build. Other versions retain the public scalar API and all four fits.
++_wave_solver = getattr(getattr(np.linalg, "_umath_linalg", None), "lstsq", None)
++if np.__version__ != "2.2.6":
++    _wave_solver = None
++
++
++def _wave_coefficients(matrices, offsets):
++    if _wave_solver is not None:
++        try:
++            with np.errstate(invalid="raise", over="ignore", divide="ignore", under="ignore"):
++                result = _wave_solver(matrices, offsets[:, None],
++                                      np.finfo(float).eps * max(matrices.shape[1:]),
++                                      signature="ddd->ddid")
++            return result[0][:, :, 0]
++        except (FloatingPointError, TypeError, ValueError, np.linalg.LinAlgError):
++            pass
++    return np.array([np.linalg.lstsq(m, offsets, rcond=None)[0] for m in matrices])
++
++
+ def install_seam_math():
+     """Give the frozen seam shapes the shape of a seam at every stone size.
+ 
+@@ -1410,31 +1444,31 @@ def install_seam_math():
+ 
+     # Frozen 64-sample mechanical wave check: reuse the exact lengths
+     # and compute offset variance once for all four least-squares fits.
+-    def _resample(p, count=64):
+-        """Equal arclength samples of a seam, used for the profile checks."""
++    sample_index = np.arange(64, dtype=float)
++
++    def _resample(p):
++        """Equal arclength samples, preserving linspace endpoint rounding."""
+         p = dedupe(array(p))
+         if len(p) < 3:
+             return None
+         lengths, _, _ = angles(p.tobytes())
+-        keep = lengths > 0
+-        if not keep.any():
+-            return None
+-        lengths = lengths[keep]
+-        s = np.concatenate([[0.0], np.cumsum(lengths)])
++        s = np.empty(len(p))
++        s[0] = 0.
++        np.cumsum(lengths, out=s[1:])
+         total = s[-1]
+         if total <= 0:
+             return None
+-        t = np.linspace(0.0, total, count)
+-        x = np.interp(t, s, p[:, 0])
+-        y = np.interp(t, s, p[:, 1])
+-        a = np.array([x[0], y[0]])
+-        b = np.array([x[-1], y[-1]])
+-        chord = b - a
++        t = sample_index * (total / 63)
++        t[-1] = total
++        xy = np.empty((64, 2))
++        xy[:, 0] = np.interp(t, s, p[:, 0])
++        xy[:, 1] = np.interp(t, s, p[:, 1])
++        chord = xy[-1] - xy[0]
+         norm = float(np.linalg.norm(chord))
+         if norm < 1e-9:
+             return None
+         n = np.array([-chord[1], chord[0]]) / norm
+-        offsets = np.stack([x - a[0], y - a[1]], axis=1) @ n
++        offsets = (xy - xy[0]) @ n
+         return dict(t=t / total, offsets=offsets, chord_mm=norm)
+ 
+ 
+@@ -1449,14 +1483,12 @@ def install_seam_math():
+         t = sample["t"]
+         total = float(np.sum((offsets - offsets.mean()) ** 2))
+         best = None
+-        for period in (2, 3, 4, 5):
+-            if period * 2 > len(t):
+-                continue
+-            basis = [np.ones_like(t), np.sin(2 * np.pi * period * t), np.cos(2 * np.pi * period * t)]
+-            matrix = np.stack(basis, axis=1)
+-            coeffs, *_ = np.linalg.lstsq(matrix, offsets, rcond=None)
+-            fitted = matrix @ coeffs
+-            residual = float(np.sum((offsets - fitted) ** 2))
++        matrices = _wave_matrices(t.tobytes())
++        coeffs = _wave_coefficients(matrices, offsets)
++        fitted = (matrices @ coeffs[:, :, None])[:, :, 0]
++        residuals = np.sum((offsets - fitted) ** 2, axis=1)
++        for period, value in enumerate(residuals, 2):
++            residual = float(value)
+             if total < 1e-12:
+                 continue
+             r2 = 1.0 - residual / total

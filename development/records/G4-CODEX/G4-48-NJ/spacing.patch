@@ -1,0 +1,13 @@
+diff --git a/research/g2_chatgpt/arc_sites.py b/research/g2_chatgpt/arc_sites.py
+index 0a62079..bd089a0 100644
+--- a/research/g2_chatgpt/arc_sites.py
++++ b/research/g2_chatgpt/arc_sites.py
+@@ -132,7 +132,7 @@ def scaffold(domain, n, seed):
+                 t = (phase_origin+run.length*i/count) % run.length
+                 width = run.interpolate(t).distance(holes[0])
+                 fade = np.clip((1.6*unit-width)/(.6*unit),0.,1.)
+-                t = (t + .17*fade*(run.length/count)*np.sin(2*np.pi*i*round(count/3)/count)) % run.length
++                t = (t + .34*fade*(run.length/count)*np.sin(2*np.pi*i*round(count/3)/count)) % run.length
+             p = np.array(run.interpolate(t).coords[0])
+             v = np.array(run.interpolate(t+1).coords[0])-run.interpolate(t-1).coords[0]
+             inward = np.array([-v[1],v[0]]) / np.linalg.norm(v)

@@ -1,0 +1,70 @@
+diff --git a/research/g2_chatgpt/parallel_seams.py b/research/g2_chatgpt/parallel_seams.py
+index 7216aa9..6d45b28 100644
+--- a/research/g2_chatgpt/parallel_seams.py
++++ b/research/g2_chatgpt/parallel_seams.py
+@@ -13,7 +13,10 @@ def reserve_random(rng, profile, original):
+     if np.linalg.norm(np.asarray(original[-1])-original[0]) >= 1e-6:
+         for _ in range(6):
+             rng.uniform(.30, .92)
+-            rng.multivariate_normal(np.zeros(7), np.asarray(profile['second_moment']))
++            # Reserve only the random draws. The real candidate generator
++            # still performs the complete covariance transform and verifies
++            # its final bit-generator state against this prediction.
++            rng.standard_normal(7)
+     return state, rng.bit_generator.state
+ 
+ 
+@@ -27,7 +30,9 @@ def parallel_choices(edges, lines, incident, metrics, rules, style, net, limits,
+     versions = defaultdict(int)
+     jobs, searches, results = {}, {}, {}
+     predictor = np.random.default_rng()
++    from time import perf_counter
+     for rank, i in enumerate(todo):
++        local_trial = None
+         if progress and rank % 32 == 0:
+             progress(f"共享缝候选（{rank}/{len(todo)}）")
+         predictor.bit_generator.state = rng.bit_generator.state
+@@ -48,15 +53,25 @@ def parallel_choices(edges, lines, incident, metrics, rules, style, net, limits,
+                     same_rng = old[1] == key[1]
+                     stats["invalid_owner"] += old[0] != key[0]
+                     stats["invalid_rng"] += not same_rng
++                    start = perf_counter()
+                     _, _, previous = pending.result()
++                    stats['pending_wait'] += perf_counter() - start
+                     unchanged = {o for o, a, b in zip(edge["owners"], old[0], key[0]) if a == b}
+                     replay = (retain(previous[0], unchanged, stats),
+                               retain(previous[1], unchanged, stats) if same_rng else None,
+                               retain(previous[2], unchanged, stats))
+                 rings = {o: {k: lines[k] for k in incident[o]} for o in edge["owners"]}
+-                stats["submitted"] += 1
+-                job = pool.submit(trial, j, edge, rings, metrics[j], rules, style,
+-                                  net, limits, profile, states, replay)
++                args = (j, edge, rings, metrics[j], rules, style,
++                        net, limits, profile, states, replay)
++                if j == i and j in jobs and same_rng and all(r is not None for r in replay):
++                    # A completed ladder with stale owners needs only local
++                    # revalidation. Dispatch independent work before doing it.
++                    local_trial = args
++                    job = None
++                    stats["local"] += 1
++                else:
++                    stats["submitted"] += 1
++                    job = pool.submit(trial, *args)
+                 jobs[j] = key, states[1], job
+             else:
+                 predictor.bit_generator.state = jobs[j][1]
+@@ -68,7 +83,13 @@ def parallel_choices(edges, lines, incident, metrics, rules, style, net, limits,
+         # Only publish the front job. All following predictions are checked
+         # against both owner versions and the full RNG state on every pass.
+         key, predicted, job = jobs.pop(i)
+-        (selected, change, rejected), consumed, _ = job.result()
++        start = perf_counter()
++        if local_trial is None:
++            (selected, change, rejected), consumed, _ = job.result()
++            stats["front_wait"] += perf_counter() - start
++        else:
++            (selected, change, rejected), consumed, _ = trial(*local_trial)
++            stats["local_seconds"] += perf_counter() - start
+         if consumed:
+             rng.bit_generator.state = predicted
+         edge = edges[i]

@@ -1,0 +1,11 @@
+['R1-Pw202', 'R1-Sw46']
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-78-SHAPE\rejoin.py", line 11, in <module>
+    out=edit(data,kids[0],"combine",1,dict(selected=kids,start=[0,0],end=[1,1]))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\board_edit.py", line 575, in edit
+    affected = reshape(layout,number,mode,click,partners,locked,classify,good,rules)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\board_edit.py", line 62, in reshape
+    raise ValueError("组合轮廓超出板形、有效边或荒料限制。")
+ValueError: 组合轮廓超出板形、有效边或荒料限制。

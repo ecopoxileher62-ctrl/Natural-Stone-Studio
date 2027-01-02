@@ -1,0 +1,21 @@
+diff --git a/research/g2_chatgpt/planar_worker.py b/research/g2_chatgpt/planar_worker.py
+index 742ba7e..9f57d73 100644
+--- a/research/g2_chatgpt/planar_worker.py
++++ b/research/g2_chatgpt/planar_worker.py
+@@ -129,8 +129,15 @@ def generate(folder):
+             refit["compact_owners"] = False
+             baseline = json.loads((out/"report.json").read_bytes())["grade_distribution"]
+             refit["layout_feedback"] = baseline["area_share_delta"]
++        if region_refit and not scale.get("taper"):
++            stats = json.loads((out/"report.json").read_bytes())["grade_distribution"]
++            if scale.get("stock_based_count"):
++                from math import ceil
++                refit["piece_count"] = ceil((scale["stock_based_count"] + scale["piece_count"])/2)
++            elif scale.get("whole_board_targets") or candidate != request["seed"]:
++                refit["piece_count"] += 1 if stats["area_share_delta"]["P"] > 0 else -1
+         try:
+-            valid = run(folder/"source.dxf",style,candidate,plan["piece_count"],
++            valid = run(folder/"source.dxf",style,candidate,refit["piece_count"],
+                         tuple(plan["generation_net_mm"]),alternate,limits,desktop=True,
+                         reference_layout=True,scale_plan=refit,budget=EXECUTION_BUDGET_SECONDS)
+             if valid:

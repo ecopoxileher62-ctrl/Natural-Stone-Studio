@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-71-REPACK\run.py", line 13, in <module>
+    subprocess.run([sys.executable,"research/g2_chatgpt/planar_worker.py",str(dst)],check=True)
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python312\\python.exe', 'research/g2_chatgpt/planar_worker.py', 'C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\development\\records\\G4-CODEX\\G4-71-REPACK\\A']' returned non-zero exit status 4294967295.

@@ -1,0 +1,29 @@
+[3113, 4000, 4286, 5076] False 8 8
+[3518, 4839, 5087, 6222] False 8 8
+GradeResult(stone_id='sample', grade=<Grade.P: 'P'>, measure=StoneMeasure(stone_id='sample', area_mm2=645554.0348318425, major_length_mm=1446.7063792174351, minor_bbox_width_mm=692.8406111122032, effective_width_mm=446.22325864149514, aspect_ratio=3.2421133394567145, orientation_rad=0.573279735565524, effective_edge_count=8), valid=False, reasons=('ASPECT_RATIO_TOO_HIGH',))
+[3684, 3426, 4851, 4401] True 8 8
+[4422, 3555, 5699, 4681] False 8 8
+[4862, 4647, 5531, 5435] False 8 8
+[7830, 7462, 8640, 8400] False 7 7
+[7858, 7990, 9307, 9251] False 8 8
+[8181, 6549, 9378, 7657] False 8 8
+[8837, 8273, 9861, 9404] False 8 8
+[9290, 6895, 10655, 8067] False 7 7
+[9744, 7981, 10343, 8977] False 7 7
+115 [0.0, 0.22]
+123 [0.0, 205.95]
+142 [310.89, 0.0]
+159 [9.51, 0.0]
+165 [0.0, 12.63]
+261 [166.5, 0.0]
+272 [0.0, 0.0]
+284 [0.0, 276.19]
+297 [98.93, 0.0]
+304 [332.43, 0.0]
+315 [0.0, 124.16]
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-71-REPACK\inspect_c.py", line 24, in <module>
+    bp.build(src,[v],44)
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\blank_partition.py", line 201, in build
+    raise ContactFailure(cell)
+blank_partition.ContactFailure: 锁定板附近的板形不合格，已保留原版。

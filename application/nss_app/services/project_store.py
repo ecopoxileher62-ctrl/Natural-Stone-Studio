@@ -6,6 +6,7 @@ import json
 import os
 import shutil
 import zipfile
+from uuid import uuid4
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
@@ -69,6 +70,8 @@ def save_project(project: Project, path: str | Path, assets: Dict[str, bytes]) -
     target = Path(path)
     if target.suffix.lower() != ".nssproj":
         raise ProjectStoreError("项目文件扩展名必须为 .nssproj")
+    active = project
+    project = copy.copy(project)
     project.updated_at = utc_now()
     for asset in project.source_assets.values():
         raw = assets.get(asset.asset_id)
@@ -78,11 +81,10 @@ def save_project(project: Project, path: str | Path, assets: Dict[str, bytes]) -
             raise ProjectStoreError(f"原始资产字节哈希不符：{asset.name}（禁止静默修改原始文件）")
 
     manifest = build_manifest(project)
-    tmp = target.with_name(target.name + ".writing.zip")
+    # Never remove a prior interrupted save, even after another successful save.
+    tmp = target.with_name(target.name + ".pending-" + uuid4().hex[:16] + ".writing.zip")
     target.parent.mkdir(parents=True, exist_ok=True)
-    if tmp.exists():
-        tmp.unlink()
-    with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+    with zipfile.ZipFile(tmp, "x", compression=zipfile.ZIP_DEFLATED) as archive:
         archive.writestr("manifest.json", _json_bytes(manifest))
         archive.writestr("project.json", _json_bytes(project.to_dict()))
         archive.writestr(
@@ -104,18 +106,21 @@ def save_project(project: Project, path: str | Path, assets: Dict[str, bytes]) -
             raise ProjectStoreError("写入校验失败：缺少 project.json")
 
     backup = target.with_name(target.name + ".bak")
-    backup_tmp = target.with_name(target.name + ".bak.tmp")
+    backup_tmp = tmp.with_suffix(".bak.tmp")
     try:
         if target.exists():
             # Never move the last committed target out of the way.
             shutil.copy2(target, backup_tmp)
+            # Do not rotate a damaged external replacement into the last good backup.
+            if open_project(backup_tmp)[2]:
+                raise ProjectStoreError("现有项目不完整，请另存。")
             os.replace(backup_tmp, backup)
         os.replace(tmp, target)
-    except OSError as exc:
-        raise ProjectStoreError(f"保存失败（上次正式文件未移除）：{exc}") from exc
+    except (OSError, ProjectStoreError) as exc:
+        raise ProjectStoreError(f"保存失败，原项目未替换。恢复点：{tmp}。{exc}") from exc
     finally:
-        tmp.unlink(missing_ok=True)
         backup_tmp.unlink(missing_ok=True)
+    active.updated_at = project.updated_at
     return manifest
 
 
@@ -131,6 +136,8 @@ def open_project(path: str | Path) -> Tuple[Project, Dict[str, bytes], List[str]
                 raise ProjectStoreError("项目包 ZIP 校验失败")
             manifest = json.loads(archive.read("manifest.json"))
             data = json.loads(archive.read("project.json"))
+            if not isinstance(manifest, dict) or not isinstance(data, dict):
+                raise ProjectStoreError("项目清单或数据格式错误")
             assets: Dict[str, bytes] = {}
             warnings: List[str] = []
             for asset in manifest.get("assets", []):
@@ -145,7 +152,7 @@ def open_project(path: str | Path) -> Tuple[Project, Dict[str, bytes], List[str]
                 assets[asset["asset_id"]] = raw
     except zipfile.BadZipFile as exc:
         raise ProjectStoreError(f"无法打开项目包：{exc}") from exc
-    except (KeyError, json.JSONDecodeError) as exc:
+    except (KeyError, TypeError, AttributeError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise ProjectStoreError(f"项目包内容损坏：{exc}") from exc
     if manifest.get("schema_version") != MANIFEST_SCHEMA:
         raise ProjectStoreError(f"不支持的项目 schema：{manifest.get('schema_version')}")

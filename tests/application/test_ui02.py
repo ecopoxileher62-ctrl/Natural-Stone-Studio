@@ -21,7 +21,10 @@ class PlanTests(unittest.TestCase):
         return [json.loads((self.runs / run / str(i) / "layout.json").read_bytes()) for i in (1, 2)]
 
     def test_actual_plan(self):
-        planar.export_plan(self.source, self.layouts("A43"), self.target)
+        report = planar.export_plan(self.source, self.layouts("A43"), self.target)
+        self.assertEqual([r["region"] for r in report["regions"]], [1, 2])
+        self.assertEqual(sum(r["cells"] for r in report["regions"]), 76)
+        self.assertTrue(all(r["closure_error_mm2"] <= 1e-5 for r in report["regions"]))
         doc = ezdxf.readfile(self.target)
         self.assertEqual(doc.units, 4)
         self.assertEqual(len(doc.modelspace().query("TEXT")), 76)

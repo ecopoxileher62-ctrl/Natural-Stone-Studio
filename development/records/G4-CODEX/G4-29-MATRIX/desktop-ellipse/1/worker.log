@@ -1,0 +1,11 @@
+source.dxf False {'native_entities': 6, 'native_unchanged': True, 'contacts': 11, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 5, 'center': [1445.3205535421002, 2207.5809424102263], 'edges': [10, 10], 'width': 451.0603809858125, 'aspect': 1.9963756875696448, 'stock': True}] True
+source.dxf False {'native_entities': 6, 'native_unchanged': True, 'contacts': 10, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 2, 'center': [1623.1678620433177, 2234.211055214668], 'edges': [9, 9], 'width': 373.9258967919902, 'aspect': 2.2720507244286674, 'stock': True}] True
+source.dxf False {'native_entities': 6, 'native_unchanged': True, 'contacts': 10, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 4, 'center': [1483.6889234289017, 1986.7581299251021], 'edges': [15, 15], 'width': 758.4388963092674, 'aspect': 1.55759965008345, 'stock': True}] True
+source.dxf False {'native_entities': 6, 'native_unchanged': True, 'contacts': 11, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 5, 'center': [1557.8799808186102, 2269.5075109644968], 'edges': [9, 9], 'width': 350.21681406646263, 'aspect': 2.2855141342071974, 'stock': True}] False
+source.dxf False {'native_entities': 6, 'native_unchanged': True, 'contacts': 10, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 3, 'center': [1741.282291233468, 2117.3818451148395], 'edges': [11, 11], 'width': 411.9419542039474, 'aspect': 2.3605940681714968, 'stock': True}, {'id': 9, 'center': [1198.1622260168265, 1902.308737203741], 'edges': [9, 9], 'width': 584.3701471301516, 'aspect': 1.6381782368997218, 'stock': True}] True
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 168, in <module>
+    generate(Path(sys.argv[1]))
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 95, in generate
+    raise ValueError("Geometry failed")
+ValueError: Geometry failed

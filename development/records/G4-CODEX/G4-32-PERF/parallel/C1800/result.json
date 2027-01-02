@@ -1,0 +1,15 @@
+{
+  "name": "C1800",
+  "settings": {
+    "style": "C",
+    "size": [
+      1800,
+      1200
+    ],
+    "layout": "reference"
+  },
+  "seed": 43,
+  "source": "B43.dxf",
+  "failure": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\development\\records\\G4-CODEX\\G4-29-MATRIX\\matrix.py\", line 18, in run\n    layouts = planar.generate(raw, {'all':settings}, folder, 43,\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\application\\nss_app\\services\\planar.py\", line 197, in generate\n    return [compute(i,r) for i,r in enumerate(regions,1)]\n            ^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\application\\nss_app\\services\\planar.py\", line 190, in compute\n    raise ValueError(f\"区域 {index} 生成失败，{tried}请检查边界和荒料尺寸。上版已保留。\")\nValueError: 区域 1 生成失败，已尝试种子 43，请检查边界和荒料尺寸。上版已保留。\n",
+  "total": 9.813000000081956
+}

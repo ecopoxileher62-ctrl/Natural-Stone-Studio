@@ -1,0 +1,57 @@
+diff --git a/research/g2_chatgpt/arc_sites.py b/research/g2_chatgpt/arc_sites.py
+index 8d6f366..c3ee703 100644
+--- a/research/g2_chatgpt/arc_sites.py
++++ b/research/g2_chatgpt/arc_sites.py
+@@ -120,6 +120,12 @@ def scaffold(domain, n, seed):
+                  len(list(curved_runs(domain))) > 1 and count >= 5)
+         for i in range(int(inset), count-int(inset)):
+             t = run.length*(i+.5)/count
++            if annulus:
++                # Spread a wide plate between two narrower neighbours where
++                # the two rims constrain the same owner.
++                width = run.interpolate(t).distance(holes[0])
++                fade = np.clip((1.6*unit-width)/(.6*unit),0.,1.)
++                t += .17*fade*(run.length/count)*np.sin(2*np.pi*i*round(count/3)/count)
+             p = np.array(run.interpolate(t).coords[0])
+             v = np.array(run.interpolate(t+1).coords[0])-run.interpolate(t-1).coords[0]
+             inward = np.array([-v[1],v[0]]) / np.linalg.norm(v)
+@@ -139,8 +145,11 @@ def scaffold(domain, n, seed):
+         inner = np.asarray([holes[0].interpolate(holes[0].project(q)).coords[0] for q in probes])
+         outer = np.asarray([q.coords[0] for q in probes])
+         depth = np.linalg.norm(outer-inner,axis=1)
+-        pool = inner + (outer-inner)*.24
+-        score = np.minimum(depth-700.,unit*1.2)
++        pool = inner + (outer-inner)*.16
++        # Prefer gaps between outer sites. Let the inner row reach the
++        # second and penultimate site of the wide passage.
++        phase = (np.arange(len(depth))*count/len(depth)) % 1.
++        score = np.minimum(depth-700.,unit*1.2) - .22*unit*np.minimum(phase,1-phase)
+         while len(sites) < n:
+             j = int(score.argmax())
+             if score[j] <= 0:
+diff --git a/research/g2_chatgpt/area_nodes.py b/research/g2_chatgpt/area_nodes.py
+index fbd4694..9b975dc 100644
+--- a/research/g2_chatgpt/area_nodes.py
++++ b/research/g2_chatgpt/area_nodes.py
+@@ -41,7 +41,7 @@ def fit(edges, unresolved, style, rules, unit, net, limits, target):
+     pending = {r["edge"]:r for r in unresolved}
+     changes = []
+     fine = False
+-    for step,factor in enumerate((.14,.07,.035,.015,.0075,.12,.06,.03,.015)):
++    for step,factor in enumerate((.14,.07,.035,.015,.0075,.12,.06,.03,.015,.005,.002)):
+         if step == 5:
+             if not changes or not cost(shares) or cost(shares) > .10:
+                 break
+diff --git a/research/g2_chatgpt/reference_partition.py b/research/g2_chatgpt/reference_partition.py
+index 15318ff..00469b0 100644
+--- a/research/g2_chatgpt/reference_partition.py
++++ b/research/g2_chatgpt/reference_partition.py
+@@ -365,7 +365,7 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
+         result[fixed_tip] = pts[fixed_tip]
+     if constrained_arc:
+         # Keep the staggered row inside its original radial corridor.
+-        result = pts + (.2 if domain.interiors else .7)*(result-pts)
++        result = pts + (.5 if domain.interiors else .9)*(result-pts)
+         # Preserve interior triple-point clearance after limiting radial motion.
+         fixed = {k for e, owners in adj.items() if len(owners)==1 for k in e}
+         nodes = sorted({k for e, owners in adj.items() if len(owners)==2 for k in e})

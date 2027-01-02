@@ -63,31 +63,37 @@ SKIP_SITE_DIRS = {"PySide6": ("qml",)}
 SKIP_BASE = ("Lib/site-packages", "Scripts", "Doc", "NEWS.txt", "include", "share",
              "tcl/tcl8.6", "tcl/tk8.6", "tcl/tk8.6")
 
-LAUNCHER_VBS = '''\
-' Natural Stone Studio - Windows trial launcher (no console window).
-Option Explicit
-Dim shell, fso, here
+LAUNCHER_VBS = r'''Option Explicit
+Dim shell, fso, here, command, checking, code
 Set shell = CreateObject("WScript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")
 here = fso.GetParentFolderName(WScript.ScriptFullName)
 shell.CurrentDirectory = here
-If WScript.Arguments.Count = 1 Then
-    If WScript.Arguments(0) = "--check" Then WScript.Quit 0
+checking = False
+If WScript.Arguments.Count = 1 Then checking = (WScript.Arguments(0) = "--check")
+command = "python\pythonw.exe -B -m trial_start"
+If checking Then command = command & " --workbench-check"
+On Error Resume Next
+code = shell.Run(command, 0, True)
+If Err.Number <> 0 Then code = 1
+On Error GoTo 0
+If code <> 0 And Not checking Then
+    MsgBox "软件未正常运行。请先完整解压到新目录，再用「启动软件_带控制台.bat」重试。" & vbCrLf & "启动日志目录：" & shell.ExpandEnvironmentStrings("%LOCALAPPDATA%") & "\Natural Stone Studio", 48, "Natural Stone Studio"
 End If
-shell.Run """" & here & "\\python\\pythonw.exe"" -m nss_app", 1, False
+WScript.Quit code
 '''
 
-LAUNCHER_BAT = '''\
-@echo off
-rem Natural Stone Studio - Windows trial launcher with console and log.
+LAUNCHER_BAT = r'''@echo off
 setlocal DisableDelayedExpansion
 chcp 65001 >nul
 pushd "%~dp0" || exit /b 1
-"python\\python.exe" -m nss_app %* >> "运行日志.txt" 2>&1
+"python\python.exe" -B -m trial_start %*
 set "result=%errorlevel%"
-type "运行日志.txt"
 popd
-if not "%result%"=="0" pause
+if not "%result%"=="0" (
+    echo 请完整解压压缩包后重试。启动日志位于 "%LOCALAPPDATA%\Natural Stone Studio\startup.log"
+    if not "%~1"=="--workbench-check" pause
+)
 exit /b %result%
 '''
 
@@ -143,31 +149,30 @@ def verify_package(package: Path) -> dict:
     repo = package / "repo"
     script = (
         "import sys\n"
-        "sys.path.insert(0, r'%s')\n"
-        "sys.path.insert(0, r'%s')\n"
+        "sys.path.insert(0, %r)\n"
+        "sys.path.insert(0, %r)\n"
         "import regions\n"
         "import curve_trial\n"
         "from fit import source\n"
         "for key in ('A','B','C','D','E'):\n"
         "    source(key)\n"
         "print('FROZEN_LOCK_OK')\n"
-        % (repo / "development" / "records" / "G0-FIVE-JUNCTIONS",
-           repo / "development" / "records" / "G0-LIVE-REGION")
+        % (str(repo / "development" / "records" / "G0-FIVE-JUNCTIONS"),
+           str(repo / "development" / "records" / "G0-LIVE-REGION"))
     )
-    completed = subprocess.run([str(python), "-c", script], cwd=str(repo),
+    completed = subprocess.run([str(python), "-B", "-c", script], cwd=str(repo),
                                capture_output=True, text=True, timeout=600)
     if completed.returncode == 0:
-        import tempfile
-        with tempfile.TemporaryDirectory() as output:
-            subprocess.run([str(python), "-m", "nss_app", "--smoke", output],
-                           cwd=package, check=True, timeout=90)
-            subprocess.run(["cscript.exe", "//nologo", str(package / "启动软件.vbs"), "--check"],
-                           cwd=package, check=True, timeout=30)
+        subprocess.run([str(python), "-B", "-m", "nss_app", "--workbench-check"],
+                       cwd=package, check=True, timeout=90)
+        subprocess.run(["cscript.exe", "//nologo", str(package / "启动软件.vbs"), "--check"],
+                       cwd=package, check=True, timeout=90)
     passed = completed.returncode == 0 and "FROZEN_LOCK_OK" in completed.stdout
     return {
         "passed": passed,
         "check": "the package's own interpreter imports the frozen engine and the "
                  "five registered original images under the A-1.0 lock",
+        "workbench_and_vbs": passed,
         "returncode": completed.returncode,
         "stdout_tail": completed.stdout[-800:],
         "stderr_tail": completed.stderr[-2000:],
@@ -178,7 +183,9 @@ def build(output: Path, base_python: Path, venv: Path) -> dict:
     output.mkdir(parents=True, exist_ok=True)
     package = output / "Natural-Stone-Studio"
     if package.exists():
-        shutil.rmtree(package)
+        raise FileExistsError(f"目标已存在，请选择新的输出目录以保留旧版本：{package}")
+    if not (base_python / "python312.dll").is_file():
+        raise ValueError("需要 Windows Python 3.12，请检查 --base-python")
     package.mkdir(parents=True)
 
     print("[1/5] copying the Python runtime")
@@ -217,7 +224,7 @@ def build(output: Path, base_python: Path, venv: Path) -> dict:
         _copy_tree(source, repo_dir / relative)
 
     print("[4/5] writing the launchers")
-    (package / "启动软件.vbs").write_text(LAUNCHER_VBS, encoding="utf-8")
+    (package / "启动软件.vbs").write_text(LAUNCHER_VBS, encoding="utf-16")
     (package / "启动软件_带控制台.bat").write_text(LAUNCHER_BAT, encoding="utf-8")
     (package / "使用说明.txt").write_text(USAGE, encoding="utf-8")
 
@@ -247,24 +254,41 @@ def build(output: Path, base_python: Path, venv: Path) -> dict:
             "bytes": sum(item["bytes"] for item in manifest)}
 
 
-USAGE = """Natural Stone Studio 0.3.1  ·  Windows 二维设计试用版
-解压整个文件夹，双击「启动软件.vbs」。如有问题，用「启动软件_带控制台.bat」查看运行日志。
+USAGE = """Natural Stone Studio v0.3.11-trial  ·  Windows x64 二维设计试用版
+完整解压到本机短路径，例如 D:\\NSS310。请勿在压缩包内启动或覆盖旧版。
+无需安装 Python 或管理员权限。双击「启动软件.vbs」，若系统禁用脚本可用「启动软件_带控制台.bat」。
+启动异常请检查 %LOCALAPPDATA%\\Natural Stone Studio\\startup.log。重新解压到新目录，打开「最近与恢复」找回已保存项目。
+多选石板后按区编辑，可保留步骤、退回、重做。异常退出后从「最近与恢复」打开编辑恢复副本。
+整图方案中可逐区指定历史来源，锁定冲突将阻止组合。
 拖入毫米 DXF，或导入 repo/application/fixtures/two_small_regions.dxf。
-样例选 A，输入 1170 和 570 mm，密拼 0 mm，点击生成铺装。项目实际尺寸请按工程输入。
+样例选 A，保留默认尺寸，密拼 0 mm，点击生成铺装。项目实际尺寸请按工程输入。
+Ctrl 拖框选择区域，在区域管理中选择参数来源及要复制的项目。整图方案可保存、对比和组合版本。注意组合前先保存项目。
+编辑石板时 Shift 点选，Ctrl 框选追加，点击多选锁定、解锁或仅重排已选石板。局部重排预览左侧为原图，右侧为新图，确认后才保存。锁定后可保留锁定板重排，失败时保留原版。
 左键平移，滚轮缩放。版本下拉框切换历史。P 青绿、M 沙色、S 棕色，w 标记围边。
-保存项目可指定位置，首次自动保存位置在文档/Natural Stone Studio/项目 ID 下。
+保存 Ctrl+S，另存为 Ctrl+Shift+S。最近与恢复可打开自动保存的项目或独立恢复副本。
+区域管理中可保存勾选组、排除锁定区。批量生成中断后可继续上次生成，未完成的单区从头计算。新任务会替换同版本的中断记录。
+换电脑请创建迁移副本，把 .nssproj 文件复制到装有相同版本软件的电脑再打开。
+混合图纸可按图层导入，勾选完整边界及孔洞。检查无误再导入。
 导出铺装平面图 DXF 使用所选版本和全部区域，显示开关仅影响预览。
 导出支持曲线边界（圆弧、凸度多段线、圆、样条）与孔洞，边界按原图几何输出。
 存在未解析共享缝时导出会先提示，输出仅供二维试用，不作施工依据。
-五风格视觉复核版。旧项目保留历史布局，请重新生成。120㎡ 测试仍有分缝偏差，B 风格 112 处。
-自定义图可随项目保存，尚未支持生成。仅密拼，尺度及风格保持暂不可调。
+旧项目保留历史布局。修改参数后需生成才能更新主版。
+点击区域单独生成，保留主版其他区域，补齐后可导出。
+自定义图支持白底深色闭合线稿，提取面积及曲线统计，所选字母用于标定。风格保持调整面积目标贴合程度。尺度、面积比例、分布和密拼、等宽缝、不等宽缝可分区设置。
+选全部区域保存分区方案，回到原图加载。单区方案可跨图使用。
+选择对比版本可并排查看，导出仅使用主版。套用主版参数后再生成会使用新种子。
+右键点石板可锁定、解锁、调整大小、局部换形或调整最近共享弧线。金色轮廓表示锁定。
+勾选编辑石板后可在板内靠近共享弧线拖动，放大后更方便。调整量为弧线中部的偏移毫米数。
+锁定板所在区域不能整区重排或只调缝，请先解锁。其他区域可以独立生成。
+只调缝保留共享线和编号，更新净板。图库支持重命名、移除和恢复自定义线稿。
+DWG 需本机另有 ODA File Converter，未在本版验证，建议直接使用 DXF。
 复杂边界、大场地可能失败。二维尺寸检查不代表三维加工、排样、正式施工放行。
 """
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("output", type=Path)
     parser.add_argument("--base-python", type=Path,
-                        default=Path(r"C:\Users\Administrator\AppData\Local\Programs\Python\Python312"))
+                        default=Path(sys.base_prefix))
     parser.add_argument("--venv", type=Path,
                         default=REPO.parent / ".venv-nss-app")
     args = parser.parse_args()

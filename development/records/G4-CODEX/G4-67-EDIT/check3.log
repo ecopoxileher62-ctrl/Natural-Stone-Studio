@@ -1,0 +1,9 @@
+size R1-M01 {'number': 'R1-M01', 'mode': 'size', 'mm': 5.0, 'affected': ['R1-M01', 'R1-P114']}
+bend R1-M01 此处为直线或存在原始偏差，请选择合格弧线。
+bend R1-Sw02 此处为直线或存在原始偏差，请选择合格弧线。
+bend R1-S03 此处为直线或存在原始偏差，请选择合格弧线。
+bend R1-M04 此处为直线或存在原始偏差，请选择合格弧线。
+bend R1-Sw05 {'number': 'R1-Sw05', 'mode': 'bend', 'mm': 5.0, 'affected': ['R1-Mw126', 'R1-Sw05']}
+shape R1-M01 没有可安全移动的弧线，请换板或减小幅度。
+shape R1-Sw02 R1-M60 超出板形、分级或荒料限制，请减小幅度。
+shape R1-S03 {'number': 'R1-S03', 'mode': 'shape', 'mm': 2.0, 'affected': ['R1-M78', 'R1-P98', 'R1-S03']}

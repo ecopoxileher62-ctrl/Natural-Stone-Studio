@@ -1,0 +1,102 @@
+{
+  "name": "D1200",
+  "settings": {
+    "style": "D",
+    "size": [
+      1200,
+      1200
+    ],
+    "layout": "reference"
+  },
+  "seed": 43,
+  "source": "B43.dxf",
+  "seconds": 336.14099999994505,
+  "regions": [
+    {
+      "faces": 235,
+      "scale": {
+        "piece_count": 235,
+        "stock_mm": [
+          1200,
+          1200
+        ],
+        "unit_mm": 715.5316221917275,
+        "peak_ratio": 1.9516435279597293,
+        "reference_long_mm": 1218.6199011314106,
+        "reference_peak_mm": [
+          1199.9999999636354,
+          1199.9999999636354
+        ],
+        "peak_area_mm2": 999213.1920829325,
+        "fit_angle_deg": 2.5565012509134246,
+        "remaining_mm": 28.490395404540777,
+        "reference": "e7180d26d502be9165b1ce3d9ec0047bac7e2c33a77ebd558a32d23d49cfe08f",
+        "grade_edges_mm": [
+          830.2481758806323,
+          1041.8907685897289
+        ],
+        "target_area_share": {
+          "P": 0.3515,
+          "M": 0.499,
+          "S": 0.1494
+        },
+        "reference_count_share": {
+          "P": 0.2553,
+          "M": 0.5177,
+          "S": 0.227
+        },
+        "placement": "reference",
+        "reserve_stock": false,
+        "guided_perimeter": false,
+        "actual_count": 235,
+        "largest": "R1-P89",
+        "largest_area_mm2": 1011625.638371705,
+        "actual_peak_ratio": 1.9811002084779223,
+        "envelope_mm": [
+          1171.5096045954592,
+          1171.5096045954579
+        ]
+      },
+      "grade": {
+        "area_share": {
+          "P": 0.38928756077165294,
+          "M": 0.4631911119921857,
+          "S": 0.14752132723616168
+        },
+        "outside": [],
+        "complete": true,
+        "passed": true,
+        "target_area_share": {
+          "P": 0.3515,
+          "M": 0.499,
+          "S": 0.1494
+        },
+        "area_share_delta": {
+          "P": 0.03778756077165296,
+          "M": -0.03580888800781429,
+          "S": -0.0018786727638383238
+        },
+        "count_share": {
+          "P": 0.28936170212765955,
+          "M": 0.4851063829787234,
+          "S": 0.225531914893617
+        }
+      },
+      "widths": [
+        0,
+        0
+      ],
+      "joint_area": 0
+    }
+  ],
+  "export": {
+    "faces": 235,
+    "seams": 647,
+    "deviations": 195,
+    "curved_boundary": false,
+    "warnings": [
+      "当前版本有 195 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序"
+    ]
+  },
+  "total": 336.7029999999795
+}

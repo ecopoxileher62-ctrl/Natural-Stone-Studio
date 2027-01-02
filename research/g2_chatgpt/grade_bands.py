@@ -103,7 +103,7 @@ def reference_largest_mm(style, digest):
     return reference["reference_largest_mm"]
 
 
-def evaluate_area_share(grade_area, style=None):
+def evaluate_area_share(grade_area, style=None, *, target=None):
     """Check the final stone area shares against the master specification."""
     shares = {key: float(grade_area.get(f"Grade.{key}", 0.0))
               for key in SPEC_AREA_TOLERANCE}
@@ -114,7 +114,7 @@ def evaluate_area_share(grade_area, style=None):
     result = dict(area_share=shares, outside=outside, complete=complete,
                   passed=bool(complete and not outside))
     if style is not None:
-        target = band_area_share(style)
+        target = target or band_area_share(style)
         result["target_area_share"] = target
         result["area_share_delta"] = {key: shares[key] - target[key] for key in shares}
     return result

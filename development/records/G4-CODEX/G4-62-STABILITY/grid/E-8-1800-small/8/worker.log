@@ -1,0 +1,10 @@
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 20, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 3, 'center': [188667.92364588904, -1105.0328837357124], 'edges': [5, 5], 'width': 167.92777249766547, 'aspect': 4.201528784057892, 'stock': True}] True
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 20, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 3, 'center': [188640.34000545106, -1082.7276797442184], 'edges': [5, 5], 'width': 204.475227457175, 'aspect': 3.666746203715486, 'stock': True}, {'id': 17, 'center': [188366.52709189602, -759.9487009069235], 'edges': [6, 6], 'width': 291.1033871853414, 'aspect': 4.031781701875343, 'stock': True}] True
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 260, in <module>
+    center=list(polygon.representative_point().coords[0])))
+^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 146, in generate
+    reference_layout=True, scale_plan=corrected,
+^^^^^^^^^^^^^^^
+ValueError: Geometry failed

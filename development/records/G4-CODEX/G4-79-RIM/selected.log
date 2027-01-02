@@ -1,0 +1,21 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Administrator\AppData\Local\Programs\Python\Python312\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio
+collecting ... collected 13 items
+
+tests/application/test_selection_geometry.py::test_preserved[node] PASSED [  7%]
+tests/application/test_selection_geometry.py::test_preserved[group] PASSED [ 15%]
+tests/application/test_selection_geometry.py::test_preserved[cut] PASSED [ 23%]
+tests/application/test_selection_geometry.py::test_missing_neighbour_rejected[node] PASSED [ 30%]
+tests/application/test_selection_geometry.py::test_missing_neighbour_rejected[cut] PASSED [ 38%]
+tests/application/test_selection_geometry.py::test_locked_member_rejected PASSED [ 46%]
+tests/application/test_selection_geometry.py::test_custom_curve_does_not_fall_back PASSED [ 53%]
+tests/application/test_selection_geometry.py::test_shape_selection[rim] PASSED [ 61%]
+tests/application/test_selection_geometry.py::test_shape_selection[control] PASSED [ 69%]
+tests/application/test_selection_geometry.py::test_shape_selection[seams] PASSED [ 76%]
+tests/application/test_selection_geometry.py::test_shape_selection[merge3] PASSED [ 84%]
+tests/application/test_selection_geometry.py::test_piecewise_merge_and_curve_contact PASSED [ 92%]
+tests/application/test_selection_geometry.py::test_cut_width_inheritance PASSED [100%]
+
+============================= 13 passed in 29.56s =============================

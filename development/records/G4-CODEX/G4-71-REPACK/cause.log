@@ -1,0 +1,14 @@
+[0, 2382, 643, 3208] False 6 6
+[718, 3381, 1620, 4000] False 6 6
+GradeResult(stone_id='sample', grade=<Grade.M: 'M'>, measure=StoneMeasure(stone_id='sample', area_mm2=329283.38030478754, major_length_mm=933.9500370476435, minor_bbox_width_mm=534.1724617514378, effective_width_mm=352.5706592889078, aspect_ratio=2.648972659640219, orientation_rad=2.2243451307684405, effective_edge_count=8), valid=False, reasons=('ASPECT_RATIO_TOO_HIGH',))
+[193, 2530, 939, 3251] True 8 8
+[755, 3002, 1423, 3540] False 7 7
+5 [642.581888843472, 2567.442105444131] [193.04593, 3154.44217]
+17 [754.72646, 3251.14446] [909.8984069328245, 3001.8364535558535]
+18 [1423.4417066880053, 3381.196007897484] [840.32594, 3540.34734]
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-71-REPACK\inspect_corner.py", line 24, in <module>
+    bp.assemble(src,[v],44)
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\blank_partition.py", line 145, in assemble
+    raise ValueError(f"重排板未通过板形或荒料校核 {cell.bounds} {state['measure'].effective_edge_count} {check['violations']}")
+ValueError: 重排板未通过板形或荒料校核 (193.04593, 2529.59423, 939.05158, 3251.14446) 8 []

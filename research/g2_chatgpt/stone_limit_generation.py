@@ -89,7 +89,7 @@ def evaluate_edges(edges, n, limits, net):
             "maximum_aspect_ratio": max(m["aspect_ratio"] for m in faces)}
 
 
-def evaluate_owners(edges, owners, limits, net):
+def evaluate_owners(edges, owners, limits, net, *, filter_first=False):
     """The requested-limit violations of the given owners only.
 
     This is the same measurement as :func:`evaluate_edges`, restricted to
@@ -102,6 +102,8 @@ def evaluate_owners(edges, owners, limits, net):
     wanted = set(owners)
     links = defaultdict(list)
     for edge in edges:
+        if filter_first and wanted.isdisjoint(edge['owners']):
+            continue
         line = LineString(edge["points"])
         for owner in edge["owners"]:
             if owner in wanted:
@@ -119,7 +121,12 @@ def evaluate_owners(edges, owners, limits, net):
 def candidate_penalty(lines, limits, net, *, grader, stock_fit):
     """Score both owners via the original allocation/reselection call sites."""
     from shapely.ops import polygonize_full
-    polygons, cuts, dangles, invalid = polygonize_full(lines)
+    return polygon_penalty(polygonize_full(lines), limits, net, grader=grader, stock_fit=stock_fit)
+
+
+def polygon_penalty(result, limits, net, *, grader, stock_fit, measure=None):
+    """Apply the original penalty to a complete polygonize_full result."""
+    polygons, cuts, dangles, invalid = result
     if len(polygons.geoms) != 1 or not (cuts.is_empty and dangles.is_empty and invalid.is_empty):
         return 1e7
     face = polygons.geoms[0]
@@ -131,7 +138,7 @@ def candidate_penalty(lines, limits, net, *, grader, stock_fit):
         x, y, u, v = face.bounds
         if max(u-x, v-y) < net[0]-1e-6 and min(u-x, v-y) < net[1]-1e-6:
             return 0.
-    m = grader.classify("g2-size-candidate", face).measure
+    m = measure if measure is not None else grader.classify("g2-size-candidate", face).measure
     area_cap = limits.get("maximum_area_mm2", math.inf)
     min_width = limits.get("minimum_effective_width_mm", 0)
     max_aspect = limits.get("maximum_aspect_ratio", math.inf)

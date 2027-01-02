@@ -1,0 +1,7 @@
+merge R1-Mw56
+合并后超出邻板、板形或荒料限制。
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-69-PARTITION\rejoin.py", line 28, in <module>
+    assert run("merge",d["faces"][-1],l[len(l)//2])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

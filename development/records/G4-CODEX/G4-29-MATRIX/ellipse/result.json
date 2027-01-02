@@ -1,0 +1,18 @@
+{
+  "name": "ellipse",
+  "settings": {
+    "style": "D",
+    "size": [
+      1200,
+      1200
+    ],
+    "layout": "reference",
+    "joint_mode": "variable",
+    "joint_mm": 3,
+    "joint_max_mm": 8
+  },
+  "seed": 43,
+  "source": "ellipse.dxf",
+  "failure": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\development\\records\\G4-CODEX\\G4-29-MATRIX\\matrix.py\", line 18, in run\n    layouts = planar.generate(raw, {'all':settings}, folder, 43,\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\application\\nss_app\\services\\planar.py\", line 164, in generate\n    raise ValueError(f\"区域 {index} 未通过检查，{tried}石材异常 {len(issues)} 块，\"\nValueError: 区域 1 未通过检查，已尝试种子 43，石材异常 1 块，近四岔 0 处，交叉 0 处。请调整尺寸或边界。\n",
+  "total": 58.578000000095926
+}

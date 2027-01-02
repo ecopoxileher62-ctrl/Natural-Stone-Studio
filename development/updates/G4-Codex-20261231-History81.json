@@ -1,0 +1,47 @@
+{
+  "timestamp": "2026-12-31T10:29:22.8832602+08:00",
+  "pull_request": 103,
+  "related_issues": [
+    100,
+    85
+  ],
+  "author_name": "Codex",
+  "validation": [
+    "final-ui.log",
+    "tests.log"
+  ],
+  "evidence": "development/records/G4-CODEX/G4-81-HISTORY/README.md",
+  "files": [
+    "HANDOFF.md",
+    "application/nss_app/ui/workbench.py",
+    "development/records/G4-CODEX/G4-81-HISTORY/README.md",
+    "development/records/G4-CODEX/G4-81-HISTORY/double.dxf",
+    "development/records/G4-CODEX/G4-81-HISTORY/double.json",
+    "development/records/G4-CODEX/G4-81-HISTORY/double.png",
+    "development/records/G4-CODEX/G4-81-HISTORY/final-ui.log",
+    "development/records/G4-CODEX/G4-81-HISTORY/history.dxf",
+    "development/records/G4-CODEX/G4-81-HISTORY/history.json",
+    "development/records/G4-CODEX/G4-81-HISTORY/history.png",
+    "development/records/G4-CODEX/G4-81-HISTORY/subset.dxf",
+    "development/records/G4-CODEX/G4-81-HISTORY/subset.json",
+    "development/records/G4-CODEX/G4-81-HISTORY/subset.png",
+    "development/records/G4-CODEX/G4-81-HISTORY/tests.log",
+    "development/records/G4-CODEX/G4-81-HISTORY/twice.dxf",
+    "development/records/G4-CODEX/G4-81-HISTORY/twice.json",
+    "development/records/G4-CODEX/G4-81-HISTORY/twice.png",
+    "development/records/G4-CODEX/G4-81-HISTORY/ui.log",
+    "development/records/G4-CODEX/G4-81-HISTORY/ui.py",
+    "development/records/G4-CODEX/G4-81-HISTORY/unmerge.dxf",
+    "development/records/G4-CODEX/G4-81-HISTORY/unmerge.json",
+    "development/records/G4-CODEX/G4-81-HISTORY/unmerge.png",
+    "research/g2_chatgpt/board_edit.py",
+    "tests/application/test_selection_geometry.py",
+    "development/updates/G4-Codex-20261231-History81.json"
+  ],
+  "branch": "codex/g4-visual-1224",
+  "baseline": "67545b4c47eb58e061fac881b3c43c74e7af8338",
+  "endpoint": "Codex Desktop Windows",
+  "task": "G4-81",
+  "session_id": "G4-81-HISTORY-20261231",
+  "summary": "多步退回、重做、回到编辑前，连续拆分重合，选区内指定合并及历史恢复。应用 91 通过，五组 DXF 围合及覆盖误差为零。"
+}

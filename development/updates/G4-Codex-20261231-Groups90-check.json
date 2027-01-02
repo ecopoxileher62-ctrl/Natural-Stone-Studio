@@ -1,0 +1,27 @@
+{
+  "author_name": "Codex",
+  "branch": "codex/g4-visual-1224",
+  "session_id": "G4-90-GROUPS-20261231",
+  "summary": "修正取消时完成数量表述，排除自动轮换备份及本机最近路径缓存，保留全部实测项目、失败输入和输出。",
+  "files": [
+    "HANDOFF.md",
+    "development/records/G4-CODEX/G4-90-GROUPS/README.md",
+    "development/records/G4-CODEX/G4-90-GROUPS/.gitignore",
+    "development/updates/G4-Codex-20261231-Groups90-check.json"
+  ],
+  "task": "G4-90",
+  "timestamp": "2026-12-31T21:35:45.3667757+08:00",
+  "related_issues": [
+    100,
+    85
+  ],
+  "evidence": "development/records/G4-CODEX/G4-90-GROUPS/README.md",
+  "baseline": "71db810d6b5dc81db0530b32ba61d2fee7c0fa91",
+  "endpoint": "Codex Desktop Windows",
+  "validation": [
+    "send.log",
+    "send2.log",
+    "readback.log"
+  ],
+  "pull_request": 103
+}

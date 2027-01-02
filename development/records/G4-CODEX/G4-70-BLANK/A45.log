@@ -1,0 +1,24 @@
+21816077.864019252 74 1
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 122, in generate
+    ok = run(folder / "source.dxf", style, candidate, plan["piece_count"],
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\stone_limit_worker.py", line 325, in run
+    return _generate_with_limits(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\stone_limit_worker.py", line 534, in _generate_with_limits
+    report = curve_trial.generate(src, style, seed, count, net, out)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G0-LIVE-REGION\curve_trial.py", line 181, in generate
+    pts=optimize(pts,adj,w,h,n,unit,areas/unit**2,ALIGNED,net,domain)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\stone_limit_worker.py", line 389, in optimize
+    return original_optimize(pts, adj, w, h, n, unit, target, clearance, net, domain)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\reference_partition.py", line 553, in optimize
+    raise ValueError("Folded shared graph after clearance solve")
+ValueError: Folded shared graph after clearance solve
+source.dxf False {'native_entities': 2, 'native_unchanged': True, 'contacts': 33, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [] False
+source.dxf True {'native_entities': 2, 'native_unchanged': True, 'contacts': 32, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [] True
+Initial field owners 25
+source.dxf True {'native_entities': 2, 'native_unchanged': True, 'contacts': 32, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [] True

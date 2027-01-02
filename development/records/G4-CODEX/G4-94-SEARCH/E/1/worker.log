@@ -1,0 +1,33 @@
+prediction {'submitted': 198, 'front_wait': 5.359717100029229, 'reselect_seconds': 0.07467070016718935, 'invalid_owner': 20, 'invalid_rng': 57, 'pending_wait': 0.5634894000104396, 'replayed_candidates': 5764, 'retained_checks': 5082}
+prediction {'submitted': 98, 'front_wait': 3.7351234999514418, 'reselect_seconds': 0.07386510002834257, 'invalid_owner': 2, 'invalid_rng': 7, 'pending_wait': 0.12109710001095664, 'replayed_candidates': 1013, 'retained_checks': 830}
+source.dxf True {'native_entities': 1, 'native_unchanged': True, 'contacts': 87, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [] True
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 384, in <module>
+    generate(Path(sys.argv[1]))
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 289, in generate
+    valid = run(folder/"source.dxf", style, candidate, trial["piece_count"],
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\stone_limit_worker.py", line 354, in run
+    return _generate_with_limits(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\stone_limit_worker.py", line 626, in _generate_with_limits
+    report = curve_trial.generate(src, style, seed, count, net, out)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G0-LIVE-REGION\curve_trial.py", line 201, in generate
+    selection=joint_selection(edges,adj,curves,origin,profile,seed,unit,net,n,start+80)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\stone_limit_worker.py", line 214, in select
+    result = original_selection(edges, adj, curves, origin, profile, seed, unit, net, n,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G0-LIVE-REGION\curve_trial.py", line 151, in joint_selection
+    result=solve_joint(edges,adj,curves,origin,profile,seed,unit,net,n,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\stone_limit_worker.py", line 445, in stalled_solve_joint
+    return original_solve_joint(edges, adj, curves, origin, profile, seed,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G0-LIVE-REGION\joint_select.py", line 707, in solve_joint
+    junc = audit(lines, unit)
+           ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\stone_limit_worker.py", line 429, in audit
+    raise RuntimeError("junction audit mismatch")
+RuntimeError: junction audit mismatch

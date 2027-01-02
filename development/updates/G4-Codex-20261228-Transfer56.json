@@ -1,0 +1,40 @@
+{
+  "validation": [
+    "59 passed, 6 subtests passed",
+    "3 isolated-process project moves, 2 DXF readbacks, invalid CAD diagnostics"
+  ],
+  "baseline": "815a701cde91d3af5b6c310fcd84ff6a6d35da58",
+  "session_id": "G4-56-TRANSFER-20261228",
+  "endpoint": "Codex Desktop Windows",
+  "related_issues": [
+    85,
+    100
+  ],
+  "task": "G4-56",
+  "branch": "codex/g4-visual-1224",
+  "author_name": "Codex",
+  "timestamp": "2026-12-28T21:22:38.7482367+08:00",
+  "summary": "迁移副本与项目引用校验、CAD断口分叉和自交定位、换图隔离和导出待生成提示。三份项目独立进程打开，2份已有布局DXF回读。下一步独立安装环境与跨用户验证，性能与G5暂停。",
+  "files": [
+    "HANDOFF.md",
+    "application/nss_app/services/planar.py",
+    "application/nss_app/services/transfer.py",
+    "application/nss_app/ui/workbench.py",
+    "development/records/G4-CODEX/G4-56-TRANSFER/README.md",
+    "development/records/G4-CODEX/G4-56-TRANSFER/checksums.json",
+    "development/records/G4-CODEX/G4-56-TRANSFER/desktop.png",
+    "development/records/G4-CODEX/G4-56-TRANSFER/flow.log",
+    "development/records/G4-CODEX/G4-56-TRANSFER/flow.py",
+    "development/records/G4-CODEX/G4-56-TRANSFER/tests.log",
+    "\"development/records/G4-CODEX/G4-56-TRANSFER/\\345\\233\\276\\345\\235\\227.dxf\"",
+    "\"development/records/G4-CODEX/G4-56-TRANSFER/\\345\\233\\276\\345\\235\\227.nssproj\"",
+    "\"development/records/G4-CODEX/G4-56-TRANSFER/\\345\\233\\276\\345\\261\\202.nssproj\"",
+    "\"development/records/G4-CODEX/G4-56-TRANSFER/\\345\\244\\232\\347\\211\\210.dxf\"",
+    "\"development/records/G4-CODEX/G4-56-TRANSFER/\\345\\244\\232\\347\\211\\210.nssproj\"",
+    "research/g2_chatgpt/multi_outer_source.py",
+    "tests/application/test_migration.py",
+    "development/updates/G4-Codex-20261228-Transfer56.json"
+  ],
+  "evidence": "development/records/G4-CODEX/G4-56-TRANSFER/README.md",
+  "pull_request": 103
+}

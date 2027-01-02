@@ -1,0 +1,65 @@
+Fri Jan  1 08:14:37 2027    development\records\G4-CODEX\G4-95-QUEUE\profile\0-21264.prof
+Fri Jan  1 08:15:02 2027    development\records\G4-CODEX\G4-95-QUEUE\profile\92-3416.prof
+Fri Jan  1 08:14:39 2027    development\records\G4-CODEX\G4-95-QUEUE\profile\92-32292.prof
+Fri Jan  1 08:14:49 2027    development\records\G4-CODEX\G4-95-QUEUE\profile\414-26924.prof
+Fri Jan  1 08:14:49 2027    development\records\G4-CODEX\G4-95-QUEUE\profile\391-27240.prof
+Fri Jan  1 08:15:09 2027    development\records\G4-CODEX\G4-95-QUEUE\profile\391-19416.prof
+Fri Jan  1 08:14:48 2027    development\records\G4-CODEX\G4-95-QUEUE\profile\368-13892.prof
+Fri Jan  1 08:14:47 2027    development\records\G4-CODEX\G4-95-QUEUE\profile\345-27240.prof
+Fri Jan  1 08:15:08 2027    development\records\G4-CODEX\G4-95-QUEUE\profile\322-19416.prof
+Fri Jan  1 08:14:47 2027    development\records\G4-CODEX\G4-95-QUEUE\profile\322-16432.prof
+Fri Jan  1 08:14:46 2027    development\records\G4-CODEX\G4-95-QUEUE\profile\299-21264.prof
+Fri Jan  1 08:15:08 2027    development\records\G4-CODEX\G4-95-QUEUE\profile\299-19416.prof
+Fri Jan  1 08:15:07 2027    development\records\G4-CODEX\G4-95-QUEUE\profile\253-19416.prof
+Fri Jan  1 08:14:45 2027    development\records\G4-CODEX\G4-95-QUEUE\profile\253-16432.prof
+Fri Jan  1 08:14:44 2027    development\records\G4-CODEX\G4-95-QUEUE\profile\230-21264.prof
+Fri Jan  1 08:15:06 2027    development\records\G4-CODEX\G4-95-QUEUE\profile\230-12488.prof
+Fri Jan  1 08:15:05 2027    development\records\G4-CODEX\G4-95-QUEUE\profile\207-5804.prof
+Fri Jan  1 08:15:04 2027    development\records\G4-CODEX\G4-95-QUEUE\profile\184-31568.prof
+Fri Jan  1 08:15:04 2027    development\records\G4-CODEX\G4-95-QUEUE\profile\161-5804.prof
+Fri Jan  1 08:14:42 2027    development\records\G4-CODEX\G4-95-QUEUE\profile\161-32292.prof
+Fri Jan  1 08:15:04 2027    development\records\G4-CODEX\G4-95-QUEUE\profile\161-21100.prof
+Fri Jan  1 08:15:03 2027    development\records\G4-CODEX\G4-95-QUEUE\profile\138-18832.prof
+Fri Jan  1 08:14:41 2027    development\records\G4-CODEX\G4-95-QUEUE\profile\138-16432.prof
+Fri Jan  1 08:14:59 2027    development\records\G4-CODEX\G4-95-QUEUE\profile\0-5804.prof
+
+         6394884 function calls (6372645 primitive calls) in 9.290 seconds
+
+   Ordered by: internal time
+   List reduced from 466 to 32 due to restriction <32>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     1969    0.691    0.000    1.626    0.001 shared_seam_runtime.py:333(_circular_count)
+     3755    0.573    0.000    5.743    0.002 seam_quality.py:317(seam_metrics)
+     3755    0.469    0.000    1.401    0.000 planar_speed.py:1281(straight_run)
+    68214    0.335    0.000    0.335    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+     3751    0.325    0.000    0.714    0.000 planar_speed.py:1530(angles)
+   423644    0.322    0.000    0.322    0.000 {built-in method builtins.round}
+     3751    0.276    0.000    0.515    0.000 planar_speed.py:1549(stats)
+   932979    0.239    0.000    0.239    0.000 {method 'append' of 'list' objects}
+     3739    0.213    0.000    0.263    0.000 planar_speed.py:1456(_wave_coefficients)
+     3755    0.204    0.000    0.837    0.000 planar_speed.py:1579(fake_kink_profile)
+     4885    0.196    0.000    0.357    0.000 planar_speed.py:1506(cleaned)
+     1969    0.185    0.000    0.185    0.000 constructive.py:950(polygonize_full)
+     3755    0.163    0.000    1.017    0.000 planar_speed.py:1641(mechanical_profile)
+     3755    0.162    0.000    0.367    0.000 planar_speed.py:1615(_resample)
+   672234    0.160    0.000    0.160    0.000 {built-in method math.hypot}
+   209106    0.160    0.000    0.160    0.000 {method 'tolist' of 'numpy.ndarray' objects}
+     3755    0.141    0.000    0.533    0.000 seam_quality.py:141(bow_stats)
+     1969    0.132    0.000    2.438    0.001 shared_seam_runtime.py:407(_owner_is_valid)
+    17666    0.131    0.000    0.256    0.000 _linalg.py:2575(norm)
+31301/29150    0.119    0.000    0.486    0.000 decorators.py:73(wrapped)
+   549759    0.113    0.000    0.113    0.000 {built-in method math.degrees}
+     1140    0.112    0.000    0.222    0.000 seam_curvature.py:128(_fill_run)
+     8176    0.109    0.000    0.122    0.000 _function_base_impl.py:1369(diff)
+    30040    0.106    0.000    0.543    0.000 planar_speed.py:1521(dedupe)
+      360    0.101    0.000    0.149    0.000 semantic_geometry.py:66(_vertex_turns)
+    15692    0.093    0.000    0.283    0.000 _methods.py:118(_mean)
+     6846    0.093    0.000    0.481    0.000 _function_base_impl.py:4005(_median)
+   260773    0.091    0.000    0.091    0.000 {built-in method builtins.max}
+    85451    0.091    0.000    0.091    0.000 {built-in method numpy.asarray}
+       68    0.088    0.001    6.663    0.098 shared_seam_runtime.py:488(try_choices)
+   311037    0.087    0.000    0.087    0.000 {built-in method math.atan2}
+   257184    0.085    0.000    0.087    0.000 {built-in method builtins.min}
+
+

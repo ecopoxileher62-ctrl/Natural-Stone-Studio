@@ -1,0 +1,35 @@
+diff --git a/research/g2_chatgpt/planar_joint.py b/research/g2_chatgpt/planar_joint.py
+index 2970395..1c4a3dc 100644
+--- a/research/g2_chatgpt/planar_joint.py
++++ b/research/g2_chatgpt/planar_joint.py
+@@ -327,7 +327,7 @@ def coordinate_shared_nodes(edges, unresolved, rules, net, limits, unit, progres
+     return output, changes
+ 
+ 
+-def reuse_adjacent_seam_shapes(edges, unresolved, rules, net, limits, unit, *, style):
++def reuse_adjacent_seam_shapes(edges, unresolved, rules, net, limits, unit, *, style, whole_region=False):
+     """Test same-field seam shapes from the immediate owners of a failed seam."""
+     from collections import Counter, defaultdict
+     import regions
+@@ -399,6 +399,12 @@ def reuse_adjacent_seam_shapes(edges, unresolved, rules, net, limits, unit, *, s
+             extra = sorted((donor_ids[k] for k in near if donor_ids[k] not in neighbours),
+                            key=lambda j: (abs(np.log(originals[j][0] / length)), j))
+             ordered.extend(extra[:6])
++        if whole_region:
++            # The opposite side of a hole may carry the only compatible
++            # short curve. Never borrow outside this real generated region.
++            seen = set(ordered)
++            ordered.extend(sorted((j for j in originals if j not in seen),
++                                  key=lambda j: (abs(np.log(originals[j][0]/length)),j)))
+         previous = lines[i]
+         for j in ordered:
+             template = originals[j][1]
+@@ -408,6 +414,8 @@ def reuse_adjacent_seam_shapes(edges, unresolved, rules, net, limits, unit, *, s
+                         (template[:, 0], -template[:, 1]),
+                         (reverse, template[::-1, 1]),
+                         (reverse, -template[::-1, 1]))
++            if whole_region:
++                variants = tuple((x,y*gain) for gain in (1.,.8,1.2) for x,y in variants)
+             for parallel, transverse in variants:
+                 candidate = start + np.outer(parallel, delta) + np.outer(transverse, normal)
+                 candidate[[0, -1]] = start, end

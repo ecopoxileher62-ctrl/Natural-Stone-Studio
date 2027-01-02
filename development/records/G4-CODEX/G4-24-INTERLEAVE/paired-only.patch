@@ -1,0 +1,26 @@
+diff --git a/research/g2_chatgpt/planar_joint.py b/research/g2_chatgpt/planar_joint.py
+index 591e851..4e439fa 100644
+--- a/research/g2_chatgpt/planar_joint.py
++++ b/research/g2_chatgpt/planar_joint.py
+@@ -495,6 +495,11 @@ def repair_narrow_seams(edges, unresolved, rules, net, limits, unit, *, style):
+                 shapes = {f"curve_{candidate}": row["points"]
+                           for candidate, row in enumerate(profile_arcs(points, rules, skews=(0.,)))
+                           }
++            if style == "B" and not previous["passed"]:
++                for candidate, row in enumerate(profile_arcs(points, rules, skews=(0.,))):
++                    arc = row["points"]
++                    if seam_quality.seam_metrics(arc, rules, style)["passed"]:
++                        shapes[f"paired_arc_{candidate}"] = arc
+             for kind, shape in shapes.items():
+                 saved = lines[index]
+                 lines[index] = LineString(shape.tolist())
+@@ -554,7 +559,8 @@ def repair_narrow_seams(edges, unresolved, rules, net, limits, unit, *, style):
+             found = partner_options(owner, target, base_state)
+             # A partner that already fails does not add a deviation when it is
+             # reshaped, so those come first.
+-            found.sort(key=lambda item: (base_state[item[0]]["passed"], item[0]))
++            found.sort(key=lambda item: (base_state[item[0]]["passed"],
++                                         not item[1].startswith("paired_arc"), item[0]))
+             options[owner] = found[:6]
+         accepted = None
+         import itertools

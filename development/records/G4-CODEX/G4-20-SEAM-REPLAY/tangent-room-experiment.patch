@@ -1,0 +1,37 @@
+diff --git a/research/g2_chatgpt/planar_speed.py b/research/g2_chatgpt/planar_speed.py
+index 4abed02..8eec281 100644
+--- a/research/g2_chatgpt/planar_speed.py
++++ b/research/g2_chatgpt/planar_speed.py
+@@ -765,6 +765,7 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
+         aspect_goal = float(aspect_goal)
+     aspect_weight = 10. if domain is not None and domain.interiors else 2.
+ 
++    corner_limit = .22
+     if curve_room is not None:
+         longest = {}
+         for (u, v), owners in adj.items():
+@@ -782,6 +783,15 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
+         room_next = np.roll(room_rings, -1, axis=1)
+         orientation = np.where(np.any((room_rings == room_start[:, None]) &
+                                       (room_next == room_end[:, None]), axis=1), 1., -1.)
++        # Reserve tangent rotation at long seam contacts on crowded
++        # rings. The bow rotates the end tangent; leave room at the joint
++        # so that the bend can enter the existing corner cluster.
++        contacts = {(owner_id, node) for owner_id, u, v in probes
++                    if len(paths[owner_id]) >= 6 for node in (u, v)}
++        needs_room = np.fromiter(((i, node) in contacts for i, node in zip(face, mid)),
++                                 dtype=bool, count=len(face))
++        bow_turn = np.arctan(np.pi * curve_room)
++        corner_limit = np.where(needs_room, np.cos(np.arccos(.22) + bow_turn), .22)
+ 
+     from grade_bands import layout_area_objective
+ 
+@@ -814,7 +824,7 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
+         rr=np.maximum(np.linalg.norm(r,axis=1)[:,None],1e-9)
+         L,R=l/ll,r/rr
+         dot=np.sum(L*R,axis=1)
+-        excess=np.maximum(0,dot-.22)
++        excess=np.maximum(0,dot-corner_limit)
+         val+=4*excess@excess
+         gl=8*excess[:,None]*(R-dot[:,None]*L)/ll
+         gr=8*excess[:,None]*(L-dot[:,None]*R)/rr

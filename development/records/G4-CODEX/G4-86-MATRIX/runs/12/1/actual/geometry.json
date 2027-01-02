@@ -1,0 +1,6680 @@
+{
+  "width": 6200.0,
+  "height": 4000.0,
+  "origin_mm": [
+    0.0,
+    0.0
+  ],
+  "seed": 44,
+  "style": "C",
+  "style_sha": "e607ef4d808c23c718406b4f0734dcc535017682fd0236b471eaa90053acb36a",
+  "input_sha256": "9c8612d0a6e2d129c6bbdb4944e08078794e029b670e8f479c05c8bde2c26ec0",
+  "net_mm": [
+    1800.0,
+    1200.0
+  ],
+  "stones": 26,
+  "route": "g0-direct",
+  "spans": [
+    {
+      "handle": "2F",
+      "part": 0,
+      "kind": "LINE",
+      "interval": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "handle": "2F",
+      "part": 1,
+      "kind": "LINE",
+      "interval": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "handle": "2F",
+      "part": 2,
+      "kind": "LINE",
+      "interval": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "handle": "2F",
+      "part": 3,
+      "kind": "LINE",
+      "interval": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "handle": "30",
+      "part": 0,
+      "kind": "LINE",
+      "interval": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "handle": "30",
+      "part": 1,
+      "kind": "LINE",
+      "interval": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "handle": "30",
+      "part": 2,
+      "kind": "LINE",
+      "interval": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "handle": "30",
+      "part": 3,
+      "kind": "LINE",
+      "interval": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "handle": "31",
+      "part": 0,
+      "kind": "LINE",
+      "interval": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "handle": "31",
+      "part": 1,
+      "kind": "LINE",
+      "interval": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "handle": "31",
+      "part": 2,
+      "kind": "LINE",
+      "interval": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "handle": "31",
+      "part": 3,
+      "kind": "LINE",
+      "interval": [
+        0.0,
+        1.0
+      ]
+    }
+  ],
+  "source_entities": [
+    {
+      "handle": "2F",
+      "type": "LWPOLYLINE",
+      "layer": "0"
+    },
+    {
+      "handle": "30",
+      "type": "LWPOLYLINE",
+      "layer": "0"
+    },
+    {
+      "handle": "31",
+      "type": "LWPOLYLINE",
+      "layer": "0"
+    }
+  ],
+  "joint_selection": {
+    "offenders": 40,
+    "trials": 75,
+    "accepted": {
+      "stage": "slide+reselect",
+      "node": 22,
+      "span": 5,
+      "from": 0.7645147073053363,
+      "to": 0.9646772060958004,
+      "seams_accepted": 0,
+      "violations": 0,
+      "near": 0,
+      "ok": true
+    },
+    "slides": [
+      {
+        "node": 22,
+        "span": 5,
+        "from": 0.7645147073053363,
+        "to": 0.9646772060958004
+      }
+    ],
+    "violations_after": 0,
+    "near": 0,
+    "four": 0,
+    "shared_seam_changes": [
+      {
+        "edge": 42,
+        "owners": [
+          5,
+          9
+        ],
+        "start": [
+          416.13294343036233,
+          2787.2666562407794
+        ],
+        "before": [
+          "PURE_STRAIGHT_SEAM",
+          "LONG_STRAIGHT_RUN",
+          "BOW_BELOW_STYLE_RANGE"
+        ],
+        "family": "opposing_shoulders",
+        "attempt": 108
+      },
+      {
+        "edge": 43,
+        "owners": [
+          9,
+          18
+        ],
+        "start": [
+          416.13294343036233,
+          2787.2666562407794
+        ],
+        "before": [
+          "LONG_STRAIGHT_RUN"
+        ],
+        "family": "tangent_shoulders",
+        "attempt": 100
+      },
+      {
+        "edge": 54,
+        "owners": [
+          7,
+          22
+        ],
+        "start": [
+          1850.5116987532115,
+          0.0
+        ],
+        "before": [
+          "PURE_STRAIGHT_SEAM",
+          "LONG_STRAIGHT_RUN",
+          "BOW_BELOW_STYLE_RANGE"
+        ],
+        "family": "opposing_shoulders",
+        "attempt": 105
+      },
+      {
+        "edge": 59,
+        "owners": [
+          3,
+          17
+        ],
+        "start": [
+          2663.505557608201,
+          4000.0
+        ],
+        "before": [
+          "LONG_STRAIGHT_RUN"
+        ],
+        "family": "tangent_shoulders",
+        "attempt": 98
+      },
+      {
+        "edge": 65,
+        "owners": [
+          4,
+          8
+        ],
+        "start": [
+          3235.3196461648113,
+          1751.8422941505812
+        ],
+        "before": [
+          "LONG_STRAIGHT_RUN"
+        ],
+        "family": "tangent_shoulders",
+        "attempt": 101
+      },
+      {
+        "edge": 76,
+        "owners": [
+          13,
+          14
+        ],
+        "start": [
+          4514.421883139191,
+          1300.0
+        ],
+        "before": [
+          "LONG_STRAIGHT_RUN"
+        ],
+        "family": "shallow_bow",
+        "attempt": 6
+      },
+      {
+        "edge": 78,
+        "owners": [
+          4,
+          11
+        ],
+        "start": [
+          4637.259144664358,
+          2920.6303330441146
+        ],
+        "before": [
+          "PURE_STRAIGHT_SEAM",
+          "LONG_STRAIGHT_RUN",
+          "BOW_BELOW_STYLE_RANGE"
+        ],
+        "family": "opposing_shoulders",
+        "attempt": 107
+      },
+      {
+        "edge": 80,
+        "owners": [
+          11,
+          14
+        ],
+        "start": [
+          5268.343782460267,
+          1830.4538187431351
+        ],
+        "before": [
+          "PURE_STRAIGHT_SEAM",
+          "LONG_STRAIGHT_RUN",
+          "BOW_BELOW_STYLE_RANGE"
+        ],
+        "family": "opposing_shoulders",
+        "attempt": 107
+      },
+      {
+        "edge": 88,
+        "owners": [
+          11,
+          21
+        ],
+        "start": [
+          5435.925810699103,
+          2833.8299344278485
+        ],
+        "before": [
+          "LONG_STRAIGHT_RUN"
+        ],
+        "family": "depth_scale",
+        "attempt": 91
+      },
+      {
+        "edge": 90,
+        "owners": [
+          1,
+          20
+        ],
+        "start": [
+          5540.421173305087,
+          3324.593048752718
+        ],
+        "before": [
+          "LONG_STRAIGHT_RUN"
+        ],
+        "family": "shallow_bow",
+        "attempt": 68
+      },
+      {
+        "edge": 91,
+        "owners": [
+          1,
+          21
+        ],
+        "start": [
+          6200.0,
+          3377.161836830758
+        ],
+        "before": [
+          "LONG_STRAIGHT_RUN"
+        ],
+        "family": "tangent_shoulders",
+        "attempt": 100
+      },
+      {
+        "edge": 92,
+        "owners": [
+          21,
+          25
+        ],
+        "start": [
+          6200.0,
+          2178.682130801676
+        ],
+        "before": [
+          "LONG_STRAIGHT_RUN"
+        ],
+        "family": "opposing_shoulders",
+        "attempt": 110
+      },
+      {
+        "edge": 46,
+        "owners": [
+          5,
+          12
+        ],
+        "family": "corner_budget_repair",
+        "bow_vertices": 4,
+        "bow_factor": 2.5,
+        "partners": [
+          [
+            53,
+            "curve_1"
+          ]
+        ]
+      },
+      {
+        "edge": 51,
+        "owners": [
+          18,
+          23
+        ],
+        "family": "corner_budget_repair",
+        "bow_vertices": 4,
+        "bow_factor": 2.5,
+        "partners": [
+          [
+            47,
+            "curve_0"
+          ]
+        ]
+      },
+      {
+        "edge": 74,
+        "owners": [
+          10,
+          20
+        ],
+        "family": "corner_budget_repair",
+        "bow_vertices": 4,
+        "bow_factor": 2.5,
+        "partners": [
+          [
+            67,
+            "straight"
+          ]
+        ]
+      },
+      {
+        "edge": 45,
+        "owners": [
+          5,
+          18
+        ],
+        "start": [
+          717.3014164061993,
+          3098.9207447514273
+        ],
+        "before": [],
+        "family": "opposing_shoulders",
+        "attempt": 32
+      },
+      {
+        "edge": 90,
+        "owners": [
+          1,
+          20
+        ],
+        "start": [
+          5540.421173305087,
+          3324.593048752718
+        ],
+        "before": [],
+        "family": "tangent_shoulders",
+        "attempt": 21
+      }
+    ],
+    "shared_seam_unresolved": [
+      {
+        "edge": 44,
+        "owners": [
+          0,
+          18
+        ],
+        "start_mm": [
+          448.43045451840493,
+          2150.3026069387047
+        ],
+        "failures": [
+          "PURE_STRAIGHT_SEAM",
+          "LONG_STRAIGHT_RUN",
+          "BOW_BELOW_STYLE_RANGE"
+        ],
+        "straight_run_mm": 886.066145258264,
+        "straight_run_limit_mm": 308.2030455036177,
+        "bow_ratio": 9.098532576384895e-18,
+        "rejected": {
+          "owner_or_topology": 96,
+          "curvature": 34
+        },
+        "trace": [],
+        "reason": "No seam shape and no frozen re-selection keeps both owner stones valid while the registered curvature rule passes."
+      },
+      {
+        "edge": 49,
+        "owners": [
+          16,
+          22
+        ],
+        "start_mm": [
+          697.9558987642201,
+          1224.3870384177164
+        ],
+        "failures": [
+          "PURE_STRAIGHT_SEAM",
+          "LONG_STRAIGHT_RUN",
+          "BOW_BELOW_STYLE_RANGE"
+        ],
+        "straight_run_mm": 1256.3723329179006,
+        "straight_run_limit_mm": 437.0077576758321,
+        "bow_ratio": 3.896869014823389e-18,
+        "rejected": {
+          "owner_or_topology": 96,
+          "curvature": 34
+        },
+        "trace": [],
+        "reason": "No seam shape and no frozen re-selection keeps both owner stones valid while the registered curvature rule passes."
+      },
+      {
+        "edge": 50,
+        "owners": [
+          12,
+          23
+        ],
+        "start_mm": [
+          1649.283731014503,
+          3605.4139859567636
+        ],
+        "failures": [
+          "PURE_STRAIGHT_SEAM",
+          "LONG_STRAIGHT_RUN",
+          "BOW_BELOW_STYLE_RANGE"
+        ],
+        "straight_run_mm": 1132.0809203453198,
+        "straight_run_limit_mm": 393.7751027664736,
+        "bow_ratio": 4.4966808971430854e-17,
+        "rejected": {
+          "owner_or_topology": 96,
+          "curvature": 34
+        },
+        "trace": [],
+        "reason": "No seam shape and no frozen re-selection keeps both owner stones valid while the registered curvature rule passes."
+      },
+      {
+        "edge": 52,
+        "owners": [
+          19,
+          22
+        ],
+        "start_mm": [
+          1977.5352067386063,
+          497.9812492950405
+        ],
+        "failures": [
+          "PURE_STRAIGHT_SEAM",
+          "LONG_STRAIGHT_RUN",
+          "BOW_BELOW_STYLE_RANGE"
+        ],
+        "straight_run_mm": 848.8540377122679,
+        "straight_run_limit_mm": 295.25944649957125,
+        "bow_ratio": 3.177516959727949e-17,
+        "rejected": {
+          "owner_or_topology": 96,
+          "curvature": 34
+        },
+        "trace": [],
+        "reason": "No seam shape and no frozen re-selection keeps both owner stones valid while the registered curvature rule passes."
+      },
+      {
+        "edge": 55,
+        "owners": [
+          3,
+          23
+        ],
+        "start_mm": [
+          2535.678566517876,
+          3166.0934979614026
+        ],
+        "failures": [
+          "PURE_STRAIGHT_SEAM",
+          "LONG_STRAIGHT_RUN",
+          "BOW_BELOW_STYLE_RANGE"
+        ],
+        "straight_run_mm": 989.291815178683,
+        "straight_run_limit_mm": 344.10833994904687,
+        "bow_ratio": 8.030969099592322e-18,
+        "rejected": {
+          "owner_or_topology": 96,
+          "curvature": 34
+        },
+        "trace": [],
+        "reason": "No seam shape and no frozen re-selection keeps both owner stones valid while the registered curvature rule passes."
+      },
+      {
+        "edge": 57,
+        "owners": [
+          8,
+          19
+        ],
+        "start_mm": [
+          2799.224657307,
+          1117.7707057845057
+        ],
+        "failures": [
+          "PURE_STRAIGHT_SEAM",
+          "LONG_STRAIGHT_RUN",
+          "BOW_BELOW_STYLE_RANGE"
+        ],
+        "straight_run_mm": 819.4753727297489,
+        "straight_run_limit_mm": 285.0405773227067,
+        "bow_ratio": 7.449518211727959e-17,
+        "rejected": {
+          "owner_or_topology": 96,
+          "curvature": 34
+        },
+        "trace": [],
+        "reason": "No seam shape and no frozen re-selection keeps both owner stones valid while the registered curvature rule passes."
+      },
+      {
+        "edge": 58,
+        "owners": [
+          8,
+          23
+        ],
+        "start_mm": [
+          2100.0,
+          2457.6126473149607
+        ],
+        "failures": [
+          "PURE_STRAIGHT_SEAM",
+          "LONG_STRAIGHT_RUN",
+          "BOW_BELOW_STYLE_RANGE"
+        ],
+        "straight_run_mm": 484.30114540389036,
+        "straight_run_limit_mm": 200.0,
+        "bow_ratio": 9.530175635166963e-18,
+        "rejected": {
+          "owner_or_topology": 96,
+          "curvature": 34
+        },
+        "trace": [],
+        "reason": "No seam shape and no frozen re-selection keeps both owner stones valid while the registered curvature rule passes."
+      },
+      {
+        "edge": 61,
+        "owners": [
+          8,
+          17
+        ],
+        "start_mm": [
+          2497.418200396447,
+          2734.3912112124735
+        ],
+        "failures": [
+          "PURE_STRAIGHT_SEAM",
+          "LONG_STRAIGHT_RUN",
+          "BOW_BELOW_STYLE_RANGE"
+        ],
+        "straight_run_mm": 701.9530312081397,
+        "straight_run_limit_mm": 244.16242870422084,
+        "bow_ratio": 2.560028005264929e-17,
+        "rejected": {
+          "owner_or_topology": 96,
+          "curvature": 34
+        },
+        "trace": [],
+        "reason": "No seam shape and no frozen re-selection keeps both owner stones valid while the registered curvature rule passes."
+      },
+      {
+        "edge": 62,
+        "owners": [
+          8,
+          13
+        ],
+        "start_mm": [
+          3235.3196461648113,
+          1751.8422941505812
+        ],
+        "failures": [
+          "PURE_STRAIGHT_SEAM",
+          "LONG_STRAIGHT_RUN",
+          "BOW_BELOW_STYLE_RANGE"
+        ],
+        "straight_run_mm": 485.3044693789046,
+        "straight_run_limit_mm": 200.0,
+        "bow_ratio": 7.28951698852258e-18,
+        "rejected": {
+          "owner_or_topology": 96,
+          "curvature": 34
+        },
+        "trace": [],
+        "reason": "No seam shape and no frozen re-selection keeps both owner stones valid while the registered curvature rule passes."
+      },
+      {
+        "edge": 63,
+        "owners": [
+          7,
+          8
+        ],
+        "start_mm": [
+          3277.8979642983404,
+          1268.4092431248366
+        ],
+        "failures": [
+          "PURE_STRAIGHT_SEAM",
+          "LONG_STRAIGHT_RUN",
+          "BOW_BELOW_STYLE_RANGE"
+        ],
+        "straight_run_mm": 501.81680298497395,
+        "straight_run_limit_mm": 200.0,
+        "bow_ratio": 1.4526726841741528e-17,
+        "rejected": {
+          "owner_or_topology": 96,
+          "curvature": 34
+        },
+        "trace": [],
+        "reason": "No seam shape and no frozen re-selection keeps both owner stones valid while the registered curvature rule passes."
+      },
+      {
+        "edge": 66,
+        "owners": [
+          7,
+          13
+        ],
+        "start_mm": [
+          3277.8979642983404,
+          1268.4092431248366
+        ],
+        "failures": [
+          "PURE_STRAIGHT_SEAM",
+          "LONG_STRAIGHT_RUN",
+          "BOW_BELOW_STYLE_RANGE"
+        ],
+        "straight_run_mm": 681.7965092376879,
+        "straight_run_limit_mm": 237.15132519767272,
+        "bow_ratio": 1.4550163888239827e-17,
+        "rejected": {
+          "owner_or_topology": 96,
+          "curvature": 34
+        },
+        "trace": [],
+        "reason": "No seam shape and no frozen re-selection keeps both owner stones valid while the registered curvature rule passes."
+      },
+      {
+        "edge": 67,
+        "owners": [
+          10,
+          17
+        ],
+        "start_mm": [
+          3499.574389348897,
+          3037.9038379410304
+        ],
+        "failures": [
+          "PURE_STRAIGHT_SEAM",
+          "LONG_STRAIGHT_RUN",
+          "BOW_BELOW_STYLE_RANGE"
+        ],
+        "straight_run_mm": 993.8734511601033,
+        "straight_run_limit_mm": 345.7019841373722,
+        "bow_ratio": 2.2691968579202094e-17,
+        "rejected": {
+          "curvature": 39,
+          "owner_or_topology": 96
+        },
+        "trace": [],
+        "reason": "No seam shape and no frozen re-selection keeps both owner stones valid while the registered curvature rule passes."
+      },
+      {
+        "edge": 70,
+        "owners": [
+          4,
+          13
+        ],
+        "start_mm": [
+          4050.0,
+          1722.9691636339173
+        ],
+        "failures": [
+          "PURE_STRAIGHT_SEAM",
+          "LONG_STRAIGHT_RUN",
+          "BOW_BELOW_STYLE_RANGE"
+        ],
+        "straight_run_mm": 815.19184036082,
+        "straight_run_limit_mm": 283.55062340822514,
+        "bow_ratio": 8.479602930882363e-19,
+        "rejected": {
+          "owner_or_topology": 96,
+          "curvature": 34
+        },
+        "trace": [],
+        "reason": "No seam shape and no frozen re-selection keeps both owner stones valid while the registered curvature rule passes."
+      },
+      {
+        "edge": 71,
+        "owners": [
+          4,
+          10
+        ],
+        "start_mm": [
+          3499.574389348897,
+          3037.9038379410304
+        ],
+        "failures": [
+          "LONG_STRAIGHT_RUN"
+        ],
+        "straight_run_mm": 370.8093503867611,
+        "straight_run_limit_mm": 275.53455837849833,
+        "bow_ratio": 0.05431397167593835,
+        "rejected": {
+          "curvature": 27,
+          "owner_or_topology": 108
+        },
+        "trace": [],
+        "reason": "No seam shape and no frozen re-selection keeps both owner stones valid while the registered curvature rule passes."
+      },
+      {
+        "edge": 72,
+        "owners": [
+          2,
+          13
+        ],
+        "start_mm": [
+          3781.7359650508647,
+          671.5679884447231
+        ],
+        "failures": [
+          "PURE_STRAIGHT_SEAM",
+          "LONG_STRAIGHT_RUN",
+          "BOW_BELOW_STYLE_RANGE"
+        ],
+        "straight_run_mm": 866.5685812029294,
+        "straight_run_limit_mm": 301.4211493055586,
+        "bow_ratio": 3.0058305970076004e-17,
+        "rejected": {
+          "owner_or_topology": 96,
+          "curvature": 34
+        },
+        "trace": [],
+        "reason": "No seam shape and no frozen re-selection keeps both owner stones valid while the registered curvature rule passes."
+      },
+      {
+        "edge": 79,
+        "owners": [
+          11,
+          20
+        ],
+        "start_mm": [
+          4637.259144664358,
+          2920.6303330441146
+        ],
+        "failures": [
+          "PURE_STRAIGHT_SEAM",
+          "LONG_STRAIGHT_RUN",
+          "BOW_BELOW_STYLE_RANGE"
+        ],
+        "straight_run_mm": 803.369623918528,
+        "straight_run_limit_mm": 279.43846639645335,
+        "bow_ratio": 2.9711577659430332e-18,
+        "rejected": {
+          "owner_or_topology": 96,
+          "curvature": 34
+        },
+        "trace": [],
+        "reason": "No seam shape and no frozen re-selection keeps both owner stones valid while the registered curvature rule passes."
+      },
+      {
+        "edge": 81,
+        "owners": [
+          2,
+          15
+        ],
+        "start_mm": [
+          5257.77688475876,
+          706.4433231437799
+        ],
+        "failures": [
+          "PURE_STRAIGHT_SEAM",
+          "LONG_STRAIGHT_RUN",
+          "BOW_BELOW_STYLE_RANGE"
+        ],
+        "straight_run_mm": 728.0740911981845,
+        "straight_run_limit_mm": 253.24819536373812,
+        "bow_ratio": 1.297723045043265e-17,
+        "rejected": {
+          "owner_or_topology": 96,
+          "curvature": 34
+        },
+        "trace": [],
+        "reason": "No seam shape and no frozen re-selection keeps both owner stones valid while the registered curvature rule passes."
+      },
+      {
+        "edge": 83,
+        "owners": [
+          11,
+          25
+        ],
+        "start_mm": [
+          5674.8367158676365,
+          2179.152494784733
+        ],
+        "failures": [
+          "PURE_STRAIGHT_SEAM",
+          "LONG_STRAIGHT_RUN",
+          "BOW_BELOW_STYLE_RANGE"
+        ],
+        "straight_run_mm": 535.5625748531083,
+        "straight_run_limit_mm": 200.0,
+        "bow_ratio": 5.1454268734117874e-17,
+        "rejected": {
+          "owner_or_topology": 94,
+          "curvature": 36
+        },
+        "trace": [],
+        "reason": "No seam shape and no frozen re-selection keeps both owner stones valid while the registered curvature rule passes."
+      },
+      {
+        "edge": 84,
+        "owners": [
+          14,
+          25
+        ],
+        "start_mm": [
+          5268.343782460267,
+          1830.4538187431351
+        ],
+        "failures": [
+          "PURE_STRAIGHT_SEAM",
+          "LONG_STRAIGHT_RUN",
+          "BOW_BELOW_STYLE_RANGE"
+        ],
+        "straight_run_mm": 499.9776990865249,
+        "straight_run_limit_mm": 200.0,
+        "bow_ratio": 4.200551318369516e-17,
+        "rejected": {
+          "owner_or_topology": 96,
+          "curvature": 34
+        },
+        "trace": [],
+        "reason": "No seam shape and no frozen re-selection keeps both owner stones valid while the registered curvature rule passes."
+      },
+      {
+        "edge": 89,
+        "owners": [
+          6,
+          25
+        ],
+        "start_mm": [
+          5417.363815676986,
+          1353.2005010135003
+        ],
+        "failures": [
+          "LONG_STRAIGHT_RUN"
+        ],
+        "straight_run_mm": 338.12740679529725,
+        "straight_run_limit_mm": 273.0604306410687,
+        "bow_ratio": 0.06667729127069381,
+        "rejected": {
+          "curvature": 22,
+          "owner_or_topology": 113
+        },
+        "trace": [],
+        "reason": "No seam shape and no frozen re-selection keeps both owner stones valid while the registered curvature rule passes."
+      }
+    ]
+  },
+  "edges": [
+    {
+      "nodes": [
+        0,
+        1
+      ],
+      "owners": [
+        0
+      ],
+      "source_interval": [
+        7,
+        0.4954408456290634,
+        0.8532266689305514
+      ],
+      "points": [
+        [
+          1300.0,
+          1905.470985245124
+        ],
+        [
+          1300.0,
+          1476.1279972833381
+        ]
+      ],
+      "source_direction": 1
+    },
+    {
+      "nodes": [
+        2,
+        3
+      ],
+      "owners": [
+        0
+      ],
+      "source_interval": [
+        3,
+        0.6728532166930465,
+        0.46226838727320396
+      ],
+      "points": [
+        [
+          0.0,
+          1308.5871332278139
+        ],
+        [
+          0.0,
+          2150.926450907184
+        ]
+      ],
+      "source_direction": -1
+    },
+    {
+      "nodes": [
+        4,
+        5
+      ],
+      "owners": [
+        1
+      ],
+      "source_interval": [
+        2,
+        0.10671614882624043,
+        0.0
+      ],
+      "points": [
+        [
+          5538.359877277309,
+          4000.0
+        ],
+        [
+          6200.0,
+          4000.0
+        ]
+      ],
+      "source_direction": -1
+    },
+    {
+      "nodes": [
+        5,
+        6
+      ],
+      "owners": [
+        1
+      ],
+      "source_interval": [
+        1,
+        1.0,
+        0.8442904592076895
+      ],
+      "points": [
+        [
+          6200.0,
+          4000.0
+        ],
+        [
+          6200.0,
+          3377.161836830758
+        ]
+      ],
+      "source_direction": -1
+    },
+    {
+      "nodes": [
+        7,
+        8
+      ],
+      "owners": [
+        2
+      ],
+      "source_interval": [
+        0,
+        0.819616831580156,
+        0.6071214029477069
+      ],
+      "points": [
+        [
+          5081.624355796967,
+          0.0
+        ],
+        [
+          3764.1526982757828,
+          0.0
+        ]
+      ],
+      "source_direction": -1
+    },
+    {
+      "nodes": [
+        9,
+        10
+      ],
+      "owners": [
+        3
+      ],
+      "source_interval": [
+        2,
+        0.7050742891267608,
+        0.5704023294180322
+      ],
+      "points": [
+        [
+          1828.5394074140831,
+          4000.0
+        ],
+        [
+          2663.505557608201,
+          4000.0
+        ]
+      ],
+      "source_direction": -1
+    },
+    {
+      "nodes": [
+        11,
+        12
+      ],
+      "owners": [
+        4
+      ],
+      "source_interval": [
+        10,
+        0.39927417895651934,
+        1.0
+      ],
+      "points": [
+        [
+          4530.580656834784,
+          2500.0
+        ],
+        [
+          4050.0,
+          2500.0
+        ]
+      ],
+      "source_direction": 1
+    },
+    {
+      "nodes": [
+        12,
+        13
+      ],
+      "owners": [
+        4
+      ],
+      "source_interval": [
+        11,
+        0.0,
+        0.6475256969717356
+      ],
+      "points": [
+        [
+          4050.0,
+          2500.0
+        ],
+        [
+          4050.0,
+          1722.9691636339173
+        ]
+      ],
+      "source_direction": 1
+    },
+    {
+      "nodes": [
+        14,
+        15
+      ],
+      "owners": [
+        5
+      ],
+      "source_interval": [
+        3,
+        0.2729094948156266,
+        0.0
+      ],
+      "points": [
+        [
+          0.0,
+          2908.3620207374934
+        ],
+        [
+          0.0,
+          4000.0
+        ]
+      ],
+      "source_direction": -1
+    },
+    {
+      "nodes": [
+        15,
+        16
+      ],
+      "owners": [
+        5
+      ],
+      "source_interval": [
+        2,
+        1.0,
+        0.8903195051095587
+      ],
+      "points": [
+        [
+          0.0,
+          4000.0
+        ],
+        [
+          680.0190683207356,
+          4000.0
+        ]
+      ],
+      "source_direction": -1
+    },
+    {
+      "nodes": [
+        17,
+        18
+      ],
+      "owners": [
+        6
+      ],
+      "source_interval": [
+        1,
+        0.3536249966123343,
+        0.16696616934066327
+      ],
+      "points": [
+        [
+          6200.0,
+          1414.4999864493373
+        ],
+        [
+          6200.0,
+          667.8646773626531
+        ]
+      ],
+      "source_direction": -1
+    },
+    {
+      "nodes": [
+        19,
+        20
+      ],
+      "owners": [
+        7
+      ],
+      "source_interval": [
+        0,
+        0.5192431926347342,
+        0.2984696288311631
+      ],
+      "points": [
+        [
+          3219.307794335352,
+          0.0
+        ],
+        [
+          1850.5116987532115,
+          0.0
+        ]
+      ],
+      "source_direction": -1
+    },
+    {
+      "nodes": [
+        21,
+        22
+      ],
+      "owners": [
+        8
+      ],
+      "source_interval": [
+        5,
+        0.20426407886194092,
+        0.9646772060958004
+      ],
+      "points": [
+        [
+          2100.0,
+          1545.1168946343291
+        ],
+        [
+          2100.0,
+          2457.6126473149607
+        ]
+      ],
+      "source_direction": 1
+    },
+    {
+      "nodes": [
+        3,
+        14
+      ],
+      "owners": [
+        9
+      ],
+      "source_interval": [
+        3,
+        0.46226838727320396,
+        0.2729094948156266
+      ],
+      "points": [
+        [
+          0.0,
+          2150.926450907184
+        ],
+        [
+          0.0,
+          2908.3620207374934
+        ]
+      ],
+      "source_direction": -1
+    },
+    {
+      "nodes": [
+        23,
+        24
+      ],
+      "owners": [
+        10
+      ],
+      "source_interval": [
+        2,
+        0.47576378739357117,
+        0.2857772107387216
+      ],
+      "points": [
+        [
+          3250.2645181598587,
+          4000.0
+        ],
+        [
+          4428.181293419926,
+          4000.0
+        ]
+      ],
+      "source_direction": -1
+    },
+    {
+      "nodes": [
+        25,
+        26
+      ],
+      "owners": [
+        11
+      ],
+      "source_interval": [
+        9,
+        0.34069711836647526,
+        1.0
+      ],
+      "points": [
+        [
+          4850.0,
+          1708.8365420397704
+        ],
+        [
+          4850.0,
+          2500.0
+        ]
+      ],
+      "source_direction": 1
+    },
+    {
+      "nodes": [
+        26,
+        11
+      ],
+      "owners": [
+        11
+      ],
+      "source_interval": [
+        10,
+        0.0,
+        0.39927417895651934
+      ],
+      "points": [
+        [
+          4850.0,
+          2500.0
+        ],
+        [
+          4530.580656834784,
+          2500.0
+        ]
+      ],
+      "source_direction": 1
+    },
+    {
+      "nodes": [
+        16,
+        9
+      ],
+      "owners": [
+        12
+      ],
+      "source_interval": [
+        2,
+        0.8903195051095587,
+        0.7050742891267608
+      ],
+      "points": [
+        [
+          680.0190683207356,
+          4000.0
+        ],
+        [
+          1828.5394074140831,
+          4000.0
+        ]
+      ],
+      "source_direction": -1
+    },
+    {
+      "nodes": [
+        13,
+        27
+      ],
+      "owners": [
+        13
+      ],
+      "source_interval": [
+        11,
+        0.6475256969717356,
+        1.0
+      ],
+      "points": [
+        [
+          4050.0,
+          1722.9691636339173
+        ],
+        [
+          4050.0,
+          1300.0
+        ]
+      ],
+      "source_direction": 1
+    },
+    {
+      "nodes": [
+        27,
+        28
+      ],
+      "owners": [
+        13
+      ],
+      "source_interval": [
+        8,
+        0.0,
+        0.5805273539239881
+      ],
+      "points": [
+        [
+          4050.0,
+          1300.0
+        ],
+        [
+          4514.421883139191,
+          1300.0
+        ]
+      ],
+      "source_direction": 1
+    },
+    {
+      "nodes": [
+        28,
+        29
+      ],
+      "owners": [
+        14
+      ],
+      "source_interval": [
+        8,
+        0.5805273539239881,
+        1.0
+      ],
+      "points": [
+        [
+          4514.421883139191,
+          1300.0
+        ],
+        [
+          4850.0,
+          1300.0
+        ]
+      ],
+      "source_direction": 1
+    },
+    {
+      "nodes": [
+        29,
+        25
+      ],
+      "owners": [
+        14
+      ],
+      "source_interval": [
+        9,
+        0.0,
+        0.34069711836647526
+      ],
+      "points": [
+        [
+          4850.0,
+          1300.0
+        ],
+        [
+          4850.0,
+          1708.8365420397704
+        ]
+      ],
+      "source_direction": 1
+    },
+    {
+      "nodes": [
+        18,
+        30
+      ],
+      "owners": [
+        15
+      ],
+      "source_interval": [
+        1,
+        0.16696616934066327,
+        0.0
+      ],
+      "points": [
+        [
+          6200.0,
+          667.8646773626531
+        ],
+        [
+          6200.0,
+          0.0
+        ]
+      ],
+      "source_direction": -1
+    },
+    {
+      "nodes": [
+        30,
+        7
+      ],
+      "owners": [
+        15
+      ],
+      "source_interval": [
+        0,
+        1.0,
+        0.819616831580156
+      ],
+      "points": [
+        [
+          6200.0,
+          0.0
+        ],
+        [
+          5081.624355796967,
+          0.0
+        ]
+      ],
+      "source_direction": -1
+    },
+    {
+      "nodes": [
+        31,
+        32
+      ],
+      "owners": [
+        16
+      ],
+      "source_interval": [
+        0,
+        0.15800699161842902,
+        0.0
+      ],
+      "points": [
+        [
+          979.6433480342599,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "source_direction": -1
+    },
+    {
+      "nodes": [
+        32,
+        2
+      ],
+      "owners": [
+        16
+      ],
+      "source_interval": [
+        3,
+        1.0,
+        0.6728532166930465
+      ],
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1308.5871332278139
+        ]
+      ],
+      "source_direction": -1
+    },
+    {
+      "nodes": [
+        10,
+        23
+      ],
+      "owners": [
+        17
+      ],
+      "source_interval": [
+        2,
+        0.5704023294180322,
+        0.47576378739357117
+      ],
+      "points": [
+        [
+          2663.505557608201,
+          4000.0
+        ],
+        [
+          3250.2645181598587,
+          4000.0
+        ]
+      ],
+      "source_direction": -1
+    },
+    {
+      "nodes": [
+        33,
+        0
+      ],
+      "owners": [
+        18
+      ],
+      "source_interval": [
+        7,
+        0.13438669766681158,
+        0.4954408456290634
+      ],
+      "points": [
+        [
+          1300.0,
+          2338.735962799826
+        ],
+        [
+          1300.0,
+          1905.470985245124
+        ]
+      ],
+      "source_direction": 1
+    },
+    {
+      "nodes": [
+        34,
+        35
+      ],
+      "owners": [
+        19
+      ],
+      "source_interval": [
+        4,
+        0.4993401035818622,
+        1.0
+      ],
+      "points": [
+        [
+          1699.4720828654897,
+          1300.0
+        ],
+        [
+          2100.0,
+          1300.0
+        ]
+      ],
+      "source_direction": 1
+    },
+    {
+      "nodes": [
+        35,
+        21
+      ],
+      "owners": [
+        19
+      ],
+      "source_interval": [
+        5,
+        0.0,
+        0.20426407886194092
+      ],
+      "points": [
+        [
+          2100.0,
+          1300.0
+        ],
+        [
+          2100.0,
+          1545.1168946343291
+        ]
+      ],
+      "source_direction": 1
+    },
+    {
+      "nodes": [
+        24,
+        4
+      ],
+      "owners": [
+        20
+      ],
+      "source_interval": [
+        2,
+        0.2857772107387216,
+        0.10671614882624043
+      ],
+      "points": [
+        [
+          4428.181293419926,
+          4000.0
+        ],
+        [
+          5538.359877277309,
+          4000.0
+        ]
+      ],
+      "source_direction": -1
+    },
+    {
+      "nodes": [
+        6,
+        36
+      ],
+      "owners": [
+        21
+      ],
+      "source_interval": [
+        1,
+        0.8442904592076895,
+        0.544670532700419
+      ],
+      "points": [
+        [
+          6200.0,
+          3377.161836830758
+        ],
+        [
+          6200.0,
+          2178.682130801676
+        ]
+      ],
+      "source_direction": -1
+    },
+    {
+      "nodes": [
+        1,
+        37
+      ],
+      "owners": [
+        22
+      ],
+      "source_interval": [
+        7,
+        0.8532266689305514,
+        1.0
+      ],
+      "points": [
+        [
+          1300.0,
+          1476.1279972833381
+        ],
+        [
+          1300.0,
+          1300.0
+        ]
+      ],
+      "source_direction": 1
+    },
+    {
+      "nodes": [
+        37,
+        34
+      ],
+      "owners": [
+        22
+      ],
+      "source_interval": [
+        4,
+        0.0,
+        0.4993401035818622
+      ],
+      "points": [
+        [
+          1300.0,
+          1300.0
+        ],
+        [
+          1699.4720828654897,
+          1300.0
+        ]
+      ],
+      "source_direction": 1
+    },
+    {
+      "nodes": [
+        20,
+        31
+      ],
+      "owners": [
+        22
+      ],
+      "source_interval": [
+        0,
+        0.2984696288311631,
+        0.15800699161842902
+      ],
+      "points": [
+        [
+          1850.5116987532115,
+          0.0
+        ],
+        [
+          979.6433480342599,
+          0.0
+        ]
+      ],
+      "source_direction": -1
+    },
+    {
+      "nodes": [
+        22,
+        38
+      ],
+      "owners": [
+        23
+      ],
+      "source_interval": [
+        5,
+        0.9646772060958004,
+        1.0
+      ],
+      "points": [
+        [
+          2100.0,
+          2457.6126473149607
+        ],
+        [
+          2100.0,
+          2500.0
+        ]
+      ],
+      "source_direction": 1
+    },
+    {
+      "nodes": [
+        38,
+        39
+      ],
+      "owners": [
+        23
+      ],
+      "source_interval": [
+        6,
+        0.0,
+        1.0
+      ],
+      "points": [
+        [
+          2100.0,
+          2500.0
+        ],
+        [
+          1300.0,
+          2500.0
+        ]
+      ],
+      "source_direction": 1
+    },
+    {
+      "nodes": [
+        39,
+        33
+      ],
+      "owners": [
+        23
+      ],
+      "source_interval": [
+        7,
+        0.0,
+        0.13438669766681158
+      ],
+      "points": [
+        [
+          1300.0,
+          2500.0
+        ],
+        [
+          1300.0,
+          2338.735962799826
+        ]
+      ],
+      "source_direction": 1
+    },
+    {
+      "nodes": [
+        8,
+        19
+      ],
+      "owners": [
+        24
+      ],
+      "source_interval": [
+        0,
+        0.6071214029477069,
+        0.5192431926347342
+      ],
+      "points": [
+        [
+          3764.1526982757828,
+          0.0
+        ],
+        [
+          3219.307794335352,
+          0.0
+        ]
+      ],
+      "source_direction": -1
+    },
+    {
+      "nodes": [
+        36,
+        17
+      ],
+      "owners": [
+        25
+      ],
+      "source_interval": [
+        1,
+        0.544670532700419,
+        0.3536249966123343
+      ],
+      "points": [
+        [
+          6200.0,
+          2178.682130801676
+        ],
+        [
+          6200.0,
+          1414.4999864493373
+        ]
+      ],
+      "source_direction": -1
+    },
+    {
+      "nodes": [
+        40,
+        2
+      ],
+      "owners": [
+        0,
+        16
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          697.9558987642201,
+          1224.3870384177164
+        ],
+        [
+          671.6659,
+          1232.22152
+        ],
+        [
+          645.3746,
+          1240.04528
+        ],
+        [
+          619.08071,
+          1247.84758
+        ],
+        [
+          592.78295,
+          1255.6177
+        ],
+        [
+          566.48,
+          1263.34491
+        ],
+        [
+          540.17059,
+          1271.01848
+        ],
+        [
+          513.85263,
+          1278.6212
+        ],
+        [
+          487.50604,
+          1285.98666
+        ],
+        [
+          461.09276,
+          1292.79928
+        ],
+        [
+          434.57393,
+          1298.73696
+        ],
+        [
+          407.9107,
+          1303.47763
+        ],
+        [
+          381.0642,
+          1306.6992
+        ],
+        [
+          353.99559,
+          1308.07961
+        ],
+        [
+          326.68446,
+          1307.44965
+        ],
+        [
+          299.18417,
+          1305.25175
+        ],
+        [
+          271.56654,
+          1302.08122
+        ],
+        [
+          243.90339,
+          1298.53337
+        ],
+        [
+          216.26655,
+          1295.20352
+        ],
+        [
+          188.72782,
+          1292.68698
+        ],
+        [
+          161.35686,
+          1291.56119
+        ],
+        [
+          134.17376,
+          1291.99255
+        ],
+        [
+          107.149,
+          1293.73644
+        ],
+        [
+          80.25091,
+          1296.53035
+        ],
+        [
+          53.44783,
+          1300.11177
+        ],
+        [
+          26.70808,
+          1304.2182
+        ],
+        [
+          0.0,
+          1308.5871332278139
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        3,
+        41
+      ],
+      "owners": [
+        0,
+        9
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          0.0,
+          2150.926450907184
+        ],
+        [
+          65.97263,
+          2138.20064
+        ],
+        [
+          77.22252,
+          2136.12402
+        ],
+        [
+          88.49263,
+          2134.23036
+        ],
+        [
+          99.78295,
+          2132.51966
+        ],
+        [
+          111.0935,
+          2130.99192
+        ],
+        [
+          122.42427,
+          2129.64715
+        ],
+        [
+          133.77526,
+          2128.48533
+        ],
+        [
+          145.14646,
+          2127.50647
+        ],
+        [
+          156.53789,
+          2126.71058
+        ],
+        [
+          167.94953,
+          2126.09764
+        ],
+        [
+          179.3814,
+          2125.66767
+        ],
+        [
+          250.32724,
+          2123.56884
+        ],
+        [
+          262.98236,
+          2123.34439
+        ],
+        [
+          275.6104,
+          2123.42061
+        ],
+        [
+          288.21137,
+          2123.7975
+        ],
+        [
+          300.78526,
+          2124.47506
+        ],
+        [
+          313.33209,
+          2125.45329
+        ],
+        [
+          325.85183,
+          2126.73218
+        ],
+        [
+          338.34451,
+          2128.31175
+        ],
+        [
+          350.8101,
+          2130.19198
+        ],
+        [
+          363.24863,
+          2132.37289
+        ],
+        [
+          375.66008,
+          2134.85446
+        ],
+        [
+          448.43045451840493,
+          2150.3026069387047
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        42,
+        14
+      ],
+      "owners": [
+        5,
+        9
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          416.13294343036233,
+          2787.2666562407794
+        ],
+        [
+          411.81479285130064,
+          2792.258084228304
+        ],
+        [
+          407.47848028913364,
+          2797.0362991089232
+        ],
+        [
+          403.12400574386163,
+          2801.601300882639
+        ],
+        [
+          398.7513692154845,
+          2805.953089549451
+        ],
+        [
+          394.3605707040022,
+          2810.0916651093576
+        ],
+        [
+          389.9516102094147,
+          2814.01702756236
+        ],
+        [
+          385.52448773172205,
+          2817.729176908459
+        ],
+        [
+          381.07920327092444,
+          2821.2281131476534
+        ],
+        [
+          376.6157568270215,
+          2824.5138362799435
+        ],
+        [
+          372.1341484000135,
+          2827.5863463053292
+        ],
+        [
+          367.63437798990043,
+          2830.4456432238107
+        ],
+        [
+          363.11644559668207,
+          2833.0917270353875
+        ],
+        [
+          358.58035122035864,
+          2835.5245977400605
+        ],
+        [
+          354.02609486093013,
+          2837.744255337829
+        ],
+        [
+          349.45367651839643,
+          2839.7506998286935
+        ],
+        [
+          344.8630961927576,
+          2841.5439312126537
+        ],
+        [
+          340.25435388401365,
+          2843.12394948971
+        ],
+        [
+          335.62744959216457,
+          2844.4907546598606
+        ],
+        [
+          330.9823833172103,
+          2845.6443467231084
+        ],
+        [
+          326.31915505915094,
+          2846.5847256794514
+        ],
+        [
+          321.6377648179864,
+          2847.31189152889
+        ],
+        [
+          316.93821259371674,
+          2847.825844271424
+        ],
+        [
+          312.22049838634194,
+          2848.126583907055
+        ],
+        [
+          307.484622195862,
+          2848.2141104357806
+        ],
+        [
+          108.64832123450032,
+          2847.414566542492
+        ],
+        [
+          103.9124450440204,
+          2847.502093071218
+        ],
+        [
+          99.19473083664558,
+          2847.802832706848
+        ],
+        [
+          94.49517861237594,
+          2848.316785449383
+        ],
+        [
+          89.81378837121144,
+          2849.0439512988223
+        ],
+        [
+          85.15056011315207,
+          2849.984330255165
+        ],
+        [
+          80.50549383819782,
+          2851.1379223184117
+        ],
+        [
+          75.8785895463487,
+          2852.5047274885633
+        ],
+        [
+          71.26984723760475,
+          2854.0847457656196
+        ],
+        [
+          66.67926691196591,
+          2855.8779771495792
+        ],
+        [
+          62.10684856943223,
+          2857.8844216404436
+        ],
+        [
+          57.55259221000368,
+          2860.1040792382128
+        ],
+        [
+          53.016497833680255,
+          2862.5369499428853
+        ],
+        [
+          48.49856544046198,
+          2865.1830337544625
+        ],
+        [
+          43.998795030348845,
+          2868.042330672944
+        ],
+        [
+          39.51718660334083,
+          2871.1148406983293
+        ],
+        [
+          35.05374015943797,
+          2874.40056383062
+        ],
+        [
+          30.60845569864025,
+          2877.899500069814
+        ],
+        [
+          26.181333220947653,
+          2881.6116494159123
+        ],
+        [
+          21.772372726360203,
+          2885.537011868915
+        ],
+        [
+          17.381574214877894,
+          2889.6755874288224
+        ],
+        [
+          13.008937686500708,
+          2894.027376095634
+        ],
+        [
+          8.654463141228671,
+          2898.592377869349
+        ],
+        [
+          4.318150579061772,
+          2903.3705927499695
+        ],
+        [
+          0.0,
+          2908.3620207374934
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        42,
+        41
+      ],
+      "owners": [
+        9,
+        18
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          416.13294343036233,
+          2787.2666562407794
+        ],
+        [
+          449.72763805995186,
+          2584.6175420507648
+        ],
+        [
+          451.25696067719554,
+          2575.1160613434467
+        ],
+        [
+          452.6954259074023,
+          2565.6099736768047
+        ],
+        [
+          454.0430337505724,
+          2556.0992790508412
+        ],
+        [
+          455.29978420670574,
+          2546.583977465554
+        ],
+        [
+          456.46567727580225,
+          2537.064068920945
+        ],
+        [
+          457.54071295786184,
+          2527.539553417012
+        ],
+        [
+          458.5248912528848,
+          2518.0104309537564
+        ],
+        [
+          459.418212160871,
+          2508.4767015311786
+        ],
+        [
+          460.22067568182035,
+          2498.938365149277
+        ],
+        [
+          460.93228181573295,
+          2489.395421808053
+        ],
+        [
+          461.55303056260874,
+          2479.847871507506
+        ],
+        [
+          462.0829219224478,
+          2470.295714247636
+        ],
+        [
+          462.52195589524996,
+          2460.738950028444
+        ],
+        [
+          462.8701324810155,
+          2451.1775788499285
+        ],
+        [
+          463.1274516797442,
+          2441.61160071209
+        ],
+        [
+          463.29391349143606,
+          2432.041015614929
+        ],
+        [
+          463.36951791609124,
+          2422.4658235584457
+        ],
+        [
+          463.3542649537095,
+          2412.8860245426386
+        ],
+        [
+          463.24815460429113,
+          2403.3016185675087
+        ],
+        [
+          463.0511868678359,
+          2393.7126056330562
+        ],
+        [
+          462.76336174434385,
+          2384.118985739281
+        ],
+        [
+          462.38467923381506,
+          2374.5207588861826
+        ],
+        [
+          461.9151393362495,
+          2364.917925073762
+        ],
+        [
+          461.3547420516472,
+          2355.310484302018
+        ],
+        [
+          448.43045451840493,
+          2150.3026069387047
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        41,
+        0
+      ],
+      "owners": [
+        0,
+        18
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          448.43045451840493,
+          2150.3026069387047
+        ],
+        [
+          1300.0,
+          1905.470985245124
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        43,
+        42
+      ],
+      "owners": [
+        5,
+        18
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          717.3014164061993,
+          3098.9207447514273
+        ],
+        [
+          710.8723053324103,
+          3097.4283272524704
+        ],
+        [
+          704.6233387732101,
+          3095.8204210443932
+        ],
+        [
+          698.5545167285993,
+          3094.0970261271987
+        ],
+        [
+          692.6658391985777,
+          3092.258142500884
+        ],
+        [
+          686.9573061831453,
+          3090.3037701654503
+        ],
+        [
+          681.4289176823017,
+          3088.233909120897
+        ],
+        [
+          676.0806736960476,
+          3086.048559367225
+        ],
+        [
+          670.9125742243825,
+          3083.747720904434
+        ],
+        [
+          665.9246192673065,
+          3081.331393732524
+        ],
+        [
+          661.1168088248198,
+          3078.7995778514946
+        ],
+        [
+          656.4891428969223,
+          3076.152273261346
+        ],
+        [
+          652.0416214836139,
+          3073.3894799620784
+        ],
+        [
+          647.7742445848946,
+          3070.5111979536914
+        ],
+        [
+          643.6870122007646,
+          3067.5174272361855
+        ],
+        [
+          639.7799243312236,
+          3064.408167809561
+        ],
+        [
+          636.0529809762718,
+          3061.1834196738164
+        ],
+        [
+          632.5061821359093,
+          3057.8431828289536
+        ],
+        [
+          629.1395278101359,
+          3054.387457274971
+        ],
+        [
+          625.9530179989515,
+          3050.8162430118696
+        ],
+        [
+          622.9466527023565,
+          3047.1295400396493
+        ],
+        [
+          620.1204319203504,
+          3043.327348358309
+        ],
+        [
+          617.4743556529336,
+          3039.4096679678505
+        ],
+        [
+          615.008423900106,
+          3035.376498868273
+        ],
+        [
+          612.7226366618675,
+          3031.2278410595754
+        ],
+        [
+          520.7117231746942,
+          2854.9595599326312
+        ],
+        [
+          518.4259359364557,
+          2850.8109021239343
+        ],
+        [
+          515.960004183628,
+          2846.777733024356
+        ],
+        [
+          513.3139279162112,
+          2842.8600526338973
+        ],
+        [
+          510.48770713420527,
+          2839.0578609525583
+        ],
+        [
+          507.48134183761016,
+          2835.3711579803376
+        ],
+        [
+          504.29483202642587,
+          2831.7999437172357
+        ],
+        [
+          500.9281777006524,
+          2828.344218163253
+        ],
+        [
+          497.38137886028983,
+          2825.0039813183903
+        ],
+        [
+          493.65443550533803,
+          2821.779233182646
+        ],
+        [
+          489.74734763579715,
+          2818.669973756021
+        ],
+        [
+          485.66011525166704,
+          2815.6762030385153
+        ],
+        [
+          481.39273835294773,
+          2812.7979210301282
+        ],
+        [
+          476.94521693963935,
+          2810.035127730861
+        ],
+        [
+          472.3175510117418,
+          2807.3878231407125
+        ],
+        [
+          467.5097405692551,
+          2804.856007259683
+        ],
+        [
+          462.5217856121792,
+          2802.439680087773
+        ],
+        [
+          457.3536861405141,
+          2800.138841624982
+        ],
+        [
+          452.0054421542599,
+          2797.95349187131
+        ],
+        [
+          446.47705365341653,
+          2795.883630826757
+        ],
+        [
+          440.76852063798407,
+          2793.9292584913233
+        ],
+        [
+          434.87984310796236,
+          2792.090374865008
+        ],
+        [
+          428.8110210633515,
+          2790.366979947813
+        ],
+        [
+          422.56205450415155,
+          2788.759073739737
+        ],
+        [
+          416.13294343036233,
+          2787.2666562407794
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        16,
+        43
+      ],
+      "owners": [
+        5,
+        12
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          680.0190683207356,
+          4000.0
+        ],
+        [
+          739.6953285117171,
+          3695.5776991629887
+        ],
+        [
+          751.6256798990655,
+          3407.2323374834455
+        ],
+        [
+          717.3014164061993,
+          3098.9207447514273
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        44,
+        43
+      ],
+      "owners": [
+        12,
+        18
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          960.0771207315793,
+          2707.3040491716124
+        ],
+        [
+          952.7192165231277,
+          2714.0368390728986
+        ],
+        [
+          945.4591879331871,
+          2720.830305197871
+        ],
+        [
+          938.2970349617572,
+          2727.68444754653
+        ],
+        [
+          931.2327576088383,
+          2734.5992661188748
+        ],
+        [
+          924.2663558744304,
+          2741.5747609149057
+        ],
+        [
+          917.3978297585332,
+          2748.6109319346233
+        ],
+        [
+          910.627179261147,
+          2755.7077791780266
+        ],
+        [
+          903.9544043822717,
+          2762.8653026451166
+        ],
+        [
+          897.3795051219074,
+          2770.083502335893
+        ],
+        [
+          890.902481480054,
+          2777.3623782503555
+        ],
+        [
+          884.5233334567113,
+          2784.701930388504
+        ],
+        [
+          878.2420610518797,
+          2792.1021587503387
+        ],
+        [
+          872.058664265559,
+          2799.5630633358596
+        ],
+        [
+          865.973143097749,
+          2807.084644145067
+        ],
+        [
+          859.9854975484501,
+          2814.666901177961
+        ],
+        [
+          854.095727617662,
+          2822.3098344345403
+        ],
+        [
+          848.3038333053847,
+          2830.0134439148064
+        ],
+        [
+          842.6098146116185,
+          2837.7777296187587
+        ],
+        [
+          837.0136715363632,
+          2845.6026915463976
+        ],
+        [
+          831.5154040796187,
+          2853.4883296977223
+        ],
+        [
+          826.1150122413851,
+          2861.434644072733
+        ],
+        [
+          820.8124960216625,
+          2869.44163467143
+        ],
+        [
+          815.6078554204507,
+          2877.5093014938134
+        ],
+        [
+          810.5010904377498,
+          2885.6376445398837
+        ],
+        [
+          805.4922010735598,
+          2893.8266638096393
+        ],
+        [
+          800.5811873278808,
+          2902.0763593030815
+        ],
+        [
+          795.7680492007127,
+          2910.38673102021
+        ],
+        [
+          791.0527866920554,
+          2918.7577789610245
+        ],
+        [
+          786.4353998019089,
+          2927.1895031255253
+        ],
+        [
+          781.9158885302735,
+          2935.6819035137128
+        ],
+        [
+          777.4942528771489,
+          2944.234980125586
+        ],
+        [
+          773.1704928425354,
+          2952.8487329611453
+        ],
+        [
+          768.9446084264326,
+          2961.5231620203913
+        ],
+        [
+          764.8165996288407,
+          2970.258267303323
+        ],
+        [
+          760.7864664497597,
+          2979.054048809942
+        ],
+        [
+          756.8542088891897,
+          2987.9105065402464
+        ],
+        [
+          753.0198269471306,
+          2996.827640494237
+        ],
+        [
+          749.2833206235823,
+          3005.805450671914
+        ],
+        [
+          745.6446899185449,
+          3014.843937073277
+        ],
+        [
+          742.1039348320185,
+          3023.9430996983265
+        ],
+        [
+          738.661055364003,
+          3033.1029385470624
+        ],
+        [
+          735.3160515144982,
+          3042.3234536194846
+        ],
+        [
+          732.0689232835045,
+          3051.6046449155924
+        ],
+        [
+          728.9196706710217,
+          3060.946512435387
+        ],
+        [
+          725.8682936770498,
+          3070.349056178868
+        ],
+        [
+          722.9147923015888,
+          3079.812276146035
+        ],
+        [
+          720.0591665446385,
+          3089.336172336888
+        ],
+        [
+          717.3014164061993,
+          3098.9207447514273
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        1,
+        40
+      ],
+      "owners": [
+        0,
+        22
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          1300.0,
+          1476.1279972833381
+        ],
+        [
+          1203.87242,
+          1449.91351
+        ],
+        [
+          1187.61641,
+          1445.18714
+        ],
+        [
+          1171.60295,
+          1439.94036
+        ],
+        [
+          1155.83206,
+          1434.17319
+        ],
+        [
+          1140.30373,
+          1427.88561
+        ],
+        [
+          1125.01795,
+          1421.07763
+        ],
+        [
+          1109.97474,
+          1413.74925
+        ],
+        [
+          1095.17408,
+          1405.90047
+        ],
+        [
+          1080.61598,
+          1397.53128
+        ],
+        [
+          1066.30045,
+          1388.6417
+        ],
+        [
+          1052.22747,
+          1379.23171
+        ],
+        [
+          958.80124,
+          1314.47622
+        ],
+        [
+          944.12311,
+          1304.71979
+        ],
+        [
+          929.168,
+          1295.60588
+        ],
+        [
+          913.93589,
+          1287.13449
+        ],
+        [
+          898.42679,
+          1279.30563
+        ],
+        [
+          882.6407,
+          1272.11929
+        ],
+        [
+          866.57762,
+          1265.57547
+        ],
+        [
+          850.23755,
+          1259.67418
+        ],
+        [
+          833.62048,
+          1254.4154
+        ],
+        [
+          816.72643,
+          1249.79915
+        ],
+        [
+          799.55538,
+          1245.82543
+        ],
+        [
+          697.9558987642201,
+          1224.3870384177164
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        40,
+        31
+      ],
+      "owners": [
+        16,
+        22
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          697.9558987642201,
+          1224.3870384177164
+        ],
+        [
+          979.6433480342599,
+          0.0
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        45,
+        44
+      ],
+      "owners": [
+        12,
+        23
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          1649.283731014503,
+          3605.4139859567636
+        ],
+        [
+          960.0771207315793,
+          2707.3040491716124
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        44,
+        33
+      ],
+      "owners": [
+        18,
+        23
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          960.0771207315793,
+          2707.3040491716124
+        ],
+        [
+          1094.875397933301,
+          2599.721265073984
+        ],
+        [
+          1203.6507192991958,
+          2481.7794774350123
+        ],
+        [
+          1300.0,
+          2338.735962799826
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        46,
+        34
+      ],
+      "owners": [
+        19,
+        22
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          1977.5352067386063,
+          497.9812492950405
+        ],
+        [
+          1699.4720828654897,
+          1300.0
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        45,
+        9
+      ],
+      "owners": [
+        3,
+        12
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          1649.283731014503,
+          3605.4139859567636
+        ],
+        [
+          1655.3357409657556,
+          3612.581707979221
+        ],
+        [
+          1661.2891331853941,
+          3619.7942308500515
+        ],
+        [
+          1667.1439076734187,
+          3627.051554569255
+        ],
+        [
+          1672.900064429829,
+          3634.353679136833
+        ],
+        [
+          1678.5576034546257,
+          3641.7006045527837
+        ],
+        [
+          1684.1165247478084,
+          3649.0923308171086
+        ],
+        [
+          1689.576828309377,
+          3656.5288579298062
+        ],
+        [
+          1694.938514139332,
+          3664.010185890878
+        ],
+        [
+          1700.201582237673,
+          3671.5363147003227
+        ],
+        [
+          1705.3660326043998,
+          3679.1072443581415
+        ],
+        [
+          1710.4318652395125,
+          3686.722974864333
+        ],
+        [
+          1715.3990801430116,
+          3694.3835062188987
+        ],
+        [
+          1720.2676773148967,
+          3702.0888384218374
+        ],
+        [
+          1725.0376567551677,
+          3709.83897147315
+        ],
+        [
+          1729.709018463825,
+          3717.633905372836
+        ],
+        [
+          1734.281762440868,
+          3725.473640120895
+        ],
+        [
+          1738.755888686297,
+          3733.3581757173283
+        ],
+        [
+          1743.1313972001124,
+          3741.2875121621346
+        ],
+        [
+          1747.4082879823138,
+          3749.261649455315
+        ],
+        [
+          1751.5865610329013,
+          3757.280587596868
+        ],
+        [
+          1755.6662163518747,
+          3765.3443265867945
+        ],
+        [
+          1759.6472539392341,
+          3773.452866425095
+        ],
+        [
+          1763.5296737949798,
+          3781.606207111769
+        ],
+        [
+          1767.3134759191114,
+          3789.804348646817
+        ],
+        [
+          1770.9986603116288,
+          3798.047291030237
+        ],
+        [
+          1774.5852269725324,
+          3806.3350342620315
+        ],
+        [
+          1778.0731759018222,
+          3814.6675783421992
+        ],
+        [
+          1781.462507099498,
+          3823.0449232707406
+        ],
+        [
+          1784.7532205655598,
+          3831.4670690476555
+        ],
+        [
+          1787.9453163000076,
+          3839.9340156729436
+        ],
+        [
+          1791.0387943028413,
+          3848.4457631466057
+        ],
+        [
+          1794.0336545740613,
+          3857.002311468641
+        ],
+        [
+          1796.9298971136673,
+          3865.6036606390494
+        ],
+        [
+          1799.7275219216594,
+          3874.249810657832
+        ],
+        [
+          1802.4265289980376,
+          3882.9407615249875
+        ],
+        [
+          1805.0269183428018,
+          3891.676513240517
+        ],
+        [
+          1807.528689955952,
+          3900.45706580442
+        ],
+        [
+          1809.931843837488,
+          3909.282419216696
+        ],
+        [
+          1812.2363799874104,
+          3918.1525734773454
+        ],
+        [
+          1814.4422984057187,
+          3927.067528586369
+        ],
+        [
+          1816.549599092413,
+          3936.0272845437657
+        ],
+        [
+          1818.5582820474935,
+          3945.0318413495356
+        ],
+        [
+          1820.46834727096,
+          3954.081199003679
+        ],
+        [
+          1822.2797947628123,
+          3963.1753575061966
+        ],
+        [
+          1823.992624523051,
+          3972.3143168570873
+        ],
+        [
+          1825.6068365516758,
+          3981.498077056351
+        ],
+        [
+          1827.1224308486865,
+          3990.726638103989
+        ],
+        [
+          1828.5394074140831,
+          4000.0
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        20,
+        46
+      ],
+      "owners": [
+        7,
+        22
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          1850.5116987532115,
+          0.0
+        ],
+        [
+          1846.2650178774243,
+          9.801384446368605
+        ],
+        [
+          1842.421396951076,
+          19.43365986332251
+        ],
+        [
+          1838.9808359741678,
+          28.896826250861725
+        ],
+        [
+          1835.9433349466988,
+          38.19088360898624
+        ],
+        [
+          1833.3088938686692,
+          47.31583193769606
+        ],
+        [
+          1831.0775127400784,
+          56.27167123699118
+        ],
+        [
+          1829.2491915609273,
+          65.0584015068716
+        ],
+        [
+          1827.8239303312157,
+          73.67602274733734
+        ],
+        [
+          1826.8017290509435,
+          82.12453495838838
+        ],
+        [
+          1826.1825877201104,
+          90.4039381400247
+        ],
+        [
+          1825.9665063387174,
+          98.51423229224636
+        ],
+        [
+          1826.1534849067632,
+          106.4554174150533
+        ],
+        [
+          1826.7435234242485,
+          114.22749350844555
+        ],
+        [
+          1827.736621891173,
+          121.83046057242309
+        ],
+        [
+          1829.1327803075374,
+          129.26431860698597
+        ],
+        [
+          1830.9319986733406,
+          136.52906761213413
+        ],
+        [
+          1833.1342769885837,
+          143.6247075878676
+        ],
+        [
+          1835.7396152532656,
+          150.55123853418635
+        ],
+        [
+          1838.7480134673874,
+          157.30866045109042
+        ],
+        [
+          1842.1594716309482,
+          163.8969733385798
+        ],
+        [
+          1845.9739897439488,
+          170.31617719665448
+        ],
+        [
+          1850.1915678063883,
+          176.56627202531445
+        ],
+        [
+          1854.8122058182678,
+          182.64725782455974
+        ],
+        [
+          1859.8359037795863,
+          188.55913459439034
+        ],
+        [
+          1968.2110017122313,
+          309.4221147006502
+        ],
+        [
+          1973.23469967355,
+          315.3339914704808
+        ],
+        [
+          1977.8553376854288,
+          321.414977269726
+        ],
+        [
+          1982.0729157478688,
+          327.6650720983861
+        ],
+        [
+          1985.8874338608694,
+          334.0842759564607
+        ],
+        [
+          1989.2988920244306,
+          340.6725888439501
+        ],
+        [
+          1992.3072902385518,
+          347.4300107608542
+        ],
+        [
+          1994.9126285032341,
+          354.35654170717294
+        ],
+        [
+          1997.1149068184773,
+          361.4521816829064
+        ],
+        [
+          1998.9141251842807,
+          368.71693068805456
+        ],
+        [
+          2000.3102836006447,
+          376.1507887226174
+        ],
+        [
+          2001.3033820675694,
+          383.753755786595
+        ],
+        [
+          2001.8934205850546,
+          391.5258318799872
+        ],
+        [
+          2002.0803991531006,
+          399.46701700279414
+        ],
+        [
+          2001.8643177717072,
+          407.5773111550158
+        ],
+        [
+          2001.245176440874,
+          415.8567143366522
+        ],
+        [
+          2000.222975160602,
+          424.3052265477032
+        ],
+        [
+          1998.7977139308905,
+          432.92284778816895
+        ],
+        [
+          1996.9693927517394,
+          441.7095780580494
+        ],
+        [
+          1994.738011623149,
+          450.66541735734444
+        ],
+        [
+          1992.1035705451193,
+          459.7903656860543
+        ],
+        [
+          1989.0660695176502,
+          469.08442304417883
+        ],
+        [
+          1985.6255085407415,
+          478.547589431718
+        ],
+        [
+          1981.7818876143936,
+          488.1798648486719
+        ],
+        [
+          1977.5352067386063,
+          497.9812492950405
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        47,
+        45
+      ],
+      "owners": [
+        3,
+        23
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          2535.678566517876,
+          3166.0934979614026
+        ],
+        [
+          1649.283731014503,
+          3605.4139859567636
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        46,
+        49
+      ],
+      "owners": [
+        7,
+        19
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          1977.5352067386063,
+          497.9812492950405
+        ],
+        [
+          2126.25183,
+          570.71162
+        ],
+        [
+          2147.82758,
+          581.44483
+        ],
+        [
+          2169.24016,
+          592.46126
+        ],
+        [
+          2190.48955,
+          603.76093
+        ],
+        [
+          2211.57576,
+          615.34382
+        ],
+        [
+          2232.49879,
+          627.20993
+        ],
+        [
+          2253.25865,
+          639.35927
+        ],
+        [
+          2273.85532,
+          651.79184
+        ],
+        [
+          2294.28881,
+          664.50764
+        ],
+        [
+          2314.55913,
+          677.50666
+        ],
+        [
+          2334.66626,
+          690.7889
+        ],
+        [
+          2500.20595,
+          801.75627
+        ],
+        [
+          2519.98272,
+          815.45063
+        ],
+        [
+          2539.26195,
+          829.686
+        ],
+        [
+          2558.04363,
+          844.46238
+        ],
+        [
+          2576.32777,
+          859.77976
+        ],
+        [
+          2594.11437,
+          875.63815
+        ],
+        [
+          2611.40342,
+          892.03755
+        ],
+        [
+          2628.19493,
+          908.97795
+        ],
+        [
+          2644.48889,
+          926.45936
+        ],
+        [
+          2660.28532,
+          944.48178
+        ],
+        [
+          2675.58419,
+          963.0452
+        ],
+        [
+          2799.224657307,
+          1117.7707057845057
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        49,
+        21
+      ],
+      "owners": [
+        8,
+        19
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          2799.224657307,
+          1117.7707057845057
+        ],
+        [
+          2100.0,
+          1545.1168946343291
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        22,
+        50
+      ],
+      "owners": [
+        8,
+        23
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          2100.0,
+          2457.6126473149607
+        ],
+        [
+          2497.418200396447,
+          2734.3912112124735
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        10,
+        47
+      ],
+      "owners": [
+        3,
+        17
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          2663.505557608201,
+          4000.0
+        ],
+        [
+          2663.950205591906,
+          3982.8618270096435
+        ],
+        [
+          2664.589402575524,
+          3948.6238179413967
+        ],
+        [
+          2664.7284015915566,
+          3914.4624826980785
+        ],
+        [
+          2664.367202640004,
+          3880.3778212796933
+        ],
+        [
+          2663.5058057208666,
+          3846.3698336862385
+        ],
+        [
+          2662.1442108341435,
+          3812.438519917714
+        ],
+        [
+          2660.282417979835,
+          3778.5838799741196
+        ],
+        [
+          2657.9204271579406,
+          3744.8059138554563
+        ],
+        [
+          2655.058238368462,
+          3711.1046215617243
+        ],
+        [
+          2651.6958516113973,
+          3677.4800030929223
+        ],
+        [
+          2647.8332668867474,
+          3643.9320584490524
+        ],
+        [
+          2643.4704841945127,
+          3610.460787630112
+        ],
+        [
+          2638.607503534692,
+          3577.0661906361024
+        ],
+        [
+          2633.244324907286,
+          3543.748267467024
+        ],
+        [
+          2627.3809483122955,
+          3510.5070181228766
+        ],
+        [
+          2621.0173737497194,
+          3477.342442603659
+        ],
+        [
+          2614.1536012195575,
+          3444.2545409093727
+        ],
+        [
+          2606.7896307218107,
+          3411.2433130400177
+        ],
+        [
+          2598.9254622564786,
+          3378.308758995593
+        ],
+        [
+          2590.561095823561,
+          3345.4508787760988
+        ],
+        [
+          2581.6965314230583,
+          3312.6696723815357
+        ],
+        [
+          2572.33176905497,
+          3279.9651398119026
+        ],
+        [
+          2562.466808719297,
+          3247.337281067201
+        ],
+        [
+          2552.101650416038,
+          3214.7860961474303
+        ],
+        [
+          2541.2362941451943,
+          3182.31158505259
+        ],
+        [
+          2535.678566517876,
+          3166.0934979614026
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        50,
+        47
+      ],
+      "owners": [
+        17,
+        23
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          2497.418200396447,
+          2734.3912112124735
+        ],
+        [
+          2524.83378,
+          2794.39038
+        ],
+        [
+          2529.35479,
+          2804.65702
+        ],
+        [
+          2533.57623,
+          2815.01276
+        ],
+        [
+          2537.49808,
+          2825.4576
+        ],
+        [
+          2541.12036,
+          2835.99155
+        ],
+        [
+          2544.44306,
+          2846.6146
+        ],
+        [
+          2547.46618,
+          2857.32676
+        ],
+        [
+          2550.18972,
+          2868.12802
+        ],
+        [
+          2552.61369,
+          2879.01839
+        ],
+        [
+          2554.73807,
+          2889.99786
+        ],
+        [
+          2556.56288,
+          2901.06644
+        ],
+        [
+          2565.77681,
+          2962.19748
+        ],
+        [
+          2567.46918,
+          2975.28225
+        ],
+        [
+          2568.5963,
+          2988.32976
+        ],
+        [
+          2569.15817,
+          3001.34002
+        ],
+        [
+          2569.15478,
+          3014.31303
+        ],
+        [
+          2568.58613,
+          3027.24879
+        ],
+        [
+          2567.45224,
+          3040.14729
+        ],
+        [
+          2565.75309,
+          3053.00855
+        ],
+        [
+          2563.48868,
+          3065.83255
+        ],
+        [
+          2560.65903,
+          3078.6193
+        ],
+        [
+          2557.26412,
+          3091.3688
+        ],
+        [
+          2535.678566517876,
+          3166.0934979614026
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        50,
+        51
+      ],
+      "owners": [
+        8,
+        17
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          2497.418200396447,
+          2734.3912112124735
+        ],
+        [
+          3157.3759833507715,
+          2495.238994538013
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        52,
+        48
+      ],
+      "owners": [
+        8,
+        13
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          3235.3196461648113,
+          1751.8422941505812
+        ],
+        [
+          3277.8979642983404,
+          1268.4092431248366
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        48,
+        49
+      ],
+      "owners": [
+        7,
+        8
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          3277.8979642983404,
+          1268.4092431248366
+        ],
+        [
+          2799.224657307,
+          1117.7707057845057
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        51,
+        53
+      ],
+      "owners": [
+        4,
+        17
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          3157.3759833507715,
+          2495.238994538013
+        ],
+        [
+          3221.85099,
+          2575.09162
+        ],
+        [
+          3232.80244,
+          2588.72166
+        ],
+        [
+          3243.68751,
+          2602.4027
+        ],
+        [
+          3254.5062,
+          2616.13477
+        ],
+        [
+          3265.25852,
+          2629.91785
+        ],
+        [
+          3275.94447,
+          2643.75195
+        ],
+        [
+          3286.56404,
+          2657.63706
+        ],
+        [
+          3297.11724,
+          2671.57319
+        ],
+        [
+          3307.60406,
+          2685.56034
+        ],
+        [
+          3318.02451,
+          2699.5985
+        ],
+        [
+          3328.37859,
+          2713.68768
+        ],
+        [
+          3393.73149,
+          2803.06332
+        ],
+        [
+          3403.18842,
+          2816.41089
+        ],
+        [
+          3412.20633,
+          2829.98692
+        ],
+        [
+          3420.78525,
+          2843.79141
+        ],
+        [
+          3428.92516,
+          2857.82437
+        ],
+        [
+          3436.62607,
+          2872.0858
+        ],
+        [
+          3443.88798,
+          2886.5757
+        ],
+        [
+          3450.71088,
+          2901.29406
+        ],
+        [
+          3457.09478,
+          2916.24089
+        ],
+        [
+          3463.03967,
+          2931.41619
+        ],
+        [
+          3468.54557,
+          2946.81995
+        ],
+        [
+          3499.574389348897,
+          3037.9038379410304
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        52,
+        51
+      ],
+      "owners": [
+        4,
+        8
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          3235.3196461648113,
+          1751.8422941505812
+        ],
+        [
+          3237.5236785233797,
+          1992.5754427535446
+        ],
+        [
+          3237.5739730002288,
+          2003.8542501011857
+        ],
+        [
+          3237.5182283971585,
+          2015.12193946258
+        ],
+        [
+          3237.356444714171,
+          2026.3785108377292
+        ],
+        [
+          3237.088621951266,
+          2037.623964226632
+        ],
+        [
+          3236.7147601084416,
+          2048.858299629289
+        ],
+        [
+          3236.234859185699,
+          2060.0815170456995
+        ],
+        [
+          3235.6489191830387,
+          2071.293616475864
+        ],
+        [
+          3234.95694010046,
+          2082.494597919783
+        ],
+        [
+          3234.158921937963,
+          2093.684461377455
+        ],
+        [
+          3233.2548646955483,
+          2104.863206848882
+        ],
+        [
+          3232.2447683732153,
+          2116.0308343340625
+        ],
+        [
+          3231.1286329709633,
+          2127.1873438329967
+        ],
+        [
+          3229.9064584887938,
+          2138.3327353456853
+        ],
+        [
+          3228.5782449267053,
+          2149.4670088721277
+        ],
+        [
+          3227.1439922846994,
+          2160.590164412324
+        ],
+        [
+          3225.603700562775,
+          2171.7022019662745
+        ],
+        [
+          3223.957369760933,
+          2182.803121533979
+        ],
+        [
+          3222.2049998791717,
+          2193.892923115437
+        ],
+        [
+          3220.346590917493,
+          2204.971606710649
+        ],
+        [
+          3218.382142875896,
+          2216.0391723196153
+        ],
+        [
+          3216.311655754381,
+          2227.095619942336
+        ],
+        [
+          3214.135129552947,
+          2238.14094957881
+        ],
+        [
+          3211.8525642715954,
+          2249.1751612290377
+        ],
+        [
+          3209.4639599103252,
+          2260.19825489302
+        ],
+        [
+          3157.3759833507715,
+          2495.238994538013
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        48,
+        54
+      ],
+      "owners": [
+        7,
+        13
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          3277.8979642983404,
+          1268.4092431248366
+        ],
+        [
+          3355.879719577823,
+          591.0870702615621
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        53,
+        23
+      ],
+      "owners": [
+        10,
+        17
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          3499.574389348897,
+          3037.9038379410304
+        ],
+        [
+          3250.2645181598587,
+          4000.0
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        54,
+        19
+      ],
+      "owners": [
+        7,
+        24
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          3355.879719577823,
+          591.0870702615621
+        ],
+        [
+          3345.45885,
+          501.17701
+        ],
+        [
+          3343.46983,
+          485.91564
+        ],
+        [
+          3341.0536,
+          470.76755
+        ],
+        [
+          3338.21016,
+          455.73273
+        ],
+        [
+          3334.9395,
+          440.8112
+        ],
+        [
+          3331.24162,
+          426.00294
+        ],
+        [
+          3327.11653,
+          411.30797
+        ],
+        [
+          3322.56422,
+          396.72627
+        ],
+        [
+          3317.5847,
+          382.25785
+        ],
+        [
+          3312.17796,
+          367.90271
+        ],
+        [
+          3306.344,
+          353.66085
+        ],
+        [
+          3266.12967,
+          259.33371
+        ],
+        [
+          3259.80711,
+          243.81573
+        ],
+        [
+          3254.01566,
+          228.16803
+        ],
+        [
+          3248.75531,
+          212.39062
+        ],
+        [
+          3244.02606,
+          196.4835
+        ],
+        [
+          3239.82792,
+          180.44666
+        ],
+        [
+          3236.16087,
+          164.28011
+        ],
+        [
+          3233.02493,
+          147.98384
+        ],
+        [
+          3230.42009,
+          131.55786
+        ],
+        [
+          3228.34635,
+          115.00217
+        ],
+        [
+          3226.80372,
+          98.31676
+        ],
+        [
+          3219.307794335352,
+          0.0
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        55,
+        54
+      ],
+      "owners": [
+        13,
+        24
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          3781.7359650508647,
+          671.5679884447231
+        ],
+        [
+          3720.47052,
+          666.77799
+        ],
+        [
+          3710.03725,
+          665.92283
+        ],
+        [
+          3699.61305,
+          664.98948
+        ],
+        [
+          3689.19794,
+          663.97795
+        ],
+        [
+          3678.7919,
+          662.88824
+        ],
+        [
+          3668.39494,
+          661.72034
+        ],
+        [
+          3658.00707,
+          660.47426
+        ],
+        [
+          3647.62827,
+          659.15
+        ],
+        [
+          3637.25856,
+          657.74756
+        ],
+        [
+          3626.89792,
+          656.26693
+        ],
+        [
+          3616.54637,
+          654.70812
+        ],
+        [
+          3550.10391,
+          644.44734
+        ],
+        [
+          3537.54724,
+          642.40071
+        ],
+        [
+          3525.04063,
+          640.14685
+        ],
+        [
+          3512.58409,
+          637.68575
+        ],
+        [
+          3500.17762,
+          635.01742
+        ],
+        [
+          3487.82121,
+          632.14186
+        ],
+        [
+          3475.51487,
+          629.05905
+        ],
+        [
+          3463.25859,
+          625.76902
+        ],
+        [
+          3451.05239,
+          622.27174
+        ],
+        [
+          3438.89625,
+          618.56724
+        ],
+        [
+          3426.79017,
+          614.65549
+        ],
+        [
+          3355.879719577823,
+          591.0870702615621
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        13,
+        52
+      ],
+      "owners": [
+        4,
+        13
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          4050.0,
+          1722.9691636339173
+        ],
+        [
+          3235.3196461648113,
+          1751.8422941505812
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        53,
+        56
+      ],
+      "owners": [
+        4,
+        10
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          3499.574389348897,
+          3037.9038379410304
+        ],
+        [
+          3845.77719,
+          3057.19664
+        ],
+        [
+          3869.7899,
+          3058.84767
+        ],
+        [
+          3893.68561,
+          3061.11792
+        ],
+        [
+          3917.46432,
+          3064.00739
+        ],
+        [
+          3941.12604,
+          3067.51609
+        ],
+        [
+          3964.67076,
+          3071.64402
+        ],
+        [
+          3988.09848,
+          3076.39117
+        ],
+        [
+          4011.4092,
+          3081.75754
+        ],
+        [
+          4034.60292,
+          3087.74315
+        ],
+        [
+          4057.67965,
+          3094.34797
+        ],
+        [
+          4080.63938,
+          3101.57202
+        ],
+        [
+          4281.0477138821325,
+          3167.4989956566055
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        55,
+        57
+      ],
+      "owners": [
+        2,
+        13
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          3781.7359650508647,
+          671.5679884447231
+        ],
+        [
+          4622.915973171045,
+          879.792146185825
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        8,
+        55
+      ],
+      "owners": [
+        2,
+        24
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          3764.1526982757828,
+          0.0
+        ],
+        [
+          3763.11166,
+          25.8745
+        ],
+        [
+          3761.92459,
+          51.75283
+        ],
+        [
+          3760.44545,
+          77.6388
+        ],
+        [
+          3758.52821,
+          103.53624
+        ],
+        [
+          3756.02682,
+          129.44898
+        ],
+        [
+          3752.79525,
+          155.38083
+        ],
+        [
+          3748.69919,
+          181.33532
+        ],
+        [
+          3743.87394,
+          207.3089
+        ],
+        [
+          3738.72439,
+          233.29098
+        ],
+        [
+          3733.66718,
+          259.27063
+        ],
+        [
+          3729.11893,
+          285.23696
+        ],
+        [
+          3725.49627,
+          311.17905
+        ],
+        [
+          3723.21582,
+          337.08601
+        ],
+        [
+          3722.58921,
+          362.94966
+        ],
+        [
+          3723.50805,
+          388.77284
+        ],
+        [
+          3725.75896,
+          414.56115
+        ],
+        [
+          3729.12857,
+          440.32018
+        ],
+        [
+          3733.40347,
+          466.05549
+        ],
+        [
+          3738.3703,
+          491.77269
+        ],
+        [
+          3743.81892,
+          517.47728
+        ],
+        [
+          3749.61403,
+          543.17279
+        ],
+        [
+          3755.69517,
+          568.86082
+        ],
+        [
+          3762.00515,
+          594.54285
+        ],
+        [
+          3768.48674,
+          620.2204
+        ],
+        [
+          3775.08275,
+          645.89494
+        ],
+        [
+          3781.7359650508647,
+          671.5679884447231
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        24,
+        56
+      ],
+      "owners": [
+        10,
+        20
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          4428.181293419926,
+          4000.0
+        ],
+        [
+          4421.579099095716,
+          3709.275176257967
+        ],
+        [
+          4374.496353643621,
+          3442.8748548680805
+        ],
+        [
+          4281.0477138821325,
+          3167.4989956566055
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        56,
+        58
+      ],
+      "owners": [
+        4,
+        20
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          4281.0477138821325,
+          3167.4989956566055
+        ],
+        [
+          4289.69789,
+          3150.71693
+        ],
+        [
+          4298.55261,
+          3134.23
+        ],
+        [
+          4307.81642,
+          3118.33335
+        ],
+        [
+          4317.69385,
+          3103.32212
+        ],
+        [
+          4328.38945,
+          3089.49143
+        ],
+        [
+          4340.10777,
+          3077.13644
+        ],
+        [
+          4353.04336,
+          3066.53787
+        ],
+        [
+          4367.16126,
+          3057.64529
+        ],
+        [
+          4382.197,
+          3050.07707
+        ],
+        [
+          4397.87612,
+          3043.43719
+        ],
+        [
+          4413.92415,
+          3037.32963
+        ],
+        [
+          4430.06664,
+          3031.35836
+        ],
+        [
+          4446.02912,
+          3025.12735
+        ],
+        [
+          4461.5958,
+          3018.32523
+        ],
+        [
+          4476.78549,
+          3010.97916
+        ],
+        [
+          4491.67569,
+          3003.20094
+        ],
+        [
+          4506.34388,
+          2995.10238
+        ],
+        [
+          4520.86755,
+          2986.79527
+        ],
+        [
+          4535.32417,
+          2978.39143
+        ],
+        [
+          4549.78946,
+          2970.0001
+        ],
+        [
+          4564.29838,
+          2961.67172
+        ],
+        [
+          4578.84513,
+          2953.39793
+        ],
+        [
+          4593.42215,
+          2945.16782
+        ],
+        [
+          4608.02187,
+          2936.97046
+        ],
+        [
+          4622.63672,
+          2928.79494
+        ],
+        [
+          4637.259144664358,
+          2920.6303330441146
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        28,
+        57
+      ],
+      "owners": [
+        13,
+        14
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          4514.421883139191,
+          1300.0
+        ],
+        [
+          4525.49913317578,
+          1276.4941631668796
+        ],
+        [
+          4536.416492284052,
+          1252.947043857445
+        ],
+        [
+          4547.019514429489,
+          1229.318765420601
+        ],
+        [
+          4557.164457945834,
+          1205.5722149819958
+        ],
+        [
+          4566.723180485142,
+          1181.6743072784466
+        ],
+        [
+          4575.58750275174,
+          1157.5971113368942
+        ],
+        [
+          4583.672892418408,
+          1133.3188016301933
+        ],
+        [
+          4590.921342773388,
+          1108.8244013192605
+        ],
+        [
+          4597.303348069378,
+          1084.106292271368
+        ],
+        [
+          4602.818908306383,
+          1059.1644744865152
+        ],
+        [
+          4607.497529231697,
+          1034.006566097431
+        ],
+        [
+          4611.397217557082,
+          1008.647543943198
+        ],
+        [
+          4614.602505609758,
+          983.1092335509621
+        ],
+        [
+          4617.221572685395,
+          957.419565893782
+        ],
+        [
+          4619.382561131941,
+          931.6116262348406
+        ],
+        [
+          4621.229212615651,
+          905.7225274484897
+        ],
+        [
+          4622.915973171045,
+          879.792146185825
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        57,
+        62
+      ],
+      "owners": [
+        2,
+        14
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          4622.915973171045,
+          879.792146185825
+        ],
+        [
+          4699.39617,
+          903.73823
+        ],
+        [
+          4712.41155,
+          907.85968
+        ],
+        [
+          4725.39779,
+          912.06464
+        ],
+        [
+          4738.35488,
+          916.35311
+        ],
+        [
+          4751.28283,
+          920.72508
+        ],
+        [
+          4764.18162,
+          925.18055
+        ],
+        [
+          4777.05127,
+          929.71953
+        ],
+        [
+          4789.89178,
+          934.34201
+        ],
+        [
+          4802.70313,
+          939.048
+        ],
+        [
+          4815.48534,
+          943.83749
+        ],
+        [
+          4828.2384,
+          948.71049
+        ],
+        [
+          4907.54633,
+          979.30898
+        ],
+        [
+          4919.28989,
+          984.09239
+        ],
+        [
+          4930.77945,
+          989.28284
+        ],
+        [
+          4942.01501,
+          994.88032
+        ],
+        [
+          4952.99656,
+          1000.88484
+        ],
+        [
+          4963.72411,
+          1007.2964
+        ],
+        [
+          4974.19766,
+          1014.11499
+        ],
+        [
+          4984.4172,
+          1021.34063
+        ],
+        [
+          4994.38273,
+          1028.97329
+        ],
+        [
+          5004.09426,
+          1037.013
+        ],
+        [
+          5013.55179,
+          1045.45975
+        ],
+        [
+          5068.317915366908,
+          1096.233034291954
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        58,
+        11
+      ],
+      "owners": [
+        4,
+        11
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          4637.259144664358,
+          2920.6303330441146
+        ],
+        [
+          4639.375760496278,
+          2914.3699888132182
+        ],
+        [
+          4641.299130823267,
+          2908.202179687489
+        ],
+        [
+          4643.029255645328,
+          2902.12690566693
+        ],
+        [
+          4644.566134962459,
+          2896.1441667515396
+        ],
+        [
+          4645.909768774661,
+          2890.2539629413177
+        ],
+        [
+          4647.060157081932,
+          2884.4562942362645
+        ],
+        [
+          4648.0172998842745,
+          2878.75116063638
+        ],
+        [
+          4648.781197181688,
+          2873.1385621416653
+        ],
+        [
+          4649.351848974171,
+          2867.618498752118
+        ],
+        [
+          4649.729255261724,
+          2862.1909704677405
+        ],
+        [
+          4649.913416044349,
+          2856.8559772885314
+        ],
+        [
+          4649.904331322044,
+          2851.6135192144907
+        ],
+        [
+          4649.702001094809,
+          2846.463596245619
+        ],
+        [
+          4649.306425362645,
+          2841.4062083819167
+        ],
+        [
+          4648.717604125552,
+          2836.4413556233826
+        ],
+        [
+          4647.935537383528,
+          2831.5690379700172
+        ],
+        [
+          4646.960225136576,
+          2826.7892554218215
+        ],
+        [
+          4645.791667384693,
+          2822.102007978793
+        ],
+        [
+          4644.429864127882,
+          2817.507295640935
+        ],
+        [
+          4642.874815366141,
+          2813.0051184082445
+        ],
+        [
+          4641.12652109947,
+          2808.5954762807232
+        ],
+        [
+          4639.1849813278695,
+          2804.2783692583707
+        ],
+        [
+          4637.05019605134,
+          2800.053797341187
+        ],
+        [
+          4634.722165269881,
+          2795.9217605291724
+        ],
+        [
+          4533.117636229262,
+          2624.7085725149427
+        ],
+        [
+          4530.789605447803,
+          2620.576535702928
+        ],
+        [
+          4528.654820171272,
+          2616.3519637857444
+        ],
+        [
+          4526.713280399673,
+          2612.034856763392
+        ],
+        [
+          4524.964986133003,
+          2607.6252146358706
+        ],
+        [
+          4523.409937371262,
+          2603.123037403181
+        ],
+        [
+          4522.04813411445,
+          2598.528325065322
+        ],
+        [
+          4520.879576362567,
+          2593.841077622294
+        ],
+        [
+          4519.904264115615,
+          2589.0612950740983
+        ],
+        [
+          4519.122197373592,
+          2584.1889774207325
+        ],
+        [
+          4518.533376136498,
+          2579.224124662199
+        ],
+        [
+          4518.137800404334,
+          2574.1667367984965
+        ],
+        [
+          4517.935470177099,
+          2569.016813829624
+        ],
+        [
+          4517.9263854547935,
+          2563.7743557555837
+        ],
+        [
+          4518.110546237418,
+          2558.439362576375
+        ],
+        [
+          4518.487952524972,
+          2553.011834291997
+        ],
+        [
+          4519.058604317455,
+          2547.4917709024503
+        ],
+        [
+          4519.822501614868,
+          2541.8791724077346
+        ],
+        [
+          4520.779644417211,
+          2536.17403880785
+        ],
+        [
+          4521.930032724483,
+          2530.3763701027974
+        ],
+        [
+          4523.273666536684,
+          2524.4861662925755
+        ],
+        [
+          4524.810545853815,
+          2518.503427377185
+        ],
+        [
+          4526.540670675875,
+          2512.4281533566254
+        ],
+        [
+          4528.464041002865,
+          2506.2603442308973
+        ],
+        [
+          4530.580656834784,
+          2500.0
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        58,
+        60
+      ],
+      "owners": [
+        11,
+        20
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          4637.259144664358,
+          2920.6303330441146
+        ],
+        [
+          5435.925810699103,
+          2833.8299344278485
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        61,
+        25
+      ],
+      "owners": [
+        11,
+        14
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          5268.343782460267,
+          1830.4538187431351
+        ],
+        [
+          5264.001685437426,
+          1825.437424849563
+        ],
+        [
+          5259.641388729018,
+          1820.6353650183444
+        ],
+        [
+          5255.2628923350485,
+          1816.0476392494807
+        ],
+        [
+          5250.866196255514,
+          1811.6742475429712
+        ],
+        [
+          5246.451300490415,
+          1807.5151898988156
+        ],
+        [
+          5242.018205039749,
+          1803.5704663170138
+        ],
+        [
+          5237.566909903519,
+          1799.8400767975666
+        ],
+        [
+          5233.097415081726,
+          1796.3240213404736
+        ],
+        [
+          5228.609720574368,
+          1793.0222999457346
+        ],
+        [
+          5224.103826381444,
+          1789.93491261335
+        ],
+        [
+          5219.579732502957,
+          1787.0618593433194
+        ],
+        [
+          5215.037438938904,
+          1784.4031401356428
+        ],
+        [
+          5210.476945689288,
+          1781.9587549903206
+        ],
+        [
+          5205.898252754107,
+          1779.7287039073526
+        ],
+        [
+          5201.3013601333605,
+          1777.7129868867387
+        ],
+        [
+          5196.68626782705,
+          1775.911603928479
+        ],
+        [
+          5192.052975835175,
+          1774.3245550325735
+        ],
+        [
+          5187.4014841577355,
+          1772.9518401990222
+        ],
+        [
+          5182.7317927947315,
+          1771.793459427825
+        ],
+        [
+          5178.043901746162,
+          1770.849412718982
+        ],
+        [
+          5173.337811012028,
+          1770.1197000724928
+        ],
+        [
+          5168.61352059233,
+          1769.6043214883582
+        ],
+        [
+          5163.871030487067,
+          1769.3032769665779
+        ],
+        [
+          5159.11034069624,
+          1769.2165665071514
+        ],
+        [
+          4959.233441764027,
+          1770.0737942757542
+        ],
+        [
+          4954.4727519732,
+          1769.9870838163279
+        ],
+        [
+          4949.730261867936,
+          1769.686039294547
+        ],
+        [
+          4945.005971448239,
+          1769.1706607104127
+        ],
+        [
+          4940.299880714106,
+          1768.440948063924
+        ],
+        [
+          4935.611989665536,
+          1767.4969013550808
+        ],
+        [
+          4930.9422983025315,
+          1766.3385205838836
+        ],
+        [
+          4926.290806625092,
+          1764.965805750332
+        ],
+        [
+          4921.657514633217,
+          1763.378756854427
+        ],
+        [
+          4917.042422326906,
+          1761.5773738961668
+        ],
+        [
+          4912.44552970616,
+          1759.5616568755531
+        ],
+        [
+          4907.86683677098,
+          1757.3316057925852
+        ],
+        [
+          4903.306343521363,
+          1754.8872206472627
+        ],
+        [
+          4898.76404995731,
+          1752.2285014395861
+        ],
+        [
+          4894.239956078823,
+          1749.3554481695558
+        ],
+        [
+          4889.7340618859,
+          1746.2680608371709
+        ],
+        [
+          4885.246367378541,
+          1742.966339442432
+        ],
+        [
+          4880.776872556748,
+          1739.450283985339
+        ],
+        [
+          4876.325577420518,
+          1735.7198944658917
+        ],
+        [
+          4871.892481969853,
+          1731.7751708840901
+        ],
+        [
+          4867.477586204754,
+          1727.6161132399347
+        ],
+        [
+          4863.0808901252185,
+          1723.2427215334249
+        ],
+        [
+          4858.702393731248,
+          1718.6549957645607
+        ],
+        [
+          4854.342097022842,
+          1713.852935933343
+        ],
+        [
+          4850.0,
+          1708.8365420397704
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        59,
+        7
+      ],
+      "owners": [
+        2,
+        15
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          5257.77688475876,
+          706.4433231437799
+        ],
+        [
+          5081.624355796967,
+          0.0
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        62,
+        59
+      ],
+      "owners": [
+        2,
+        6
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          5068.317915366908,
+          1096.233034291954
+        ],
+        [
+          5105.63181,
+          1048.22993
+        ],
+        [
+          5111.76035,
+          1039.95036
+        ],
+        [
+          5117.4316,
+          1031.46825
+        ],
+        [
+          5122.64556,
+          1022.7836
+        ],
+        [
+          5127.40224,
+          1013.89642
+        ],
+        [
+          5131.70163,
+          1004.80671
+        ],
+        [
+          5135.54373,
+          995.51446
+        ],
+        [
+          5138.92854,
+          986.01967
+        ],
+        [
+          5141.85607,
+          976.32235
+        ],
+        [
+          5144.32631,
+          966.42249
+        ],
+        [
+          5146.33926,
+          956.3201
+        ],
+        [
+          5158.59939,
+          886.20986
+        ],
+        [
+          5161.17399,
+          873.26881
+        ],
+        [
+          5164.32739,
+          860.58185
+        ],
+        [
+          5168.05958,
+          848.14897
+        ],
+        [
+          5172.37056,
+          835.97019
+        ],
+        [
+          5177.26034,
+          824.0455
+        ],
+        [
+          5182.72891,
+          812.3749
+        ],
+        [
+          5188.77627,
+          800.95838
+        ],
+        [
+          5195.40242,
+          789.79596
+        ],
+        [
+          5202.60736,
+          778.88763
+        ],
+        [
+          5210.3911,
+          768.23339
+        ],
+        [
+          5257.77688475876,
+          706.4433231437799
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        63,
+        61
+      ],
+      "owners": [
+        11,
+        25
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          5674.8367158676365,
+          2179.152494784733
+        ],
+        [
+          5268.343782460267,
+          1830.4538187431351
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        61,
+        64
+      ],
+      "owners": [
+        14,
+        25
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          5268.343782460267,
+          1830.4538187431351
+        ],
+        [
+          5417.363815676986,
+          1353.2005010135003
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        62,
+        64
+      ],
+      "owners": [
+        6,
+        14
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          5068.317915366908,
+          1096.233034291954
+        ],
+        [
+          5103.34748,
+          1154.04096
+        ],
+        [
+          5109.45879,
+          1163.76665
+        ],
+        [
+          5115.85672,
+          1173.24619
+        ],
+        [
+          5122.54126,
+          1182.47959
+        ],
+        [
+          5129.51241,
+          1191.46685
+        ],
+        [
+          5136.77019,
+          1200.20796
+        ],
+        [
+          5144.31458,
+          1208.70293
+        ],
+        [
+          5152.14558,
+          1216.95176
+        ],
+        [
+          5160.2632,
+          1224.95445
+        ],
+        [
+          5168.66744,
+          1232.71099
+        ],
+        [
+          5177.3583,
+          1240.22139
+        ],
+        [
+          5223.17893,
+          1278.53765
+        ],
+        [
+          5233.62955,
+          1286.87319
+        ],
+        [
+          5244.36142,
+          1294.6369
+        ],
+        [
+          5255.37452,
+          1301.82877
+        ],
+        [
+          5266.66886,
+          1308.44881
+        ],
+        [
+          5278.24445,
+          1314.49701
+        ],
+        [
+          5290.10127,
+          1319.97338
+        ],
+        [
+          5302.23934,
+          1324.87791
+        ],
+        [
+          5314.65865,
+          1329.21061
+        ],
+        [
+          5327.3592,
+          1332.97147
+        ],
+        [
+          5340.34098,
+          1336.1605
+        ],
+        [
+          5417.363815676986,
+          1353.2005010135003
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        18,
+        59
+      ],
+      "owners": [
+        6,
+        15
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          6200.0,
+          667.8646773626531
+        ],
+        [
+          6053.98249,
+          722.57336
+        ],
+        [
+          6031.33398,
+          730.70819
+        ],
+        [
+          6008.54037,
+          738.1955
+        ],
+        [
+          5985.60168,
+          745.03529
+        ],
+        [
+          5962.51791,
+          751.22756
+        ],
+        [
+          5939.28905,
+          756.77231
+        ],
+        [
+          5915.9151,
+          761.66954
+        ],
+        [
+          5892.39607,
+          765.91925
+        ],
+        [
+          5868.73195,
+          769.52144
+        ],
+        [
+          5844.92275,
+          772.47611
+        ],
+        [
+          5820.96846,
+          774.78325
+        ],
+        [
+          5657.31514,
+          788.29267
+        ],
+        [
+          5633.34441,
+          789.80075
+        ],
+        [
+          5609.48588,
+          790.35822
+        ],
+        [
+          5585.73956,
+          789.96507
+        ],
+        [
+          5562.10543,
+          788.62131
+        ],
+        [
+          5538.58351,
+          786.32693
+        ],
+        [
+          5515.17379,
+          783.08194
+        ],
+        [
+          5491.87627,
+          778.88633
+        ],
+        [
+          5468.69095,
+          773.74011
+        ],
+        [
+          5445.61783,
+          767.64327
+        ],
+        [
+          5422.65692,
+          760.59582
+        ],
+        [
+          5257.77688475876,
+          706.4433231437799
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        65,
+        60
+      ],
+      "owners": [
+        20,
+        21
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          5540.421173305087,
+          3324.593048752718
+        ],
+        [
+          5512.90525,
+          3249.98484
+        ],
+        [
+          5508.25811,
+          3237.26024
+        ],
+        [
+          5503.69251,
+          3224.50846
+        ],
+        [
+          5499.20844,
+          3211.72952
+        ],
+        [
+          5494.8059,
+          3198.92342
+        ],
+        [
+          5490.48489,
+          3186.09016
+        ],
+        [
+          5486.24542,
+          3173.22973
+        ],
+        [
+          5482.08747,
+          3160.34213
+        ],
+        [
+          5478.01105,
+          3147.42737
+        ],
+        [
+          5474.01617,
+          3134.48545
+        ],
+        [
+          5470.10282,
+          3121.51637
+        ],
+        [
+          5445.86746,
+          3040.26849
+        ],
+        [
+          5442.32418,
+          3027.59348
+        ],
+        [
+          5439.24028,
+          3014.86596
+        ],
+        [
+          5436.61578,
+          3002.08592
+        ],
+        [
+          5434.45067,
+          2989.25336
+        ],
+        [
+          5432.74495,
+          2976.36828
+        ],
+        [
+          5431.49863,
+          2963.43069
+        ],
+        [
+          5430.71169,
+          2950.44058
+        ],
+        [
+          5430.38415,
+          2937.39795
+        ],
+        [
+          5430.516,
+          2924.3028
+        ],
+        [
+          5431.10725,
+          2911.15513
+        ],
+        [
+          5435.925810699103,
+          2833.8299344278485
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        60,
+        63
+      ],
+      "owners": [
+        11,
+        21
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          5435.925810699103,
+          2833.8299344278485
+        ],
+        [
+          5562.36884,
+          2637.08606
+        ],
+        [
+          5574.79711,
+          2616.81042
+        ],
+        [
+          5586.25118,
+          2596.17584
+        ],
+        [
+          5596.73105,
+          2575.1823
+        ],
+        [
+          5606.23672,
+          2553.82982
+        ],
+        [
+          5614.76819,
+          2532.1184
+        ],
+        [
+          5622.32546,
+          2510.04802
+        ],
+        [
+          5628.90852,
+          2487.61869
+        ],
+        [
+          5634.5174,
+          2464.83042
+        ],
+        [
+          5639.15207,
+          2441.6832
+        ],
+        [
+          5642.81254,
+          2418.17702
+        ],
+        [
+          5674.8367158676365,
+          2179.152494784733
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        64,
+        17
+      ],
+      "owners": [
+        6,
+        25
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          5417.363815676986,
+          1353.2005010135003
+        ],
+        [
+          5754.94561,
+          1333.99958
+        ],
+        [
+          5778.97583,
+          1333.01213
+        ],
+        [
+          5802.92718,
+          1332.78784
+        ],
+        [
+          5826.79966,
+          1333.32671
+        ],
+        [
+          5850.59327,
+          1334.62873
+        ],
+        [
+          5874.308,
+          1336.69391
+        ],
+        [
+          5897.94387,
+          1339.52225
+        ],
+        [
+          5921.50087,
+          1343.11375
+        ],
+        [
+          5944.979,
+          1347.4684
+        ],
+        [
+          5968.37826,
+          1352.58621
+        ],
+        [
+          5991.69865,
+          1358.46718
+        ],
+        [
+          6200.0,
+          1414.4999864493373
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        65,
+        4
+      ],
+      "owners": [
+        1,
+        20
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          5540.421173305087,
+          3324.593048752718
+        ],
+        [
+          5515.098279736402,
+          3540.6480025041146
+        ],
+        [
+          5513.959439566855,
+          3550.775725474196
+        ],
+        [
+          5512.916940330274,
+          3560.9037424702433
+        ],
+        [
+          5511.970782026661,
+          3571.0320534922594
+        ],
+        [
+          5511.120964656018,
+          3581.1606585402433
+        ],
+        [
+          5510.367488218342,
+          3591.289557614195
+        ],
+        [
+          5509.710352713633,
+          3601.4187507141137
+        ],
+        [
+          5509.149558141893,
+          3611.54823784
+        ],
+        [
+          5508.68510450312,
+          3621.678018991855
+        ],
+        [
+          5508.3169917973155,
+          3631.808094169677
+        ],
+        [
+          5508.045220024479,
+          3641.938463373467
+        ],
+        [
+          5507.86978918461,
+          3652.069126603225
+        ],
+        [
+          5507.79069927771,
+          3662.2000838589497
+        ],
+        [
+          5507.807950303777,
+          3672.331335140643
+        ],
+        [
+          5507.921542262812,
+          3682.462880448304
+        ],
+        [
+          5508.131475154815,
+          3692.5947197819323
+        ],
+        [
+          5508.437748979786,
+          3702.7268531415284
+        ],
+        [
+          5508.840363737726,
+          3712.859280527093
+        ],
+        [
+          5509.339319428633,
+          3722.992001938624
+        ],
+        [
+          5509.934616052507,
+          3733.125017376123
+        ],
+        [
+          5510.626253609351,
+          3743.2583268395906
+        ],
+        [
+          5511.414232099161,
+          3753.3919303290254
+        ],
+        [
+          5512.29855152194,
+          3763.525827844428
+        ],
+        [
+          5513.279211877687,
+          3773.660019385798
+        ],
+        [
+          5514.356213166402,
+          3783.794504953136
+        ],
+        [
+          5538.359877277309,
+          4000.0
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        6,
+        65
+      ],
+      "owners": [
+        1,
+        21
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          6200.0,
+          3377.161836830758
+        ],
+        [
+          5990.854386554678,
+          3336.2545283817167
+        ],
+        [
+          5981.046936684005,
+          3334.3840398924335
+        ],
+        [
+          5971.231988332483,
+          3332.6076345916817
+        ],
+        [
+          5961.409541500114,
+          3330.9253124794623
+        ],
+        [
+          5951.579596186897,
+          3329.337073555774
+        ],
+        [
+          5941.742152392833,
+          3327.8429178206165
+        ],
+        [
+          5931.89721011792,
+          3326.442845273991
+        ],
+        [
+          5922.044769362158,
+          3325.1368559158973
+        ],
+        [
+          5912.18483012555,
+          3323.9249497463347
+        ],
+        [
+          5902.317392408095,
+          3322.807126765304
+        ],
+        [
+          5892.442456209791,
+          3321.7833869728047
+        ],
+        [
+          5882.5600215306395,
+          3320.853730368837
+        ],
+        [
+          5872.670088370639,
+          3320.0181569534
+        ],
+        [
+          5862.7726567297905,
+          3319.2766667264955
+        ],
+        [
+          5852.867726608096,
+          3318.629259688122
+        ],
+        [
+          5842.955298005552,
+          3318.07593583828
+        ],
+        [
+          5833.035370922162,
+          3317.61669517697
+        ],
+        [
+          5823.107945357922,
+          3317.2515377041914
+        ],
+        [
+          5813.173021312836,
+          3316.9804634199436
+        ],
+        [
+          5803.2305987869,
+          3316.803472324228
+        ],
+        [
+          5793.280677780118,
+          3316.7205644170444
+        ],
+        [
+          5783.3232582924875,
+          3316.7317396983913
+        ],
+        [
+          5773.358340324009,
+          3316.83699816827
+        ],
+        [
+          5763.385923874684,
+          3317.0363398266804
+        ],
+        [
+          5753.406008944509,
+          3317.3297646736223
+        ],
+        [
+          5540.421173305087,
+          3324.593048752718
+        ]
+      ]
+    },
+    {
+      "nodes": [
+        36,
+        63
+      ],
+      "owners": [
+        21,
+        25
+      ],
+      "source_interval": null,
+      "points": [
+        [
+          6200.0,
+          2178.682130801676
+        ],
+        [
+          6191.361645196011,
+          2172.009460309982
+        ],
+        [
+          6182.7893315067795,
+          2165.778536406803
+        ],
+        [
+          6174.283058932311,
+          2159.989359092142
+        ],
+        [
+          6165.842827472603,
+          2154.6419283659975
+        ],
+        [
+          6157.468637127655,
+          2149.7362442283693
+        ],
+        [
+          6149.160487897465,
+          2145.272306679257
+        ],
+        [
+          6140.918379782037,
+          2141.250115718661
+        ],
+        [
+          6132.742312781369,
+          2137.6696713465826
+        ],
+        [
+          6124.632286895461,
+          2134.5309735630203
+        ],
+        [
+          6116.5883021243135,
+          2131.8340223679743
+        ],
+        [
+          6108.610358467926,
+          2129.5788177614454
+        ],
+        [
+          6100.698455926298,
+          2127.7653597434323
+        ],
+        [
+          6092.852594499432,
+          2126.393648313936
+        ],
+        [
+          6085.072774187325,
+          2125.4636834729563
+        ],
+        [
+          6077.358994989978,
+          2124.975465220493
+        ],
+        [
+          6069.711256907392,
+          2124.928993556546
+        ],
+        [
+          6062.129559939565,
+          2125.324268481116
+        ],
+        [
+          6054.6139040865,
+          2126.161289994202
+        ],
+        [
+          6047.164289348195,
+          2127.440058095805
+        ],
+        [
+          6039.780715724649,
+          2129.160572785924
+        ],
+        [
+          6032.463183215864,
+          2131.32283406456
+        ],
+        [
+          6025.211691821839,
+          2133.9268419317123
+        ],
+        [
+          6018.026241542575,
+          2136.972596387381
+        ],
+        [
+          6010.90683237807,
+          2140.4600974315667
+        ],
+        [
+          5863.929883489566,
+          2217.374528154842
+        ],
+        [
+          5856.810474325062,
+          2220.862029199028
+        ],
+        [
+          5849.625024045797,
+          2223.9077836546962
+        ],
+        [
+          5842.373532651772,
+          2226.511791521849
+        ],
+        [
+          5835.0560001429885,
+          2228.674052800485
+        ],
+        [
+          5827.6724265194425,
+          2230.3945674906045
+        ],
+        [
+          5820.222811781136,
+          2231.673335592207
+        ],
+        [
+          5812.70715592807,
+          2232.510357105293
+        ],
+        [
+          5805.125458960245,
+          2232.905632029863
+        ],
+        [
+          5797.477720877658,
+          2232.859160365916
+        ],
+        [
+          5789.763941680312,
+          2232.370942113453
+        ],
+        [
+          5781.984121368206,
+          2231.4409772724734
+        ],
+        [
+          5774.138259941338,
+          2230.069265842977
+        ],
+        [
+          5766.226357399712,
+          2228.255807824964
+        ],
+        [
+          5758.248413743324,
+          2226.0006032184347
+        ],
+        [
+          5750.204428972176,
+          2223.3036520233886
+        ],
+        [
+          5742.094403086268,
+          2220.1649542398263
+        ],
+        [
+          5733.9183360856005,
+          2216.5845098677473
+        ],
+        [
+          5725.676227970172,
+          2212.562318907152
+        ],
+        [
+          5717.368078739983,
+          2208.09838135804
+        ],
+        [
+          5708.993888395034,
+          2203.192697220412
+        ],
+        [
+          5700.553656935324,
+          2197.845266494267
+        ],
+        [
+          5692.047384360855,
+          2192.0560891796054
+        ],
+        [
+          5683.475070671627,
+          2185.8251652764275
+        ],
+        [
+          5674.8367158676365,
+          2179.152494784733
+        ]
+      ]
+    }
+  ],
+  "requested_seed": 43,
+  "effective_seed": 44,
+  "seed_attempts": [
+    {
+      "seed": 43,
+      "pass": false,
+      "report": "failed-seeds/43-report.json",
+      "shape_refit": false
+    },
+    {
+      "seed": 44,
+      "pass": true
+    }
+  ]
+}

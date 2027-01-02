@@ -1,0 +1,29 @@
+{
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "cpu": "Intel64 Family 6 Model 165 Stepping 5, GenuineIntel",
+  "packages": {
+    "numpy": "2.2.6",
+    "shapely": "2.1.2",
+    "scipy": "1.15.3",
+    "ezdxf": "1.4.5",
+    "PySide6": "6.12.1"
+  },
+  "input_sha256": "a7b1b378deadf306a1cb3175991ca7bc8e45c06d79311bacf3a8d947278c1ab4",
+  "startup": 0.7065335999941453,
+  "setup": 0.49780879996251315,
+  "click_to_render": 239.90462320006918,
+  "status": "已生成，存在 120 处未解析共享缝。仍可导出 DXF，请自行确认是否采用。",
+  "summary": "最大板 1192×1192 mm  ·  306 块  ·  分缝偏差 120  ·  二维试用，未作施工放行  ·  首处局部坐标 (800, 8695) mm，可导出，请自行确认",
+  "success": true,
+  "export": {
+    "faces": 306,
+    "seams": 854,
+    "deviations": 120,
+    "curved_boundary": false,
+    "warnings": [
+      "当前版本有 120 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序"
+    ]
+  },
+  "export_seconds": 0.6838673999300227
+}

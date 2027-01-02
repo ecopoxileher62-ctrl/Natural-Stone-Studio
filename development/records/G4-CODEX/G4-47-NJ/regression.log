@@ -1,0 +1,8 @@
+.........s.............................           [100%]
+============================== warnings summary ===============================
+development/records/G4-CODEX/G4-46-NJ/test_nanjing.py: 524 warnings
+  C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\NSS-NATURAL-SEAM-QUALITY-001\seam_quality.py:124: DeprecationWarning: Arrays of 2-dimensional vectors are deprecated. Use arrays of 3-dimensional vectors instead. (deprecated in NumPy 2.0)
+    drift = abs(float(np.cross(p[k + 1] - reference, direction)))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+38 passed, 1 skipped, 1 deselected, 524 warnings, 23 subtests passed in 24.97s

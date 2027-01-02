@@ -1,0 +1,12 @@
+Stalled score workers terminated after scoring: [133616, 133420, 54456, 59664]
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 66, in generate
+    ok = run(folder / "source.dxf", style, candidate, plan["piece_count"],
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\stone_limit_worker.py", line 279, in run
+    return _generate_with_limits(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-31-EXIT\inject.py", line 14, in reject
+    raise ValueError("Injected rejection after pool startup")
+ValueError: Injected rejection after pool startup
+Injected rejection after pool startup 9.547000000020489 children []

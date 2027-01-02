@@ -1,0 +1,28 @@
+[
+  {
+    "seed": 43,
+    "pass": false,
+    "report": "failed-seeds/43-report.json"
+  },
+  {
+    "seed": 44,
+    "pass": false,
+    "error": "ValueError",
+    "detail": "Folded shared graph after clearance solve",
+    "trace": " ^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\stone_limit_worker.py\", line 520, in _generate_with_limits\n    report = curve_trial.generate(src, style, seed, count, net, out)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\development\\records\\G0-LIVE-REGION\\curve_trial.py\", line 181, in generate\n    pts=optimize(pts,adj,w,h,n,unit,areas/unit**2,ALIGNED,net,domain)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\stone_limit_worker.py\", line 375, in optimize\n    return original_optimize(pts, adj, w, h, n, unit, target, clearance, net, domain)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\reference_partition.py\", line 408, in optimize\n    raise ValueError(\"Folded shared graph after clearance solve\")\nValueError: Folded shared graph after clearance solve\n"
+  },
+  {
+    "seed": 42,
+    "pass": false,
+    "report": "failed-seeds/42-report.json"
+  },
+  {
+    "seed": 45,
+    "pass": false,
+    "report": "failed-seeds/45-report.json"
+  },
+  {
+    "seed": 41,
+    "pass": true
+  }
+]

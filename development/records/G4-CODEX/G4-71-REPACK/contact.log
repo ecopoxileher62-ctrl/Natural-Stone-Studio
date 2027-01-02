@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-71-REPACK\corner.py", line 11, in <module>
+    result=assemble(src,[v],44)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\blank_partition.py", line 148, in assemble
+    raise ValueError(f"重排板未通过板形或荒料校核 {cell.bounds} {state['measure'].effective_edge_count} {check['violations']}")
+ValueError: 重排板未通过板形或荒料校核 (193.04593, 2529.59423, 939.05158, 3289.4582251386314) 9 []

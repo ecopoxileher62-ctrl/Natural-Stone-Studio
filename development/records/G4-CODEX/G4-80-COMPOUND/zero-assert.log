@@ -1,0 +1,10 @@
+curve {'R1-Mw01', 'R1-Mw02'} ['R1-Sw03']
+已通过编辑校核，当前显示修改后的实际铺装。确认后写入新版本，取消保留原版。
+back cancel OK
+parts None runs None
+{'number': 'R1-Mw01', 'mode': 'rim', 'mm': None, 'affected': ['R1-Mw01', 'R1-Mw02'], 'gesture': {'selected': ['R1-Mw01', 'R1-Mw02'], 'start': [400.0, 550.0], 'end': [400.02368656352115, 546.9841950761305]}}
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-80-COMPOUND\ui.py", line 102, in <module>
+    assert all(d["closure_error_mm2"]==d["coverage_error_mm2"]==0 for d in report["regions"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

@@ -1,0 +1,37 @@
+[
+  {
+    "seed": 43,
+    "pass": false,
+    "error": "NameError",
+    "detail": "name 'style' is not defined",
+    "trace": "^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\stone_limit_worker.py\", line 127, in partition\n    return reference_partition(domain, n, seed, profile, deadline, original_partition)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\reference_partition.py\", line 73, in partition\n    pts, adj, target = field.layout(w, h, n, profile, np.random.default_rng(seed))\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\development\\records\\AB-VISUAL-RESTORE\\field_generator.py\", line 118, in layout\n    target=distribution(cells(c,power,size),style,rng)\n                        ^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\reference_partition.py\", line 29, in rectangle_cells\n    if style == \"B\" and scale_plan is not None and unit > 4 * 140:\n       ^^^^^\nNameError: name 'style' is not defined. Did you mean: 'type'?\n"
+  },
+  {
+    "seed": 44,
+    "pass": false,
+    "error": "NameError",
+    "detail": "name 'style' is not defined",
+    "trace": "^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\stone_limit_worker.py\", line 127, in partition\n    return reference_partition(domain, n, seed, profile, deadline, original_partition)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\reference_partition.py\", line 73, in partition\n    pts, adj, target = field.layout(w, h, n, profile, np.random.default_rng(seed))\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\development\\records\\AB-VISUAL-RESTORE\\field_generator.py\", line 118, in layout\n    target=distribution(cells(c,power,size),style,rng)\n                        ^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\reference_partition.py\", line 29, in rectangle_cells\n    if style == \"B\" and scale_plan is not None and unit > 4 * 140:\n       ^^^^^\nNameError: name 'style' is not defined. Did you mean: 'type'?\n"
+  },
+  {
+    "seed": 42,
+    "pass": false,
+    "error": "NameError",
+    "detail": "name 'style' is not defined",
+    "trace": "in,n,seed,profile,start+38)\n                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\stone_limit_worker.py\", line 127, in partition\n    return reference_partition(domain, n, seed, profile, deadline, original_partition)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\reference_partition.py\", line 73, in partition\n    fitted = field.adjust(pts.copy(), adj, w, h, unit, profile)\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\development\\records\\AB-VISUAL-RESTORE\\field_generator.py\", line 118, in layout\n    target=distribution(cells(c,power,size),style,rng)\n                        ^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\reference_partition.py\", line 29, in rectangle_cells\n    return result\n       ^^^^^\nNameError: name 'style' is not defined. Did you mean: 'type'?\n"
+  },
+  {
+    "seed": 45,
+    "pass": false,
+    "error": "NameError",
+    "detail": "name 'style' is not defined",
+    "trace": "in,n,seed,profile,start+38)\n                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\stone_limit_worker.py\", line 127, in partition\n    return reference_partition(domain, n, seed, profile, deadline, original_partition)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\reference_partition.py\", line 73, in partition\n    fitted = field.adjust(pts.copy(), adj, w, h, unit, profile)\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\development\\records\\AB-VISUAL-RESTORE\\field_generator.py\", line 118, in layout\n    target=distribution(cells(c,power,size),style,rng)\n                        ^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\reference_partition.py\", line 29, in rectangle_cells\n    return result\n       ^^^^^\nNameError: name 'style' is not defined. Did you mean: 'type'?\n"
+  },
+  {
+    "seed": 41,
+    "pass": false,
+    "error": "NameError",
+    "detail": "name 'style' is not defined",
+    "trace": "in,n,seed,profile,start+38)\n                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\stone_limit_worker.py\", line 127, in partition\n    return reference_partition(domain, n, seed, profile, deadline, original_partition)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\reference_partition.py\", line 73, in partition\n    fitted = field.adjust(pts.copy(), adj, w, h, unit, profile)\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\development\\records\\AB-VISUAL-RESTORE\\field_generator.py\", line 118, in layout\n    target=distribution(cells(c,power,size),style,rng)\n                        ^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\reference_partition.py\", line 29, in rectangle_cells\n    return result\n       ^^^^^\nNameError: name 'style' is not defined. Did you mean: 'type'?\n"
+  }
+]

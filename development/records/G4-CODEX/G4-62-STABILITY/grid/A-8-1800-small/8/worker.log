@@ -1,0 +1,10 @@
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 20, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 3, 'center': [188667.78330262785, -1103.751738902116], 'edges': [5, 5], 'width': 168.99803094397853, 'aspect': 4.236412376316385, 'stock': True}, {'id': 6, 'center': [187376.4782810546, 4023.1148702705914], 'edges': [6, 6], 'width': 467.45148787416423, 'aspect': 2.652407507611394, 'stock': True}] True
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 20, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 3, 'center': [188664.44877496714, -1085.7291746851606], 'edges': [5, 5], 'width': 205.04617529101878, 'aspect': 3.4368779155694456, 'stock': True}] True
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 260, in <module>
+    raise ValueError("Invalid face")
+^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 146, in generate
+    phase(folder, "按板形与荒料约束重排共享节点")
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Geometry failed

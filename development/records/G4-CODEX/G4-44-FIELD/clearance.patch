@@ -1,0 +1,149 @@
+diff --git a/application/nss_app/services/planar.py b/application/nss_app/services/planar.py
+index b204d6b..ae93908 100644
+--- a/application/nss_app/services/planar.py
++++ b/application/nss_app/services/planar.py
+@@ -147,6 +147,11 @@ def generate(raw, settings, output, seed, progress, cancelled=lambda: False, *,
+         # asks for it, so an old project cannot silently fall back to a
+         # layout that is no longer the accepted one.
+         request["layout"] = "reference"
++        if len(region["paths"]) == 2:
++            from arc_sites import boundary_capacity
++            minimum = boundary_capacity(region["paths"], 0)
++            if minimum:
++                request["boundary_min_count"] = minimum
+         if "custom_sha" in request:
+             digest = request["custom_sha"]
+             if digest not in (images or {}):
+diff --git a/research/g2_chatgpt/arc_sites.py b/research/g2_chatgpt/arc_sites.py
+index 94c06a7..994bb2c 100644
+--- a/research/g2_chatgpt/arc_sites.py
++++ b/research/g2_chatgpt/arc_sites.py
+@@ -11,11 +11,30 @@ def curved_runs(domain):
+         return
+     unit = delta/length[:, None]
+     corners = np.flatnonzero((unit*np.roll(unit, 1, axis=0)).sum(axis=1) < .85)
++    if not len(corners) and len(xy) >= 16:
++        yield LineString(domain.exterior.coords)
++        return
+     for a, b in zip(corners, np.r_[corners[1:], corners[:1]+len(xy)]):
+         if b-a >= 4 and np.ptp(unit[np.arange(a,b)%len(xy)], axis=0).max() > 1e-6:
+             yield LineString(xy[np.arange(a,b+1)%len(xy)])
+ 
+ 
++def boundary_capacity(paths, count):
++    """Reserve sites when the stock-based layout cannot cover a curved rim."""
++    from shapely.geometry import Polygon
++    outer = max((Polygon(path) for path in paths), key=lambda p: p.area)
++    runs = list(curved_runs(outer))
++    if not runs:
++        return count
++    if len(paths)==2 and len(runs)==1 and runs[0].is_ring:
++        hole = min((Polygon(path) for path in paths), key=lambda p: p.area)
++        if hole.area >= .3*outer.area:
++            # One site per four frozen corner windows plus the deep interior.
++            deep = outer.buffer(-850).difference(hole).area
++            return max(count, int(np.ceil(outer.length/560) + np.ceil(deep/650**2)))
++    return count
++
++
+ def scaffold(domain, n, seed):
+     from regions import power_cells, extract
+     from shapely import contains_xy, points, distance
+@@ -28,7 +47,9 @@ def scaffold(domain, n, seed):
+     unit = np.sqrt(domain.area/n)
+     rng = np.random.default_rng(seed)
+     sites = []
+-    if holes:
++    annulus = (len(holes)==1 and len(runs)==1 and runs[0].is_ring
++               and abs(LineString(holes[0]).length) > .5*domain.exterior.length)
++    if holes and not annulus:
+         from shapely.geometry import Polygon
+         hole = Polygon(holes[0])
+         if len(holes[0].coords) < 9 or hole.distance(domain.exterior) >= .65*unit:
+@@ -47,7 +68,7 @@ def scaffold(domain, n, seed):
+     for run in runs:
+         # Four 140 mm corner clusters leave room for interior shoulders.
+         count = int(np.ceil(run.length/(4*140)))
+-        if count + len(sites) >= n:
++        if count + len(sites) >= n and not annulus:
+             return None
+         for i in range(count):
+             t = run.length*(i+.5)/count
+@@ -56,8 +77,27 @@ def scaffold(domain, n, seed):
+             inward = np.array([-v[1],v[0]]) / np.linalg.norm(v)
+             if not domain.contains(Point(p+inward)):
+                 inward *= -1
+-            sites.append(p + inward*unit*rng.uniform(.35,.43))
+-    if len(sites) >= n or not contains_xy(domain, *np.asarray(sites).T).all():
++            offset = unit*rng.uniform(.35,.43)
++            if annulus:
++                offset = min(.55*unit, .42*Point(p).distance(holes[0]))
++            sites.append(p + inward*offset)
++    if annulus and len(sites) < n:
++        # Place a second staggered row only in deep parts of the strip.
++        # Spreading infill over the entire annulus creates thin outer plates.
++        rim = domain.exterior
++        probes = [rim.interpolate(t/256, normalized=True) for t in range(256)]
++        inner = np.asarray([holes[0].interpolate(holes[0].project(q)).coords[0] for q in probes])
++        outer = np.asarray([q.coords[0] for q in probes])
++        depth = np.linalg.norm(outer-inner,axis=1)
++        pool = inner + (outer-inner)*.24
++        score = np.minimum(depth-700.,unit*1.2)
++        while len(sites) < n:
++            j = int(score.argmax())
++            if score[j] <= 0:
++                return None
++            sites.append(pool[j])
++            score = np.minimum(score,np.linalg.norm(pool-pool[j],axis=1))
++    if len(sites) > n or not contains_xy(domain, *np.asarray(sites).T).all():
+         return None
+     fixed = len(sites)
+     pool = rng.uniform(domain.bounds[:2],domain.bounds[2:],(max(n*64,512),2))
+diff --git a/research/g2_chatgpt/planar_worker.py b/research/g2_chatgpt/planar_worker.py
+index 9c30a9f..673666e 100644
+--- a/research/g2_chatgpt/planar_worker.py
++++ b/research/g2_chatgpt/planar_worker.py
+@@ -44,6 +44,9 @@ def generate(folder):
+         # interlocking of the accepted sample at every stock size.
+         scale = plan_scale(style, request["reference"], area, (length, width))
+         apply_design(scale, options, area)
++        if request.get("boundary_min_count", 0) > scale["piece_count"]:
++            scale["stock_based_count"] = scale["piece_count"]
++            scale["piece_count"] = request["boundary_min_count"]
+         if "fidelity" in options:
+             scale["fidelity"] = options["fidelity"]
+         if "custom_sha" in options:
+diff --git a/research/g2_chatgpt/reference_partition.py b/research/g2_chatgpt/reference_partition.py
+index 0574bad..0e9e336 100644
+--- a/research/g2_chatgpt/reference_partition.py
++++ b/research/g2_chatgpt/reference_partition.py
+@@ -344,6 +344,29 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
+     if style and n >= 2*peak:
+         settings["peak"] = largest
+     result = solve(*args, **settings)
++    if scale_plan and scale_plan.get("stock_based_count") and domain.interiors:
++        # Keep the staggered row inside its original radial corridor.
++        result = pts + .2*(result-pts)
++        # Preserve interior triple-point clearance after limiting radial motion.
++        fixed = {k for e, owners in adj.items() if len(owners)==1 for k in e}
++        nodes = sorted({k for e, owners in adj.items() if len(owners)==2 for k in e})
++        from scipy.spatial import cKDTree
++        gap = (clearance + .012)*unit
++        for _ in range(12):
++            pairs = sorted(cKDTree(result[nodes]).query_pairs(gap))
++            if not pairs:
++                break
++            for a,b in pairs:
++                i,j = nodes[a],nodes[b]
++                movable = int(i not in fixed) + int(j not in fixed)
++                delta = result[i]-result[j]
++                distance = np.linalg.norm(delta)
++                if movable and 0 < distance < gap:
++                    step = delta*((gap-distance)/(distance*movable))
++                    if i not in fixed:
++                        result[i] += step
++                    if j not in fixed:
++                        result[j] -= step
+     paths = rings(adj, n)
+     if any(not Polygon(result[path]).is_valid for path in paths):
+         result = solve(*args, protect=True, **settings)

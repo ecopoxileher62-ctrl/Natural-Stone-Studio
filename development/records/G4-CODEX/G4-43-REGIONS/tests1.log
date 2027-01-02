@@ -1,0 +1,25 @@
+..................F..........................s......               [100%]
+================================== FAILURES ===================================
+_________ ExportButtonTests.test_button_stays_enabled_with_deviations _________
+
+self = <application.test_export_unlock.ExportButtonTests testMethod=test_button_stays_enabled_with_deviations>
+
+    def test_button_stays_enabled_with_deviations(self):
+        try:
+            from nss_app.ui.workbench import Workbench
+        except ImportError as exc:  # pragma: no cover
+            raise unittest.SkipTest(f"PySide6 unavailable: {exc}") from exc
+        window = Workbench()
+        try:
+            plan = layouts("test1")
+            window.assets = {"v1": json.dumps(plan).encode()}
+            window.loading = False
+            window.history.addItem("版本 1", "v1")
+            window.history.setCurrentIndex(window.history.count() - 1)
+>           self.assertTrue(window.export.isEnabled(), "the export button must not be locked")
+E           AssertionError: False is not true : the export button must not be locked
+
+tests\application\test_export_unlock.py:89: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/application/test_export_unlock.py::ExportButtonTests::test_button_stays_enabled_with_deviations
+1 failed, 50 passed, 1 skipped, 6 subtests passed in 12.19s

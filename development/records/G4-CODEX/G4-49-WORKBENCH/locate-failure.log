@@ -1,0 +1,40 @@
+.F.........................                                        [100%]
+================================== FAILURES ===================================
+_________________ Regions.test_independent_settings_and_reset _________________
+
+self = <application.test_region_manager.Regions testMethod=test_independent_settings_and_reset>
+
+    def test_independent_settings_and_reset(self):
+        w = self.w
+        d = RegionManager(w)
+        self.assertEqual(d.selected(), (1, 2))
+        d.select(())
+        self.assertFalse(d.run.isEnabled())
+        d.select((2,))
+        d.apply.click()
+        old = w.settings()["2"]["size"][:]
+        w.sizes[0].setValue(1900)
+        w.edit()
+        self.assertEqual(w.settings()["2"]["size"], old)
+        d.reset.click()
+        self.assertNotIn("2", w.settings())
+>       d.locate(1, 0)
+
+tests\application\test_region_manager.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <nss_app.ui.workbench.RegionManager(0x21ea4073890) at 0x0000021EA0C17540>
+index = 1, column = 0
+
+    def locate(self, index, column):
+        self.accept()
+        self.w.pick_region(index+1)
+        for view in (self.w.canvas, self.w.other):
+>           if index < len(view.regions):
+                           ^^^^^^^^^^^^
+E           AttributeError: 'Canvas' object has no attribute 'regions'
+
+application\nss_app\ui\workbench.py:966: AttributeError
+=========================== short test summary info ===========================
+FAILED tests/application/test_region_manager.py::Regions::test_independent_settings_and_reset
+1 failed, 26 passed, 6 subtests passed in 3.88s

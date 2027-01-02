@@ -1,0 +1,96 @@
+diff --git a/research/g2_chatgpt/reference_partition.py b/research/g2_chatgpt/reference_partition.py
+index aa24582..5667e36 100644
+--- a/research/g2_chatgpt/reference_partition.py
++++ b/research/g2_chatgpt/reference_partition.py
+@@ -89,6 +89,32 @@ def partition(domain, n, seed, profile, deadline, live):
+     adjusted[fixed] = pts[fixed]
+     return preserve_rings(pts, adjusted, adj, n), adj, target, unit, 'g0-'+route
+ 
++def arc_corner_cost(points, path, internal, unit, bow_ratio):
++    """Estimate side pressure by probing a registered bow on long shared chords."""
++    from ring_edges import count
++    from natural_stone_studio.core.semantic_geometry import semantic_edge_count
++
++    xy = points[path]
++    if not Polygon(xy).is_valid:
++        return None
++    t = np.linspace(0., 1., 17)[1:-1]
++    curve = np.sin(np.pi * t)[:, None]
++    pressure = 0
++    for i, (a, b) in enumerate(zip(path, path[1:] + path[:1])):
++        chord = points[b] - points[a]
++        if frozenset((a, b)) not in internal or np.linalg.norm(chord) < .70 * unit:
++            continue
++        normal = np.array([-chord[1], chord[0]])
++        for sign in (-1., 1.):
++            arc = points[a] + t[:, None] * chord + sign * bow_ratio * curve * normal
++            face = Polygon(np.vstack((xy[:i+1], arc, xy[i+1:])))
++            if not face.is_valid:
++                pressure += 1
++            else:
++                pressure += max(0, max(count(face), semantic_edge_count(face)) - 8)
++    return pressure
++
++
+ def balance_degrees(pts, adj, unit, n, style=None):
+     """T1 exchanges on the shared graph, before any curve is sampled.
+ 
+@@ -113,6 +139,9 @@ def balance_degrees(pts, adj, unit, n, style=None):
+     # Two tight turns cost more on a long seam. Reserve another side
+     # on B stones that already meet the ordinary seven-side preference.
+     reserve = style == "B" and unit > 4*140 and not _os.environ.get("NSS_LAYOUT_PREFERRED_SIDES")
++    if reserve:
++        from shared_seam_runtime import thresholds
++        bow_ratio = thresholds(style)["bow_ratio_p50"]
+     while True:
+         degree = Counter(i for pair in adj.values() for i in pair)
+         incident = defaultdict(list)
+@@ -122,7 +151,7 @@ def balance_degrees(pts, adj, unit, n, style=None):
+         exposed = set()
+         if reserve:
+             for (a, b), owners in adj.items():
+-                if len(owners) == 2 and np.linalg.norm(pts[b]-pts[a]) >= .85 * unit:
++                if len(owners) == 2 and np.linalg.norm(pts[b]-pts[a]) >= .70 * unit:
+                     exposed.update(owners)
+         choices = []
+         for (a, b), pair in adj.items():
+@@ -144,12 +173,13 @@ def balance_degrees(pts, adj, unit, n, style=None):
+             if gain:
+                 choices.append((0, -gain, length, a, b, new))
+             elif reserve and max(degree[i] for i in new) <= 5 and 0 < length <= .80 * unit:
+-                relief = sum(degree[i] == 7 and i in exposed for i in pair)
+-                if relief:
++                relief = sum(degree[i] >= 6 and i in exposed for i in pair)
++                if relief and sum(degree[i] for i in pair) > 2 + sum(degree[i] for i in new):
+                     choices.append((1, -relief, length, a, b, new))
+         if not choices:
+             return pts, adj
+         original_paths = None
++        original_pressure = {}
+         for reserve_only, _, length, a, b, new in sorted(choices):
+             if any(set(new) == set(pair) for pair in adj.values()):
+                 continue
+@@ -180,12 +210,23 @@ def balance_degrees(pts, adj, unit, n, style=None):
+             if reserve_only:
+                 if original_paths is None:
+                     original_paths = rings(adj, n)
++                    original_internal = {frozenset(e) for e, owners in adj.items() if len(owners) == 2}
+                 # Preserve the size ordering objective's starting areas.
+                 # These are proposal bounds, not final geometry tolerances.
+                 original = [Polygon(pts[original_paths[i]]) for i in (left, right, *new)]
+                 if any(not old.is_valid or abs(after.area-old.area) > .22 * old.area
+                        for old, after in zip(original, group, strict=True)):
+                     continue
++                affected = (left, right, *new)
++                trial_internal = {frozenset(e) for e, owners in trial.items() if len(owners) == 2}
++                for owner in affected:
++                    if owner not in original_pressure:
++                        original_pressure[owner] = arc_corner_cost(
++                            pts, original_paths[owner], original_internal, unit, bow_ratio)
++                proposed_pressure = sum(arc_corner_cost(
++                    proposed, paths[owner], trial_internal, unit, bow_ratio) for owner in affected)
++                if proposed_pressure >= sum(original_pressure[owner] for owner in affected):
++                    continue
+             pts, adj = proposed, trial
+             break
+         else:

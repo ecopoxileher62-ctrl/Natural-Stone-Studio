@@ -1,0 +1,9 @@
+[
+  {
+    "seed": 43,
+    "pass": false,
+    "error": "NameError",
+    "detail": "name 'style' is not defined",
+    "trace": "\"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\development\\records\\G0-LIVE-REGION\\curve_trial.py\", line 180, in generate\n    pts,adj,areas,unit,route=partition(domain,n,seed,profile,start+38)\n                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\stone_limit_worker.py\", line 135, in partition\n    layout = reference_partition(domain, n, seed, profile, deadline, original_partition,\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\reference_partition.py\", line 106, in partition\n    revised = relieve_arc_conflicts(*trial, unit, baseline_trace, trial_trace)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\reference_arc_layout.py\", line 116, in relieve_arc_conflicts\n    rules = thresholds(\"B\")\n                       ^^^^^\nNameError: name 'style' is not defined. Did you mean: 'type'?\n"
+  }
+]

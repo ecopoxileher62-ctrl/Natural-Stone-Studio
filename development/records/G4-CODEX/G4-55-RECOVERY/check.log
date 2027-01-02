@@ -1,0 +1,10 @@
+legacy {'faces': 16, 'seams': 33, 'deviations': 2, 'curved_boundary': False, 'warnings': ['当前版本有 2 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序'], 'regions': [{'region': 1, 'cells': 16, 'seams': 33, 'holes': 0, 'closure_error_mm2': 0.0, 'coverage_error_mm2': 0.0}]}
+bulge {'faces': 22, 'seams': 47, 'deviations': 18, 'curved_boundary': True, 'warnings': ['当前版本有 18 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序'], 'regions': [{'region': 1, 'cells': 22, 'seams': 47, 'holes': 0, 'closure_error_mm2': 0.0, 'coverage_error_mm2': 0.0}]}
+concave {'faces': 22, 'seams': 45, 'deviations': 7, 'curved_boundary': False, 'warnings': ['1 个区域的大、中、小板面积比例未达到验收范围', '当前版本有 7 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序'], 'regions': [{'region': 1, 'cells': 22, 'seams': 45, 'holes': 0, 'closure_error_mm2': 0.0, 'coverage_error_mm2': 0.0}]}
+ellipse in generate
+    by_id = {item["request"]["region"]: item for item in previous}
+            ^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\application\nss_app\services\planar.py", line 302, in compute
+    if stage == "回收评分进程":
+ValueError: 区域 1 未通过检查，已尝试种子 43、44、42、45、41，石材异常 5 块，近四岔 0 处，交叉 0 处。请调整尺寸或边界。
+

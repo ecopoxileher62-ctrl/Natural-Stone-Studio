@@ -1,3 +1,187 @@
+2027-01-02T17:58:17.8615282+08:00 Codex · Codex Desktop Windows · G4-104-MIXED-20270102 · PR #103 #85 #100 codex/g4-visual-1224 · G4-104 块内图层、狭长和带孔初始分区、失败定位及异常恢复。三类图和南京25区续做均回读通过。app-final.log 排除fabrication后135通过1跳过14未选，几何15通过。下一步验证复合通道及无历史项目恢复。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-104-MIXED/README.md)
+
+2027-01-02T17:26:16.5488765+08:00 Codex · Codex Desktop Windows · G4-103-SAFE-20270102 · PR #103 #85 #100 codex/g4-visual-1224 · G4-103 修复导出格式与原图保护、独立中断快照、备份校验及旧式二维轮廓。五区局部重生成、带孔曲线、三种缝和故障恢复共8份DXF回读通过。app.log 排除 fabrication 后126通过、1跳过、14未选。下一步覆盖混合块参照及嵌套曲线，提速和G5暂停。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-103-SAFE/README.md)
+
+2027-01-02T13:49:29.2477852+08:00 Codex · Codex Desktop Windows · G4-102-TRIAL-20270102 · PR #103 #85 #100 codex/g4-visual-1224 · v0.3.11-trial 已发布。独立包普通用户启动、凹弧带孔三种缝、双孔编辑、项目迁移与DXF回读通过，6017项复核通过。匿名完整下载216751883字节哈希一致，见development/records/G4-CODEX/G4-102-TRIAL。三区35处告警保留。下一步收集实机试用反馈。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-102-TRIAL/README.md)
+
+2027-01-02T13:35:14.7142811+08:00 Codex · Codex Desktop Windows · G4-102-TRIAL-20270102 · PR #103 #85 #100 codex/g4-visual-1224 · 基线0d98d47f，工作台和使用说明更新为v0.3.11-trial，版本差异已核对。下一步独立包验测，未发布。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-102-TRIAL/README.md)
+
+2027-01-02T03:40:53.7064901+08:00 Codex · Codex Desktop Windows · G4-101-FLOW-20270102 · PR #103 #85 #100 codex/g4-visual-1224 · 修复重复点、组合调缝及DXF显示。五区128板全部生成，53处分缝偏差。编辑保存及回读通过。app.log 排除 fabrication 后121通过1跳过14未选。记录 development/records/G4-CODEX/G4-101-FLOW。下一步扩展曲线组合实际图验证，提速及G5暂停。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-101-FLOW/README.md)
+
+2027-01-01T21:29:04.1667504+08:00 Codex · Codex Desktop Windows · G4-100-CHECK-20270101 · PR #103 #95 codex/g4-visual-1224 · G4-100 复用队列预测几何并避免整板重复哈希。C 29.59→29.12/28.81 秒，E 104.24→104.53 秒，E2 加量对照 105.92 秒，布局一致，8 次回读通过。专项14、回归119通过，未达10秒。下一步分解 C 校核外耗时。详见 development/records/G4-CODEX/G4-100-CHECK。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-100-CHECK/README.md)
+
+2027-01-01T21:16:09.6540244+08:00 Codex · Codex Desktop Windows · G4-99-MEASURE-20270101 · PR #103 #95 codex/g4-visual-1224 · G4-99 相邻整板复用实验以 measure.patch 保存，默认路径未变。C 29.59→32.48/28.75 秒，E 104.24→104.30 秒，布局一致、DXF 双回读通过，专项14和回归119通过，未证实稳定提速。下一步按 Cref/1/phases.log 拆分共享缝校核候选等待及整板计算。见 development/records/G4-CODEX/G4-99-MEASURE。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-99-MEASURE/README.md)
+
+2027-01-01T20:59:50.9388411+08:00 Codex · Codex Desktop Windows · G4-98-RINGS-20270101 · PR #103 #95 codex/g4-visual-1224 · 整板转角复用。120㎡ C 用时29.22及29.33秒，74㎡ E 104.60秒。三次布局逐项相同、6次DXF通过。119项通过1项跳过14项加工排除，另13项独立测试通过。小样本耗时未达到10秒。下一步定位两轮共享缝候选测量的重复开销。未发包。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-98-RINGS/README.md)
+
+2027-01-01T14:07:18.5631405+08:00 Codex · Codex Desktop Windows · G4-97-PRIORITY-20270101 · PR #103 #95 codex/g4-visual-1224 · 主任务优先实验，C均值32.54秒，E107.40秒，未证实提速，保留原默认。六次布局一致，12次DXF通过，独立12项、应用等119项通过，1项跳过，14项加工排除。下一步定位整板校核成本。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-97-PRIORITY/README.md)
+
+2027-01-01T13:51:28.8340662+08:00 Codex · Codex Desktop Windows · G4-96-NEIGHBOR-20270101 · PR #103 #95 codex/g4-visual-1224 · 预测相邻板变更并复用区域进程池。C平均31.46秒，E平均108秒，4次布局一致，8次DXF通过，119+11测试通过。下一步定位主任务和后备任务争用。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-96-NEIGHBOR/README.md)
+
+2027-01-01T12:08:04.1923537+08:00 Codex · Codex Desktop Windows · G4-95-QUEUE-20270101 · PR #103 #95 codex/g4-visual-1224 · 保留已验证候选前缀，失效后继续遍历未测尾部。C 34.50/30.09秒，E 104.76秒，布局一致，6次DXF通过。119+9测试通过。下一步定位相邻板版本失效。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-95-QUEUE/README.md)
+
+2027-01-01T12:02:23.3894397+08:00 Codex · Codex Desktop Windows · G4-95-QUEUE-20270101 · PR #103 #95 codex/g4-visual-1224 · 恢复中断检查点。首阶段未消耗随机数时复用有效预测，队首失效就地复核，保留候选及质量门。C 36.89/35.31 秒，E 116.45 秒，compare.py C C2 E 对照 G4-94 全布局一致，双缝宽 DXF 回读通过，8 项测试通过。下一步处理重复整板校核。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-95-QUEUE/README.md)
+
+2027-01-01T07:39:56.1493681+08:00 Codex · Codex Desktop Windows · G4-94-SEARCH-20270101 · PR #103 #95 #100 codex/g4-visual-1224 · 交点停滞改为完整有效候选进展，E 157.86→113.45秒，C 34.38→35.17秒未提速。布局同基线，四次DXF回读通过。下一步针对C并行候选失效重放。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-94-SEARCH/README.md)
+
+2027-01-01T03:57:02.8341771+08:00 Codex · Codex Desktop Windows · G4-93-REUSE-20270101 · PR #103 #95 #100 codex/g4-visual-1224 · 仅整板复用 E 201.93秒，未达提速目标，两项实验均关闭，结果一致。下一步追踪移动中间态与终检改善计时。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-93-REUSE/README.md)
+
+2027-01-01T03:53:55.9754194+08:00 Codex · Codex Desktop Windows · G4-93-REUSE-20270101 · PR #103 #95 #100 codex/g4-visual-1224 · 整板围合复用，交点缓存实验整图未提速，默认关闭。双孔两种留缝回读通过，下一步核验默认 E 耗时。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-93-REUSE/README.md)
+
+2026-12-31T23:49:19.6771790+08:00 Codex · Codex Desktop Windows · G4-92-JOINT-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · 修复复杂圆弧接点受困，主按钮仅改缝宽保留排板。E 最终157.86秒，布局一致，双缝宽回读通过。未发布，下一步扩展带孔图实测。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-92-JOINT/README.md)
+
+2026-12-31T21:48:10.6801817+08:00 Codex · Codex Desktop Windows · G4-91-TRIAL-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · v0.3.10-trial 已公开发布，匿名下载哈希核对成功。构建标签 1ad8b5c。已测普通用户、双目录、连续编辑与中断续做。下一步接收用户实机反馈。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-91-TRIAL/README.md)
+
+2026-12-31T21:45:41.0341219+08:00 Codex · Codex Desktop Windows · G4-91-TRIAL-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · 基线 fe2a78d。首包启动复核出现 pyc 改写，构建校验、排板与编辑子进程统一 -B。新包 6016 文件校验通过，ZIP 216738192 字节，SHA-256 c17cb48266e17b864990f1cc18406b181750fa4d332dfd498610d0a2476d1aa9。待完成桌面复测及发行。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-91-TRIAL/README.md)
+
+2026-12-31T21:35:45.3667757+08:00 Codex · Codex Desktop Windows · G4-90-GROUPS-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · 修正取消时完成数量表述，排除自动轮换备份及本机最近路径缓存，保留全部实测项目、失败输入和输出。 复核 71db810 远端可取，下一步独立构建验测。Codex 单写。
+
+2026-12-31T21:35:09.6698660+08:00 Codex · Codex Desktop Windows · G4-90-GROUPS-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · 区域勾选组、取消后即时迁移修复，南京 25 区连续编辑与独立 DXF 回读通过。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-90-GROUPS/README.md)。
+
+2026-12-31T20:37:20.9899220+08:00 Codex · Codex Desktop Windows · G4-89-RESUME-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · 多区域中断后按版本续做，五区锁板、批量调缝、恢复及 DXF 回读通过。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-89-RESUME/README.md)。
+
+2026-12-31T18:36:45.1581261+08:00 Codex · Codex Desktop Windows · G4-88-BATCH-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · P1 五区混合图面积及几何通过，批量改动隔离与失败重试修复。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-88-BATCH/README.md)。
+
+2026-12-31T18:25:38.4950864+08:00 Codex · Codex Desktop Windows · G4-87-AREA-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · P1 荒料约束下的面积分配，15/15 几何、面积与 DXF 通过，BCDE 和 A 标准几何保持。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-87-AREA/README.md)。
+
+2026-12-31T17:08:33.0666973+08:00 Codex · Codex Desktop Windows · G4-86-MATRIX-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · P1 复杂轮廓跨尺度联调，15/15 几何及 DXF 通过，13/15 面积达标，局部重生成保留其他区。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-86-MATRIX/README.md)。
+
+2026-12-31T16:41:48.2380697+08:00 Codex · Codex Desktop Windows · G4-85-CONTACT-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · P1 固定 CAD 跨段转角，双孔 B 小档面积达标，E 标准仍未达标，两个 DXF 回读围合覆盖误差为零。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-85-CONTACT/README.md)。
+
+2026-12-31T14:26:46.6415940+08:00 Codex · Codex Desktop Windows · G4-84-REGIONS-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · P1 复杂单区复核、区域预检、失败定位及单区重试。15 组小样均有 DXF，13 组面积达标，双孔 B 小及 E 标准仍需处理。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-84-REGIONS/README.md)。
+
+2026-12-31T11:45:58.7615569+08:00 Codex · Codex Desktop Windows · G4-83-TRIAL-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · v0.3.9-trial 已发布，标签 c828c6b，匿名下载 SHA-256 一致。待普通用户实机反馈。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-83-TRIAL/README.md)。
+
+2026-12-31T11:18:15.4801061+08:00 Codex · Codex Desktop Windows · G4-83-TRIAL-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · v0.3.9-trial 构建及非管理员迁移验证通过，修正方案计数。待发布核验。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-83-TRIAL/README.md)。
+
+2026-12-31T10:58:19.8960547+08:00 Codex · Codex Desktop Windows · G4-82-RECOVER-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · 跨区独立编辑整批提交、逐区指定历史来源、异常编辑恢复及备份。应用 92 通过，新生成及局部重排和恢复、组合 DXF 回读通过。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-82-RECOVER/README.md)。
+
+2026-12-31T10:29:22.8832602+08:00 Codex · Codex Desktop Windows · G4-81-HISTORY-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · 多步退回、重做、回到编辑前，连续拆分重合，选区内指定合并及历史恢复。应用 91 通过，五组 DXF 围合及覆盖误差为零。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-81-HISTORY/README.md)。
+
+2026-12-31T05:11:06.1619982+08:00 Codex · Codex Desktop Windows · G4-80-COMPOUND-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · 沿采样轮廓连续收口、跨分段变宽缝拆分、重合上次拆分及选组。应用 90 通过，三组 DXF 回读通过，双孔洞仍有 36 条既有偏差。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-80-COMPOUND/README.md)。
+
+2026-12-31T02:59:15.2359898+08:00 Codex · Codex Desktop Windows · G4-79-RIM-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · 沿曲线收口、变宽组合缝分段保宽、连续拆分继承宽度。应用 88 通过，三组 DXF 围合和覆盖误差为零。拆后重合仍可能被拒绝。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-79-RIM/README.md)。
+
+2026-12-31T02:40:35.5414106+08:00 Codex · Codex Desktop Windows · G4-78-SHAPE-20261231 · PR #103 #85 #100 codex/g4-visual-1224 · 多选编辑新增轮廓控制点、直边收口、多缝联动、相邻板组合合并、多步拆分及回退。86 通过，五组 DXF 围合和覆盖误差均为零。不等宽缝合并仍有限制。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-78-SHAPE/README.md)。
+
+2026-12-30T22:22:58.5739464+08:00 Codex · Codex Desktop Windows · G4-77-EDIT-20261230 · PR #103 #85 #100 codex/g4-visual-1224 · P1 选板拖动共享节点、指定拆分切口和弓高、同区批量移动内部节点。预览确认/取消、未选与锁板保护、撤销重做、重开、DXF回读通过。下次先用复杂孔洞复核自定义拆分与批量变形，后续按实机反馈处理。v0.3.8未改包。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-77-EDIT/README.md)。
+
+2026-12-30T22:00:25.7838027+08:00 Codex · Codex Desktop Windows · G4-76-BE-20261230 · PR #103 #85 #100 codex/g4-visual-1224 · [v0.3.8-trial](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/releases/download/v0.3.8-trial/Natural-Stone-Studio-v0.3.8-trial-win64.zip) 源提交4b70d2ea2fea2d09a1ceba4411bdb18b428946ad，233602380字节，SHA-256 7308cd7a9377121758618d35cf551025a1dbea5f36a871345c71046307053c1b。匿名下载一致。原图B44/45、E44几何及面积过门，DXF回读通过，仍有分缝偏差。下一步对接实机反馈，继续自由节点和自定义拆分线，不做评分。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-76-BE/README.md)。
+
+2026-12-30T21:58:03.5796613+08:00 Codex · Codex Desktop Windows · G4-76-BE-20261230 · PR #103 #85 #100 codex/g4-visual-1224 · 修复 B/E 板形、抑制连续反弯、选板重排预览。启动校验8580文件通过。最终三份实测和下载核对另记。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-76-BE/README.md)。
+
+2026-12-30T12:02:25.2497858+08:00 Codex · Codex Desktop Windows · G4-75-TRIAL-20261230 · PR #103 #83 #85 #100 codex/g4-visual-1224 · [v0.3.7-trial](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/releases/download/v0.3.7-trial/Natural-Stone-Studio-v0.3.7-trial-win64.zip) 已发布，源提交 d9a92028e3ed58ea6e29aea98a1c9d3b15838ba2，233593952 字节，SHA-256 3cc48f5aeb2aba4fac36b902ad623c2cbc31f53b0ffc3e09821b0494a3534ca1，匿名下载一致。下一步在第二台 Windows 电脑复验迁移并跟进试用反馈。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-75-TRIAL/README.md)。
+
+2026-12-30T12:00:49.2006266+08:00 Codex · Codex Desktop Windows · G4-75-TRIAL-20261230 · PR #103 #83 #85 #100 codex/g4-visual-1224 · v0.3.7-trial 迁移校验修复，双目录三区四版恢复、启动和导出通过。待上传最终 ZIP 并下载复核。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-75-TRIAL/README.md)。
+
+2026-12-30T11:49:39.3472195+08:00 Codex · Codex Desktop Windows · G4-74-BATCH-20261230 · PR #103 #85 #100 codex/g4-visual-1224 · 区域管理支持从共用或指定区按项复制并更新变化区。Shift 多选、框选追加、反选、锁定及解锁。三区实算51板108缝围合误差0，仍有35处分缝偏差，未施工放行。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-74-BATCH/README.md)。
+
+2026-12-30T11:33:51.3272341+08:00 Codex · Codex Desktop Windows · G4-73-PLANS-20261230 · PR #103 #85 #100 codex/g4-visual-1224 · 整图方案保存切换、双版联动及分区组合、框选区域与批量锁定解锁。双区223板4孔DXF围合误差均0，应用回归75通过。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-73-PLANS/README.md)。
+
+2026-12-30T11:25:04.2807264+08:00 Codex · Codex Desktop Windows · G4-72-BATCH-20261230 · PR #103 #85 #100 codex/g4-visual-1224 · 优先整图功能。区域管理新增批量重排、锁定区筛选、失败保留与重试、整批撤销。下一步按用户大功能优先核对整图方案对比和交付操作。停止评分，P5取消，性能及G5暂停。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-72-BATCH/README.md)。
+
+2026-12-30T11:18:28.8276977+08:00 Codex · Codex Desktop Windows · G4-71-REPACK-20261230 · PR #103 #85 #100 codex/g4-visual-1224 · A 曲线锁板、C 120㎡双锁空白重排已通过固定种子44生成与DXF回读。双孔隔断3–8 mm连续实生111→112→111，每轮邻接变化8对，锁板与其他区域不变。下一步复测更多锁板组合，关注C的218条遗留分缝偏差。停止评分，P5取消，性能及G5暂停。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-71-REPACK/README.md)。
+
+2026-12-29T22:49:38.5105124+08:00 Codex · Codex Desktop Windows · G4-70-BLANK-20261229 · PR #103 #85 #100 codex/g4-visual-1224 · 右键保留锁定板从空白重排。双孔隔断不等宽缝连续两次、撤销重开、DXF 与跨区对照通过。两次邻接对相同，另以111/112块不同旧网格回放证明无旧分区约束。下一步处理锁定曲边接点和 C 双锁板形失败。停止评分，P5取消，性能与G5暂停。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-70-BLANK/README.md)。
+
+2026-12-29T18:54:19.8359218+08:00 Codex · Codex Desktop Windows · G4-69-PARTITION-20261229 · PR #103 #85 #100 codex/g4-visual-1224 · 新增锁定后重新分区，保留仅换弧线。双区 C 锁两块，142 块未锁板全部改形，另区不变。带孔 A 不等宽缝自由编辑、拆合与分区通过撤销重做、重开和 DXF 回读。保留多数邻接关系。下一步验证多孔、锁定隔断与连续重排。评分停止，P5取消，性能、G5暂停。 Codex 单写，检查点为本条所在提交。 [证据](development/records/G4-CODEX/G4-69-PARTITION/README.md)。
+
+2026-12-29T18:16:16.6113642+08:00 Codex · Codex Desktop Windows · G4-68-LOCK-20261229 · PR #103 #85 #100 codex/g4-visual-1224 · 右键锁定后重生成本区未锁板弧线、点击处轮廓偏移、拆分与邻板合并。双区撤销重做、保存重开、DXF回读通过。保留节点，非全区重新分块。下一步用含孔洞及不等宽缝样板复测。停止评分，P5取消，性能和G5暂停。 Codex 单写，检查点见本条所在提交。 [证据](development/records/G4-CODEX/G4-68-LOCK/README.md)。
+
+2026-12-29T17:09:09.4076295+08:00 Codex · Codex Desktop Windows · G4-67-EDIT-20261229 · PR #103 #85 #100 codex/g4-visual-1224 [v0.3.6-trial](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/releases/download/v0.3.6-trial/Natural-Stone-Studio-v0.3.6-trial-win64.zip) 已发布，源提交 4b54174b6933d3c22a6b8f4f1bfa9a4543120840 ，233573400 字节，SHA-256 4fbb3e7d81b02a2bf58d2acba20d05bc23ecb077fa341b7b7accdcd3c12301e6，匿名下载复核通过。锁定板保护、改形、只调缝、重开与DXF见 [记录](development/records/G4-CODEX/G4-67-EDIT/README.md)。下一步在具备 ODA 的环境实测 DWG，进一步验证带孔洞区域编辑与锁定区局部重排。G5、性能及评分暂停，P5取消。Codex 单写，已同步检查点。
+
+2026-12-29T17:05:48.9410129+08:00 Codex / Codex Desktop Windows / G4-67-EDIT-20261229 · PR #103 #85 #100 codex/g4-visual-1224 · G4-67 单板编辑、锁定、拖动弧线、图库、只调缝、可选 DWG 转换。用户取消 P5，停止评分开发，暂停 G5 与性能。67测试6子项通过，7份设计DXF回读差0，DWG未实机验证。v0.3.6-trial 包已验证，下一步发布并核对远端。 Codex 单写至同步。 [证据](development/records/G4-CODEX/G4-67-EDIT/README.md)。
+
+2026-12-29T10:18:14.5656527+08:00 Codex / Codex Desktop Windows / G4-66-FIELD-20261229 · PR #103 #100 codex/g4-visual-1224 · P1 同种子120㎡五组通过生成与面积，DXF围合差0。A/B/D近等大相邻占比分别24.19%至23.12%、18.29%至18.14%、26.65%至26.45%，新增偏差0，原有155/143/185处未动。C/E几何完全一致。detail.png 为各自面积变化最大板附近同坐标3.6×3m局部。54项测试28子项通过，38002条既有二维叉积警告。D评分无返回已加超时保护，历史原因未复现。下一步结合全图判断穿插幅度并监测评分超时记录。未施工放行，性能与G5暂停。 Codex 单写至同步。 [证据](development/records/G4-CODEX/G4-66-FIELD/README.md)。
+
+2026-12-29T09:56:27.5524256+08:00 Codex / Codex Desktop Windows / G4-65-ROOM-20261229 · PR #103 #100 codex/g4-visual-1224 · P1 120㎡五组均通过生成与面积，DXF围合差0。E新布局近等大24.10%至23.75%，邻板比1.6626至1.7026，余量7.48至6.19毫米，偏差201至187。A/B/D候选偏差184/146/192，未替换。C逐项一致。50测试28子项通过，10883警告。D评分停滞重跑成功但根因未明。下一步核查分区调整后全场共享弧线变化，未施工放行，性能及G5暂停。 Codex 单写至同步。 [证据](development/records/G4-CODEX/G4-65-ROOM/README.md)。
+
+2026-12-29T09:42:03.1831938+08:00 Codex / Codex Desktop Windows / G4-64-FIELD-20261229 · PR #103 #100 codex/g4-visual-1224 · 120㎡五组生成和面积分级通过，DXF围合差0。仅C采用新分区，近等大相邻31.27%降至27.39%，邻板中位比1.3793至1.4963，目标1.5187，余量15.90至13.43毫米，分缝偏差176至172。A/B/D新候选偏差分别179/154/189，E第122号板未通过，四组保留原布局。47测试28子项通过，73警告。下步按真实整板边数余量限制初始目标交换，不逐条修缝，未施工放行，性能及G5暂停。 Codex 单写至同步。 [证据](development/records/G4-CODEX/G4-64-FIELD/README.md)。
+
+2026-12-29T09:29:22.0937552+08:00 Codex / Codex Desktop Windows / G4-63-MIX-20261229 · PR #103 #100 codex/g4-visual-1224 · P1 南京8区30组生成与面积均通过，10组档位块数均严格递减。A1800偏小、C1800偏大改善，余下28组及120㎡五张大图几何与G4-62一致，五份DXF围合差0，未施工放行。A大图新候选偏差155增至187被拒，下一步从初始邻板目标与弧线可行性联合布局改善大图。45项测试及28子项通过，73警告。G5及性能暂停，无发包。 Codex 单写至同步。 [证据](development/records/G4-CODEX/G4-63-MIX/README.md)。
+
+2026-12-29T09:19:00.8825453+08:00 Codex / Codex Desktop Windows / G4-62-STABILITY-20261229 · PR #103 #100 codex/g4-visual-1224 · P1 同种子共享布局恢复。南京第8区 30 组均生成并通过面积分级，corner 阶段重跑 B 1500 偏小档，两直边角部引入共享边，保持31块。120㎡ 1800×1200 种子43 ABCDE均通过生成及面积复核，DXF围合差0，未施工放行。42项测试和28子项通过，73条警告。下一步核对 C 1800 标准和偏大均12块的尺度区分及最大板余量，保留分缝偏差记录。性能和G5暂停，未发包。 Codex 单写至同步。 [证据](development/records/G4-CODEX/G4-62-STABILITY/README.md)。
+
+2026-12-29T04:20:46.6588326+08:00 Codex / Codex Desktop Windows / G4-61-SCALE-20261229 · PR #103 #100 codex/g4-visual-1224 · P1 D/E 相邻面积分布。120㎡ 1800×1200 标准档 A/C/D/E 生成且面积通过，B 失败，另测 B 1200×1200 方料 306 块、余量 2.68 mm、面积通过、93 处偏差。南京第 8 区 2 种荒料 × 3 档尺度 × 5 风格，种子 43 固定，21/30 生成，16/30 面积通过，9 组拦截。下一步按失败报告复核偏小和偏大档的可行块数与面积分档，保留质量门。性能与 G5 暂停，未发包。 Codex 单写至同步。 [证据](development/records/G4-CODEX/G4-61-SCALE/README.md)。
+
+2026-12-28T22:26:21.0771410+08:00 Codex / Codex Desktop Windows / G4-60-SCALE-20261228 · PR #103 #100 codex/g4-visual-1224 · P1 第一轮。南京第8区标准档五风格面积均通过，荒料余量缩小，A/B/C/E 邻板比更接近原图，D 偏离，偏差合计23→26。单区直线中板44.25%仍不足。下一步先核对 D 的小板邻接比例及整板校核前后变化，避免逐缝调参，性能和 G5 暂停，未发包。 Codex 单写至同步。 [证据](development/records/G4-CODEX/G4-60-SCALE/README.md)。
+
+2026-12-28T22:08:07.0908578+08:00 Codex / Codex Desktop Windows / G4-59-RELEASE-20261228 · PR #103 #83 #85 #100 codex/g4-visual-1224 · [v0.3.5-trial 试用包](https://github.com/ecopoxileher62-ctrl/Natural-Stone-Studio/releases/download/v0.3.5-trial/Natural-Stone-Studio-v0.3.5-trial-win64.zip) 已发布，标签 574e7cb55ba718fe2679de4633dd23540c6cbc68。233532372 字节，SHA-256 f757f766ce3ac8568ea11f6fe945eaad7de9b81509fc957d8aba84cf3263c294，匿名下载逐字节哈希一致。双区未选区哈希不变，71 块 164 缝，围合覆盖误差 0 mm²，仍有 24 处偏差、1 区面积分级未通过，仅供试用。下一步先核对 PR 头及用户实机反馈，性能和 G5 继续暂停。 Codex 单写至同步。 [证据](development/records/G4-CODEX/G4-59-TRIAL/README.md)。
+
+2026-12-28T21:58:14.1360598+08:00 Codex / Codex Desktop Windows / G4-58-PREFLIGHT-2 · PR #103 codex/g4-visual-1224 · Windows 11 → Windows Server 2022 独立构建与迁移、局部重生成及 DXF 回读完成。未选区哈希不变。重生成区跨机坐标非逐点一致，最大位移约 0.0001493 mm。24 处分缝偏差和 1 区比例未达标。下一步复核跨平台数值一致性和普通用户桌面安装路径，暂不发布，性能及 G5 暂停。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-58-PREFLIGHT/README.md)。
+
+2026-12-28T21:32:24.6578633+08:00 Codex / Codex Desktop Windows / G4-57-TRIAL-20261228 · PR #103 codex/g4-visual-1224 · 独立包启动自测、混合图纸同层点选排除及项目重开。60 测试及 6 子测试通过，12㎡ DXF 围合覆盖误差为零，7 处分缝偏差保留。下一步在第二台干净 Windows 上验证启动和迁移，不发布，性能及 G5 暂停。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-57-TRIAL/README.md)。
+
+2026-12-28T21:22:38.7482367+08:00 Codex / Codex Desktop Windows / G4-56-TRANSFER-20261228 · PR #103 codex/g4-visual-1224 · 迁移副本与项目引用校验、CAD断口分叉和自交定位、换图隔离和导出待生成提示。三份项目独立进程打开，2份已有布局DXF回读。下一步独立安装环境与跨用户验证，性能与G5暂停。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-56-TRANSFER/README.md)。
+
+2026-12-28T21:06:18.7962762+08:00 Codex / Codex Desktop Windows / G4-55-RECOVERY-20261228 · PR #103 codex/g4-visual-1224 · 保存、另存、最近与恢复及二维图块、连续凸弧布点。五类DXF回读闭合差0，椭圆仍被拦截。下一步跨端项目与通用导入诊断，暂停性能、G5及单轮廓调参。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-55-RECOVERY/README.md)。
+
+2026-12-28T20:34:51.3019655+08:00 Codex / Codex Desktop Windows / G4-54-CONTOURS-20261228 · PR #103 codex/g4-visual-1224 · 优先工具完整性和通用适应性，停止针对单轮廓反复调参。多实体轮廓统一闭环，按图层导入，7类识别、2类完整生成及回读、2类拒绝。下一步通用项目恢复与混合图纸选区。暂停性能、G5。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-54-CONTOURS/README.md)。
+
+2026-12-28T19:44:53.5495071+08:00 Codex / Codex Desktop Windows / G4-53-NB-20261228 · PR #103 codex/g4-visual-1224 · 跨项目方案导入、版本回退及参数范围。宁波故障恢复及三版导出，南京第8区重排其余24区不变，4份DXF围合差0。分缝偏差未清，未施工放行。下步项目另存、异常恢复及跨端重开。暂停性能和G5。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-53-NB/README.md)。
+
+2026-12-28T19:34:39.9234241+08:00 Codex / Codex Desktop Windows / G4-52-BATCH-20261228 · PR #103 codex/g4-visual-1224 · 区域组合方案、批次失败恢复、落盘缝线逐区围合。南京25区联调，20个未选区与勾选未改的1区不变。1069块2384缝闭合差0，1区面积未过、653处偏差。下一步跨项目及版本回退。暂停局部调参、性能和G5。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-52-BATCH/README.md)。
+
+2026-12-28T19:09:50.9753543+08:00 Codex / Codex Desktop Windows / G4-51-SWITCH-20261228 · PR #103 codex/g4-visual-1224 · 项目方案库与多区原图摘要修复。南京25区切换不改布局，第8区五风格25组合生成24，面积通过21，B标准穿插失败。下一步跨区域方案批量生成及导出回读。暂停局部调参、性能和G5。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-51-SWITCH/README.md)。
+
+2026-12-28T18:40:22.5821217+08:00 Codex / Codex Desktop Windows / G4-50-CONTROLS-20261228 · PR #103 codex/g4-visual-1224 · 参数联动与跨项目原图方案。南京25区调缝及还原、DXF回读通过，23区未动。4区偏大失败、自定义三档面积未过，8区组合方案生成16块。下一步跨风格方案稳定性，暂停局部调参、性能和G5。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-50-CONTROLS/README.md)。
+
+2026-12-28T16:09:25.3656466+08:00 Codex / Codex Desktop Windows / G4-49-WORKBENCH-20261228 · PR #103 codex/g4-visual-1224 · G4-49 区域管理、批量生成、补空白、独立设置和版本命名恢复。双区生成重开、取消与南京既有25区重开、DXF回读通过。南京full有654处偏差，1区面积未过。下步南京多区不同接缝方案联调。暂停局部调参、性能和G5。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-49-WORKBENCH/README.md)。
+
+2026-12-28T15:57:52.0671008+08:00 Codex / Codex Desktop Windows / G4-48-NJ-20261228 · PR #103 codex/g4-visual-1224 · 南京全图新算 24/25 区面积通过，第25区小板最大连通组 14→7，重生为6。大板仍不足。未选24区不变，两份DXF围合差0，偏差652/656，未放行施工。下步复核宽段中板跨档空间。性能及G5暂停。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-48-NJ/README.md)。
+
+2026-12-28T11:06:38.0703819+08:00 Codex / Codex Desktop Windows / G4-47-NJ-20261228 · PR #103 codex/g4-visual-1224 · 南京 1800×1200 全图重算，面积 24/25 合格，3 区大板 30.002%。25 区仍偏密，下一步检查窄段 14 对相邻小板的切向跨度。局部重生其余 24 区不变。两份 DXF 1074 面 1 孔围合差 0 mm²。分缝偏差 653/656。施工未放行，性能和 G5 暂停。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-47-NJ/README.md)。
+
+2026-12-28T10:51:42.0017887+08:00 Codex / Codex Desktop Windows / G4-46-NJ-20261228 · PR #103 codex/g4-visual-1224 · 南京原荒料 25 区新算，分级 23/25。3、25 区未过，6 区小板降至 15.4%。局部重生其余 24 区不变。两份 DXF 1076 面 1 孔围合差均 0 mm²。分缝偏差 657/656，未放行施工。下一步复核 25 区环带内外圈错位及 3 区大板空间。性能及 G5 暂停。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-46-NJ/README.md)。
+
+2026-12-28T07:57:18.4191250+08:00 Codex / Codex Desktop Windows / G4-45-NJ-20261228 · PR #103 codex/g4-visual-1224 · 南京全图 1800×1200 原荒料 25 区生成，14 区通过。面积分级 19/25，3、4、6、9、21、25 区未过。25 区局部重生其余 24 区完整数据一致。前后 1108 面、2486 缝、1 孔，围合差 0 mm²，全图 P/M/S 32.38% / 49.74% / 17.88%。仍有 648/650 处分缝偏差，未通过正式施工验收。21 区含失败复核用时 659 秒。下一步先处理 3、6、25 区弧边小板过密。性能和 G5 暂停。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-45-NJ/README.md)。
+
+2026-12-28T07:33:53.1989134+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-44 宁波南京实图与自定义三档。南京14区1800×1200未过，1800×1800补测合图1096面，局部重生24区不变。15组同种子比例通过。仍有分缝偏差，性能及G5暂停。 Codex 单写至同步，下一步核对南京14区原荒料可切性及全图分级偏差。[证据](development/records/G4-CODEX/G4-44-FIELD/README.md)。
+
+2026-12-28T00:16:39.1609180+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-43 画布选区、独立生成与局部重生成、风格保持及自定义线稿。未选区 SHA-256 一致，两份 DXF 各 32 面，仍有 4、3 处分缝偏差。性能及 G5 暂停。 Codex 单写至同步，下一步复核复杂边界局部生成与独立线稿的风格贴合度。[证据](development/records/G4-CODEX/G4-43-REGIONS/README.md)。
+
+2026-12-28T00:08:19.8001678+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-42 暂停提速，补齐并排对比、版本参数恢复、分区方案保存加载，修复单区加载覆盖全图。双区 DXF 31 块 63 缝回读通过。G5 暂停，不发包。 Codex 单写至同步，下一步核对画布选区与参数联动及多区结果定位。[证据](development/records/G4-CODEX/G4-42-VERSIONS/README.md)。
+
+2026-12-28T00:03:05.1802148+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-41 整板复核与候选报告复用，保留窗口 8。C43 整体均值 19.031 秒，未证实整体提速。3461 次整板判断一致，五份 DXF 围合差 0，176 处偏差保持。应用及五专项 71 通过 1 跳过 11 子测通过。G5 暂停。 Codex 单写至同步，下一步区分曲线测量与候选重放耗时，做同机交替对照。[证据](development/records/G4-CODEX/G4-41-OWNER/README.md)。
+
+2026-12-27T23:35:56.9068386+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-40 C43 初始评分复用及候选坐标共享。生成均值 19.443 → 18.901 秒，未达 10 秒。144 面围合差 0，布局及选择历史一致，176 处既有偏差保留。G5 暂停，不发包。 Codex 单写至同步，下一步分析共享缝候选整板复核及等待。[证据](development/records/G4-CODEX/G4-40-SCORE/README.md)。
+
+2026-12-27T23:25:20.9084621+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-39 C43 进程负载与候选判定优化。正常生成 19.844、19.531、18.953 秒，含导出 20.172、19.844、19.266 秒。第三次共享缝 9.125 秒，窄缝 2.266 秒。完整布局及选择历史一致，DXF 144 面围合差 0，176 处既有偏差。未达 10 秒，G5 暂停。 Codex 单写至同步，下一步复核初始两轮分缝评分及候选数据传输成本。[证据](development/records/G4-CODEX/G4-39-LOAD/README.md)。
+
+2026-12-27T19:32:31.9972577+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-38 C43 机械波与预测优化，三次生成 22.250、20.047、19.968 秒，中位数 20.047 秒。完整几何与选择记录一致，DXF 144 面围合差 0，176 处既有偏差。未达 10 秒，G5 暂停。 Codex 单写至同步，下一步测量各进程候选评分负载及队首等待。[证据](development/records/G4-CODEX/G4-38-WAVE/README.md)。
+
+2026-12-27T19:04:11.6088701+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-37 C43 整板校核与曲线测量优化。生成从 25.000 秒降至 21.625、21.781 秒，含导出 21.937、22.109 秒。复测共享缝 11.703 秒，窄缝 2.438 秒。布局及选择历史一致，DXF 144 面围合差 0，176 处既有偏差。未达 10 秒，G5 暂停。 Codex 单写至同步，下一步分离机械波测量与进程等待耗时。[证据](development/records/G4-CODEX/G4-37-FACES/README.md)。
+
+2026-12-27T18:58:05.1933827+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-36 C43 重选评分复用及相邻板并行，生成从 28.953 秒降至 25.000、26.454 秒，含导出 25.328、26.782 秒。复测共享缝 15.391 秒，窄缝 3.125 秒。布局及候选历史一致，DXF 144 面围合差 0，176 处既有偏差。未达 10 秒，G5 暂停。 Codex 单写至同步，下一步按候选族定位等待成本。[证据](development/records/G4-CODEX/G4-36-QUEUE/README.md)。
+
+2026-12-27T18:12:52.1721535+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-35 C43 按石板版本和随机状态复用候选。生成从 37.516 秒降至 30.953、28.953 秒，含导出 31.296、29.281 秒。复测共享缝 15.750 秒，窄缝 5.515 秒。布局及选择记录一致，DXF 144 面围合差 0，176 处既有偏差。未达 10 秒，G5 暂停。 Codex 单写至同步，下一步测量队首等待与重选成本。[证据](development/records/G4-CODEX/G4-35-REUSE/README.md)。
+
+2026-12-27T18:01:25.1450348+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-34 C43 复用整板轮廓和方向角。生成从 42.875 秒降至 38.063、37.516 秒，含导出 38.407、37.860 秒。复测共享缝 21.562 秒，窄缝 8.266 秒。布局及选择记录一致，DXF 144 面围合差 0，176 处既有偏差。未达 10 秒，G5 暂停。 Codex 单写至同步，下一步统计并行预测失效成本。[证据](development/records/G4-CODEX/G4-34-RINGS/README.md)。
+
+2026-12-27T17:49:19.5869988+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-33 C43 复用转角及曲线测量，生成 64.016 → 53.453 → 47.094 秒，独立复测 42.875 秒，含导出 43.203 秒。共享缝 25.969 秒，窄缝 8.969 秒。布局及选择记录一致，DXF 144 面围合差 0，176 处既有偏差。未达 10 秒，G5 暂停。 Codex 单写至同步，下一步复核整板有效边计算。[证据](development/records/G4-CODEX/G4-33-TURNS/README.md)。
+
+2026-12-27T17:35:13.3439031+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-32 C43 生成 147.515 → 64.016 秒，含导出 64.375 秒，共享缝校核约 43.36 秒。布局及候选记录一致，DXF 围合差 0，176 处既有偏差。未达 10 秒，下一步复用方向角计算。G5 暂停。 Codex 单写至同步。[证据](development/records/G4-CODEX/G4-32-PERF/README.md)。
+
+2026-12-27T12:29:43.5612063+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-31 限定评分子进程回收，C1800 种子 43 和双区域通过几何、面积和 DXF，保留偏差。下一步分析共享缝校核重复计算。 G5 暂停。Codex 单写至同步，接续核对远端。[证据](development/records/G4-CODEX/G4-31-EXIT/README.md)。
+
+2026-12-27T11:59:06.5675355+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-30 三份曲线及凹孔样板种子43生成、面积、围合通过，保留失败与分缝偏差。下一步核对 C1800 石板33和失败后进程退出。 G5 暂停。Codex 单写至同步，接续核对远端。[证据](development/records/G4-CODEX/G4-30-CURVES/README.md)。
+
+2026-12-27T11:21:33.2709783+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-29 原流程 C1800/E1500 恢复到44，30 份 DXF 结构回读通过，面积与偏差未全通过。下一步复核凹边带孔共享环折叠。 G5 暂停。Codex 单写至同步，接续核对远端。[证据](development/records/G4-CODEX/G4-29-MATRIX/README.md)。
+
+2026-12-27T11:17:56.2932644+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-29 B43 九组回读通过，新增双向裁切余量和净板核验，保留偏差与失败。下一步汇总 C1800、E1500 原流程恢复和全套回读。 G5 暂停。Codex 单写至同步，接续核对远端。[证据](development/records/G4-CODEX/G4-29-MATRIX/README.md)。
+
+2026-12-26T21:41:27.3780653+08:00 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103 codex/g4-visual-1224 · G4-28 已接入尺度、面积比例、穿插及三类接缝，A 12㎡ 五组回读通过，保留偏差提示。下一步 B 120㎡ 参数复测，G5 暂停。[实测及写入状态](development/records/G4-CODEX/G4-28-CONTROLS/README.md)。
+
+2026-12-26 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · PR #103，codex/g4-visual-1224。用户要求暂停逐缝试验，先看五风格，下一步核查石材尺度、大小比例与接缝控制的实际应用入口。B 已降至 91 条，仍待视觉确认。G5 暂停，单写续接前核对远端。[图和实测](development/records/G4-CODEX/G4-27-REPLAY/README.md)。
+
+2026-12-26 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · 草稿 PR #103，codex/g4-visual-1224。B 局部共享节点保住穿插，实测 125 条偏差，产品路径已恢复，G5 暂停。[证据与续接](development/records/G4-CODEX/G4-26-LOCAL-RING/README.md)。
+
+2026-12-26 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · 草稿 PR #103，codex/g4-visual-1224。B 初始大小位置与整环弧线联合筛选实测仍为 120 偏差，试验源码停用，G5 暂停。[数据与接续](development/records/G4-CODEX/G4-25-RING-INTERLEAVE/README.md)。
+
+2026-12-26 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · 草稿 PR #103，codex/g4-visual-1224。B 大小穿插方案仍有 131 条分缝偏差，独立成组弧线试验仍有 120 条。已归档并恢复基线产品路径。ABCDE 同输入及回读等待 B 达标，G5 暂停。续接前核对单写与远端头。[实测与续接](development/records/G4-CODEX/G4-24-INTERLEAVE/README.md)。
+
+2026-12-26 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · 草稿 PR #103，分支 codex/g4-visual-1224。B 120㎡固定种子 43 实测 120 条偏差，未达标。两版共享节点试验及续接步骤见 [G4-22 记录](development/records/G4-CODEX/G4-22-REAL-ARC-LAYOUT/README.md)。G5 暂停。
+
 2026-12-19 Codex 按用户要求停止写入并交接 WorkBuddy。G5 暂停，优先荒料极限尺度、大小比例、B 生成和接缝控制。未发布新版。详见 [WorkBuddy 接手提示词](development/records/G4-CODEX/STYLE-B-1219/WORKBUDDY.md) 和 PR #100。
 
 2026-12-20 Codex / Codex Desktop Windows / 01a28436-2ed9-7bc3-9884-557d52154e99 · G4-15、#95、草稿 PR #102。A 分缝偏差 157→138，DXF 与面积验收通过。BCDE 三荒料实测 11 组围合及面积通过，B 900×600 几何门失败，G5 暂停。[复现与交接](development/records/G4-CODEX/G4-15/HANDOFF.md)。

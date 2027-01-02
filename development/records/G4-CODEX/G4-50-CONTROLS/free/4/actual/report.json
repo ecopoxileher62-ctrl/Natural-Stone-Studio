@@ -1,0 +1,170 @@
+{
+  "junctions": {
+    "four": [],
+    "near": [],
+    "intersections": [],
+    "minimum_spacing": 0.4627943723877938,
+    "ok": true
+  },
+  "wall_drift_mm": 0.0,
+  "area_error_mm2": 0.0,
+  "overlap_mm2": 8.381903171539307e-09,
+  "violations": [],
+  "grade_area": {
+    "Grade.M": 0.6059513942693349,
+    "Grade.P": 0.29017380948598936,
+    "Grade.S": 0.10387479624467645
+  },
+  "local_pass": true,
+  "requested_stone_limits": {
+    "faces": [
+      {
+        "face_index": 0,
+        "area_mm2": 285507.32116403675,
+        "effective_width_mm": 340.5503570956895,
+        "aspect_ratio": 2.461810213581377,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 1,
+        "area_mm2": 574135.2375973335,
+        "effective_width_mm": 508.93956198474,
+        "aspect_ratio": 2.2165716747539013,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 2,
+        "area_mm2": 704532.0147330012,
+        "effective_width_mm": 529.243629981706,
+        "aspect_ratio": 2.5152980474689706,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 3,
+        "area_mm2": 455479.57305382675,
+        "effective_width_mm": 447.1315426999843,
+        "aspect_ratio": 2.2782337893744917,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 4,
+        "area_mm2": 569663.9173212625,
+        "effective_width_mm": 549.0236984334362,
+        "aspect_ratio": 1.8898900125042937,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 5,
+        "area_mm2": 506220.5311603086,
+        "effective_width_mm": 558.1719560703275,
+        "aspect_ratio": 1.624814289452926,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 6,
+        "area_mm2": 429039.5503502653,
+        "effective_width_mm": 430.72126034330665,
+        "aspect_ratio": 2.312622308880701,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 7,
+        "area_mm2": 292687.30694358743,
+        "effective_width_mm": 402.20967309725484,
+        "aspect_ratio": 1.8092511878320618,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 8,
+        "area_mm2": 844199.6768359694,
+        "effective_width_mm": 773.9045472228385,
+        "aspect_ratio": 1.4095172157197848,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 9,
+        "area_mm2": 434584.9989855104,
+        "effective_width_mm": 464.3489038053953,
+        "aspect_ratio": 2.0155142915180386,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 10,
+        "area_mm2": 409951.9127857667,
+        "effective_width_mm": 543.1566965234996,
+        "aspect_ratio": 1.3895770749314709,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 11,
+        "area_mm2": 1258287.7110729974,
+        "effective_width_mm": 800.2920177476823,
+        "aspect_ratio": 1.9646400124020047,
+        "fits_requested_net": true,
+        "violations": []
+      }
+    ],
+    "violations": [],
+    "maximum_area_mm2": 1258287.7110729974,
+    "minimum_effective_width_mm": 340.5503570956895,
+    "maximum_aspect_ratio": 2.5152980474689706
+  },
+  "grade_distribution": {
+    "area_share": {
+      "P": 0.29017380948598936,
+      "M": 0.6059513942693349,
+      "S": 0.10387479624467645
+    },
+    "outside": [
+      "P",
+      "M"
+    ],
+    "complete": true,
+    "passed": false,
+    "target_area_share": {
+      "P": 0.3536,
+      "M": 0.4971,
+      "S": 0.1493
+    },
+    "area_share_delta": {
+      "P": -0.06342619051401066,
+      "M": 0.10885139426933488,
+      "S": -0.04542520375532354
+    }
+  },
+  "native_entities": 1,
+  "native_unchanged": true,
+  "contacts": 15,
+  "max_contact_mm": 0.0,
+  "chord_limit_mm": 0.01,
+  "cad_faces": 12,
+  "cad_delta_mm2": 0.0,
+  "cad_fragments": 0,
+  "seconds": 1.8130000000819564,
+  "diagnostic_only": true,
+  "production_released": false,
+  "requested_seed": 43,
+  "effective_seed": 44,
+  "seed_attempts": [
+    {
+      "seed": 43,
+      "pass": false,
+      "report": "failed-seeds/43-report.json"
+    },
+    {
+      "seed": 44,
+      "pass": true
+    }
+  ]
+}

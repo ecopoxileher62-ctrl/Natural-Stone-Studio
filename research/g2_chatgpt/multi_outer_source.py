@@ -168,6 +168,7 @@ def partition_source_loops(
     source_units: str | None = None,
     unit_scale_to_mm: float | None = None,
     entity_handles: list[str] | None = None,
+    include_paths: bool = False,
     tolerance_policy: dict | None = None,
 ) -> dict:
     """Find independent outer-region groups in one original DXF.
@@ -227,7 +228,14 @@ def partition_source_loops(
             for x in (u, v):
                 neighbors.setdefault(x, []).append(k)
     if any(len(v) != 2 for v in neighbors.values()):
-        raise MultiOuterError("OPEN_OR_BRANCHED_CONTOUR", "source has open or branched contours")
+        exc = MultiOuterError("OPEN_OR_BRANCHED_CONTOUR", "source has open or branched contours")
+        exc.defects = []
+        for node_id, edges in neighbors.items():
+            if len(edges) == 2:
+                continue
+            owners = sorted({str(curves[segments[k][2]].handle) for k in edges})
+            exc.defects.append((tuple(points[node_id]), len(edges), owners))
+        raise exc
 
     todo = set(range(len(segments)))
     loops: list[dict] = []
@@ -253,7 +261,10 @@ def partition_source_loops(
             raise MultiOuterError("LOOP_TOO_SMALL", "a source loop has fewer than three vertices")
         poly = Polygon(ring)
         if not poly.is_valid or poly.area <= 0:
-            raise MultiOuterError("LOOP_INVALID", "a source loop is not a valid positive-area polygon")
+            from shapely.validation import explain_validity
+            exc = MultiOuterError("LOOP_INVALID", "a source loop is not a valid positive-area polygon")
+            exc.invalid_ring = (sorted(handles), explain_validity(poly))
+            raise exc
         loops.append({"ring": ring, "polygon": poly, "handles": handles, "area": float(poly.area)})
 
     # An interior point cannot prove the whole ring is inside. Compare entire
@@ -292,6 +303,13 @@ def partition_source_loops(
             "outer_area_mm2": outer["area"],
             "hole_area_mm2": sum(loops[hi]["area"] for hi in holes),
         })
+        # Only the desktop asks for display rings. Reuse the validated
+        # adjacency walk when a loop consists of multiple DXF entities.
+        # Keep native handles for generation/export and default payloads.
+        if include_paths and any(len(loops[k]["handles"]) > 1 for k in [oi, *holes]):
+            regions[-1]["paths"] = [
+                list(loops[k]["polygon"].exterior.coords) for k in [oi, *holes]
+            ]
 
     # A handle used by two different groups would make per-region selection
     # ambiguous and could duplicate source mapping. Reject explicitly.

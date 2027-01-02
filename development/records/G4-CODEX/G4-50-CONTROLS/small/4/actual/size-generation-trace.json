@@ -1,0 +1,145 @@
+{
+  "limits": {
+    "maximum_length_mm": 1800.0,
+    "maximum_width_mm": 1200.0
+  },
+  "effective_net_mm": [
+    1800.0,
+    1200.0
+  ],
+  "piece_count": 14,
+  "layout_calls": 1,
+  "allocation_candidate_scores": 528,
+  "joint_candidate_scores": 672,
+  "joint_layout_gate_calls": 1,
+  "maximum_layout_target_mm2": 1023185.8796544548,
+  "actual_generated_faces": {
+    "faces": [
+      {
+        "face_index": 0,
+        "area_mm2": 641069.2803127988,
+        "effective_width_mm": 515.430592062247,
+        "aspect_ratio": 2.4130403461688243,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 1,
+        "area_mm2": 371659.3142571667,
+        "effective_width_mm": 412.8084821295391,
+        "aspect_ratio": 2.1809604828713893,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 2,
+        "area_mm2": 450639.4879097639,
+        "effective_width_mm": 466.64552337662684,
+        "aspect_ratio": 2.0694504718320235,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 3,
+        "area_mm2": 393251.06698503805,
+        "effective_width_mm": 453.9595730936329,
+        "aspect_ratio": 1.9082512335210098,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 4,
+        "area_mm2": 387649.10043825145,
+        "effective_width_mm": 415.857987021334,
+        "aspect_ratio": 2.2415513202394495,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 5,
+        "area_mm2": 129406.78576972995,
+        "effective_width_mm": 284.9540296452361,
+        "aspect_ratio": 1.5937031993799147,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 6,
+        "area_mm2": 650554.7680187441,
+        "effective_width_mm": 521.6218576024706,
+        "aspect_ratio": 2.3909599495218408,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 7,
+        "area_mm2": 1284302.130890821,
+        "effective_width_mm": 717.4325657616887,
+        "aspect_ratio": 2.4951980967654372,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 8,
+        "area_mm2": 339474.3228237615,
+        "effective_width_mm": 433.55245561312915,
+        "aspect_ratio": 1.806024468297805,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 9,
+        "area_mm2": 293317.60997033975,
+        "effective_width_mm": 341.3094662585374,
+        "aspect_ratio": 2.5179173493203404,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 10,
+        "area_mm2": 532660.4255760123,
+        "effective_width_mm": 606.2977470595038,
+        "aspect_ratio": 1.4490338231972673,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 11,
+        "area_mm2": 387411.50507861574,
+        "effective_width_mm": 404.1405224777166,
+        "aspect_ratio": 2.3719619433957932,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 12,
+        "area_mm2": 256545.03201189503,
+        "effective_width_mm": 403.3699964348799,
+        "aspect_ratio": 1.576726716201473,
+        "fits_requested_net": true,
+        "violations": []
+      },
+      {
+        "face_index": 13,
+        "area_mm2": 646348.915355954,
+        "effective_width_mm": 596.5707197559072,
+        "aspect_ratio": 1.8161142094877645,
+        "fits_requested_net": true,
+        "violations": []
+      }
+    ],
+    "violations": [],
+    "maximum_area_mm2": 1284302.130890821,
+    "minimum_effective_width_mm": 284.9540296452361,
+    "maximum_aspect_ratio": 2.5179173493203404
+  },
+  "candidate_penalty_cache": {
+    "enabled": false,
+    "hits": 0,
+    "misses": 0,
+    "max_entries": 4096,
+    "entries_at_finish": 0
+  },
+  "narrow_stone_merges": [],
+  "produced_stone_count": null
+}

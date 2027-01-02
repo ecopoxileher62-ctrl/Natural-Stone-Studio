@@ -1,0 +1,66 @@
+diff --git a/research/g2_chatgpt/planar_speed.py b/research/g2_chatgpt/planar_speed.py
+index 94d9a8c..8df4bdf 100644
+--- a/research/g2_chatgpt/planar_speed.py
++++ b/research/g2_chatgpt/planar_speed.py
+@@ -559,8 +559,13 @@ def _score_seam(task):
+         # Invalid owner rings retain their full original penalty.
+         from shared_seam_runtime import seam_quality
+         rules = _score_rules(key)
+-        passed = seam_quality.seam_metrics(variant, rules, key)["passed"]
+-        values.append(sum(scores) + preference + (0 if passed else 12.))
++        metrics = seam_quality.seam_metrics(variant, rules, key)
++        visual_distance = 0.
++        if key == "B" and metrics["passed"]:
++            registered_bow = rules["bow_ratio_p50"]
++            relative_error = abs(metrics["bow"]["bow_ratio"] - registered_bow) / registered_bow
++            visual_distance = min(2., 2. * relative_error)
++        values.append(sum(scores) + preference + (visual_distance if metrics["passed"] else 12.))
+     return j, int(np.argmin(values)), len(values)*len(sides), time.process_time()-cpu_start
+ 
+ 
+@@ -712,14 +717,10 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
+         wall_count = np.bincount([pair[0] for pair in adj.values() if len(pair)==1], minlength=n)
+         width_goal = np.where(wall_count >= 3, 265., 229.)/unit
+ 
+-    aspect_goal = 1.85 if domain is not None and domain.interiors else 2.22
+-    # A tighter aspect goal makes a small cell closer to a square. The
+-    # effective width is area/major, so a square cell of the same area is
+-    # wider than an elongated one: the width gate can then be met without
+-    # enlarging the cell, which keeps the size spread of the original.
+-    if aspect_goal is not None:
+-        aspect_goal = float(aspect_goal)
+-    aspect_weight = 10. if domain is not None and domain.interiors else 2.
++    if aspect_goal is None:
++        aspect_goal = 1.85 if domain.interiors else 2.22
++    aspect_weight = 10. if domain.interiors else 2.
++    thin_weight = 25. if thin_weight is None else float(thin_weight)
+ 
+     from grade_bands import layout_area_objective
+ 
+@@ -772,14 +773,9 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
+         thin=np.minimum(0,area-(length*229/unit if width_goal is None else length*width_goal))
+         aspect=np.maximum(0,length**2-aspect_goal*area)
+         gap=area-target
+-        # The width gate is effective_width = area/major. A weak thin term lets
+-        # a small cell settle below the minimum width even though its target
+-        # was lifted. Callers that need the width gate enforced pass a larger
+-        # weight; the default keeps the frozen objective unchanged.
+-        _tw = 25.0 if thin_weight is None else float(thin_weight)
+-        _tgrad = 2*_tw
+-        val+=np.sum(30*wide**2+20*long**2+_tw*thin**2+aspect_weight*aspect**2+area_weight*gap**2)
+-        da=_tgrad*thin-2*aspect_weight*aspect_goal*aspect+2*area_weight*gap
++        thin_gradient = 2. * thin_weight * thin
++        val+=np.sum(30*wide**2+20*long**2+thin_weight*thin**2+aspect_weight*aspect**2+area_weight*gap**2)
++        da=thin_gradient-2*aspect_weight*aspect_goal*aspect+2*area_weight*gap
+         grade_length_grad = 0.
+         if grade_area_plan is not None:
+             value, grade_area_grad, grade_length_grad = layout_area_objective(
+@@ -802,7 +798,7 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
+             g[ids[peak,z.argmax()]] += force
+             g[ids[peak,z.argmin()]] -= force
+         np.add.at(g,mid,.5*np.stack([r[:,1]-l[:,1],l[:,0]-r[:,0]],1)*da[face,None])
+-        for direction,force in [(narrow,60*wide),(across,40*long),(major,4*aspect_weight*aspect*length-(50*thin*229/unit if width_goal is None else 50*thin*width_goal)+grade_length_grad)]:
++        for direction,force in [(narrow,60*wide),(across,40*long),(major,4*aspect_weight*aspect*length-(thin_gradient*229/unit if width_goal is None else thin_gradient*width_goal)+grade_length_grad)]:
+             z=support[ix,:,direction]
+             direction_grad=axes[:,direction].T*force[:,None]
+             np.add.at(g,ids[ix,z.argmax(1)],direction_grad)

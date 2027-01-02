@@ -1,0 +1,13 @@
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 19, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 1, 'center': [109854.67683967299, -39590.3419437306], 'edges': [8, 8], 'width': 399.52121829253076, 'aspect': 2.7245584942515433, 'stock': True}, {'id': 16, 'center': [109788.63224384496, -40149.855467711386], 'edges': [7, 7], 'width': 200.43844464093274, 'aspect': 4.749242773407187, 'stock': True}, {'id': 18, 'center': [109239.41552577984, -39656.879982811784], 'edges': [5, 5], 'width': 289.3793938062032, 'aspect': 4.465924939244504, 'stock': True}, {'id': 23, 'center': [111371.42371529802, -41133.35081782626], 'edges': [8, 8], 'width': 556.9705252258403, 'aspect': 2.699257448249335, 'stock': True}] True
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 19, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 3, 'center': [109325.09857637809, -39681.08979905113], 'edges': [5, 5], 'width': 346.32998079171574, 'aspect': 4.004794089456074, 'stock': True}] True
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 22, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 20, 'center': [109116.7206670015, -39664.91886969211], 'edges': [5, 5], 'width': 222.79064096185044, 'aspect': 5.173228189018037, 'stock': True}] True
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 22, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 0, 'center': [108984.17357042662, -39688.164288581094], 'edges': [5, 5], 'width': 155.20795573577055, 'aspect': 6.391326797793419, 'stock': True}] True
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 21, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 0, 'center': [109149.50428380987, -39646.93168497753], 'edges': [5, 5], 'width': 232.2542176819638, 'aspect': 5.320561602449105, 'stock': True}] True
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 185, in <module>
+    if __name__ == "__main__":
+        ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 112, in generate
+    json.dumps(attempts, ensure_ascii=False, indent=2), encoding="utf-8")
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Geometry failed

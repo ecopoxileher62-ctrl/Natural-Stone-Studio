@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-70-BLANK\verify.py", line 7, in <module>
+    v=assemble(src,[json.loads((folder/"layout.json").read_bytes())],44)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\blank_partition.py", line 144, in assemble
+    raise ValueError(f"重排板未通过板形或荒料校核 {cell.bounds} {state['measure'].effective_edge_count} {check['violations']}")
+ValueError: 重排板未通过板形或荒料校核 (193.04593, 2529.59423, 939.05158, 3251.14446) 8 []

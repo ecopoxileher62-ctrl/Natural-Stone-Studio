@@ -1,0 +1,146 @@
+diff --git a/research/g2_chatgpt/planar_speed.py b/research/g2_chatgpt/planar_speed.py
+index e00c713..a3cee6e 100644
+--- a/research/g2_chatgpt/planar_speed.py
++++ b/research/g2_chatgpt/planar_speed.py
+@@ -841,7 +841,8 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
+         wall_count = np.bincount([pair[0] for pair in adj.values() if len(pair)==1], minlength=n)
+         width_goal = np.where(wall_count >= 3, 265., 229.)/unit
+ 
+-    aspect_goal = 1.85 if domain is not None and domain.interiors else 2.22
++    if aspect_goal is None:
++        aspect_goal = 1.85 if domain is not None and domain.interiors else 2.22
+     if reserve_stock:
+         # Area transfers can lengthen another owner across the same vertex.
+         # Keep the major-axis penalty active before the final shape gate.
+@@ -854,7 +855,7 @@ def optimize(pts,adj,w,h,n,unit,target,clearance,net,domain=None, *, protect=Fal
+         aspect_goal = float(aspect_goal)
+     aspect_weight = 10. if domain is not None and domain.interiors else 2.
+     if corridor:
+-        aspect_goal, aspect_weight = 1.85, 20.
++        aspect_goal, aspect_weight = min(aspect_goal, 1.85), 20.
+ 
+     if curve_room is not None:
+         longest = {}
+diff --git a/research/g2_chatgpt/planar_worker.py b/research/g2_chatgpt/planar_worker.py
+index de61bb0..e8fb4e2 100644
+--- a/research/g2_chatgpt/planar_worker.py
++++ b/research/g2_chatgpt/planar_worker.py
+@@ -19,6 +19,37 @@ from score_cleanup import ScoreCleanupError
+ SEED_RECOVERY = (1, -1, 2, -2)
+ 
+ 
++def shape_plan(scale, report, geometry, request):
++    """Repartition a trapped triangular site or redistribute shared nodes."""
++    bad = report.get("violations", [])
++    if not scale or "custom_profile" in scale or not bad:
++        return None
++    from collections import Counter
++    degree = Counter(owner for edge in geometry["edges"] for owner in edge["owners"])
++    trapped = any(degree[item["id"]] < 4 for item in bad)
++    stock = any(not item["stock"] for item in bad)
++    count = scale["piece_count"]
++    # A three-contact owner is invalid regardless of the curve edge
++    # count. More pressure on its coordinates cannot change its topology.
++    # Keep the peak fixed and adjust the free field by at most one site.
++    size = request.get("stone_scale","standard")
++    minimum = max(3, request.get("boundary_min_count",0))
++    # Splitting the available space across an extra site introduces
++    # a new contact for triangular cells. The same capacity conflict
++    # arises with simultaneous oversized and under-edged owners.
++    low_edges = any(min(item.get("edges", [5])) < 5 for item in bad)
++    if trapped or (stock and low_edges):
++        count += 1
++    elif size == "small" and not stock:
++        import math
++        standard = math.ceil(request["area"]/scale["unit_mm"]**2)
++        if count > max(minimum,standard+1):
++            count -= 1
++    return dict(scale, shape_refit=True, whole_board_targets=True,
++                stock_pressure=stock, balance_nodes=True, piece_count=count,
++                initial_count=scale["piece_count"], trapped_site=trapped)
++
++
+ def generate(folder):
+     from planar_speed import phase
+     phase(folder, "读取边界")
+@@ -102,6 +133,35 @@ def generate(folder):
+             saved = diagnostics / f"{candidate}-report.json"
+             shutil.copyfile(report_path, saved)
+             attempt["report"] = saved.relative_to(folder).as_posix()
++            # Only the requested seed gets a constrained shared-node solve.
++            # Keep the failed evidence, requested input and seed.
++            geometry = out/"geometry.json"
++            corrected = None
++            if not recovery and scale and geometry.is_file():
++                corrected = shape_plan(scale, json.loads(saved.read_bytes()),
++                                       json.loads(geometry.read_bytes()), request)
++            if corrected:
++                alternate = folder/"shape-refit"
++                alternate.mkdir()
++                phase(folder, "按板形与荒料约束重排共享节点")
++                try:
++                    valid = run(folder/"source.dxf", style, candidate, corrected["piece_count"],
++                                tuple(plan["generation_net_mm"]), alternate, limits, desktop=True,
++                                reference_layout=True, scale_plan=corrected,
++                                budget=RECOVERY_BUDGET_SECONDS)
++                except ScoreCleanupError:
++                    raise
++                except (ValueError, TimeoutError) as exc:
++                    (alternate/"failure.txt").write_text(str(exc),encoding="utf8")
++                    valid = False
++                attempt["shape_refit"] = bool(valid)
++                if valid and json.loads((alternate/"report.json").read_bytes())["local_pass"]:
++                    out.rename(folder/"before-shape")
++                    alternate.rename(out)
++                    scale = corrected
++                    plan["piece_count"] = corrected["piece_count"]
++                    (folder/"scale-plan.json").write_text(json.dumps(scale,indent=2))
++                    attempt["pass"] = ok = True
+         attempts.append(attempt)
+         if ok:
+             passed = True
+@@ -125,12 +185,16 @@ def generate(folder):
+         # C uses the narrow grade transition. Additional compactness pressure
+         # caused owner rejection on its measured curved profile.
+         refit = dict(scale, whole_board_targets=True, compact_owners=style != "C")
++        if region_refit and (scale.get("taper") or style not in ("D","E")
++                             or options["stone_scale"] != "standard"):
++            baseline = json.loads((out/"report.json").read_bytes())["grade_distribution"]
++            refit["layout_feedback"] = baseline["area_share_delta"]
++            if not scale.get("taper"):
++                refit["balance_nodes"] = True
+         if region_refit and scale.get("taper"):
+             # The fixed end board cannot absorb any grade correction.
+             # Compensate the free boards only, leaving validation unchanged.
+             refit["compact_owners"] = False
+-            baseline = json.loads((out/"report.json").read_bytes())["grade_distribution"]
+-            refit["layout_feedback"] = baseline["area_share_delta"]
+         try:
+             valid = run(folder/"source.dxf",style,candidate,plan["piece_count"],
+                         tuple(plan["generation_net_mm"]),alternate,limits,desktop=True,
+diff --git a/research/g2_chatgpt/reference_partition.py b/research/g2_chatgpt/reference_partition.py
+index 170fc2f..4a85508 100644
+--- a/research/g2_chatgpt/reference_partition.py
++++ b/research/g2_chatgpt/reference_partition.py
+@@ -354,7 +354,9 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
+         # pull that would flatten the size spread of the original.
+         settings["thin_weight"] = float(_os.environ.get("NSS_B_THIN_WEIGHT", "50"))
+         settings["area_weight"] = float(_os.environ.get("NSS_B_AREA_WEIGHT", "0.7"))
+-        settings["aspect_goal"] = float(_os.environ.get("NSS_B_ASPECT_GOAL", "1.25"))
++        # Preserve the historical default, but honor an explicit objective.
++        if "NSS_B_ASPECT_GOAL" in _os.environ:
++            settings["aspect_goal"] = float(_os.environ["NSS_B_ASPECT_GOAL"])
+         if scale_plan is not None and unit > 4 * 140:
+             from shared_seam_runtime import thresholds
+             # A stronger per-stone area target preserves the reference
+@@ -411,6 +413,10 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
+         # The convex rim sites must carry short spans, so compactness
+         # along the corridor matters more than expanding the peak owner.
+         settings["corridor"] = True
++    if scale_plan and scale_plan.get("shape_refit"):
++        settings.update(corridor=True, thin_weight=80., curve_margin=True)
++        if scale_plan.get("stock_pressure"):
++            settings["reserve_stock"] = True
+     args = (pts, adj, w, h, n, unit, target, clearance, net, domain)
+     result = solve(*args, **settings)
+     from arc_sites import taper_sites

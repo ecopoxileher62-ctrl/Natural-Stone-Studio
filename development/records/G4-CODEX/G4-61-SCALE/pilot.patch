@@ -1,0 +1,60 @@
+diff --git a/research/g2_chatgpt/reference_partition.py b/research/g2_chatgpt/reference_partition.py
+index 71c42af..f65bbfd 100644
+--- a/research/g2_chatgpt/reference_partition.py
++++ b/research/g2_chatgpt/reference_partition.py
+@@ -260,6 +260,44 @@ def preserve_rings(base, fitted, adj, n):
+     return base.copy()
+ 
+ 
++def distribute_neighbors(target, adj, profile):
++    """Reassign existing area quantiles locally without moving the stock anchor."""
++    pairs = sorted({tuple(sorted(pair)) for pair in adj.values() if len(pair)==2})
++    if len(target) < 8 or not pairs or np.min(target) <= 0:
++        return target
++    left, right = np.asarray(pairs).T
++    goal = profile["median_adjacent_ratio"]
++    small = np.quantile(target, .2)
++    count = round(len(pairs)*profile["small_pair_fraction"])
++    peak = int(np.argmax(target))
++
++    def cost(values):
++        a, b = values[left], values[right]
++        ratios = np.maximum(a,b)/np.minimum(a,b)
++        tail = np.count_nonzero(np.maximum(a,b) <= small)
++        # Smooth the median rank to avoid moving a pair just across a cut.
++        t = np.log(ratios/goal)
++        rank = np.mean(t/np.hypot(t,.12))
++        return abs(rank) + abs(tail-count)*2/len(pairs)
++
++    values = target.copy()
++    score = cost(values)
++    moved = {peak}
++    # One exchange per owner. Limit transport to neighboring, comparably
++    # sized cells so the receiving site still has room to grow.
++    for a,b in pairs:
++        if a in moved or b in moved or max(values[a],values[b]) > 1.8*min(values[a],values[b]):
++            continue
++        values[a],values[b] = values[b],values[a]
++        trial = cost(values)
++        if trial < score - 1e-10:
++            moved.update((a,b))
++            score = trial
++        else:
++            values[a],values[b] = values[b],values[a]
++    return values
++
++
+ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=None, scale_plan=None):
+     """Euclidean clearance alone allows two triple points to pass each other."""
+     from field_balance import rings
+@@ -355,6 +393,10 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
+         profile = json.loads(path.read_bytes())[style]
+         if scale_plan.get("reference") == profile["sha256"]:
+             settings["neighbor_ratio"] = profile["median_adjacent_ratio"]
++            if style in ("D", "E") and scale_plan.get("placement") == "reference":
++                target = distribute_neighbors(target, adj, profile)
++                settings["area_weight"] *= 2.
++                args = (pts, adj, w, h, n, unit, target, clearance, net, domain)
+             # B has a minimum target floor and a stronger effective-width
+             # objective. Resolve its contrast before fixing grade membership
+             # so small owners can still move along with the peak.

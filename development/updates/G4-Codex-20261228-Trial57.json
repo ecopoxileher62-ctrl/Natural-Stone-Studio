@@ -1,0 +1,45 @@
+{
+  "author_name": "Codex",
+  "related_issues": [
+    85,
+    100
+  ],
+  "files": [
+    "HANDOFF.md",
+    "application/build_windows_trial.py",
+    "application/nss_app/__main__.py",
+    "application/nss_app/services/planar.py",
+    "application/nss_app/services/transfer.py",
+    "application/nss_app/ui/workbench.py",
+    "development/records/G4-CODEX/G4-57-TRIAL/PACKAGE-VERIFICATION.json",
+    "development/records/G4-CODEX/G4-57-TRIAL/README.md",
+    "development/records/G4-CODEX/G4-57-TRIAL/build.log",
+    "development/records/G4-CODEX/G4-57-TRIAL/desktop.png",
+    "development/records/G4-CODEX/G4-57-TRIAL/final.log",
+    "development/records/G4-CODEX/G4-57-TRIAL/first.log",
+    "development/records/G4-CODEX/G4-57-TRIAL/flow.log",
+    "development/records/G4-CODEX/G4-57-TRIAL/isolated.py",
+    "development/records/G4-CODEX/G4-57-TRIAL/manifest.json.gz",
+    "development/records/G4-CODEX/G4-57-TRIAL/mixed.dxf",
+    "development/records/G4-CODEX/G4-57-TRIAL/mixed.nssproj",
+    "development/records/G4-CODEX/G4-57-TRIAL/picker.png",
+    "development/records/G4-CODEX/G4-57-TRIAL/plan.dxf",
+    "development/records/G4-CODEX/G4-57-TRIAL/readback.json",
+    "development/records/G4-CODEX/G4-57-TRIAL/tests.log",
+    "tests/application/test_contours.py",
+    "development/updates/G4-Codex-20261228-Trial57.json"
+  ],
+  "pull_request": 103,
+  "branch": "codex/g4-visual-1224",
+  "validation": [
+    "60 passed 6 subtests",
+    "isolated.py readback 30/70/7"
+  ],
+  "task": "G4-57",
+  "endpoint": "Codex Desktop Windows",
+  "summary": "独立包启动自测、混合图纸同层点选排除及项目重开。60 测试及 6 子测试通过，12㎡ DXF 围合覆盖误差为零，7 处分缝偏差保留。下一步在第二台干净 Windows 上验证启动和迁移，不发布，性能及 G5 暂停。",
+  "session_id": "G4-57-TRIAL-20261228",
+  "evidence": "development/records/G4-CODEX/G4-57-TRIAL/README.md",
+  "baseline": "348656be95a4902da40411fc24d4465cd81e9fb3",
+  "timestamp": "2026-12-28T21:32:24.6578633+08:00"
+}

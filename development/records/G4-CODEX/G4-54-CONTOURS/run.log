@@ -1,0 +1,11 @@
+segments [(1, 12000000)]
+arc [(1, 14283143)]
+island [(3, 72000000), (1, 2080000)]
+concave [(1, 12740000)]
+ellipse [(1, 10156077)]
+bulge [(1, 12459534)]
+legacy [(1, 9160000)]
+gap 存在断口或分叉，请检查端点和多余线段
+selfcross 轮廓自交或面积为零
+segments {'faces': 21, 'seams': 46, 'deviations': 9, 'curved_boundary': False, 'warnings': ['1 个区域的大、中、小板面积比例未达到验收范围', '当前版本有 9 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序'], 'regions': [{'region': 1, 'cells': 21, 'seams': 46, 'holes': 0, 'closure_error_mm2': 0.0, 'coverage_error_mm2': 0.0}]}
+arc {'faces': 25, 'seams': 51, 'deviations': 16, 'curved_boundary': True, 'warnings': ['当前版本有 16 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序'], 'regions': [{'region': 1, 'cells': 25, 'seams': 51, 'holes': 0, 'closure_error_mm2': 0.0, 'coverage_error_mm2': 0.0}]}

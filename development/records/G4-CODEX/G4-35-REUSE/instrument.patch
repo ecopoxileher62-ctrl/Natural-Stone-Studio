@@ -1,0 +1,34 @@
+diff --git a/research/g2_chatgpt/parallel_seams.py b/research/g2_chatgpt/parallel_seams.py
+index 78e1307..82e92ca 100644
+--- a/research/g2_chatgpt/parallel_seams.py
++++ b/research/g2_chatgpt/parallel_seams.py
+@@ -51,6 +51,7 @@ def parallel_choices(edges, lines, incident, metrics, rules, style, net, limits,
+     from planar_speed import local_search_input, frozen_search_task
+     from shared_seam_runtime import _frozen_reselect
+     todo = [i for i,m in metrics.items() if not m['passed']]
++    stats = defaultdict(int)
+     versions = defaultdict(int)
+     jobs, searches, results = {}, {}, {}
+     predictor = np.random.default_rng()
+@@ -65,9 +66,12 @@ def parallel_choices(edges, lines, incident, metrics, rules, style, net, limits,
+             key = tuple(versions[o] for o in edge["owners"]), predictor.bit_generator.state
+             if j not in jobs or jobs[j][0] != key:
+                 if j in jobs:
+-                    jobs[j][2].cancel()
++                    stats["invalid_owner"] += jobs[j][0][0] != key[0]
++                    stats["invalid_rng"] += jobs[j][0][1] != key[1]
++                    stats["cancelled"] += jobs[j][2].cancel()
+                 states = reserve_random(predictor, profile, edge["points"])
+                 rings = {o: {k: lines[k] for k in incident[o]} for o in edge["owners"]}
++                stats["submitted"] += 1
+                 job = pool.submit(trial, j, edge, rings, metrics[j], rules, style,
+                                   net, limits, profile, states)
+                 jobs[j] = key, states[1], job
+@@ -99,6 +103,7 @@ def parallel_choices(edges, lines, incident, metrics, rules, style, net, limits,
+             for owner in edge["owners"]:
+                 versions[owner] += 1
+         results[i] = selected, change, rejected
++    print("prediction", dict(stats), flush=True)
+     return results
+ 
+ 

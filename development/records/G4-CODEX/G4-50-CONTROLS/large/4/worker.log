@@ -1,0 +1,27 @@
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 78, in generate
+    ok = run(folder / "source.dxf", style, candidate, plan["piece_count"],
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\stone_limit_worker.py", line 311, in run
+    return _generate_with_limits(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\stone_limit_worker.py", line 520, in _generate_with_limits
+    report = curve_trial.generate(src, style, seed, count, net, out)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G0-LIVE-REGION\curve_trial.py", line 232, in generate
+    walls,_=project(pts,curves,refs,origin)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G0-LIVE-REGION\curve_trial.py", line 56, in project
+    if np.linalg.norm(point-match)>JOIN:raise ValueError('Source curve gap')
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Source curve gap
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 13, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 1, 'center': [76320.57555882476, -7173.712599194021], 'edges': [5, 5], 'width': 389.7646127523414, 'aspect': 3.006910846659529, 'stock': True}, {'id': 3, 'center': [75536.02454228661, -8749.308068206552], 'edges': [6, 6], 'width': 639.7079243661303, 'aspect': 2.6037219112000103, 'stock': True}] True
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 13, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 0, 'center': [76218.04731125571, -7553.040983303682], 'edges': [5, 5], 'width': 478.95985126088675, 'aspect': 3.744718207502022, 'stock': True}, {'id': 3, 'center': [73504.01305295984, -9627.39987706513], 'edges': [6, 6], 'width': 445.1144669925659, 'aspect': 2.8336801917792482, 'stock': True}] True
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 14, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 2, 'center': [76275.33482716515, -7399.16089910022], 'edges': [5, 5], 'width': 446.22945856350776, 'aspect': 3.421182733976009, 'stock': True}, {'id': 10, 'center': [72427.44818313493, -10139.586126890865], 'edges': [5, 5], 'width': 857.6459321836584, 'aspect': 2.0216045070477935, 'stock': False}] True
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 13, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 6, 'center': [74537.579360194, -9978.904170064416], 'edges': [6, 6], 'width': 614.3402393588595, 'aspect': 2.9673050848637668, 'stock': True}, {'id': 9, 'center': [76319.71418629317, -7180.511942293287], 'edges': [4, 4], 'width': 393.97615078033226, 'aspect': 2.982952107697257, 'stock': True}] True
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 223, in <module>
+    generate(Path(sys.argv[1]))
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 112, in generate
+    raise ValueError("Geometry failed")
+ValueError: Geometry failed

@@ -1,0 +1,19 @@
+partition R1-Mw04
+71 53
+{'faces': 55, 'seams': 130, 'deviations': 17, 'curved_boundary': False, 'warnings': ['当前版本有 17 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序'], 'regions': [{'region': 1, 'cells': 55, 'seams': 130, 'holes': 1, 'closure_error_mm2': 0.0, 'coverage_error_mm2': 0.0}]}
+free R1-Pw01
+R1-Pw01 超出板形、分级或荒料限制，请减小幅度。
+free R1-Sw02
+None 2
+{'faces': 55, 'seams': 130, 'deviations': 17, 'curved_boundary': False, 'warnings': ['当前版本有 17 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序'], 'regions': [{'region': 1, 'cells': 55, 'seams': 130, 'holes': 1, 'closure_error_mm2': 0.0, 'coverage_error_mm2': 0.0}]}
+split R1-Pw01
+None 4
+{'faces': 56, 'seams': 132, 'deviations': 17, 'curved_boundary': False, 'warnings': ['当前版本有 17 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序'], 'regions': [{'region': 1, 'cells': 56, 'seams': 132, 'holes': 1, 'closure_error_mm2': 0.0, 'coverage_error_mm2': 0.0}]}
+merge R1-Sw07
+合并后超出邻板、板形或荒料限制。
+merge R1-Sw10
+合并后超出邻板、板形或荒料限制。
+merge R1-Sw10
+合并后超出邻板、板形或荒料限制。
+merge R1-S51
+合并后超出邻板、板形或荒料限制。

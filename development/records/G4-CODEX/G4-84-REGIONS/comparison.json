@@ -1,0 +1,678 @@
+[
+  {
+    "batch": "baseline",
+    "case": 0,
+    "shape": "concave",
+    "style": "A",
+    "size": [
+      1800,
+      1200
+    ],
+    "scale": "standard",
+    "seed": 43,
+    "local_pass": true,
+    "grade": false,
+    "share": {
+      "P": 0.2458090793800322,
+      "M": 0.5675920104694623,
+      "S": 0.18659891015050556
+    },
+    "deviations": 9,
+    "region": 1,
+    "cells": 29,
+    "seams": 60,
+    "holes": 0,
+    "closure_error_mm2": 0.0,
+    "coverage_error_mm2": 0.0
+  },
+  {
+    "batch": "baseline",
+    "case": 1,
+    "shape": "holes",
+    "style": "B",
+    "size": [
+      1800,
+      1200
+    ],
+    "scale": "small",
+    "seed": 43,
+    "local_pass": true,
+    "grade": false,
+    "share": {
+      "P": 0.2366321883737863,
+      "M": 0.5562868152738768,
+      "S": 0.207080996352337
+    },
+    "deviations": 10,
+    "region": 1,
+    "cells": 53,
+    "seams": 126,
+    "holes": 2,
+    "closure_error_mm2": 0.0,
+    "coverage_error_mm2": 0.0
+  },
+  {
+    "batch": "baseline",
+    "case": 2,
+    "shape": "strip",
+    "style": "C",
+    "size": [
+      1800,
+      1200
+    ],
+    "scale": "large",
+    "seed": 43,
+    "local_pass": true,
+    "grade": true,
+    "share": {
+      "P": 0.3294253874346374,
+      "M": 0.5219015877509137,
+      "S": 0.14867302481444875
+    },
+    "deviations": 2,
+    "region": 1,
+    "cells": 12,
+    "seams": 17,
+    "holes": 0,
+    "closure_error_mm2": 0.0,
+    "coverage_error_mm2": 0.0
+  },
+  {
+    "batch": "baseline",
+    "case": 3,
+    "shape": "concave",
+    "style": "D",
+    "size": [
+      1800,
+      1200
+    ],
+    "scale": "standard",
+    "seed": 43,
+    "local_pass": true,
+    "grade": true,
+    "share": {
+      "P": 0.3476647090901207,
+      "M": 0.5242902006325842,
+      "S": 0.12804509027729527
+    },
+    "deviations": 14,
+    "region": 1,
+    "cells": 26,
+    "seams": 53,
+    "holes": 0,
+    "closure_error_mm2": 0.0,
+    "coverage_error_mm2": 0.0
+  },
+  {
+    "batch": "baseline",
+    "case": 4,
+    "shape": "holes",
+    "style": "E",
+    "size": [
+      1800,
+      1200
+    ],
+    "scale": "small",
+    "seed": 43,
+    "local_pass": true,
+    "grade": true,
+    "share": {
+      "P": 0.32892449243235966,
+      "M": 0.49998509275292885,
+      "S": 0.1710904148147115
+    },
+    "deviations": 23,
+    "region": 1,
+    "cells": 47,
+    "seams": 106,
+    "holes": 2,
+    "closure_error_mm2": 0.0,
+    "coverage_error_mm2": 0.0
+  },
+  {
+    "batch": "baseline",
+    "case": 5,
+    "shape": "strip",
+    "style": "A",
+    "size": [
+      1200,
+      900
+    ],
+    "scale": "standard",
+    "seed": 43,
+    "local_pass": true,
+    "grade": true,
+    "share": {
+      "P": 0.33595031440003026,
+      "M": 0.5048665445993983,
+      "S": 0.15918314100057135
+    },
+    "deviations": 1,
+    "region": 1,
+    "cells": 31,
+    "seams": 61,
+    "holes": 0,
+    "closure_error_mm2": 0.0,
+    "coverage_error_mm2": 0.0
+  },
+  {
+    "batch": "baseline",
+    "case": 6,
+    "shape": "concave",
+    "style": "B",
+    "size": [
+      1200,
+      900
+    ],
+    "scale": "small",
+    "seed": 43,
+    "local_pass": true,
+    "grade": true,
+    "share": {
+      "P": 0.30010939515889845,
+      "M": 0.5243110169900267,
+      "S": 0.17557958785107478
+    },
+    "deviations": 5,
+    "region": 1,
+    "cells": 69,
+    "seams": 166,
+    "holes": 0,
+    "closure_error_mm2": 0.0,
+    "coverage_error_mm2": 0.0
+  },
+  {
+    "batch": "baseline",
+    "case": 7,
+    "shape": "holes",
+    "style": "C",
+    "size": [
+      1200,
+      900
+    ],
+    "scale": "large",
+    "seed": 43,
+    "local_pass": true,
+    "grade": true,
+    "share": {
+      "P": 0.3812509578623008,
+      "M": 0.49432112750644763,
+      "S": 0.12442791463125173
+    },
+    "deviations": 24,
+    "region": 1,
+    "cells": 51,
+    "seams": 118,
+    "holes": 2,
+    "closure_error_mm2": 0.0,
+    "coverage_error_mm2": 0.0
+  },
+  {
+    "batch": "baseline",
+    "case": 8,
+    "shape": "strip",
+    "style": "D",
+    "size": [
+      1200,
+      900
+    ],
+    "scale": "standard",
+    "seed": 43,
+    "local_pass": true,
+    "grade": true,
+    "share": {
+      "P": 0.3487627930076402,
+      "M": 0.4661242382227091,
+      "S": 0.18511296876965064
+    },
+    "deviations": 2,
+    "region": 1,
+    "cells": 28,
+    "seams": 55,
+    "holes": 0,
+    "closure_error_mm2": 0.0,
+    "coverage_error_mm2": 0.0
+  },
+  {
+    "batch": "baseline",
+    "case": 9,
+    "shape": "concave",
+    "style": "E",
+    "size": [
+      1200,
+      900
+    ],
+    "scale": "small",
+    "seed": 43,
+    "local_pass": true,
+    "grade": true,
+    "share": {
+      "P": 0.34093189837129045,
+      "M": 0.520910365956728,
+      "S": 0.13815773567198145
+    },
+    "deviations": 10,
+    "region": 1,
+    "cells": 67,
+    "seams": 158,
+    "holes": 0,
+    "closure_error_mm2": 0.0,
+    "coverage_error_mm2": 0.0
+  },
+  {
+    "batch": "revised",
+    "case": 0,
+    "shape": "concave",
+    "style": "A",
+    "size": [
+      1800,
+      1200
+    ],
+    "scale": "standard",
+    "seed": 43,
+    "local_pass": true,
+    "grade": true,
+    "share": {
+      "P": 0.3530211851022833,
+      "M": 0.5216243339861517,
+      "S": 0.12535448091156493
+    },
+    "deviations": 13,
+    "region": 1,
+    "cells": 29,
+    "seams": 60,
+    "holes": 0,
+    "closure_error_mm2": 0.0,
+    "coverage_error_mm2": 0.0
+  },
+  {
+    "batch": "revised",
+    "case": 1,
+    "shape": "holes",
+    "style": "B",
+    "size": [
+      1800,
+      1200
+    ],
+    "scale": "small",
+    "seed": 43,
+    "local_pass": true,
+    "grade": false,
+    "share": {
+      "P": 0.2366321883737863,
+      "M": 0.5562868152738768,
+      "S": 0.207080996352337
+    },
+    "deviations": 10,
+    "region": 1,
+    "cells": 53,
+    "seams": 126,
+    "holes": 2,
+    "closure_error_mm2": 0.0,
+    "coverage_error_mm2": 0.0
+  },
+  {
+    "batch": "revised",
+    "case": 2,
+    "shape": "strip",
+    "style": "C",
+    "size": [
+      1800,
+      1200
+    ],
+    "scale": "large",
+    "seed": 43,
+    "local_pass": true,
+    "grade": true,
+    "share": {
+      "P": 0.3294253874346374,
+      "M": 0.5219015877509137,
+      "S": 0.14867302481444875
+    },
+    "deviations": 2,
+    "region": 1,
+    "cells": 12,
+    "seams": 17,
+    "holes": 0,
+    "closure_error_mm2": 0.0,
+    "coverage_error_mm2": 0.0
+  },
+  {
+    "batch": "revised",
+    "case": 3,
+    "shape": "concave",
+    "style": "D",
+    "size": [
+      1800,
+      1200
+    ],
+    "scale": "standard",
+    "seed": 43,
+    "local_pass": true,
+    "grade": true,
+    "share": {
+      "P": 0.3476647090901207,
+      "M": 0.5242902006325842,
+      "S": 0.12804509027729527
+    },
+    "deviations": 14,
+    "region": 1,
+    "cells": 26,
+    "seams": 53,
+    "holes": 0,
+    "closure_error_mm2": 0.0,
+    "coverage_error_mm2": 0.0
+  },
+  {
+    "batch": "revised",
+    "case": 4,
+    "shape": "holes",
+    "style": "E",
+    "size": [
+      1800,
+      1200
+    ],
+    "scale": "small",
+    "seed": 43,
+    "local_pass": true,
+    "grade": true,
+    "share": {
+      "P": 0.32892449243235966,
+      "M": 0.49998509275292885,
+      "S": 0.1710904148147115
+    },
+    "deviations": 23,
+    "region": 1,
+    "cells": 47,
+    "seams": 106,
+    "holes": 2,
+    "closure_error_mm2": 0.0,
+    "coverage_error_mm2": 0.0
+  },
+  {
+    "batch": "revised",
+    "case": 5,
+    "shape": "strip",
+    "style": "A",
+    "size": [
+      1200,
+      900
+    ],
+    "scale": "standard",
+    "seed": 43,
+    "local_pass": true,
+    "grade": true,
+    "share": {
+      "P": 0.33595031440003026,
+      "M": 0.5048665445993983,
+      "S": 0.15918314100057135
+    },
+    "deviations": 1,
+    "region": 1,
+    "cells": 31,
+    "seams": 61,
+    "holes": 0,
+    "closure_error_mm2": 0.0,
+    "coverage_error_mm2": 0.0
+  },
+  {
+    "batch": "revised",
+    "case": 6,
+    "shape": "concave",
+    "style": "B",
+    "size": [
+      1200,
+      900
+    ],
+    "scale": "small",
+    "seed": 43,
+    "local_pass": true,
+    "grade": true,
+    "share": {
+      "P": 0.30010939515889845,
+      "M": 0.5243110169900267,
+      "S": 0.17557958785107478
+    },
+    "deviations": 5,
+    "region": 1,
+    "cells": 69,
+    "seams": 166,
+    "holes": 0,
+    "closure_error_mm2": 0.0,
+    "coverage_error_mm2": 0.0
+  },
+  {
+    "batch": "revised",
+    "case": 7,
+    "shape": "holes",
+    "style": "C",
+    "size": [
+      1200,
+      900
+    ],
+    "scale": "large",
+    "seed": 43,
+    "local_pass": true,
+    "grade": true,
+    "share": {
+      "P": 0.3812509578623008,
+      "M": 0.49432112750644763,
+      "S": 0.12442791463125173
+    },
+    "deviations": 24,
+    "region": 1,
+    "cells": 51,
+    "seams": 118,
+    "holes": 2,
+    "closure_error_mm2": 0.0,
+    "coverage_error_mm2": 0.0
+  },
+  {
+    "batch": "revised",
+    "case": 8,
+    "shape": "strip",
+    "style": "D",
+    "size": [
+      1200,
+      900
+    ],
+    "scale": "standard",
+    "seed": 43,
+    "local_pass": true,
+    "grade": true,
+    "share": {
+      "P": 0.3487627930076402,
+      "M": 0.4661242382227091,
+      "S": 0.18511296876965064
+    },
+    "deviations": 2,
+    "region": 1,
+    "cells": 28,
+    "seams": 55,
+    "holes": 0,
+    "closure_error_mm2": 0.0,
+    "coverage_error_mm2": 0.0
+  },
+  {
+    "batch": "revised",
+    "case": 9,
+    "shape": "concave",
+    "style": "E",
+    "size": [
+      1200,
+      900
+    ],
+    "scale": "small",
+    "seed": 43,
+    "local_pass": true,
+    "grade": true,
+    "share": {
+      "P": 0.34093189837129045,
+      "M": 0.520910365956728,
+      "S": 0.13815773567198145
+    },
+    "deviations": 10,
+    "region": 1,
+    "cells": 67,
+    "seams": 158,
+    "holes": 0,
+    "closure_error_mm2": 0.0,
+    "coverage_error_mm2": 0.0
+  },
+  {
+    "batch": "alternate",
+    "case": 0,
+    "shape": "concave",
+    "style": "A",
+    "size": [
+      1800,
+      1200
+    ],
+    "scale": "small",
+    "seed": 43,
+    "local_pass": true,
+    "grade": true,
+    "share": {
+      "P": 0.31285806657658505,
+      "M": 0.49611980316380566,
+      "S": 0.19102213025960926
+    },
+    "deviations": 13,
+    "region": 1,
+    "cells": 34,
+    "seams": 74,
+    "holes": 0,
+    "closure_error_mm2": 0.0,
+    "coverage_error_mm2": 0.0
+  },
+  {
+    "batch": "alternate",
+    "case": 1,
+    "shape": "holes",
+    "style": "B",
+    "size": [
+      1800,
+      1200
+    ],
+    "scale": "large",
+    "seed": 43,
+    "local_pass": true,
+    "grade": true,
+    "share": {
+      "P": 0.39993655408191287,
+      "M": 0.48531458609037154,
+      "S": 0.1147488598277154
+    },
+    "deviations": 21,
+    "region": 1,
+    "cells": 41,
+    "seams": 94,
+    "holes": 2,
+    "closure_error_mm2": 0.0,
+    "coverage_error_mm2": 0.0
+  },
+  {
+    "batch": "alternate",
+    "case": 2,
+    "shape": "strip",
+    "style": "C",
+    "size": [
+      1800,
+      1200
+    ],
+    "scale": "standard",
+    "seed": 43,
+    "local_pass": true,
+    "grade": true,
+    "share": {
+      "P": 0.35996398178918815,
+      "M": 0.5369804076654086,
+      "S": 0.10305561054540327
+    },
+    "deviations": 2,
+    "region": 1,
+    "cells": 12,
+    "seams": 17,
+    "holes": 0,
+    "closure_error_mm2": 0.0,
+    "coverage_error_mm2": 0.0
+  },
+  {
+    "batch": "alternate",
+    "case": 3,
+    "shape": "concave",
+    "style": "D",
+    "size": [
+      1800,
+      1200
+    ],
+    "scale": "large",
+    "seed": 43,
+    "local_pass": true,
+    "grade": true,
+    "share": {
+      "P": 0.3749971094497425,
+      "M": 0.5167954198064544,
+      "S": 0.1082074707438031
+    },
+    "deviations": 15,
+    "region": 1,
+    "cells": 24,
+    "seams": 47,
+    "holes": 0,
+    "closure_error_mm2": 0.0,
+    "coverage_error_mm2": 0.0
+  },
+  {
+    "batch": "alternate",
+    "case": 4,
+    "shape": "holes",
+    "style": "E",
+    "size": [
+      1800,
+      1200
+    ],
+    "scale": "standard",
+    "seed": 43,
+    "local_pass": true,
+    "grade": false,
+    "share": {
+      "P": 0.26151923762340273,
+      "M": 0.6525597337806806,
+      "S": 0.08592102859591676
+    },
+    "deviations": 27,
+    "region": 1,
+    "cells": 41,
+    "seams": 94,
+    "holes": 2,
+    "closure_error_mm2": 0.0,
+    "coverage_error_mm2": 0.0
+  },
+  {
+    "batch": "contacts",
+    "case": 1,
+    "shape": "holes",
+    "style": "B",
+    "size": [
+      1800,
+      1200
+    ],
+    "scale": "small",
+    "seed": 43,
+    "local_pass": true,
+    "grade": false,
+    "share": {
+      "P": 0.2366321883737863,
+      "M": 0.5562868152738768,
+      "S": 0.207080996352337
+    },
+    "deviations": 10,
+    "region": 1,
+    "cells": 53,
+    "seams": 126,
+    "holes": 2,
+    "closure_error_mm2": 0.0,
+    "coverage_error_mm2": 0.0
+  }
+]

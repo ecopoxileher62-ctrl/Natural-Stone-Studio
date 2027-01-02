@@ -1,0 +1,41 @@
+{
+  "task": "G4-Visual",
+  "timestamp": "2026-12-24T21:22:18.6455352+08:00",
+  "summary": "Archive final B 1200 visual and geometry comparison",
+  "author_name": "Codex",
+  "branch": "codex/g4-visual-1224",
+  "session_id": "01a28436-2ed9-7bc3-9884-557d52154e99",
+  "files": [
+    "development/records/G4-CODEX/G4-16-VISUAL/B1200-visual-guard-visual.png",
+    "development/records/G4-CODEX/G4-16-VISUAL/B1200-visual-guard/perf.nssproj",
+    "development/records/G4-CODEX/G4-16-VISUAL/B1200-visual-guard/perf.nssproj.bak",
+    "development/records/G4-CODEX/G4-16-VISUAL/B1200-visual-guard/plan.dxf",
+    "development/records/G4-CODEX/G4-16-VISUAL/B1200-visual-guard/result.json",
+    "development/records/G4-CODEX/G4-16-VISUAL/B1200-visual-guard/runs/8801d342cc4f40878a9a5de93da453e4/1/actual/geometry.json",
+    "development/records/G4-CODEX/G4-16-VISUAL/B1200-visual-guard/runs/8801d342cc4f40878a9a5de93da453e4/1/actual/network.dxf",
+    "development/records/G4-CODEX/G4-16-VISUAL/B1200-visual-guard/runs/8801d342cc4f40878a9a5de93da453e4/1/actual/report.json",
+    "development/records/G4-CODEX/G4-16-VISUAL/B1200-visual-guard/runs/8801d342cc4f40878a9a5de93da453e4/1/actual/sample.png",
+    "development/records/G4-CODEX/G4-16-VISUAL/B1200-visual-guard/runs/8801d342cc4f40878a9a5de93da453e4/1/actual/size-generation-trace.json",
+    "development/records/G4-CODEX/G4-16-VISUAL/B1200-visual-guard/runs/8801d342cc4f40878a9a5de93da453e4/1/layout.json",
+    "development/records/G4-CODEX/G4-16-VISUAL/B1200-visual-guard/runs/8801d342cc4f40878a9a5de93da453e4/1/limits.json",
+    "development/records/G4-CODEX/G4-16-VISUAL/B1200-visual-guard/runs/8801d342cc4f40878a9a5de93da453e4/1/phases.log",
+    "development/records/G4-CODEX/G4-16-VISUAL/B1200-visual-guard/runs/8801d342cc4f40878a9a5de93da453e4/1/request.json",
+    "development/records/G4-CODEX/G4-16-VISUAL/B1200-visual-guard/runs/8801d342cc4f40878a9a5de93da453e4/1/scale-plan.json",
+    "development/records/G4-CODEX/G4-16-VISUAL/B1200-visual-guard/runs/8801d342cc4f40878a9a5de93da453e4/1/source.dxf",
+    "development/records/G4-CODEX/G4-16-VISUAL/B1200-visual-guard/runs/8801d342cc4f40878a9a5de93da453e4/1/worker.log",
+    "development/records/G4-CODEX/G4-16-VISUAL/B1200-visual-guard/workspace.png",
+    "development/records/G4-CODEX/G4-16-VISUAL/README.md",
+    "development/records/G4-CODEX/G4-16-VISUAL/visual-metrics.json",
+    "development/updates/G4-Codex-20261224-visual-results.json"
+  ],
+  "bug_origin": "Visual drift and flattened shared seams",
+  "base_sha": "13795b992a74bb6ed56f45991c37aa0ba26aeb98",
+  "pull_request": 103,
+  "validation": [
+    "B square final: 306 faces and 132 seam deviations; native DXF and P/M/S pass",
+    "Reference vs latest and candidate comparisons; grade geometry not released"
+  ],
+  "issue": 95,
+  "endpoint": "Codex Desktop Windows",
+  "evidence": "development/records/G4-CODEX/G4-16-VISUAL"
+}

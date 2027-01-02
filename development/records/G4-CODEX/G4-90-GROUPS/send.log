@@ -1,0 +1,9 @@
+已取消生成，原有版本保留。可在区域管理继续。
+checkpoint 4
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-90-GROUPS\workflow.py", line 85, in <module>
+    info=transfer.write_copy(w.project,w.assets,dest,w.path,w.styles)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\application\nss_app\services\transfer.py", line 98, in write_copy
+    raise ValueError("副本回读校验失败")
+ValueError: 副本回读校验失败

@@ -1,0 +1,11 @@
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 23, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 13, 'center': [187339.91329867096, 5552.032730126103], 'edges': [5, 5], 'width': 314.3476587954791, 'aspect': 2.4924295732036224, 'stock': True}] True
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 23, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 13, 'center': [187413.17504707543, 5738.0853816907365], 'edges': [4, 4], 'width': 182.04159782819605, 'aspect': 2.32518561045458, 'stock': True}] True
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 22, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 13, 'center': [187365.57440366, 5637.725075690941], 'edges': [5, 5], 'width': 271.8921920712978, 'aspect': 2.160941848264864, 'stock': True}] True
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 22, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 13, 'center': [187334.45149498628, 5562.5286578490495], 'edges': [6, 6], 'width': 333.085806990926, 'aspect': 2.15435783090284, 'stock': True}] True
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 22, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 12, 'center': [186989.0168600352, 5087.108626593701], 'edges': [6, 6], 'width': 475.28912112085635, 'aspect': 2.7754051248710963, 'stock': True}, {'id': 13, 'center': [187344.63892206128, 5545.192270096715], 'edges': [5, 5], 'width': 312.83996040417657, 'aspect': 2.5518275294962973, 'stock': True}, {'id': 14, 'center': [186519.0628950443, 1973.9274703581739], 'edges': [7, 7], 'width': 886.885007501793, 'aspect': 1.816941756951219, 'stock': False}] True
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 183, in <module>
+    generate(Path(sys.argv[1]))
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 110, in generate
+    raise ValueError("Geometry failed")
+ValueError: Geometry failed

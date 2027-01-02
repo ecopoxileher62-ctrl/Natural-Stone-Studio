@@ -1,0 +1,43 @@
+{
+  "validation": [
+    "60 passed 6 subtests",
+    "Windows 2022 job 161775482118",
+    "compare.py nonzero coordinate differences"
+  ],
+  "files": [
+    "HANDOFF.md",
+    "development/records/G4-CODEX/G4-58-PREFLIGHT/PACKAGE-VERIFICATION.json",
+    "development/records/G4-CODEX/G4-58-PREFLIGHT/README.md",
+    "development/records/G4-CODEX/G4-58-PREFLIGHT/after.nssproj",
+    "development/records/G4-CODEX/G4-58-PREFLIGHT/build.log",
+    "development/records/G4-CODEX/G4-58-PREFLIGHT/compare-exact.log",
+    "development/records/G4-CODEX/G4-58-PREFLIGHT/compare-first.log",
+    "development/records/G4-CODEX/G4-58-PREFLIGHT/compare.log",
+    "development/records/G4-CODEX/G4-58-PREFLIGHT/compare.py",
+    "development/records/G4-CODEX/G4-58-PREFLIGHT/launcher.log",
+    "development/records/G4-CODEX/G4-58-PREFLIGHT/launcher.py",
+    "development/records/G4-CODEX/G4-58-PREFLIGHT/layers.log",
+    "development/records/G4-CODEX/G4-58-PREFLIGHT/manifest.json.gz",
+    "development/records/G4-CODEX/G4-58-PREFLIGHT/readback.json",
+    "development/records/G4-CODEX/G4-58-PREFLIGHT/remote.zip",
+    "development/records/G4-CODEX/G4-58-PREFLIGHT/tests.log",
+    "development/records/G4-CODEX/G4-58-PREFLIGHT/verified.dxf",
+    "development/records/G4-CODEX/G4-58-PREFLIGHT/verify.log",
+    "development/records/G4-CODEX/G4-58-PREFLIGHT/windows2022.log",
+    "development/updates/G4-Codex-20261228-Preflight58.json"
+  ],
+  "task": "G4-58",
+  "endpoint": "Codex Desktop Windows",
+  "timestamp": "2026-12-28T21:58:14.1360598+08:00",
+  "branch": "codex/g4-visual-1224",
+  "summary": "Windows 11 → Windows Server 2022 独立构建与迁移、局部重生成及 DXF 回读完成。未选区哈希不变。重生成区跨机坐标非逐点一致，最大位移约 0.0001493 mm。24 处分缝偏差和 1 区比例未达标。下一步复核跨平台数值一致性和普通用户桌面安装路径，暂不发布，性能及 G5 暂停。",
+  "related_issues": [
+    85,
+    100
+  ],
+  "evidence": "development/records/G4-CODEX/G4-58-PREFLIGHT/README.md",
+  "pull_request": 103,
+  "session_id": "G4-58-PREFLIGHT-2",
+  "baseline": "918dbadf03e081ca8dd0514c43ef87490ce2d0f5",
+  "author_name": "Codex"
+}

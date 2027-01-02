@@ -1,0 +1,59 @@
+F...................................                               [100%]
+================================== FAILURES ===================================
+_ LibraryTests.test_import_only_selected_parameters_and_handle_name_collision _
+
+self = <application.test_preset_library.LibraryTests testMethod=test_import_only_selected_parameters_and_handle_name_collision>
+
+    def test_import_only_selected_parameters_and_handle_name_collision(self):
+        from nss_app.ui.workbench import QFileDialog
+        w = self.w
+        source = w.path
+        w.project.workspace["presets"] = {"stone": dict(style="B", size=[1800,1200])}
+        assert w.persist()
+        w.new()
+        w.path = source.with_name("other.nssproj")
+        w.project.workspace["presets"] = {"stone": dict(style="D", size=[1800,1200])}
+>       d = PresetLibrary(w)
+            ^^^^^^^^^^^^^^^^
+
+tests\application\test_preset_library.py:58: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+application\nss_app\ui\workbench.py:1176: in __init__
+    self.reload()
+application\nss_app\ui\workbench.py:1256: in reload
+    self.describe()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <nss_app.ui.workbench.PresetLibrary(0x2a4bff63c60) at 0x000002A4C233D400>
+
+    def describe(self):
+        self.message.clear()
+        self.preview.clear()
+        data = self.presets().get(self.names.currentText())
+        for b in (self.rename, self.remove, self.use):
+            b.setEnabled(bool(data))
+        if not data:
+            self.details.setText("暂无方案。另存当前参数后，可随项目一起保存和重新打开。")
+            return
+        if "settings" in data:
+            scope = f"全图 · 替换全部设置，含 {len(data['settings'])-1} 个独立区域"
+            data = data["settings"]["all"]
+        else:
+            scope = "单套 · 应用到当前区域，其他独立区域不变"
+        def label(combo, key, default):
+            return combo.itemText(combo.findData(data.get(key, default)))
+        style = data["style"]
+        if data.get("custom_sha"):
+            style += " · " + label(self.w.library, "custom_sha", "")
+            icon = self.w.library.itemIcon(self.w.library.findData(data["custom_sha"]))
+        else:
+            icon = self.w.cards[style].icon()
+        self.preview.setPixmap(icon.pixmap(104, 84))
+>       width = f"{data['joint_mm']:g}"
+                   ^^^^^^^^^^^^^^^^
+E       KeyError: 'joint_mm'
+
+application\nss_app\ui\workbench.py:1281: KeyError
+=========================== short test summary info ===========================
+FAILED tests/application/test_preset_library.py::LibraryTests::test_import_only_selected_parameters_and_handle_name_collision
+1 failed, 35 passed, 6 subtests passed in 5.51s

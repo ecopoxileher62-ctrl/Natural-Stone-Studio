@@ -1,0 +1,101 @@
+diff --git a/research/g2_chatgpt/layout_mix.py b/research/g2_chatgpt/layout_mix.py
+index 4cdd30e..1914c2b 100644
+--- a/research/g2_chatgpt/layout_mix.py
++++ b/research/g2_chatgpt/layout_mix.py
+@@ -27,7 +27,7 @@ def metrics(folder, scale, style):
+     gap = audit_scale(scale, [dict(number=k, ring=list(p.exterior.coords))
+                               for k, p in faces.items()])["remaining_mm"]
+     feedback = {}
+-    if style in "ADE" and len(a) > 40 and set(a) == set(range(len(a))):
++    if style in "ABDE" and len(a) > 40 and set(a) == set(range(len(a))):
+         from planar_speed import both_counts
+         feedback["board_room"] = [int(8-max(both_counts(faces[i]))) for i in range(len(a))]
+         feedback["board_area"] = [a[i] for i in range(len(a))]
+diff --git a/research/g2_chatgpt/planar_speed.py b/research/g2_chatgpt/planar_speed.py
+index 342c11f..297e30c 100644
+--- a/research/g2_chatgpt/planar_speed.py
++++ b/research/g2_chatgpt/planar_speed.py
+@@ -604,7 +604,7 @@ def allocate(pts,adj,key,seed,style,unit,net,deadline,walls, limits, trace, fold
+                 variant[[0,-1]]=pts[[a,b]]
+         lines.append(walls[(a,b)] if walls and (a,b) in walls else LineString(xy))
+     owners=list(adj.values())
+-    from concurrent.futures import FIRST_COMPLETED, wait
++    from score_cleanup import wait_scores
+     from heapq import heappop, heappush
+ 
+     # Scope snapshots to a single allocation. Candidates, style, stock and
+@@ -628,6 +628,7 @@ def allocate(pts,adj,key,seed,style,unit,net,deadline,walls, limits, trace, fold
+             if not waiting[j]:
+                 heappush(ready, (-depth[j], j))
+         pending = set()
++        tasks = {}
+         done = 0
+         while ready or pending:
+             if time.monotonic() > deadline:
+@@ -645,9 +646,12 @@ def allocate(pts,adj,key,seed,style,unit,net,deadline,walls, limits, trace, fold
+                     trace["reused_owner_scores"] = trace.get("reused_owner_scores", 0) + (
+                         len(variants[j]) * sides.count(None))
+                 task = (j, variants[j], sides, key, net, limits, sweep, prior)
+-                pending.add(pool.submit(_score_seam, task))
+-            completed, pending = wait(pending, return_when=FIRST_COMPLETED)
++                job = pool.submit(_score_seam, task)
++                pending.add(job)
++                tasks[job] = j
++            completed, pending = wait_scores(pending, tasks, deadline, sweep, done, folder)
+             for future in completed:
++                tasks.pop(future)
+                 j, k, calls, cpu, saved = future.result()
+                 if not sweep:
+                     snapshots[j] = snapshots[j], saved
+diff --git a/research/g2_chatgpt/reference_partition.py b/research/g2_chatgpt/reference_partition.py
+index d688723..b3f046b 100644
+--- a/research/g2_chatgpt/reference_partition.py
++++ b/research/g2_chatgpt/reference_partition.py
+@@ -471,7 +471,9 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
+         settings.update(corridor=True, thin_weight=80., curve_margin=True)
+         if scale_plan.get("stock_pressure"):
+             settings["reserve_stock"] = True
+-    if scale_plan and scale_plan.get("mix_refit") and "neighbor_ratio" in settings:
++    local_mix = (style in ("A", "B", "D") and scale_plan and scale_plan.get("field_mix")
++                 and scale_plan.get("board_feedback") and "neighbor_ratio" in settings)
++    if not local_mix and scale_plan and scale_plan.get("mix_refit") and "neighbor_ratio" in settings:
+         if scale_plan.get("field_mix"):
+             from shared_seam_runtime import thresholds
+             proposal = distribute_neighbors(target, adj, profile, sites=pts,
+@@ -549,6 +551,9 @@ def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain, *, style=N
+                 raise ValueError("Hole contact order could not be preserved")
+         if any(not Polygon(result[path]).is_valid for path in paths):
+             raise ValueError("Folded shared graph after clearance solve")
++    if local_mix:
++        from field_interleave import redistribute
++        result = redistribute(result, adj, target, scale_plan["board_feedback"], style, unit, profile)
+     return result
+ 
+ 
+diff --git a/research/g2_chatgpt/score_cleanup.py b/research/g2_chatgpt/score_cleanup.py
+index 1c078cf..df99c88 100644
+--- a/research/g2_chatgpt/score_cleanup.py
++++ b/research/g2_chatgpt/score_cleanup.py
+@@ -32,3 +32,22 @@ def close_scores(pool, timeout=8., grace=3.):
+         if errors:
+             raise ScoreCleanupError("评分进程回收失败") from errors[0]
+     return stopped
++
++
++def wait_scores(pending, tasks, deadline, sweep, done, folder, idle=90.):
++    """Bound a stalled sweep, not the total time of a progressing sweep."""
++    import json
++    import time
++    from pathlib import Path
++    from concurrent.futures import FIRST_COMPLETED, wait
++    timeout = min(idle, max(0., deadline-time.monotonic()))
++    completed, remaining = wait(pending, timeout=timeout, return_when=FIRST_COMPLETED)
++    if completed:
++        return completed, remaining
++    detail = dict(sweep=sweep+1, completed=done, timeout=timeout,
++                  tasks={tasks[f]: ("running" if f.running() else "queued") for f in remaining})
++    print("Score wait expired", detail, flush=True)
++    if folder is not None:
++        Path(folder, "score-stall.json").write_text(json.dumps(detail), encoding="utf8")
++    # The caller's finally closes this pool, escalating only for stuck children.
++    raise ScoreCleanupError(f"分缝评分第{sweep+1}轮未返回结果，已完成{done}项，原版保留。")

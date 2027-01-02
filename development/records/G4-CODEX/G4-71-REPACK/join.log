@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-71-REPACK\double.py", line 11, in <module>
+    result=assemble(src,[v],44)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\blank_partition.py", line 102, in assemble
+    return build(source,outputs,seed)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\blank_partition.py", line 201, in build
+    raise ContactFailure(cell)
+blank_partition.ContactFailure: 锁定板附近的板形不合格，已保留原版。

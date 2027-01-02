@@ -1,0 +1,16 @@
+two_small_regions.dxf   ·   按毫米导入，原始边界已锁定 {'all': {'style': 'A', 'size': [1500, 1000], 'layout': 'reference'}}
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\application\nss_app\ui\workbench.py", line 905, in <lambda>
+    self.run = button("生成勾选区", lambda: self.submit(self.selected()))
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\application\nss_app\ui\workbench.py", line 971, in submit
+    self.accept()
+TypeError: Error calling Python override of QDialog::done(): 'dict' object is not callable
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-49-WORKBENCH\run.py", line 33, in <module>
+two_small_regions.dxf   ·   按毫米导入，原始边界已锁定 CAD 工作区 1 PySide6.QtCore.QSize(1366, 720)
+    wait(1)
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-49-WORKBENCH\run.py", line 28, in wait
+    assert w.history.count() == n+1
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

@@ -1,0 +1,9 @@
+[
+  {
+    "seed": 43,
+    "pass": false,
+    "error": "PartitionCrossing",
+    "detail": "分区自交，无法通过任何缝形或接点滑动修复：缝 13-39 交叉（涉及石材 [2, 5]）",
+    "trace": "  ^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\stone_limit_worker.py\", line 480, in _generate_with_limits\n    report = curve_trial.generate(src, style, seed, count, net, out)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\development\\records\\G0-LIVE-REGION\\curve_trial.py\", line 201, in generate\n    selection=joint_selection(edges,adj,curves,origin,profile,seed,unit,net,n,start+80)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\stone_limit_worker.py\", line 179, in select\n    edges = guard_partition(edges, profile, seed, net, unit)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\Administrator\\.codex\\worktrees\\g4-12-sync\\Natural-Stone-Studio\\research\\g2_chatgpt\\partition_guard.py\", line 271, in guard_partition\n    raise PartitionCrossing(broken, {\"unit\": unit})\npartition_guard.PartitionCrossing: 分区自交，无法通过任何缝形或接点滑动修复：缝 13-39 交叉（涉及石材 [2, 5]）\n"
+  }
+]

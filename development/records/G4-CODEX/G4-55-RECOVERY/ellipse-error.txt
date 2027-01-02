@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-55-RECOVERY\check.py", line 13, in run
+    planar.generate(raw,{"all":dict(style="A",size=[1800,1200],layout="reference")},folder,43,lambda x:None)
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\application\nss_app\services\planar.py", line 351, in generate
+    by_id = {item["request"]["region"]: item for item in previous}
+            ^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\application\nss_app\services\planar.py", line 302, in compute
+    if stage == "回收评分进程":
+ValueError: 区域 1 未通过检查，已尝试种子 43、44、42、45、41，石材异常 5 块，近四岔 0 处，交叉 0 处。请调整尺寸或边界。

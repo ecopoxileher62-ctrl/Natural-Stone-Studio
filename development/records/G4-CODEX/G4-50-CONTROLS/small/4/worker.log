@@ -1,0 +1,23 @@
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 78, in generate
+    ok = run(folder / "source.dxf", style, candidate, plan["piece_count"],
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\stone_limit_worker.py", line 311, in run
+    return _generate_with_limits(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\stone_limit_worker.py", line 520, in _generate_with_limits
+    report = curve_trial.generate(src, style, seed, count, net, out)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G0-LIVE-REGION\curve_trial.py", line 181, in generate
+    pts=optimize(pts,adj,w,h,n,unit,areas/unit**2,ALIGNED,net,domain)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\stone_limit_worker.py", line 375, in optimize
+    return original_optimize(pts, adj, w, h, n, unit, target, clearance, net, domain)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\reference_partition.py", line 408, in optimize
+    raise ValueError("Folded shared graph after clearance solve")
+ValueError: Folded shared graph after clearance solve
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 17, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 2, 'center': [71353.67905697759, -10294.69612437696], 'edges': [7, 7], 'width': 254.44080947028786, 'aspect': 3.737766750265156, 'stock': True}, {'id': 7, 'center': [72027.69497476179, -9826.660790734526], 'edges': [5, 5], 'width': 283.2553442434949, 'aspect': 4.330373289233321, 'stock': True}] True
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 16, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 13, 'center': [74520.1227120128, -9224.473899992341], 'edges': [5, 5], 'width': 376.9430790082229, 'aspect': 3.3345354432387593, 'stock': True}] True
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 16, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 1, 'center': [76275.60402408306, -7399.742729378945], 'edges': [6, 6], 'width': 446.14847555091336, 'aspect': 3.424760429241922, 'stock': True}, {'id': 4, 'center': [74841.681092291, -9467.629678151248], 'edges': [5, 5], 'width': 480.04567604999164, 'aspect': 3.0677715846552442, 'stock': True}, {'id': 11, 'center': [74830.89102786823, -10020.976853792876], 'edges': [6, 6], 'width': 389.85231541076286, 'aspect': 2.733214849514682, 'stock': True}] True
+source.dxf True {'native_entities': 1, 'native_unchanged': True, 'contacts': 17, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [] True

@@ -1,0 +1,8 @@
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 20, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 0, 'center': [187066.84334430925, 640.5632279309856], 'edges': [7, 7], 'width': 297.57482688000186, 'aspect': 3.1199062625199243, 'stock': True}, {'id': 14, 'center': [187776.78807546356, -168.28878734590924], 'edges': [6, 6], 'width': 364.32605225405393, 'aspect': 3.379615465717272, 'stock': True}, {'id': 16, 'center': [188302.1635709669, -859.1022864802173], 'edges': [6, 6], 'width': 274.8716018646747, 'aspect': 3.1087765091534134, 'stock': True}] True
+source.dxf False {'native_entities': 1, 'native_unchanged': True, 'contacts': 20, 'max_contact_mm': 0.0, 'chord_limit_mm': 0.01} [{'id': 0, 'center': [187114.80563170003, 648.9761274769478], 'edges': [8, 8], 'width': 394.3421774807004, 'aspect': 2.786661650112163, 'stock': True}, {'id': 9, 'center': [188493.0086962144, -436.47884616566415], 'edges': [6, 6], 'width': 304.86823427807786, 'aspect': 3.0063803875341164, 'stock': True}] True
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 260, in <module>
+    generate(Path(sys.argv[1]))
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\planar_worker.py", line 146, in generate
+    raise ValueError("Geometry failed")
+ValueError: Geometry failed

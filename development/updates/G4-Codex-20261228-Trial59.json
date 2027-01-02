@@ -1,0 +1,49 @@
+{
+  "session_id": "G4-59-TRIAL-20261228",
+  "baseline": "b2c7444be9ccc86090a7b1c555a7b6381c60a1b3",
+  "timestamp": "2026-12-28T22:06:26.4203902+08:00",
+  "evidence": "development/records/G4-CODEX/G4-59-TRIAL/README.md",
+  "author_name": "Codex",
+  "branch": "codex/g4-visual-1224",
+  "related_issues": [
+    83,
+    85,
+    100
+  ],
+  "summary": "v0.3.5-trial 普通权限启动、安装目录免写日志、文档不可用备用保存与试用说明。60 项及 6 个子测试通过，非管理员解压副本局部生成、保存重开及 DXF 回读通过。待同步发布确认。",
+  "pull_request": 103,
+  "endpoint": "Codex Desktop Windows",
+  "task": "G4-59",
+  "validation": [
+    "60 passed 6 subtests",
+    "Windows restricted token",
+    "ZIP verification"
+  ],
+  "files": [
+    "application/build_windows_trial.py",
+    "application/nss_app/ui/workbench.py",
+    "application/trial_start.py",
+    "development/records/G4-CODEX/G4-59-TRIAL/PACKAGE-VERIFICATION.json",
+    "development/records/G4-CODEX/G4-59-TRIAL/README.md",
+    "development/records/G4-CODEX/G4-59-TRIAL/after.nssproj",
+    "development/records/G4-CODEX/G4-59-TRIAL/build.log",
+    "development/records/G4-CODEX/G4-59-TRIAL/check.py",
+    "development/records/G4-CODEX/G4-59-TRIAL/fingerprints.json",
+    "development/records/G4-CODEX/G4-59-TRIAL/launch.log",
+    "development/records/G4-CODEX/G4-59-TRIAL/launch.py",
+    "development/records/G4-CODEX/G4-59-TRIAL/manifest.json.gz",
+    "development/records/G4-CODEX/G4-59-TRIAL/ordinary.py",
+    "development/records/G4-CODEX/G4-59-TRIAL/pack.log",
+    "development/records/G4-CODEX/G4-59-TRIAL/pack.py",
+    "development/records/G4-CODEX/G4-59-TRIAL/publish.py",
+    "development/records/G4-CODEX/G4-59-TRIAL/readback.json",
+    "development/records/G4-CODEX/G4-59-TRIAL/release.md",
+    "development/records/G4-CODEX/G4-59-TRIAL/standard.log",
+    "development/records/G4-CODEX/G4-59-TRIAL/standard.py",
+    "development/records/G4-CODEX/G4-59-TRIAL/tests.log",
+    "development/records/G4-CODEX/G4-59-TRIAL/transfer.nssproj",
+    "development/records/G4-CODEX/G4-59-TRIAL/verified.dxf",
+    "development/records/G4-CODEX/G4-59-TRIAL/verify.log",
+    "development/updates/G4-Codex-20261228-Trial59.json"
+  ]
+}

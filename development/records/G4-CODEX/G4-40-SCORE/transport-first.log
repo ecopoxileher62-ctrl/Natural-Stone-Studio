@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-40-SCORE\transport.py", line 14, in <module>
+    _,_,stored=s._shared_trial(slot,empty)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\research\g2_chatgpt\parallel_seams.py", line 99, in _shared_trial
+    result, consumed, history = trial(*args[:-1], replay)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\.codex\worktrees\g4-12-sync\Natural-Stone-Studio\development\records\G4-CODEX\G4-40-SCORE\transport.py", line 10, in stub
+    assert replay==empty or replay==data
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

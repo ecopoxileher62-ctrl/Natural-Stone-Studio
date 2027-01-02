@@ -100,11 +100,14 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
         grading_args = (style, largest, large_band_upper_mm(*net) if largest is not None else None)
         planar_speed.set_largest_board(*grading_args)
     pool = None
+    idle = None
     original_selection = curve_trial.joint_selection
     # Shared between the joint selection and the final check: a merge of
     # two stones changes how many stones the layout has, and the check
     # must measure the layout that was actually produced.
     state = {"stone_count": None, "narrow_merges": []}
+    if reference_layout and scale_plan:
+        state["grade_target"] = scale_plan.get("target_area_share")
 
     # The frozen curve_trial entry point hardcodes the small-sample execution
     # deadlines (38 s partition, 80 s allocate, 80 s joint selection). They
@@ -116,6 +119,12 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
     original_allocate = curve_trial.allocate
 
     def partition(domain, n, seed, profile, deadline):
+        # A fresh profile is loaded per attempt. Its registered digest routes
+        # the stock and gate calibration. The drawing supplies the statistics.
+        if desktop and scale_plan and "custom_profile" in scale_plan:
+            measured = scale_plan["custom_profile"]
+            profile.update({k:v for k,v in measured.items() if k != "sha256"})
+            profile["custom_sha"] = measured["sha256"]
         stage("区域划分")
         deadline = max(deadline, time.monotonic() + budget)
         if desktop:
@@ -124,7 +133,13 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
             planar_speed.set_scale_factor(stone_scale_factor(style, unit))
         if desktop and reference_layout:
             from reference_partition import partition as reference_partition
-            return reference_partition(domain, n, seed, profile, deadline, original_partition)
+            layout = reference_partition(domain, n, seed, profile, deadline, original_partition,
+                                         corner_exchange=bool(scale_plan and scale_plan.get("corner_exchange")))
+            if scale_plan is not None:
+                scale_plan["ring_contacts"] = bool(domain.interiors and scale_plan.get("stock_based_count"))
+                scale_plan["guided_perimeter"] = layout[-1] == "g0-arc-sites"
+                scale_plan["taper"] = layout[-1] == "g0-taper"
+            return layout
         return original_partition(domain, n, seed, profile, deadline)
 
     def allocate(pts, adj, key, seed, profile, unit, net, deadline, walls=None):
@@ -182,11 +197,12 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
         else:
             from contextlib import nullcontext
             plan = nullcontext()
-            if desktop and reference_layout and style == "B":
-                from planar_joint import contact_plan
-                failing = set(joint_select.gate_violations(edges, range(n), net))
+            if desktop and reference_layout:
+                from planar_joint import boundary_plan
+                failing = (set(joint_select.gate_violations(edges, range(n), net))
+                           if style == "B" else None)
                 plan = patch.object(joint_select, "plan_slides",
-                                    partial(contact_plan, failing=failing, original=joint_select.plan_slides))
+                                    partial(boundary_plan, failing=failing, original=joint_select.plan_slides))
             with plan:
                 # The search is stopped early when the violation count stops
                 # falling. The layout it returns is the best one it found
@@ -224,12 +240,74 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
                 from shared_seam_runtime import thresholds
                 stage("窄缝腾角修复")
                 repaired, budget_changes = repair_narrow_seams(
-                    repaired, unresolved, thresholds(style), net, limits, unit, style=style)
+                    repaired, unresolved, thresholds(style), net, limits, unit, style=style, pool=pool)
                 changes.extend(budget_changes)
+        if desktop and reference_layout and style in ("B","E"):
+            stage("整板净空校核")
+            from board_clearance import redistribute
+            adjusted, moves = redistribute(repaired, net, limits, unit, (curves,origin))
+            if moves:
+                stage(f"共享节点与整板轮廓联调 {len(moves)} 组")
+                slides = {s["node"]:s for s in result["slides"]}
+                slides.update({m["node"]:m for m in moves if isinstance(m,dict)})
+                result["slides"] = result["summary"]["slides"] = list(slides.values())
+                unresolved.clear()
+                repaired, extra = coordinate(adjusted, style, profile, seed, net, limits,
+                    unresolved, pool=pool, desktop=True, progress=stage,
+                    scale_factor=stone_scale_factor(style, unit))
+                changes.extend(extra)
+        if desktop and reference_layout and scale_plan and scale_plan.get("balance_nodes"):
+            from area_nodes import fit
+            from shared_seam_runtime import thresholds
+            stage("共享节点面积复核")
+            repaired, fitted = fit(repaired, unresolved, style, thresholds(style), unit,
+                                   net, limits, scale_plan["target_area_share"],
+                                   contacts=(curves,origin) if (scale_plan.get("ring_contacts")
+                                       or scale_plan.get("balance_contacts")) else None)
+            if style == "A" and unresolved and scale_plan.get("stock_based_count") and scale_plan.get("guided_perimeter"):
+                from planar_joint import reuse_adjacent_seam_shapes
+                repaired, extra = reuse_adjacent_seam_shapes(
+                    repaired, unresolved, thresholds(style), net, limits, unit,
+                    style=style, whole_region=True)
+                changes.extend(extra)
+            if scale_plan.get("ring_contacts"):
+                from ring_balance import rebalance
+                repaired, paired = rebalance(repaired, unresolved, curves, origin,
+                    style, thresholds(style), unit, net, limits, scale_plan["target_area_share"])
+                fitted.extend(paired)
+            changes.extend(fitted)
+            slides = {s["node"]:s for s in result["slides"]}
+            for change in fitted:
+                if change["family"] == "area_contact":
+                    slides[change["node"]] = {k:change[k] for k in ("node","span","to")}
+            result["slides"] = result["summary"]["slides"] = list(slides.values())
+        if scale_plan and scale_plan.get("blank_repack"):
+            from blank_clearance import separate as slide_contacts
+            from shared_seam_runtime import thresholds
+            repaired,moves=slide_contacts(repaired,curves,origin,unit,net,thresholds(style),style,unresolved)
+            if moves:
+                result["slides"]=result["summary"]["slides"]=[*result["slides"],*moves]
+        if desktop and reference_layout:
+            from board_clearance import ease_reversals
+            repaired, eased = ease_reversals(repaired,style,limits,net,unit,unresolved)
+            changes.extend(eased)
+            stage(f"连续反弯调整 {len(eased)} 条")
         result["edges"] = repaired
         result["summary"]["shared_seam_changes"] = changes
         result["summary"]["shared_seam_unresolved"] = unresolved
         stage("几何检验")
+        if (desktop and reference_layout and style in ("A", "B", "D") and scale_plan
+                and scale_plan.get("field_mix") and out.name == "mix-refit"):
+            from field_interleave import anchored_partition
+            from shared_seam_runtime import thresholds
+            base = json.loads((out.parent/"actual"/"geometry.json").read_bytes())
+            signature = lambda seq: [(tuple(e["nodes"]), tuple(e["owners"])) for e in seq]
+            if (base["style"] == style and base["seed"] == seed
+                    and signature(base["edges"]) == signature(repaired)
+                    and len(unresolved) >= len(base["joint_selection"]["shared_seam_unresolved"])):
+                candidate = anchored_partition(base, profile, thresholds(style,stone_scale_factor(style,unit)))
+                if candidate is not None:
+                    return candidate
         return result
 
     original_separate = curve_trial.separate
@@ -237,7 +315,10 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
     def separate(points, adj, curves, refs, origin, unit):
         original_separate(points, adj, curves, refs, origin, unit)
         if desktop and reference_layout:
-            from planar_joint import separate_interior
+            from planar_joint import separate_interior, separate_rim_contacts
+            shifted = separate_rim_contacts(points, adj, curves, refs, origin, unit)
+            if shifted:
+                stage(f"曲线边界接触点协调 {shifted} 处")
             separate_interior(points, adj, unit)
 
     with patch.object(curve_trial, "separate", separate), patch.object(curve_trial, "partition", partition), \
@@ -267,16 +348,32 @@ def run(src, style, seed, count, net, out, limit_path, desktop=False,
                 from planar_speed import _init_score
                 workers = min(8, max(1, (os.cpu_count() or 2)//2))
                 trace["processes"] = workers
-                pool = ProcessPoolExecutor(workers, initializer=_init_score, initargs=grading_args)
-                # Spawn while the main process partitions the region.
-                for _ in range(workers):
-                    pool.submit(os.getpid)
-            return _generate_with_limits(
+                from score_cleanup import idle_scores, close_scores
+                idle = idle_scores.get()
+                key = workers, grading_args, tuple(net), json.dumps(limits, sort_keys=True)
+                if idle and key not in idle:
+                    close_scores(idle.popitem()[1])
+                pool = idle.pop(key, None) if idle else None
+                trace["reused_pool"] = pool is not None
+                if pool is None:
+                    pool = ProcessPoolExecutor(workers, initializer=_init_score, initargs=grading_args)
+                    for _ in range(workers):
+                        pool.submit(os.getpid)
+            result = _generate_with_limits(
                 curve_trial, src, style, seed, count, net, out, limits, trace, stage,
                 desktop, state, reference_layout=reference_layout)
+            if idle is not None and pool is not None and result:
+                idle[key] = pool
+                pool = None
+            return result
         finally:
             if pool is not None:
-                pool.shutdown(cancel_futures=True)
+                from score_cleanup import close_scores
+                stage("回收评分进程")
+                stopped = close_scores(pool)
+                if stopped:
+                    print("Stalled score workers terminated after scoring:", stopped, flush=True)
+                stage("评分进程已回收")
 
 
 def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits,
@@ -320,8 +417,69 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
         watch.start = time.monotonic()
         watch.best = None
         watch.best_at = watch.start
-        return original_solve_joint(edges, adj, curves, origin, profile, seed,
-                                    unit, net, n, watch)
+        if os.environ.get("NSS_INCREMENTAL_AUDIT") == "0":
+            return original_solve_joint(edges, adj, curves, origin, profile,
+                                        seed, unit, net, n, watch)
+        import junctions
+        from joint_audit_cache import make_audit, same_report
+        line, cached = make_audit()
+        original = junctions.audit
+
+        samples = []
+        fallback = False
+        trace["joint_progress"] = []
+        trace["search_order"] = []
+        move = joint_select.apply_move
+
+        def record_move(edges, curves, origin, node, param, span):
+            trace["search_order"].append([int(node), float(param), int(span)])
+            return move(edges, curves, origin, node, param, span)
+
+        state["junctions_ok"] = False
+
+        def audit(lines, unit):
+            nonlocal fallback
+            state["junctions_ok"] = False
+            report = original(lines, unit) if fallback else cached(lines, unit)
+            state["junctions_ok"] = report["ok"]
+            if len(samples) < 3:
+                start = time.perf_counter()
+                reference = original(lines, unit)
+                samples.append(time.perf_counter() - start)
+                if not same_report(report, reference):
+                    trace["audit_difference"] = dict(cached=report, reference=reference)
+                    fallback = True
+                    report = reference
+                    state["junctions_ok"] = report["ok"]
+                if len(samples) == 3 and not fallback:
+                    # Preserve at least 1.5 times the number of whole-field
+                    # audits the frozen path alone could perform in 45 s.
+                    # Use the fastest sample and cap the cost of slow hosts.
+                    import math
+                    watch.window = math.ceil(1.5 * watch.patience / min(.2, max(1e-9, min(samples))))
+                    trace["audit_seconds"] = samples
+                    trace["search_window"] = watch.window
+            if os.environ.get("NSS_VERIFY_JUNCTIONS") == "1":
+                if not same_report(report, original(lines, unit)):
+                    raise AssertionError("junction audit mismatch")
+                trace["verified_audits"] = trace.get("verified_audits", 0) + 1
+            return report
+
+        from joint_audit_cache import owner_gate
+        shape_check = owner_gate(joint_select.gate_for_owners, edges, line, trace)
+
+        def requested(current, owners, stock):
+            return {item["id"]: item for item in limit_gate(current, owners, stock)}
+
+        limits_check = owner_gate(requested, edges, line, trace)
+        with (patch.object(joint_select, "LineString", line),
+              patch.object(junctions, "audit", audit),
+              patch.object(joint_select, "apply_move", record_move),
+              patch.object(joint_select, "gate_for_owners", shape_check),
+              patch.object(joint_select, "LIMIT_GATE",
+                           lambda *args: list(limits_check(*args).values()))):
+            return original_solve_joint(edges, adj, curves, origin, profile, seed,
+                                        unit, net, n, watch)
 
     def optimize(pts, adj, w, h, n, unit, target, clearance, net, domain):
         trace["layout_calls"] += 1
@@ -366,19 +524,56 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
         trace["allocation_candidate_scores"] += 1
         return original_score(lines, net) + penalty(lines)
 
-    joint_cache = {}
+    reuse = desktop and os.environ.get("NSS_REUSE_RINGS") != "0"
+    joint_cache = OrderedDict()
+    polygonize = field_joint.polygonize_full
+    active = rings = None
+
+    def shared_polygonize(lines):
+        return rings if lines is active else polygonize(lines)
+
+    line_bytes = {}
+
+    def serialized(line):
+        # GEOS LineStrings are immutable. Keep the object as well as its
+        # identity to rule out id recycling during a long contact search.
+        key = id(line)
+        hit = line_bytes.get(key)
+        if hit is not None and hit[0] is line:
+            return hit[1]
+        if len(line_bytes) >= 8192:
+            line_bytes.clear()
+        raw = line.wkb
+        line_bytes[key] = (line, raw)
+        return raw
 
     def joint_cost(lines):
+        nonlocal active, rings
         trace["joint_candidate_scores"] += 1
         if not desktop:
             return original_joint_cost(lines) + penalty(lines)
         # Entire ordered rings, fixed constraints, one request only.
-        key = tuple(line.wkb for line in lines)
+        key = tuple(serialized(line) for line in lines)
+        if not reuse:
+            if key in joint_cache:
+                return joint_cache[key]
+            value = original_joint_cost(lines) + penalty(lines)
+            if len(joint_cache) < 4096:
+                joint_cache[key] = value
+            return value
         if key in joint_cache:
+            joint_cache.move_to_end(key)
             return joint_cache[key]
-        value = original_joint_cost(lines) + penalty(lines)
-        if len(joint_cache) < 4096:
-            joint_cache[key] = value
+        from stone_limit_generation import polygon_penalty
+        active, rings = lines, polygonize(lines)
+        try:
+            value = original_joint_cost(lines) + polygon_penalty(
+                rings, limits, net, grader=GRADER, stock_fit=regions.exact_stock_fit)
+        finally:
+            active = rings = None
+        joint_cache[key] = value
+        if len(joint_cache) > 16384:
+            joint_cache.popitem(last=False)
         return value
 
     def layout_report(edges, adj, unit, net, n):
@@ -394,29 +589,18 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
         # A search that stops improving is stopped early, so the region can
         # try another seed instead of spending its whole budget.
         watch = state.get("joint_budget")
-        if watch is not None:
+        if watch is not None and report.get("junctions_ok"):
             watch.note(report.get("violations"))
         return report
 
-    original_local_violations = joint_select.local_violations
-
-    def local_violations(edges, owners, base, net):
-        # The joint search measures its candidates here, once per candidate,
-        # so this is where the search's progress can be seen. The complete
-        # report is only measured at the start and at the end.
-        result = original_local_violations(edges, owners, base, net)
+    def report_hook(failing):
         watch = state.get("joint_budget")
         if watch is not None:
-            watch.note(list(result.values()))
-            if os.environ.get("NSS_STALL_TRACE") == "1":
-                import sys as _sys
-                print("STALL_TRACE local best=%s age=%.0f stalled=%s n=%d" % (
-                    watch.best, time.monotonic() - watch.best_at, watch.stalled,
-                    len(result)), file=_sys.stderr, flush=True)
-        return result
-
-    def report_hook(failing):
-        """Report the gate progress of the joint search."""
+            previous = watch.best
+            watch.complete(failing, state.pop("junctions_ok", False))
+            trace["completed_slides"] = watch.completed
+            if watch.best != previous:
+                trace.setdefault("joint_progress", []).append([watch.completed, failing])
         trace["joint_layout_gate_calls"] += 1
         stage(f"交点优化（第{trace['joint_layout_gate_calls']}次，{failing}块待校核）")
 
@@ -430,7 +614,7 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
         """
         return [{"id": v["face_index"],
                  "requested_limit_violations": v["violations"]}
-                for v in evaluate_owners(edges, owners, limits, net)]
+                for v in evaluate_owners(edges, owners, limits, net, filter_first=reuse)]
 
     def readback(decoded, domain, origin, n):
         # The merge of two stones leaves one stone fewer, so the CAD
@@ -455,7 +639,8 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
         report["requested_stone_limits"] = measurements
         if desktop and reference_layout:
             from grade_bands import evaluate_area_share
-            report["grade_distribution"] = evaluate_area_share(report["grade_area"], style)
+            report["grade_distribution"] = evaluate_area_share(
+                report["grade_area"], style, target=state.get("grade_target"))
         if measurements["violations"]:
             report["local_pass"] = False
         trace["actual_generated_faces"] = measurements
@@ -466,9 +651,9 @@ def _generate_with_limits(curve_trial, src, style, seed, count, net, out, limits
         # patched by the caller for the whole of this call.
         with patch.object(curve_trial, "optimize", optimize), \
              patch.object(regions, "score", score), \
+             patch.object(field_joint, "polygonize_full", shared_polygonize if reuse else polygonize), \
              patch.object(field_joint, "cost", joint_cost), \
              patch.object(joint_select, "layout_report", layout_report), \
-             patch.object(joint_select, "local_violations", local_violations), \
              patch.object(joint_select, "LIMIT_GATE", limit_gate), \
              patch.object(joint_select, "REPORT_HOOK", report_hook), \
              patch.object(curve_trial, "check", check), \

@@ -1,0 +1,34 @@
+{
+  "files": [
+    "HANDOFF.md",
+    "application/nss_app/services/planar.py",
+    "application/nss_app/ui/workbench.py",
+    "development/records/G4-CODEX/G4-72-BATCH/README.md",
+    "development/records/G4-CODEX/G4-72-BATCH/batch.log",
+    "development/records/G4-CODEX/G4-72-BATCH/batch.py",
+    "development/records/G4-CODEX/G4-72-BATCH/tests.log",
+    "development/records/G4-CODEX/G4-72-BATCH/two-out.dxf",
+    "development/records/G4-CODEX/G4-72-BATCH/two-report.json",
+    "development/records/G4-CODEX/G4-72-BATCH/two.dxf",
+    "tests/application/test_batch_repack.py",
+    "development/updates/G4-Codex-20261230-Batch72.json"
+  ],
+  "baseline": "f2d534f2e3634721f5e68f9e5f26075f455590c7",
+  "pull_request": 103,
+  "evidence": "development/records/G4-CODEX/G4-72-BATCH/README.md",
+  "task": "G4-72",
+  "endpoint": "Codex Desktop Windows",
+  "session_id": "G4-72-BATCH-20261230",
+  "timestamp": "2026-12-30T11:25:04.2807264+08:00",
+  "branch": "codex/g4-visual-1224",
+  "validation": [
+    "75 passed, 1 skipped, 14 deselected",
+    "Qt batch partial failure retry undo redo reopen 223 cells DXF closure 0"
+  ],
+  "related_issues": [
+    100,
+    85
+  ],
+  "summary": "优先整图功能。区域管理新增批量重排、锁定区筛选、失败保留与重试、整批撤销。下一步按用户大功能优先核对整图方案对比和交付操作。停止评分，P5取消，性能及G5暂停。",
+  "author_name": "Codex"
+}
