@@ -130,6 +130,29 @@ def calculation_view(raw, confirmed_mm=False, *, layers=None, excluded=()):
             space.add_entity(part)
         space.delete_entity(insert)
         changed = True
+    # Legacy planar POLYLINE uses child vertices. Keep the original entity,
+    # elevation, extrusion and the outgoing arc on the retained vertex.
+    for entity in space.query("POLYLINE"):
+        if not entity.is_2d_polyline or entity.dxf.flags & 6:
+            continue
+        vertices = list(entity.vertices)
+        if len(vertices) < 3 or any(v.dxf.flags for v in vertices):
+            continue
+        keep = [v for v, nxt in zip(vertices, vertices[1:])
+                if v.dxf.location != nxt.dxf.location or v.dxf.bulge != 0] + vertices[-1:]
+        if len(keep) < 3:
+            continue
+        if len(keep) >= 4 and keep[0].dxf.location == keep[-1].dxf.location:
+            if not entity.is_closed:
+                entity.close()
+                changed = True
+            keep.pop()
+        if len(keep) != len(vertices):
+            entity.vertices[:] = keep
+            for vertex in vertices:
+                if vertex not in keep:
+                    doc.entitydb.delete_entity(vertex)
+            changed = True
     for entity in doc.modelspace().query("LWPOLYLINE"):
         # A closed polyline already includes the last-to-first segment.
         # Remove only its zero-length tail. The preceding bulge owns the arc.
@@ -798,6 +821,15 @@ def _total_length(geometry):
     return geometry.length
 
 
+def dxf_destination(target):
+    path = Path(target)
+    if not path.suffix and not path.name.endswith((".", " ")):
+        path = path.with_suffix(".dxf")
+    if path.suffix.lower() != ".dxf":
+        raise ValueError("铺装平面图仅支持 DXF，请使用 .dxf 扩展名。")
+    return path
+
+
 def export_plan(raw, layouts, target):
     """Write the plan drawing and audit the file that will be installed.
 
@@ -807,6 +839,7 @@ def export_plan(raw, layouts, target):
     lines) are dropped instead of blocking the export. Quality problems are
     reported for seam deviations. Structural failures stop export.
     """
+    target = dxf_destination(target)
     from io import BytesIO
     from ezdxf.recover import read
     from ezdxf.enums import TextEntityAlignment

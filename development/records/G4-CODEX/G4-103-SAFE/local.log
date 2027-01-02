@@ -1,0 +1,50 @@
+正在生成区域 5 / 5 · 
+区域 5/5  ·  启动计算  ·  已用 0 秒
+区域 5/5  ·  读取边界  ·  已用 0 秒
+区域 5/5  ·  读取边界  ·  已用 1 秒
+区域 5/5  ·  生成  ·  已用 1 秒
+区域 5/5  ·  布局优化  ·  已用 1 秒
+区域 5/5  ·  分缝计算  ·  已用 2 秒
+区域 5/5  ·  交点优化（第1次，1块待校核）  ·  已用 3 秒
+区域 5/5  ·  交点优化（第4次，1块待校核）  ·  已用 3 秒
+区域 5/5  ·  交点优化（第9次，1块待校核）  ·  已用 3 秒
+区域 5/5  ·  交点优化（第15次，1块待校核）  ·  已用 3 秒
+区域 5/5  ·  交点优化（第20次，1块待校核）  ·  已用 3 秒
+区域 5/5  ·  交点优化（第26次，1块待校核）  ·  已用 4 秒
+区域 5/5  ·  交点优化（第31次，1块待校核）  ·  已用 4 秒
+区域 5/5  ·  交点优化（第37次，2块待校核）  ·  已用 4 秒
+区域 5/5  ·  交点优化（第44次，1块待校核）  ·  已用 4 秒
+区域 5/5  ·  交点优化（第48次，1块待校核）  ·  已用 4 秒
+区域 5/5  ·  交点优化（第53次，1块待校核）  ·  已用 4 秒
+区域 5/5  ·  交点优化（第57次，2块待校核）  ·  已用 4 秒
+区域 5/5  ·  交点优化（第62次，2块待校核）  ·  已用 5 秒
+区域 5/5  ·  交点优化（第67次，1块待校核）  ·  已用 5 秒
+区域 5/5  ·  交点优化（第71次，1块待校核）  ·  已用 5 秒
+区域 5/5  ·  交点优化（第76次，1块待校核）  ·  已用 5 秒
+区域 5/5  ·  交点优化（第81次，1块待校核）  ·  已用 5 秒
+区域 5/5  ·  交点优化（第86次，2块待校核）  ·  已用 5 秒
+区域 5/5  ·  交点优化（第92次，1块待校核）  ·  已用 6 秒
+区域 5/5  ·  交点优化（第97次，1块待校核）  ·  已用 6 秒
+区域 5/5  ·  共享缝校核（0/35）  ·  已用 6 秒
+区域 5/5  ·  共享缝校核（0/35）  ·  已用 7 秒
+区域 5/5  ·  共享缝校核（32/35）  ·  已用 7 秒
+区域 5/5  ·  窄缝腾角修复  ·  已用 8 秒
+区域 5/5  ·  几何检验  ·  已用 8 秒
+区域 5/5  ·  区域划分  ·  已用 8 秒
+区域 5/5  ·  布局优化  ·  已用 8 秒
+区域 5/5  ·  布局优化  ·  已用 9 秒
+区域 5/5  ·  分缝计算  ·  已用 9 秒
+区域 5/5  ·  交点优化  ·  已用 9 秒
+区域 5/5  ·  共享缝校核（0/35）  ·  已用 10 秒
+区域 5/5  ·  共享缝校核（0/35）  ·  已用 11 秒
+区域 5/5  ·  窄缝腾角修复  ·  已用 12 秒
+区域 5/5  ·  共享节点面积复核  ·  已用 12 秒
+区域 5/5  ·  共享节点面积复核  ·  已用 13 秒
+区域 5/5  ·  几何检验  ·  已用 13 秒
+区域 5/5  ·  石材编号  ·  已用 13 秒
+variable {'faces': 128, 'seams': 270, 'deviations': 54, 'curved_boundary': True, 'warnings': ['1 个区域的大、中、小板面积比例未达到验收范围', '当前版本有 54 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序'], 'regions': [{'region': 1, 'cells': 38, 'seams': 80, 'holes': 2, 'closure_error_mm2': 0.0, 'coverage_error_mm2': 0.0}, {'region': 2, 'cells': 41, 'seams': 98, 'holes': 0, 'closure_error_mm2': 0.0, 'coverage_error_mm2': 0.0}, {'region': 3, 'cells': 12, 'seams': 15, 'holes': 0, 'closure_error_mm2': 0.0, 'coverage_error_mm2': 0.0}, {'region': 4, 'cells': 20, 'seams': 42, 'holes': 0, 'closure_error_mm2': 0.0, 'coverage_error_mm2': 0.0}, {'region': 5, 'cells': 17, 'seams': 35, 'holes': 0, 'closure_error_mm2': 0.0, 'coverage_error_mm2': 0.0}]}
+区域 5 保留排板，重新计算净板
+equal {'faces': 128, 'seams': 270, 'deviations': 54, 'curved_boundary': True, 'warnings': ['1 个区域的大、中、小板面积比例未达到验收范围', '当前版本有 54 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序'], 'regions': [{'region': 1, 'cells': 38, 'seams': 80, 'holes': 2, 'closure_error_mm2': 0.0, 'coverage_error_mm2': 0.0}, {'region': 2, 'cells': 41, 'seams': 98, 'holes': 0, 'closure_error_mm2': 0.0, 'coverage_error_mm2': 0.0}, {'region': 3, 'cells': 12, 'seams': 15, 'holes': 0, 'closure_error_mm2': 0.0, 'coverage_error_mm2': 0.0}, {'region': 4, 'cells': 20, 'seams': 42, 'holes': 0, 'closure_error_mm2': 0.0, 'coverage_error_mm2': 0.0}, {'region': 5, 'cells': 17, 'seams': 35, 'holes': 0, 'closure_error_mm2': 0.0, 'coverage_error_mm2': 0.0}]}
+区域 5 保留排板，重新计算净板
+tight {'faces': 128, 'seams': 270, 'deviations': 54, 'curved_boundary': True, 'warnings': ['1 个区域的大、中、小板面积比例未达到验收范围', '当前版本有 54 处未解析共享缝（分缝偏差），请自行核对后再用于后续工序'], 'regions': [{'region': 1, 'cells': 38, 'seams': 80, 'holes': 2, 'closure_error_mm2': 0.0, 'coverage_error_mm2': 0.0}, {'region': 2, 'cells': 41, 'seams': 98, 'holes': 0, 'closure_error_mm2': 0.0, 'coverage_error_mm2': 0.0}, {'region': 3, 'cells': 12, 'seams': 15, 'holes': 0, 'closure_error_mm2': 0.0, 'coverage_error_mm2': 0.0}, {'region': 4, 'cells': 20, 'seams': 42, 'holes': 0, 'closure_error_mm2': 0.0, 'coverage_error_mm2': 0.0}, {'region': 5, 'cells': 17, 'seams': 35, 'holes': 0, 'closure_error_mm2': 0.0, 'coverage_error_mm2': 0.0}]}
+PASS

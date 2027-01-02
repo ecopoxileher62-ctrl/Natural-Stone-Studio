@@ -272,6 +272,9 @@ def row(layout, *widgets):
 def edit_recovery_files(target):
     from glob import escape,glob
     pattern=escape(str(target))+".edits-*.autosave.nssproj"
+    for prefix in (escape(str(target)), pattern, escape(str(target))+".autosave.nssproj"):
+        for file in glob(prefix+".pending-*.writing.zip"):
+            yield file[len(str(target)):],"中断保存副本"
     for tail,label in (("", "编辑恢复"),(".bak","上步编辑备份"),(".writing.zip","中断编辑快照")):
         for file in glob(pattern+tail):
             yield file[len(str(target)):],label
@@ -1121,7 +1124,7 @@ class Workbench(QMainWindow):
 
     def open_path(self, path, recover=False):
         path = Path(path)
-        recover = recover or path.name.lower().endswith((".autosave.nssproj", ".nssproj.bak", ".nssproj.writing.zip"))
+        recover = recover or path.name.lower().endswith((".autosave.nssproj", ".nssproj.bak", ".writing.zip"))
         if self.busy():
             return False
         try:
@@ -2101,10 +2104,20 @@ class Workbench(QMainWindow):
             if answer != QMessageBox.Yes:
                 self.status.setText("已取消导出，未写入文件。")
                 return
-        name = QFileDialog.getSaveFileName(self, "导出铺装平面图", "铺装平面图.dxf", "CAD (*.dxf *.dwg)")[0]
+        name = QFileDialog.getSaveFileName(self, "导出铺装平面图", "铺装平面图.dxf", "铺装平面图 (*.dxf)")[0]
         if name:
             try:
-                report = planar.export_plan(self.raw, self.layouts, Path(name))
+                target = planar.dxf_destination(name)
+                original = self.assets.get(self.project.workspace.get("cad"))
+                if (original and target.is_file() and target.stat().st_size == len(original)
+                        and target.read_bytes() == original):
+                    raise ValueError("不能覆盖当前项目的原始 CAD，请另选文件名。")
+                if target != Path(name) and target.exists():
+                    if QMessageBox.question(self, "确认覆盖", f"{target.name} 已存在，是否覆盖？",
+                                            QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
+                        self.status.setText("已取消导出，未写入文件。")
+                        return
+                report = planar.export_plan(self.raw, self.layouts, target)
                 notes = list(report.get("warnings") or [])
                 note = ("　".join(notes[:3]) + ("　……" if len(notes) > 3 else "")) if notes else ""
                 self.status.setText(f"已导出主版 {len(self.layouts)} 区，共 {report['faces']} 块，图层、编号与围合回读通过。"
@@ -2974,8 +2987,14 @@ class RecentProjects(QDialog):
 
     def browse(self):
         name = QFileDialog.getOpenFileName(self, "查找项目及备份", "",
-            "项目及恢复点 (*.nssproj *.nssproj.bak *.nssproj.writing.zip)")[0]
+            "项目及恢复点 (*.nssproj *.nssproj.bak *.writing.zip)")[0]
         if name:
+            if ".pending-" in name and name.lower().endswith(".writing.zip"):
+                selected = Path(name)
+                self.populate([Path(name.rsplit(".pending-",1)[0])])
+                if (selected, True) in self.entries:
+                    self.table.selectRow(self.entries.index((selected, True)))
+                return
             for suffix in (".writing.zip", ".bak", ".autosave.nssproj"):
                 if name.lower().endswith(suffix):
                     name = name[:-len(suffix)]

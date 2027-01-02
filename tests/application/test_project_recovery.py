@@ -76,6 +76,63 @@ class Recovery(unittest.TestCase):
         self.assertIn(w.path,w.recent_paths())
         self.assertEqual(project_store.open_project(backup)[0].workspace["settings"]["all"]["style"],"D")
 
+    def test_failed_replace_preserves_recoverable_snapshot(self):
+        import os
+        w = self.w
+        self.assertTrue(w.persist())
+        source = w.path
+        committed = source.read_bytes()
+        legacy = Path(str(source)+".writing.zip")
+        legacy.write_bytes(committed)
+        old_time = w.project.updated_at
+        w.cards["D"].click()
+        replace = os.replace
+        def fail(src, dst):
+            if Path(dst) == source:
+                raise PermissionError("locked")
+            return replace(src,dst)
+        with patch.object(project_store.os,"replace",side_effect=fail):
+            self.assertFalse(w.persist())
+        self.assertEqual(w.project.updated_at,old_time)
+        self.assertEqual(source.read_bytes(),committed)
+        snapshot, = source.parent.glob(source.name+".pending-*.writing.zip")
+        w.cards["B"].click()
+        self.assertTrue(w.persist())
+        self.assertEqual(legacy.read_bytes(),committed)
+        d = RecentProjects(w)
+        self.assertIn((snapshot,True),d.entries)
+        d.activate(d.entries.index((snapshot,True)))
+        self.assertEqual(w.settings()["all"]["style"],"D")
+        self.assertNotIn(w.path,(snapshot,source))
+        self.assertEqual(project_store.open_project(source)[0].workspace["settings"]["all"]["style"],"B")
+
+    def test_damaged_target_cannot_displace_backup(self):
+        w = self.w
+        self.assertTrue(w.persist())
+        self.assertTrue(w.persist())
+        backup = Path(str(w.path)+".bak")
+        good = backup.read_bytes()
+        w.path.write_bytes(b"broken")
+        self.assertFalse(w.persist())
+        self.assertEqual(backup.read_bytes(),good)
+        self.assertEqual(w.path.read_bytes(),b"broken")
+        w.path.write_bytes(good)
+
+    def test_export_blocks_original_and_unconfirmed_extension(self):
+        from PySide6.QtWidgets import QFileDialog,QMessageBox
+        w=self.w
+        source=w.path.with_name("existing.dxf")
+        raw=w.assets[w.project.workspace["cad"]]
+        for data, name in [(raw,source),(b"keep",source.with_suffix(""))]:
+            source.write_bytes(data)
+            with patch.object(QFileDialog,"getSaveFileName",return_value=(str(name),"")) as dialog, \
+                 patch.object(QMessageBox,"question",return_value=QMessageBox.No), \
+                 patch.object(planar,"export_plan") as write, patch.object(w,"pending_count",return_value=0):
+                w.export_file()
+                self.assertNotIn("dwg",dialog.call_args.args[-1].lower())
+                write.assert_not_called()
+                self.assertEqual(source.read_bytes(),data)
+
     def test_corrupt_recovery_leaves_active_project(self):
         w = self.w
         old = w.project.project_id
