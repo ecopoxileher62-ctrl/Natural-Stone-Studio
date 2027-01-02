@@ -1,3 +1,5 @@
+2027-01-02T13:49:29.2477852+08:00 Codex · Codex Desktop Windows · G4-102-TRIAL-20270102 · PR #103 #85 #100 codex/g4-visual-1224 · v0.3.11-trial 已发布。独立包普通用户启动、凹弧带孔三种缝、双孔编辑、项目迁移与DXF回读通过，6017项复核通过。匿名完整下载216751883字节哈希一致，见development/records/G4-CODEX/G4-102-TRIAL。三区35处告警保留。下一步收集实机试用反馈。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-102-TRIAL/README.md)
+
 2027-01-02T13:35:14.7142811+08:00 Codex · Codex Desktop Windows · G4-102-TRIAL-20270102 · PR #103 #85 #100 codex/g4-visual-1224 · 基线0d98d47f，工作台和使用说明更新为v0.3.11-trial，版本差异已核对。下一步独立包验测，未发布。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-102-TRIAL/README.md)
 
 2027-01-02T03:40:53.7064901+08:00 Codex · Codex Desktop Windows · G4-101-FLOW-20270102 · PR #103 #85 #100 codex/g4-visual-1224 · 修复重复点、组合调缝及DXF显示。五区128板全部生成，53处分缝偏差。编辑保存及回读通过。app.log 排除 fabrication 后121通过1跳过14未选。记录 development/records/G4-CODEX/G4-101-FLOW。下一步扩展曲线组合实际图验证，提速及G5暂停。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-101-FLOW/README.md)
