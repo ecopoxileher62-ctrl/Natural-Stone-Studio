@@ -254,7 +254,7 @@ def build(output: Path, base_python: Path, venv: Path) -> dict:
             "bytes": sum(item["bytes"] for item in manifest)}
 
 
-USAGE = """Natural Stone Studio v0.3.10-trial  ·  Windows x64 二维设计试用版
+USAGE = """Natural Stone Studio v0.3.11-trial  ·  Windows x64 二维设计试用版
 完整解压到本机短路径，例如 D:\\NSS310。请勿在压缩包内启动或覆盖旧版。
 无需安装 Python 或管理员权限。双击「启动软件.vbs」，若系统禁用脚本可用「启动软件_带控制台.bat」。
 启动异常请检查 %LOCALAPPDATA%\\Natural Stone Studio\\startup.log。重新解压到新目录，打开「最近与恢复」找回已保存项目。

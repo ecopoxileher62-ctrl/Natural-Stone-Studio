@@ -1,0 +1,25 @@
+{
+  "session_id": "G4-102-TRIAL-20270102",
+  "endpoint": "Codex Desktop Windows",
+  "task": "G4-102",
+  "summary": "基线0d98d47f，工作台和使用说明更新为v0.3.11-trial，版本差异已核对。下一步独立包验测，未发布。",
+  "branch": "codex/g4-visual-1224",
+  "related_issues": [
+    85,
+    100
+  ],
+  "author_name": "Codex",
+  "evidence": "development/records/G4-CODEX/G4-102-TRIAL/README.md",
+  "validation": "基线0d98d47f，工作台和使用说明更新为v0.3.11-trial，版本差异已核对。下一步独立包验测，未发布。",
+  "pull_request": 103,
+  "files": [
+    "HANDOFF.md",
+    "application/build_windows_trial.py",
+    "application/nss_app/ui/workbench.py",
+    "development/records/G4-CODEX/G4-102-TRIAL/README.md",
+    "development/records/G4-CODEX/G4-102-TRIAL/pack.py",
+    "development/updates/G4-Codex-20270102-Trial102-build.json"
+  ],
+  "baseline": "0d98d47f4fd9f4fc337047327b362f5dfd158d04",
+  "timestamp": "2027-01-02T13:35:14.7142811+08:00"
+}

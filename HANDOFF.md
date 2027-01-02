@@ -1,3 +1,5 @@
+2027-01-02T13:35:14.7142811+08:00 Codex · Codex Desktop Windows · G4-102-TRIAL-20270102 · PR #103 #85 #100 codex/g4-visual-1224 · 基线0d98d47f，工作台和使用说明更新为v0.3.11-trial，版本差异已核对。下一步独立包验测，未发布。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-102-TRIAL/README.md)
+
 2027-01-02T03:40:53.7064901+08:00 Codex · Codex Desktop Windows · G4-101-FLOW-20270102 · PR #103 #85 #100 codex/g4-visual-1224 · 修复重复点、组合调缝及DXF显示。五区128板全部生成，53处分缝偏差。编辑保存及回读通过。app.log 排除 fabrication 后121通过1跳过14未选。记录 development/records/G4-CODEX/G4-101-FLOW。下一步扩展曲线组合实际图验证，提速及G5暂停。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-101-FLOW/README.md)
 
 2027-01-01T21:29:04.1667504+08:00 Codex · Codex Desktop Windows · G4-100-CHECK-20270101 · PR #103 #95 codex/g4-visual-1224 · G4-100 复用队列预测几何并避免整板重复哈希。C 29.59→29.12/28.81 秒，E 104.24→104.53 秒，E2 加量对照 105.92 秒，布局一致，8 次回读通过。专项14、回归119通过，未达10秒。下一步分解 C 校核外耗时。详见 development/records/G4-CODEX/G4-100-CHECK。 Codex 单写，提交为本条所在提交。 [记录](development/records/G4-CODEX/G4-100-CHECK/README.md)

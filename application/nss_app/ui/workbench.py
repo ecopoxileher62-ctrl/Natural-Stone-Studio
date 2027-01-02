@@ -280,7 +280,7 @@ def edit_recovery_files(target):
 class Workbench(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Natural Stone Studio  ·  v0.3.10-trial  ·  碎拼设计")
+        self.setWindowTitle("Natural Stone Studio  ·  v0.3.11-trial  ·  碎拼设计")
         self.resize(1280, 704)
         self.setAcceptDrops(True)
         self.setStyleSheet("""
